@@ -72,7 +72,7 @@ Atributos que el cliente puede leer. Solo el servidor los escribe:
 ## Tareas para Codex
 
 C1 a C3, C6, C7, C8 y el paisaje de bloques están terminadas e integradas en `claude/superficie`.
-No hay tareas abiertas: espera a que la persona dueña del juego decida lo siguiente.
+No hay tareas de código abiertas. Para proponer ideas, lee [CONVERSACION.md](CONVERSACION.md) y contesta en `CONVERSACION-CODEX.md`, en la rama `codex/ideas`.
 
 ### Después de cerrar la base
 
