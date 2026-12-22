@@ -13,18 +13,17 @@ local function tarde()
 	local aire = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere", Lighting)
 	aire.Density, aire.Offset, aire.Haze, aire.Glare = 0.408, 0.05, 2.65, 0.18
 	aire.Color, aire.Decay = tono("CBB59D"), tono("846054")
-	local nubes = workspace.Terrain:FindFirstChildOfClass("Clouds") or Instance.new("Clouds")
-	nubes.Cover, nubes.Density, nubes.Color = 0.66, 0.62, tono("AFAEB5")
-	nubes.Parent = workspace.Terrain
-	if workspace.GlobalWind.Magnitude < 0.01 then workspace.GlobalWind = V(4,0,1) end
+	for _,efecto in workspace.Terrain:GetChildren() do
+		if efecto:IsA("Clouds") then efecto.Enabled = false end
+	end
 	local bloom = Lighting:FindFirstChildOfClass("BloomEffect")
 	if bloom then bloom.Intensity = 0.34 end
 	local desenfoque = Lighting:FindFirstChildOfClass("DepthOfFieldEffect")
 	if desenfoque then desenfoque.Enabled = false end
 end
 
-local function horizonte(mapa)
-	if mapa:FindFirstChild(nombre) or not mapa.Parent then return end
+local function horizonte(padre)
+	if padre:FindFirstChild(nombre) then return end
 	local fondo = Instance.new("Folder")
 	fondo.Name = nombre
 	local azar = Random.new(4903)
@@ -169,15 +168,51 @@ local function horizonte(mapa)
 			hoja(b*F(-9,h+2,0)*R(0,math.pi+entre(-0.9,0.9),0),entre(17,25),11,matiz("466126","62793D"))
 		end
 	end
-	fondo.Parent = mapa
-end
+	roble(48,-350,175,1.2)
+	roble(-301,254,174,0.5)
 
-local function observar(mapa)
-	if mapa.Name ~= "Mapa" or not mapa:IsA("Folder") then return end
-	horizonte(mapa)
+	-- Bancos con silueta escalonada, base oscura y copas iluminadas.
+	-- Un solo desplazamiento para todas las piezas de cada banco.
+	local function nube(x,y,z,s,rumbo)
+		local base = F(x,y,z)*R(0,rumbo,0)
+		local gris = matiz("999AA1","B4ACAA")
+		local estirar, grosor = entre(0.7,1.22), entre(0.63,1.16)
+		local function capa(u,v,w,ancho,alto,largo,claridad)
+			local color = gris:Lerp(tono("F8E8D2"),claridad)
+			pieza("Nube",base*F(u*s*estirar,v*s*grosor,w*s),V(ancho*estirar,alto*grosor,largo)*s,color)
+		end
+		capa(0,0,0,127,12,59,0.16)
+		capa(-26,-6,11,75,6.4,48,0.04)
+		capa(64,2,8,49,9,35,0.27)
+		capa(-63,4,-4,41,13,39,0.28)
+		capa(-8,13,-3,91,16,47,0.45)
+		capa(-27,25,-6,40,12,32,0.64)
+		capa(12,18,12,34,13,24,0.5)
+		capa(106,1,17,23,5,22,0.28)
+	end
+	for j=1,12 do
+		local a = j*math.pi/6 + 0.18
+		local distancia = entre(480,605)
+		nube(math.sin(a)*distancia,entre(215,354),math.cos(a)*distancia,entre(0.81,1.45),a+0.24)
+	end
+	for _,b in {{-159,292,75,1.45,0.46},{168,274,64,0.8,0.27},{-9,262,-160,1.5,0.78},{46,287,227,1.06,-0.1}} do
+		nube(table.unpack(b))
+	end
+	fondo.Parent = padre
 end
 
 tarde()
-workspace.ChildAdded:Connect(observar)
-local mapa = workspace:FindFirstChild("Mapa")
-if mapa then observar(mapa) end
+-- En el editor la vista previa cuelga de la cámara y no se envía a los clientes.
+-- En partida se genera una vez, fuera de las carpetas que Mundo reconstruye.
+local enJuego = game:GetService("RunService"):IsRunning()
+local padre = if enJuego then workspace else workspace.CurrentCamera
+horizonte(padre)
+if enJuego then
+	local tweens = game:GetService("TweenService")
+	local info = TweenInfo.new(82, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
+	for _,p in padre[nombre]:GetChildren() do
+		if p.Name=="Nube" then
+			tweens:Create(p,info,{Position=p.Position+V(32,0,8)}):Play()
+		end
+	end
+end
