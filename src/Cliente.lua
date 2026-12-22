@@ -75,7 +75,7 @@ tierraTexto.Visible = Config.EXCAVAR
 local botonEvo = redondo(crear("TextButton", { Name = "Evolucionar", Position = UDim2.new(0.5, 0, 1, -100), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(260, 40),
 	BackgroundColor3 = Color3.fromRGB(150, 95, 210), TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 18, Visible = false }))
 local ayuda = texto({ Position = UDim2.new(0, 14, 1, -14), AnchorPoint = Vector2.new(0, 1), Size = UDim2.fromOffset(300, 90), TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Bottom,
-	Text = (if Config.EXCAVAR then "Clic: morder al enemigo marcado; si no hay, cavar\nF o R: poner tierra" else "Clic: morder al enemigo marcado") .. "\nE: evolucionar\nCamina contra un muro para trepar", Font = Enum.Font.GothamMedium })
+	Text = (if Config.EXCAVAR then "Clic: morder hacia el frente; si no hay enemigo, cavar\nF o R: poner tierra" else "Clic: morder hacia el frente") .. "\nE: evolucionar  ·  H: ayuda\nCamina contra un muro para trepar", Font = Enum.Font.GothamMedium })
 local avisos = crear("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0.5, 0, 0, 70), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(600, 200) })
 crear("UIListLayout", { HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 2) }, avisos)
 
@@ -96,14 +96,54 @@ for c, col in Config.COLONIAS do
 	local p = Instance.new("Part")
 	p.Anchored, p.CanCollide, p.CanQuery, p.Transparency = true, false, false, 1
 	p.Size = Vector3.one
-	p.Position = Config.punto(c, 15, 15, 0) + Vector3.new(0, 34, 0)
+	p.Position = Config.punto(c, 15, 15, 0) + Vector3.new(0, 44, 0)
 	p.Parent = workspace
-	local b = crear("BillboardGui", { Size = UDim2.fromOffset(160, 24), AlwaysOnTop = true, Adornee = p }, gui)
+	local b = crear("BillboardGui", { Size = UDim2.fromOffset(160, 24), AlwaysOnTop = true, Adornee = p }, p)
 	local l = texto({ Size = UDim2.fromScale(1, 1), TextColor3 = col.brillo, TextSize = 15 }, b)
 	local function poner() l.Text = if yo:GetAttribute("Colonia") == c then "▼ TU NIDO" else "▼ NIDO ENEMIGO" end
 	poner()
 	yo:GetAttributeChangedSignal("Colonia"):Connect(poner)
 end
+
+-- la colina del centro: quién la tiene
+do
+	local colina = workspace:WaitForChild("Mapa"):WaitForChild("Colina")
+	local ancla = crear("Attachment", { Position = colina.Position + Vector3.new(0, 26, 0) }, workspace.Terrain)
+	local b = crear("BillboardGui", { Size = UDim2.fromOffset(200, 24), AlwaysOnTop = true, Adornee = ancla }, ancla)
+	local l = texto({ Size = UDim2.fromScale(1, 1), TextSize = 15 }, b)
+	local function pintar()
+		local e = RS:GetAttribute("Colina") or 0
+		l.Text = if e == 3 then "◆ COLINA EN DISPUTA" elseif e == yo:GetAttribute("Colonia") then "◆ TU COLINA" elseif e > 0 then "◆ COLINA ENEMIGA" else "◆ COLINA LIBRE"
+		l.TextColor3 = if e == 1 or e == 2 then Config.COLONIAS[e].brillo elseif e == 3 then Color3.fromRGB(255, 205, 60) else Color3.new(1, 1, 1)
+	end
+	pintar()
+	RS:GetAttributeChangedSignal("Colina"):Connect(pintar)
+end
+
+-- resultado al terminar la partida
+local final = redondo(crear("Frame", { Name = "Final", Visible = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.new(0.9, 0, 0, 190), BackgroundColor3 = Color3.fromRGB(28, 23, 20), BackgroundTransparency = 0.1, BorderSizePixel = 0, ZIndex = 30 }), 12)
+crear("UISizeConstraint", { MaxSize = Vector2.new(400, 190) }, final)
+local finalTitulo = texto({ Size = UDim2.new(1, 0, 0, 56), TextSize = 32, ZIndex = 31 }, final)
+local finalLista = texto({ Position = UDim2.fromOffset(0, 58), Size = UDim2.new(1, 0, 0, 120), TextSize = 16, Font = Enum.Font.GothamMedium, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 31 }, final)
+RS:GetAttributeChangedSignal("Fase"):Connect(function()
+	if RS:GetAttribute("Fase") ~= "fin" then final.Visible = false return end
+	task.wait(0.3) -- a que lleguen la ganadora y el marcador
+	if RS:GetAttribute("Fase") ~= "fin" then return end
+	local g = RS:GetAttribute("Ganadora")
+	finalTitulo.Text = if g == 0 then "EMPATE" elseif g == yo:GetAttribute("Colonia") then "¡VICTORIA!" else "DERROTA"
+	finalTitulo.TextColor3 = if g == 0 then Color3.new(1, 1, 1) elseif g == yo:GetAttribute("Colonia") then Color3.fromRGB(255, 215, 90) else Color3.fromRGB(230, 90, 75)
+	local lista = {}
+	for _, j in Players:GetPlayers() do
+		local m = j:FindFirstChild("leaderstats")
+		if m then table.insert(lista, { nombre = j.DisplayName, bajas = m.Bajas.Value, adn = m.ADN.Value }) end
+	end
+	table.sort(lista, function(a, b) return a.bajas > b.bajas or (a.bajas == b.bajas and a.adn > b.adn) end)
+	local filas = { "Las más OP de la partida" }
+	for n = 1, math.min(3, #lista) do table.insert(filas, ("%d.  %s   ·   %d bajas   ·   %d ADN"):format(n, lista[n].nombre, lista[n].bajas, lista[n].adn)) end
+	table.insert(filas, "Otra partida en unos segundos…")
+	finalLista.Text = table.concat(filas, "\n")
+	final.Visible = true
+end)
 
 ---------------------------------------------------------------- acciones
 local ultimaMordida = 0
@@ -111,8 +151,7 @@ local soloTactil = UIS.TouchEnabled and not UIS.MouseEnabled
 local mordiendo = false
 local peleando = false -- si el clic empezó en pelea, no cava hasta que lo sueltes
 local ultimoEnemigo = 0 -- última vez que hubo un enemigo al alcance
-local objetivo -- posición del enemigo marcado: a ese le va la mordida
-local giroHasta = 0
+local objetivo -- posición del enemigo marcado: el que recibiría la mordida
 local impulsos = {} -- [modelo] = momento de la última mordida
 
 local function miCuerpo()
@@ -130,18 +169,6 @@ local function morder()
 	if os.clock() - ultimaMordida < f.espera then return end
 	ultimaMordida = os.clock()
 	impulsos[m] = os.clock()
-	if objetivo then
-		-- voltear hacia el enemigo y dar un pasito si está justo fuera de alcance
-		local d = objetivo - r.Position
-		local dir = Vector3.new(d.X, 0, d.Z)
-		if dir.Magnitude > 0.1 then
-			giroHasta = os.clock() + 0.25
-			r.CFrame = CFrame.lookAt(r.Position, r.Position + dir)
-			if dir.Magnitude > f.alcance * 0.7 then
-				r.AssemblyLinearVelocity = dir.Unit * 45 + Vector3.new(0, r.AssemblyLinearVelocity.Y, 0)
-			end
-		end
-	end
 	Sonidos.tocar("morder", r)
 	R.Morder:FireServer()
 end
@@ -150,7 +177,7 @@ end
 local mundo = workspace:WaitForChild("Mundo")
 local rayoMundo = RaycastParams.new()
 rayoMundo.FilterType = Enum.RaycastFilterType.Include
-rayoMundo.FilterDescendantsInstances = { mundo }
+rayoMundo.FilterDescendantsInstances = { mundo, workspace.Terrain }
 
 local marco = crear("SelectionBox", { LineThickness = 0.06, Color3 = Color3.new(1, 1, 1), SurfaceTransparency = 0.85, SurfaceColor3 = Color3.new(1, 1, 1) }, workspace)
 local apuntado, cara -- pieza bajo el cursor y lado que se ve
@@ -177,26 +204,22 @@ local function apuntar()
 	marco.Adornee = if objetivo or not Config.EXCAVAR then nil else apuntado -- no estorbar en plena pelea
 end
 
--- marca al enemigo más cercano, dando preferencia al que está bajo el cursor
+-- marca al enemigo que recibiría la mordida: hay que estar cerca y de frente. Apuntar es tu trabajo
 local marcaEnemigo = crear("Highlight", { FillTransparency = 1, OutlineColor = Color3.fromRGB(255, 70, 50), DepthMode = Enum.HighlightDepthMode.Occluded, Enabled = false }, gui)
 local function buscarObjetivo()
 	objetivo = nil
 	local m, _, r = miCuerpo()
 	local mejor, modelo
 	if m then
-		local alcance = Config.FORMAS[yo:GetAttribute("Forma")].alcance + Config.MARGEN_APUNTADO
-		local raton = UIS:GetMouseLocation()
+		local alcance = Config.FORMAS[yo:GetAttribute("Forma")].alcance + Config.MARGEN_MORDIDA
 		for _, o in CollectionService:GetTagged("Hormiga") do
 			local h, raiz = o:FindFirstChildOfClass("Humanoid"), o:FindFirstChild("HumanoidRootPart")
 			if o ~= m and h and raiz and h.Health > 0 and o:IsDescendantOf(workspace) and o:GetAttribute("Colonia") ~= yo:GetAttribute("Colonia") then
 				local cerca = Config.puntoCercano(raiz, o:GetAttribute("Tipo"), o:GetAttribute("Escala") or 1, r.Position)
 				local d = cerca - r.Position
 				local dist = d.Magnitude - 1.6 * (o:GetAttribute("Escala") or 1)
-				if dist < alcance and not workspace:Raycast(r.Position, d, rayoMundo) then
-					local p, enPantalla = workspace.CurrentCamera:WorldToViewportPoint(cerca)
-					local lejosDelCursor = if soloTactil then 0 elseif enPantalla then (Vector2.new(p.X, p.Y) - raton).Magnitude / 60 else 20
-					local puntos = dist + math.min(lejosDelCursor, 12)
-					if not mejor or puntos < mejor then mejor, objetivo, modelo = puntos, cerca, o end
+				if dist < alcance and Config.deFrente(r, d) and (dist < 9 or not o:GetAttribute("Escondida")) and not workspace:Raycast(r.Position, d, rayoMundo) then
+					if not mejor or dist < mejor then mejor, objetivo, modelo = dist, cerca, o end
 				end
 			end
 		end
@@ -272,7 +295,7 @@ if soloTactil then
 end
 
 ---------------------------------------------------------------- golpes: número flotante y destello
-R.Golpe.OnClientEvent:Connect(function(modelo, cantidad, autor, desde)
+R.Golpe.OnClientEvent:Connect(function(modelo, cantidad, autor, desde, espalda)
 	local r = modelo and modelo:FindFirstChild("HumanoidRootPart")
 	if not r then return end
 	if autor == yo then
@@ -286,8 +309,8 @@ R.Golpe.OnClientEvent:Connect(function(modelo, cantidad, autor, desde)
 	end
 	if autor == yo or modelo == yo.Character then
 		local s = modelo:GetAttribute("Escala") or 1
-		local b = crear("BillboardGui", { Size = UDim2.fromOffset(80, 30), AlwaysOnTop = true, Adornee = r, StudsOffsetWorldSpace = Vector3.new(math.random(-10, 10) / 10, 2 * s + 1, 0) }, gui)
-		local l = texto({ Size = UDim2.fromScale(1, 1), Text = tostring(cantidad), TextSize = 22, TextColor3 = if autor == yo then Color3.fromRGB(255, 235, 120) else Color3.fromRGB(255, 90, 80) }, b)
+		local b = crear("BillboardGui", { Size = UDim2.fromOffset(160, 30), AlwaysOnTop = true, Adornee = r, StudsOffsetWorldSpace = Vector3.new(math.random(-10, 10) / 10, 2 * s + 1, 0) }, r)
+		local l = texto({ Size = UDim2.fromScale(1, 1), Text = if espalda and autor == yo then cantidad .. " ¡ESPALDA!" else tostring(cantidad), TextSize = 22, TextColor3 = if espalda and autor == yo then Color3.fromRGB(255, 160, 50) elseif autor == yo then Color3.fromRGB(255, 235, 120) else Color3.fromRGB(255, 90, 80) }, b)
 		TweenService:Create(b, TweenInfo.new(0.7), { StudsOffsetWorldSpace = b.StudsOffsetWorldSpace + Vector3.new(0, 3, 0) }):Play()
 		TweenService:Create(l, TweenInfo.new(0.7), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
 		game.Debris:AddItem(b, 0.8)
@@ -302,7 +325,7 @@ end)
 local cuerpos = {} -- [modelo] = articulaciones
 local rayo = RaycastParams.new()
 rayo.FilterType = Enum.RaycastFilterType.Include
-rayo.FilterDescendantsInstances = { mundo }
+rayo.FilterDescendantsInstances = { mundo, workspace.Terrain }
 
 local function leer(m)
 	local d = { patas = {}, fase = math.random() * 6, giro = CFrame.identity }
@@ -319,12 +342,23 @@ local function leer(m)
 	return if d.raiz and d.hum and d.cuerpo and #d.patas == 6 then d else nil
 end
 
+-- corona sobre cada reina: se ve a través de todo y dice qué te toca hacer
+local function ponerCorona(m, raiz)
+	local mia = m:GetAttribute("Colonia") == yo:GetAttribute("Colonia")
+	local b = crear("BillboardGui", { Name = "Letrero", Size = UDim2.fromOffset(110, 54), AlwaysOnTop = true, Adornee = raiz, LightInfluence = 0, StudsOffsetWorldSpace = Vector3.new(0, 13, 0) }, m)
+	texto({ Size = UDim2.new(1, 0, 0, 32), Text = "👑", TextSize = 28, TextStrokeTransparency = 1 }, b)
+	texto({ Position = UDim2.fromOffset(0, 32), Size = UDim2.new(1, 0, 0, 20), Text = if mia then "DEFIENDE" else "ATACA", TextSize = 16, TextStrokeTransparency = 0.3,
+		TextColor3 = if mia then Color3.fromRGB(110, 230, 120) else Color3.fromRGB(255, 85, 70) }, b)
+end
+
 local function ponerVida(m, d)
+	if m:GetAttribute("Tipo") == "reina" then ponerCorona(m, d.raiz) end
 	if m == yo.Character then return end
 	local tipo = m:GetAttribute("Tipo")
 	local enemigo = m:GetAttribute("Colonia") ~= yo:GetAttribute("Colonia")
 	local s = m:GetAttribute("Escala") or 1
 	local b = crear("BillboardGui", { Name = "Vida", Size = UDim2.fromOffset(if tipo == "reina" then 120 else 44, 6), Adornee = d.raiz, StudsOffsetWorldSpace = Vector3.new(0, 2 * s + 1, 0), MaxDistance = 130 }, m)
+	d.vidaGui = b
 	local fondo = crear("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(20, 18, 16), BorderSizePixel = 0 }, b)
 	d.vida = crear("Frame", { Size = UDim2.fromScale(1, 1), BorderSizePixel = 0,
 		BackgroundColor3 = if tipo == "bicho" then Color3.fromRGB(225, 205, 90) elseif enemigo then Color3.fromRGB(230, 75, 60) else Color3.fromRGB(95, 195, 90) }, fondo)
@@ -340,7 +374,7 @@ task.spawn(function()
 					if n then
 						n.forma = m:GetAttribute("Forma")
 						n.mordida = m:GetAttribute("Mordida")
-						if d then n.vida = d.vida else ponerVida(m, n) end
+						if d then n.vida, n.vidaGui = d.vida, d.vidaGui else ponerVida(m, n) end
 						cuerpos[m] = n
 					end
 				end
@@ -394,7 +428,10 @@ RunService.Stepped:Connect(function(_, dt)
 			local n = m:GetAttribute("Mordida")
 			if n ~= d.mordida then
 				d.mordida = n
-				if m ~= yo.Character then impulsos[m] = os.clock() end
+				if m ~= yo.Character then
+					impulsos[m] = os.clock()
+					if (d.raiz.Position - camara).Magnitude < 90 then Sonidos.tocar("morderOtra", d.raiz) end
+				end
 			end
 			local t = (os.clock() - (impulsos[m] or 0)) / 0.28
 			local abre, avance = 0.12, 0
@@ -408,6 +445,7 @@ RunService.Stepped:Connect(function(_, dt)
 				d.md.Transform = CFrame.Angles(0, -abre, 0)
 			end
 		end
+		if d.vidaGui then d.vidaGui.Enabled = not m:GetAttribute("Escondida") or m:GetAttribute("Colonia") == yo:GetAttribute("Colonia") end
 		if d.vida and d.hum.MaxHealth > 0 then d.vida.Size = UDim2.fromScale(math.clamp(d.hum.Health / d.hum.MaxHealth, 0, 1), 1) end
 	end
 end)
@@ -426,7 +464,6 @@ RunService.Heartbeat:Connect(function()
 	end
 	-- trepar: caminar contra un cubo te sube
 	local yoM, yoH, yoR = miCuerpo()
-	if yoH then yoH.AutoRotate = os.clock() > giroHasta end
 	if yoM and yoH.MoveDirection.Magnitude > 0.1 then
 		local s = yoM:GetAttribute("Escala") or 1
 		if Config.hayPared(yoR, yoH.MoveDirection, s, rayoMundo) then
@@ -437,7 +474,7 @@ RunService.Heartbeat:Connect(function()
 	tierraTexto.Text = "Tierra " .. (yo:GetAttribute("Tierra") or 0) .. "/" .. Config.TIERRA_MAXIMA
 	local forma, adn = yo:GetAttribute("Forma") or 1, yo:GetAttribute("ADN") or 0
 	local f, sig = Config.FORMAS[forma], Config.FORMAS[forma + 1]
-	formaTexto.Text = f.nombre:upper()
+	formaTexto.Text = f.nombre:upper() .. (if yo.Character and yo.Character:GetAttribute("Escondida") then "  ·  ESCONDIDA" else "")
 	formaTexto.TextColor3 = miColor()
 	if sig then
 		adnBarra.Size = UDim2.fromScale(math.min(1, adn / sig.costo), 1)
@@ -464,3 +501,5 @@ RunService.Heartbeat:Connect(function()
 		yo.CameraMinZoomDistance = 9 + forma * 4
 	end
 end)
+
+require(RS:WaitForChild("Tutorial")).iniciar(yo, gui)

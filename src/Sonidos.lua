@@ -6,8 +6,11 @@ local MAX_POR_EFECTO = 4
 
 -- Origen de cada archivo: content-sounds.zip del cliente oficial de Roblox.
 -- Las últimas tres señales usan el mismo timbre con distintas alturas.
+-- PINZAS: "Crab Claw Smaller Snaps Plasticky (SFX)" de ProSoundEffects, biblioteca de audio de Roblox.
+local PINZAS = { 9113957594, 9113957831, 9113958082, 9113957835 }
 local efectos = {
-	morder = { archivo = "action_jump.mp3", volumen = 0.85, tono = 1.65 },
+	morder = { ids = PINZAS, volumen = 0.9, tono = 1 },
+	morderOtra = { ids = PINZAS, volumen = 0.4, tono = 0.9 }, -- las demás hormigas, más bajito
 	golpe = { archivo = "action_jump_land.mp3", volumen = 1, tono = 0.78 },
 	cavar = { archivo = "action_get_up.mp3", volumen = 0.8, tono = 1.6 },
 	romper = { archivo = "impact_explosion_03.mp3", volumen = 0.075, tono = 2.6 },
@@ -38,7 +41,7 @@ function Sonidos.tocar(nombre, donde)
 
 	local sonido = Instance.new("Sound")
 	sonido.Name = nombre
-	sonido.SoundId = "rbxasset://sounds/" .. efecto.archivo
+	sonido.SoundId = if efecto.ids then "rbxassetid://" .. efecto.ids[azar:NextInteger(1, #efecto.ids)] else "rbxasset://sounds/" .. efecto.archivo
 	sonido.Volume = efecto.volumen
 	sonido.PlaybackSpeed = efecto.tono * azar:NextNumber(0.96, 1.04)
 	sonido.RollOffMinDistance = 15
@@ -61,5 +64,16 @@ function Sonidos.tocar(nombre, donde)
 	Debris:AddItem(objeto, 5) -- Respaldo si el audio no carga o no emite Ended.
 	sonido:Play()
 end
+
+-- cargar las pinzas al entrar, para que la primera mordida ya suene
+task.spawn(function()
+	local lista = {}
+	for _, id in PINZAS do
+		local s = Instance.new("Sound")
+		s.SoundId = "rbxassetid://" .. id
+		table.insert(lista, s)
+	end
+	pcall(function() game:GetService("ContentProvider"):PreloadAsync(lista) end)
+end)
 
 return Sonidos

@@ -3,28 +3,40 @@ local Config = {}
 
 Config.DURACION_PARTIDA = 600 -- segundos
 Config.BOTS_POR_COLONIA = 5
-Config.BICHOS = 0 -- apagados mientras afinamos el PvP (antes 18)
+Config.BICHOS = 14 -- pulgones y escarabajos que dan ADN; 0 los apaga
+Config.BICHOS_CUEVA = 4 -- cuántos de ellos salen en la cueva del centro
 Config.COMIDA_ACTIVA = false -- apagada; se guarda para la especie que la use
 Config.COMIDAS = 22
 Config.VIDA_REINA = 1500
+Config.REINA_VISTA = 45 -- studs en los que nota enemigas y voltea hacia donde hay más
+Config.REINA_GIRO = 75 -- grados por segundo
 Config.MODELOS_NUEVOS = true -- false regresa las hormigas de piezas simples
 
 Config.EMPUJE = 40 -- qué tanto avienta una mordida
 Config.MARGEN_MORDIDA = 2 -- studs extra de hitbox para las mordidas de jugadores
-Config.MARGEN_APUNTADO = 4 -- studs extra para marcar y acercarse al enemigo
+Config.CONO_MORDIDA = 0.5 -- qué tan de frente hay que estar: 0 = media vuelta, 0.5 = 60 grados a cada lado, 1 = exacto
 
 Config.ADN_COMIDA = 2
 Config.DANO_REINA_POR_ADN = 60 -- cada tanto daño a la reina = 1 ADN
 Config.ADN_ASISTENCIA = 2
 Config.ADN_JUGADOR = 3 -- más la mitad de lo que costó la forma de la víctima
 Config.ADN_BOT = 3
+Config.DANO_POR_ADN = 50 -- pelear también da: cada tanto daño a hormigas = 1 ADN, aunque otro remate
+Config.ADN_DEFENSA = 2 -- extra por matar cerca de tu reina
+Config.COLINA_RADIO = 24 -- studs
+Config.COLINA_SEGUNDOS = 5 -- cada tanto da 1 ADN a quien la tiene sin enemigos encima; 0 la apaga
+
+-- para que una obrera pueda contra una grande
+Config.BONO_CHICA = 0.2 -- daño extra por cada forma que te lleve de ventaja la víctima
+Config.ESPALDA = 1.5 -- morder por atrás
+Config.DANO_AREA = 0.5 -- daño de la Supermajor a los que no son su blanco principal
 
 -- costo = ADN para llegar a esa forma desde la anterior. cava = fuerza contra bloques
 Config.FORMAS = {
-	{ nombre = "Obrera", costo = 0, vida = 60, dano = 10, velocidad = 27, espera = 0.45, escala = 1.0, alcance = 6, cava = 2 },
-	{ nombre = "Soldado", costo = 8, vida = 120, dano = 18, velocidad = 25, espera = 0.55, escala = 1.4, alcance = 8, cava = 1 },
-	{ nombre = "Major", costo = 16, vida = 240, dano = 32, velocidad = 22, espera = 0.75, escala = 2.0, alcance = 11, cava = 1 },
-	{ nombre = "Supermajor", costo = 30, vida = 450, dano = 55, velocidad = 19, espera = 0.95, escala = 2.8, alcance = 15, area = true, cava = 1 },
+	{ nombre = "Obrera", costo = 0, vida = 90, dano = 11, velocidad = 28, espera = 0.45, escala = 1.0, alcance = 6, cava = 2 },
+	{ nombre = "Soldado", costo = 6, vida = 140, dano = 18, velocidad = 25, espera = 0.55, escala = 1.4, alcance = 8, cava = 1 },
+	{ nombre = "Major", costo = 16, vida = 250, dano = 30, velocidad = 22, espera = 0.75, escala = 2.0, alcance = 11, cava = 1 },
+	{ nombre = "Supermajor", costo = 32, vida = 430, dano = 46, velocidad = 19, espera = 1.05, escala = 2.8, alcance = 15, area = true, cava = 1 },
 }
 
 Config.COLONIAS = {
@@ -36,7 +48,8 @@ Config.COLONIAS = {
 Config.BLOQUE = 6 -- studs por lado
 Config.ANCHO = 64 -- bloques por lado del mapa
 Config.PROFUNDO = 13 -- capas bajo tierra (la última es irrompible)
-Config.ALTO = 6 -- capas de aire donde se puede construir
+Config.ALTO = 9 -- capas sobre el suelo, para los cerros
+Config.TERRENO_SUAVE = true -- false regresa el mapa de cubos
 Config.EXCAVAR = false -- decidido: no se cava ni se pone tierra
 Config.TIERRA_MAXIMA = 30
 Config.ESPERA_CAVAR = 0.25
@@ -60,6 +73,8 @@ Config.TUNELES = {
 	{ { 9, 7, 6.2 }, { 7, 8.5, 6.8 }, { 5, 9, 7 } }, -- hacia la cría
 	{ { 17, 6.5, 6 }, { 19.5, 8, 5.6 }, { 22, 7, 5.6 } }, -- hacia la despensa
 	{ { 6, 32, -1 }, { 6, 29, 2.5 }, { 5.5, 25, 6 }, { 7, 21.5, 9.3 }, { 9, 21, 10 }, radio = 2.1, trasera = true }, -- entrada trasera, directo a la reina
+	{ { 37.9, 12.4, -1 }, { 45.2, 17.8, -1 }, { 50.6, 25.1, -1 }, radio = 1.9, piso = 0 }, -- cruza la cresta a nivel del suelo
+	{ { 19.5, 30.8, -1 }, { 22, 31, 2 }, { 26, 31, 4.5 }, { 31.5, 31.5, 5.6 }, radio = 1.9 }, -- baja a la cueva del centro
 }
 Config.ENTRADA_TRASERA = false -- true abre la segunda entrada y los bots la usan
 Config.BOCA_TRASERA = { i = 6, k = 31 }
@@ -71,11 +86,28 @@ Config.CAMARAS = {
 	nacimiento = { i = 13, k = 24.5, capa = 9.8, ri = 4.5, rk = 3, rc = 2.6 }, -- detrás de la reina
 	cria = { i = 4.5, k = 9, capa = 6.8, ri = 3, rk = 3.2, rc = 1.9 },
 	despensa = { i = 22.5, k = 7, capa = 5.6, ri = 3.2, rk = 3, rc = 1.9 },
+	cueva = { i = 31.5, k = 31.5, capa = 5.7, ri = 5, rk = 5, rc = 1.7 }, -- neutral, debajo de la colina
 }
+-- superficie. Todo se escribe para un lado y se repite girado en el otro
+Config.PLANOS = { { 15, 15, 8 }, { 31.5, 31.5, 5 }, { 53.4, 9.6, 5 } } -- zonas parejas: { i, k, radio }
+Config.PIEZAS = { -- { modelo, i, k, giro en grados }
+	{ "TroncoHueco", 53.4, 9.6, 45 },
+	{ "PiedraEscalable", 29, 19.5, 20 }, { "PiedraEscalable", 5, 30, 75 },
+	{ "PastoAlto", 25, 14, 0 }, { "PastoAlto", 13, 31, 40 }, { "PastoAlto", 34, 6, 80 }, { "PastoAlto", 5, 38, 10 }, { "PastoAlto", 26.5, 23.5, 60 },
+}
+Config.LUCES_NEUTRALES = { { 28.5, 34, 6 }, { 29, 29, 6 }, { 24, 31, 3 }, { 42, 16.5, 0 }, { 46.5, 21, 0 } }
+Config.RADIO_PASTO = 15 -- studs desde el centro de cada mata donde una hormiga queda escondida
 -- donde aparecen jugadores y bots
 Config.APARICION = { i = 13, k = 24.5, capa = 10 }
 -- por donde caminan los bots: rodean a su reina y suben
-Config.RUTA_SALIDA = { { 10, 22 }, { 11, 18 }, { 12, 17 }, { 9, 14 }, { 9, 11 }, { 11, 8 }, { 14, 9 }, { 13, 12 }, { 15, 15 }, { 15, 21 } }
+-- (el tercer número es la capa: lo usa el tutorial para poner las luces guía)
+Config.RUTA_SALIDA = { { 10, 22, 10 }, { 11, 18, 10 }, { 12, 17, 10 }, { 9, 14, 9 }, { 9, 11, 7.5 }, { 11, 8, 6.5 }, { 14, 9, 5.5 }, { 13, 12, 4 }, { 15, 15, 2 }, { 15, 21, -2 } }
+-- formas de cruzar la cresta, vistas desde la colonia 1
+Config.PASOS = {
+	{ { 31.5, 31.5 }, peso = 2 },
+	{ { 37.9, 12.4 }, { 45.2, 17.8 }, { 50.6, 25.1 }, peso = 1 },
+	{ { 12.4, 37.9 }, { 17.8, 45.2 }, { 25.1, 50.6 }, peso = 1 },
+}
 Config.RUTA_ATAQUE = { { 15, 21 }, { 15, 15 }, { 13, 12 }, { 14, 9 }, { 11, 8 }, { 9, 11 }, { 9, 14 }, { 12, 17 }, { 13, 18 } }
 -- por la entrada trasera
 Config.RUTA_SALIDA_TRASERA = { { 9, 22 }, { 7, 21.5 }, { 5.5, 25 }, { 6, 29 }, { 6, 33 } }
@@ -95,13 +127,34 @@ function Config.puntoCercano(raiz, tipo, escala, desde)
 	return raiz.Position + atras * math.clamp((desde - raiz.Position):Dot(atras), 0, 5.5 * escala)
 end
 
+-- true si "d" (vector hacia el enemigo) queda enfrente de la hormiga. No cuenta la altura
+function Config.deFrente(raiz, d)
+	local a, m = Vector3.new(d.X, 0, d.Z), raiz.CFrame.LookVector * Vector3.new(1, 0, 1)
+	return a.Magnitude < 0.3 or (m.Magnitude > 0.01 and a.Unit:Dot(m.Unit) > Config.CONO_MORDIDA)
+end
+
+-- true si el punto está dentro de una mata de pasto alto
+function Config.enPasto(pos)
+	if pos.Y < -3 then return false end
+	for _, p in Config.PIEZAS do
+		if p[1] == "PastoAlto" then
+			for c = 1, 2 do
+				local d = pos - Config.punto(c, p[2], p[3], 0)
+				if d.X * d.X + d.Z * d.Z < Config.RADIO_PASTO ^ 2 then return true end
+			end
+		end
+	end
+	return false
+end
+
 -- true si hay un cubo enfrente, mirando al centro y a los dos hombros
 function Config.hayPared(raiz, dir, escala, filtro)
 	local d = dir.Unit
 	local lado = Vector3.new(-d.Z, 0, d.X) * 0.95 * escala
 	local base = raiz.Position - Vector3.new(0, 0.9 * escala, 0)
 	for n = -1, 1 do
-		if workspace:Raycast(base + lado * n, d * (1.6 * escala + 1), filtro) then return true end
+		local t = workspace:Raycast(base + lado * n, d * (1.6 * escala + 1), filtro)
+		if t and t.Normal.Y < 0.55 then return true end -- una loma se camina; un muro se trepa
 	end
 	return false
 end

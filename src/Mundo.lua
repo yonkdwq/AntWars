@@ -1,6 +1,8 @@
--- Mundo de cubos. Guarda todas las celdas en memoria, pero solo crea las piezas
--- que se ven (las que tocan aire), para que no pese.
+--!native
+-- El mapa. Se calcula en una cuadrícula de celdas y se dibuja de dos formas:
+-- terreno suave de Roblox (Config.TERRENO_SUAVE) o cubos, creando solo los que tocan aire.
 local Config = require(game.ReplicatedStorage.Config)
+local Piezas = require(game.ServerScriptService.Piezas)
 local B, W, ALTO = Config.BLOQUE, Config.ANCHO, Config.ALTO
 local CAPAS = ALTO + Config.PROFUNDO
 local AIRE, PASTO, TIERRA, HONDA, PIEDRA, REAL, MADRE = 0, 1, 2, 3, 4, 5, 6
@@ -45,6 +47,7 @@ local function visible(idx)
 end
 
 local function refrescar(idx)
+	if Config.TERRENO_SUAVE then return end
 	local t = buffer.readu8(tipos, idx)
 	local p = piezas[idx]
 	if t == AIRE or not visible(idx) then
@@ -71,56 +74,98 @@ local function refrescar(idx)
 	end
 end
 
+-- suelo de la superficie, en capas sobre y = 0. Es igual para las dos colonias (girado 180 grados)
+local function suave(x, a, b)
+	local t = math.clamp((x - a) / (b - a), 0, 1)
+	return t * t * (3 - 2 * t)
+end
+local function ruidoJusto(i, k, f, s)
+	return math.noise(i * f, k * f, s) + math.noise((W - 1 - i) * f, (W - 1 - k) * f, s)
+end
+local function altura(i, k)
+	local h = math.clamp(0.4 + ruidoJusto(i, k, 0.085, 3.3) * 2.6, -0.3, 3)
+	-- la cresta separa los dos nidos: se cruza por el centro, por sus túneles o por los troncos
+	local m = (W - 1) / 2
+	local u, v = (i + k - 2 * m) / math.sqrt(2), math.abs(i - k) / math.sqrt(2)
+	local cresta = (5.6 + ruidoJusto(i, k, 0.16, 8.1) * 1.3) * math.exp(-(u / 5.2) ^ 2) * suave(v, 6.5, 12) * (1 - suave(v, 25, 29))
+	h = math.max(h, cresta)
+	for _, p in Config.PLANOS do
+		for c = 1, 2 do
+			local pi, pk = if c == 1 then p[1] else W - 1 - p[1], if c == 1 then p[2] else W - 1 - p[2]
+			h *= suave(math.sqrt((i - pi) ^ 2 + (k - pk) ^ 2), p[3], p[3] + 5)
+		end
+	end
+	return h
+end
+
+local densidad = buffer.create(W * W * CAPAS) -- 0 = aire, 255 = lleno. Le da la forma al terreno suave
+local alturas = {}
+
 local function generar()
 	local rng = Random.new(11)
-	buffer.fill(tipos, 0, AIRE)
-	for capa = 1, Config.PROFUNDO do
-		for k = 0, W - 1 do
-			for i = 0, W - 1 do
-				local t = if capa == 1 then PASTO elseif capa <= 4 then TIERRA else HONDA
-				local r = rng:NextNumber()
-				if capa == Config.PROFUNDO then t = MADRE
-				elseif capa > 1 and r < capa * 0.008 then t = PIEDRA end
-				buffer.writeu8(tipos, indice(i, k, capa), t)
+	-- ruido suave: hace irregulares las orillas, como tierra excavada
+	local function ruido(i, k, capa) return math.noise(i * 0.43, k * 0.43, capa * 0.43 + 5) end
+	for k = 0, W - 1 do
+		for i = 0, W - 1 do
+			local h = altura(i, k)
+			-- montículo de tierra sacada, más alto cerca del hoyo
+			local monte = 0
+			for c = 1, 2 do
+				local ii, kk = if c == 1 then i else W - 1 - i, if c == 1 then k else W - 1 - k
+				local d = math.sqrt((ii - 15) ^ 2 + (kk - 14.5) ^ 2) + ruido(ii, kk, 0) * 2.4
+				monte = math.max(monte, math.clamp((6.4 - d) * 0.8, 0, 2.4))
+			end
+			h = math.max(h, monte)
+			alturas[i + k * W] = h
+			for capa = 1 - ALTO, Config.PROFUNDO do
+				local idx = indice(i, k, capa)
+				local lleno = math.clamp(h + capa, 0, 1)
+				local t = AIRE
+				if lleno >= 0.5 then
+					local arriba = h + capa - 1 < 0.5
+					t = if arriba then (if monte > 0.4 then TIERRA else PASTO) elseif capa <= 4 then TIERRA else HONDA
+					if capa == Config.PROFUNDO then t = MADRE
+					elseif capa > 1 and rng:NextNumber() < capa * 0.008 then t = PIEDRA end
+				end
+				buffer.writeu8(tipos, idx, t)
+				buffer.writeu8(densidad, idx, math.round(lleno * 255))
 			end
 		end
 	end
-	local function poner(c, i, k, capa, t)
+	local function lugar(c, i, k, capa)
 		if c == 2 then i, k = W - 1 - i, W - 1 - k end
-		local idx = indice(i, k, capa)
-		if idx then buffer.writeu8(tipos, idx, t) end
+		return indice(i, k, capa)
 	end
-	-- ruido suave: hace irregulares las orillas, como tierra excavada
-	local function ruido(i, k, capa) return math.noise(i * 0.43, k * 0.43, capa * 0.43 + 5) end
-	local function dentro(cam, i, k, capa, extra)
+	local function llenar(idx, t)
+		buffer.writeu8(tipos, idx, t)
+		buffer.writeu8(densidad, idx, 255)
+	end
+	-- resto = cuánto de la celda queda lleno (menos de la mitad cuenta como aire)
+	local function vaciar(idx, resto)
+		if not idx or resto >= 1 then return end
+		buffer.writeu8(densidad, idx, math.min(buffer.readu8(densidad, idx), math.round(math.max(0, resto) * 255)))
+		if resto <= 0.5 then buffer.writeu8(tipos, idx, AIRE) end
+	end
+	-- menor que 0.5 = dentro de la cámara
+	local function pared(cam, i, k, capa, extra)
+		if capa > math.floor(cam.capa + 1.4) + extra then return 1 end
 		local x, z, y = (i - cam.i) / (cam.ri + extra), (k - cam.k) / (cam.rk + extra), (capa - cam.capa) / (cam.rc + extra)
-		return x * x + y * y + z * z + ruido(i, k, capa) * 0.45 < 1 and capa <= math.floor(cam.capa + 1.4) + extra
+		local d = math.sqrt(math.max(0, x * x + y * y + z * z + ruido(i, k, capa) * 0.45))
+		return (d - 1) * cam.rc + 0.5
 	end
 	for c = 1, 2 do
-		-- montículo de tierra sacada, más alto cerca del hoyo
-		for i = 8, 22 do for k = 8, 22 do
-			local d = math.sqrt((i - 15) ^ 2 + (k - 14.5) ^ 2) + ruido(i, k, 0) * 2.4
-			local alto = if d < 3.4 then 2 elseif d < 5.2 then 1 else 0
-			for h = 1, alto do poner(c, i, k, 1 - h, TIERRA) end
-			if alto > 0 then poner(c, i, k, 1, TIERRA) end
-		end end
-		-- borde de tierra que marca la entrada trasera
-		local boca = Config.BOCA_TRASERA
-		if Config.ENTRADA_TRASERA then for i = boca.i - 5, boca.i + 5 do for k = boca.k - 5, boca.k + 5 do
-			local d = math.sqrt((i - boca.i) ^ 2 + (k - boca.k) ^ 2) + ruido(i, k, 0) * 1.5
-			if d < 4.4 then poner(c, i, k, 1, TIERRA) end
-			if d > 2.6 and d < 3.8 then poner(c, i, k, 0, TIERRA) end
-		end end end
 		-- cáscara dura alrededor de la reina
 		local reina, nacimiento = Config.CAMARAS.reina, Config.CAMARAS.nacimiento
 		for i = 5, 21 do for k = 13, 30 do for capa = 6, Config.PROFUNDO - 1 do
-			if dentro(reina, i, k, capa, 1.2) or dentro(nacimiento, i, k, capa, 1.2) then poner(c, i, k, capa, REAL) end
+			if pared(reina, i, k, capa, 1.2) < 0.5 or pared(nacimiento, i, k, capa, 1.2) < 0.5 then llenar(lugar(c, i, k, capa), REAL) end
 		end end end
 		-- cámaras
 		for _, cam in Config.CAMARAS do
-			for i = 1, 28 do for k = 1, 29 do for capa = 2, Config.PROFUNDO - 1 do
-				if dentro(cam, i, k, capa, 0) then poner(c, i, k, capa, AIRE) end
-			end end end
+			for i = math.floor(cam.i - cam.ri) - 2, math.ceil(cam.i + cam.ri) + 2 do
+				for k = math.floor(cam.k - cam.rk) - 2, math.ceil(cam.k + cam.rk) + 2 do
+					for capa = 2, Config.PROFUNDO - 1 do vaciar(lugar(c, i, k, capa), pared(cam, i, k, capa, 0)) end
+				end
+			end
 		end
 		-- túneles curvos: una "brocha" redonda que sigue cada camino
 		for _, t in Config.TUNELES do
@@ -129,11 +174,11 @@ local function generar()
 				local pasos = math.ceil((b - a).Magnitude * 3)
 				for s = 0, pasos do
 					local p = a:Lerp(b, s / pasos)
-					for i = math.floor(p.X) - 2, math.floor(p.X) + 3 do
-						for k = math.floor(p.Z) - 2, math.floor(p.Z) + 3 do
-							for capa = math.max(-3, math.floor(p.Y) - 2), math.min(Config.PROFUNDO - 1, math.floor(p.Y) + 3) do
+					for i = math.floor(p.X) - 3, math.floor(p.X) + 4 do
+						for k = math.floor(p.Z) - 3, math.floor(p.Z) + 4 do
+							for capa = math.max(1 - ALTO, math.floor(p.Y) - 3), math.min(t.piso or Config.PROFUNDO - 1, math.floor(p.Y) + 4) do
 								local r = (t.radio or Config.RADIO_TUNEL) + math.max(0, ruido(i, k, capa)) * 0.5
-								if (Vector3.new(i, capa, k) - p).Magnitude <= r then poner(c, i, k, capa, AIRE) end
+								vaciar(lugar(c, i, k, capa), (Vector3.new(i, capa, k) - p).Magnitude - r + 0.5)
 							end
 						end
 					end
@@ -142,15 +187,110 @@ local function generar()
 		end
 		-- los túneles muerden el piso de la reina: se rellena para que quede parejo
 		for i = 4, 22 do for k = 13, 29 do
-			local idx = if c == 1 then indice(i, k, Config.PROFUNDO - 1) else indice(W - 1 - i, W - 1 - k, Config.PROFUNDO - 1)
-			if buffer.readu8(tipos, idx) == AIRE then buffer.writeu8(tipos, idx, REAL) end
+			local idx = lugar(c, i, k, Config.PROFUNDO - 1)
+			if buffer.readu8(densidad, idx) < 255 then llenar(idx, REAL) end
 		end end
 	end
 end
 
+---------------------------------------------------------------- terreno suave
+local FUERA = 11 -- cubos de paisaje alrededor del mapa, para que no se vea el vacío
+local MATERIAL = {
+	[PASTO] = Enum.Material.Grass, [TIERRA] = Enum.Material.Ground, [HONDA] = Enum.Material.Mud,
+	[PIEDRA] = Enum.Material.Rock, [REAL] = Enum.Material.Sandstone, [MADRE] = Enum.Material.Basalt,
+}
+
+local function materialDe(i, k, capa)
+	if i < 0 or k < 0 or i >= W or k >= W then return if capa > 1 then Enum.Material.Ground else Enum.Material.Grass end
+	i, k, capa = math.clamp(i, 0, W - 1), math.clamp(k, 0, W - 1), math.clamp(capa, 1 - ALTO, Config.PROFUNDO)
+	for _, d in { { 0, 0, 0 }, { 0, 0, 1 }, { 0, 0, -1 }, { 1, 0, 0 }, { -1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 } } do
+		local idx = indice(i + d[1], k + d[2], capa + d[3])
+		local t = if idx then buffer.readu8(tipos, idx) else AIRE
+		if t ~= AIRE then return MATERIAL[t] end
+	end
+	return Enum.Material.Ground
+end
+
+-- pasa la cuadrícula a terreno de Roblox, mezclando cada celda con sus vecinas
+local function esculpir()
+	local terreno = workspace.Terrain
+	terreno:Clear()
+	for t, m in MATERIAL do terreno:SetMaterialColor(m, Config.TIPOS[t].color) end
+	local N, V = W + 2 * FUERA, 4
+	local total = CAPAS + 2 -- una capa de aire arriba y una llena abajo
+	local lleno = buffer.create(N * N * total)
+	for k = 0, N - 1 do
+		for i = 0, N - 1 do
+			local ii, kk = math.clamp(i - FUERA, 0, W - 1), math.clamp(k - FUERA, 0, W - 1)
+			local lejos = math.max(math.abs(i - FUERA - ii), math.abs(k - FUERA - kk))
+			local h = math.max(0, alturas[ii + kk * W]) + 6.5 * suave(lejos, 0, FUERA - 1) + math.noise(i * 0.13, k * 0.13, 1.7) * math.min(lejos, 5) * 0.7
+			for c = 0, total - 1 do
+				local v
+				if c == 0 then v = 0
+				elseif c == total - 1 then v = 255
+				elseif lejos == 0 then v = buffer.readu8(densidad, ii + kk * W + (c - 1) * W * W)
+				else v = math.round(math.clamp(h + c - ALTO, 0, 1) * 255) end
+				buffer.writeu8(lleno, i + k * N + c * N * N, v)
+			end
+		end
+	end
+	local medio = N * B // V // 2 -- cubitos de terreno desde el centro a la orilla
+	local yMin, yMax = -math.ceil(Config.PROFUNDO * B / V), math.floor(ALTO * B / V)
+	-- celda y peso para una coordenada del mundo ya en unidades de celda
+	local function partir(x, maximo)
+		local a = math.clamp(math.floor(x), 0, maximo - 2)
+		return a, math.clamp(x - a, 0, 1)
+	end
+	local leer = buffer.readu8
+	for x0 = -medio, medio - 1, 8 do
+		local mats, ocup = {}, {}
+		for x = x0, math.min(x0 + 7, medio - 1) do
+			local mx, ox = {}, {}
+			local px = (x + 0.5) * V / B + N / 2 - 0.5
+			local ia, wi = partir(px, N)
+			for y = yMin, yMax - 1 do
+				local my, oy = {}, {}
+				local capa = 0.5 - (y + 0.5) * V / B
+				local ca, wc = partir(capa + ALTO, total)
+				local base = ca * N * N
+				for z = -medio, medio - 1 do
+					local pz = (z + 0.5) * V / B + N / 2 - 0.5
+					local ka, wk = partir(pz, N)
+					local p = ia + ka * N + base
+					local q = p + N * N
+					local arriba = (leer(lleno, p) * (1 - wi) + leer(lleno, p + 1) * wi) * (1 - wk) + (leer(lleno, p + N) * (1 - wi) + leer(lleno, p + N + 1) * wi) * wk
+					local abajo = (leer(lleno, q) * (1 - wi) + leer(lleno, q + 1) * wi) * (1 - wk) + (leer(lleno, q + N) * (1 - wi) + leer(lleno, q + N + 1) * wi) * wk
+					local d = (arriba * (1 - wc) + abajo * wc) / 255
+					local o = math.clamp(0.5 + (d - 0.5) * 1.5, 0, 1)
+					if o > 0.02 then
+						table.insert(oy, o)
+						table.insert(my, materialDe(math.round(px) - FUERA, math.round(pz) - FUERA, math.round(capa)))
+					else
+						table.insert(oy, 0)
+						table.insert(my, Enum.Material.Air)
+					end
+				end
+				table.insert(mx, my)
+				table.insert(ox, oy)
+			end
+			table.insert(mats, mx)
+			table.insert(ocup, ox)
+		end
+		local region = Region3.new(Vector3.new(x0, yMin, -medio) * V, Vector3.new(x0 + #mats, yMax, medio) * V)
+		terreno:WriteVoxels(region, V, mats, ocup)
+		task.wait()
+	end
+end
+
+---------------------------------------------------------------- adornos
+local rayoPiso = RaycastParams.new()
+rayoPiso.FilterType = Enum.RaycastFilterType.Include
+
 -- punto del piso bajo (i, k) buscando hacia abajo desde "capa"
 function Mundo.piso(colonia, i, k, capa)
 	local p = Config.punto(colonia, i, k, capa) + Vector3.new(0, B / 2, 0)
+	local toque = workspace:Raycast(p, Vector3.new(0, -80, 0), rayoPiso)
+	if toque then return toque.Position end
 	local idx = Mundo.indiceDe(p)
 	while idx and buffer.readu8(tipos, idx) == AIRE do
 		p -= Vector3.new(0, B, 0)
@@ -158,31 +298,105 @@ function Mundo.piso(colonia, i, k, capa)
 	end
 	return Vector3.new(p.X, p.Y + B / 2, p.Z)
 end
-local function adornos(padre)
-	local function parte(props)
-		local p = Instance.new("Part")
-		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
-		p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
-		for x, v in props do p[x] = v end
-		p.Parent = padre
-		return p
+
+local function parte(padre, props)
+	local p = Instance.new("Part")
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+	p.Material = Enum.Material.SmoothPlastic
+	for x, v in props do p[x] = v end
+	p.Parent = padre
+	return p
+end
+
+-- pone una pieza de modelos/ en los dos lados del mapa
+local function colocar(nombre, i, k, giro, hundir, material, padre)
+	local molde = Piezas[nombre]
+	for c = 1, 2 do
+		local base = CFrame.new(Mundo.piso(c, i, k, 1 - ALTO) - Vector3.new(0, hundir, 0)) * CFrame.Angles(0, giro + (if c == 2 then math.pi else 0), 0)
+		local grupo = Instance.new("Model")
+		grupo.Name = nombre
+		for _, d in molde do
+			if typeof(d) == "table" then
+				parte(grupo, { Size = d[1], CFrame = base * d[2], Color = Color3.fromHex(string.format("%06X", d[3])), Material = material, CanCollide = molde.solido, CanQuery = molde.solido })
+			end
+		end
+		grupo.Parent = padre
 	end
+end
+
+local function plantas(padre)
+	local rng = Random.new(29)
+	local function color(a, b) return a:Lerp(b, rng:NextNumber()) end
+	-- lugar libre de la superficie; devuelve los dos puntos espejo
+	local function lugar(lejosNido)
+		while true do
+			local i, k = rng:NextNumber(1, W - 2), rng:NextNumber(1, W - 2)
+			local a, b = Mundo.piso(1, i, k, 1 - ALTO), Mundo.piso(2, i, k, 1 - ALTO)
+			local libre = Vector3.new(a.X, 0, a.Z).Magnitude > 30
+			for c = 1, 2 do
+				if ((a - Config.punto(c, 53.4, 9.6, 0)) * Vector3.new(1, 0, 1)).Magnitude < 36 then libre = false end -- los troncos
+				if ((a - Config.punto(c, 15, 15, 0)) * Vector3.new(1, 0, 1)).Magnitude < lejosNido then libre = false end
+			end
+			if libre and a.Y > -4 and b.Y > -4 then return { CFrame.new(a), CFrame.new(b) * CFrame.Angles(0, math.pi, 0) } end
+		end
+	end
+	local function giro() return CFrame.Angles(0, rng:NextNumber(0, 2 * math.pi), 0) end
+	for _ = 1, 9 do -- flores altas como árboles
+		local alto, g = rng:NextNumber(15, 26), giro() * CFrame.Angles(rng:NextNumber(-0.12, 0.12), 0, 0)
+		local petalo = ({ Color3.fromRGB(245, 240, 235), Color3.fromRGB(235, 130, 160), Color3.fromRGB(170, 130, 225), Color3.fromRGB(250, 205, 80) })[rng:NextInteger(1, 4)]
+		for _, l in lugar(50) do
+			local o = l * g
+			local verde = Color3.fromRGB(85, 140, 60)
+			parte(padre, { Name = "Tallo", Size = Vector3.new(1.1, alto, 1.1), CFrame = o * CFrame.new(0, alto / 2 - 0.5, 0), Color = verde })
+			for lado = -1, 1, 2 do
+				parte(padre, { Name = "Hoja", Size = Vector3.new(6, 0.4, 2.6), CFrame = o * CFrame.new(2.8 * lado, alto * 0.3, 0) * CFrame.Angles(0, 0, 0.5 * lado), Color = verde })
+			end
+			for n = 1, 5 do
+				parte(padre, { Name = "Petalo", Size = Vector3.new(2.8, 0.6, 4.4), CFrame = o * CFrame.new(0, alto, 0) * CFrame.Angles(0, n * math.pi * 0.4, 0) * CFrame.new(0, 0, -3) * CFrame.Angles(0.25, 0, 0), Color = petalo })
+			end
+			parte(padre, { Name = "Centro", Size = Vector3.new(3, 1.4, 3), CFrame = o * CFrame.new(0, alto + 0.2, 0), Color = if petalo.G > 0.75 and petalo.B < 0.5 then Color3.fromRGB(120, 75, 35) else Color3.fromRGB(245, 190, 60) })
+		end
+	end
+	for _ = 1, 55 do -- matitas
+		local tono = color(Color3.fromRGB(85, 140, 50), Color3.fromRGB(140, 180, 75))
+		local hojas = {}
+		for n = 1, 3 do hojas[n] = { rng:NextNumber(3.5, 8), CFrame.Angles(0, n * 2.1 + rng:NextNumber(), 0) * CFrame.Angles(rng:NextNumber(0.1, 0.4), 0, 0) } end
+		for _, l in lugar(38) do
+			for _, h in hojas do parte(padre, { Name = "Mata", Size = Vector3.new(1, h[1], 0.4), CFrame = l * h[2] * CFrame.new(0, h[1] / 2 - 0.4, 0), Color = tono, CastShadow = false }) end
+		end
+	end
+	for _ = 1, 16 do -- hojas secas
+		local tono, tam, g = color(Color3.fromRGB(165, 95, 45), Color3.fromRGB(200, 155, 70)), rng:NextNumber(6, 11), giro() * CFrame.Angles(rng:NextNumber(-0.15, 0.15), 0, rng:NextNumber(-0.15, 0.15))
+		for _, l in lugar(38) do
+			parte(padre, { Name = "HojaSeca", Size = Vector3.new(tam, 0.3, tam * 0.55), CFrame = l * g * CFrame.new(0, 0.3, 0), Color = tono })
+			parte(padre, { Name = "HojaSeca", Size = Vector3.new(tam * 1.2, 0.35, 0.4), CFrame = l * g * CFrame.new(0, 0.36, 0), Color = tono:Lerp(Color3.new(), 0.3) })
+		end
+	end
+	for _ = 1, 26 do -- piedritas
+		local tam, g, tono = Vector3.new(rng:NextNumber(1, 3.5), rng:NextNumber(0.8, 2), rng:NextNumber(1, 3)), giro(), color(Color3.fromRGB(125, 122, 116), Color3.fromRGB(165, 160, 150))
+		for _, l in lugar(32) do parte(padre, { Name = "Piedrita", Size = tam, CFrame = l * g, Color = tono, Material = Enum.Material.Slate }) end
+	end
+end
+
+local function adornos(padre)
 	for c, col in Config.COLONIAS do
-		local function hongo(i, k, capa)
+		local function hongo(i, k, capa, brillo)
 			local pos = Mundo.piso(c, i, k, capa)
-			parte({ Name = "Tallo", Size = Vector3.new(0.8, 2, 0.8), Position = pos + Vector3.new(0, 1, 0), Color = Color3.fromRGB(225, 215, 190) })
-			local copa = parte({ Name = "Copa", Size = Vector3.new(2.4, 1.2, 2.4), Position = pos + Vector3.new(0, 2.6, 0), Color = col.brillo:Lerp(Color3.new(), 0.3), Material = Enum.Material.Neon, CastShadow = false })
+			parte(padre, { Name = "Tallo", Size = Vector3.new(0.8, 2.4, 0.8), Position = pos + Vector3.new(0, 1, 0), Color = Color3.fromRGB(225, 215, 190) })
+			local copa = parte(padre, { Name = "Copa", Size = Vector3.new(2.4, 1.2, 2.4), Position = pos + Vector3.new(0, 2.6, 0), Color = brillo:Lerp(Color3.new(), 0.3), Material = Enum.Material.Neon, CastShadow = false })
 			local luz = Instance.new("PointLight")
-			luz.Color = col.brillo:Lerp(Color3.new(1, 0.93, 0.82), 0.8)
+			luz.Color = brillo:Lerp(Color3.new(1, 0.93, 0.82), 0.8)
 			luz.Range, luz.Brightness = 40, 1.1
 			luz.Parent = copa
 		end
 		for _, h in { { 10, 5, 6 }, { 16, 5, 6 }, { 14, 8, 6 }, { 4, 8, 7 }, { 6, 10, 7 }, { 22, 6, 6 }, { 24, 8, 6 }, { 9, 19, 10 }, { 17, 19, 10 }, { 11, 23, 10 }, { 15, 23, 10 }, { 13, 12, 4 }, { 9, 12, 8 } } do
-			hongo(h[1], h[2], h[3])
+			hongo(h[1], h[2], h[3], col.brillo)
 		end
+		for _, h in Config.LUCES_NEUTRALES do hongo(h[1], h[2], h[3], Color3.fromRGB(120, 235, 190)) end
 		for i = 3, 6 do for k = 8, 10 do
-			parte({ Name = "Huevo", Size = Vector3.new(1.4, 1.4, 2.4), Position = Mundo.piso(c, i, k, 7) + Vector3.new(0, 0.7, 0), Color = Color3.fromRGB(240, 232, 210) })
-			parte({ Name = "Reserva", Size = Vector3.one * 2, Position = Mundo.piso(c, i + 18, k - 2, 6) + Vector3.new(0, 1, 0), Color = Color3.fromRGB(120, 180, 60) })
+			parte(padre, { Name = "Huevo", Size = Vector3.new(1.4, 1.4, 2.4), Position = Mundo.piso(c, i, k, 7) + Vector3.new(0, 0.7, 0), Color = Color3.fromRGB(240, 232, 210) })
+			parte(padre, { Name = "Reserva", Size = Vector3.one * 2, Position = Mundo.piso(c, i + 18, k - 2, 6) + Vector3.new(0, 1, 0), Color = Color3.fromRGB(120, 180, 60) })
 		end end
 		local s = Instance.new("SpawnLocation")
 		s.Name = "Aparicion" .. c
@@ -193,9 +407,30 @@ local function adornos(padre)
 		s.CFrame = CFrame.new(Mundo.piso(c, a.i, a.k, a.capa) + Vector3.new(0, 1, 0)) * CFrame.Angles(0, if c == 1 then 0 else math.pi, 0) -- mirando a la reina
 		s.Parent = padre
 	end
+	-- la colina: el disco cambia de color según quién la tiene
+	local centroMapa = (W - 1) / 2
+	parte(padre, { Name = "Colina", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.5, Config.COLINA_RADIO * 2, Config.COLINA_RADIO * 2),
+		CFrame = CFrame.new(Mundo.piso(1, centroMapa, centroMapa, 1 - ALTO) + Vector3.new(0, 0.15, 0)) * CFrame.Angles(0, 0, math.pi / 2),
+		Color = Color3.fromRGB(235, 235, 225), Material = Enum.Material.Neon, Transparency = 0.7, CastShadow = false })
+	-- postes en la orilla: el pasto tapa el disco cuando lo ves desde el suelo
+	local marcas = Instance.new("Folder")
+	marcas.Name = "Marcas"
+	marcas.Parent = padre
+	for n = 1, 12 do
+		local a, celda = n * math.pi / 6, Config.COLINA_RADIO / B
+		parte(marcas, { Name = "Marca", Size = Vector3.new(1.4, 7, 1.4), Color = Color3.fromRGB(235, 235, 225), Material = Enum.Material.Neon, CastShadow = false,
+			CFrame = CFrame.new(Mundo.piso(1, centroMapa + math.cos(a) * celda, centroMapa + math.sin(a) * celda, 1 - ALTO) + Vector3.new(0, 2.5, 0)) * CFrame.Angles(0, -a, 0) })
+	end
+	plantas(padre)
+	-- las piezas sólidas van en "Mundo" para que los rayos las vean como pared
+	for _, p in Config.PIEZAS do
+		local solido = Piezas[p[1]].solido
+		colocar(p[1], p[2], p[3], math.rad(p[4]), if solido then 1.2 else 0.5,
+			if p[1] == "TroncoHueco" then Enum.Material.Wood elseif solido then Enum.Material.Slate else Enum.Material.SmoothPlastic, if solido then carpeta else padre)
+	end
 	local lado = W * B
 	for _, d in { Vector3.new(1, 0, 0), Vector3.new(-1, 0, 0), Vector3.new(0, 0, 1), Vector3.new(0, 0, -1) } do
-		parte({ Name = "Borde", Transparency = 1, CanCollide = true, Size = Vector3.new(math.abs(d.Z) * lado + 4, 240, math.abs(d.X) * lado + 4), Position = d * (lado / 2 + 2) + Vector3.new(0, 40, 0) })
+		parte(padre, { Name = "Borde", Transparency = 1, CanCollide = true, Size = Vector3.new(math.abs(d.Z) * lado + 4, 240, math.abs(d.X) * lado + 4), Position = d * (lado / 2 + 2) + Vector3.new(0, 40, 0) })
 	end
 end
 
@@ -210,23 +445,28 @@ function Mundo.construir()
 	local mapa = Instance.new("Folder")
 	mapa.Name = "Mapa"
 	mapa.Parent = workspace
+	rayoPiso.FilterDescendantsInstances = { carpeta, workspace.Terrain }
 	generar()
 	original = buffer.create(buffer.len(tipos))
 	buffer.copy(original, 0, tipos)
-	adornos(mapa)
 	local n = 0
-	for idx = 0, W * W * CAPAS - 1 do
-		if buffer.readu8(tipos, idx) ~= AIRE then
-			refrescar(idx)
-			if piezas[idx] then
-				n += 1
-				if n % 1000 == 0 then task.wait() end
+	if Config.TERRENO_SUAVE then
+		esculpir()
+	else
+		workspace.Terrain:Clear()
+		for idx = 0, W * W * CAPAS - 1 do
+			if buffer.readu8(tipos, idx) ~= AIRE then
+				refrescar(idx)
+				if piezas[idx] then
+					n += 1
+					if n % 1000 == 0 then task.wait() end
+				end
 			end
 		end
 	end
+	adornos(mapa)
 	return n
 end
-
 -- deja el mapa como al inicio, tocando solo lo que cambió
 function Mundo.restaurar()
 	local lista = cambiadas
