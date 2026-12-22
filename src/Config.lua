@@ -3,16 +3,20 @@ local Config = {}
 
 Config.DURACION_PARTIDA = 600 -- segundos
 Config.BOTS_POR_COLONIA = 5
-Config.BICHOS = 18
+Config.BICHOS = 0 -- apagados mientras afinamos el PvP (antes 18)
 Config.COMIDA_ACTIVA = false -- apagada; se guarda para la especie que la use
 Config.COMIDAS = 22
 Config.VIDA_REINA = 1500
+
+Config.EMPUJE = 40 -- qué tanto avienta una mordida
+Config.MARGEN_MORDIDA = 2 -- studs extra de hitbox para las mordidas de jugadores
+Config.MARGEN_APUNTADO = 4 -- studs extra para marcar y acercarse al enemigo
 
 Config.ADN_COMIDA = 2
 Config.DANO_REINA_POR_ADN = 60 -- cada tanto daño a la reina = 1 ADN
 Config.ADN_ASISTENCIA = 2
 Config.ADN_JUGADOR = 3 -- más la mitad de lo que costó la forma de la víctima
-Config.ADN_BOT = 2
+Config.ADN_BOT = 3
 
 -- costo = ADN para llegar a esa forma desde la anterior. cava = fuerza contra bloques
 Config.FORMAS = {

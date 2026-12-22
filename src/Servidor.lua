@@ -123,7 +123,15 @@ local function danar(atacante, victima, cantidad)
 			darADN(atacante.jugador, ganado, "dañaste a la reina")
 		end
 	end
-	Golpe:FireAllClients(victima.modelo, math.max(1, math.floor(cantidad)), atacante.jugador)
+	Golpe:FireAllClients(victima.modelo, math.max(1, math.floor(cantidad)), atacante.jugador, atacante.raiz.Position)
+	-- empujón: a los NPC aquí; el de los jugadores lo aplica su propio cliente
+	if victima.tipo == "bot" then
+		local d = victima.raiz.Position - atacante.raiz.Position
+		d = Vector3.new(d.X, 0, d.Z)
+		if d.Magnitude > 0.1 then
+			victima.raiz.AssemblyLinearVelocity = d.Unit * Config.EMPUJE / victima.modelo:GetAttribute("Escala") + Vector3.new(0, 12, 0)
+		end
+	end
 	if victima.tipo == "reina" and os.clock() - (victima.alerta or 0) > 12 then
 		victima.alerta = os.clock()
 		for _, j in Players:GetPlayers() do
@@ -172,7 +180,7 @@ Morder.OnServerEvent:Connect(function(jugador)
 		if otra.colonia ~= u.colonia and not otra.muerta then
 			local d = otra.raiz.Position - u.raiz.Position
 			local dist = d.Magnitude - radio(otra)
-			if dist < f.alcance and (dist < 1.5 or d.Unit:Dot(mira) > 0.25) and despejado(u, otra) then
+			if dist < f.alcance + Config.MARGEN_MORDIDA and (dist < 1.5 or d.Unit:Dot(mira) > 0) and despejado(u, otra) then
 				table.insert(blancos, { u = otra, d = dist })
 			end
 		end
@@ -522,7 +530,7 @@ local function nuevaRonda()
 		j:SetAttribute("Forma", 1)
 		if j:GetAttribute("Colonia") then task.spawn(aparecer, j) end
 	end
-	avisarTodos("Consigue ADN, evoluciona y mata a la reina enemiga", Color3.new(1, 1, 1))
+	avisarTodos("Mata hormigas enemigas, crece con su ADN y ve por su reina", Color3.new(1, 1, 1))
 end
 
 Players.PlayerAdded:Connect(entrar)

@@ -30,7 +30,7 @@ RemoteEvents en `ReplicatedStorage.Remotos`, creados por `Servidor.lua`:
 | `Evolucionar` | cliente a servidor | ninguno |
 | `Cavar`, `Poner` | cliente a servidor | `Vector3`, centro del cubo |
 | `Aviso` | servidor a cliente | texto, `Color3` |
-| `Golpe` | servidor a cliente | modelo, cantidad, jugador que pegó (o nil) |
+| `Golpe` | servidor a cliente | modelo, cantidad, jugador que pegó (o nil), `Vector3` de quien pegó |
 | `Rompio` | servidor a cliente | `Vector3`, `Color3` |
 
 Atributos que el cliente puede leer. Solo el servidor los escribe:

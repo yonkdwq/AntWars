@@ -11,6 +11,8 @@ La meta es que funcione, divierta y no tenga errores antes de agregar contenido.
 - 2 colonias, 1 reina por hormiguero. Gana quien mata a la reina enemiga.
 - El mundo es de cubos: eliges cuál quitar y dónde poner tierra. Cavar ayuda, no es obligatorio.
 - El ADN sale de cazar bichos, matar hormigas y dañar a la reina.
+- Los bichos neutrales están apagados mientras se afina el PvP (`Config.BICHOS = 0`).
+- Morder y cavar usan el mismo botón para que sea simple en celular. El enemigo siempre tiene prioridad, y un clic que empezó en pelea no cava hasta soltarlo.
 - La recolección de comida está apagada (`Config.COMIDA_ACTIVA = false`). El código se conserva para Atta.
 - Las 4 formas (Obrera, Soldado, Major, Supermajor) son provisionales. No diseñar castas todavía.
 - No hay botón de correr ni cristales de ADN. Se quitaron a propósito.
@@ -49,7 +51,7 @@ explicable en una frase corta.
 
 | Acción | PC |
 |---|---|
-| Morder / quitar el cubo marcado | Clic (mantener) |
+| Morder al enemigo marcado; si no hay enemigo cerca, cavar | Clic (mantener) |
 | Poner tierra | F o R |
 | Evolucionar | E |
 | Trepar | Caminar contra un muro |

@@ -57,7 +57,7 @@ local tierraTexto = texto({ Position = UDim2.new(0.5, 162, 1, -16), AnchorPoint 
 local botonEvo = redondo(crear("TextButton", { Name = "Evolucionar", Position = UDim2.new(0.5, 0, 1, -100), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(260, 40),
 	BackgroundColor3 = Color3.fromRGB(150, 95, 210), TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 18, Visible = false }))
 local ayuda = texto({ Position = UDim2.new(0, 14, 1, -14), AnchorPoint = Vector2.new(0, 1), Size = UDim2.fromOffset(300, 90), TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Bottom,
-	Text = "Clic: morder / quitar el cubo marcado\nF o R: poner tierra\nE: evolucionar\nCamina contra un muro para trepar", Font = Enum.Font.GothamMedium })
+	Text = "Clic: morder al enemigo marcado; si no hay, cavar\nF o R: poner tierra\nE: evolucionar\nCamina contra un muro para trepar", Font = Enum.Font.GothamMedium })
 local avisos = crear("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0.5, 0, 0, 70), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(600, 200) })
 crear("UIListLayout", { HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 2) }, avisos)
 
@@ -88,7 +88,12 @@ end
 
 ---------------------------------------------------------------- acciones
 local ultimaMordida = 0
+local soloTactil = UIS.TouchEnabled and not UIS.MouseEnabled
 local mordiendo = false
+local peleando = false -- si el clic empezó en pelea, no cava hasta que lo sueltes
+local ultimoEnemigo = 0 -- última vez que hubo un enemigo al alcance
+local objetivo -- enemigo marcado: a ese le va la mordida
+local giroHasta = 0
 local impulsos = {} -- [modelo] = momento de la última mordida
 
 local function miCuerpo()
@@ -112,6 +117,18 @@ local function morder()
 	if os.clock() - ultimaMordida < f.espera then return end
 	ultimaMordida = os.clock()
 	impulsos[m] = os.clock()
+	if objetivo then
+		-- voltear hacia el enemigo y dar un pasito si está justo fuera de alcance
+		local d = objetivo.Position - r.Position
+		local dir = Vector3.new(d.X, 0, d.Z)
+		if dir.Magnitude > 0.1 then
+			giroHasta = os.clock() + 0.25
+			r.CFrame = CFrame.lookAt(r.Position, r.Position + dir)
+			if dir.Magnitude > f.alcance * 0.7 then
+				r.AssemblyLinearVelocity = dir.Unit * 45 + Vector3.new(0, r.AssemblyLinearVelocity.Y, 0)
+			end
+		end
+	end
 	sonido("rbxasset://sounds/swordslash.wav", 0.35, 1.7 / f.escala ^ 0.6, r)
 	R.Morder:FireServer()
 end
@@ -130,34 +147,55 @@ local function apuntar()
 	apuntado, cara = nil, nil
 	local m, _, r = miCuerpo()
 	if m then
-		local p = if toque and os.clock() < toqueHasta then toque else UIS:GetMouseLocation()
-		local rayoCam = workspace.CurrentCamera:ViewportPointToRay(p.X, p.Y)
-		local t = workspace:Raycast(rayoCam.Origin, rayoCam.Direction * 150, rayoMundo)
+		local tocando = toque and os.clock() < toqueHasta
+		local t
+		if soloTactil and not tocando then
+			-- con el botón en celular: el cubo que la hormiga tiene enfrente
+			t = workspace:Raycast(r.Position, r.CFrame.LookVector * Config.alcanceBloque(m:GetAttribute("Escala") or 1), rayoMundo)
+		else
+			local p = if tocando then toque else UIS:GetMouseLocation()
+			local rayoCam = workspace.CurrentCamera:ViewportPointToRay(p.X, p.Y)
+			t = workspace:Raycast(rayoCam.Origin, rayoCam.Direction * 150, rayoMundo)
+		end
 		if t and (t.Instance.Position - r.Position).Magnitude <= Config.alcanceBloque(m:GetAttribute("Escala") or 1) then
 			apuntado, cara = t.Instance, t.Normal
 		end
 	end
-	marco.Adornee = apuntado
+	marco.Adornee = if objetivo then nil else apuntado -- no estorbar en plena pelea
 end
 
-local function hayEnemigo()
+-- marca al enemigo más cercano, dando preferencia al que está bajo el cursor
+local marcaEnemigo = crear("Highlight", { FillTransparency = 1, OutlineColor = Color3.fromRGB(255, 70, 50), DepthMode = Enum.HighlightDepthMode.Occluded, Enabled = false }, gui)
+local function buscarObjetivo()
+	objetivo = nil
 	local m, _, r = miCuerpo()
-	if not m then return false end
-	local f = Config.FORMAS[yo:GetAttribute("Forma")]
-	for _, o in CollectionService:GetTagged("Hormiga") do
-		local h, raiz = o:FindFirstChildOfClass("Humanoid"), o:FindFirstChild("HumanoidRootPart")
-		if o ~= m and h and raiz and h.Health > 0 and o:IsDescendantOf(workspace) and o:GetAttribute("Colonia") ~= yo:GetAttribute("Colonia") then
-			local d = raiz.Position - r.Position
-			if d.Magnitude - 1.6 * (o:GetAttribute("Escala") or 1) < f.alcance and d.Unit:Dot(r.CFrame.LookVector) > 0.2 then return true end
+	local mejor, modelo
+	if m then
+		local alcance = Config.FORMAS[yo:GetAttribute("Forma")].alcance + Config.MARGEN_APUNTADO
+		local raton = UIS:GetMouseLocation()
+		for _, o in CollectionService:GetTagged("Hormiga") do
+			local h, raiz = o:FindFirstChildOfClass("Humanoid"), o:FindFirstChild("HumanoidRootPart")
+			if o ~= m and h and raiz and h.Health > 0 and o:IsDescendantOf(workspace) and o:GetAttribute("Colonia") ~= yo:GetAttribute("Colonia") then
+				local d = raiz.Position - r.Position
+				local dist = d.Magnitude - 1.6 * (o:GetAttribute("Escala") or 1)
+				if dist < alcance and not workspace:Raycast(r.Position, d, rayoMundo) then
+					local p, enPantalla = workspace.CurrentCamera:WorldToViewportPoint(raiz.Position)
+					local lejosDelCursor = if soloTactil then 0 elseif enPantalla then (Vector2.new(p.X, p.Y) - raton).Magnitude / 60 else 20
+					local puntos = dist + math.min(lejosDelCursor, 12)
+					if not mejor or puntos < mejor then mejor, objetivo, modelo = puntos, raiz, o end
+				end
+			end
 		end
 	end
-	return false
+	marcaEnemigo.Adornee = modelo
+	marcaEnemigo.Enabled = modelo ~= nil
+	if objetivo then ultimoEnemigo = os.clock() end
 end
 
 local ultimoBloque = 0
 local function cavar()
 	local m, _, r = miCuerpo()
-	if not m or os.clock() - ultimoBloque < Config.ESPERA_CAVAR then return end
+	if not m or not apuntado or os.clock() - ultimoBloque < Config.ESPERA_CAVAR then return end
 	ultimoBloque = os.clock()
 	impulsos[m] = os.clock()
 	sonido("rbxasset://sounds/swordslash.wav", 0.25, 0.8 + math.random() * 0.2, r)
@@ -165,9 +203,16 @@ local function cavar()
 end
 
 local function poner()
-	if apuntado and cara and miCuerpo() then
-		R.Poner:FireServer(apuntado.Position + cara * Config.BLOQUE)
+	local m, _, r = miCuerpo()
+	if not m then return end
+	local pieza, lado = apuntado, cara
+	if soloTactil and not pieza then
+		-- sin muro enfrente: sobre el piso, justo delante de la hormiga
+		local delante = r.Position + r.CFrame.LookVector * (Config.BLOQUE + 1.5 * (m:GetAttribute("Escala") or 1))
+		local t = workspace:Raycast(delante, Vector3.new(0, -12, 0), rayoMundo)
+		if t then pieza, lado = t.Instance, t.Normal end
 	end
+	if pieza then R.Poner:FireServer(pieza.Position + lado * Config.BLOQUE) end
 end
 
 R.Rompio.OnClientEvent:Connect(function(pos, color)
@@ -199,7 +244,7 @@ UIS.InputEnded:Connect(function(i)
 	if i.UserInputType == Enum.UserInputType.MouseButton1 or i.KeyCode == Enum.KeyCode.ButtonR2 then mordiendo = false end
 end)
 
-if UIS.TouchEnabled and not UIS.MouseEnabled then
+if soloTactil then
 	ayuda.Visible = false
 	local function boton(t, pos, tam, alBajar, alSubir)
 		local b = redondo(crear("TextButton", { Text = t, Position = pos, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(tam, tam), BackgroundColor3 = Color3.fromRGB(30, 26, 24), BackgroundTransparency = 0.35, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 14 }), 99)
@@ -211,11 +256,17 @@ if UIS.TouchEnabled and not UIS.MouseEnabled then
 end
 
 ---------------------------------------------------------------- golpes: número flotante y destello
-R.Golpe.OnClientEvent:Connect(function(modelo, cantidad, autor)
+R.Golpe.OnClientEvent:Connect(function(modelo, cantidad, autor, desde)
 	local r = modelo and modelo:FindFirstChild("HumanoidRootPart")
 	if not r then return end
 	if autor == yo then
 		sonido("rbxasset://sounds/swordlunge.wav", 0.25, 1.5, r)
+	end
+	if modelo == yo.Character and desde then
+		local d = Vector3.new(r.Position.X - desde.X, 0, r.Position.Z - desde.Z)
+		if d.Magnitude > 0.1 then
+			r.AssemblyLinearVelocity = d.Unit * Config.EMPUJE / (modelo:GetAttribute("Escala") or 1) + Vector3.new(0, 10, 0)
+		end
 	end
 	if autor == yo or modelo == yo.Character then
 		local s = modelo:GetAttribute("Escala") or 1
@@ -348,12 +399,18 @@ end)
 ---------------------------------------------------------------- refresco de la interfaz
 local formaCamara
 RunService.Heartbeat:Connect(function()
+	buscarObjetivo()
 	apuntar()
+	-- un solo botón: si hay enemigo (o lo hubo hace un instante) muerde; si no, cava
 	if mordiendo or (toque and os.clock() < toqueHasta) then
-		if apuntado and not hayEnemigo() then cavar() elseif mordiendo then morder() end
+		if os.clock() - ultimoEnemigo < 0.8 then peleando = true end
+		if peleando then morder() elseif apuntado then cavar() elseif mordiendo then morder() end
+	else
+		peleando = false
 	end
 	-- trepar: caminar contra un cubo te sube
 	local yoM, yoH, yoR = miCuerpo()
+	if yoH then yoH.AutoRotate = os.clock() > giroHasta end
 	if yoM and yoH.MoveDirection.Magnitude > 0.1 then
 		local s = yoM:GetAttribute("Escala") or 1
 		if Config.hayPared(yoR, yoH.MoveDirection, s, rayoMundo) then
@@ -361,7 +418,8 @@ RunService.Heartbeat:Connect(function()
 			yoR.AssemblyLinearVelocity = Vector3.new(v.X, 22, v.Z)
 		end
 	end
-	tierraTexto.Text = "Tierra " .. (yo:GetAttribute("Tierra") or 0) .. "/" .. Config.TIERRA_MAXIMA	local forma, adn = yo:GetAttribute("Forma") or 1, yo:GetAttribute("ADN") or 0
+	tierraTexto.Text = "Tierra " .. (yo:GetAttribute("Tierra") or 0) .. "/" .. Config.TIERRA_MAXIMA
+	local forma, adn = yo:GetAttribute("Forma") or 1, yo:GetAttribute("ADN") or 0
 	local f, sig = Config.FORMAS[forma], Config.FORMAS[forma + 1]
 	formaTexto.Text = f.nombre:upper()
 	formaTexto.TextColor3 = miColor()
