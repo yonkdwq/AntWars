@@ -1,0 +1,155 @@
+-- Construye los cuerpos de hormigas y bichos con piezas simples.
+local PhysicsService = game:GetService("PhysicsService")
+local CollectionService = game:GetService("CollectionService")
+
+local Cuerpos = {}
+local GRUPO = "Hormigas"
+PhysicsService:RegisterCollisionGroup(GRUPO)
+PhysicsService:CollisionGroupSetCollidable(GRUPO, GRUPO, false)
+
+local function pieza(modelo, nombre, tam, cf, color, esfera)
+	local p = Instance.new("Part")
+	p.Name = nombre
+	p.Size = tam
+	p.CFrame = cf
+	p.Color = color
+	p.Material = Enum.Material.SmoothPlastic
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.Massless = true
+	p.CollisionGroup = GRUPO
+	p:SetAttribute("Visual", true)
+	if esfera then
+		local m = Instance.new("SpecialMesh")
+		m.MeshType = Enum.MeshType.Sphere
+		m.Parent = p
+	end
+	p.Parent = modelo
+	return p
+end
+
+local function soldar(a, b)
+	local w = Instance.new("Weld")
+	w.Part0, w.Part1 = a, b
+	w.C0 = a.CFrame:ToObjectSpace(b.CFrame)
+	w.Parent = b
+end
+
+-- articulación que gira en "punto" (espacio de la pieza a)
+local function motor(nombre, a, b, punto)
+	local m = Instance.new("Motor6D")
+	m.Name = nombre
+	m.Part0, m.Part1 = a, b
+	m.C0 = CFrame.new(punto)
+	m.C1 = b.CFrame:ToObjectSpace(a.CFrame * CFrame.new(punto))
+	m.Parent = b
+	return m
+end
+
+local function segmento(modelo, origen, a, b, grosor, color)
+	local pa, pb = origen * a, origen * b
+	return pieza(modelo, "Segmento", Vector3.new(grosor, grosor, (pb - pa).Magnitude + grosor * 0.5),
+		CFrame.lookAt((pa + pb) / 2, pb), color)
+end
+
+local function colisiones(modelo, s)
+	local raiz = modelo.HumanoidRootPart
+	raiz.Size = Vector3.new(2, 1.4, 2.2) * s
+	local torso = modelo.UpperTorso
+	torso.Size = raiz.Size
+	modelo.Humanoid.HipHeight = 0.8 * s
+end
+
+-- Pone (o reemplaza) la parte visible. tipo: "hormiga" | "reina" | "bicho"
+function Cuerpos.vestir(modelo, tipo, forma, s, color)
+	for _, d in modelo:GetChildren() do
+		if d:GetAttribute("Visual") then d:Destroy() end
+	end
+	colisiones(modelo, s)
+	local raiz = modelo.HumanoidRootPart
+	local o = raiz.CFrame
+	local oscuro = color:Lerp(Color3.new(0, 0, 0), 0.35)
+	local v = function(x, y, z) return Vector3.new(x, y, z) * s end
+
+	local torax = pieza(modelo, "Torax", v(1.1, 1, 1.9), o, color, true)
+	motor("Cuerpo", raiz, torax, Vector3.zero)
+
+	if tipo == "bicho" then
+		local caparazon = pieza(modelo, "Caparazon", v(2.4, 1.7, 3), o * CFrame.new(v(0, 0.2, 0.2)), color, true)
+		soldar(torax, caparazon)
+		soldar(torax, pieza(modelo, "Cabeza", v(1.1, 0.9, 1), o * CFrame.new(v(0, 0, -1.6)), oscuro, true))
+	else
+		local gaster = if tipo == "reina" then v(3.2, 3, 6) else v(1.7, 1.5, 2.5)
+		local cabezaK = 1 + (forma - 1) * 0.14 -- las castas grandes son más cabezonas
+		soldar(torax, pieza(modelo, "Peciolo", v(0.45, 0.6, 0.5), o * CFrame.new(v(0, -0.05, 1.05)), oscuro, true))
+		soldar(torax, pieza(modelo, "Gaster", gaster, o * CFrame.new(0, 0.1 * s, 1.1 * s + gaster.Z / 2), color, true))
+		local cabeza = pieza(modelo, "Cabeza", v(1.35, 1.05, 1.35) * cabezaK, o * CFrame.new(v(0, 0.1, -1.5)), color, true)
+		soldar(torax, cabeza)
+		for lado = -1, 1, 2 do
+			soldar(torax, pieza(modelo, "Ojo", v(0.24, 0.3, 0.34), o * CFrame.new(v(0.56 * cabezaK * lado, 0.28, -1.7)), Color3.fromRGB(15, 12, 12), true))
+			local codo = v(0.9 * lado, 0.95, -2.5)
+			soldar(torax, segmento(modelo, o, v(0.3 * lado, 0.45, -1.9), codo, 0.12 * s, oscuro))
+			soldar(torax, segmento(modelo, o, codo, v(1.15 * lado, 0.35, -3.6), 0.1 * s, oscuro))
+			-- mandíbulas: crecen con la forma
+			local k = (0.7 + forma * 0.22)
+			local base = v(0.42 * cabezaK * lado, -0.12, -1.5 - 0.55 * cabezaK)
+			local medio = base + v(0.28 * lado, 0, -0.6) * k
+			local m1 = segmento(modelo, o, base, medio, 0.2 * s * k, Color3.fromRGB(70, 40, 25))
+			motor(if lado == 1 then "MandibulaD" else "MandibulaI", torax, m1, base)
+			local m2 = segmento(modelo, o, medio, base + v(-0.3 * lado, 0, -1.15) * k, 0.15 * s * k, Color3.fromRGB(70, 40, 25))
+			soldar(m1, m2)
+		end
+	end
+
+	-- seis patas, cada una con cadera móvil
+	for lado = -1, 1, 2 do
+		for i = 1, 3 do
+			local z = (i - 2) * 0.55
+			local cadera = v(0.4 * lado, -0.1, z)
+			local rodilla = v(1.5 * lado, 0.65, z * 2)
+			local pie = v(2.4 * lado, -1.5, z * 3.6)
+			local femur = segmento(modelo, o, cadera, rodilla, 0.24 * s, oscuro)
+			local m = motor("Pata", torax, femur, cadera)
+			m:SetAttribute("Lado", lado)
+			m:SetAttribute("Indice", i)
+			soldar(femur, segmento(modelo, o, rodilla, pie, 0.16 * s, oscuro))
+		end
+	end
+	modelo:SetAttribute("Escala", s)
+	modelo:SetAttribute("Forma", forma)
+end
+
+function Cuerpos.base(nombre)
+	local modelo = Instance.new("Model")
+	modelo.Name = nombre
+	for _, n in { "HumanoidRootPart", "UpperTorso" } do
+		local p = Instance.new("Part")
+		p.Name = n
+		p.Transparency = 1
+		p.CollisionGroup = GRUPO
+		p.Size = Vector3.new(2, 1.4, 3)
+		p.Parent = modelo
+	end
+	modelo.UpperTorso.Massless = true
+	local w = Instance.new("Weld")
+	w.Part0, w.Part1 = modelo.HumanoidRootPart, modelo.UpperTorso
+	w.Parent = modelo.HumanoidRootPart
+	modelo.PrimaryPart = modelo.HumanoidRootPart
+
+	local h = Instance.new("Humanoid")
+	h.RigType = Enum.HumanoidRigType.R15
+	h.AutomaticScalingEnabled = false
+	h.RequiresNeck = false
+	h.BreakJointsOnDeath = false
+	h.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	h.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	h.UseJumpPower = false
+	h.JumpHeight = 9
+	h.HipHeight = 0.8
+	h.Parent = modelo
+	CollectionService:AddTag(modelo, "Hormiga")
+	return modelo
+end
+
+return Cuerpos
