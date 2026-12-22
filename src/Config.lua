@@ -92,8 +92,8 @@ Config.APARICION = { i = 5, k = 12.3, capa = 6 }
 Config.BOCA = { i = 22.4, k = 21.9 } -- donde la rampa del nido llega a la superficie-- piso liso inclinado: de "a" sube hasta "b". { i, k, piso en bloques bajo la superficie }
 -- medio = mitad del ancho y alto = altura libre, en bloques
 Config.RAMPAS = {
-	{ a = { 13.6, 17, 6 }, b = { 22.4, 21.9, 0 }, medio = 2.8, alto = 4.2 }, -- salida del nido
-	{ a = P(-2.5, -6.5, 6), b = P(-12.5, -11, 0), medio = 2.4, alto = 4 }, -- baja a la cueva; la boca mira al nido
+	{ a = { 13.6, 17, 6 }, b = { 22.4, 21.9, 0 }, medio = 2.2, alto = 4, hondo = 3.8 }, -- salida del nido
+	{ a = P(-2.5, -6.5, 6), b = P(-12.5, -11, 0), medio = 2, alto = 3.8, hondo = 3 }, -- baja a la cueva; la boca mira al nido
 }
 -- el desvío de la montaña: cruza a nivel del suelo y sus bocas se abren hacia el camino.
 -- Solo hay uno; del otro lado está el tronco
@@ -134,6 +134,20 @@ Config.PASOS = {
 	{ P(-12, -16.5), P(-4, -19.5), P(4, -19.5), P(12, -16.5), peso = 1 },
 }Config.RUTA_ATAQUE = { P(-13, 0), { 22.4, 21.9 }, { 13.6, 17 }, { 11.5, 12 } }
 -- centro de una columna, con Y = piso debajo de "capa"
+-- Forma de canal de las rampas: cuántos studs baja el piso en ese punto. s = avance desde abajo y
+-- lado = distancia al centro, en bloques. Se empareja con el suelo al llegar arriba.
+local function suave(x, a, b)
+	local t = math.clamp((x - a) / (b - a), 0, 1)
+	return t * t * (3 - 2 * t)
+end
+function Config.canal(r, s, lado)
+	local largo = math.sqrt((r.b[1] - r.a[1]) ^ 2 + (r.b[2] - r.a[2]) ^ 2)
+	local fuerza = if s < 0 then 1 - suave(-s, 0, 4) else 1 - suave(s / largo, 0.55, 1)
+	return r.hondo * fuerza * math.max(0, 1 - (lado / (r.medio + 0.6)) ^ 2)
+end
+-- La sala de la reina es un tazón: todo el piso baja un cubo y sube suave hacia las paredes.
+Config.TAZON = { fondo = 4.6, orilla = 7.9 } -- radios en bloques, desde el centro de la sala
+
 function Config.punto(colonia, i, k, capa)
 	if colonia == 2 then i, k = Config.ANCHO - 1 - i, Config.ANCHO - 1 - k end
 	local B, m = Config.BLOQUE, Config.ANCHO / 2

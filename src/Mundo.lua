@@ -140,7 +140,7 @@ local function generar()
 				local d = math.sqrt((u + 4) ^ 2 + v * v) + ruido(ii, kk, 0) * 2.2
 				-- la loma baja redonda hacia la boca y se abre en dos brazos a los lados
 				local centro, brazos = 1 - suave(u, -4.5, 0), 1 - suave(u, -1, 4)
-				local frente = centro + (brazos - centro) * suave(v, 2.2, 5)
+				local frente = centro + (brazos - centro) * suave(v, 1.6, 4.2)
 				monte = math.max(monte, math.clamp((8.2 - d) * 0.75, 0, 4) * frente)
 			end
 			h = math.max(h, monte)
@@ -197,6 +197,12 @@ local function generar()
 				end
 			end
 		end
+		-- tazón de la reina: baja un cubo en el centro
+		local sala, bajo = Config.CAMARAS.reina, math.floor(Config.CAMARAS.reina.capa + 1.4) + 1
+		for i = 0, 20 do for k = 0, 20 do
+			local d = math.sqrt((i - sala.i) ^ 2 + (k - sala.k) ^ 2)
+			vaciar(lugar(c, i, k, bajo), suave(d, Config.TAZON.fondo, Config.TAZON.orilla))
+		end end
 		-- túneles curvos: una "brocha" redonda que sigue cada camino
 		for _, t in Config.TUNELES do
 			for n = 1, if t.solo and c == 2 then 0 else #t - 1 do
@@ -227,11 +233,13 @@ local function generar()
 					if s > -3 and s < largo + 4 and lado < mitad + 1.5 then
 						local t = math.clamp(s / largo, 0, 1)
 						local piso = r.a[3] + (r.b[3] - r.a[3]) * t
+						local plano = piso
+						piso += Config.canal(r, s, lado) / B
 						if s > 0 and s < largo + 1.6 and lado < r.medio + 0.5 then piso += 0.6 end -- hueco para el piso liso
 						for capa = 1 - ALTO, 8 do
 							local hondo = capa - 0.5
 							-- por arriba es un arco, no una caja
-							local arco = (math.sqrt((lado / (mitad + 0.2)) ^ 2 + (math.max(0, piso - hondo) / (r.alto + 0.6)) ^ 2) - 1) * 2.6
+							local arco = (math.sqrt((lado / (mitad + 0.2)) ^ 2 + (math.max(0, plano - hondo) / (r.alto + 0.6)) ^ 2) - 1) * 2.6
 							vaciar(lugar(c, i, k, capa), math.max(arco, hondo - piso) + 0.5)
 						end
 					end
@@ -259,12 +267,26 @@ local function rampas(adorno)
 			local b = Config.punto(c, r.b[1], r.b[2], 0) - Vector3.new(0, r.b[3] * B, 0)
 			local plano = (b - a) * Vector3.new(1, 0, 1)
 			local dir, llano, ancho = plano.Unit, plano.Magnitude, (r.medio * 2 + 1.2) * B
-			invisible(Vector3.new(ancho, 5, (b - a).Magnitude), CFrame.lookAt(a:Lerp(b, 0.5), b) * CFrame.new(0, -2.5, 0))
+			-- piso en canal, hecho con placas lisas: más hondo en medio y alto en las orillas
+			local derecha = dir:Cross(Vector3.yAxis)
+			local function en(s, x)
+				return a + dir * s + derecha * x + Vector3.new(0, (b.Y - a.Y) * s / llano - Config.canal(r, math.max(0, s) / B, math.abs(x) / B), 0)
+			end
+			local cortesS, cortesX = { -1, 0.55 * llano, 0.7 * llano, 0.85 * llano, llano }, { -1, -0.72, -0.36, 0.36, 0.72, 1 }
+			for m = 1, #cortesS - 1 do
+				for n = 1, #cortesX - 1 do
+					local s0, s1, x0, x1 = cortesS[m], cortesS[m + 1], cortesX[n] * ancho / 2, cortesX[n + 1] * ancho / 2
+					local p00, p01, p10, p11 = en(s0, x0), en(s0, x1), en(s1, x0), en(s1, x1)
+					local frente, lateral = (p10 + p11 - p00 - p01) / 2, (p01 + p11 - p00 - p10) / 2
+					local arriba = lateral:Cross(frente).Unit
+					invisible(Vector3.new(lateral.Magnitude + 0.2, 5, frente.Magnitude + 0.2), CFrame.fromMatrix((p00 + p01 + p10 + p11) / 4, frente.Unit:Cross(arriba), arriba) * CFrame.new(0, -2.5, 0))
+				end
+			end
 			invisible(Vector3.new(ancho, 5, 2.6 * B), CFrame.lookAt(b, b + dir) * CFrame.new(0, -2.48, -1.3 * B))
 			-- borde liso junto a cada pared: quien sube pegado se desliza en vez de atorarse en los cubos.
 			for _, lado in { -1, 1 } do
 				local x = lado * ((r.medio - 0.5) * B + 1)
-				invisible(Vector3.new(2, 8, (b - a).Magnitude - 5.2 * B), CFrame.lookAt(a:Lerp(b, 0.5), b) * CFrame.new(x, 4, -1.3 * B))
+				invisible(Vector3.new(2, 11, (b - a).Magnitude - 5.2 * B), CFrame.lookAt(a:Lerp(b, 0.5), b) * CFrame.new(x, 2.5, -1.3 * B))
 				-- y en la base, en diagonal, siguiendo el embudo
 				local rumbo = CFrame.lookAt(a, b)
 				local p0, p1 = rumbo * Vector3.new(x + lado * 2.4 * B, 4, 1.5 * B), rumbo * Vector3.new(x - lado * 0.4, 4, -4 * B)
@@ -278,7 +300,7 @@ local function rampas(adorno)
 					local d = Vector3.new(px - a.X, 0, pz - a.Z)
 					local s, lado = d:Dot(dir), math.abs(d.X * dir.Z - d.Z * dir.X)
 					if s > -1 and s < llano + 1.6 * B and lado < ancho / 2 - 0.5 then
-						local y = a.Y + (b.Y - a.Y) * math.clamp(s / llano, 0, 1)
+						local y = a.Y + (b.Y - a.Y) * math.clamp(s / llano, 0, 1) - Config.canal(r, s / B, lado / B)
 						local veta = math.noise(px * 0.06, pz * 0.06, 3.1) + rng:NextNumber(-0.25, 0.25)
 						local tipo = if y > -5 and rng:NextNumber() < 0.35 then PASTO elseif veta > 0.18 then TIERRA elseif veta < -0.22 then HONDA else CAMINO
 						local p = Instance.new("Part")
@@ -560,11 +582,24 @@ local function parte(padre, props)
 	return p
 end
 
+-- cuánto bajar algo de ese radio para que ninguna orilla quede en el aire en una cuesta
+local function asentar(pos, radio, tope)
+	local baja = 0
+	for n = 0, 7 do
+		local a = n * math.pi / 4
+		local t = workspace:Raycast(pos + Vector3.new(math.cos(a) * radio, 6, math.sin(a) * radio), Vector3.new(0, -30, 0), rayoPiso)
+		if t then baja = math.max(baja, pos.Y - t.Position.Y) end
+	end
+	return Vector3.new(0, math.min(baja, tope), 0)
+end
+
 -- pone una pieza de modelos/ en los dos lados del mapa
 local function colocar(nombre, i, k, giro, hundir, material, padre, solo)
 	local molde = Piezas[nombre]
 	for c = 1, if solo then 1 else 2 do
-		local base = CFrame.new(Mundo.piso(c, i, k, 1 - ALTO) - Vector3.new(0, hundir, 0)) * CFrame.Angles(0, giro + (if c == 2 then math.pi else 0), 0)
+		local pie = Mundo.piso(c, i, k, 1 - ALTO)
+		if nombre ~= "TroncoHueco" then pie -= asentar(pie, if nombre == "PastoAlto" then 5 else 9, 5) end
+		local base = CFrame.new(pie - Vector3.new(0, hundir, 0)) * CFrame.Angles(0, giro + (if c == 2 then math.pi else 0), 0)
 		local grupo = Instance.new("Model")
 		grupo.Name = nombre
 		for _, d in molde do
@@ -598,6 +633,7 @@ local function plantas(padre)
 	end	local function giro() return CFrame.Angles(0, rng:NextNumber(0, 2 * math.pi), 0) end
 	-- pone un modelo de Piezas; tam lo agranda o achica
 	local function planta(nombre, base, tam)
+		base -= asentar(base.Position, 4 * tam, 5)
 		local grupo = Instance.new("Model")
 		grupo.Name = nombre
 		for _, d in Piezas[nombre] do
@@ -637,7 +673,7 @@ local function plantas(padre)
 			for m = 1, 3 do
 				local tam = rng:NextNumber(1.8, 3.4)
 				local donde = piso(math.cos(m * 2.1) * 5, math.sin(m * 2.1) * 5)
-				parte(padre, { Name = "Piedra", Size = Vector3.new(tam, tam * 0.8, tam), CFrame = CFrame.new(donde + Vector3.new(0, tam * 0.2, 0)) * CFrame.Angles(0, m, 0), Color = Color3.fromRGB(104, 100, 98):Lerp(Color3.new(), rng:NextNumber(0, 0.25)) })
+				parte(padre, { Name = "Piedra", Size = Vector3.new(tam, tam * 0.8, tam), CFrame = CFrame.new(donde - asentar(donde, tam * 0.7, 4) + Vector3.new(0, tam * 0.2, 0)) * CFrame.Angles(0, m, 0), Color = Color3.fromRGB(104, 100, 98):Lerp(Color3.new(), rng:NextNumber(0, 0.25)) })
 			end
 			local foco = parte(padre, { Name = "Brillo", Size = Vector3.one, Transparency = 1, Position = piso(0, 0) + Vector3.new(0, 7, 0) })
 			local luz = Instance.new("PointLight")
@@ -682,11 +718,12 @@ local function plantas(padre)
 	for _ = 1, 150 do
 		local u, v = rng:NextNumber(-16, 16), rng:NextNumber(-7, 7)
 		local i, k = (W - 1) / 2 + (u + v) / math.sqrt(2), (W - 1) / 2 + (u - v) / math.sqrt(2)
-		if math.abs(v) > 2.5 or rng:NextNumber() < 0.4 then
-			local tono, pos = color(Color3.fromRGB(84, 138, 54), Color3.fromRGB(132, 176, 74)), Mundo.piso(1, i, k, 1 - ALTO)
+		local pos = Mundo.piso(1, i, k, 1 - ALTO)
+		if pos.Y > -0.5 and (math.abs(v) > 2.5 or rng:NextNumber() < 0.4) then
+			local tono = color(Color3.fromRGB(84, 138, 54), Color3.fromRGB(132, 176, 74))
 			for n = 1, 3 do
 				local alto = rng:NextNumber(1, 2.4)
-				parte(padre, { Name = "Mata", Size = Vector3.new(0.8, alto, 0.4), CFrame = CFrame.new(pos) * CFrame.Angles(0, n * 2.1 + u, 0) * CFrame.new(0, 0, 0.7) * CFrame.Angles(0.3, 0, 0) * CFrame.new(0, alto / 2 - 0.2, 0), Color = tono, CastShadow = false })
+				parte(padre, { Name = "Mata", Size = Vector3.new(0.8, alto, 0.4), CFrame = CFrame.new(pos) * CFrame.Angles(0, n * 2.1 + u, 0) * CFrame.new(0, 0, 0.7) * CFrame.Angles(0.3, 0, 0) * CFrame.new(0, alto / 2 - 0.5, 0), Color = tono, CastShadow = false })
 			end
 		end
 	end

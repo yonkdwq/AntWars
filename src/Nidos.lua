@@ -91,7 +91,7 @@ local function galeria(c, plantas, azar, mundo)
 			local t, rumbo = pared(z + azar:NextNumber(-1.6, 1.6), math.rad(8 + paso * 18.2 + azar:NextNumber(-7, 7)))
 			if not t then continue end
 			local tam = V(azar:NextNumber(2, 4.6), azar:NextNumber(1.6, 3.4), azar:NextNumber(2.4, 5.4))
-			bloque(plantas, "Terrón", marco.Rotation + t.Position + rumbo * azar:NextNumber(0, 0.7), tam, estrato(t.Position.Y, azar))
+			bloque(plantas, "Terrón", marco.Rotation + t.Position + rumbo * azar:NextNumber(0.3, 1.1), tam, estrato(t.Position.Y, azar))
 		end
 	end
 
@@ -120,10 +120,11 @@ local function galeria(c, plantas, azar, mundo)
 	for j, z in { -10, -25, -40, -56 } do
 		local lado = if j % 2 == 0 then 1 else -1
 		local t = tocar(punto(0, 3, z), marco.RightVector * lado * 30)
-		local x = if t then math.min(18, (t.Position - punto(0, 3, z)).Magnitude - 1.4) else 15
+		local x = if t then math.min(14.5, (t.Position - punto(0, 3, z)).Magnitude - 1.4) else 12
 		for k = 1, 3 do
 			local s = if k == 1 then 1.25 else azar:NextNumber(0.5, 0.8)
-			local pos = punto(lado * (x - (k % 2) * 0.8), 0, z + (k - 2) * 1.7)
+			local px, pz = lado * (x - (k % 2) * 0.8), z + (k - 2) * 1.7
+			local pos = punto(px, -0.7 - Config.canal(r, (largo + pz) / Config.BLOQUE, math.abs(px) / Config.BLOQUE), pz)
 			bloque(plantas, "Pie", F(pos + arriba * s * 0.9), V(0.5, 2.4, 0.5) * s, "DCB78D")
 			local sombrero = bloque(plantas, "Luz", F(pos + arriba * 2.1 * s), V(1.7, 0.5, 1.7) * s, Config.COLONIAS[c].brillo)
 			sombrero.Material = Enum.Material.Neon
@@ -138,12 +139,12 @@ local function galeria(c, plantas, azar, mundo)
 	luz(dia, Color3.fromRGB(206, 222, 232), 34, 0.9)
 
 	-- orilla de la boca: terrones disparejos, pasto y raicillas que cuelgan
-	for x = -19, 19, 2.4 do
+	for x = -16, 16, 2.2 do
 		local q, z = labio(x + azar:NextNumber(-0.8, 0.8))
 		if not q then continue end
 		if azar:NextNumber() < 0.72 then
 			local s = azar:NextNumber(2.2, 4.6)
-			bloque(plantas, "Terrón", marco.Rotation * CFrame.Angles(0, azar:NextNumber(-0.4, 0.4), 0) + q + arriba * s * azar:NextNumber(-0.2, 0.15), V(s, s * 0.75, s * 1.1), estrato(q.Y, azar))
+			bloque(plantas, "Terrón", marco.Rotation * CFrame.Angles(0, azar:NextNumber(-0.4, 0.4), 0) + q + marco.LookVector * s * 0.45 - arriba * s * azar:NextNumber(0.05, 0.25), V(s, s * 0.75, s * 1.1), estrato(q.Y, azar))
 		end
 		if azar:NextNumber() < 0.6 then
 			local ancho = azar:NextNumber(2.4, 5)
@@ -152,12 +153,12 @@ local function galeria(c, plantas, azar, mundo)
 			bloque(plantas, "Musgo", marco.Rotation + marco:PointToWorldSpace(V(x, q.Y - boca.Y - cuelga / 2 + 0.4, z + 1.2)), V(azar:NextNumber(0.9, 2), cuelga, 0.6), "597832")
 		end
 	end
-	-- raíz grande que cruza por encima y baja por un lado; otra más chica enfrente
-	for _, raiz in { { 2.6, -27, -16, -5, 6, 15, 21, 25 }, { 1.7, 29, 24, 20 } } do
+	-- raíces pegadas a la loma, distintas de cada lado para que no parezcan un marco
+	for _, raiz in { { 2.2, -27, -21, -14, -7 }, { 1.7, 29, 24, 20 } } do
 		local antes, grosor = nil, raiz[1]
 		for n = 2, #raiz do
 			local x = raiz[n]
-			local q = if math.abs(x) < 19 then labio(x) else nil
+			local q = if math.abs(x) < 16 then labio(x) else nil
 			if not q then
 				local t = suelo(x, if math.abs(x) > 20 then (n - 4) * 3 else -6)
 				q = t and t.Position
@@ -172,12 +173,74 @@ local function galeria(c, plantas, azar, mundo)
 		end
 	end
 
+	-- plantas y ramitas de afuera, como en el diseño de Codex, pero apoyadas en el suelo real
+	local function rama(puntos, grosor, tonos)
+		for n = 2, #puntos do
+			tramo(plantas, puntos[n - 1], puntos[n], grosor, tonos[n % #tonos + 1])
+			grosor *= 0.82
+		end
+	end
+	local tonosRama = { "5A3727", "6E442E", "7F5237" }
+	for _, lado in { -1, 1 } do
+		-- raíz que asoma del labio, se dobla en el aire y se clava junto a la entrada
+		local alto = labio(lado * 12)
+		local pie = suelo(lado * 20, 12)
+		if alto and pie and lado == 1 then -- solo de un lado: dos iguales parecen un arco construido
+			local codo = alto:Lerp(pie.Position, 0.35) + arriba * 3.4 + marco.RightVector * lado * 2
+			local rodilla = alto:Lerp(pie.Position, 0.75) + arriba * 1.8
+			rama({ alto + marco.LookVector * 5 - arriba * 1.5, alto + arriba * 0.8, codo, rodilla, pie.Position - arriba * 0.8 }, 2, tonosRama)
+			rama({ codo, codo + marco:VectorToWorldSpace(V(-lado * 2.4, -2.6, 1.5)), codo + marco:VectorToWorldSpace(V(-lado * 2.8, -5, 1.2)) }, 0.65, tonosRama)
+			rama({ rodilla, rodilla + marco:VectorToWorldSpace(V(lado * 3, 1.8, 2)), rodilla + marco:VectorToWorldSpace(V(lado * 4.6, 4.2, 2.6)) }, 0.7, tonosRama)
+			bloque(plantas, "Musgo", marco.Rotation + codo + arriba * 0.8, V(2.6, 0.7, 2.2), "7C9A45")
+			bloque(plantas, "Musgo", marco.Rotation + codo + marco:VectorToWorldSpace(V(lado * 0.6, -0.9, 1.1)), V(1.1, 2.6, 0.5), "5F7D36")
+		end
+		-- matas altas a los lados de la boca
+		for _, m in { { 25, 4, 1.35 }, { 31, 12, 1 }, { 37, 1, 1.2 }, { 22, 19, 0.75 } } do
+			local t = suelo(lado * (m[1] + azar:NextNumber(-1.5, 1.5)), m[2] + azar:NextNumber(-2, 2))
+			if t then
+				local base = marco.Rotation * CFrame.Angles(0, azar:NextNumber(0, 6), 0) + t.Position
+				bloque(plantas, "Musgo", base + arriba * 0.05, V(2.6, 0.7, 2.3) * m[3], "627E37")
+				mata(plantas, base, azar, m[3])
+			end
+		end
+		-- brotes tiernos: tallo doblado con hojas
+		for n = 1, 4 do
+			local t = suelo(lado * azar:NextNumber(20, 40), azar:NextNumber(-10, 22))
+			if not t then continue end
+			local base = CFrame.Angles(0, n * 1.7, 0) + t.Position
+			local h = azar:NextNumber(3.5, 6.5)
+			local medio, punta = base * V(0, h * 0.6, 0.3), base * V(0, h, 1.3)
+			rama({ base * V(0, -0.5, 0), medio, punta }, 0.55, { "557A32", "6D8F3B" })
+			for k, s in { -1, 1 } do
+				bloque(plantas, "Hoja", F(if k == 1 then medio else medio:Lerp(punta, 0.6)) * base.Rotation * CFrame.Angles(0, 0.4 * s, s * 0.45) * F(s * 1.3, 0, 0), V(2.8, 0.3, 1.4), if k == 1 then "7EA043" else "93B34E")
+			end
+			bloque(plantas, "Punta", base.Rotation + punta, V(1.3, 0.6, 1.5), "A9C45A")
+		end
+		-- ramitas secas tiradas en el suelo
+		for n = 1, 3 do
+			local x, z, giro = lado * azar:NextNumber(20, 36), azar:NextNumber(8, 24), azar:NextNumber(0, 6)
+			local eje2 = V(math.cos(giro), 0, math.sin(giro))
+			local t0 = suelo(x, z)
+			local fin = t0 and tocar(t0.Position + eje2 * 6 + arriba * 8, -arriba * 20)
+			if not fin then continue end
+			local p0, p1 = t0.Position + arriba * 0.3, fin.Position + arriba * 0.3
+			local medio = p0:Lerp(p1, 0.55)
+			rama({ p0, medio, p1 }, 0.7, { "7A5A3E", "8C6A48" })
+			rama({ medio, medio + eje2:Cross(arriba) * 2.2 + eje2 * 1.4 + arriba * 0.9 }, 0.4, { "8C6A48" })
+		end
+	end
+
 	-- la loma: manchas de musgo y pasto, y bolitas de tierra recién sacada, como en un hormiguero de verdad
-	for n = 1, 64 do
+	for n = 1, 150 do
 		local x, z = azar:NextNumber(-44, 44), azar:NextNumber(-62, 8)
 		local t = suelo(x, z)
 		if not t or t.Position.Y - boca.Y < 2.5 or t.Normal.Y < 0.9 then continue end
-		local w = azar:NextNumber(3, 7)
+		local w, parejo = azar:NextNumber(2.4, 5.4), true
+		for _, e in { { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } } do -- no se asoma de un escalón
+			local q = suelo(x + e[1] * w * 0.45, z + e[2] * w * 0.4)
+			if not q or math.abs(q.Position.Y - t.Position.Y) > 0.6 then parejo = false end
+		end
+		if not parejo then continue end
 		local base = marco.Rotation * CFrame.Angles(0, math.rad(90) * (n % 4), 0) + t.Position
 		bloque(plantas, "Musgo", base + arriba * 0.1, V(w, 0.7, w * 0.75), if n % 3 == 0 then "779746" else "5F7D36")
 		bloque(plantas, "Musgo", base * F(w * 0.3, 0.35, w * 0.25), V(w * 0.55, 0.7, w * 0.5), "86A046")
@@ -202,7 +265,7 @@ local function cama(c, detalles, azar, tocarPiso)
 		if not q then continue end
 		local w = azar:NextNumber(1.6, 4.2)
 		local tono = if n % 7 == 0 then "7E8C45" elseif n % 5 == 0 then "C9A56B" elseif n % 2 == 0 then "B08A5C" else "9A7348"
-		bloque(detalles, "Cama", CFrame.Angles(0, ang * 1.7, 0) + q + arriba * (0.08 + (n % 5) * 0.03), V(w, 0.22, w * azar:NextNumber(0.4, 0.9)), tono).CastShadow = false
+		bloque(detalles, "Cama", CFrame.Angles(0, ang * 1.7, 0) + q + arriba * (0.02 + (n % 5) * 0.03), V(w, 0.22, w * azar:NextNumber(0.4, 0.9)), tono).CastShadow = false
 	end
 end
 

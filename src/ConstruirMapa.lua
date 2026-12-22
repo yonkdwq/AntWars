@@ -19,11 +19,21 @@ aire.Color, aire.Decay = Color3.fromRGB(206, 178, 142), Color3.fromRGB(132, 92, 
 local tinte = L:FindFirstChild("Guerra") or Instance.new("ColorCorrectionEffect")
 tinte.Name = "Guerra"
 tinte.Saturation, tinte.Contrast, tinte.TintColor = -0.18, 0.1, Color3.fromRGB(255, 243, 228)
-tinte.Parent = Llocal dof = L:FindFirstChildOfClass("DepthOfFieldEffect")
+tinte.Parent = L
+local dof = L:FindFirstChildOfClass("DepthOfFieldEffect")
 if dof then dof.Enabled = false end
 game.StarterPlayer.CameraMaxZoomDistance = 60
 game.StarterPlayer.CameraMinZoomDistance = 8
 game.Players.CharacterAutoLoads = false
 
 local n = require(game.ServerScriptService.Mundo:Clone()).construir()
+-- en la vista previa también se ven los adornos de los nidos y las crías
+for _, nombre in { "Nidos", "Crias" } do
+	local guion = game.ServerScriptService:FindFirstChild(nombre)
+	if guion then
+		local m = Instance.new("ModuleScript")
+		m.Source = guion.Source:gsub("workspace%.ChildAdded:Connect%b()", "") .. "\nreturn true"
+		require(m)
+	end
+end
 return "mundo listo; cubos visibles=" .. n .. " streaming=" .. tostring(workspace.StreamingEnabled)
