@@ -36,4 +36,5 @@ for _, nombre in { "Nidos", "Crias" } do
 		require(m)
 	end
 end
+require(game.ServerScriptService.Tierra:Clone()).armar()
 return "mundo listo; cubos visibles=" .. n .. " streaming=" .. tostring(workspace.StreamingEnabled)

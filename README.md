@@ -9,7 +9,7 @@ La meta es que funcione, divierta y no tenga errores antes de agregar contenido.
 ## Decisiones tomadas
 
 - 2 colonias, 1 reina por hormiguero. Gana quien mata a la reina enemiga.
-- No se cava ni se pone tierra. Se probó y se decidió quitarlo el 22 de diciembre de 2026: el juego es pelear, explorar y evolucionar. El código queda apagado (`Config.EXCAVAR = false`).
+- No se cava ni se pone tierra. Se probó y se decidió quitarlo el 22 de diciembre de 2026: el juego es pelear, explorar y evolucionar. El código queda apagado (`Config.EXCAVAR = false`). La única excepción es la tierra floja: tapa la salida de cada nido al empezar y, en la cueva, dos túneles a las despensas que se abren al matar a la araña.
 - El mapa usa cubos de tres tamaños (6, 3 y escalones de 1.5 studs). Un camino despejado une los dos nidos; a los lados hay tres desvíos: una cueva bajo el centro, un túnel en la montaña y un tronco hueco. `Config.TERRENO` acepta `"mixto"`, `"suave"` y `"parejo"`.
 - Es justo para los dos equipos: cada lado es el otro girado 180 grados. El túnel y el tronco son únicos y quedan a la misma distancia de ambos nidos.
 - Apuntar es trabajo del jugador: la mordida no voltea a la hormiga y solo pega a lo que tiene enfrente (`Config.CONO_MORDIDA`).

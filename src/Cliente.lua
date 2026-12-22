@@ -324,7 +324,7 @@ local function leer(m)
 			elseif x.Name == "MandibulaD" then d.md = x end
 		end
 	end
-	return if d.raiz and d.hum and d.cuerpo and #d.patas == 6 then d else nil
+	return if d.raiz and d.hum and d.cuerpo and #d.patas >= 6 then d else nil
 end
 
 -- corona sobre cada reina: se ve a través de todo y dice qué te toca hacer

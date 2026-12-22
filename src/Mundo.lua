@@ -809,7 +809,6 @@ local function plantas(padre)
 		end
 	end
 	for _, p in Config.PULGONES do -- la casa de los pulgones
-		if p.solo then continue end
 		for c = 1, 2 do
 			local base = CFrame.new(Mundo.piso(c, p[1], p[2], 1 - ALTO) - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, if c == 2 then math.pi else 0, 0)
 			planta("Trebol", base * CFrame.new(-5, 0, 0), 1.3)

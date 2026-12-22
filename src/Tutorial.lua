@@ -42,7 +42,7 @@ local function ayuda(gui, tactil)
 	linea("Formas de juntar ADN", true)
 	linea("•  Muerde pulgones y escarabajos\n•  Pelea: cada golpe suma, aunque otro remate\n•  Defiende: matar cerca de tu reina da extra\n•  Daña a la reina enemiga")
 	linea("Trucos", true)
-	linea("•  Muerde por la espalda: haces más daño\n•  Siendo chica le pegas más fuerte a las grandes\n•  El pasto alto te esconde hasta que muerdas\n•  Sigue los hongos que brillan: verde, tronco con pulgones; dorado, montaña con 2 escarabajos; azul, cueva con 3\n•  En tu nido te curas\n•  Si mueres bajas una forma")
+	linea("•  Muerde por la espalda: haces más daño\n•  Siendo chica le pegas más fuerte a las grandes\n•  El pasto alto te esconde hasta que muerdas\n•  Sigue los hongos que brillan: dorado, montaña con escarabajos; verde, tronco con acorazados; azul, cueva de la araña\n•  Mata a la araña y muerde la tierra clara de la cueva: abre un túnel al nido enemigo. Solo caben obreras y soldados\n•  En tu nido te curas\n•  Si mueres bajas una forma")
 	linea(if tactil then "Toca ? para cerrar" else "H o ? para cerrar")
 	local boton = crear("TextButton", { Name = "BotonAyuda", Text = "?", Position = UDim2.new(1, -14, 0, 50), AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(40, 40),
 		BackgroundColor3 = FONDO, BackgroundTransparency = 0.25, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 20, ZIndex = 22 }, gui)
@@ -68,7 +68,7 @@ local function luces(colonia)
 		for s = 0, pasos - 1 do
 			local p = pa:Lerp(pb, s / pasos) + Vector3.new(0, 4, 0)
 			local t = workspace:Raycast(p, Vector3.new(0, -24, 0), rayo)
-			if t then
+			if t and t.Instance.Name ~= "Floja" then
 				crear("Part", { Name = "Luz", Shape = Enum.PartType.Ball, Size = Vector3.one * 0.9, Position = t.Position + Vector3.new(0, 0.6, 0), Color = Color3.fromRGB(255, 225, 120),
 					Material = Enum.Material.Neon, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }, carpeta)
 			end
@@ -92,7 +92,11 @@ function Tutorial.iniciar(jugador, gui)
 	local function forma() return jugador:GetAttribute("Forma") or 1 end
 	local function costo() return Config.FORMAS[2].costo end
 	local pasos = {
-		{ t = function() return "Sal del nido: sigue las luces" end,
+		{ t = function()
+				local floja = workspace.Mundo:FindFirstChild("TierraFloja")
+				if floja and floja:FindFirstChild("salida" .. jugador:GetAttribute("Colonia")) then return "La salida está tapada: acércate y muerde la tierra clara" end
+				return "Sal del nido: sigue las luces"
+			end,
 			listo = function() local r = raiz() return r and r.Position.Y > -5 end },
 		{ t = function() return ("Junta ADN: %d de %d\nMuerde bichos o pelea con hormigas enemigas"):format(jugador:GetAttribute("ADN") or 0, costo()) end,
 			listo = function() return forma() > 1 or (jugador:GetAttribute("ADN") or 0) >= costo() end },

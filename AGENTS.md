@@ -15,6 +15,8 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Cuerpos.lua` | ModuleScript, ServerScriptService | Modelos de hormigas, reina y bichos |
 | `Moldes.lua` | ModuleScript, ServerScriptService | Generado desde `modelos/` con `herramientas/GenerarMoldes.ps1`. No editar a mano |
 | `Piezas.lua` | ModuleScript, ServerScriptService | Generado igual que `Moldes.lua`: pasto, tronco, piedra, flor, hongo y trébol. No editar a mano |
+| `Siluetas.lua` | ModuleScript, ServerScriptService | La araña. También trae hormigas simples que no se usan: a la persona dueña del juego no le gustaron (`Config.HORMIGAS_SIMPLES = false`) |
+| `Tierra.lua` | ModuleScript, ServerScriptService | Tierra floja: tapón de cada salida, túneles de la cueva a las despensas, telaraña y paso estrecho |
 | `Tutorial.lua` | ModuleScript, ReplicatedStorage | Misiones, luces guía y tarjeta de ayuda |
 | `Servidor.lua` | Script, ServerScriptService | Rondas, combate, ADN, jugadores, bots, reinas |
 | `Sonidos.lua` | ModuleScript, ReplicatedStorage | Efectos de sonido; los toca `Cliente.lua` |
@@ -59,6 +61,8 @@ Atributos que el cliente puede leer. Solo el servidor los escribe:
   ni crees cubos a mano: usa `Mundo.golpear` y `Mundo.poner`.
 - Los rayos que buscan piso o pared incluyen `workspace.Mundo` y `workspace.Terrain`. Las piezas sólidas van en `Mundo`.
 - Los desvíos (cueva, montaña, tronco) usan `Config.DESVIOS` para su color y `solo(...)` para lo que existe una sola vez. Lo escrito con `P(u, v)` se mide desde el centro: al cambiar `Config.ANCHO` solo se mueven los nidos.
+- La tierra floja (piezas `Floja`, dentro de `workspace.Mundo`) es lo único que se rompe, con la misma mordida. `Config.subida` la ignora para que nadie la trepe, y `nuevaRonda` la arma después de `Nidos` y `Crias`, porque ellos colocan adornos con rayos.
+- Los túneles no se rompen mientras viva la araña (`Config.ARANAS`). Las Majors y Supermajors usan el grupo de colisión `HormigasGrandes`, que choca con `Estrecho`.
 - Los escarabajos atacan a la jugadora que se acerca (`Config.ZONA_ALERTA`); a los bots no.
 - La capa 1 es la superficie y el número crece hacia abajo.
 - El plano se escribe para la colonia 1. La colonia 2 es el mismo girado 180 grados.
@@ -74,7 +78,7 @@ Atributos que el cliente puede leer. Solo el servidor los escribe:
 5. Un solo agente controla Roblox Studio a la vez. Dos playtests se pisan.
 6. La fuente de verdad es GitHub, no el lugar abierto en Studio.
 7. Nunca confíes en datos del cliente: valida tipo, distancia y ritmo en el servidor.
-8. No agregues excavación, especies, castas, correr, cristales ni comida sin que la persona dueña del juego lo pida.
+8. No agregues más excavación que la tierra floja, ni especies, castas, correr, cristales ni comida sin que la persona dueña del juego lo pida.
 9. No subas claves, cookies ni archivos `.env`.
 
 ## Tareas para Codex

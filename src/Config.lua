@@ -6,15 +6,19 @@ Config.BOTS_POR_COLONIA = 5
 -- presas. Cada una vive en su zona: si te alejas, deja de seguirte y regresa
 Config.BICHOS = {
 	pulgon = { nombre = "pulgón", vida = 20, valor = 1, velocidad = 9, escala = 0.9, color = Color3.fromRGB(125, 170, 70) },
-	escarabajo = { nombre = "escarabajo", vida = 110, valor = 5, velocidad = 13, escala = 1.7, dano = 14, color = Color3.fromRGB(190, 135, 40) },
-}
-Config.ZONA_ALERTA = 14 -- los que muerden atacan a la jugadora que se acerque a estos studs
+	escarabajo = { nombre = "escarabajo", vida = 110, valor = 5, velocidad = 15, escala = 1.7, dano = 14, color = Color3.fromRGB(190, 135, 40) },
+	-- vive en el tronco: más grande, oscuro y difícil de matar
+	acorazado = { nombre = "escarabajo acorazado", vida = 200, valor = 9, velocidad = 14, escala = 2.1, dano = 18, molde = "Escarabajo", tinte = Color3.fromRGB(74, 76, 40), color = Color3.fromRGB(74, 76, 40) },
+	-- cuida la cueva: hasta que muere, la tierra floja de los túneles no se puede romper. No vuelve en esa ronda
+	arana = { nombre = "la araña", vida = 420, valor = 14, velocidad = 17, escala = 3.2, dano = 24, espera = 1.3, alcance = 11, alerta = 28, persigue = 40, molde = "Arana", unica = true, color = Color3.fromRGB(74, 58, 54) },
+}Config.ZONA_ALERTA = 22 -- los que muerden atacan a la jugadora que se acerque a estos studs
 Config.ZONA_PASEO = 9 -- studs que pasea alrededor de su casa
-Config.ZONA_PERSIGUE = 32 -- studs de su casa hasta donde te sigueConfig.COMIDA_ACTIVA = false -- apagada; se guarda para la especie que la use
+Config.ZONA_PERSIGUE = 40 -- studs de su casa hasta donde te sigueConfig.COMIDA_ACTIVA = false -- apagada; se guarda para la especie que la use
 Config.COMIDAS = 22
 Config.VIDA_REINA = 1500
 Config.REINA_VISTA = 45 -- studs en los que nota enemigas y voltea hacia donde hay más
 Config.REINA_GIRO = 75 -- grados por segundo
+Config.HORMIGAS_SIMPLES = false -- true usa las hormigas de Siluetas.lua en vez de Moldes.lua; la araña siempre sale de Siluetas
 Config.MODELOS_NUEVOS = true -- false regresa las hormigas de piezas simples
 
 Config.CUERPO = 5.5 -- segundos que el cuerpo se queda en el piso
@@ -39,7 +43,7 @@ Config.DANO_AREA = 0.5 -- daño de la Supermajor a los que no son su blanco prin
 -- costo = ADN para llegar a esa forma desde la anterior. cava = fuerza contra bloques
 Config.FORMAS = {
 	{ nombre = "Obrera", costo = 0, vida = 90, dano = 13, velocidad = 28, espera = 0.55, escala = 1.0, alcance = 6, cava = 2 },
-	{ nombre = "Soldado", costo = 6, vida = 140, dano = 20, velocidad = 25, espera = 0.6, escala = 1.4, alcance = 8, cava = 1 },
+	{ nombre = "Soldado", costo = 6, vida = 140, dano = 20, velocidad = 25, espera = 0.6, escala = 1.4, alcance = 8, cava = 1.5 },
 	{ nombre = "Major", costo = 16, vida = 250, dano = 30, velocidad = 22, espera = 0.75, escala = 1.7, alcance = 10, cava = 1 },
 	{ nombre = "Supermajor", costo = 32, vida = 430, dano = 46, velocidad = 19, espera = 1.05, escala = 2.2, alcance = 13, area = true, cava = 1 },
 }
@@ -107,6 +111,7 @@ Config.RAMPAS = {
 Config.TUNELES = {
 	{ { 15.2, 15.4, 4.8 }, { 18.4, 13.6, 4.8 }, { 20, 10, 4.8 }, radio = 2.4 }, -- pie de la rampa a la despensa
 	{ { 12.8, 18, 4.8 }, { 10.2, 20.2, 4.8 }, { 8, 20.8, 4.8 }, radio = 2.4 }, -- pie de la rampa a la cría
+	{ P(-5, 5, 4.8), P(-14, 9.5, 4.8), P(-24, 10, 4.8), P(-29.5, 8.6, 4.8), radio = 1.5 }, -- secreto: de la cueva a la despensa. Lo tapa la tierra floja
 	{ P(-12, 16.5, -1), P(-4, 19.5, -1), P(4, 19.5, -1), P(12, 16.5, -1), radio = 2.8, piso = 0, solo = true },
 }
 Config.RADIO_TUNEL = 1.55
@@ -141,13 +146,18 @@ for _, p in { { "PiedraEscalable", -23, -14, 75 }, { "PastoAlto", -14.5, 21.5, 0
 	table.insert(Config.PIEZAS, { p[1], q[1], q[2], p[4] })
 end
 -- dónde viven los bichos: los pulgones bajo sus plantas, los escarabajos en los desvíos
-Config.PULGONES = { P(-17, 10.5, 0), P(-20, 19, 0), P(-19, -12, 0), P(-14, -20.5, 0),
-	-- el tronco es un criadero: ADN fácil para la primera evolución
-	solo(P(-6.4, -19.5, 0)), solo(P(-3.4, -20, 0)), solo(P(-1.2, -19, 0)), solo(P(1.2, -20, 0)), solo(P(3.4, -19, 0)), solo(P(6.4, -19.5, 0)),
-}
-Config.ESCARABAJOS = {
-	solo(P(0, 0, 5)), P(-3, 3, 5), -- cueva: tres, el premio grande
-	solo(P(-2.5, 19.5, 0)), solo(P(2.5, 19.5, 0)), -- montaña: dos
+-- Pulgones: pocos y dispersos. Hay PULGONES_POR_LADO en cada mitad, en lugares al azar de esta lista, y uno en el tronco
+Config.PULGONES = { P(-17, 10.5, 0), P(-19, 19, 0), P(-20, -12, 0), P(-14, -21.5, 0), P(-8, 11, 0), P(-24, 14, 0) }
+Config.PULGONES_POR_LADO = 2
+Config.PULGON_TRONCO = P(0, -19.5, 0)
+Config.ESCARABAJOS = { solo(P(-2.5, 19.5, 0)), solo(P(2.5, 19.5, 0)) } -- montaña
+Config.ACORAZADOS = { solo(P(-3, -19.5, 0)), solo(P(3, -19.5, 0)) } -- tronco
+Config.ARANAS = { solo(P(0, 0, 5)) } -- cueva
+-- Tierra que se rompe a mordidas (ver Tierra.lua). "vida" se gasta con el número "cava" de cada forma
+Config.TIERRA_FLOJA = {
+	derrumbe = 0.52, -- cuando queda esta parte (ya cayó la capa de enfrente), lo demás se cae solo
+	salida = { donde = 0.6, vida = 60, porJugadora = 35, maximo = 20 }, -- "maximo": a los tantos segundos se abre sola
+	tunel = { vida = 150, boca = P(-6.4, 5.7), hacia = P(-14, 9.5), estrecho = P(-25.5, 9.9), sale = P(-29.5, 8.6) },
 }
 Config.LUCES_NEUTRALES = { P(-4.5, 3, 5), P(2, 5.5, 5), P(-7, 17, 0) }Config.RADIO_PASTO = 15 -- studs desde el centro de cada mata donde una hormiga queda escondida
 -- por donde caminan los bots, y donde el tutorial pone las luces guía (el tercer número es la capa)
@@ -225,7 +235,7 @@ function Config.subida(raiz, dir, escala, filtro)
 	local r
 	for n = -1, 1 do
 		local t = workspace:Raycast(bajo + lado * n, largo, filtro)
-		if t and t.Normal.Y < 0.75 and d:Dot(t.Normal) < -0.45 then -- si solo la rozas, te deslizas
+		if t and t.Instance.Name ~= "Floja" and t.Normal.Y < 0.75 and d:Dot(t.Normal) < -0.45 then -- si solo la rozas, te deslizas
 			local arriba = raiz.Position + alto + lado * n
 			if workspace:Raycast(arriba, largo, filtro) then return 22 end
 			local tope = workspace:Raycast(Vector3.new(t.Position.X, arriba.Y, t.Position.Z) + d * 0.3, alto * -2.5, filtro)

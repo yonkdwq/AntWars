@@ -4,6 +4,7 @@ local RS = game:GetService("ReplicatedStorage")
 local Config = require(RS.Config)
 local Cuerpos = require(script.Parent.Cuerpos)
 local Mundo = require(script.Parent.Mundo)
+local Tierra = require(script.Parent.Tierra)
 
 Players.CharacterAutoLoads = false
 
@@ -40,6 +41,7 @@ local reinas = {}
 local bajas = { 0, 0 } -- por colonia: desempatan si se acaba el tiempo
 local jugando = false
 local ronda = 0
+local aranaViva = false -- mientras viva, los túneles no se pueden abrir
 
 ---------------------------------------------------------------- utilidades
 local function avisarTodos(texto, color) Aviso:FireAllClients(texto, color) end
@@ -126,6 +128,11 @@ local function alMorir(u)
 	end
 	if u.tipo == "jugador" and u.ultimo then
 		avisarTodos(("%s cayó ante %s"):format(u.nombre, u.ultimo.nombre), Color3.fromRGB(255, 210, 120))
+	end
+	if u.clase == "arana" then
+		aranaViva = false
+		Tierra.limpiarTelarana()
+		avisarTodos("¡Cayó la araña! Ya se puede romper la tierra floja de la cueva", Color3.fromRGB(255, 215, 120))
 	end
 	if u.tipo == "reina" then terminar(3 - u.colonia, "¡La reina enemiga murió!") end
 end
@@ -217,6 +224,42 @@ local function senalMordida(u)
 	u.modelo:SetAttribute("Mordida", (u.modelo:GetAttribute("Mordida") or 0) + 1)
 end
 
+-- muerde la tierra floja que tenga enfrente. Regresa true si había
+local function morderTierra(u)
+	local f = Config.FORMAS[u.forma]
+	local g = Tierra.cerca(u.raiz, f.alcance + Config.MARGEN_MORDIDA, f.escala, u.jugador ~= nil)
+	if not g then return false end
+	local esTunel = g.nombre:match("^tunel") ~= nil
+	local function avisar(colonia, texto, color, cada)
+		g.avisos = g.avisos or {}
+		if os.clock() - (g.avisos[texto] or -99) < cada then return end
+		g.avisos[texto] = os.clock()
+		for _, j in Players:GetPlayers() do
+			if j:GetAttribute("Colonia") == colonia then Aviso:FireClient(j, texto, color) end
+		end
+	end
+	if esTunel and aranaViva then
+		if u.jugador then avisar(u.colonia, "La araña cuida esta tierra: mátala primero", Color3.fromRGB(255, 180, 120), 4) end
+		return true
+	end
+	local rotos, abierto = Tierra.golpear(g, f.cava, u.raiz.Position)
+	for n, r in rotos do
+		if n > 6 then break end
+		Rompio:FireAllClients(r[1], r[2])
+	end
+	if esTunel then
+		if abierto then
+			avisar(g.nido, "¡ABRIERON UN TÚNEL A TU DESPENSA!", Color3.fromRGB(255, 80, 70), 0)
+			avisar(3 - g.nido, "¡Túnel abierto a la despensa enemiga! Solo caben obreras y soldados", Color3.fromRGB(150, 255, 140), 0)
+		elseif u.colonia ~= g.nido then
+			avisar(g.nido, "¡Cavan un túnel hacia tu despensa!", Color3.fromRGB(255, 150, 70), 10)
+		end
+	elseif abierto then
+		avisar(g.nido, "¡Salida abierta! Ve por la reina enemiga", Color3.new(1, 1, 1), 0)
+	end
+	return true
+end
+
 Morder.OnServerEvent:Connect(function(jugador)
 	local u = jugador.Character and unidades[jugador.Character]
 	if not u or u.muerta or not jugando or os.clock() < u.proxima then return end
@@ -236,6 +279,7 @@ Morder.OnServerEvent:Connect(function(jugador)
 			end
 		end
 	end
+	if #blancos == 0 then morderTierra(u) return end -- primero las enemigas; la tierra solo si no hay nadie
 	table.sort(blancos, function(a, b) return a.d < b.d end)
 	for i, b in blancos do
 		if i > 1 and not f.area then break end
@@ -374,7 +418,7 @@ end
 ---------------------------------------------------------------- NPC
 local function crearNPC(nombre, tipo, forma, escala, color, pos, datos)
 	local m = Cuerpos.base(nombre)
-	Cuerpos.vestir(m, tipo, forma, escala, color)
+	Cuerpos.vestir(m, tipo, forma, escala, color, datos.molde, datos.tinte)
 	m:PivotTo(CFrame.new(pos))
 	for _, e in { "FallingDown", "Ragdoll", "Seated", "Climbing" } do
 		m.Humanoid:SetStateEnabled(Enum.HumanoidStateType[e], false)
@@ -440,12 +484,12 @@ local function crearBot(c, r)
 	end)
 end
 
--- casa = punto donde vive: ahí nace, ahí pasea y ahí regresa
-local function crearBicho(r, clase, casa)
+-- casa = punto donde vive: ahí nace, ahí pasea y ahí regresa. otraCasa = dónde vuelve a nacer (opcional)
+local function crearBicho(r, clase, casa, otraCasa)
 	if r ~= ronda then return end
 	local b = Config.BICHOS[clase]
 	local u = crearNPC("Bicho", "bicho", 1, b.escala, b.color, casa + Vector3.new(0, 3, 0),
-		{ tipo = "bicho", colonia = 0, nombre = b.nombre, valor = b.valor })
+		{ tipo = "bicho", colonia = 0, nombre = b.nombre, valor = b.valor, clase = clase, molde = b.molde, tinte = b.tinte })
 	u.raiz:SetNetworkOwner(nil)
 	u.casa = casa
 	u.dano = b.dano
@@ -456,17 +500,32 @@ local function crearBicho(r, clase, casa)
 		alMorir(u)
 		task.wait(Config.CUERPO)
 		u.modelo:Destroy()
-		task.wait(8)
-		crearBicho(r, clase, casa)
+		if b.unica then return end
+		task.wait(12)
+		crearBicho(r, clase, if otraCasa then otraCasa(casa) else casa, otraCasa)
 	end)
 end
 
 local function poblar()
-	for clase, lista in { pulgon = Config.PULGONES, escarabajo = Config.ESCARABAJOS } do
+	aranaViva = #Config.ARANAS > 0
+	for clase, lista in { escarabajo = Config.ESCARABAJOS, acorazado = Config.ACORAZADOS, arana = Config.ARANAS } do
 		for _, p in lista do
 			for c = 1, if p.solo then 1 else 2 do task.spawn(crearBicho, ronda, clase, Mundo.piso(c, p[1], p[2], p[3])) end
 		end
 	end
+	-- pulgones: cada mitad del mapa tiene los suyos, en lugares al azar que no se repiten
+	for c = 1, 2 do
+		local libres = {}
+		for _, p in Config.PULGONES do table.insert(libres, Mundo.piso(c, p[1], p[2], p[3])) end
+		local function otra(vieja)
+			local nueva = table.remove(libres, rng:NextInteger(1, #libres))
+			if vieja then table.insert(libres, vieja) end
+			return nueva
+		end
+		for _ = 1, Config.PULGONES_POR_LADO do task.spawn(crearBicho, ronda, "pulgon", otra(), otra) end
+	end
+	local t = Config.PULGON_TRONCO
+	task.spawn(crearBicho, ronda, "pulgon", Mundo.piso(1, t[1], t[2], t[3]))
 end
 local function plano(v) return Vector3.new(v.X, 0, v.Z) end
 
@@ -494,6 +553,19 @@ local function pensarBot(u)
 			u.hum:MoveTo(blanco.raiz.Position)
 		end
 		return
+	end
+	-- la salida sigue tapada: ayuda a abrirla
+	if u.punto <= 3 and Tierra.viva("salida" .. u.colonia) then
+		u.progreso = os.clock()
+		if Tierra.cerca(u.raiz, Config.FORMAS[u.forma].alcance, 1, false) then
+			u.hum:MoveTo(u.raiz.Position)
+			if os.clock() >= u.proxima then
+				u.proxima = os.clock() + 0.9
+				senalMordida(u)
+				morderTierra(u)
+			end
+			return
+		end
 	end
 	local ruta = u.ruta
 	local d = plano(ruta[u.punto] - u.raiz.Position)
@@ -528,23 +600,27 @@ local function intrusa(u)
 		if otra.jugador and not otra.muerta and not otra.escondida and otra.hum.Health > 0 and otra.raiz.Parent then
 			local d = otra.raiz.Position - u.raiz.Position
 			local m = d.Magnitude - radio(otra)
-			if m < Config.ZONA_ALERTA and (not menor or m < menor) and despejado(u.raiz.Position, d) then mejor, menor = otra, m end
+			if m < (Config.BICHOS[u.clase].alerta or Config.ZONA_ALERTA) and (not menor or m < menor) and despejado(u.raiz.Position, d) then mejor, menor = otra, m end
 		end
 	end
 	return mejor
 end
 
 local function pensarBicho(u)
-	local agresor = u.ultimo
+	local agresor, b = u.ultimo, Config.BICHOS[u.clase]
+	local zona, alcance = b.persigue or Config.ZONA_PERSIGUE, b.alcance or 6
 	local lejos = plano(u.raiz.Position - u.casa).Magnitude
 	-- sigue a quien lo mordió desde la última vez que se calmó, o a quien se acercó; y no sale de su zona
 	if u.dano and not (agresor and not agresor.muerta and agresor.raiz.Parent and (u.golpes[agresor] or 0) > (u.calma or 0)) then agresor = intrusa(u) end
 	if agresor and u.dano then
-		if lejos < Config.ZONA_PERSIGUE and plano(agresor.raiz.Position - u.casa).Magnitude < Config.ZONA_PERSIGUE + 10 then
+		if lejos < zona and plano(agresor.raiz.Position - u.casa).Magnitude < zona + 10 then
 			-- se para a la orilla del cuerpo, no debajo
 			local d = plano(agresor.raiz.Position - u.raiz.Position)
-			u.hum:MoveTo(if d.Magnitude < 3 + radio(agresor) then u.raiz.Position else agresor.raiz.Position)
-			if (agresor.raiz.Position - u.raiz.Position).Magnitude < 6 + radio(agresor) then morderNPC(u, agresor, 1.2, 6) end
+			u.hum:MoveTo(if d.Magnitude < alcance - 3 + radio(agresor) then u.raiz.Position else agresor.raiz.Position)
+			if (agresor.raiz.Position - u.raiz.Position).Magnitude < alcance + radio(agresor) then
+				if d.Magnitude > 0.1 then u.raiz.CFrame = CFrame.lookAt(u.raiz.Position, u.raiz.Position + d) end
+				morderNPC(u, agresor, b.espera or 1, alcance)
+			end
 			return
 		end
 		u.calma, u.paseo = os.clock(), 0
@@ -661,6 +737,18 @@ local function nuevaRonda()
 	comidas:ClearAllChildren()
 	table.clear(unidades)
 	Mundo.restaurar()
+	-- los adornos se colocan con rayos: que terminen antes de tapar la salida
+	for _, n in { "InteriorNidos", "Crias" } do workspace.Mapa:WaitForChild(n, 4) end
+	local cuantas = { 0, 0 }
+	for _, j in Players:GetPlayers() do
+		local c = j:GetAttribute("Colonia")
+		if c then cuantas[c] += 1 end
+	end
+	Tierra.armar(cuantas)
+	task.delay(Config.TIERRA_FLOJA.salida.maximo, function(r)
+		if r ~= ronda then return end
+		for c = 1, 2 do Tierra.abrir("salida" .. c) end
+	end, ronda)
 	crearReina(1)
 	crearReina(2)
 	if Config.COMIDA_ACTIVA then for _ = 1, Config.COMIDAS do crearComida() end end
@@ -681,7 +769,7 @@ local function nuevaRonda()
 		j:SetAttribute("Forma", 1)
 		if j:GetAttribute("Colonia") then task.spawn(aparecer, j) end
 	end
-	avisarTodos("Junta ADN, crece y ve por la reina enemiga", Color3.new(1, 1, 1))
+	avisarTodos("¡Muerdan la tierra floja para abrir la salida!", Color3.fromRGB(255, 215, 120))
 end
 
 Players.PlayerAdded:Connect(entrar)
@@ -745,6 +833,10 @@ while true do
 		for c = 1, 2 do RS:SetAttribute("Reina" .. c, reinas[c].hum.Health / Config.VIDA_REINA) end
 		-- curarse dentro de tu propio nido
 		for _, u in unidades do
+			if u.jugador and u.forma >= 3 and os.clock() > (u.avisoEstrecho or 0) and Tierra.enEstrecho(u.raiz.Position) then
+				u.avisoEstrecho = os.clock() + 6
+				Aviso:FireClient(u.jugador, "Muy estrecho: solo caben obreras y soldados", Color3.fromRGB(255, 180, 120))
+			end
 			if u.tipo == "jugador" and u.hum.Health > 0 and enNido(u.raiz.Position, u.colonia) then
 				u.hum.Health = math.min(u.hum.MaxHealth, u.hum.Health + u.hum.MaxHealth * 0.06)
 			end

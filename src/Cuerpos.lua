@@ -4,11 +4,20 @@ local CollectionService = game:GetService("CollectionService")
 
 local Config = require(game.ReplicatedStorage.Config)
 local Moldes = require(script.Parent.Moldes)
+local Siluetas = require(script.Parent.Siluetas)
 
 local Cuerpos = {}
 local GRUPO = "Hormigas"
 PhysicsService:RegisterCollisionGroup(GRUPO)
 PhysicsService:CollisionGroupSetCollidable(GRUPO, GRUPO, false)
+-- Majors y Supermajors chocan además con los pasos estrechos
+local GRANDES = "HormigasGrandes"
+PhysicsService:RegisterCollisionGroup(GRANDES)
+PhysicsService:CollisionGroupSetCollidable(GRANDES, GRANDES, false)
+PhysicsService:CollisionGroupSetCollidable(GRANDES, GRUPO, false)
+PhysicsService:RegisterCollisionGroup("Estrecho")
+PhysicsService:CollisionGroupSetCollidable("Estrecho", GRUPO, false)
+PhysicsService:CollisionGroupSetCollidable("Estrecho", "Default", false)
 
 local function pieza(modelo, nombre, tam, cf, color, esfera)
 	local p = Instance.new("Part")
@@ -90,9 +99,10 @@ end
 local function vestirMolde(modelo, molde, s, color)
 	local raiz = modelo.HumanoidRootPart
 	local origen = raiz.CFrame * CFrame.new(0, -1.5 * s, 0) -- los moldes tienen el piso en y = 0
-	local k = s / ESCALA_MOLDE[molde]
+	local simple = Config.HORMIGAS_SIMPLES and Siluetas[molde] or if molde == "Arana" then Siluetas.Arana else nil
+	local k = s / (if simple then 1 else ESCALA_MOLDE[molde])
 	local grupos = {}
-	for _, d in Moldes[molde] do
+	for _, d in simple or Moldes[molde] do
 		local p = pieza(modelo, d[2], d[3] * k, origen * (d[4].Rotation + d[4].Position * k), pintar(Color3.fromHex(string.format("%06X", d[5])), color))
 		p.Shape = if d[6] == 0 then Enum.PartType.Ball elseif d[6] == 2 then Enum.PartType.Cylinder else Enum.PartType.Block
 		grupos[d[1]] = grupos[d[1]] or {}
@@ -119,14 +129,15 @@ local function vestirMolde(modelo, molde, s, color)
 end
 
 -- Pone (o reemplaza) la parte visible. tipo: "hormiga" | "reina" | "bicho"
-function Cuerpos.vestir(modelo, tipo, forma, s, color)
+function Cuerpos.vestir(modelo, tipo, forma, s, color, moldeBicho, tinte)
 	for _, d in modelo:GetChildren() do
 		if d:GetAttribute("Visual") then d:Destroy() end
 	end
 	colisiones(modelo, s)
-	local molde = if tipo == "reina" then "Reina" elseif tipo == "hormiga" then MOLDE_POR_FORMA[forma] elseif s > 1 then "Escarabajo" else "Pulgon"
+	for _, n in { "HumanoidRootPart", "UpperTorso" } do modelo[n].CollisionGroup = if tipo == "hormiga" and forma >= 3 then GRANDES else GRUPO end
+	local molde = if moldeBicho then moldeBicho elseif tipo == "reina" then "Reina" elseif tipo == "hormiga" then MOLDE_POR_FORMA[forma] elseif s > 1 then "Escarabajo" else "Pulgon"
 	if Config.MODELOS_NUEVOS and molde then
-		vestirMolde(modelo, molde, s, if tipo == "bicho" then nil else color) -- los bichos traen su propio color
+		vestirMolde(modelo, molde, s, if tipo == "bicho" then tinte else color) -- los bichos traen su propio color
 		modelo:SetAttribute("Escala", s)
 		modelo:SetAttribute("Forma", forma)
 		return
