@@ -1,6 +1,6 @@
 --!native
 -- El mapa. Se calcula en una cuadrícula de celdas y se dibuja de dos formas:
--- terreno suave de Roblox (Config.TERRENO_SUAVE) o cubos, creando solo los que tocan aire.
+-- según Config.TERRENO: cubos de tres tamaños ("mixto"), terreno suave o cubos parejos.
 local Config = require(game.ReplicatedStorage.Config)
 local Piezas = require(game.ServerScriptService.Piezas)
 local B, W, ALTO = Config.BLOQUE, Config.ANCHO, Config.ALTO
@@ -47,7 +47,7 @@ local function visible(idx)
 end
 
 local function refrescar(idx)
-	if Config.TERRENO_SUAVE then return end
+	if Config.TERRENO ~= "parejo" then return end
 	local t = buffer.readu8(tipos, idx)
 	local p = piezas[idx]
 	if t == AIRE or not visible(idx) then
@@ -83,7 +83,7 @@ local function ruidoJusto(i, k, f, s)
 	return math.noise(i * f, k * f, s) + math.noise((W - 1 - i) * f, (W - 1 - k) * f, s)
 end
 local function altura(i, k)
-	local h = math.clamp(0.4 + ruidoJusto(i, k, 0.085, 3.3) * 2.6, -0.3, 3)
+	local h = math.clamp(0.4 + ruidoJusto(i, k, 0.085, 3.3) * 2.2, 0, 3)
 	-- la cresta separa los dos nidos: se cruza por el centro, por sus túneles o por los troncos
 	local m = (W - 1) / 2
 	local u, v = (i + k - 2 * m) / math.sqrt(2), math.abs(i - k) / math.sqrt(2)
@@ -178,7 +178,7 @@ local function generar()
 						for k = math.floor(p.Z) - 3, math.floor(p.Z) + 4 do
 							for capa = math.max(1 - ALTO, math.floor(p.Y) - 3), math.min(t.piso or Config.PROFUNDO - 1, math.floor(p.Y) + 4) do
 								local r = (t.radio or Config.RADIO_TUNEL) + math.max(0, ruido(i, k, capa)) * 0.5
-								vaciar(lugar(c, i, k, capa), (Vector3.new(i, capa, k) - p).Magnitude - r + 0.5)
+								vaciar(lugar(c, i, k, capa), math.max((Vector3.new(i, capa, k) - p).Magnitude - r, capa - p.Y - 1.3) + 0.5) -- piso parejo
 							end
 						end
 					end
@@ -194,29 +194,26 @@ local function generar()
 end
 
 ---------------------------------------------------------------- terreno suave
-local FUERA = 11 -- cubos de paisaje alrededor del mapa, para que no se vea el vacío
+local FUERA = 12 -- cubos de paisaje alrededor del mapa, para que no se vea el vacío
 local MATERIAL = {
 	[PASTO] = Enum.Material.Grass, [TIERRA] = Enum.Material.Ground, [HONDA] = Enum.Material.Mud,
 	[PIEDRA] = Enum.Material.Rock, [REAL] = Enum.Material.Sandstone, [MADRE] = Enum.Material.Basalt,
 }
 
-local function materialDe(i, k, capa)
-	if i < 0 or k < 0 or i >= W or k >= W then return if capa > 1 then Enum.Material.Ground else Enum.Material.Grass end
+local function tipoEn(i, k, capa)
+	if i < 0 or k < 0 or i >= W or k >= W then return if capa > 1 then TIERRA else PASTO end
 	i, k, capa = math.clamp(i, 0, W - 1), math.clamp(k, 0, W - 1), math.clamp(capa, 1 - ALTO, Config.PROFUNDO)
 	for _, d in { { 0, 0, 0 }, { 0, 0, 1 }, { 0, 0, -1 }, { 1, 0, 0 }, { -1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 } } do
 		local idx = indice(i + d[1], k + d[2], capa + d[3])
 		local t = if idx then buffer.readu8(tipos, idx) else AIRE
-		if t ~= AIRE then return MATERIAL[t] end
+		if t ~= AIRE then return t end
 	end
-	return Enum.Material.Ground
+	return TIERRA
 end
 
--- pasa la cuadrícula a terreno de Roblox, mezclando cada celda con sus vecinas
-local function esculpir()
-	local terreno = workspace.Terrain
-	terreno:Clear()
-	for t, m in MATERIAL do terreno:SetMaterialColor(m, Config.TIPOS[t].color) end
-	local N, V = W + 2 * FUERA, 4
+-- qué tan lleno está cualquier punto del mundo (0 a 1), mezclando cada celda con sus vecinas
+local function campo()
+	local N = W + 2 * FUERA
 	local total = CAPAS + 2 -- una capa de aire arriba y una llena abajo
 	local lleno = buffer.create(N * N * total)
 	for k = 0, N - 1 do
@@ -234,41 +231,44 @@ local function esculpir()
 			end
 		end
 	end
-	local medio = N * B // V // 2 -- cubitos de terreno desde el centro a la orilla
-	local yMin, yMax = -math.ceil(Config.PROFUNDO * B / V), math.floor(ALTO * B / V)
-	-- celda y peso para una coordenada del mundo ya en unidades de celda
+	local leer = buffer.readu8
+	-- celda y peso para una coordenada en unidades de celda
 	local function partir(x, maximo)
 		local a = math.clamp(math.floor(x), 0, maximo - 2)
 		return a, math.clamp(x - a, 0, 1)
 	end
-	local leer = buffer.readu8
+	return function(x, y, z)
+		local ia, wi = partir(x / B + N / 2 - 0.5, N)
+		local ka, wk = partir(z / B + N / 2 - 0.5, N)
+		local ca, wc = partir(0.5 - y / B + ALTO, total)
+		local p = ia + ka * N + ca * N * N
+		local q = p + N * N
+		local arriba = (leer(lleno, p) * (1 - wi) + leer(lleno, p + 1) * wi) * (1 - wk) + (leer(lleno, p + N) * (1 - wi) + leer(lleno, p + N + 1) * wi) * wk
+		local abajo = (leer(lleno, q) * (1 - wi) + leer(lleno, q + 1) * wi) * (1 - wk) + (leer(lleno, q + N) * (1 - wi) + leer(lleno, q + N + 1) * wi) * wk
+		return (arriba * (1 - wc) + abajo * wc) / 255
+	end
+end
+
+local function tipoDe(x, y, z)
+	return tipoEn(math.floor(x / B + W / 2), math.floor(z / B + W / 2), math.floor(-y / B) + 1)
+end
+
+local function esculpir()
+	local terreno, muestra, V = workspace.Terrain, campo(), 4
+	for t, m in MATERIAL do terreno:SetMaterialColor(m, Config.TIPOS[t].color) end
+	local medio = (W + 2 * FUERA) * B // V // 2 -- cubitos de terreno desde el centro a la orilla
+	local yMin, yMax = -math.ceil(Config.PROFUNDO * B / V), math.floor(ALTO * B / V)
 	for x0 = -medio, medio - 1, 8 do
 		local mats, ocup = {}, {}
 		for x = x0, math.min(x0 + 7, medio - 1) do
 			local mx, ox = {}, {}
-			local px = (x + 0.5) * V / B + N / 2 - 0.5
-			local ia, wi = partir(px, N)
 			for y = yMin, yMax - 1 do
 				local my, oy = {}, {}
-				local capa = 0.5 - (y + 0.5) * V / B
-				local ca, wc = partir(capa + ALTO, total)
-				local base = ca * N * N
 				for z = -medio, medio - 1 do
-					local pz = (z + 0.5) * V / B + N / 2 - 0.5
-					local ka, wk = partir(pz, N)
-					local p = ia + ka * N + base
-					local q = p + N * N
-					local arriba = (leer(lleno, p) * (1 - wi) + leer(lleno, p + 1) * wi) * (1 - wk) + (leer(lleno, p + N) * (1 - wi) + leer(lleno, p + N + 1) * wi) * wk
-					local abajo = (leer(lleno, q) * (1 - wi) + leer(lleno, q + 1) * wi) * (1 - wk) + (leer(lleno, q + N) * (1 - wi) + leer(lleno, q + N + 1) * wi) * wk
-					local d = (arriba * (1 - wc) + abajo * wc) / 255
-					local o = math.clamp(0.5 + (d - 0.5) * 1.5, 0, 1)
-					if o > 0.02 then
-						table.insert(oy, o)
-						table.insert(my, materialDe(math.round(px) - FUERA, math.round(pz) - FUERA, math.round(capa)))
-					else
-						table.insert(oy, 0)
-						table.insert(my, Enum.Material.Air)
-					end
+					local px, py, pz = (x + 0.5) * V, (y + 0.5) * V, (z + 0.5) * V
+					local o = math.clamp(0.5 + (muestra(px, py, pz) - 0.5) * 1.5, 0, 1)
+					table.insert(oy, if o > 0.02 then o else 0)
+					table.insert(my, if o > 0.02 then MATERIAL[tipoDe(px, py, pz)] else Enum.Material.Air)
 				end
 				table.insert(mx, my)
 				table.insert(ox, oy)
@@ -276,12 +276,161 @@ local function esculpir()
 			table.insert(mats, mx)
 			table.insert(ocup, ox)
 		end
-		local region = Region3.new(Vector3.new(x0, yMin, -medio) * V, Vector3.new(x0 + #mats, yMax, medio) * V)
-		terreno:WriteVoxels(region, V, mats, ocup)
+		terreno:WriteVoxels(Region3.new(Vector3.new(x0, yMin, -medio) * V, Vector3.new(x0 + #mats, yMax, medio) * V), V, mats, ocup)
 		task.wait()
 	end
 end
 
+---------------------------------------------------------------- cubos de tres tamaños
+-- Grandes de 6 studs donde todo está lleno, medianos de 3 en las orillas y escalones de 1.5
+-- sobre el piso, para que las subidas se caminen. Solo se crean los que se ven.
+local function apilar()
+	local muestra, L = campo(), B / 2
+	local n, pisos, medio = W * 2, CAPAS * 2, W * B / 2
+	local fino = buffer.create(n * n * pisos) -- 0 = aire, 1 = lleno, 2 = escalón
+	local function donde(i, k, c) return i + k * n + c * n * n end
+	for c = 0, pisos - 1 do
+		local y = ALTO * B - (c + 0.5) * L
+		for k = 0, n - 1 do
+			for i = 0, n - 1 do
+				if muestra((i + 0.5) * L - medio, y, (k + 0.5) * L - medio) >= 0.5 then buffer.writeu8(fino, donde(i, k, c), 1) end
+			end
+		end
+	end
+	for c = 0, pisos - 2 do
+		local y = ALTO * B - (c + 1) * L + L * 0.25
+		for k = 0, n - 1 do
+			for i = 0, n - 1 do
+				if buffer.readu8(fino, donde(i, k, c)) == 0 and buffer.readu8(fino, donde(i, k, c + 1)) == 1
+					and muestra((i + 0.5) * L - medio, y, (k + 0.5) * L - medio) >= 0.5 then
+					buffer.writeu8(fino, donde(i, k, c), 2)
+				end
+			end
+		end
+	end
+	local function ver(i, k, c)
+		if c < 0 then return 0 end
+		if c >= pisos then return 1 end
+		if i < 0 or k < 0 or i >= n or k >= n then return if c < ALTO * 2 + 2 then 0 else 1 end
+		return buffer.readu8(fino, donde(i, k, c))
+	end
+	-- true si algún lado del bloque (a = ancho, h = alto, en medios cubos) toca aire
+	local function seVe(i, k, c, a, h)
+		for x = 0, a - 1 do
+			for z = 0, a - 1 do
+				if ver(i + x, k + z, c - 1) == 0 or ver(i + x, k + z, c + h) == 0 then return true end
+			end
+			for y = 0, h - 1 do
+				if ver(i + x, k - 1, c + y) ~= 1 or ver(i + x, k + a, c + y) ~= 1 or ver(i - 1, k + x, c + y) ~= 1 or ver(i + a, k + x, c + y) ~= 1 then return true end
+			end
+		end
+		return false
+	end
+	local cuenta, piezas = 0, {}
+	local function bloque(centroB, tam, tipo) table.insert(piezas, { c = centroB, t = tam, tipo = tipo }) end
+	-- une vecinos iguales en un solo bloque más largo: misma forma con muchas menos piezas
+	local function unir(eje, otro)
+		local filas, orden = {}, {}
+		for _, p in piezas do
+			local clave = table.concat({ p.c.Y, p.t.Y, p.c[otro], p.t[otro], p.tipo }, "|")
+			if not filas[clave] then
+				filas[clave] = {}
+				table.insert(orden, clave)
+			end
+			table.insert(filas[clave], p)
+		end
+		local nuevas = {}
+		for _, clave in orden do
+			local fila = filas[clave]
+			table.sort(fila, function(a, b) return a.c[eje] < b.c[eje] end)
+			local ultimo
+			for _, p in fila do
+				local largo = ultimo and ultimo.t[eje] + p.t[eje]
+				if ultimo and largo <= B * 2 and math.abs(p.c[eje] - ultimo.c[eje] - largo / 2) < 0.01 then
+					local v = if eje == "X" then Vector3.xAxis else Vector3.zAxis
+					ultimo.c += v * (p.t[eje] / 2)
+					ultimo.t += v * p.t[eje]
+				else
+					ultimo = p
+					table.insert(nuevas, p)
+				end
+			end
+		end
+		piezas = nuevas
+	end
+	local function dibujar(centroB, tam, tipo)
+		local p = Instance.new("Part")
+		p.Name = "B"
+		p.Anchored, p.CanTouch = true, false
+		p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+		p.Material = Enum.Material.SmoothPlastic
+		p.Size, p.Position = tam, centroB
+		local tono = 0.92 + (math.floor(centroB.X * 7.3 + centroB.Y * 13.7 + centroB.Z * 29.1) % 97) / 97 * 0.12
+		local col = Config.TIPOS[tipo].color
+		p.Color = Color3.new(math.min(1, col.R * tono), math.min(1, col.G * tono), math.min(1, col.B * tono))
+		p.Parent = carpeta
+		cuenta += 1
+		if cuenta % 1000 == 0 then task.wait() end
+	end
+	local function poner(i, k, c, a, h)
+		local pos = Vector3.new((i + a / 2) * L - medio, ALTO * B - (c + h / 2) * L, (k + a / 2) * L - medio)
+		bloque(pos, Vector3.new(a, h, a) * L, tipoDe(pos.X, pos.Y, pos.Z))
+	end
+	local function escalon(i, k, c, a)
+		local pos = Vector3.new((i + a / 2) * L - medio, ALTO * B - (c + 0.75) * L, (k + a / 2) * L - medio)
+		bloque(pos, Vector3.new(a, 0.5, a) * L, tipoDe(pos.X, pos.Y - L, pos.Z))
+	end
+	for c = 0, pisos - 1, 2 do
+		for k = 0, n - 1, 2 do
+			for i = 0, n - 1, 2 do
+				local llenos, gradas = { 0, 0 }, { 0, 0 }
+				for h = 0, 1 do
+					for x = 0, 1 do
+						for z = 0, 1 do
+							local v = ver(i + x, k + z, c + h)
+							if v == 1 then llenos[h + 1] += 1 elseif v == 2 then gradas[h + 1] += 1 end
+						end
+					end
+				end
+				if llenos[1] + llenos[2] == 8 then
+					if seVe(i, k, c, 2, 2) then poner(i, k, c, 2, 2) end
+				else
+					for h = 0, 1 do
+						if llenos[h + 1] == 4 then
+							if seVe(i, k, c + h, 2, 1) then poner(i, k, c + h, 2, 1) end
+						elseif gradas[h + 1] == 4 then
+							escalon(i, k, c + h, 2)
+						elseif llenos[h + 1] + gradas[h + 1] > 0 then
+							for x = 0, 1 do
+								for z = 0, 1 do
+									local v = ver(i + x, k + z, c + h)
+									if v == 1 and seVe(i + x, k + z, c + h, 1, 1) then poner(i + x, k + z, c + h, 1, 1)
+									elseif v == 2 then escalon(i + x, k + z, c + h, 1) end
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	unir("X", "Z")
+	unir("Z", "X")
+	-- lomas de fondo, afuera del mapa, con bloques enormes
+	local G = 4
+	for k = -FUERA, W + FUERA - 1, G do
+		for i = -FUERA, W + FUERA - 1, G do
+			if i < 0 or k < 0 or i >= W or k >= W then
+				local x, z = (i + G / 2) * B - medio, (k + G / 2) * B - medio
+				local y = 0
+				while y < ALTO * B - L and muestra(x, y + L / 2, z) >= 0.5 do y += L end
+				bloque(Vector3.new(x, y - 24, z), Vector3.new(G * B, 48, G * B), PASTO)
+			end
+		end
+	end
+	for _, p in piezas do dibujar(p.c, p.t, p.tipo) end
+	return cuenta
+end
 ---------------------------------------------------------------- adornos
 local rayoPiso = RaycastParams.new()
 rayoPiso.FilterType = Enum.RaycastFilterType.Include
@@ -366,17 +515,6 @@ local function plantas(padre)
 			for _, h in hojas do parte(padre, { Name = "Mata", Size = Vector3.new(1, h[1], 0.4), CFrame = l * h[2] * CFrame.new(0, h[1] / 2 - 0.4, 0), Color = tono, CastShadow = false }) end
 		end
 	end
-	for _ = 1, 16 do -- hojas secas
-		local tono, tam, g = color(Color3.fromRGB(165, 95, 45), Color3.fromRGB(200, 155, 70)), rng:NextNumber(6, 11), giro() * CFrame.Angles(rng:NextNumber(-0.15, 0.15), 0, rng:NextNumber(-0.15, 0.15))
-		for _, l in lugar(38) do
-			parte(padre, { Name = "HojaSeca", Size = Vector3.new(tam, 0.3, tam * 0.55), CFrame = l * g * CFrame.new(0, 0.3, 0), Color = tono })
-			parte(padre, { Name = "HojaSeca", Size = Vector3.new(tam * 1.2, 0.35, 0.4), CFrame = l * g * CFrame.new(0, 0.36, 0), Color = tono:Lerp(Color3.new(), 0.3) })
-		end
-	end
-	for _ = 1, 26 do -- piedritas
-		local tam, g, tono = Vector3.new(rng:NextNumber(1, 3.5), rng:NextNumber(0.8, 2), rng:NextNumber(1, 3)), giro(), color(Color3.fromRGB(125, 122, 116), Color3.fromRGB(165, 160, 150))
-		for _, l in lugar(32) do parte(padre, { Name = "Piedrita", Size = tam, CFrame = l * g, Color = tono, Material = Enum.Material.Slate }) end
-	end
 end
 
 local function adornos(padre)
@@ -450,10 +588,12 @@ function Mundo.construir()
 	original = buffer.create(buffer.len(tipos))
 	buffer.copy(original, 0, tipos)
 	local n = 0
-	if Config.TERRENO_SUAVE then
+	workspace.Terrain:Clear()
+	if Config.TERRENO == "suave" then
 		esculpir()
+	elseif Config.TERRENO == "mixto" then
+		n = apilar()
 	else
-		workspace.Terrain:Clear()
 		for idx = 0, W * W * CAPAS - 1 do
 			if buffer.readu8(tipos, idx) ~= AIRE then
 				refrescar(idx)

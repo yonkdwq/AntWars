@@ -211,7 +211,7 @@ Morder.OnServerEvent:Connect(function(jugador)
 		if otra.colonia ~= u.colonia and not otra.muerta then
 			local desde, d = separacion(u, otra)
 			local dist = d.Magnitude - radio(otra)
-			if dist < f.alcance + Config.MARGEN_MORDIDA and Config.deFrente(u.raiz, d) and despejado(desde, d) then
+			if dist < f.alcance + Config.MARGEN_MORDIDA and Config.deFrente(u.raiz, d, f.escala, radio(otra), otra.tipo == "bicho") and despejado(desde, d) then
 				table.insert(blancos, { u = otra, d = dist })
 			end
 		end
@@ -298,9 +298,24 @@ local function aparecer(jugador)
 	end)
 end
 
+-- si alguien cae al vacío, Roblox borra su cuerpo sin avisar que murió: lo regresamos al nido
+task.spawn(function()
+	while true do
+		task.wait(1)
+		for _, j in Players:GetPlayers() do
+			local u = j.Character and unidades[j.Character]
+			if u and not u.muerta and not u.raiz.Parent then
+				u.muerta = true
+				unidades[j.Character] = nil
+				task.spawn(aparecer, j)
+			end
+		end
+	end
+end)
+
 Evolucionar.OnServerEvent:Connect(function(jugador)
 	local u = jugador.Character and unidades[jugador.Character]
-	if not u or u.muerta or u.hum.Health <= 0 then return end
+	if not u or u.muerta or u.hum.Health <= 0 or not u.raiz.Parent then return end
 	local sig = Config.FORMAS[u.forma + 1]
 	local adn = jugador:GetAttribute("ADN")
 	if not sig or adn < sig.costo then return end
@@ -472,7 +487,9 @@ end
 local function pensarBicho(u)
 	local agresor = u.ultimo
 	if u.grande and agresor and not agresor.muerta and agresor.raiz.Parent and (agresor.raiz.Position - u.raiz.Position).Magnitude < 40 then
-		u.hum:MoveTo(agresor.raiz.Position)
+		-- se para a la orilla del cuerpo, no debajo
+		local d = plano(agresor.raiz.Position - u.raiz.Position)
+		u.hum:MoveTo(if d.Magnitude < 3 + radio(agresor) then u.raiz.Position else agresor.raiz.Position)
 		if (agresor.raiz.Position - u.raiz.Position).Magnitude < 6 + radio(agresor) then morderNPC(u, agresor, 1.2) end
 	elseif os.clock() > (u.paseo or 0) then
 		u.paseo = os.clock() + rng:NextNumber(3, 7)
@@ -510,7 +527,7 @@ local function pensarReina(u)
 	local blanco, menor
 	for _, a in cerca do
 		local dist = a.dist - radio(a.u)
-		if dist < 14 and (not menor or dist < menor) and Config.deFrente(u.raiz, a.dir) then blanco, menor = a.u, dist end
+		if dist < 14 and (not menor or dist < menor) and Config.deFrente(u.raiz, a.dir * a.dist, 3, radio(a.u), false) then blanco, menor = a.u, dist end
 	end
 	if blanco then
 		u.proxima = os.clock() + 1.8
@@ -668,9 +685,10 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 			local dir = plano(u.hum.WalkToPoint - u.raiz.Position) -- con MoveTo, MoveDirection queda en cero
 			if dir.Magnitude > 1 then
 				local s = u.modelo:GetAttribute("Escala")
-				if Config.hayPared(u.raiz, dir, s, rayoSuelo) then
+				local sube = Config.subida(u.raiz, dir, s, rayoSuelo)
+				if sube then
 					local v = u.raiz.AssemblyLinearVelocity
-					u.raiz.AssemblyLinearVelocity = Vector3.new(v.X, 20, v.Z)
+					u.raiz.AssemblyLinearVelocity = Vector3.new(v.X, sube, v.Z)
 				end
 			end
 		end

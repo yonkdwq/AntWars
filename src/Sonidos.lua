@@ -9,8 +9,8 @@ local MAX_POR_EFECTO = 4
 -- PINZAS: "Crab Claw Smaller Snaps Plasticky (SFX)" de ProSoundEffects, biblioteca de audio de Roblox.
 local PINZAS = { 9113957594, 9113957831, 9113958082, 9113957835 }
 local efectos = {
-	morder = { ids = PINZAS, volumen = 0.9, tono = 1 },
-	morderOtra = { ids = PINZAS, volumen = 0.4, tono = 0.9 }, -- las demás hormigas, más bajito
+	morder = { ids = PINZAS, volumen = 0.45, tono = 1 },
+	morderOtra = { ids = PINZAS, volumen = 0.2, tono = 0.9 }, -- las demás hormigas, más bajito
 	golpe = { archivo = "action_jump_land.mp3", volumen = 1, tono = 0.78 },
 	cavar = { archivo = "action_get_up.mp3", volumen = 0.8, tono = 1.6 },
 	romper = { archivo = "impact_explosion_03.mp3", volumen = 0.075, tono = 2.6 },

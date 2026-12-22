@@ -10,9 +10,11 @@ La meta es que funcione, divierta y no tenga errores antes de agregar contenido.
 
 - 2 colonias, 1 reina por hormiguero. Gana quien mata a la reina enemiga.
 - No se cava ni se pone tierra. Se probó y se decidió quitarlo el 22 de diciembre de 2026: el juego es pelear, explorar y evolucionar. El código queda apagado (`Config.EXCAVAR = false`).
-- El mapa usa el terreno suave de Roblox: cerros, una cresta entre los nidos, dos túneles que la cruzan, dos troncos huecos y una cueva bajo el centro. Los cubos regresan con `Config.TERRENO_SUAVE = false`.
+- El mapa usa cubos de tres tamaños (6, 3 y escalones de 1.5 studs) para que las subidas se caminen: cerros, una cresta entre los nidos, dos túneles que la cruzan, dos troncos huecos y una cueva bajo el centro. `Config.TERRENO` acepta `"mixto"`, `"suave"` y `"parejo"`.
 - Es igual para los dos equipos: cada lado es el otro girado 180 grados.
 - Apuntar es trabajo del jugador: la mordida no voltea a la hormiga y solo pega a lo que tiene enfrente (`Config.CONO_MORDIDA`).
+- Lo que está encima o debajo de tu cuerpo sí recibe la mordida.
+- Tus compañeras tienen contorno blanco a través de todo; las enemigas no, para que sirvan las emboscadas.
 - Una obrera debe poder contra una grande: hace más daño a formas mayores y por la espalda.
 - La reina voltea hacia donde hay más enemigas y solo muerde al frente.
 - Pantalla en español: DEFIENDE y ATACA sobre las reinas.
@@ -34,7 +36,7 @@ explicable en una frase corta.
 
 | Sistema | Estado |
 |---|---|
-| Mapa natural con relieve, túneles, cueva, troncos, piedras y plantas | Probado; se construye en 1.4 s y corre a 60 FPS en la PC de desarrollo |
+| Mapa natural con relieve, túneles, cueva, troncos, piedras y plantas | Probado; unos 8,500 cubos, se construye en 1.1 s y corre a 60 FPS en la PC de desarrollo |
 | Colina, bichos, escondite, daño por la espalda, marcador y resultados | Probado con un jugador y bots |
 | Tutorial de 4 misiones y tarjeta de ayuda (H) | Probado en PC; falta en celular |
 | Reina que voltea hacia el grupo más grande | Probado |
@@ -59,7 +61,7 @@ explicable en una frase corta.
 4. Balance: un piloto automático llegó a Soldado en 38 s y a Major en 72 s (después subió el costo de las grandes). Falta medir con personas.
 5. Probar en celular: controles, cámara en túneles y rendimiento.
 6. Revisar trampas: el movimiento lo controla el cliente y el servidor no valida velocidad.
-7. Salir del nido toma unos 23 s a pie: decidir si se acorta.
+7. Medir el mapa de cubos en un celular. Salir del nido toma de 10 a 13 s.
 8. Después: votación de mapa y especies.
 
 ## Controles

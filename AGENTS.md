@@ -11,7 +11,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | Archivo en `src/` | Clase y lugar en Studio | Responsabilidad |
 |---|---|---|
 | `Config.lua` | ModuleScript, ReplicatedStorage | Balance, tipos de cubo, plano de los hormigueros, rutas de bots |
-| `Mundo.lua` | ModuleScript, ServerScriptService | Genera el mapa en una cuadrícula y lo dibuja como terreno suave o cubos; plantas y piezas |
+| `Mundo.lua` | ModuleScript, ServerScriptService | Genera el mapa en una cuadrícula y lo dibuja como cubos de tres tamaños (o terreno suave); plantas y piezas |
 | `Cuerpos.lua` | ModuleScript, ServerScriptService | Modelos de hormigas, reina y bichos |
 | `Moldes.lua` | ModuleScript, ServerScriptService | Generado desde `modelos/` con `herramientas/GenerarMoldes.ps1`. No editar a mano |
 | `Piezas.lua` | ModuleScript, ServerScriptService | Generado igual que `Moldes.lua`: pasto, tronco y piedra. No editar a mano |
@@ -47,7 +47,8 @@ Atributos que el cliente puede leer. Solo el servidor los escribe:
 ### Cosas que ya nos mordieron
 
 - `Humanoid.MoveDirection` vale cero en los NPC que usan `MoveTo`. Usa `WalkToPoint`.
-- Para detectar paredes usa `Config.hayPared`, que revisa el centro y los hombros. Con un solo rayo se atoran.
+- Para subir escalones y muros usa `Config.subida`, que revisa el centro y los hombros. El rayo bajo va por debajo de la panza; si va más arriba, la hormiga se atora.
+- El suavizado de altura va en `BindToRenderStep` y mueve `C0`. En `Stepped` pelea con la física y vibra.
 - `Mundo` guarda todas las celdas en un `buffer`, pero solo crea las piezas que tocan aire. Nunca borres
   ni crees cubos a mano: usa `Mundo.golpear` y `Mundo.poner`.
 - Los rayos que buscan piso o pared incluyen `workspace.Mundo` y `workspace.Terrain`. Las piezas sólidas van en `Mundo`.

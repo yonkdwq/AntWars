@@ -14,7 +14,7 @@ Config.MODELOS_NUEVOS = true -- false regresa las hormigas de piezas simples
 
 Config.EMPUJE = 40 -- qué tanto avienta una mordida
 Config.MARGEN_MORDIDA = 2 -- studs extra de hitbox para las mordidas de jugadores
-Config.CONO_MORDIDA = 0.5 -- qué tan de frente hay que estar: 0 = media vuelta, 0.5 = 60 grados a cada lado, 1 = exacto
+Config.CONO_MORDIDA = 0.35 -- qué tan de frente hay que estar: 0 = media vuelta, 0.35 = 70 grados a cada lado, 1 = exacto
 
 Config.ADN_COMIDA = 2
 Config.DANO_REINA_POR_ADN = 60 -- cada tanto daño a la reina = 1 ADN
@@ -49,7 +49,7 @@ Config.BLOQUE = 6 -- studs por lado
 Config.ANCHO = 64 -- bloques por lado del mapa
 Config.PROFUNDO = 13 -- capas bajo tierra (la última es irrompible)
 Config.ALTO = 9 -- capas sobre el suelo, para los cerros
-Config.TERRENO_SUAVE = true -- false regresa el mapa de cubos
+Config.TERRENO = "mixto" -- "mixto" = cubos de tres tamaños, "suave" = terreno de Roblox, "parejo" = cubos iguales
 Config.EXCAVAR = false -- decidido: no se cava ni se pone tierra
 Config.TIERRA_MAXIMA = 30
 Config.ESPERA_CAVAR = 0.25
@@ -127,12 +127,15 @@ function Config.puntoCercano(raiz, tipo, escala, desde)
 	return raiz.Position + atras * math.clamp((desde - raiz.Position):Dot(atras), 0, 5.5 * escala)
 end
 
--- true si "d" (vector hacia el enemigo) queda enfrente de la hormiga. No cuenta la altura
-function Config.deFrente(raiz, d)
+-- true si la mordida alcanza a un enemigo que está en la dirección "d". No cuenta la altura.
+-- Lo que tienes encima o debajo del cuerpo siempre cuenta; con los bichos, hasta bajo el abdomen
+function Config.deFrente(raiz, d, escala, radioEl, esBicho)
 	local a, m = Vector3.new(d.X, 0, d.Z), raiz.CFrame.LookVector * Vector3.new(1, 0, 1)
-	return a.Magnitude < 0.3 or (m.Magnitude > 0.01 and a.Unit:Dot(m.Unit) > Config.CONO_MORDIDA)
+	if a.Magnitude < (if esBicho then 3 else 1.1) * escala + radioEl * 0.5 then return true end
+	if m.Magnitude < 0.01 then return false end
+	a += m.Unit * 1.2 * escala -- se mide desde la cintura, no desde el centro
+	return a.Unit:Dot(m.Unit) > Config.CONO_MORDIDA
 end
-
 -- true si el punto está dentro de una mata de pasto alto
 function Config.enPasto(pos)
 	if pos.Y < -3 then return false end
@@ -147,16 +150,26 @@ function Config.enPasto(pos)
 	return false
 end
 
--- true si hay un cubo enfrente, mirando al centro y a los dos hombros
-function Config.hayPared(raiz, dir, escala, filtro)
+-- velocidad para subir lo que hay enfrente, o nil si el paso está libre.
+-- Mira al centro y a los dos hombros. Lo que pasa bajo el cuerpo se camina solo; un escalón
+-- más alto pide apenas lo que falta para librarlo; un muro, trepar.
+function Config.subida(raiz, dir, escala, filtro)
 	local d = dir.Unit
 	local lado = Vector3.new(-d.Z, 0, d.X) * 0.95 * escala
-	local base = raiz.Position - Vector3.new(0, 0.9 * escala, 0)
+	local alto = Vector3.new(0, escala, 0)
+	local bajo = raiz.Position - alto * 0.85 -- un poco más abajo que la panza, para librarla con margen
+	local largo = d * (1.6 * escala + 1)
+	local r
 	for n = -1, 1 do
-		local t = workspace:Raycast(base + lado * n, d * (1.6 * escala + 1), filtro)
-		if t and t.Normal.Y < 0.55 then return true end -- una loma se camina; un muro se trepa
+		local t = workspace:Raycast(bajo + lado * n, largo, filtro)
+		if t and t.Normal.Y < 0.75 then
+			local arriba = raiz.Position + alto + lado * n
+			if workspace:Raycast(arriba, largo, filtro) then return 22 end
+			local tope = workspace:Raycast(Vector3.new(t.Position.X, arriba.Y, t.Position.Z) + d * 0.3, alto * -2.5, filtro)
+			local falta = if tope then tope.Position.Y + 0.85 * escala - raiz.Position.Y else escala
+			if falta > 0 then r = math.max(r or 0, math.clamp(falta * 14, 13, 24)) end
+		end
 	end
-	return false
+	return r
 end
-
 return Config

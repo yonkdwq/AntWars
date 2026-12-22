@@ -218,7 +218,7 @@ local function buscarObjetivo()
 				local cerca = Config.puntoCercano(raiz, o:GetAttribute("Tipo"), o:GetAttribute("Escala") or 1, r.Position)
 				local d = cerca - r.Position
 				local dist = d.Magnitude - 1.6 * (o:GetAttribute("Escala") or 1)
-				if dist < alcance and Config.deFrente(r, d) and (dist < 9 or not o:GetAttribute("Escondida")) and not workspace:Raycast(r.Position, d, rayoMundo) then
+				if dist < alcance and Config.deFrente(r, d, m:GetAttribute("Escala") or 1, 1.6 * (o:GetAttribute("Escala") or 1), o:GetAttribute("Tipo") == "bicho") and (dist < 9 or not o:GetAttribute("Escondida")) and not workspace:Raycast(r.Position, d, rayoMundo) then
 					if not mejor or dist < mejor then mejor, objetivo, modelo = dist, cerca, o end
 				end
 			end
@@ -380,10 +380,45 @@ task.spawn(function()
 				end
 			end
 		end
+		-- aliadas con contorno blanco a través de todo; solo las 20 más cercanas, por rendimiento
+		local yoR, aliadas = select(3, miCuerpo()), {}
+		for m, d in cuerpos do
+			local si = m ~= yo.Character and m:GetAttribute("Tipo") ~= "reina" and m:GetAttribute("Colonia") == yo:GetAttribute("Colonia") and d.raiz.Parent and d.hum.Health > 0
+			if si then table.insert(aliadas, { m = m, dist = if yoR then (d.raiz.Position - yoR.Position).Magnitude else 0 }) end
+			if not si and m:FindFirstChild("Aliada") then m.Aliada:Destroy() end
+		end
+		table.sort(aliadas, function(a, b) return a.dist < b.dist end)
+		for n, a in aliadas do
+			local h = a.m:FindFirstChild("Aliada")
+			if n > 20 then
+				if h then h:Destroy() end
+			elseif not h then
+				crear("Highlight", { Name = "Aliada", FillTransparency = 1, OutlineColor = Color3.new(1, 1, 1), OutlineTransparency = 0.25, DepthMode = Enum.HighlightDepthMode.AlwaysOnTop }, a.m)
+			end
+		end
 		for m in cuerpos do
 			if not m:IsDescendantOf(workspace) then cuerpos[m] = nil impulsos[m] = nil end
 		end
 		task.wait(0.25)
+	end
+end)
+
+-- El cuerpo (y tu cámara) siguen la altura con suavidad, sin brincar en cada escalón.
+-- Va después de la física y antes de la cámara; por eso mueve C0 y no Transform.
+RunService:BindToRenderStep("Suavizar", Enum.RenderPriority.Camera.Value - 10, function(dt)
+	local camara = workspace.CurrentCamera.CFrame.Position
+	for m, d in cuerpos do
+		if d.raiz.Parent and d.cuerpo.Parent and (d.raiz.Position - camara).Magnitude < 180 then
+			local s = m:GetAttribute("Escala") or 1
+			local y = d.raiz.Position.Y
+			d.y = math.clamp((d.y or y) + (y - (d.y or y)) * (1 - math.exp(-dt * 10)), y - 0.8 * s, y + 0.8 * s)
+			d.c0 = d.c0 or d.cuerpo.C0
+			local ajuste = Vector3.new(0, d.y - y, 0)
+			d.cuerpo.C0 = CFrame.new(ajuste) * d.c0
+			if m == yo.Character then d.hum.CameraOffset = ajuste end
+		else
+			d.y = nil
+		end
 	end
 end)
 
@@ -395,7 +430,7 @@ RunService.Stepped:Connect(function(_, dt)
 			local vel = d.raiz.AssemblyLinearVelocity
 			local rapidez = vel.Magnitude
 			local muerta = d.hum.Health <= 0
-			d.fase += rapidez * dt * 1.5 / s
+			d.fase += rapidez * dt * 0.75 / s
 			local paso = math.min(1, rapidez / 6)
 			for _, p in d.patas do
 				local lado, i = p:GetAttribute("Lado"), p:GetAttribute("Indice")
@@ -405,7 +440,7 @@ RunService.Stepped:Connect(function(_, dt)
 					else
 						-- trípode alterno, como caminan las hormigas de verdad
 						local f = d.fase + (if (i + (if lado == 1 then 1 else 0)) % 2 == 0 then math.pi else 0)
-						p.Transform = CFrame.Angles(0, math.sin(f) * 0.38 * paso * lado, math.max(0, math.cos(f)) * 0.4 * paso * lado)
+						p.Transform = CFrame.Angles(0, math.sin(f) * 0.5 * paso * lado, math.max(0, math.cos(f)) * 0.4 * paso * lado)
 					end
 				end
 			end
@@ -413,17 +448,23 @@ RunService.Stepped:Connect(function(_, dt)
 			local giro = CFrame.identity
 			if muerta then
 				giro = CFrame.Angles(0, 0, math.pi)
-			elseif vel.Y > 8 and workspace:Raycast(d.raiz.Position - Vector3.new(0, 0.9 * s, 0), d.raiz.CFrame.LookVector * (2 * s + 2), rayo) then
+			elseif vel.Y > 8 and workspace:Raycast(d.raiz.Position + Vector3.new(0, s, 0), d.raiz.CFrame.LookVector * (1.6 * s + 1.5), rayo) then -- solo en muros, no en escalones
 				giro = CFrame.Angles(1.3, 0, 0)
 			else
 				local toque = workspace:Raycast(d.raiz.Position, Vector3.new(0, -5 * s, 0), rayo)
-				if toque then
+				if toque and toque.Normal.Y > 0.98 then
+					-- sobre cubos el piso siempre es plano: la inclinación sale de comparar adelante y atrás
+					local frente, abajo = d.raiz.CFrame.LookVector * 1.4 * s, Vector3.new(0, -4.5 * s, 0)
+					local inicio = d.raiz.Position + Vector3.new(0, s, 0)
+					local a, b = workspace:Raycast(inicio + frente, abajo, rayo), workspace:Raycast(inicio - frente, abajo, rayo)
+					if a and b then giro = CFrame.Angles(math.clamp(math.atan((a.Position.Y - b.Position.Y) / (2.8 * s)), -0.7, 0.7), 0, 0) end
+				elseif toque then
 					local n = d.raiz.CFrame:VectorToObjectSpace(toque.Normal)
 					local eje = Vector3.yAxis:Cross(n)
 					if eje.Magnitude > 0.02 then giro = CFrame.fromAxisAngle(eje.Unit, math.min(0.8, math.acos(math.clamp(n.Y, -1, 1)))) end
 				end
 			end
-			d.giro = d.giro:Lerp(giro, math.min(1, dt * 9))
+			d.giro = d.giro:Lerp(giro, 1 - math.exp(-dt * 6))
 			-- mordida
 			local n = m:GetAttribute("Mordida")
 			if n ~= d.mordida then
@@ -433,7 +474,7 @@ RunService.Stepped:Connect(function(_, dt)
 					if (d.raiz.Position - camara).Magnitude < 90 then Sonidos.tocar("morderOtra", d.raiz) end
 				end
 			end
-			local t = (os.clock() - (impulsos[m] or 0)) / 0.28
+			local t = (os.clock() - (impulsos[m] or 0)) / 0.38
 			local abre, avance = 0.12, 0
 			if t < 1 then
 				abre = if t < 0.4 then 0.12 + t / 0.4 * 0.75 else 0.87 - (t - 0.4) / 0.6 * 1.05
@@ -466,9 +507,10 @@ RunService.Heartbeat:Connect(function()
 	local yoM, yoH, yoR = miCuerpo()
 	if yoM and yoH.MoveDirection.Magnitude > 0.1 then
 		local s = yoM:GetAttribute("Escala") or 1
-		if Config.hayPared(yoR, yoH.MoveDirection, s, rayoMundo) then
+		local sube = Config.subida(yoR, yoH.MoveDirection, s, rayoMundo)
+		if sube then
 			local v = yoR.AssemblyLinearVelocity
-			yoR.AssemblyLinearVelocity = Vector3.new(v.X, 22, v.Z)
+			yoR.AssemblyLinearVelocity = Vector3.new(v.X, sube, v.Z)
 		end
 	end
 	tierraTexto.Text = "Tierra " .. (yo:GetAttribute("Tierra") or 0) .. "/" .. Config.TIERRA_MAXIMA
