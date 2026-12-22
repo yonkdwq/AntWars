@@ -487,31 +487,41 @@ local function plantas(padre)
 				if ((a - Config.punto(c, 53.4, 9.6, 0)) * Vector3.new(1, 0, 1)).Magnitude < 36 then libre = false end -- los troncos
 				if ((a - Config.punto(c, 15, 15, 0)) * Vector3.new(1, 0, 1)).Magnitude < lejosNido then libre = false end
 			end
-			if libre and a.Y > -4 and b.Y > -4 then return { CFrame.new(a), CFrame.new(b) * CFrame.Angles(0, math.pi, 0) } end
+			if libre and a.Y > -4 and b.Y > -4 then return { CFrame.new(a), CFrame.new(b) * CFrame.Angles(0, math.pi, 0) }, i, k end
 		end
 	end
 	local function giro() return CFrame.Angles(0, rng:NextNumber(0, 2 * math.pi), 0) end
+	-- pone un modelo de Piezas; tam lo agranda o achica
+	local function planta(nombre, base, tam)
+		local grupo = Instance.new("Model")
+		grupo.Name = nombre
+		for _, d in Piezas[nombre] do
+			if typeof(d) == "table" then
+				parte(grupo, { Size = d[1] * tam, CFrame = base * (d[2].Rotation + d[2].Position * tam), Color = Color3.fromHex(string.format("%06X", d[3])) })
+			end
+		end
+		grupo.Parent = padre
+	end
 	for _ = 1, 9 do -- flores altas como árboles
-		local alto, g = rng:NextNumber(15, 26), giro() * CFrame.Angles(rng:NextNumber(-0.12, 0.12), 0, 0)
-		local petalo = ({ Color3.fromRGB(245, 240, 235), Color3.fromRGB(235, 130, 160), Color3.fromRGB(170, 130, 225), Color3.fromRGB(250, 205, 80) })[rng:NextInteger(1, 4)]
-		for _, l in lugar(50) do
-			local o = l * g
-			local verde = Color3.fromRGB(85, 140, 60)
-			parte(padre, { Name = "Tallo", Size = Vector3.new(1.1, alto, 1.1), CFrame = o * CFrame.new(0, alto / 2 - 0.5, 0), Color = verde })
-			for lado = -1, 1, 2 do
-				parte(padre, { Name = "Hoja", Size = Vector3.new(6, 0.4, 2.6), CFrame = o * CFrame.new(2.8 * lado, alto * 0.3, 0) * CFrame.Angles(0, 0, 0.5 * lado), Color = verde })
+		local tam, g = rng:NextNumber(0.75, 1.1), giro()
+		for _, l in (lugar(50)) do planta("Flor", l * g * CFrame.new(0, -0.4, 0), tam) end
+	end
+	for n = 1, 8 do -- grupitos de tréboles u hongos
+		local nombre = if n % 2 == 0 then "Hongo" else "Trebol"
+		local _, i, k = lugar(50)
+		for m = 1, 3 do
+			local a, tam, g = m * 2.1 + rng:NextNumber(), if m == 1 then 0.95 else rng:NextNumber(0.45, 0.7), giro()
+			local di, dk = math.cos(a) * 1.3, math.sin(a) * 1.3
+			for c = 1, 2 do
+				planta(nombre, CFrame.new(Mundo.piso(c, i + di, k + dk, 1 - ALTO) - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, if c == 2 then math.pi else 0, 0) * g, tam)
 			end
-			for n = 1, 5 do
-				parte(padre, { Name = "Petalo", Size = Vector3.new(2.8, 0.6, 4.4), CFrame = o * CFrame.new(0, alto, 0) * CFrame.Angles(0, n * math.pi * 0.4, 0) * CFrame.new(0, 0, -3) * CFrame.Angles(0.25, 0, 0), Color = petalo })
-			end
-			parte(padre, { Name = "Centro", Size = Vector3.new(3, 1.4, 3), CFrame = o * CFrame.new(0, alto + 0.2, 0), Color = if petalo.G > 0.75 and petalo.B < 0.5 then Color3.fromRGB(120, 75, 35) else Color3.fromRGB(245, 190, 60) })
 		end
 	end
-	for _ = 1, 55 do -- matitas
+	for _ = 1, 35 do -- matitas
 		local tono = color(Color3.fromRGB(85, 140, 50), Color3.fromRGB(140, 180, 75))
 		local hojas = {}
 		for n = 1, 3 do hojas[n] = { rng:NextNumber(3.5, 8), CFrame.Angles(0, n * 2.1 + rng:NextNumber(), 0) * CFrame.Angles(rng:NextNumber(0.1, 0.4), 0, 0) } end
-		for _, l in lugar(38) do
+		for _, l in (lugar(38)) do
 			for _, h in hojas do parte(padre, { Name = "Mata", Size = Vector3.new(1, h[1], 0.4), CFrame = l * h[2] * CFrame.new(0, h[1] / 2 - 0.4, 0), Color = tono, CastShadow = false }) end
 		end
 	end
@@ -549,8 +559,7 @@ local function adornos(padre)
 	-- las piezas sólidas van en "Mundo" para que los rayos las vean como pared
 	for _, p in Config.PIEZAS do
 		local solido = Piezas[p[1]].solido
-		colocar(p[1], p[2], p[3], math.rad(p[4]), if solido then 1.2 else 0.5,
-			if p[1] == "TroncoHueco" then Enum.Material.Wood elseif solido then Enum.Material.Slate else Enum.Material.SmoothPlastic, if solido then carpeta else padre)
+		colocar(p[1], p[2], p[3], math.rad(p[4]), if solido then 1.2 else 0.5, Enum.Material.SmoothPlastic, if solido then carpeta else padre)
 	end
 	local lado = W * B
 	for _, d in { Vector3.new(1, 0, 0), Vector3.new(-1, 0, 0), Vector3.new(0, 0, 1), Vector3.new(0, 0, -1) } do

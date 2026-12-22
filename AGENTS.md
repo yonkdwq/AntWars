@@ -14,7 +14,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Mundo.lua` | ModuleScript, ServerScriptService | Genera el mapa en una cuadrícula y lo dibuja como cubos de tres tamaños (o terreno suave); plantas y piezas |
 | `Cuerpos.lua` | ModuleScript, ServerScriptService | Modelos de hormigas, reina y bichos |
 | `Moldes.lua` | ModuleScript, ServerScriptService | Generado desde `modelos/` con `herramientas/GenerarMoldes.ps1`. No editar a mano |
-| `Piezas.lua` | ModuleScript, ServerScriptService | Generado igual que `Moldes.lua`: pasto, tronco y piedra. No editar a mano |
+| `Piezas.lua` | ModuleScript, ServerScriptService | Generado igual que `Moldes.lua`: pasto, tronco, piedra, flor, hongo y trébol. No editar a mano |
 | `Tutorial.lua` | ModuleScript, ReplicatedStorage | Misiones, luces guía y tarjeta de ayuda |
 | `Servidor.lua` | Script, ServerScriptService | Rondas, combate, ADN, jugadores, bots, reinas |
 | `Sonidos.lua` | ModuleScript, ReplicatedStorage | Efectos de sonido; los toca `Cliente.lua` |
@@ -71,18 +71,9 @@ Atributos que el cliente puede leer. Solo el servidor los escribe:
 
 ## Tareas para Codex
 
-C1, C2, C3 (la hizo Claude en `src/Tutorial.lua`) y C6 están terminadas.
+C1 a C3, C6, C7, C8 y el paisaje de bloques están terminadas e integradas en `claude/superficie`.
+No hay tareas abiertas: espera a que la persona dueña del juego decida lo siguiente.
 
-### Para empezar ya
-
-**C7. Bichos en `modelos/`: `Pulgon.rbxmx` y `Escarabajo.rbxmx`**
-- Mismo estilo y mismos 15 grupos que `Obrera.rbxmx`, con el piso en y = 0 y mirando hacia -Z. Si no lleva mandíbulas visibles, deja esos grupos con una pieza pequeña.
-- Pulgón verde, escala 0.9, máximo 25 partes. Escarabajo café con caparazón, escala 1.7, máximo 45 partes.
-- Listo cuando: el pull request dice cuántas partes y qué tamaño tiene cada uno. Claude los conecta en `Cuerpos.lua`.
-
-**C8. Plantas en `modelos/`: `Flor.rbxmx`, `Hongo.rbxmx` y `Trebol.rbxmx`**
-- Mismas reglas que C6: ancladas, sin scripts, sin colisión y con CanQuery apagado. Máximo 12 partes cada una.
-- Altura de 15 a 26 studs. Reemplazan las que `Mundo.lua` arma con código.
 ### Después de cerrar la base
 
 **C4. `src/Progreso.lua`**: guardar partidas, victorias y reinas eliminadas con DataStoreService, usando

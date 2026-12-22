@@ -64,12 +64,12 @@ local function colisiones(modelo, s)
 	modelo.Humanoid.HipHeight = 0.8 * s
 end
 
--- Moldes hechos a mano (modelos/*.rbxmx). Los bichos usan todavía piezas simples.
+-- Moldes hechos a mano (modelos/*.rbxmx)
 local MOLDE_POR_FORMA = { "Obrera", "Soldado", "Major", "Supermajor" }
-local ESCALA_MOLDE = { Obrera = 1, Soldado = 1.4, Major = 2, Supermajor = 2.8, Reina = 3 } -- con la que vienen hechos
+local ESCALA_MOLDE = { Obrera = 1, Soldado = 1.4, Major = 2, Supermajor = 2.8, Reina = 3, Pulgon = 0.9, Escarabajo = 1.7 } -- con la que vienen hechos
 
 local function pintar(original, color)
-	if color == Config.COLONIAS[1].color then return original end -- los moldes ya son de la colonia roja
+	if not color or color == Config.COLONIAS[1].color then return original end -- los moldes ya son de la colonia roja
 	local _, sat, brillo = original:ToHSV()
 	if sat < 0.35 or brillo < 0.15 then return original end -- ojos, reflejos y mandíbulas oscuras
 	local h, s2, v2 = color:ToHSV()
@@ -121,9 +121,9 @@ function Cuerpos.vestir(modelo, tipo, forma, s, color)
 		if d:GetAttribute("Visual") then d:Destroy() end
 	end
 	colisiones(modelo, s)
-	local molde = if tipo == "reina" then "Reina" elseif tipo == "hormiga" then MOLDE_POR_FORMA[forma] else nil
+	local molde = if tipo == "reina" then "Reina" elseif tipo == "hormiga" then MOLDE_POR_FORMA[forma] elseif s > 1 then "Escarabajo" else "Pulgon"
 	if Config.MODELOS_NUEVOS and molde then
-		vestirMolde(modelo, molde, s, color)
+		vestirMolde(modelo, molde, s, if tipo == "bicho" then nil else color) -- los bichos traen su propio color
 		modelo:SetAttribute("Escala", s)
 		modelo:SetAttribute("Forma", forma)
 		return
