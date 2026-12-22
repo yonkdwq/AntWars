@@ -8,9 +8,26 @@ local CollectionService = game:GetService("CollectionService")
 local StarterGui = game:GetService("StarterGui")
 
 local Config = require(RS:WaitForChild("Config"))
+local Sonidos = require(RS:WaitForChild("Sonidos"))
 local R = RS:WaitForChild("Remotos")
 local yo = Players.LocalPlayer
 while not yo:GetAttribute("Colonia") do yo:GetAttributeChangedSignal("Colonia"):Wait() end
+
+-- sonidos que dependen de lo que confirma el servidor
+local tierraAntes, formaAntes = yo:GetAttribute("Tierra"), yo:GetAttribute("Forma")
+yo:GetAttributeChangedSignal("Tierra"):Connect(function()
+	local t = yo:GetAttribute("Tierra")
+	if t == tierraAntes - 1 then Sonidos.tocar("poner", yo.Character and yo.Character:FindFirstChild("HumanoidRootPart")) end
+	tierraAntes = t
+end)
+yo:GetAttributeChangedSignal("Forma"):Connect(function()
+	local f = yo:GetAttribute("Forma")
+	if f > formaAntes then Sonidos.tocar("evolucionar") end
+	formaAntes = f
+end)
+RS:GetAttributeChangedSignal("Ganadora"):Connect(function()
+	if RS:GetAttribute("Ganadora") == yo:GetAttribute("Colonia") then Sonidos.tocar("victoria") end
+end)
 
 for _, t in { "Health", "Backpack", "EmotesMenu" } do
 	pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType[t], false) end)
@@ -62,6 +79,7 @@ local avisos = crear("Frame", { BackgroundTransparency = 1, Position = UDim2.new
 crear("UIListLayout", { HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 2) }, avisos)
 
 R.Aviso.OnClientEvent:Connect(function(t, color)
+	if t == "¡ATACAN A TU REINA!" then Sonidos.tocar("alerta") end
 	local l = texto({ Size = UDim2.new(1, 0, 0, 24), Text = t, TextColor3 = color, TextSize = 18 }, avisos)
 	local filas = {}
 	for _, h in avisos:GetChildren() do if h:IsA("TextLabel") then table.insert(filas, h) end end
@@ -104,12 +122,6 @@ local function miCuerpo()
 	return nil
 end
 
-local function sonido(id, volumen, tono, donde)
-	local s = crear("Sound", { SoundId = id, Volume = volumen, PlaybackSpeed = tono }, donde)
-	s:Play()
-	game.Debris:AddItem(s, 2)
-end
-
 local function morder()
 	local m, _, r = miCuerpo()
 	if not m then return end
@@ -129,7 +141,7 @@ local function morder()
 			end
 		end
 	end
-	sonido("rbxasset://sounds/swordslash.wav", 0.35, 1.7 / f.escala ^ 0.6, r)
+	Sonidos.tocar("morder", r)
 	R.Morder:FireServer()
 end
 
@@ -198,7 +210,7 @@ local function cavar()
 	if not m or not apuntado or os.clock() - ultimoBloque < Config.ESPERA_CAVAR then return end
 	ultimoBloque = os.clock()
 	impulsos[m] = os.clock()
-	sonido("rbxasset://sounds/swordslash.wav", 0.25, 0.8 + math.random() * 0.2, r)
+	Sonidos.tocar("cavar", r)
 	R.Cavar:FireServer(apuntado.Position)
 end
 
@@ -217,6 +229,7 @@ end
 
 R.Rompio.OnClientEvent:Connect(function(pos, color)
 	if (workspace.CurrentCamera.CFrame.Position - pos).Magnitude > 120 then return end
+	Sonidos.tocar("romper", pos)
 	for _ = 1, 8 do
 		local c = crear("Part", { Size = Vector3.one * (0.6 + math.random() * 0.7), Color = color, CanCollide = false, CanQuery = false, CanTouch = false,
 			Position = pos + Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 4 }, workspace)
@@ -260,7 +273,7 @@ R.Golpe.OnClientEvent:Connect(function(modelo, cantidad, autor, desde)
 	local r = modelo and modelo:FindFirstChild("HumanoidRootPart")
 	if not r then return end
 	if autor == yo then
-		sonido("rbxasset://sounds/swordlunge.wav", 0.25, 1.5, r)
+		Sonidos.tocar("golpe", r)
 	end
 	if modelo == yo.Character and desde then
 		local d = Vector3.new(r.Position.X - desde.X, 0, r.Position.Z - desde.Z)

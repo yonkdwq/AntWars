@@ -14,6 +14,8 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Mundo.lua` | ModuleScript, ServerScriptService | Cuadrícula de cubos: construir, golpear, poner, restaurar |
 | `Cuerpos.lua` | ModuleScript, ServerScriptService | Modelos de hormigas, reina y bichos |
 | `Servidor.lua` | Script, ServerScriptService | Rondas, combate, ADN, jugadores, bots, reinas |
+| `Sonidos.lua` | ModuleScript, ReplicatedStorage | Efectos de sonido; los toca `Cliente.lua` |
+| `PruebasMundo.lua` | ModuleScript, ServerScriptService | Pruebas de `Mundo` en modo Edit |
 | `Cliente.lua` | LocalScript, StarterPlayerScripts | Controles, interfaz, sonido y animación |
 | `ConstruirMapa.lua` | No va en el juego | Se ejecuta una vez en modo Edit: iluminación y vista previa |
 

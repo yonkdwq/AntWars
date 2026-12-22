@@ -233,6 +233,7 @@ function Mundo.golpear(idx, fuerza)
 	golpes[idx] = (golpes[idx] or 0) + fuerza
 	local dureza = Config.TIPOS[t].dureza
 	if golpes[idx] < dureza then
+		cambiadas[idx] = true -- para que restaurar también le quite lo oscuro
 		local p = piezas[idx]
 		if p then p.Color = p.Color:Lerp(Color3.new(0, 0, 0), 0.22) end
 		return nil
