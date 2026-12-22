@@ -146,18 +146,25 @@ end
 local function radio(u) return 1.6 * (u.modelo:GetAttribute("Escala") or 1) end
 
 -- true si no hay cubos en medio
-local function despejado(a, b)
-	return workspace:Raycast(a.raiz.Position, b.raiz.Position - a.raiz.Position, rayoSuelo) == nil
+local function despejado(desde, d)
+	return workspace:Raycast(desde, d, rayoSuelo) == nil
+end
+
+-- de la parte más cercana de "a" a la parte más cercana de "b": origen y vector
+local function separacion(a, b)
+	local pb = Config.puntoCercano(b.raiz, b.tipo, b.modelo:GetAttribute("Escala") or 1, a.raiz.Position)
+	local pa = Config.puntoCercano(a.raiz, a.tipo, a.modelo:GetAttribute("Escala") or 1, pb)
+	return pa, pb - pa
 end
 
 local function enemigoCercano(u, distancia, conBichos)
 	local mejor, mejorD
 	for _, otra in unidades do
 		if otra.colonia ~= u.colonia and not otra.muerta and otra.hum.Health > 0 and (conBichos or otra.tipo ~= "bicho") then
-			local d = otra.raiz.Position - u.raiz.Position
+			local desde, d = separacion(u, otra)
 			if math.abs(d.Y) < 14 then
 				local m = d.Magnitude - radio(otra)
-				if m < distancia and (not mejorD or m < mejorD) and despejado(u, otra) then mejor, mejorD = otra, m end
+				if m < distancia and (not mejorD or m < mejorD) and despejado(desde, d) then mejor, mejorD = otra, m end
 			end
 		end
 	end
@@ -178,9 +185,9 @@ Morder.OnServerEvent:Connect(function(jugador)
 	local blancos = {}
 	for _, otra in unidades do
 		if otra.colonia ~= u.colonia and not otra.muerta then
-			local d = otra.raiz.Position - u.raiz.Position
+			local desde, d = separacion(u, otra)
 			local dist = d.Magnitude - radio(otra)
-			if dist < f.alcance + Config.MARGEN_MORDIDA and (dist < 1.5 or d.Unit:Dot(mira) > 0) and despejado(u, otra) then
+			if dist < f.alcance + Config.MARGEN_MORDIDA and (dist < 1.5 or d.Unit:Dot(mira) > 0) and despejado(desde, d) then
 				table.insert(blancos, { u = otra, d = dist })
 			end
 		end
@@ -322,7 +329,7 @@ local function rutaBots(c, salida, ataque)
 	return r
 end
 local function elegirRuta(c)
-	local function atras() return rng:NextNumber() < Config.BOTS_POR_ATRAS end
+	local function atras() return Config.ENTRADA_TRASERA and rng:NextNumber() < Config.BOTS_POR_ATRAS end
 	return rutaBots(c, if atras() then Config.RUTA_SALIDA_TRASERA else Config.RUTA_SALIDA, if atras() then Config.RUTA_ATAQUE_TRASERA else Config.RUTA_ATAQUE)
 end
 

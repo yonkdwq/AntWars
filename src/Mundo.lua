@@ -106,11 +106,11 @@ local function generar()
 		end end
 		-- borde de tierra que marca la entrada trasera
 		local boca = Config.BOCA_TRASERA
-		for i = boca.i - 5, boca.i + 5 do for k = boca.k - 5, boca.k + 5 do
+		if Config.ENTRADA_TRASERA then for i = boca.i - 5, boca.i + 5 do for k = boca.k - 5, boca.k + 5 do
 			local d = math.sqrt((i - boca.i) ^ 2 + (k - boca.k) ^ 2) + ruido(i, k, 0) * 1.5
 			if d < 4.4 then poner(c, i, k, 1, TIERRA) end
 			if d > 2.6 and d < 3.8 then poner(c, i, k, 0, TIERRA) end
-		end end
+		end end end
 		-- cáscara dura alrededor de la reina
 		local reina, nacimiento = Config.CAMARAS.reina, Config.CAMARAS.nacimiento
 		for i = 5, 21 do for k = 13, 30 do for capa = 6, Config.PROFUNDO - 1 do
@@ -124,7 +124,7 @@ local function generar()
 		end
 		-- túneles curvos: una "brocha" redonda que sigue cada camino
 		for _, t in Config.TUNELES do
-			for n = 1, #t - 1 do
+			for n = 1, if t.trasera and not Config.ENTRADA_TRASERA then 0 else #t - 1 do
 				local a, b = Vector3.new(t[n][1], t[n][3], t[n][2]), Vector3.new(t[n + 1][1], t[n + 1][3], t[n + 1][2])
 				local pasos = math.ceil((b - a).Magnitude * 3)
 				for s = 0, pasos do
@@ -140,6 +140,11 @@ local function generar()
 				end
 			end
 		end
+		-- los túneles muerden el piso de la reina: se rellena para que quede parejo
+		for i = 4, 22 do for k = 13, 29 do
+			local idx = if c == 1 then indice(i, k, Config.PROFUNDO - 1) else indice(W - 1 - i, W - 1 - k, Config.PROFUNDO - 1)
+			if buffer.readu8(tipos, idx) == AIRE then buffer.writeu8(tipos, idx, REAL) end
+		end end
 	end
 end
 

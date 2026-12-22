@@ -58,8 +58,9 @@ Config.TUNELES = {
 	{ { 11, 8, 6.5 }, { 9, 11, 7.5 }, { 9, 14, 9 }, { 12, 17, 10 }, radio = 2.1 }, -- hacia la reina
 	{ { 9, 7, 6.2 }, { 7, 8.5, 6.8 }, { 5, 9, 7 } }, -- hacia la cría
 	{ { 17, 6.5, 6 }, { 19.5, 8, 5.6 }, { 22, 7, 5.6 } }, -- hacia la despensa
-	{ { 6, 32, -1 }, { 6, 29, 2.5 }, { 5.5, 25, 6 }, { 7, 21.5, 9.3 }, { 9, 21, 10 }, radio = 2.1 }, -- entrada trasera, directo a la reina
+	{ { 6, 32, -1 }, { 6, 29, 2.5 }, { 5.5, 25, 6 }, { 7, 21.5, 9.3 }, { 9, 21, 10 }, radio = 2.1, trasera = true }, -- entrada trasera, directo a la reina
 }
+Config.ENTRADA_TRASERA = false -- true abre la segunda entrada y los bots la usan
 Config.BOCA_TRASERA = { i = 6, k = 31 }
 Config.RADIO_TUNEL = 1.55
 -- centro y radios de cada cámara (ovaladas, con piso parejo)
@@ -84,6 +85,13 @@ function Config.punto(colonia, i, k, capa)
 	if colonia == 2 then i, k = Config.ANCHO - 1 - i, Config.ANCHO - 1 - k end
 	local B, m = Config.BLOQUE, Config.ANCHO / 2
 	return Vector3.new((i - m + 0.5) * B, -capa * B, (k - m + 0.5) * B)
+end
+
+-- punto del cuerpo más cercano a "desde". La reina es larga: cuenta también su abdomen
+function Config.puntoCercano(raiz, tipo, escala, desde)
+	if tipo ~= "reina" then return raiz.Position end
+	local atras = -raiz.CFrame.LookVector
+	return raiz.Position + atras * math.clamp((desde - raiz.Position):Dot(atras), 0, 5.5 * escala)
 end
 
 -- true si hay un cubo enfrente, mirando al centro y a los dos hombros

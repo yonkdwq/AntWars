@@ -111,7 +111,7 @@ local soloTactil = UIS.TouchEnabled and not UIS.MouseEnabled
 local mordiendo = false
 local peleando = false -- si el clic empezó en pelea, no cava hasta que lo sueltes
 local ultimoEnemigo = 0 -- última vez que hubo un enemigo al alcance
-local objetivo -- enemigo marcado: a ese le va la mordida
+local objetivo -- posición del enemigo marcado: a ese le va la mordida
 local giroHasta = 0
 local impulsos = {} -- [modelo] = momento de la última mordida
 
@@ -132,7 +132,7 @@ local function morder()
 	impulsos[m] = os.clock()
 	if objetivo then
 		-- voltear hacia el enemigo y dar un pasito si está justo fuera de alcance
-		local d = objetivo.Position - r.Position
+		local d = objetivo - r.Position
 		local dir = Vector3.new(d.X, 0, d.Z)
 		if dir.Magnitude > 0.1 then
 			giroHasta = os.clock() + 0.25
@@ -189,13 +189,14 @@ local function buscarObjetivo()
 		for _, o in CollectionService:GetTagged("Hormiga") do
 			local h, raiz = o:FindFirstChildOfClass("Humanoid"), o:FindFirstChild("HumanoidRootPart")
 			if o ~= m and h and raiz and h.Health > 0 and o:IsDescendantOf(workspace) and o:GetAttribute("Colonia") ~= yo:GetAttribute("Colonia") then
-				local d = raiz.Position - r.Position
+				local cerca = Config.puntoCercano(raiz, o:GetAttribute("Tipo"), o:GetAttribute("Escala") or 1, r.Position)
+				local d = cerca - r.Position
 				local dist = d.Magnitude - 1.6 * (o:GetAttribute("Escala") or 1)
 				if dist < alcance and not workspace:Raycast(r.Position, d, rayoMundo) then
-					local p, enPantalla = workspace.CurrentCamera:WorldToViewportPoint(raiz.Position)
+					local p, enPantalla = workspace.CurrentCamera:WorldToViewportPoint(cerca)
 					local lejosDelCursor = if soloTactil then 0 elseif enPantalla then (Vector2.new(p.X, p.Y) - raton).Magnitude / 60 else 20
 					local puntos = dist + math.min(lejosDelCursor, 12)
-					if not mejor or puntos < mejor then mejor, objetivo, modelo = puntos, raiz, o end
+					if not mejor or puntos < mejor then mejor, objetivo, modelo = puntos, cerca, o end
 				end
 			end
 		end

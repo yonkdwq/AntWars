@@ -13,7 +13,7 @@ La meta es que funcione, divierta y no tenga errores antes de agregar contenido.
 - El terreno sigue hecho de cubos por ahora. El siguiente mapa puede tener formas orgánicas.
 - El ADN sale de matar hormigas y dañar a la reina. Los bichos volverán a darlo cuando regresen.
 - Jugadores y bots aparecen detrás de su reina, para que siempre haya defensa cerca de ella.
-- Cada nido tiene dos entradas: la principal y una trasera que lleva directo a la reina.
+- Cada nido tiene una entrada. La trasera, directa a la reina, se probó y quedó cerrada (`Config.ENTRADA_TRASERA = false`).
 - Los bichos neutrales están apagados mientras se afina el PvP (`Config.BICHOS = 0`).
 - Los controles deben ser simples en celular: morder y evolucionar.
 - La recolección de comida está apagada (`Config.COMIDA_ACTIVA = false`). El código se conserva para Atta.
@@ -31,7 +31,7 @@ explicable en una frase corta.
 | Mundo de 64x64 cubos, 13 capas bajo tierra | Probado; unos 5,650 cubos visibles y 60 FPS en la PC de desarrollo |
 | Dos hormigueros con túneles curvos, sala, cría, despensa y cámara de la reina | Probado |
 | Quitar y poner cubos | Apagado por decisión |
-| Entrada trasera en cada nido, usada también por los bots | Probado |
+| Entrada trasera en cada nido, usada también por los bots | Cerrada; el código se conserva |
 | Sonidos | Conectados y probados en Studio |
 | Trepar paredes, jugadores y bots | Probado; la forma más grande cruza de nido a nido en 26 s |
 | Morder, ADN, evolucionar | Probado |
