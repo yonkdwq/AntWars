@@ -203,6 +203,7 @@ end
 
 -- valida lo que pide el cliente: posición real, ritmo y distancia
 local function pedirBloque(jugador, pos)
+	if not Config.EXCAVAR then return nil end
 	local u = jugador.Character and unidades[jugador.Character]
 	if not u or u.muerta or not jugando or typeof(pos) ~= "Vector3" or pos ~= pos then return nil end
 	if os.clock() < (u.proximoBloque or 0) then return nil end
@@ -313,14 +314,17 @@ local function crearReina(c)
 end
 
 -- ruta de los bots: su sala -> salida -> centro -> nido enemigo -> reina enemiga
-local function rutaBots(c)
+local function rutaBots(c, salida, ataque)
 	local r = {}
-	for _, p in Config.RUTA_SALIDA do table.insert(r, Config.punto(c, p[1], p[2], 0)) end
+	for _, p in salida do table.insert(r, Config.punto(c, p[1], p[2], 0)) end
 	table.insert(r, Vector3.zero)
-	for _, p in Config.RUTA_ATAQUE do table.insert(r, Config.punto(3 - c, p[1], p[2], 0)) end
+	for _, p in ataque do table.insert(r, Config.punto(3 - c, p[1], p[2], 0)) end
 	return r
 end
-local rutas = { rutaBots(1), rutaBots(2) }
+local function elegirRuta(c)
+	local function atras() return rng:NextNumber() < Config.BOTS_POR_ATRAS end
+	return rutaBots(c, if atras() then Config.RUTA_SALIDA_TRASERA else Config.RUTA_SALIDA, if atras() then Config.RUTA_ATAQUE_TRASERA else Config.RUTA_ATAQUE)
+end
 
 local function crearBot(c, r)
 	if r ~= ronda then return end
@@ -335,6 +339,7 @@ local function crearBot(c, r)
 	u.hum.MaxHealth = f.vida * 0.7
 	u.hum.Health = u.hum.MaxHealth
 	u.dano = f.dano * 0.6
+	u.ruta = elegirRuta(c)
 	u.punto = 1
 	u.progreso = os.clock()
 	u.hum.Died:Connect(function()
@@ -389,7 +394,7 @@ local function pensarBot(u)
 		end
 		return
 	end
-	local ruta = rutas[u.colonia]
+	local ruta = u.ruta
 	local d = plano(ruta[u.punto] - u.raiz.Position)
 	if d.Magnitude < 5 and u.punto < #ruta then
 		u.punto += 1
@@ -404,7 +409,7 @@ local function pensarBot(u)
 	local atorado = os.clock() - u.progreso
 	if atorado > 25 then
 		u.hum.Health = 0
-	elseif atorado > 3 and os.clock() > u.proxima and d.Magnitude > 1 then
+	elseif Config.EXCAVAR and atorado > 3 and os.clock() > u.proxima and d.Magnitude > 1 then
 		-- camino tapado: se abre paso mordiendo la tierra
 		u.proxima = os.clock() + 0.5
 		local idx = Mundo.indiceDe(u.raiz.Position + d.Unit * 5)

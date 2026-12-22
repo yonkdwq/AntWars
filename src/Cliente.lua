@@ -71,10 +71,11 @@ local vidaBarra, vidaTexto = barra(UDim2.new(0.5, 0, 1, -16), UDim2.fromOffset(3
 local adnBarra, adnTexto = barra(UDim2.new(0.5, 0, 1, -44), UDim2.fromOffset(300, 22), Vector2.new(0.5, 1), Color3.fromRGB(150, 95, 210))
 local formaTexto = texto({ Position = UDim2.new(0.5, 0, 1, -70), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(300, 24), TextSize = 20 })
 local tierraTexto = texto({ Position = UDim2.new(0.5, 162, 1, -16), AnchorPoint = Vector2.new(0, 1), Size = UDim2.fromOffset(120, 22), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(225, 180, 130) })
+tierraTexto.Visible = Config.EXCAVAR
 local botonEvo = redondo(crear("TextButton", { Name = "Evolucionar", Position = UDim2.new(0.5, 0, 1, -100), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(260, 40),
 	BackgroundColor3 = Color3.fromRGB(150, 95, 210), TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 18, Visible = false }))
 local ayuda = texto({ Position = UDim2.new(0, 14, 1, -14), AnchorPoint = Vector2.new(0, 1), Size = UDim2.fromOffset(300, 90), TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Bottom,
-	Text = "Clic: morder al enemigo marcado; si no hay, cavar\nF o R: poner tierra\nE: evolucionar\nCamina contra un muro para trepar", Font = Enum.Font.GothamMedium })
+	Text = (if Config.EXCAVAR then "Clic: morder al enemigo marcado; si no hay, cavar\nF o R: poner tierra" else "Clic: morder al enemigo marcado") .. "\nE: evolucionar\nCamina contra un muro para trepar", Font = Enum.Font.GothamMedium })
 local avisos = crear("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0.5, 0, 0, 70), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(600, 200) })
 crear("UIListLayout", { HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 2) }, avisos)
 
@@ -173,7 +174,7 @@ local function apuntar()
 			apuntado, cara = t.Instance, t.Normal
 		end
 	end
-	marco.Adornee = if objetivo then nil else apuntado -- no estorbar en plena pelea
+	marco.Adornee = if objetivo or not Config.EXCAVAR then nil else apuntado -- no estorbar en plena pelea
 end
 
 -- marca al enemigo más cercano, dando preferencia al que está bajo el cursor
@@ -215,6 +216,7 @@ local function cavar()
 end
 
 local function poner()
+	if not Config.EXCAVAR then return end
 	local m, _, r = miCuerpo()
 	if not m then return end
 	local pieza, lado = apuntado, cara
@@ -265,7 +267,7 @@ if soloTactil then
 		if alSubir then b.InputEnded:Connect(alSubir) end
 	end
 	boton("MORDER", UDim2.new(1, -100, 1, -30), 84, function() mordiendo = true end, function() mordiendo = false end)
-	boton("PONER", UDim2.new(1, -196, 1, -30), 66, poner)
+	if Config.EXCAVAR then boton("PONER", UDim2.new(1, -196, 1, -30), 66, poner) end
 end
 
 ---------------------------------------------------------------- golpes: número flotante y destello
@@ -417,7 +419,7 @@ RunService.Heartbeat:Connect(function()
 	-- un solo botón: si hay enemigo (o lo hubo hace un instante) muerde; si no, cava
 	if mordiendo or (toque and os.clock() < toqueHasta) then
 		if os.clock() - ultimoEnemigo < 0.8 then peleando = true end
-		if peleando then morder() elseif apuntado then cavar() elseif mordiendo then morder() end
+		if peleando then morder() elseif Config.EXCAVAR and apuntado then cavar() elseif mordiendo then morder() end
 	else
 		peleando = false
 	end

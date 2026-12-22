@@ -36,6 +36,7 @@ Config.BLOQUE = 6 -- studs por lado
 Config.ANCHO = 64 -- bloques por lado del mapa
 Config.PROFUNDO = 13 -- capas bajo tierra (la última es irrompible)
 Config.ALTO = 6 -- capas de aire donde se puede construir
+Config.EXCAVAR = false -- prueba sin cavar ni poner tierra; ponlo en true para regresarlo
 Config.TIERRA_MAXIMA = 30
 Config.ESPERA_CAVAR = 0.25
 
@@ -57,7 +58,9 @@ Config.TUNELES = {
 	{ { 11, 8, 6.5 }, { 9, 11, 7.5 }, { 9, 14, 9 }, { 12, 17, 10 }, radio = 2.1 }, -- hacia la reina
 	{ { 9, 7, 6.2 }, { 7, 8.5, 6.8 }, { 5, 9, 7 } }, -- hacia la cría
 	{ { 17, 6.5, 6 }, { 19.5, 8, 5.6 }, { 22, 7, 5.6 } }, -- hacia la despensa
+	{ { 6, 32, -1 }, { 6, 29, 2.5 }, { 5.5, 25, 6 }, { 7, 21.5, 9.3 }, { 9, 21, 10 }, radio = 2.1 }, -- entrada trasera, directo a la reina
 }
+Config.BOCA_TRASERA = { i = 6, k = 31 }
 Config.RADIO_TUNEL = 1.55
 -- centro y radios de cada cámara (ovaladas, con piso parejo)
 Config.CAMARAS = {
@@ -72,6 +75,10 @@ Config.APARICION = { i = 13, k = 24.5, capa = 10 }
 -- por donde caminan los bots: rodean a su reina y suben
 Config.RUTA_SALIDA = { { 10, 22 }, { 11, 18 }, { 12, 17 }, { 9, 14 }, { 9, 11 }, { 11, 8 }, { 14, 9 }, { 13, 12 }, { 15, 15 }, { 15, 21 } }
 Config.RUTA_ATAQUE = { { 15, 21 }, { 15, 15 }, { 13, 12 }, { 14, 9 }, { 11, 8 }, { 9, 11 }, { 9, 14 }, { 12, 17 }, { 13, 18 } }
+-- por la entrada trasera
+Config.RUTA_SALIDA_TRASERA = { { 9, 22 }, { 7, 21.5 }, { 5.5, 25 }, { 6, 29 }, { 6, 33 } }
+Config.RUTA_ATAQUE_TRASERA = { { 6, 33 }, { 6, 29 }, { 5.5, 25 }, { 7, 21.5 }, { 10, 19 }, { 13, 18 } }
+Config.BOTS_POR_ATRAS = 0.4 -- qué parte de los bots usa esa entrada
 -- centro de una columna, con Y = piso debajo de "capa"
 function Config.punto(colonia, i, k, capa)
 	if colonia == 2 then i, k = Config.ANCHO - 1 - i, Config.ANCHO - 1 - k end

@@ -104,6 +104,13 @@ local function generar()
 			for h = 1, alto do poner(c, i, k, 1 - h, TIERRA) end
 			if alto > 0 then poner(c, i, k, 1, TIERRA) end
 		end end
+		-- borde de tierra que marca la entrada trasera
+		local boca = Config.BOCA_TRASERA
+		for i = boca.i - 5, boca.i + 5 do for k = boca.k - 5, boca.k + 5 do
+			local d = math.sqrt((i - boca.i) ^ 2 + (k - boca.k) ^ 2) + ruido(i, k, 0) * 1.5
+			if d < 4.4 then poner(c, i, k, 1, TIERRA) end
+			if d > 2.6 and d < 3.8 then poner(c, i, k, 0, TIERRA) end
+		end end
 		-- cáscara dura alrededor de la reina
 		local reina, nacimiento = Config.CAMARAS.reina, Config.CAMARAS.nacimiento
 		for i = 5, 21 do for k = 13, 30 do for capa = 6, Config.PROFUNDO - 1 do
