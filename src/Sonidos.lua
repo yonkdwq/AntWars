@@ -1,24 +1,33 @@
--- ModuleScript en ReplicatedStorage. El cliente llama a Sonidos.tocar.
+-- ModuleScript en ReplicatedStorage. El cliente llama a Sonidos.tocar y, en cada cuadro, a Sonidos.ambiente.
 local Debris = game:GetService("Debris")
 local SoundService = game:GetService("SoundService")
 local azar = Random.new()
 local MAX_POR_EFECTO = 4
 
--- Origen de cada archivo: content-sounds.zip del cliente oficial de Roblox.
--- Las últimas tres señales usan el mismo timbre con distintas alturas.
--- PINZAS: "Crab Claw Smaller Snaps Plasticky (SFX)" de ProSoundEffects, biblioteca de audio de Roblox.
--- Solo esta: las otras tres de la serie traen varios chasquidos y sonaban a muchas mordidas.
+-- "ids": catálogo de audio de Roblox, de ProSoundEffects y APMOfficial (gratis para usar en juegos de Roblox).
+-- "archivo": content-sounds.zip del cliente oficial de Roblox.
+-- PINZAS: "Crab Claw Smaller Snaps Plasticky". Solo esta: las otras de la serie sonaban a muchas mordidas.
 local PINZAS = { 9113957831 }
+local TAMBORES = { 1840000986 } -- "Gauntlet": golpe de tambores tribales
 local efectos = {
 	morder = { ids = PINZAS, volumen = 0.35, tono = 1 },
 	morderOtra = { ids = PINZAS, volumen = 0.15, tono = 0.9 }, -- las demás hormigas, más bajito
 	golpe = { archivo = "action_jump_land.mp3", volumen = 1, tono = 0.78 },
+	herida = { archivo = "action_jump_land.mp3", volumen = 1.3, tono = 0.55 }, -- te pegaron a ti: más grave
+	siseo = { ids = { 9120049675, 9120049821 }, volumen = 0.8, tono = 1.35 }, -- araña
+	alas = { ids = { 9113974245 }, volumen = 2.5, tono = 0.9 }, -- escarabajos; la grabación viene muy bajita
+	adn = { ids = { 9119668978 }, volumen = 0.22, tono = 1.5 },
 	cavar = { archivo = "action_get_up.mp3", volumen = 0.8, tono = 1.6 },
-	romper = { archivo = "impact_explosion_03.mp3", volumen = 0.075, tono = 2.6 },
+	paso = { ids = { 9118770616 }, volumen = 0.05, tono = 2.4 }, -- tus patas en la tierra
+	romper = { ids = { 9118770616 }, volumen = 0.5, tono = 1.25 }, -- arena que cae
+	desplome = { ids = { 9114658416 }, volumen = 0.7, tono = 0.85 }, -- derrumbe de grava
 	poner = { archivo = "action_jump_land.mp3", volumen = 0.75, tono = 1.36 },
-	evolucionar = { archivo = "volume_slider.ogg", volumen = 0.4, tono = 1.5 },
-	alerta = { archivo = "volume_slider.ogg", volumen = 0.5, tono = 0.76 },
-	victoria = { archivo = "volume_slider.ogg", volumen = 0.55, tono = 1 },
+	evolucionar = { archivo = "volume_slider.ogg", volumen = 0.4, notas = { 1.2, 1.5, 1.9 } },
+	inicio = { ids = TAMBORES, volumen = 0.45, tono = 1 },
+	alerta = { ids = TAMBORES, volumen = 0.55, tono = 1.25 },
+	aviso = { archivo = "volume_slider.ogg", volumen = 0.45, tono = 0.76 },
+	victoria = { ids = { 1835295052 }, volumen = 0.5, tono = 1, exacto = true }, -- "Forging The Army"
+	derrota = { ids = { 1846922224 }, volumen = 0.45, tono = 1, exacto = true }, -- metales oscuros
 }
 
 local Sonidos = {}
@@ -26,9 +35,13 @@ local activos = {}
 
 -- Sin destino se oye en todo el cliente. Para audio 3D se acepta una
 -- BasePart, un Attachment o la posición Vector3 de un cubo ya destruido.
-function Sonidos.tocar(nombre, donde)
+function Sonidos.tocar(nombre, donde, tono)
 	local efecto = efectos[nombre]
 	if not efecto then return end
+	if efecto.notas and not tono then
+		for i, n in efecto.notas do task.delay((i - 1) * 0.12, Sonidos.tocar, nombre, donde, n) end
+		return
+	end
 
 	local punto
 	if typeof(donde) == "Vector3" then
@@ -44,7 +57,7 @@ function Sonidos.tocar(nombre, donde)
 	sonido.Name = nombre
 	sonido.SoundId = if efecto.ids then "rbxassetid://" .. efecto.ids[azar:NextInteger(1, #efecto.ids)] else "rbxasset://sounds/" .. efecto.archivo
 	sonido.Volume = efecto.volumen
-	sonido.PlaybackSpeed = efecto.tono * azar:NextNumber(0.96, 1.04)
+	sonido.PlaybackSpeed = (tono or efecto.tono) * (if efecto.exacto or tono then 1 else azar:NextNumber(0.96, 1.04))
 	sonido.RollOffMinDistance = 15
 	sonido.RollOffMaxDistance = 120
 	sonido.Parent = donde or SoundService
@@ -62,17 +75,47 @@ function Sonidos.tocar(nombre, donde)
 		if i then table.remove(lista, i) end
 	end)
 	sonido.Ended:Once(function() objeto:Destroy() end)
-	Debris:AddItem(objeto, 5) -- Respaldo si el audio no carga o no emite Ended.
+	Debris:AddItem(objeto, if efecto.exacto then 14 else 5) -- Respaldo si el audio no carga o no emite Ended.
 	sonido:Play()
 end
 
--- cargar las pinzas al entrar, para que la primera mordida ya suene
+---------------------------------------------------------------- ambiente: selva arriba, viento abajo, y tus pasos
+local function continuo(nombre, id)
+	local s = Instance.new("Sound")
+	s.Name, s.SoundId = nombre, "rbxassetid://" .. id
+	s.Looped, s.Volume = true, 0
+	s.Parent = SoundService
+	s:Play()
+	return s
+end
+local selva, cueva
+local camino = 0
+
+-- rapidez: 0 si la hormiga está quieta. escala: las grandes pisan más grave
+function Sonidos.ambiente(dt, altura, rapidez, escala)
+	if not selva then
+		selva, cueva = continuo("Selva", 9112749076), continuo("Cueva", 9118747524)
+	end
+	local k = 1 - math.exp(-dt * 2.5)
+	local afuera = math.clamp((altura + 14) / 12, 0, 1)
+	selva.Volume += (0.1 + 1.4 * afuera - selva.Volume) * k
+	cueva.Volume += (0.22 * (1 - afuera) - cueva.Volume) * k
+	camino += rapidez * dt
+	if camino > 7 * escala then
+		camino = 0
+		Sonidos.tocar("paso", nil, azar:NextNumber(2, 2.8) / math.sqrt(escala))
+	end
+end
+
+-- cargar todo al entrar, para que el primer uso ya suene
 task.spawn(function()
 	local lista = {}
-	for _, id in PINZAS do
-		local s = Instance.new("Sound")
-		s.SoundId = "rbxassetid://" .. id
-		table.insert(lista, s)
+	for _, e in efectos do
+		for _, id in e.ids or {} do
+			local s = Instance.new("Sound")
+			s.SoundId = "rbxassetid://" .. id
+			table.insert(lista, s)
+		end
 	end
 	pcall(function() game:GetService("ContentProvider"):PreloadAsync(lista) end)
 end)

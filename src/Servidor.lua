@@ -747,7 +747,13 @@ local function nuevaRonda()
 	Tierra.armar(cuantas)
 	task.delay(Config.TIERRA_FLOJA.salida.maximo, function(r)
 		if r ~= ronda then return end
-		for c = 1, 2 do Tierra.abrir("salida" .. c) end
+		for c = 1, 2 do
+			local rotos = Tierra.abrir("salida" .. c)
+			for n = 1, math.min(6, #rotos) do Rompio:FireAllClients(rotos[n][1], rotos[n][2]) end
+			for _, j in Players:GetPlayers() do
+				if #rotos > 0 and j:GetAttribute("Colonia") == c then Aviso:FireClient(j, "¡Salida abierta! Ve por la reina enemiga", Color3.new(1, 1, 1)) end
+			end
+		end
 	end, ronda)
 	crearReina(1)
 	crearReina(2)

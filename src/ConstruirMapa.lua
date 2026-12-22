@@ -13,8 +13,9 @@ L.ClockTime = 17
 L.Brightness = 2.2
 L.Ambient = Color3.fromRGB(138, 122, 110)
 L.OutdoorAmbient = Color3.fromRGB(138, 128, 118)L.ShadowSoftness = 0.4
+-- niebla: el nido enemigo apenas se distingue y el fondo se pierde (0.42 lo dejaba ver todo; 0.56 tapa el nido)
 local aire = L:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere", L)
-aire.Density, aire.Offset, aire.Haze, aire.Glare = 0.42, 0.05, 2.6, 0.3
+aire.Density, aire.Offset, aire.Haze, aire.Glare = 0.5, 0.05, 2.6, 0.3
 aire.Color, aire.Decay = Color3.fromRGB(206, 178, 142), Color3.fromRGB(132, 92, 66)
 local tinte = L:FindFirstChild("Guerra") or Instance.new("ColorCorrectionEffect")
 tinte.Name = "Guerra"

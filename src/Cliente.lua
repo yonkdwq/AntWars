@@ -26,8 +26,14 @@ yo:GetAttributeChangedSignal("Forma"):Connect(function()
 	formaAntes = f
 end)
 RS:GetAttributeChangedSignal("Ganadora"):Connect(function()
-	if RS:GetAttribute("Ganadora") == yo:GetAttribute("Colonia") then Sonidos.tocar("victoria") end
+	local g = RS:GetAttribute("Ganadora") -- nil al empezar otra ronda, 0 si hay empate
+	if g then Sonidos.tocar(if g == yo:GetAttribute("Colonia") then "victoria" else "derrota") end
 end)
+-- mensajes del servidor que además suenan: principio del texto y sonido
+local SUENAN = {
+	{ "¡ATACAN A TU REINA!", "alerta" }, { "¡Cavan", "aviso" }, { "¡Muerdan", "inicio" }, { "+", "adn" },
+	{ "¡Salida abierta", "desplome" }, { "¡ABRIERON", "desplome" }, { "¡Túnel abierto", "desplome" }, { "¡Cayó la araña", "siseo" },
+}
 
 for _, t in { "Health", "Backpack", "EmotesMenu" } do
 	pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType[t], false) end)
@@ -80,7 +86,9 @@ local avisos = crear("Frame", { BackgroundTransparency = 1, Position = UDim2.new
 crear("UIListLayout", { HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 2) }, avisos)
 
 R.Aviso.OnClientEvent:Connect(function(t, color)
-	if t == "¡ATACAN A TU REINA!" then Sonidos.tocar("alerta") end
+	for _, s in SUENAN do
+		if t:sub(1, #s[1]) == s[1] then Sonidos.tocar(s[2]) break end
+	end
 	local l = texto({ Size = UDim2.new(1, 0, 0, 24), Text = t, TextColor3 = color, TextSize = 18 }, avisos)
 	local filas = {}
 	for _, h in avisos:GetChildren() do if h:IsA("TextLabel") then table.insert(filas, h) end end
@@ -237,9 +245,13 @@ local function poner()
 	if pieza then R.Poner:FireServer(pieza.Position + lado * Config.BLOQUE) end
 end
 
+local ultimoRomper = 0
 R.Rompio.OnClientEvent:Connect(function(pos, color)
 	if (workspace.CurrentCamera.CFrame.Position - pos).Magnitude > 120 then return end
-	Sonidos.tocar("romper", pos)
+	if os.clock() - ultimoRomper > 0.18 then -- cada mordida rompe varios terrones: que suene una vez
+		ultimoRomper = os.clock()
+		Sonidos.tocar("romper", pos)
+	end
 	for _ = 1, 8 do
 		local c = crear("Part", { Size = Vector3.one * (0.6 + math.random() * 0.7), Color = color, CanCollide = false, CanQuery = false, CanTouch = false,
 			Position = pos + Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 4 }, workspace)
@@ -285,6 +297,7 @@ R.Golpe.OnClientEvent:Connect(function(modelo, cantidad, autor, desde, espalda)
 	if autor == yo then
 		Sonidos.tocar("golpe", r)
 	end
+	if modelo == yo.Character then Sonidos.tocar("herida") end
 	if modelo == yo.Character and desde then
 		local d = Vector3.new(r.Position.X - desde.X, 0, r.Position.Z - desde.Z)
 		if d.Magnitude > 0.1 then
@@ -475,7 +488,10 @@ RunService.Stepped:Connect(function(_, dt)
 			end
 			if impulsos[m] and t >= C and d.clac ~= impulsos[m] then
 				d.clac = impulsos[m] -- un solo clac por mordida
-				if t < C + 0.2 and (d.raiz.Position - camara).Magnitude < 90 then Sonidos.tocar(if m == yo.Character then "morder" else "morderOtra", d.raiz) end
+				if t < C + 0.2 and (d.raiz.Position - camara).Magnitude < 90 then 
+					local bicho = m:GetAttribute("Tipo") == "bicho"
+					Sonidos.tocar(if m == yo.Character then "morder" elseif not bicho then "morderOtra" elseif s > 3 then "siseo" else "alas", d.raiz)
+				end
 			end
 			d.cuerpo.Transform = d.giro * CFrame.new(0, 0, -avance)
 			if d.mi and d.md then
@@ -490,7 +506,7 @@ end)
 
 ---------------------------------------------------------------- refresco de la interfaz
 local formaCamara
-RunService.Heartbeat:Connect(function()
+RunService.Heartbeat:Connect(function(dtCuadro)
 	buscarObjetivo()
 	apuntar()
 	-- un solo botón: si hay enemigo (o lo hubo hace un instante) muerde; si no, cava
@@ -502,6 +518,7 @@ RunService.Heartbeat:Connect(function()
 	end
 	-- trepar: caminar contra un cubo te sube
 	local yoM, yoH, yoR = miCuerpo()
+	Sonidos.ambiente(dtCuadro, workspace.CurrentCamera.CFrame.Position.Y, if yoM and yoH.MoveDirection.Magnitude > 0.1 then (yoR.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude else 0, if yoM then yoM:GetAttribute("Escala") or 1 else 1)
 	if yoM and yoH.MoveDirection.Magnitude > 0.1 then
 		local s = yoM:GetAttribute("Escala") or 1
 		local sube = Config.subida(yoR, yoH.MoveDirection, s, rayoMundo)
