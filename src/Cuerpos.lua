@@ -65,9 +65,8 @@ local function colisiones(modelo, s)
 end
 
 -- Moldes hechos a mano (modelos/*.rbxmx). Los bichos usan todavía piezas simples.
--- La Major usa el molde de Soldado agrandado mientras no tenga uno propio.
-local MOLDE_POR_FORMA = { "Obrera", "Soldado", "Soldado", "Supermajor" }
-local ESCALA_MOLDE = { Obrera = 1, Soldado = 1.4, Supermajor = 2.8, Reina = 3 } -- con la que vienen hechos
+local MOLDE_POR_FORMA = { "Obrera", "Soldado", "Major", "Supermajor" }
+local ESCALA_MOLDE = { Obrera = 1, Soldado = 1.4, Major = 2, Supermajor = 2.8, Reina = 3 } -- con la que vienen hechos
 
 local function pintar(original, color)
 	if color == Config.COLONIAS[1].color then return original end -- los moldes ya son de la colonia roja
