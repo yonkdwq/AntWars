@@ -1,0 +1,183 @@
+-- LocalScript de StarterPlayerScripts. El paisaje lejano es solo visual.
+local Lighting = game:GetService("Lighting")
+local Config = require(game.ReplicatedStorage:WaitForChild("Config"))
+local V, F, R = Vector3.new, CFrame.new, CFrame.Angles
+local tono = Color3.fromHex
+local limite = Config.ANCHO * Config.BLOQUE / 2
+local nombre = "HorizonteJardin"
+
+local function tarde()
+	-- Mantener el cielo gris del mapa y la luz de tarde. La bruma separa los planos.
+	Lighting.ClockTime = 17
+	Lighting.EnvironmentSpecularScale = 0.32 -- evitar reflejos blancos en el camino a contraluz
+	local aire = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere", Lighting)
+	aire.Density, aire.Offset, aire.Haze, aire.Glare = 0.408, 0.05, 2.65, 0.18
+	aire.Color, aire.Decay = tono("CBB59D"), tono("846054")
+	local nubes = workspace.Terrain:FindFirstChildOfClass("Clouds") or Instance.new("Clouds")
+	nubes.Cover, nubes.Density, nubes.Color = 0.66, 0.62, tono("AFAEB5")
+	nubes.Parent = workspace.Terrain
+	if workspace.GlobalWind.Magnitude < 0.01 then workspace.GlobalWind = V(4,0,1) end
+	local bloom = Lighting:FindFirstChildOfClass("BloomEffect")
+	if bloom then bloom.Intensity = 0.34 end
+	local desenfoque = Lighting:FindFirstChildOfClass("DepthOfFieldEffect")
+	if desenfoque then desenfoque.Enabled = false end
+end
+
+local function horizonte(mapa)
+	if mapa:FindFirstChild(nombre) or not mapa.Parent then return end
+	local fondo = Instance.new("Folder")
+	fondo.Name = nombre
+	local azar = Random.new(4903)
+	local function entre(a,b) return azar:NextNumber(a,b) end
+	local function pieza(tipo, cf, tam, color)
+		local p = Instance.new("Part")
+		p.Name = tipo
+		p.Anchored = true
+		p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = false, false, false, false
+		p.Material = Enum.Material.SmoothPlastic
+		p.Size, p.CFrame = tam, cf
+		p.Color = if typeof(color) == "Color3" then color else tono(color)
+		p.Parent = fondo
+		return p
+	end
+	local function rama(a,b,ancho,fondoRama,color)
+		pieza("Rama",CFrame.lookAt((a+b)/2,b),V(ancho,fondoRama,(b-a).Magnitude+ancho*0.32),color)
+	end
+	local function matiz(a,b)
+		return tono(a):Lerp(tono(b),entre(0,1))
+	end
+
+	-- Cordones superpuestos. Las siluetas varían por sector y se pierden en la neblina.
+	for nivel = 1,2 do
+		local radio = if nivel==1 then 628 else 448
+		local n = if nivel==1 then 37 else 32
+		for i=1,n do
+			local a = 2*math.pi*i/n
+			local h = 99 + 80*math.abs(math.sin(3*a+1)) + 53*math.cos(7*a) + entre(-13,14)
+			if nivel==2 then h = 54+34*math.sin(5*a+0.8)+entre(-14,14) end
+			local ancho = 2*math.pi*radio/n*1.36
+			local b = R(0,a,0)*F(0,0,-radio+13*math.sin(a*8))*R(0,0.13*math.cos(a*6),0)
+			local color = if nivel==1 then matiz("516B85","708B99") else matiz("275A54","49796B")
+			pieza("Loma",b*F(0,h/2-35,0),V(ancho,h+30,entre(76,98)),color)
+			pieza("Cornisa",b*F(ancho*0.08,h-17,-4),V(ancho*0.79,entre(18,35),67),color:Lerp(tono("85A28A"),0.13))
+			pieza("Cumbre",b*F(ancho*0.12,h-1,-8),V(ancho*0.48,22,48),color:Lerp(tono("B8B8A5"),0.16))
+		end
+	end
+
+	-- Robles al fondo. Las copas y horquillas se ven entre las briznas.
+	local function roble(x,z,h,giro)
+		local b = F(x,0,z)*R(0,giro,0)
+		local tronco = b*V(entre(-19,19),h*0.63,0)
+		rama(b*V(0,-25,0),tronco,34,37,"523932")
+		rama(b*V(-11,-18,14),tronco+V(-8,0,9),13,15,"704634")
+		for j=-1,1 do
+			local codo = b*V(j*45,h*0.78,j*16)
+			local copa = b*V(j*76,h+entre(-22,16),entre(-30,30))
+			rama(tronco,codo,19,22,"523B35")
+			rama(codo,copa,14,15,"674537")
+			local hojas = F(copa)*R(0,giro+j*0.32,0)
+			for k=1,4 do
+				local a=k*math.pi/2+j
+				pieza("Follaje",hojas*F(50*math.sin(a),entre(-22,18),49*math.cos(a)),V(entre(33,65),entre(19,43),entre(34,57)),matiz("365337","617C3E"))
+			end
+			pieza("Dosel",hojas,V(99,49,96),matiz("244C3E","395F39"))
+			pieza("Dosel",hojas*F(-16,22,9),V(84,32,89),matiz("447238","66853B"))
+			pieza("Dosel",hojas*F(23,-4,-31),V(79,25,91),matiz("315A34","486E37"))
+		end
+	end
+	for _,t in {{-270,-297,208,0.3},{317,-121,192,1.6},{171,364,206,-0.55},{-337,87,179,0.92},{-74,357,158,0.2}} do
+		roble(table.unpack(t))
+	end
+
+	-- Brotes gigantes con hojas articuladas y su nervio central.
+	local function hoja(base,largo,ancho,color)
+		local a = base*R(0,0,entre(0.28,0.57))
+		local b = a*F(largo*0.54,0,0)*R(0,0,-0.58)
+		pieza("Hoja",a*F(largo*0.28,0,0),V(largo*0.57,ancho*0.19,ancho),color)
+		pieza("Punta",b*F(largo*0.23,0,0),V(largo*0.48,ancho*0.15,ancho*0.68),color:Lerp(tono("ADC74C"),0.38))
+		pieza("Nervio",a*F(largo*0.26,-ancho*0.095,0),V(largo*0.55,ancho*0.064,ancho*0.1),"91AC45")
+	end
+	local function flor(base,h,color,centro)
+		local codo = base*V(entre(-8,9),h*0.55,1)
+		local cabeza = base*F(entre(-18,18),h,0)*R(entre(0.38,0.96),0,entre(-0.52,0.52))
+		rama(base.Position,codo,4.7,4.7,"487337")
+		rama(codo,cabeza.Position,3.9,3.9,"74953F")
+		hoja(F(codo)*base.Rotation,42,14,tono("5A893C"))
+		hoja(F(codo)*base.Rotation*R(0,3.5,0),31,11,tono("3C753B"))
+		local s=h/115
+		pieza("Cáliz",cabeza*F(0,-2*s,0),V(13,6,13)*s,"63863D")
+		for j=1,8 do
+			local petalo=cabeza*R(0,j*math.pi/4,0)*F(0,0,5*s)*R(-entre(0.08,0.37),0,0)
+			pieza("Pétalo",petalo*F(0,0,8*s),V(10.5,3.5,18)*s,color:Lerp(tono("FFF0CB"),(j%3)*0.1))
+		end
+		pieza("Polen",cabeza*F(0,2.4*s,0),V(14,6.5,14)*s,centro)
+		pieza("Polen",cabeza*F(0,6.6*s,0),V(10,2.2,10)*s,"FFD365")
+	end
+	local colores = {"D6C599","BE7133","AD5540","DBC69E"}
+	for lado=0,3 do
+		local eje = R(0,lado*math.pi/2,0)
+		for j,x in {-125,109} do
+			local base = eje*F(x+entre(-25,25),5,-limite-entre(53,78))
+			local h = entre(101,137)
+			flor(base,h,tono(colores[(lado+j-1)%4+1]),"D88521")
+		end
+	end
+
+	-- Manchones bajos contra las paredes del fondo y espigas altas a contraluz.
+	for lado=0,3 do
+		local eje = R(0,lado*math.pi/2,0)
+		for i=-5,5 do
+			local lateral = i*43+entre(-9,9)
+			local base = eje*F(lateral,0,-limite-entre(28,50))
+			local altura = entre(45,96)
+			local oscuro = matiz("3D5537","566F38")
+			pieza("Seto",base*F(0,19,-19),V(entre(48,72),entre(46,79),52),oscuro)
+			pieza("Mata",base*F(11,38,1)*R(0,i,0),V(32,entre(20,43),29),oscuro:Lerp(tono("6E8438"),0.31))
+			if i%2==0 then
+				hoja(base*F(0,48,5)*R(0,1.1+i*0.33,0),36,16,matiz("406634","829545"))
+			end
+			for j=-1,1 do
+				local alto = altura*entre(0.78,1.31)
+				local ancho = entre(6,11)
+				local raiz = base*F(j*3.4,-4,entre(1,7))*R(0,entre(-0.43,0.43),j*0.34+entre(-0.19,0.19))
+				local color = matiz("364F34","748439")
+				pieza("Brizna",raiz*F(0,alto*0.39,0),V(ancho,alto*0.8,3.4),color)
+				local doblez = raiz*F(0,alto*0.77,0)*R(0,0,0.29*j)
+				pieza("Borde",doblez*F(0,alto*0.17,0),V(ancho*0.62,alto*0.36,2.9),color:Lerp(tono("BBAF57"),0.34))
+			end
+			if i%4==0 then
+				local vara = base*F(-7,0,0)*R(0,0,entre(-0.35,0.35))
+				pieza("Tallo",vara*F(0,55,0),V(2.5,111,2.5),"827B40")
+				for k=0,5 do
+					local signo = if k%2==0 then 1 else -1
+					pieza("Espiga",vara*F(2.55*signo,106+k*4,0)*R(0,0,-signo*0.42),V(4.8,10,5),
+						if signo>0 then "C7A563" else "987344")
+				end
+			end
+		end
+	end
+
+	-- Detrás de los límites diagonales, un segundo borde más bajo con hojas y troncos.
+	for lado=0,1 do
+		local eje = R(0,math.pi/4+lado*math.pi,0)
+		for i=-3,3 do
+			local b = eje*F(entre(216,227),0,i*35)
+			local h = entre(34,60)
+			local suelo = matiz("414E2B","5C6731")
+			pieza("Bancal",b*F(0,h*0.5-10,0),V(36,h+20,43),suelo)
+			pieza("Musgo",b*F(-5,h+2,0),V(28,6,32),suelo:Lerp(tono("959738"),0.27))
+			hoja(b*F(-9,h+2,0)*R(0,math.pi+entre(-0.9,0.9),0),entre(17,25),11,matiz("466126","62793D"))
+		end
+	end
+	fondo.Parent = mapa
+end
+
+local function observar(mapa)
+	if mapa.Name ~= "Mapa" or not mapa:IsA("Folder") then return end
+	horizonte(mapa)
+end
+
+tarde()
+workspace.ChildAdded:Connect(observar)
+local mapa = workspace:FindFirstChild("Mapa")
+if mapa then observar(mapa) end
