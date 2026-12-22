@@ -21,6 +21,8 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `PruebasMundo.lua` | ModuleScript, ServerScriptService | Pruebas de `Mundo` en modo Edit |
 | `Cliente.lua` | LocalScript, StarterPlayerScripts | Controles, interfaz, sonido y animación |
 | `MuerteHormiga.lua` | LocalScript, StarterPlayerScripts | Patas recogidas, sonido y desvanecimiento al morir |
+| `Nidos.lua` | Script, ServerScriptService | Adorno de los hormigueros: entrada, rampa, raíces, cama de la reina. Nada choca |
+| `Crias.lua` | Script, ServerScriptService | Cambia los bloques `Huevo` por huevos, larvas y capullos |
 | `ConstruirMapa.lua` | No va en el juego | Se ejecuta una vez en modo Edit: iluminación y vista previa |
 
 También debe existir un LocalScript vacío llamado `Animate` en StarterCharacterScripts. Evita que
