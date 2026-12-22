@@ -36,7 +36,7 @@ Config.BLOQUE = 6 -- studs por lado
 Config.ANCHO = 64 -- bloques por lado del mapa
 Config.PROFUNDO = 13 -- capas bajo tierra (la última es irrompible)
 Config.ALTO = 6 -- capas de aire donde se puede construir
-Config.EXCAVAR = false -- prueba sin cavar ni poner tierra; ponlo en true para regresarlo
+Config.EXCAVAR = false -- decidido: no se cava ni se pone tierra
 Config.TIERRA_MAXIMA = 30
 Config.ESPERA_CAVAR = 0.25
 

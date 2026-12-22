@@ -30,7 +30,7 @@ RemoteEvents en `ReplicatedStorage.Remotos`, creados por `Servidor.lua`:
 |---|---|---|
 | `Morder` | cliente a servidor | ninguno |
 | `Evolucionar` | cliente a servidor | ninguno |
-| `Cavar`, `Poner` | cliente a servidor | `Vector3`, centro del cubo |
+| `Cavar`, `Poner` | cliente a servidor | `Vector3`, centro del cubo. El servidor los ignora con `Config.EXCAVAR = false` |
 | `Aviso` | servidor a cliente | texto, `Color3` |
 | `Golpe` | servidor a cliente | modelo, cantidad, jugador que pegó (o nil), `Vector3` de quien pegó |
 | `Rompio` | servidor a cliente | `Vector3`, `Color3` |
@@ -61,12 +61,21 @@ Atributos que el cliente puede leer. Solo el servidor los escribe:
 5. Un solo agente controla Roblox Studio a la vez. Dos playtests se pisan.
 6. La fuente de verdad es GitHub, no el lugar abierto en Studio.
 7. Nunca confíes en datos del cliente: valida tipo, distancia y ritmo en el servidor.
-8. No agregues especies, castas, correr, cristales ni comida sin que la persona dueña del juego lo pida.
+8. No agregues excavación, especies, castas, correr, cristales ni comida sin que la persona dueña del juego lo pida.
 9. No subas claves, cookies ni archivos `.env`.
 
 ## Tareas para Codex
 
+C1 y C2 ya están en `main`. No hace falta ampliar las pruebas de cubos: la excavación está apagada.
+
 ### Para empezar ya
+
+**C6. Piezas de superficie en `modelos/`** (un `.rbxmx` por pieza)
+- Tres piezas: mata de pasto alto para esconderse, tronco caído hueco y piedra escalable.
+- El hueco del tronco mide al menos 16 studs de ancho y alto: por ahí pasa la forma más grande.
+- Ancladas, sin scripts, pocas partes por pieza (máximo 30). El pasto no choca; el tronco y la piedra sí.
+- Solo los modelos. Claude los coloca en el mapa y ajusta bots, cámara y trepado.
+- Listo cuando: abren en Studio y el pull request dice cuántas partes y qué tamaño tiene cada una.
 
 **C1. `src/PruebasMundo.lua`** (ModuleScript, ServerScriptService)
 - Expone `PruebasMundo.correr()` y devuelve `{ ok = number, fallas = { string } }`.
@@ -82,7 +91,7 @@ Atributos que el cliente puede leer. Solo el servidor los escribe:
 - Solo sonidos incluidos en Roblox (`rbxasset://`) o con licencia comprobable. Anota el origen de cada uno.
 - Listo cuando: todos suenan y repetirlos rápido no deja objetos `Sound` acumulados. Claude lo conecta en `Cliente.lua`.
 
-**C3. `src/Tutorial.lua`** (ModuleScript, ReplicatedStorage)
+**C3. `src/Tutorial.lua`** (ModuleScript, ReplicatedStorage). Esperar a que los controles queden fijos.
 - Expone `Tutorial.iniciar(jugador, gui)`. Solo corre en el cliente.
 - Tres mensajes cortos, uno a la vez, que desaparecen al cumplirse: consigue ADN, evoluciona, busca a la
   reina enemiga. Se basa en los atributos de Player. Debe leerse en celular.
