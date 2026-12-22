@@ -1,4 +1,5 @@
--- Script en ServerScriptService. Usa los bloques de cría de Mundo como referencias.
+-- Script en ServerScriptService. Pone huevos, larvas y capullos en los dos nidos.
+local Config = require(game.ReplicatedStorage:WaitForChild("Config"))
 -- El mapa se arma en varias etapas. Aparicion2 se añade después de los dos nidos.
 -- Modelos de bloques en studs, con el piso en y = 0.
 local moldes = {
@@ -52,63 +53,69 @@ local function vestir(m, base, escala, tono)
 	end
 end
 
+-- Dónde va cada montón: { cuarto, grados, distancia al centro en bloques, tipo }. Van contra las paredes;
+-- el paso de la rampa a la sala queda libre. Nada choca.
+local MONTONES = {
+	{ "cria", 35, 2.7, "Huevo" }, { "cria", 62, 2.9, "Larva" }, { "cria", 88, 2.8, "Huevo" }, { "cria", 114, 2.9, "Capullo" },
+	{ "cria", 140, 2.9, "Larva" }, { "cria", 166, 2.9, "Huevo" }, { "cria", 192, 2.8, "Capullo" }, { "cria", 100, 1.5, "Larva" },
+	-- recién puestos, en la orilla de la sala de la reina
+	{ "reina", 262, 5.6, "Huevo" }, { "reina", 243, 5.9, "Huevo" }, { "reina", 205, 5.9, "Larva" },
+}
+
 local function decorar(mapa)
 	if not mapa.Parent or mapa:FindFirstChild("Crias") then return end
-	local grupos = { {}, {} }
-	for _, p in mapa:GetChildren() do
-		if p.Name == "Huevo" and p:IsA("Part") then
-			table.insert(grupos[if p.Position.X < 0 then 1 else 2], p)
-		end
-	end
-	-- Si cambia la distribución original, conservar la decoración de Mundo.
-	if #grupos[1] ~= 12 or #grupos[2] ~= 12 then return end
-
 	local crias = Instance.new("Folder")
 	crias.Name = "Crias"
 	local suelo = RaycastParams.new()
 	suelo.FilterType = Enum.RaycastFilterType.Include
 	suelo.FilterDescendantsInstances = { workspace.Terrain, workspace:FindFirstChild("Mundo") }
 
-	for c, marcas in grupos do
+	for c = 1, 2 do
+		local azar = Random.new(77) -- la misma semilla: los dos nidos quedan iguales
 		local nido = Instance.new("Folder")
 		nido.Name = "Nido" .. c
 		nido.Parent = crias
 		local vuelta = if c == 1 then 0 else math.pi
-		table.sort(marcas, function(a, b)
-			local x, y = a.Position, b.Position
-			if x.X ~= y.X then return math.abs(x.X) > math.abs(y.X) end
-			return math.abs(x.Z) > math.abs(y.Z)
-		end)
-		local function colocar(tipo, indice, dx, dz, grados, escala, tono)
-			local punto = marcas[indice]
-			local piso = punto.Position - Vector3.yAxis * (punto.Size.Y / 2)
-			local origen = CFrame.new(piso) * CFrame.Angles(0, vuelta, 0)
-			local pos = origen:PointToWorldSpace(Vector3.new(dx, 0, dz))
-			local golpe = workspace:Raycast(pos + Vector3.yAxis * 2, -Vector3.yAxis * 4, suelo)
-			if golpe then pos = golpe.Position end
-			local base = CFrame.new(pos) * CFrame.Angles(0, vuelta + math.rad(grados), 0)
+		local function colocar(tipo, centro, x, z, y, grados, escala, tono)
+			local pos = (CFrame.new(centro) * CFrame.Angles(0, vuelta, 0)):PointToWorldSpace(Vector3.new(x, 0, z))
+			local golpe = workspace:Raycast(pos, Vector3.new(0, -18, 0), suelo)
+			if not golpe then return end
 			local m = Instance.new("Model")
 			m.Name = tipo
-			vestir(m, base, escala, tono)
+			vestir(m, CFrame.new(golpe.Position + Vector3.new(0, y, 0)) * CFrame.Angles(0, vuelta + math.rad(grados), 0), escala, tono)
 			m.Parent = nido
 		end
-
-		colocar("Huevo", 5, -0.84, -0.74, 24, 1, "FFF4DC")
-		colocar("Huevo", 5, 0.86, -0.76, -12, 0.93, "F4E8D1")
-		colocar("Huevo", 5, 0.14, 1.01, 68, 0.9, "FFF6E6")
-		colocar("Huevo", 2, 0.38, 0.74, 52, 0.86, "F9EDD4")
-		colocar("Huevo", 2, -0.66, -0.82, 29, 1, "F6E7C8")
-		colocar("Larva", 8, 0.14, 0.36, -37, 1)
-		colocar("Larva", 9, -0.52, -0.54, 129, 0.94)
-		colocar("Capullo", 11, -0.42, 0.48, 17, 0.96)
-		colocar("Capullo", 12, -0.32, -0.33, 57, 0.91)
+		for _, q in MONTONES do
+			local cam, ang = Config.CAMARAS[q[1]], math.rad(q[2])
+			local centro = Config.punto(c, cam.i + math.cos(ang) * q[3], cam.k + math.sin(ang) * q[3], cam.capa)
+			if q[4] == "Huevo" then
+				-- montoncito: una capa abajo, otra encima y uno en la punta
+				for capa, cuantos in { 7, 3, 1 } do
+					local radio = ({ 2, 0.95, 0 })[capa]
+					for n = 1, cuantos do
+						local a = n / cuantos * 2 * math.pi + capa
+						colocar("Huevo", centro, math.cos(a) * radio, math.sin(a) * radio, (capa - 1) * 1.05, azar:NextNumber(0, 360), azar:NextNumber(0.92, 1.12), if n % 2 == 0 then "FFF6E6" else "F4E8D1")
+					end
+				end
+				colocar("Huevo", centro, 0.1, 0.1, 0, 20, 1, "F9EDD4")
+			elseif q[4] == "Larva" then
+				for n = 1, 4 do
+					local a = n * 1.7 + azar:NextNumber(-0.3, 0.3)
+					colocar("Larva", centro, math.cos(a) * 2.2, math.sin(a) * 2.2, 0, azar:NextNumber(0, 360), azar:NextNumber(0.75, 1.2))
+				end
+			else
+				for n = 1, 5 do
+					colocar("Capullo", centro, (n - 3) * 1.75, azar:NextNumber(-0.5, 0.5), 0, azar:NextNumber(-16, 16), azar:NextNumber(0.95, 1.15))
+				end
+				colocar("Capullo", centro, -0.8, 0, 1.45, 12, 1)
+			end
+		end
 	end
-	for _, marcas in grupos do
-		for _, p in marcas do p.Transparency = 1 end
+	for _, p in mapa:GetChildren() do
+		if p.Name == "Huevo" and p:IsA("Part") then p.Transparency = 1 end
 	end
 	crias.Parent = mapa
 end
-
 local function observar(mapa)
 	if mapa.Name ~= "Mapa" or not mapa:IsA("Folder") then return end
 	if mapa:FindFirstChild("Aparicion2") then

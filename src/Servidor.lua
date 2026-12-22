@@ -46,7 +46,7 @@ local function avisarTodos(texto, color) Aviso:FireAllClients(texto, color) end
 
 local function enNido(pos, colonia)
 	local signo = if colonia == 1 then 1 else -1
-	return pos.Y < -18 and pos.X * signo < -52 and pos.Z * signo < -52
+	return pos.Y < -18 and pos.X * signo < -70 and pos.Z * signo < -70
 end
 local function puntoSuperficie()
 	while true do
@@ -520,11 +520,26 @@ local function pensarBot(u)
 		end
 	end
 end
+
+-- la jugadora más cercana que entró a la zona del bicho. A los bots no: siempre pasan por ahí
+local function intrusa(u)
+	local mejor, menor
+	for _, otra in unidades do
+		if otra.jugador and not otra.muerta and not otra.escondida and otra.hum.Health > 0 and otra.raiz.Parent then
+			local d = otra.raiz.Position - u.raiz.Position
+			local m = d.Magnitude - radio(otra)
+			if m < Config.ZONA_ALERTA and (not menor or m < menor) and despejado(u.raiz.Position, d) then mejor, menor = otra, m end
+		end
+	end
+	return mejor
+end
+
 local function pensarBicho(u)
 	local agresor = u.ultimo
 	local lejos = plano(u.raiz.Position - u.casa).Magnitude
-	-- solo sigue a quien lo mordió desde la última vez que se calmó, y no sale de su zona
-	if agresor and u.dano and not agresor.muerta and agresor.raiz.Parent and (u.golpes[agresor] or 0) > (u.calma or 0) then
+	-- sigue a quien lo mordió desde la última vez que se calmó, o a quien se acercó; y no sale de su zona
+	if u.dano and not (agresor and not agresor.muerta and agresor.raiz.Parent and (u.golpes[agresor] or 0) > (u.calma or 0)) then agresor = intrusa(u) end
+	if agresor and u.dano then
 		if lejos < Config.ZONA_PERSIGUE and plano(agresor.raiz.Position - u.casa).Magnitude < Config.ZONA_PERSIGUE + 10 then
 			-- se para a la orilla del cuerpo, no debajo
 			local d = plano(agresor.raiz.Position - u.raiz.Position)

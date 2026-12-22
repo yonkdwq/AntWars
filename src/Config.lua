@@ -6,8 +6,9 @@ Config.BOTS_POR_COLONIA = 5
 -- presas. Cada una vive en su zona: si te alejas, deja de seguirte y regresa
 Config.BICHOS = {
 	pulgon = { nombre = "pulgón", vida = 20, valor = 1, velocidad = 9, escala = 0.9, color = Color3.fromRGB(125, 170, 70) },
-	escarabajo = { nombre = "escarabajo", vida = 110, valor = 5, velocidad = 13, escala = 1.7, dano = 9, color = Color3.fromRGB(190, 135, 40) },
+	escarabajo = { nombre = "escarabajo", vida = 110, valor = 5, velocidad = 13, escala = 1.7, dano = 14, color = Color3.fromRGB(190, 135, 40) },
 }
+Config.ZONA_ALERTA = 14 -- los que muerden atacan a la jugadora que se acerque a estos studs
 Config.ZONA_PASEO = 9 -- studs que pasea alrededor de su casa
 Config.ZONA_PERSIGUE = 32 -- studs de su casa hasta donde te sigueConfig.COMIDA_ACTIVA = false -- apagada; se guarda para la especie que la use
 Config.COMIDAS = 22
@@ -50,7 +51,7 @@ Config.COLONIAS = {
 
 ---------------------------------------------------------------- bloques
 Config.BLOQUE = 6 -- studs por lado
-Config.ANCHO = 68 -- bloques por lado del mapa
+Config.ANCHO = 74 -- bloques por lado del mapa
 Config.ORILLA = 27 -- hasta dónde se puede ir hacia los lados del camino, en bloques; después hay lomas
 -- La superficie se mide desde el centro: u = de un nido al otro (negativo = colonia 1), v = hacia los lados.
 -- Lo que sobra se agrega al final: P(u, v, capa) da { i, k, capa }
@@ -58,7 +59,12 @@ local function P(u, v, ...)
 	local c, r = (Config.ANCHO - 1) / 2, math.sqrt(2)
 	return { c + (u + v) / r, c + (u - v) / r, ... }
 end
-Config.PROFUNDO = 13 -- capas bajo tierra (la última es irrompible)
+-- marca algo que existe una sola vez, sin copia girada
+local function solo(p)
+	p.solo = true
+	return p
+end
+Config.PROFUNDO = 13-- capas bajo tierra (la última es irrompible)
 Config.ALTO = 9 -- capas sobre el suelo, para los cerros
 Config.TERRENO = "mixto" -- "mixto" = cubos de tres tamaños, "suave" = terreno de Roblox, "parejo" = cubos iguales
 Config.EXCAVAR = false -- decidido: no se cava ni se pone tierra
@@ -86,7 +92,7 @@ Config.CAMARAS = { -- centro y radios de cada cámara (ovaladas, con piso parejo
 	-- cría y despensa son cuartos aparte. Cada uno abre a la sala y al pie de la rampa: se puede
 	-- llegar a la reina por el centro o rodeando por cualquiera de los dos lados
 	cria = { i = 7, k = 20.4, capa = 5, ri = 3.9, rk = 3.7, rc = 2.7 },
-	despensa = { i = 19.6, k = 7.6, capa = 5, ri = 3.7, rk = 3.9, rc = 2.7 },	cueva = { i = 33.5, k = 33.5, capa = 5, ri = 7, rk = 7, rc = 2.8 }, -- neutral, debajo del centro
+	despensa = { i = 19.6, k = 7.6, capa = 5, ri = 3.7, rk = 3.9, rc = 2.7 },	cueva = { i = (Config.ANCHO - 1) / 2, k = (Config.ANCHO - 1) / 2, capa = 5, ri = 7, rk = 7, rc = 2.8 }, -- neutral, debajo del centro
 }
 Config.REINA = { i = 11, k = 9.3, capa = 6 }
 Config.APARICION = { i = 5, k = 12.3, capa = 6 }
@@ -94,7 +100,7 @@ Config.BOCA = { i = 22.4, k = 21.9 } -- donde la rampa del nido llega a la super
 -- medio = mitad del ancho y alto = altura libre, en bloques
 Config.RAMPAS = {
 	{ a = { 13.6, 17, 6 }, b = { 22.4, 21.9, 0 }, medio = 2.2, alto = 4, hondo = 3.8, abierta = true }, -- salida del nido
-	{ a = P(-2.5, -6.5, 6), b = P(-12.5, -11, 0), medio = 2, alto = 3.8, hondo = 3 }, -- baja a la cueva; la boca mira al nido
+	{ a = P(-2, -6.9, 6), b = P(-12.6, -8, 0), medio = 2, alto = 3.8, hondo = 3 }, -- baja a la cueva; la boca mira al nido
 }
 -- el desvío de la montaña: cruza a nivel del suelo y sus bocas se abren hacia el camino.
 -- Solo hay uno; del otro lado está el tronco
@@ -106,39 +112,52 @@ Config.TUNELES = {
 Config.RADIO_TUNEL = 1.55
 Config.CAMINO = 3.6 -- mitad del ancho del camino principal, en bloques
 -- veredas angostas que llevan del camino a cada desvío (se repiten giradas)
-Config.VEREDAS = { { P(-15, 0), P(-12.5, -11) }, { P(-13.5, -10.5), P(-7, -19) }, { P(-15, 2), P(-11.5, 16.5) } }
+Config.VEREDAS = { { P(-18.5, -2), P(-13.6, -8), cueva = true }, { P(-19, -4), P(-15.5, -13.5) }, { P(-15.5, -13.5), P(-7, -19.3) }, { P(-19, 2), P(-12.5, 15.5) }, { P(-12.5, 15.5), P(-7, 18.4) } }
 -- bocas de los desvíos: { i, k, hacia dónde se entra (di, dk) }. Llevan hongos que brillan y nada las tapa
 local function entrada(u, v, du, dv)
 	local a, b = P(u, v), P(u + du, v + dv)
 	return { a[1], a[2], b[1] - a[1], b[2] - a[2] }
 end
-Config.ENTRADAS = { entrada(-12, -10.8, 10, 4.5), entrada(-11, 17, 8, 3), entrada(-8, -19, 1, 0) }
+Config.ENTRADAS = {
+	entrada(-12.3, -8, 10, 1),
+	solo(entrada(-7.6, 18.2, 8, 3)), solo(entrada(7.6, 18.2, -8, 3)), -- montaña
+	solo(entrada(-6, -19.5, 1, 0)), solo(entrada(6, -19.5, -1, 0)), -- tronco
+}
+Config.ENTRADAS[1].cueva = true
+-- cada desvío tiene su color: en sus hongos, sus luciérnagas y su vereda
+Config.DESVIOS = { cueva = Color3.fromRGB(90, 225, 205), montana = Color3.fromRGB(255, 190, 80), tronco = Color3.fromRGB(190, 235, 80) }
+function Config.colorDesvio(pos, cueva)
+	return Config.DESVIOS[if cueva or pos.Y < -10 then "cueva" elseif pos.X > pos.Z then "montana" else "tronco"]
+end
 
 -- superficie. Se escribe para un lado y se repite girado en el otro, menos lo marcado "solo"
-Config.PLANOS = { P(-17, 0, 5), P(-12.5, -11, 3), P(-12, 16.5, 4), P(-9, -19, 3) } -- zonas parejas: { i, k, radio }
+Config.PLANOS = { P(-21, 0, 5), P(-16, 0, 5), P(-14, -8.1, 3), P(-12.5, 16, 2.5), P(-9, -19, 3) } -- zonas parejas: { i, k, radio }
 local tronco = P(0, -19.5)
 Config.PIEZAS = { -- { modelo, i, k, giro en grados }
 	{ "TroncoHueco", tronco[1], tronco[2], 45, solo = true },
 }
-for _, p in { { "PiedraEscalable", -23, -14, 75 }, { "PastoAlto", -20, 13, 0 }, { "PastoAlto", -20, -20, 80 } } do
+for _, p in { { "PiedraEscalable", -23, -14, 75 }, { "PastoAlto", -14.5, 21.5, 0 }, { "PastoAlto", -20, -20, 80 } } do
 	local q = P(p[2], p[3])
 	table.insert(Config.PIEZAS, { p[1], q[1], q[2], p[4] })
 end
 -- dónde viven los bichos: los pulgones bajo sus plantas, los escarabajos en los desvíos
-Config.PULGONES = { P(-17, 10.5, 0), P(-20, 19, 0), P(-19, -12, 0), P(-15, -18.5, 0) }
+Config.PULGONES = { P(-17, 10.5, 0), P(-20, 19, 0), P(-19, -12, 0), P(-14, -20.5, 0),
+	-- el tronco es un criadero: ADN fácil para la primera evolución
+	solo(P(-6.4, -19.5, 0)), solo(P(-3.4, -20, 0)), solo(P(-1.2, -19, 0)), solo(P(1.2, -20, 0)), solo(P(3.4, -19, 0)), solo(P(6.4, -19.5, 0)),
+}
 Config.ESCARABAJOS = {
-	{ 33.5, 33.5, 5, solo = true }, P(-3, 3, 5), -- cueva
-	P(-3, 19.5, 0), P(3, 19.5, 0), -- túnel; girados caen en el tronco
+	solo(P(0, 0, 5)), P(-3, 3, 5), -- cueva: tres, el premio grande
+	solo(P(-2.5, 19.5, 0)), solo(P(2.5, 19.5, 0)), -- montaña: dos
 }
 Config.LUCES_NEUTRALES = { P(-4.5, 3, 5), P(2, 5.5, 5), P(-7, 17, 0) }Config.RADIO_PASTO = 15 -- studs desde el centro de cada mata donde una hormiga queda escondida
 -- por donde caminan los bots, y donde el tutorial pone las luces guía (el tercer número es la capa)
-Config.RUTA_SALIDA = { { 7, 13.4, 5 }, { 13.6, 17, 5 }, { 22.4, 21.9, -1 }, P(-13, 0, -1) }
+Config.RUTA_SALIDA = { { 7, 13.4, 5 }, { 13.6, 17, 5 }, { 22.4, 21.9, -1 }, P(-16, 0, -1) }
 -- formas de llegar al otro nido: el camino principal, la montaña o el tronco
 Config.PASOS = {
 	{ P(0, 0), peso = 3 },
 	{ P(-12, 16.5), P(-4, 19.5), P(4, 19.5), P(12, 16.5), peso = 1 },
 	{ P(-12, -16.5), P(-4, -19.5), P(4, -19.5), P(12, -16.5), peso = 1 },
-}Config.RUTA_ATAQUE = { P(-13, 0), { 22.4, 21.9 }, { 13.6, 17 }, { 11.5, 12 } }
+}Config.RUTA_ATAQUE = { P(-16, 0), { 22.4, 21.9 }, { 13.6, 17 }, { 11.5, 12 } }
 -- centro de una columna, con Y = piso debajo de "capa"
 -- Forma de canal de las rampas: cuántos studs baja el piso en ese punto. s = avance desde abajo y
 -- lado = distancia al centro, en bloques. Se empareja con el suelo al llegar arriba.

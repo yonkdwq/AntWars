@@ -22,7 +22,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Cliente.lua` | LocalScript, StarterPlayerScripts | Controles, interfaz, sonido y animación |
 | `MuerteHormiga.lua` | LocalScript, StarterPlayerScripts | Patas recogidas, sonido y desvanecimiento al morir |
 | `Nidos.lua` | Script, ServerScriptService | Adorno de los hormigueros: entrada, rampa, raíces, cama de la reina. Nada choca |
-| `Crias.lua` | Script, ServerScriptService | Cambia los bloques `Huevo` por huevos, larvas y capullos |
+| `Crias.lua` | Script, ServerScriptService | Montones de huevos, larvas y capullos en la cría y junto a la reina (lista `MONTONES`) |
 | `ConstruirMapa.lua` | No va en el juego | Se ejecuta una vez en modo Edit: iluminación y vista previa |
 
 También debe existir un LocalScript vacío llamado `Animate` en StarterCharacterScripts. Evita que
@@ -58,6 +58,8 @@ Atributos que el cliente puede leer. Solo el servidor los escribe:
 - `Mundo` guarda todas las celdas en un `buffer`, pero solo crea las piezas que tocan aire. Nunca borres
   ni crees cubos a mano: usa `Mundo.golpear` y `Mundo.poner`.
 - Los rayos que buscan piso o pared incluyen `workspace.Mundo` y `workspace.Terrain`. Las piezas sólidas van en `Mundo`.
+- Los desvíos (cueva, montaña, tronco) usan `Config.DESVIOS` para su color y `solo(...)` para lo que existe una sola vez. Lo escrito con `P(u, v)` se mide desde el centro: al cambiar `Config.ANCHO` solo se mueven los nidos.
+- Los escarabajos atacan a la jugadora que se acerca (`Config.ZONA_ALERTA`); a los bots no.
 - La capa 1 es la superficie y el número crece hacia abajo.
 - El plano se escribe para la colonia 1. La colonia 2 es el mismo girado 180 grados.
 - Si la PC se suspende durante un playtest, el jugador se desconecta. No es un error del juego.

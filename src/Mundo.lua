@@ -90,15 +90,18 @@ local function alTramo(i, k, a, b)
 end
 -- u = de un nido al otro (0 en el centro); v = hacia los lados
 local function diagonal(i, k) return (i + k - (W - 1)) / math.sqrt(2), (i - k) / math.sqrt(2) end
+local FRENTE = -diagonal(Config.BOCA.i, Config.BOCA.k) -- qué tan lejos del centro queda la boca de cada nido
 -- true si la columna es de camino o de vereda
 local function esCamino(i, k)
 	local u, v = diagonal(i, k)
 	local orilla = math.noise(i * 0.31, k * 0.31, 9.3) * 2.6 + math.noise(i * 0.8, k * 0.8, 2.1) * 1.4
-	if math.noise(i * 0.55, k * 0.55, 4.7) > 0.27 then return false end -- manchones de pasto en medio
-	if math.abs(u) < 17 and math.abs(v) + orilla < Config.CAMINO then return true end	for c = 1, 2 do
+	if math.abs(u) < FRENTE + 1 and math.abs(v) + orilla < Config.CAMINO then
+		return math.noise(i * 0.55, k * 0.55, 4.7) <= 0.27 -- manchones de pasto en medio
+	end
+	for c = 1, 2 do
 		local ii, kk = if c == 1 then i else W - 1 - i, if c == 1 then k else W - 1 - k
 		for _, t in Config.VEREDAS do
-			if alTramo(ii, kk, t[1], t[2]) + orilla * 0.4 < 1.7 then return true end
+			if alTramo(ii, kk, t[1], t[2]) + orilla * 0.3 < 1.6 then return true end
 		end
 	end
 	return false
@@ -108,10 +111,12 @@ local function altura(i, k)
 	-- la cresta separa los dos nidos: se cruza por el camino, por el túnel o por el tronco
 	local u, lado = diagonal(i, k)
 	local v = math.abs(lado)
-	local cresta = (5.6 + ruidoJusto(i, k, 0.16, 8.1) * 1.3) * math.exp(-(u / 5.2) ^ 2) * suave(v, 8, 13)
+	local caida = math.exp(-(u / 5.2) ^ 2)
+	if lado > 0 then caida += (math.exp(-(u / 6.8) ^ 6) - caida) * (1 - suave(math.abs(v - 18.6), 3.5, 6.5)) end -- pared parada donde entra el túnel, para que se vea el hueco
+	local cresta = (5.6 + ruidoJusto(i, k, 0.16, 8.1) * 1.3) * caida * suave(v, 8, 13)
 	if lado > 0 then cresta *= 1 + 0.3 * (1 - suave(math.abs(v - 19), 2, 6)) end -- techo más grueso sobre el túnel
 	h = math.max(h, cresta)
-	if math.abs(u) < 21 then h *= suave(v, Config.CAMINO + 1, Config.CAMINO + 4) end
+	if math.abs(u) < FRENTE + 5 then h *= suave(v, Config.CAMINO + 1, Config.CAMINO + 4) end
 	if lado < 0 then h *= 1 - (1 - suave(math.abs(v - 19.5), 4.5, 7)) * (1 - suave(math.abs(u), 8, 11)) end -- hueco del tronco
 	for _, p in Config.PLANOS do
 		for c = 1, 2 do
@@ -146,7 +151,17 @@ local function generar()
 				local centro, brazos = 1 - suave(u, -4.5, 0), 1 - suave(u, -1, 4.5)
 				local frente = centro + (brazos - centro) * suave(v, 1.6, 4.2)
 				monte = math.max(monte, perfil * frente)
-			end			h = math.max(h, monte)
+				-- lomita con boca sobre la bajada a la cueva: sin ella era un hoyo plano que no se veía de lejos
+				local r = Config.RAMPAS[2]
+				local dx, dz = r.b[1] - r.a[1], r.b[2] - r.a[2]
+				local l = math.sqrt(dx * dx + dz * dz)
+				local px, pz = ii - r.b[1], kk - r.b[2]
+				local s, t = (px * dx + pz * dz) / l, math.abs(px * dz - pz * dx) / l
+				local e = math.sqrt((s + 4.4) ^ 2 + t * t) + ruido(ii, kk, 2) * 0.9
+				local tapa, orillas = 1 - suave(s, -3.4, -0.6), 1 - suave(s, -1.5, 2.5)
+				monte = math.max(monte, 3.7 * math.exp(-(e / 4.6) ^ 2) * (tapa + (orillas - tapa) * suave(t, 1.8, 3.6)))
+			end
+			h = math.max(h, monte)
 			local camino = monte < 0.4 and esCamino(i, k)			alturas[i + k * W] = h
 			for capa = 1 - ALTO, Config.PROFUNDO do
 				local idx = indice(i, k, capa)
@@ -652,12 +667,12 @@ local function plantas(padre)
 			local a, b = Mundo.piso(1, i, k, 1 - ALTO), Mundo.piso(2, i, k, 1 - ALTO)
 			local u, v = diagonal(i, k)
 			-- nada tapa la vista de un nido al otro, ni las bocas de los desvíos
-			local libre = (math.abs(v) > 10 or math.abs(u) > 26) and math.abs(v) < Config.ORILLA - 2
+			local libre = (math.abs(v) > 10 or math.abs(u) > FRENTE + 10) and math.abs(v) < Config.ORILLA - 2
 			for c = 1, 2 do
 				local ii, kk = if c == 1 then i else W - 1 - i, if c == 1 then k else W - 1 - k
 				if ((a - Config.punto(c, Config.BOCA.i, Config.BOCA.k, 0)) * Vector3.new(1, 0, 1)).Magnitude < lejosNido then libre = false end
-				for _, e in Config.ENTRADAS do if math.sqrt((ii - e[1]) ^ 2 + (kk - e[2]) ^ 2) < 7 then libre = false end end
-				for _, t in Config.VEREDAS do if alTramo(ii, kk, t[1], t[2]) < 3 then libre = false end end
+				for _, e in Config.ENTRADAS do if math.sqrt((ii - e[1]) ^ 2 + (kk - e[2]) ^ 2) < 8 then libre = false end end
+				for _, t in Config.VEREDAS do if alTramo(ii, kk, t[1], t[2]) < 3.6 then libre = false end end
 				for n = 1, 3 do if alTramo(ii, kk, Config.PASOS[3][n], Config.PASOS[3][n + 1]) < 5 then libre = false end end -- el tronco
 			end			if libre and a.Y > -4 and b.Y > -4 then return { CFrame.new(a), CFrame.new(b) * CFrame.Angles(0, math.pi, 0) }, i, k end
 		end
@@ -690,17 +705,28 @@ local function plantas(padre)
 		end
 	end
 	-- los desvíos se reconocen por sus hongos grandes que brillan y piedras a los lados
-	local function entrada(c, i, k, di, dk, ancho)
+	local function entrada(c, i, k, di, dk, ancho, cueva)
 		local signo = if c == 1 then 1 else -1
 		local lado = Vector3.new(-dk, 0, di).Unit * signo
+		local centro = Config.punto(c, i, k, 0)
+		local tono = Config.colorDesvio(centro, cueva)
+		-- luciérnagas: se ven de lejos y dicen por dónde se entra
+		local aire = parte(padre, { Name = "Luciernagas", Size = Vector3.new(26, 20, 26), Transparency = 1, Position = Mundo.piso(c, i, k, 1 - ALTO) + Vector3.new(0, 11, 0) })
+		local chispas = Instance.new("ParticleEmitter")
+		chispas.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		chispas.Color, chispas.LightEmission, chispas.LightInfluence = ColorSequence.new(tono), 0.5, 0
+		chispas.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 1.3), NumberSequenceKeypoint.new(1, 0) })
+		chispas.Lifetime, chispas.Rate = NumberRange.new(3, 6), 9
+		chispas.Speed, chispas.SpreadAngle = NumberRange.new(0.6, 2), Vector2.new(180, 180)
+		chispas.Parent = aire
 		for n, s in { -1, 1 } do
 			local pie = Config.punto(c, i, k, 0) + lado * s * ancho
 			local function piso(x, z)
 				local t = workspace:Raycast(pie + Vector3.new(x, 60, z), Vector3.new(0, -120, 0), rayoPiso)
 				return if t then t.Position else pie
 			end
-			planta("Hongo", CFrame.new(piso(0, 0) - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, n, 0), 0.6)
-			planta("Hongo", CFrame.new(piso(4, 3) - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, n * 2, 0), 0.35)
+			planta("Hongo", CFrame.new(piso(0, 0) - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, n, 0), 0.95)
+			planta("Hongo", CFrame.new(piso(7, 5) - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, n * 2, 0), 0.55)
 			for m = 1, 3 do
 				local tam = rng:NextNumber(1.8, 3.4)
 				local donde = piso(math.cos(m * 2.1) * 5, math.sin(m * 2.1) * 5)
@@ -708,19 +734,43 @@ local function plantas(padre)
 			end
 			local foco = parte(padre, { Name = "Brillo", Size = Vector3.one, Transparency = 1, Position = piso(0, 0) + Vector3.new(0, 7, 0) })
 			local luz = Instance.new("PointLight")
-			luz.Color, luz.Range, luz.Brightness = Color3.fromRGB(255, 190, 130), 26, 1.6
+			luz.Color, luz.Range, luz.Brightness = tono:Lerp(Color3.fromRGB(255, 205, 150), 0.45), 30, 1.3
 			luz.Parent = foco
 		end
 	end
 	for _, e in Config.ENTRADAS do
-		for c = 1, 2 do entrada(c, e[1], e[2], e[3], e[4], 24) end
+		for c = 1, if e.solo then 1 else 2 do entrada(c, e[1], e[2], e[3], e[4], 25, e.cueva) end
+	end
+	-- honguitos que brillan a la orilla de cada vereda, del color del desvío al que llevan
+	for _, t in Config.VEREDAS do
+		local a, b = Vector2.new(t[1][1], t[1][2]), Vector2.new(t[2][1], t[2][2])
+		local dir = (b - a).Unit
+		for n = 1, math.floor((b - a).Magnitude / 2.6) do
+			local q = a + dir * (n * 2.6 - 0.6) + Vector2.new(-dir.Y, dir.X) * (if n % 2 == 0 then 2 else -2)
+			for m = 1, 3 do
+				local s, x, z = if m == 1 then 1.15 else rng:NextNumber(0.5, 0.8), rng:NextNumber(-0.35, 0.35), rng:NextNumber(-0.35, 0.35)
+				for c = 1, 2 do
+					local pos = Mundo.piso(c, q.X + x, q.Y + z, 1 - ALTO)
+					local tono = Config.colorDesvio(pos, t.cueva)
+					parte(padre, { Name = "Pie", Size = Vector3.new(0.5, 2.2, 0.5) * s, Position = pos + Vector3.new(0, 0.9, 0) * s, Color = Color3.fromRGB(222, 210, 182), CastShadow = false })
+					parte(padre, { Name = "Copa", Size = Vector3.new(1.7, 0.35, 1.7) * s, Position = pos + Vector3.new(0, 1.95, 0) * s, Color = tono:Lerp(Color3.new(), 0.12), Material = Enum.Material.Neon, CastShadow = false })
+					parte(padre, { Name = "Sombrero", Size = Vector3.new(1.9, 0.5, 1.9) * s, Position = pos + Vector3.new(0, 2.35, 0) * s, Color = tono:Lerp(Color3.fromRGB(96, 70, 52), 0.5), CastShadow = false })
+				end
+			end
+		end
 	end
 	-- restos de batallas viejas en el campo: patas, cabezas y corazas de las dos colonias
 	for _ = 1, 26 do
 		local u, v = rng:NextNumber(-11, 11), rng:NextNumber(-6.5, 6.5)
 		local suelo = Mundo.piso(1, (W - 1) / 2 + (u + v) / math.sqrt(2), (W - 1) / 2 + (u - v) / math.sqrt(2), 1 - ALTO)
 		local tono = Config.COLONIAS[rng:NextInteger(1, 2)].color:Lerp(Color3.fromRGB(38, 30, 28), rng:NextNumber(0.45, 0.7))
-		local base = CFrame.new(suelo) * giro()
+		for _, r in { Config.RAMPAS[2] } do -- en la bajada a la cueva quedarían en el aire
+			for c = 1, 2 do
+				if ((suelo - Config.punto(c, r.b[1], r.b[2], 0)) * Vector3.new(1, 0, 1)).Magnitude < 30 then suelo = nil break end
+			end
+		end
+		if not suelo then continue end
+		local base = CFrame.new(suelo - asentar(suelo, 2, 2)) * giro()
 		if rng:NextNumber() < 0.4 then
 			local t = rng:NextNumber(1.2, 2)
 			parte(padre, { Name = "Resto", Size = Vector3.new(t, t * 0.7, t * 1.1), CFrame = base * CFrame.new(0, t * 0.2, 0) * CFrame.Angles(0.3, 0, 0.4), Color = tono })
@@ -747,7 +797,7 @@ local function plantas(padre)
 		e.Parent = nube
 	end	-- pasto bajito en el camino y sus orillas: lo rompe sin tapar la vista
 	for _ = 1, 150 do
-		local u, v = rng:NextNumber(-16, 16), rng:NextNumber(-7, 7)
+		local u, v = rng:NextNumber(-FRENTE, FRENTE), rng:NextNumber(-7, 7)
 		local i, k = (W - 1) / 2 + (u + v) / math.sqrt(2), (W - 1) / 2 + (u - v) / math.sqrt(2)
 		local pos = Mundo.piso(1, i, k, 1 - ALTO)
 		if pos.Y > -0.5 and (math.abs(v) > 2.5 or rng:NextNumber() < 0.4) then
@@ -759,6 +809,7 @@ local function plantas(padre)
 		end
 	end
 	for _, p in Config.PULGONES do -- la casa de los pulgones
+		if p.solo then continue end
 		for c = 1, 2 do
 			local base = CFrame.new(Mundo.piso(c, p[1], p[2], 1 - ALTO) - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, if c == 2 then math.pi else 0, 0)
 			planta("Trebol", base * CFrame.new(-5, 0, 0), 1.3)
@@ -792,7 +843,7 @@ local function adornos(padre)
 			luz.Parent = copa
 		end
 		for _, h in { { 3.7, 13.6, 5 }, { 4.8, 6, 5 }, { 11, 3.9, 5 }, { 21.6, 6.4, 5 }, { 21, 9.8, 5 }, { 4.7, 21.4, 5 }, { 9.4, 22.2, 5 } } do			hongo(h[1], h[2], h[3], col.brillo)
-		end		for _, h in Config.LUCES_NEUTRALES do hongo(h[1], h[2], h[3], Color3.fromRGB(120, 235, 190)) end
+		end		for _, h in Config.LUCES_NEUTRALES do hongo(h[1], h[2], h[3], Config.colorDesvio(Config.punto(c, h[1], h[2], h[3]))) end
 		for i = 0, 3 do for k = 0, 2 do -- cría y reservas, cada una en su rincón
 			parte(padre, { Name = "Huevo", Size = Vector3.new(1.4, 1.4, 2.4), Position = Mundo.piso(c, 5.8 + i * 0.6, 21.2 + k * 0.7, 5) + Vector3.new(0, 0.7, 0), Color = Color3.fromRGB(240, 232, 210) })
 			parte(padre, { Name = "Reserva", Size = Vector3.one * 2, Position = Mundo.piso(c, 18.6 + i * 0.6, 5.2 + k * 0.6, 5) + Vector3.new(0, 1, 0), Color = Color3.fromRGB(120, 180, 60) })
