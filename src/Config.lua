@@ -50,7 +50,14 @@ Config.COLONIAS = {
 
 ---------------------------------------------------------------- bloques
 Config.BLOQUE = 6 -- studs por lado
-Config.ANCHO = 64 -- bloques por lado del mapa
+Config.ANCHO = 68 -- bloques por lado del mapa
+Config.ORILLA = 27 -- hasta dónde se puede ir hacia los lados del camino, en bloques; después hay lomas
+-- La superficie se mide desde el centro: u = de un nido al otro (negativo = colonia 1), v = hacia los lados.
+-- Lo que sobra se agrega al final: P(u, v, capa) da { i, k, capa }
+local function P(u, v, ...)
+	local c, r = (Config.ANCHO - 1) / 2, math.sqrt(2)
+	return { c + (u + v) / r, c + (u - v) / r, ... }
+end
 Config.PROFUNDO = 13 -- capas bajo tierra (la última es irrompible)
 Config.ALTO = 9 -- capas sobre el suelo, para los cerros
 Config.TERRENO = "mixto" -- "mixto" = cubos de tres tamaños, "suave" = terreno de Roblox, "parejo" = cubos iguales
@@ -78,7 +85,7 @@ Config.CAMARAS = { -- centro y radios de cada cámara (ovaladas, con piso parejo
 	reina = { i = 10, k = 10.5, capa = 5, ri = 8.2, rk = 8.2, rc = 3 },
 	cria = { i = 3.6, k = 6, capa = 5, ri = 2.8, rk = 3, rc = 1.9 },
 	despensa = { i = 16, k = 4.6, capa = 5, ri = 3.4, rk = 2.8, rc = 1.9 },
-	cueva = { i = 31.5, k = 31.5, capa = 5, ri = 7, rk = 7, rc = 2.8 }, -- neutral, debajo del centro
+	cueva = { i = 33.5, k = 33.5, capa = 5, ri = 7, rk = 7, rc = 2.8 }, -- neutral, debajo del centro
 }
 Config.REINA = { i = 11, k = 9.3, capa = 6 }
 Config.APARICION = { i = 5, k = 12.3, capa = 6 }
@@ -86,41 +93,46 @@ Config.BOCA = { i = 22.4, k = 21.9 } -- donde la rampa del nido llega a la super
 -- medio = mitad del ancho y alto = altura libre, en bloques
 Config.RAMPAS = {
 	{ a = { 13.6, 17, 6 }, b = { 22.4, 21.9, 0 }, medio = 2.8, alto = 4.2 }, -- salida del nido
-	{ a = { 25.6, 32.8, 6 }, b = { 14.5, 34.4, 0 }, medio = 2.1, alto = 3.6 }, -- baja a la cueva del centro
+	{ a = P(-2.5, -6.5, 6), b = P(-12.5, -11, 0), medio = 2.4, alto = 4 }, -- baja a la cueva; la boca mira al nido
 }
--- el desvío de la montaña: cruza a nivel del suelo. Solo hay uno; del otro lado está el tronco
-Config.TUNELES = { { { 40, 8.9, -1 }, { 47, 16, -1 }, { 54, 23, -1 }, radio = 2.7, piso = 0, solo = true } }
-Config.RADIO_TUNEL = 1.55
+-- el desvío de la montaña: cruza a nivel del suelo y sus bocas se abren hacia el camino.
+-- Solo hay uno; del otro lado está el tronco
+Config.TUNELES = { { P(-12, 16.5, -1), P(-4, 19.5, -1), P(4, 19.5, -1), P(12, 16.5, -1), radio = 2.8, piso = 0, solo = true } }Config.RADIO_TUNEL = 1.55
 Config.CAMINO = 3.6 -- mitad del ancho del camino principal, en bloques
 -- veredas angostas que llevan del camino a cada desvío (se repiten giradas)
-Config.VEREDAS = { { { 23, 23 }, { 14.5, 34.4 } }, { { 14.5, 34.4 }, { 10.3, 41.3 } }, { { 23.5, 22 }, { 41, 10 } } }
-Config.TRONCO = { i = 16, k = 47 }
+Config.VEREDAS = { { P(-15, 0), P(-12.5, -11) }, { P(-13.5, -10.5), P(-7, -19) }, { P(-15, 2), P(-11.5, 16.5) } }
+-- bocas de los desvíos: { i, k, hacia dónde se entra (di, dk) }. Llevan hongos que brillan y nada las tapa
+local function entrada(u, v, du, dv)
+	local a, b = P(u, v), P(u + du, v + dv)
+	return { a[1], a[2], b[1] - a[1], b[2] - a[2] }
+end
+Config.ENTRADAS = { entrada(-12, -10.8, 10, 4.5), entrada(-11, 17, 8, 3), entrada(-8, -19, 1, 0) }
 
 -- superficie. Se escribe para un lado y se repite girado en el otro, menos lo marcado "solo"
-Config.PLANOS = { { 23, 22.5, 5 }, { 14.5, 34.4, 3 }, { 40.7, 9.6, 3 }, { 9.6, 40.7, 3 } } -- zonas parejas: { i, k, radio }
+Config.PLANOS = { P(-17, 0, 5), P(-12.5, -11, 3), P(-12, 16.5, 4), P(-9, -19, 3) } -- zonas parejas: { i, k, radio }
+local tronco = P(0, -19.5)
 Config.PIEZAS = { -- { modelo, i, k, giro en grados }
-	{ "TroncoHueco", 16, 47, 45, solo = true },
-	{ "PiedraEscalable", 5, 30, 75 },
-	{ "PastoAlto", 31, 12.5, 0 }, { "PastoAlto", 36, 4, 80 }, { "PastoAlto", 5, 37, 10 },
+	{ "TroncoHueco", tronco[1], tronco[2], 45, solo = true },
 }
+for _, p in { { "PiedraEscalable", -23, -14, 75 }, { "PastoAlto", -20, 13, 0 }, { "PastoAlto", -20, -20, 80 } } do
+	local q = P(p[2], p[3])
+	table.insert(Config.PIEZAS, { p[1], q[1], q[2], p[4] })
+end
 -- dónde viven los bichos: los pulgones bajo sus plantas, los escarabajos en los desvíos
-Config.PULGONES = { { 28.5, 16.5, 0 }, { 16.5, 28.5, 0 }, { 36.5, 10.5, 0 }, { 8.5, 37, 0 } }
+Config.PULGONES = { P(-17, 10.5, 0), P(-20, 19, 0), P(-19, -12, 0), P(-15, -18.5, 0) }
 Config.ESCARABAJOS = {
-	{ 31.5, 31.5, 5, solo = true }, { 29, 33, 5 }, -- cueva
-	{ 45, 14, 0, solo = true }, { 49, 18, 0, solo = true }, -- túnel de la montaña
-	{ 14, 45, 0, solo = true }, { 18, 49, 0, solo = true }, -- tronco
+	{ 33.5, 33.5, 5, solo = true }, P(-3, 3, 5), -- cueva
+	P(-3, 19.5, 0), P(3, 19.5, 0), -- túnel; girados caen en el tronco
 }
-Config.LUCES_NEUTRALES = { { 28.5, 35, 5 }, { 29, 28.5, 5 }, { 34.5, 30, 5 } }
-Config.RADIO_PASTO = 15 -- studs desde el centro de cada mata donde una hormiga queda escondida
+Config.LUCES_NEUTRALES = { P(-4.5, 3, 5), P(2, 5.5, 5), P(-7, 17, 0) }Config.RADIO_PASTO = 15 -- studs desde el centro de cada mata donde una hormiga queda escondida
 -- por donde caminan los bots, y donde el tutorial pone las luces guía (el tercer número es la capa)
-Config.RUTA_SALIDA = { { 7, 13.4, 5 }, { 13.6, 17, 5 }, { 22.4, 21.9, -1 }, { 24.5, 23.5, -1 } }
+Config.RUTA_SALIDA = { { 7, 13.4, 5 }, { 13.6, 17, 5 }, { 22.4, 21.9, -1 }, P(-13, 0, -1) }
 -- formas de llegar al otro nido: el camino principal, la montaña o el tronco
 Config.PASOS = {
-	{ { 31.5, 31.5 }, peso = 3 },
-	{ { 40, 8.9 }, { 47, 16 }, { 54, 23 }, peso = 1 },
-	{ { 9, 40 }, { 16, 47 }, { 23, 54 }, peso = 1 },
-}
-Config.RUTA_ATAQUE = { { 24.5, 23.5 }, { 22.4, 21.9 }, { 13.6, 17 }, { 11.5, 12 } }
+	{ P(0, 0), peso = 3 },
+	{ P(-12, 16.5), P(-4, 19.5), P(4, 19.5), P(12, 16.5), peso = 1 },
+	{ P(-12, -16.5), P(-4, -19.5), P(4, -19.5), P(12, -16.5), peso = 1 },
+}Config.RUTA_ATAQUE = { P(-13, 0), { 22.4, 21.9 }, { 13.6, 17 }, { 11.5, 12 } }
 -- centro de una columna, con Y = piso debajo de "capa"
 function Config.punto(colonia, i, k, capa)
 	if colonia == 2 then i, k = Config.ANCHO - 1 - i, Config.ANCHO - 1 - k end

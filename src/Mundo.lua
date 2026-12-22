@@ -95,10 +95,10 @@ local function esCamino(i, k)
 	local u, v = diagonal(i, k)
 	local orilla = math.noise(i * 0.31, k * 0.31, 9.3) * 2.6 + math.noise(i * 0.8, k * 0.8, 2.1) * 1.4
 	if math.noise(i * 0.55, k * 0.55, 4.7) > 0.27 then return false end -- manchones de pasto en medio
-	if math.abs(u) < 14 and math.abs(v) + orilla < Config.CAMINO then return true end	for c = 1, 2 do
+	if math.abs(u) < 17 and math.abs(v) + orilla < Config.CAMINO then return true end	for c = 1, 2 do
 		local ii, kk = if c == 1 then i else W - 1 - i, if c == 1 then k else W - 1 - k
 		for _, t in Config.VEREDAS do
-			if alTramo(ii, kk, t[1], t[2]) + orilla * 0.5 < 1.1 then return true end
+			if alTramo(ii, kk, t[1], t[2]) + orilla * 0.4 < 1.7 then return true end
 		end
 	end
 	return false
@@ -108,18 +108,18 @@ local function altura(i, k)
 	-- la cresta separa los dos nidos: se cruza por el camino, por el túnel o por el tronco
 	local u, lado = diagonal(i, k)
 	local v = math.abs(lado)
-	local cresta = (5.6 + ruidoJusto(i, k, 0.16, 8.1) * 1.3) * math.exp(-(u / 5.2) ^ 2) * suave(v, 8, 13) * (1 - suave(v, 29, 33))
-	if lado > 0 then cresta *= 1 + 0.3 * (1 - suave(math.abs(v - 22), 2, 6)) end -- techo más grueso sobre el túnel
+	local cresta = (5.6 + ruidoJusto(i, k, 0.16, 8.1) * 1.3) * math.exp(-(u / 5.2) ^ 2) * suave(v, 8, 13)
+	if lado > 0 then cresta *= 1 + 0.3 * (1 - suave(math.abs(v - 19), 2, 6)) end -- techo más grueso sobre el túnel
 	h = math.max(h, cresta)
-	if math.abs(u) < 18 then h *= suave(v, Config.CAMINO + 1, Config.CAMINO + 4) end
-	if lado < 0 then h *= 1 - (1 - suave(math.abs(v - 22), 3.5, 6.5)) * (1 - suave(math.abs(u), 8, 11)) end -- hueco del tronco
+	if math.abs(u) < 21 then h *= suave(v, Config.CAMINO + 1, Config.CAMINO + 4) end
+	if lado < 0 then h *= 1 - (1 - suave(math.abs(v - 19.5), 4.5, 7)) * (1 - suave(math.abs(u), 8, 11)) end -- hueco del tronco
 	for _, p in Config.PLANOS do
 		for c = 1, 2 do
 			local pi, pk = if c == 1 then p[1] else W - 1 - p[1], if c == 1 then p[2] else W - 1 - p[2]
 			h *= suave(math.sqrt((i - pi) ^ 2 + (k - pk) ^ 2), p[3], p[3] + 4)
 		end
 	end
-	return h
+	return math.max(h, 7 * suave(v + ruidoJusto(i, k, 0.2, 6.2), Config.ORILLA - 1, Config.ORILLA + 4)) -- lomas que cierran los lados
 end
 local densidad = buffer.create(W * W * CAPAS) -- 0 = aire, 255 = lleno. Le da la forma al terreno suave
 local alturas = {}
@@ -585,14 +585,15 @@ local function plantas(padre)
 			local i, k = rng:NextNumber(1, W - 2), rng:NextNumber(1, W - 2)
 			local a, b = Mundo.piso(1, i, k, 1 - ALTO), Mundo.piso(2, i, k, 1 - ALTO)
 			local u, v = diagonal(i, k)
-			local libre = math.abs(v) > 10 or math.abs(u) > 26 -- nada tapa la vista de un nido al otro
+			-- nada tapa la vista de un nido al otro, ni las bocas de los desvíos
+			local libre = (math.abs(v) > 10 or math.abs(u) > 26) and math.abs(v) < Config.ORILLA - 2
 			for c = 1, 2 do
 				local ii, kk = if c == 1 then i else W - 1 - i, if c == 1 then k else W - 1 - k
 				if ((a - Config.punto(c, Config.BOCA.i, Config.BOCA.k, 0)) * Vector3.new(1, 0, 1)).Magnitude < lejosNido then libre = false end
-				if alTramo(ii, kk, { 38, 7 }, { 56, 25 }) < 4 or alTramo(ii, kk, { 25, 33 }, { 11, 35 }) < 4 then libre = false end -- los desvíos
-				for _, t in Config.VEREDAS do if alTramo(ii, kk, t[1], t[2]) < 2.5 then libre = false end end
-			end
-			if libre and a.Y > -4 and b.Y > -4 then return { CFrame.new(a), CFrame.new(b) * CFrame.Angles(0, math.pi, 0) }, i, k end
+				for _, e in Config.ENTRADAS do if math.sqrt((ii - e[1]) ^ 2 + (kk - e[2]) ^ 2) < 7 then libre = false end end
+				for _, t in Config.VEREDAS do if alTramo(ii, kk, t[1], t[2]) < 3 then libre = false end end
+				for n = 1, 3 do if alTramo(ii, kk, Config.PASOS[3][n], Config.PASOS[3][n + 1]) < 5 then libre = false end end -- el tronco
+			end			if libre and a.Y > -4 and b.Y > -4 then return { CFrame.new(a), CFrame.new(b) * CFrame.Angles(0, math.pi, 0) }, i, k end
 		end
 	end	local function giro() return CFrame.Angles(0, rng:NextNumber(0, 2 * math.pi), 0) end
 	-- pone un modelo de Piezas; tam lo agranda o achica
@@ -631,10 +632,10 @@ local function plantas(padre)
 				local t = workspace:Raycast(pie + Vector3.new(x, 60, z), Vector3.new(0, -120, 0), rayoPiso)
 				return if t then t.Position else pie
 			end
-			planta("Hongo", CFrame.new(piso(0, 0) - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, n, 0), 1.5)
-			planta("Hongo", CFrame.new(piso(4, 3) - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, n * 2, 0), 0.7)
+			planta("Hongo", CFrame.new(piso(0, 0) - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, n, 0), 0.6)
+			planta("Hongo", CFrame.new(piso(4, 3) - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, n * 2, 0), 0.35)
 			for m = 1, 3 do
-				local tam = rng:NextNumber(2.5, 5)
+				local tam = rng:NextNumber(1.8, 3.4)
 				local donde = piso(math.cos(m * 2.1) * 5, math.sin(m * 2.1) * 5)
 				parte(padre, { Name = "Piedra", Size = Vector3.new(tam, tam * 0.8, tam), CFrame = CFrame.new(donde + Vector3.new(0, tam * 0.2, 0)) * CFrame.Angles(0, m, 0), Color = Color3.fromRGB(104, 100, 98):Lerp(Color3.new(), rng:NextNumber(0, 0.25)) })
 			end
@@ -644,12 +645,42 @@ local function plantas(padre)
 			luz.Parent = foco
 		end
 	end
-	for c = 1, 2 do entrada(c, 15.5, 34.25, -11.1, 1.6, 19) end
-	entrada(1, 41, 9.9, 1, 1, 19)
-	entrada(1, 53, 21.9, -1, -1, 19)
-	-- pasto bajito en el camino y sus orillas: lo rompe sin tapar la vista
-	for _ = 1, 130 do
-		local u, v = rng:NextNumber(-13, 13), rng:NextNumber(-7, 7)
+	for _, e in Config.ENTRADAS do
+		for c = 1, 2 do entrada(c, e[1], e[2], e[3], e[4], 24) end
+	end
+	-- restos de batallas viejas en el campo: patas, cabezas y corazas de las dos colonias
+	for _ = 1, 26 do
+		local u, v = rng:NextNumber(-11, 11), rng:NextNumber(-6.5, 6.5)
+		local suelo = Mundo.piso(1, (W - 1) / 2 + (u + v) / math.sqrt(2), (W - 1) / 2 + (u - v) / math.sqrt(2), 1 - ALTO)
+		local tono = Config.COLONIAS[rng:NextInteger(1, 2)].color:Lerp(Color3.fromRGB(38, 30, 28), rng:NextNumber(0.45, 0.7))
+		local base = CFrame.new(suelo) * giro()
+		if rng:NextNumber() < 0.4 then
+			local t = rng:NextNumber(1.2, 2)
+			parte(padre, { Name = "Resto", Size = Vector3.new(t, t * 0.7, t * 1.1), CFrame = base * CFrame.new(0, t * 0.2, 0) * CFrame.Angles(0.3, 0, 0.4), Color = tono })
+			parte(padre, { Name = "Resto", Size = Vector3.new(0.3, 0.3, t), CFrame = base * CFrame.new(t * 0.4, t * 0.3, -t * 0.9) * CFrame.Angles(0, 0.4, 0), Color = tono, CastShadow = false })
+		end
+		for n = 1, rng:NextInteger(1, 3) do
+			local l = rng:NextNumber(1.6, 3)
+			parte(padre, { Name = "Resto", Size = Vector3.new(0.3, 0.3, l), CFrame = base * CFrame.new(rng:NextNumber(-2.5, 2.5), 0.15, rng:NextNumber(-2.5, 2.5)) * CFrame.Angles(0, n * 1.9, 0), Color = tono, CastShadow = false })
+		end
+	end
+	-- polvo que flota bajo sobre el campo
+	for _, p in { { -10, -2 }, { -4, 4 }, { 0, -4 }, { 4, 4 }, { 10, 2 }, { 0, 1 } } do
+		local i, k = (W - 1) / 2 + (p[1] + p[2]) / math.sqrt(2), (W - 1) / 2 + (p[1] - p[2]) / math.sqrt(2)
+		local nube = parte(padre, { Name = "Polvo", Transparency = 1, Size = Vector3.new(44, 1, 44), Position = Mundo.piso(1, i, k, 1 - ALTO) + Vector3.new(0, 2, 0) })
+		local e = Instance.new("ParticleEmitter")
+		e.Texture = "rbxasset://textures/particles/smoke_main.dds"
+		e.Color = ColorSequence.new(Color3.fromRGB(196, 176, 146))
+		e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 10), NumberSequenceKeypoint.new(1, 22) })
+		e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.86), NumberSequenceKeypoint.new(0.7, 0.88), NumberSequenceKeypoint.new(1, 1) })
+		e.Lifetime, e.Rate = NumberRange.new(7, 11), 1.6
+		e.Speed, e.RotSpeed, e.Rotation = NumberRange.new(0.5, 1.5), NumberRange.new(-8, 8), NumberRange.new(0, 360)
+		e.Acceleration = Vector3.new(0.5, 0, 0.3)
+		e.LightInfluence = 1
+		e.Parent = nube
+	end	-- pasto bajito en el camino y sus orillas: lo rompe sin tapar la vista
+	for _ = 1, 150 do
+		local u, v = rng:NextNumber(-16, 16), rng:NextNumber(-7, 7)
 		local i, k = (W - 1) / 2 + (u + v) / math.sqrt(2), (W - 1) / 2 + (u - v) / math.sqrt(2)
 		if math.abs(v) > 2.5 or rng:NextNumber() < 0.4 then
 			local tono, pos = color(Color3.fromRGB(84, 138, 54), Color3.fromRGB(132, 176, 74)), Mundo.piso(1, i, k, 1 - ALTO)
@@ -719,7 +750,10 @@ local function adornos(padre)
 		colocar(p[1], p[2], p[3], math.rad(p[4]), if solido then 1.2 else 0.5, Enum.Material.SmoothPlastic, if solido then carpeta else padre, p.solo)
 	end
 	local lado = W * B
-	for _, d in { Vector3.new(1, 0, 0), Vector3.new(-1, 0, 0), Vector3.new(0, 0, 1), Vector3.new(0, 0, -1) } do
+	for _, s in { -1, 1 } do -- paredes invisibles a los lados
+		local v = s * (Config.ORILLA + 2) * B / math.sqrt(2)
+		parte(padre, { Name = "Borde", Transparency = 1, CanCollide = true, Size = Vector3.new(4, 240, lado * 1.5), CFrame = CFrame.new(v, 40, -v) * CFrame.Angles(0, math.pi / 4, 0) })
+	end	for _, d in { Vector3.new(1, 0, 0), Vector3.new(-1, 0, 0), Vector3.new(0, 0, 1), Vector3.new(0, 0, -1) } do
 		parte(padre, { Name = "Borde", Transparency = 1, CanCollide = true, Size = Vector3.new(math.abs(d.Z) * lado + 4, 240, math.abs(d.X) * lado + 4), Position = d * (lado / 2 + 2) + Vector3.new(0, 40, 0) })
 	end
 end

@@ -8,15 +8,18 @@ end
 pcall(function() workspace.StreamingEnabled = false end)
 
 local L = game.Lighting
-L.ClockTime = 14.5
-L.Brightness = 2.5
-L.Ambient = Color3.fromRGB(150, 140, 130)
-L.OutdoorAmbient = Color3.fromRGB(150, 152, 145)
-L.ShadowSoftness = 0.4
+-- tarde polvorienta, de campo de batalla. El nido enemigo se debe seguir viendo desde el tuyo
+L.ClockTime = 17
+L.Brightness = 2.2
+L.Ambient = Color3.fromRGB(138, 122, 110)
+L.OutdoorAmbient = Color3.fromRGB(138, 128, 118)L.ShadowSoftness = 0.4
 local aire = L:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere", L)
-aire.Density, aire.Offset, aire.Haze, aire.Glare = 0.28, 0.1, 1.4, 0.2
-aire.Color, aire.Decay = Color3.fromRGB(205, 220, 225), Color3.fromRGB(150, 170, 150)
-local dof = L:FindFirstChildOfClass("DepthOfFieldEffect")
+aire.Density, aire.Offset, aire.Haze, aire.Glare = 0.42, 0.05, 2.6, 0.3
+aire.Color, aire.Decay = Color3.fromRGB(206, 178, 142), Color3.fromRGB(132, 92, 66)
+local tinte = L:FindFirstChild("Guerra") or Instance.new("ColorCorrectionEffect")
+tinte.Name = "Guerra"
+tinte.Saturation, tinte.Contrast, tinte.TintColor = -0.18, 0.1, Color3.fromRGB(255, 243, 228)
+tinte.Parent = Llocal dof = L:FindFirstChildOfClass("DepthOfFieldEffect")
 if dof then dof.Enabled = false end
 game.StarterPlayer.CameraMaxZoomDistance = 60
 game.StarterPlayer.CameraMinZoomDistance = 8
