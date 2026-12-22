@@ -65,23 +65,32 @@ local function horizonte(padre)
 
 	-- Robles al fondo. Las copas y horquillas se ven entre las briznas.
 	local function roble(x,z,h,giro)
+		h = h*1.39
 		local b = F(x,0,z)*R(0,giro,0)
-		local tronco = b*V(entre(-19,19),h*0.63,0)
-		rama(b*V(0,-25,0),tronco,34,37,"523932")
-		rama(b*V(-11,-18,14),tronco+V(-8,0,9),13,15,"704634")
+		local tronco = b*V(entre(-19,19),h*0.48,0)
+		rama(b*V(0,-25,0),tronco,55,59,"523932")
+		rama(b*V(-21,-18,22),tronco+V(-15,0,18),21,23,"704634")
 		for j=-1,1 do
-			local codo = b*V(j*45,h*0.78,j*16)
-			local copa = b*V(j*76,h+entre(-22,16),entre(-30,30))
-			rama(tronco,codo,19,22,"523B35")
-			rama(codo,copa,14,15,"674537")
+			local codo = b*V(j*63,h*0.71,j*27)
+			local copa = b*V(j*109,h+entre(-35,26),entre(-44,44))
+			rama(tronco,codo,31,34,"523B35")
+			rama(codo,copa,22,24,"674537")
+			if j ~= 0 then
+				local lateral = b*V(j*123,h*(0.59+j*0.042),j*42)
+				rama(codo,lateral,15,18,"593A2C")
+				local punta = F(lateral)*R(0,giro,0)
+				pieza("Dosel",punta,V(94,46,108),"304E37")
+				pieza("Dosel",punta*F(j*28,23,12),V(81,34,79),"476137")
+				pieza("Follaje",punta*F(j*49,4,-26),V(55,29,63),"395A38")
+			end
 			local hojas = F(copa)*R(0,giro+j*0.32,0)
 			for k=1,4 do
 				local a=k*math.pi/2+j
-				pieza("Follaje",hojas*F(50*math.sin(a),entre(-22,18),49*math.cos(a)),V(entre(33,65),entre(19,43),entre(34,57)),matiz("365337","617C3E"))
+				pieza("Follaje",hojas*F(76*math.sin(a),entre(-44,21),73*math.cos(a)),V(entre(60,99),entre(36,69),entre(59,91)),matiz("365337","617C3E"))
 			end
-			pieza("Dosel",hojas,V(99,49,96),matiz("244C3E","395F39"))
-			pieza("Dosel",hojas*F(-16,22,9),V(84,32,89),matiz("447238","66853B"))
-			pieza("Dosel",hojas*F(23,-4,-31),V(79,25,91),matiz("315A34","486E37"))
+			pieza("Dosel",hojas,V(155,82,151),matiz("244C3E","395F39"))
+			pieza("Dosel",hojas*F(-29,38,15),V(125,61,134),matiz("447238","66853B"))
+			pieza("Dosel",hojas*F(33,-11,-49),V(114,49,146),matiz("315A34","486E37"))
 		end
 	end
 	for _,t in {{-270,-297,208,0.3},{317,-121,192,1.6},{171,364,206,-0.55},{-337,87,179,0.92},{-74,357,158,0.2}} do
@@ -117,7 +126,7 @@ local function horizonte(padre)
 		local eje = R(0,lado*math.pi/2,0)
 		for j,x in {-125,109} do
 			local base = eje*F(x+entre(-25,25),5,-limite-entre(53,78))
-			local h = entre(101,137)
+			local h = entre(77,104)
 			flor(base,h,tono(colores[(lado+j-1)%4+1]),"D88521")
 		end
 	end
