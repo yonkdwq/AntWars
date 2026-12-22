@@ -137,13 +137,16 @@ local function generar()
 				local ii, kk = if c == 1 then i else W - 1 - i, if c == 1 then k else W - 1 - k
 				local x, z = ii - Config.BOCA.i, kk - Config.BOCA.k
 				local u, v = x * 0.874 + z * 0.486, math.abs(x * 0.486 - z * 0.874) -- a lo largo de la rampa y hacia los lados
-				local d = math.sqrt((u + 4) ^ 2 + v * v) + ruido(ii, kk, 0) * 2.2
+				-- loma de hormiguero: punta redonda, faldas largas y disparejas, como tierra que se fue sacando
+				local rumbo = math.atan2(z, x)
+				local surcos = math.noise(math.cos(rumbo) * 2.3, math.sin(rumbo) * 2.3, 6.4) * 1.9
+				local d = math.max(0, math.sqrt((u + 4.6) ^ 2 + v * v) + surcos + ruido(ii, kk, 0) * 1.1)
+				local perfil = 5.4 * math.exp(-(d / 5.6) ^ 2) + 0.9 * (1 - suave(d, 5, 11))
 				-- la loma baja redonda hacia la boca y se abre en dos brazos a los lados
-				local centro, brazos = 1 - suave(u, -4.5, 0), 1 - suave(u, -1, 4)
+				local centro, brazos = 1 - suave(u, -4.5, 0), 1 - suave(u, -1, 4.5)
 				local frente = centro + (brazos - centro) * suave(v, 1.6, 4.2)
-				monte = math.max(monte, math.clamp((8.2 - d) * 0.75, 0, 4) * frente)
-			end
-			h = math.max(h, monte)
+				monte = math.max(monte, perfil * frente)
+			end			h = math.max(h, monte)
 			local camino = monte < 0.4 and esCamino(i, k)			alturas[i + k * W] = h
 			for capa = 1 - ALTO, Config.PROFUNDO do
 				local idx = indice(i, k, capa)
@@ -151,7 +154,7 @@ local function generar()
 				local t = AIRE
 				if lleno >= 0.5 then
 					local arriba = h + capa - 1 < 0.5
-					t = if arriba then (if camino then CAMINO elseif monte > 0.4 then TIERRA else PASTO) elseif capa <= 4 then TIERRA else HONDA
+					t = if arriba then (if camino then CAMINO elseif monte > 0.55 + ruido(math.min(i, W - 1 - i), math.min(k, W - 1 - k), 3) * 1.1 then TIERRA else PASTO) elseif capa <= 4 then TIERRA else HONDA
 					if capa == Config.PROFUNDO then t = MADRE
 					elseif capa > 1 and rng:NextNumber() < capa * 0.008 then t = PIEDRA end
 				end
@@ -246,6 +249,22 @@ local function generar()
 				end
 			end
 		end
+		-- columnas de tierra: angostas en medio y anchas donde tocan el piso y el techo
+		for _, col in Config.COLUMNAS do
+			for i = math.floor(math.min(col[1][1], col[2][1])) - 4, math.ceil(math.max(col[1][1], col[2][1])) + 4 do
+				for k = math.floor(math.min(col[1][2], col[2][2])) - 4, math.ceil(math.max(col[1][2], col[2][2])) + 4 do
+					for capa = 1, 7 do
+						local grosor = col[3] + 0.12 * (capa - 4.5) ^ 2
+						local v = math.clamp(grosor - alTramo(i, k, col[1], col[2]) + 0.5, 0, 1)
+						local idx = lugar(c, i, k, capa)
+						if v * 255 > buffer.readu8(densidad, idx) then
+							buffer.writeu8(densidad, idx, math.round(v * 255))
+							if v >= 0.5 then buffer.writeu8(tipos, idx, TIERRA) end
+						end
+					end
+				end
+			end
+		end
 	end
 end
 
@@ -289,7 +308,8 @@ local function rampas(adorno)
 				invisible(Vector3.new(2, 11, (b - a).Magnitude - 5.2 * B), CFrame.lookAt(a:Lerp(b, 0.5), b) * CFrame.new(x, 2.5, -1.3 * B))
 				-- y en la base, en diagonal, siguiendo el embudo
 				local rumbo = CFrame.lookAt(a, b)
-				local p0, p1 = rumbo * Vector3.new(x + lado * 2.4 * B, 4, 1.5 * B), rumbo * Vector3.new(x - lado * 0.4, 4, -4 * B)
+				-- si es "abierta" va corta y a 45 grados: deja libre la vuelta hacia los cuartos
+				local p0, p1 = rumbo * (if r.abierta then Vector3.new(x + lado * 1.1 * B, 4, -2.8 * B) else Vector3.new(x + lado * 1.7 * B, 4, 0)), rumbo * Vector3.new(x - lado * 0.4, 4, -4 * B)
 				invisible(Vector3.new(2, 8, (p1 - p0).Magnitude), CFrame.lookAt(p0:Lerp(p1, 0.5), p1))
 			end
 			local L, radio = B / 2, llano / 2 + ancho
@@ -409,7 +429,18 @@ end
 -- Grandes de 6 studs donde todo está lleno, medianos de 3 en las orillas y escalones de 1.5
 -- sobre el piso, para que las subidas se caminen. Solo se crean los que se ven.
 local function apilar()
-	local muestra, L = campo(), B / 2
+	local liso, L = campo(), B / 2
+	local boca, sala = Config.punto(1, Config.BOCA.i, Config.BOCA.k, 0), Config.punto(1, 11, 12, 0)
+	local function muestra(x, y, z)
+		local v = liso(x, y, z)
+		if v < 0.06 or v > 0.94 then return v end
+		local X, Z = if x > 0 then -x else x, if x > 0 then -z else z
+		local fuerza = 0
+		if y > 2.5 and (X - boca.X) ^ 2 + (Z - boca.Z) ^ 2 < 66 ^ 2 then fuerza = 0.2
+		elseif y < -3 and (X - sala.X) ^ 2 + (Z - sala.Z) ^ 2 < 98 ^ 2 then fuerza = 0.3 * suave(y, -34, -27) end -- el piso queda parejo
+		if fuerza == 0 then return v end
+		return v + (math.noise(X / 13, y / 9, Z / 13) + 0.6 * math.noise(X / 5.3, y / 5.3, Z / 5.3 + 7)) * fuerza
+	end
 	local n, pisos, medio = W * 2, CAPAS * 2, W * B / 2
 	local fino = buffer.create(n * n * pisos) -- 0 = aire, 1 = lleno, 2 = escalón
 	local function donde(i, k, c) return i + k * n + c * n * n end
@@ -748,18 +779,23 @@ local function adornos(padre)
 	for c, col in Config.COLONIAS do
 		local function hongo(i, k, capa, brillo)
 			local pos = Mundo.piso(c, i, k, capa)
-			parte(padre, { Name = "Tallo", Size = Vector3.new(0.8, 2.4, 0.8), Position = pos + Vector3.new(0, 1, 0), Color = Color3.fromRGB(225, 215, 190) })
-			local copa = parte(padre, { Name = "Copa", Size = Vector3.new(2.4, 1.2, 2.4), Position = pos + Vector3.new(0, 2.6, 0), Color = brillo:Lerp(Color3.new(), 0.3), Material = Enum.Material.Neon, CastShadow = false })
-			local luz = Instance.new("PointLight")
+			local s = 0.85 + (math.floor(i * 7 + k * 13) % 5) * 0.12
+			parte(padre, { Name = "Tallo", Size = Vector3.new(0.9, 1.6, 0.9) * s, Position = pos + Vector3.new(0, 0.6, 0) * s, Color = Color3.fromRGB(206, 190, 160) })
+			parte(padre, { Name = "Tallo", Size = Vector3.new(0.65, 1.6, 0.65) * s, Position = pos + Vector3.new(0, 1.9, 0) * s, Color = Color3.fromRGB(228, 216, 190) })
+			local tapa = brillo:Lerp(Color3.fromRGB(96, 58, 40), 0.55)
+			parte(padre, { Name = "Sombrero", Size = Vector3.new(2.7, 0.55, 2.7) * s, Position = pos + Vector3.new(0, 3, 0) * s, Color = tapa })
+			parte(padre, { Name = "Sombrero", Size = Vector3.new(2, 0.5, 2) * s, Position = pos + Vector3.new(0, 3.5, 0) * s, Color = tapa:Lerp(Color3.new(1, 1, 1), 0.08) })
+			parte(padre, { Name = "Sombrero", Size = Vector3.new(1.1, 0.4, 1.1) * s, Position = pos + Vector3.new(0, 3.9, 0) * s, Color = tapa:Lerp(Color3.new(1, 1, 1), 0.16) })
+			local copa = parte(padre, { Name = "Copa", Size = Vector3.new(2.1, 0.3, 2.1) * s, Position = pos + Vector3.new(0, 2.6, 0) * s, Color = brillo:Lerp(Color3.new(), 0.15), Material = Enum.Material.Neon, CastShadow = false })			local luz = Instance.new("PointLight")
 			luz.Color = brillo:Lerp(Color3.new(1, 0.93, 0.82), 0.8)
 			luz.Range, luz.Brightness = 40, 1.1
 			luz.Parent = copa
 		end
-		for _, h in { { 3, 11, 5 }, { 7, 17.5, 5 }, { 7, 3.5, 5 }, { 13, 3.2, 5 }, { 17, 9, 5 }, { 17, 13, 5 }, { 3, 5, 5 } } do			hongo(h[1], h[2], h[3], col.brillo)
+		for _, h in { { 3.7, 13.6, 5 }, { 4.8, 6, 5 }, { 11, 3.9, 5 }, { 21.6, 6.4, 5 }, { 21, 9.8, 5 }, { 4.7, 21.4, 5 }, { 9.4, 22.2, 5 } } do			hongo(h[1], h[2], h[3], col.brillo)
 		end		for _, h in Config.LUCES_NEUTRALES do hongo(h[1], h[2], h[3], Color3.fromRGB(120, 235, 190)) end
 		for i = 0, 3 do for k = 0, 2 do -- cría y reservas, cada una en su rincón
-			parte(padre, { Name = "Huevo", Size = Vector3.new(1.4, 1.4, 2.4), Position = Mundo.piso(c, 2.4 + i * 0.6, 5 + k * 0.7, 5) + Vector3.new(0, 0.7, 0), Color = Color3.fromRGB(240, 232, 210) })
-			parte(padre, { Name = "Reserva", Size = Vector3.one * 2, Position = Mundo.piso(c, 15 + i * 0.6, 3.4 + k * 0.6, 5) + Vector3.new(0, 1, 0), Color = Color3.fromRGB(120, 180, 60) })
+			parte(padre, { Name = "Huevo", Size = Vector3.new(1.4, 1.4, 2.4), Position = Mundo.piso(c, 5.8 + i * 0.6, 21.2 + k * 0.7, 5) + Vector3.new(0, 0.7, 0), Color = Color3.fromRGB(240, 232, 210) })
+			parte(padre, { Name = "Reserva", Size = Vector3.one * 2, Position = Mundo.piso(c, 18.6 + i * 0.6, 5.2 + k * 0.6, 5) + Vector3.new(0, 1, 0), Color = Color3.fromRGB(120, 180, 60) })
 		end end
 		local rng = Random.new(41)
 		for _ = 1, 26 do -- raíces que cuelgan del techo de la sala

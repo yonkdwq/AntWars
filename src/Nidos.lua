@@ -27,12 +27,26 @@ end
 
 -- Entrada y rampa. Todo es adorno sin choque, pegado con rayos al túnel que ya talló Mundo:
 -- así sigue la forma redonda y nunca angosta el paso. Z negativo entra al nido.
-local ESTRATOS = { "4F3226", "6B4430", "875C3E", "A67C52", "7A5038", "5C3A2B" }
-local function estrato(y, azar)
-	local n = math.floor((y + 50) / 6.5 + math.noise(y / 9, 3.7) * 0.8)
-	return Color3.fromHex(ESTRATOS[n % #ESTRATOS + 1]):Lerp(Color3.new(), azar:NextNumber(0, 0.16))
+-- hongo de sombrero redondo; las laminillas de abajo son las que brillan
+local function hongo(padre, pos, s, tapa, brillo)
+	bloque(padre, "Pie", F(pos + arriba * 0.6 * s), V(0.75, 1.5, 0.75) * s, "C9B48C")
+	bloque(padre, "Pie", F(pos + arriba * 1.7 * s), V(0.5, 1.2, 0.5) * s, "E3D2AE")
+	local l = bloque(padre, "Láminas", F(pos + arriba * 2.25 * s), V(1.7, 0.26, 1.7) * s, brillo)
+	l.Material = Enum.Material.Neon
+	bloque(padre, "Copa", F(pos + arriba * 2.58 * s), V(2.2, 0.45, 2.2) * s, tapa)
+	bloque(padre, "Copa", F(pos + arriba * 2.98 * s), V(1.55, 0.4, 1.55) * s, tapa:Lerp(Color3.new(1, 1, 1), 0.09))
+	bloque(padre, "Copa", F(pos + arriba * 3.3 * s), V(0.8, 0.3, 0.8) * s, tapa:Lerp(Color3.new(1, 1, 1), 0.18))
+	return l
 end
 
+-- raíz delgada que sigue una lista de puntos y se va adelgazando
+local function hebra(padre, puntos, grosor, tono)
+	local base = Color3.fromHex(tono)
+	for n = 2, #puntos do
+		local g = grosor * (1 - 0.75 * (n - 2) / math.max(1, #puntos - 1))
+		if (puntos[n] - puntos[n - 1]).Magnitude > 0.05 then tramo(padre, puntos[n - 1], puntos[n], g, base:Lerp(Color3.fromHex("9A6C48"), n / #puntos * 0.6)) end
+	end
+end
 local function mata(padre, base, azar, talla)
 	for i = -2, 2 do
 		local h = azar:NextNumber(2.4, 5.2) * talla
@@ -84,94 +98,36 @@ local function galeria(c, plantas, azar, mundo)
 		return nil
 	end
 
-	-- terrones por capas de tierra, medio hundidos en la pared
-	for z = -largo - 4, -3, 4 do
-		for paso = 0, 9 do
-			if azar:NextNumber() < 0.38 then continue end
-			local t, rumbo = pared(z + azar:NextNumber(-1.6, 1.6), math.rad(8 + paso * 18.2 + azar:NextNumber(-7, 7)))
-			if not t then continue end
-			local tam = V(azar:NextNumber(2, 4.6), azar:NextNumber(1.6, 3.4), azar:NextNumber(2.4, 5.4))
-			bloque(plantas, "Terrón", marco.Rotation + t.Position + rumbo * azar:NextNumber(0.3, 1.1), tam, estrato(t.Position.Y, azar))
-		end
-	end
-
-	-- raíces que rodean el túnel: bajan del techo por un lado, cada una a su manera
-	for n = 1, 6 do
+	-- raíces delgadas pegadas a la pared, cada una con su curva
+	for n = 1, 4 do
 		local lado = if n % 2 == 0 then 1 else -1
-		local z, antes, grosor = -largo * (n - 0.4) / 6, nil, azar:NextNumber(1.3, 2.1)
-		for paso = 0, 5 do
-			local t, rumbo = pared(z, math.rad(90 + lado * (-22 + paso * 20 + azar:NextNumber(-5, 5))))
-			z += azar:NextNumber(-3.4, 3.4)
-			if not t then antes = nil continue end
-			local q = t.Position - rumbo * 0.35
-			if antes then
-				tramo(plantas, antes, q, grosor, if n % 3 == 0 then "7A4C32" else "5A3727")
-				if paso > 2 then
-					local punta = antes:Lerp(q, 0.5) - rumbo * 0.3 + marco:VectorToWorldSpace(V(0, -azar:NextNumber(2, 4), azar:NextNumber(-3, 3)))
-					tramo(plantas, antes:Lerp(q, 0.4), punta, grosor * 0.4, "8A5A3B")
-				end
-			end
-			antes = q
-			grosor *= 0.83
+		local z, puntos = -largo * (n + 1.9) / 6, {}
+		for paso = 0, 13 do
+			local t, rumbo = pared(z, math.rad(90 + lado * (-14 + paso * 8 + azar:NextNumber(-2.5, 2.5))))
+			z += azar:NextNumber(-1.8, 1.4)
+			if t and (#puntos == 0 or (puntos[#puntos] - t.Position).Magnitude < 9) then table.insert(puntos, t.Position - rumbo * 0.15) end
 		end
+		hebra(plantas, puntos, azar:NextNumber(0.9, 1.4), "4C3022")
 	end
 
 	-- hongos que marcan el camino, al pie de la pared
-	for j, z in { -10, -25, -40, -56 } do
+	for j, z in { -12, -32, -50 } do
 		local lado = if j % 2 == 0 then 1 else -1
 		local t = tocar(punto(0, 3, z), marco.RightVector * lado * 30)
 		local x = if t then math.min(14.5, (t.Position - punto(0, 3, z)).Magnitude - 1.4) else 12
 		for k = 1, 3 do
-			local s = if k == 1 then 1.25 else azar:NextNumber(0.5, 0.8)
-			local px, pz = lado * (x - (k % 2) * 0.8), z + (k - 2) * 1.7
-			local pos = punto(px, -0.7 - Config.canal(r, (largo + pz) / Config.BLOQUE, math.abs(px) / Config.BLOQUE), pz)
-			bloque(plantas, "Pie", F(pos + arriba * s * 0.9), V(0.5, 2.4, 0.5) * s, "DCB78D")
-			local sombrero = bloque(plantas, "Luz", F(pos + arriba * 2.1 * s), V(1.7, 0.5, 1.7) * s, Config.COLONIAS[c].brillo)
-			sombrero.Material = Enum.Material.Neon
-			bloque(plantas, "Copa", F(pos + arriba * 2.55 * s), V(1.2, 0.45, 1.2) * s, Config.COLONIAS[c].color)
-			if k == 1 then luz(sombrero, Config.COLONIAS[c].brillo:Lerp(Color3.fromRGB(255, 214, 170), 0.6), 20, 0.75) end
+			local s = if k == 1 then 1.2 else azar:NextNumber(0.45, 0.75)
+			local px, pz = lado * (x - (k % 2) * 0.8), z + (k - 2) * 1.9
+			local pos = punto(px, -0.5 - Config.canal(r, (largo + pz) / Config.BLOQUE, math.abs(px) / Config.BLOQUE), pz)
+			local brillo = Config.COLONIAS[c].brillo
+			local l = hongo(plantas, pos, s, Config.COLONIAS[c].color:Lerp(Color3.fromRGB(120, 82, 56), 0.35), brillo:Lerp(Color3.fromRGB(255, 214, 170), 0.4))
+			if k == 1 then luz(l, brillo:Lerp(Color3.fromRGB(255, 214, 170), 0.65), 22, 0.8) end
 		end
 	end
-
 	-- luz del día que entra por la boca: contrasta con lo cálido de adentro
 	local dia = bloque(plantas, "Luz de día", F(punto(0, 13, -12)), Vector3.one, "FFFFFF")
 	dia.Transparency = 1
 	luz(dia, Color3.fromRGB(206, 222, 232), 34, 0.9)
-
-	-- orilla de la boca: terrones disparejos, pasto y raicillas que cuelgan
-	for x = -16, 16, 2.2 do
-		local q, z = labio(x + azar:NextNumber(-0.8, 0.8))
-		if not q then continue end
-		if azar:NextNumber() < 0.72 then
-			local s = azar:NextNumber(2.2, 4.6)
-			bloque(plantas, "Terrón", marco.Rotation * CFrame.Angles(0, azar:NextNumber(-0.4, 0.4), 0) + q + marco.LookVector * s * 0.45 - arriba * s * azar:NextNumber(0.05, 0.25), V(s, s * 0.75, s * 1.1), estrato(q.Y, azar))
-		end
-		if azar:NextNumber() < 0.6 then
-			local ancho = azar:NextNumber(2.4, 5)
-			bloque(plantas, "Musgo", marco.Rotation + q + arriba * 0.3 - marco.LookVector * -0.8, V(ancho, 0.9, ancho * 0.9), if azar:NextNumber() < 0.5 then "627E37" else "779746")
-			local cuelga = azar:NextNumber(1.2, 3.6)
-			bloque(plantas, "Musgo", marco.Rotation + marco:PointToWorldSpace(V(x, q.Y - boca.Y - cuelga / 2 + 0.4, z + 1.2)), V(azar:NextNumber(0.9, 2), cuelga, 0.6), "597832")
-		end
-	end
-	-- raíces pegadas a la loma, distintas de cada lado para que no parezcan un marco
-	for _, raiz in { { 2.2, -27, -21, -14, -7 }, { 1.7, 29, 24, 20 } } do
-		local antes, grosor = nil, raiz[1]
-		for n = 2, #raiz do
-			local x = raiz[n]
-			local q = if math.abs(x) < 16 then labio(x) else nil
-			if not q then
-				local t = suelo(x, if math.abs(x) > 20 then (n - 4) * 3 else -6)
-				q = t and t.Position
-			end
-			if not q then continue end
-			q += arriba * grosor * 0.25
-			if antes then
-				tramo(plantas, antes, q, grosor, if n % 2 == 0 then "563629" else "633F2D")
-				tramo(plantas, antes:Lerp(q, 0.6), antes:Lerp(q, 0.6) + marco:VectorToWorldSpace(V(azar:NextNumber(-3, 3), -azar:NextNumber(2, 4), azar:NextNumber(1, 4))), grosor * 0.38, "7A4C32")
-			end
-			antes, grosor = q, grosor * 0.86
-		end
-	end
 
 	-- plantas y ramitas de afuera, como en el diseño de Codex, pero apoyadas en el suelo real
 	local function rama(puntos, grosor, tonos)
@@ -180,26 +136,12 @@ local function galeria(c, plantas, azar, mundo)
 			grosor *= 0.82
 		end
 	end
-	local tonosRama = { "5A3727", "6E442E", "7F5237" }
 	for _, lado in { -1, 1 } do
-		-- raíz que asoma del labio, se dobla en el aire y se clava junto a la entrada
-		local alto = labio(lado * 12)
-		local pie = suelo(lado * 20, 12)
-		if alto and pie and lado == 1 then -- solo de un lado: dos iguales parecen un arco construido
-			local codo = alto:Lerp(pie.Position, 0.35) + arriba * 3.4 + marco.RightVector * lado * 2
-			local rodilla = alto:Lerp(pie.Position, 0.75) + arriba * 1.8
-			rama({ alto + marco.LookVector * 5 - arriba * 1.5, alto + arriba * 0.8, codo, rodilla, pie.Position - arriba * 0.8 }, 2, tonosRama)
-			rama({ codo, codo + marco:VectorToWorldSpace(V(-lado * 2.4, -2.6, 1.5)), codo + marco:VectorToWorldSpace(V(-lado * 2.8, -5, 1.2)) }, 0.65, tonosRama)
-			rama({ rodilla, rodilla + marco:VectorToWorldSpace(V(lado * 3, 1.8, 2)), rodilla + marco:VectorToWorldSpace(V(lado * 4.6, 4.2, 2.6)) }, 0.7, tonosRama)
-			bloque(plantas, "Musgo", marco.Rotation + codo + arriba * 0.8, V(2.6, 0.7, 2.2), "7C9A45")
-			bloque(plantas, "Musgo", marco.Rotation + codo + marco:VectorToWorldSpace(V(lado * 0.6, -0.9, 1.1)), V(1.1, 2.6, 0.5), "5F7D36")
-		end
 		-- matas altas a los lados de la boca
 		for _, m in { { 25, 4, 1.35 }, { 31, 12, 1 }, { 37, 1, 1.2 }, { 22, 19, 0.75 } } do
 			local t = suelo(lado * (m[1] + azar:NextNumber(-1.5, 1.5)), m[2] + azar:NextNumber(-2, 2))
 			if t then
 				local base = marco.Rotation * CFrame.Angles(0, azar:NextNumber(0, 6), 0) + t.Position
-				bloque(plantas, "Musgo", base + arriba * 0.05, V(2.6, 0.7, 2.3) * m[3], "627E37")
 				mata(plantas, base, azar, m[3])
 			end
 		end
@@ -230,23 +172,13 @@ local function galeria(c, plantas, azar, mundo)
 		end
 	end
 
-	-- la loma: manchas de musgo y pasto, y bolitas de tierra recién sacada, como en un hormiguero de verdad
-	for n = 1, 150 do
-		local x, z = azar:NextNumber(-44, 44), azar:NextNumber(-62, 8)
-		local t = suelo(x, z)
-		if not t or t.Position.Y - boca.Y < 2.5 or t.Normal.Y < 0.9 then continue end
-		local w, parejo = azar:NextNumber(2.4, 5.4), true
-		for _, e in { { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } } do -- no se asoma de un escalón
-			local q = suelo(x + e[1] * w * 0.45, z + e[2] * w * 0.4)
-			if not q or math.abs(q.Position.Y - t.Position.Y) > 0.6 then parejo = false end
+	-- unas cuantas matas en la loma y bolitas de tierra recién sacada
+	for n = 1, 26 do
+		local t = suelo(azar:NextNumber(-44, 44), azar:NextNumber(-60, 6))
+		if t and t.Position.Y - boca.Y > 2.5 and t.Position.Y - boca.Y < 19 and n % 3 == 0 then
+			mata(plantas, CFrame.Angles(0, n, 0) + t.Position, azar, azar:NextNumber(0.5, 0.85))
 		end
-		if not parejo then continue end
-		local base = marco.Rotation * CFrame.Angles(0, math.rad(90) * (n % 4), 0) + t.Position
-		bloque(plantas, "Musgo", base + arriba * 0.1, V(w, 0.7, w * 0.75), if n % 3 == 0 then "779746" else "5F7D36")
-		bloque(plantas, "Musgo", base * F(w * 0.3, 0.35, w * 0.25), V(w * 0.55, 0.7, w * 0.5), "86A046")
-		if n % 4 == 0 then mata(plantas, base, azar, azar:NextNumber(0.7, 1.1)) end
-	end
-	for _ = 1, 70 do
+	end	for _ = 1, 70 do
 		local lado = if azar:NextNumber() < 0.5 then -1 else 1
 		local x, z = lado * azar:NextNumber(17, 40), azar:NextNumber(-18, 20)
 		local t = suelo(x, z)
@@ -256,114 +188,95 @@ local function galeria(c, plantas, azar, mundo)
 	end
 end
 
--- cama de la reina: tierra fina, hojas y pelusa. Es plana, se camina por encima
-local function cama(c, detalles, azar, tocarPiso)
-	local centro = Config.punto(c, Config.REINA.i, Config.REINA.k, Config.REINA.capa)
-	for n = 1, 64 do
-		local ang, radio = n * 2.4, 3 + math.sqrt(n / 64) * 15
-		local q = tocarPiso(centro + V(math.cos(ang) * radio, 8, math.sin(ang) * radio))
-		if not q then continue end
-		local w = azar:NextNumber(1.6, 4.2)
-		local tono = if n % 7 == 0 then "7E8C45" elseif n % 5 == 0 then "C9A56B" elseif n % 2 == 0 then "B08A5C" else "9A7348"
-		bloque(detalles, "Cama", CFrame.Angles(0, ang * 1.7, 0) + q + arriba * (0.02 + (n % 5) * 0.03), V(w, 0.22, w * azar:NextNumber(0.4, 0.9)), tono).CastShadow = false
-	end
-end
-
+-- interior: raicillas del techo y hongos al pie de las paredes. Todo se busca con rayos
 local function camara(c, mundo, detalles, azar)
-	local centro = Config.punto(c,10,10.5,6)
-	local signo = if c==1 then 1 else -1
 	local rayos = RaycastParams.new()
 	rayos.FilterType = Enum.RaycastFilterType.Include
-	rayos.FilterDescendantsInstances = {mundo, workspace.Terrain}
-	local function piso(x,z)
-		local inicio = centro + V(x*signo,8,z*signo)
-		local h = workspace:Raycast(inicio,-arriba*17,rayos)
-		return if h then h.Position else nil
-	end
-
-	cama(c, detalles, azar, function(p)
-		local h = workspace:Raycast(p, -arriba*17, rayos)
-		return if h then h.Position else nil
-	end)
-
-	-- Contrafuertes de raíces en la periferia. No se ocupan ni la aparición ni la arena.
-	for _, perfil in {{-36,-5,1},{-10,-37,-1},{14,-37,1},{38,-15,-1},{39,8,1},{-21,32,-1}} do
-		local x,z,lado = table.unpack(perfil)
-		local p = piso(x,z)
-		if not p then continue end
-		local techo = workspace:Raycast(p+arriba*3,arriba*39,rayos)
-		if not techo then continue end
-		local radial = V(x,0,z).Unit * signo
-		local eje = radial:Cross(arriba)*lado
-		local nudo = p:Lerp(techo.Position,azar:NextNumber(0.39,0.78)) - radial*azar:NextNumber(0.2,4.1) + eje*azar:NextNumber(-4,3)
-		local codo = p:Lerp(techo.Position,0.25) + eje*azar:NextNumber(-2,4)
-		local grosor = azar:NextNumber(1.63,3.55)
-		tramo(detalles,techo.Position+arriba*1.3,nudo,grosor,"543326")
-		tramo(detalles,nudo,codo,grosor*0.81,"603828")
-		tramo(detalles,codo,p+eje*5-arriba*0.6,1.82,"693F2A")
-		tramo(detalles,codo,p-radial*3.8-eje-arriba*1.1,1.22,"7E4A31")
-		local punta = nudo-eje*azar:NextNumber(2.3,6)-arriba*azar:NextNumber(1,3.1)
-		tramo(detalles,nudo,punta,1.06,"74442D")
-		tramo(detalles,punta,punta-radial*1.6-arriba*azar:NextNumber(1.6,4.6),0.48,"966344")
-		local rama = techo.Position - radial*5 - eje*5 - arriba*2
-		tramo(detalles,techo.Position,rama,grosor*0.63,"69412D")
-		tramo(detalles,rama,rama-eje*4-radial*2+arriba*1.6,0.85,"71412B")
-		-- El perfil irregular de estas raíces queda dentro de los depósitos de arcilla.
-		for j=1,7 do
-			local w = azar:NextNumber(2.4,4.8)
-			local alto = azar:NextNumber(2,4.6)
-			local h = techo.Position - arriba*(alto/2-1) + radial*azar:NextNumber(-3,4) + eje*azar:NextNumber(-7,7)
-			bloque(detalles,"Arcilla",F(h),V(w,alto,w*0.9),estrato(h.Y, azar))
+	rayos.FilterDescendantsInstances = { mundo, workspace.Terrain }
+	local signo = if c == 1 then 1 else -1
+	for nombre, cam in Config.CAMARAS do
+		if nombre == "cueva" then continue end
+		local grande = nombre == "reina"
+		local centro = Config.punto(c, cam.i, cam.k, 5)
+		-- raicillas en grupitos, cerca de las paredes
+		for g = 1, if grande then 7 else 3 do
+			local ang, radio = g * 2.4 + azar:NextNumber(-0.4, 0.4), cam.ri * 6 * azar:NextNumber(0.45, 0.8)
+			for _ = 1, 4 do
+				local desde = centro + V(math.cos(ang) * radio + azar:NextNumber(-3, 3), 0, math.sin(ang) * radio + azar:NextNumber(-3, 3)) * signo
+				local t = workspace:Raycast(desde, arriba * 40, rayos)
+				if t then
+					local p, puntos = t.Position + arriba * 0.5, {}
+					table.insert(puntos, p)
+					for _ = 1, azar:NextInteger(3, 5) do
+						p += V(azar:NextNumber(-0.6, 0.6), -azar:NextNumber(0.7, 1.7), azar:NextNumber(-0.6, 0.6))
+						table.insert(puntos, p)
+					end
+					hebra(detalles, puntos, azar:NextNumber(0.3, 0.55), "5B3B29")
+				end
+			end
 		end
-		for j=1,4 do
-			local offset = eje*azar:NextNumber(-5.5,5.5)+radial*azar:NextNumber(-2.5,2.5)
-			local q = piso(x+offset.X*signo,z+offset.Z*signo)
-			if q then
-				local w = azar:NextNumber(1.3,3.4)
-				bloque(detalles,"Terrón",F(q+arriba*w*0.23)*CFrame.Angles(0,j*0.61,0),V(w,w*0.65,w*1.35),
-					if j%3==0 then "805035" else "69412D")
+		-- hongos chicos donde la pared toca el piso
+		for g = 1, if grande then 4 else 1 do
+			local ang = g * 1.75 + (if grande then 0.5 else 2.2)
+			local rumbo = V(math.cos(ang), 0, math.sin(ang)) * signo
+			local pared = workspace:Raycast(centro - arriba * 1.5, rumbo * 60, rayos)
+			if not pared or pared.Distance > cam.ri * 6 + 6 then continue end
+			for k = 1, 3 do
+				local desde = pared.Position - rumbo * azar:NextNumber(1, 3) + rumbo:Cross(arriba) * (k - 2) * 2
+				local t = workspace:Raycast(desde + arriba * 3, -arriba * 16, rayos)
+				if t then
+					local l = hongo(detalles, t.Position - arriba * 0.2, if k == 2 then 1 else azar:NextNumber(0.4, 0.65), Color3.fromHex("A5613A"), Color3.fromHex("FFD9A0"))
+					if k == 2 then luz(l, Color3.fromRGB(255, 200, 140), 18, 0.6) end
+				end
 			end
 		end
 	end
-
-	-- Ramilletes de hongos y piedras señalan los rincones de la cría y la despensa.
-	for _, par in {{-34,-17},{-28,-30},{27,-28},{22,-34},{-29,22},{27,23}} do
-		local x,z = table.unpack(par)
-		for i=1,3 do
-			local q = piso(x+azar:NextNumber(-2.4,2.4),z+azar:NextNumber(-1.8,1.8))
-			if q then
-				local s = if i==1 then 1.08 else azar:NextNumber(0.39,0.81)
-				bloque(detalles,"Pie",F(q+arriba*s),V(0.6,2.25,0.6)*s,"E3C596")
-				local p = bloque(detalles,"Láminas",F(q+arriba*2.1*s),V(2.1,0.42,1.9)*s,"FFCE8C")
-				p.Material = Enum.Material.Neon
-				bloque(detalles,"Copa",F(q+arriba*2.59*s),V(1.68,0.62,1.49)*s,if i%2==0 then "AD5029" else "CE6E36")
-				if i==1 then luz(p,Color3.fromRGB(255,182,104),15,0.57) end
-			end
+	-- luz suave donde se juntan los caminos, para que las columnas no se vean negras
+	for _, q in { { 13, 14.6 }, { 18.2, 12.6 }, { 10.2, 19.4 } } do
+		local foco = bloque(detalles, "Luz", F(Config.punto(c, q[1], q[2], 3.6)), Vector3.one, "FFFFFF")
+		foco.Transparency = 1
+		luz(foco, Color3.fromRGB(255, 205, 155), 34, 0.55)
+	end
+	-- cama de la reina: pelusa y pedacitos de hoja sobre tierra fina
+	local centro = Config.punto(c, Config.REINA.i, Config.REINA.k, Config.REINA.capa)
+	for n = 1, 34 do
+		local ang, radio = n * 2.4, 4 + math.sqrt(n / 34) * 13
+		local t = workspace:Raycast(centro + V(math.cos(ang) * radio, 8, math.sin(ang) * radio) * V(signo, 1, signo), -arriba * 17, rayos)
+		if t then
+			local w = azar:NextNumber(0.6, 1.7)
+			bloque(detalles, "Cama", CFrame.Angles(0, ang * 1.7, 0) + t.Position + arriba * 0.05, V(w, 0.18, w * azar:NextNumber(0.35, 0.7)),
+				if n % 6 == 0 then "7E8C45" elseif n % 2 == 0 then "B08A5C" else "94704A").CastShadow = false
 		end
 	end
 end
-
 local function ambientar(mapa, mundo, detalles)
-	-- Medidas sacadas de Config: si el mapa cambia de tamaño, los colores lo siguen.
-	local boca, fondo = Config.punto(1,table.unpack(Config.RAMPAS[1].b)), Config.punto(1,table.unpack(Config.RAMPAS[1].a))
-	local reina = Config.punto(1,10,10.5,0)
-	local rumbo = ((fondo-boca)*V(1,0,1)).Unit
-	-- Las manchas siguen la profundidad y las vetas, evitando el efecto de tablero.
+	-- Colores de tierra que cambian suave: húmeda y oscura arriba, pisada y clara abajo, con manchas
+	-- grandes de barro. Las medidas salen de Config, así siguen al mapa.
+	local boca, sala = Config.punto(1, Config.BOCA.i, Config.BOCA.k, 0), Config.punto(1, 11, 12, 0)
+	local cama = Config.punto(1, Config.REINA.i, Config.REINA.k, 0)
+	local hex = Color3.fromHex
+	local HUMEDA, PARED, PISO, BARRO, FINA, SECA = hex("38281F"), hex("6F4C35"), hex("7D5A3F"), hex("9C6C47"), hex("A17C56"), hex("A98159")
 	local function color(p, sendero)
 		local v = p.Position
-		local x,z = math.abs(v.X), math.abs(v.Z)
-		if x<42 or z<42 or v.X*v.Z<=0 or v.Y>1 or v.Y< -50 then return end
-		local dx,dz = x+boca.X,z+boca.Z
-		local t, borde = -dx*rumbo.X-dz*rumbo.Z, math.abs(dx*rumbo.Z-dz*rumbo.X)
-		local enRampa = t> -12 and t<72 and borde<26
-		if not enRampa and (v.Y> -7 or (x+reina.X)^2+(z+reina.Z)^2>62^2) then return end
-		local veta = math.noise(x/21,z/21,v.Y/10)*0.19
-		local tono = if sendero then "8F6243" elseif v.Y+p.Size.Y/2 <= -34.7 then "765038"
-			else ESTRATOS[math.floor((v.Y+50)/6.5+math.noise(x/30,z/30)*0.9)%#ESTRATOS+1]
-		local base = Color3.fromHex(tono)
-		p.Color = base:Lerp(p.Color,0.24):Lerp(if veta<0 then Color3.new() else Color3.new(1,0.82,0.61), math.abs(veta))
-	end
-	for _,p in mundo:GetChildren() do
+		if v.X * v.Z <= 0 then return end
+		local x, z = -math.abs(v.X), -math.abs(v.Z)
+		local grano = math.noise(x / 4.1, v.Y / 4.1, z / 4.1) * 0.13
+		local mancha = math.clamp(math.noise(x / 24, v.Y / 15, z / 24 + 3) * 1.7 + 0.25, 0, 1)
+		local dBoca = math.sqrt((x - boca.X) ^ 2 + (z - boca.Z) ^ 2)
+		local base
+		if v.Y > 0.5 then
+			-- la loma: seca y clara en la punta, húmeda abajo. El pasto se queda como está
+			if dBoca > 80 or p.Color.G > p.Color.R then return end
+			base = PARED:Lerp(SECA, math.clamp(0.25 + v.Y / 42 + mancha * 0.45, 0, 1))
+		elseif v.Y > -52 and (sendero and dBoca < 78 or v.Y < -3 and (x - sala.X) ^ 2 + (z - sala.Z) ^ 2 < 100 ^ 2) then
+			local arribaT = math.clamp((v.Y + 32) / 24, 0, 1)
+			if sendero then base = PISO:Lerp(FINA, 0.15 + mancha * 0.3)
+			elseif v.Y + p.Size.Y / 2 < -34.5 then
+				base = PISO:Lerp(FINA, math.clamp(1.15 - math.sqrt((x - cama.X) ^ 2 + (z - cama.Z) ^ 2) / 26, 0, 0.8) + mancha * 0.12)
+			else base = PARED:Lerp(BARRO, mancha * 0.7):Lerp(HUMEDA, arribaT * 0.75) end
+		else return end
+		p.Color = base:Lerp(if grano < 0 then Color3.new() else Color3.new(1, 0.86, 0.68), math.abs(grano))
+	end	for _,p in mundo:GetChildren() do
 		if p.Name=="B" and p:IsA("Part") then color(p,false) end
 	end
 	local reservas = {}
@@ -377,9 +290,9 @@ local function ambientar(mapa, mundo, detalles)
 		elseif p.Name=="Raiz" then
 			-- Sustituidas por ramificaciones unidas al techo.
 			p.Transparency=1
-		elseif p.Name=="Copa" and v.Y< -15 and v.X*v.Z>0 and math.abs(v.X)>76 and math.abs(v.Z)>76 then
+		elseif p.Name=="Copa" and v.Y< -15 and v.X*v.Z>0 and math.abs(v.X)>52 and math.abs(v.Z)>52 then
 			local l = p:FindFirstChildOfClass("PointLight")
-			if l then l.Brightness *= 0.53 end
+			if l then l.Brightness *= 0.6 end
 		end
 	end
 	-- Semillas y recortes de hoja en montones bajos, con los mismos anclajes.

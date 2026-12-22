@@ -82,22 +82,28 @@ function Config.alcanceBloque(escala) return 15 + 3 * escala end
 -- El nido: apareces atrás, con la rampa derecho enfrente. La reina está al centro de la sala
 -- y se le puede rodear por todos lados.
 Config.CAMARAS = { -- centro y radios de cada cámara (ovaladas, con piso parejo)
-	reina = { i = 10, k = 10.5, capa = 5, ri = 8.2, rk = 8.2, rc = 3 },
-	cria = { i = 3.6, k = 6, capa = 5, ri = 2.8, rk = 3, rc = 1.9 },
-	despensa = { i = 16, k = 4.6, capa = 5, ri = 3.4, rk = 2.8, rc = 1.9 },
-	cueva = { i = 33.5, k = 33.5, capa = 5, ri = 7, rk = 7, rc = 2.8 }, -- neutral, debajo del centro
+	reina = { i = 10, k = 10.5, capa = 5, ri = 7.4, rk = 7.4, rc = 3.6 },
+	-- cría y despensa son cuartos aparte. Cada uno abre a la sala y al pie de la rampa: se puede
+	-- llegar a la reina por el centro o rodeando por cualquiera de los dos lados
+	cria = { i = 7, k = 20.4, capa = 5, ri = 3.9, rk = 3.7, rc = 2.7 },
+	despensa = { i = 19.6, k = 7.6, capa = 5, ri = 3.7, rk = 3.9, rc = 2.7 },	cueva = { i = 33.5, k = 33.5, capa = 5, ri = 7, rk = 7, rc = 2.8 }, -- neutral, debajo del centro
 }
 Config.REINA = { i = 11, k = 9.3, capa = 6 }
 Config.APARICION = { i = 5, k = 12.3, capa = 6 }
 Config.BOCA = { i = 22.4, k = 21.9 } -- donde la rampa del nido llega a la superficie-- piso liso inclinado: de "a" sube hasta "b". { i, k, piso en bloques bajo la superficie }
 -- medio = mitad del ancho y alto = altura libre, en bloques
 Config.RAMPAS = {
-	{ a = { 13.6, 17, 6 }, b = { 22.4, 21.9, 0 }, medio = 2.2, alto = 4, hondo = 3.8 }, -- salida del nido
+	{ a = { 13.6, 17, 6 }, b = { 22.4, 21.9, 0 }, medio = 2.2, alto = 4, hondo = 3.8, abierta = true }, -- salida del nido
 	{ a = P(-2.5, -6.5, 6), b = P(-12.5, -11, 0), medio = 2, alto = 3.8, hondo = 3 }, -- baja a la cueva; la boca mira al nido
 }
 -- el desvío de la montaña: cruza a nivel del suelo y sus bocas se abren hacia el camino.
 -- Solo hay uno; del otro lado está el tronco
-Config.TUNELES = { { P(-12, 16.5, -1), P(-4, 19.5, -1), P(4, 19.5, -1), P(12, 16.5, -1), radio = 2.8, piso = 0, solo = true } }Config.RADIO_TUNEL = 1.55
+Config.TUNELES = {
+	{ { 15.2, 15.4, 4.8 }, { 18.4, 13.6, 4.8 }, { 20, 10, 4.8 }, radio = 2.4 }, -- pie de la rampa a la despensa
+	{ { 12.8, 18, 4.8 }, { 10.2, 20.2, 4.8 }, { 8, 20.8, 4.8 }, radio = 2.4 }, -- pie de la rampa a la cría
+	{ P(-12, 16.5, -1), P(-4, 19.5, -1), P(4, 19.5, -1), P(12, 16.5, -1), radio = 2.8, piso = 0, solo = true },
+}
+Config.RADIO_TUNEL = 1.55
 Config.CAMINO = 3.6 -- mitad del ancho del camino principal, en bloques
 -- veredas angostas que llevan del camino a cada desvío (se repiten giradas)
 Config.VEREDAS = { { P(-15, 0), P(-12.5, -11) }, { P(-13.5, -10.5), P(-7, -19) }, { P(-15, 2), P(-11.5, 16.5) } }
@@ -146,7 +152,11 @@ function Config.canal(r, s, lado)
 	return r.hondo * fuerza * math.max(0, 1 - (lado / (r.medio + 0.6)) ^ 2)
 end
 -- La sala de la reina es un tazón: todo el piso baja un cubo y sube suave hacia las paredes.
-Config.TAZON = { fondo = 4.6, orilla = 7.9 } -- radios en bloques, desde el centro de la sala
+Config.COLUMNAS = { -- tierra que se deja entre la sala y los cuartos: { extremo, extremo, grosor } en bloques
+	{ { 16.6, 10.2 }, { 15.8, 12 }, 1.1 },
+	{ { 8.2, 16.9 }, { 10.2, 17 }, 1.15 },
+}
+Config.TAZON = { fondo = 4.2, orilla = 7.1 } -- radios en bloques, desde el centro de la sala
 
 function Config.punto(colonia, i, k, capa)
 	if colonia == 2 then i, k = Config.ANCHO - 1 - i, Config.ANCHO - 1 - k end

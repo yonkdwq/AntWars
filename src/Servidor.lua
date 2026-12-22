@@ -46,7 +46,7 @@ local function avisarTodos(texto, color) Aviso:FireAllClients(texto, color) end
 
 local function enNido(pos, colonia)
 	local signo = if colonia == 1 then 1 else -1
-	return pos.Y < -18 and pos.X * signo < -88 and pos.Z * signo < -88
+	return pos.Y < -18 and pos.X * signo < -52 and pos.Z * signo < -52
 end
 local function puntoSuperficie()
 	while true do
