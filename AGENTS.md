@@ -13,6 +13,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Config.lua` | ModuleScript, ReplicatedStorage | Balance, tipos de cubo, plano de los hormigueros, rutas de bots |
 | `Mundo.lua` | ModuleScript, ServerScriptService | Cuadrícula de cubos: construir, golpear, poner, restaurar |
 | `Cuerpos.lua` | ModuleScript, ServerScriptService | Modelos de hormigas, reina y bichos |
+| `Moldes.lua` | ModuleScript, ServerScriptService | Generado desde `modelos/` con `herramientas/GenerarMoldes.ps1`. No editar a mano |
 | `Servidor.lua` | Script, ServerScriptService | Rondas, combate, ADN, jugadores, bots, reinas |
 | `Sonidos.lua` | ModuleScript, ReplicatedStorage | Efectos de sonido; los toca `Cliente.lua` |
 | `PruebasMundo.lua` | ModuleScript, ServerScriptService | Pruebas de `Mundo` en modo Edit |

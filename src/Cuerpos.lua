@@ -2,6 +2,9 @@
 local PhysicsService = game:GetService("PhysicsService")
 local CollectionService = game:GetService("CollectionService")
 
+local Config = require(game.ReplicatedStorage.Config)
+local Moldes = require(script.Parent.Moldes)
+
 local Cuerpos = {}
 local GRUPO = "Hormigas"
 PhysicsService:RegisterCollisionGroup(GRUPO)
@@ -61,12 +64,71 @@ local function colisiones(modelo, s)
 	modelo.Humanoid.HipHeight = 0.8 * s
 end
 
+-- Moldes hechos a mano (modelos/*.rbxmx). Los bichos usan todavía piezas simples.
+-- La Major usa el molde de Soldado agrandado mientras no tenga uno propio.
+local MOLDE_POR_FORMA = { "Obrera", "Soldado", "Soldado", "Supermajor" }
+local ESCALA_MOLDE = { Obrera = 1, Soldado = 1.4, Supermajor = 2.8, Reina = 3 } -- con la que vienen hechos
+
+local function pintar(original, color)
+	if color == Config.COLONIAS[1].color then return original end -- los moldes ya son de la colonia roja
+	local _, sat, brillo = original:ToHSV()
+	if sat < 0.35 or brillo < 0.15 then return original end -- ojos, reflejos y mandíbulas oscuras
+	local h, s2, v2 = color:ToHSV()
+	return Color3.fromHSV(h, s2, math.clamp(v2 * brillo / 0.7, 0, 1))
+end
+
+-- extremo de una pieza alargada que queda más cerca de "punto"
+local function extremo(p, punto)
+	local t = p.Size
+	local eje = if t.X >= t.Y and t.X >= t.Z then Vector3.new(t.X / 2, 0, 0) elseif t.Y >= t.Z then Vector3.new(0, t.Y / 2, 0) else Vector3.new(0, 0, t.Z / 2)
+	local a, b = p.CFrame * eje, p.CFrame * -eje
+	return if (a - punto).Magnitude < (b - punto).Magnitude then a else b
+end
+
+local function vestirMolde(modelo, molde, s, color)
+	local raiz = modelo.HumanoidRootPart
+	local origen = raiz.CFrame * CFrame.new(0, -1.5 * s, 0) -- los moldes tienen el piso en y = 0
+	local k = s / ESCALA_MOLDE[molde]
+	local grupos = {}
+	for _, d in Moldes[molde] do
+		local p = pieza(modelo, d[2], d[3] * k, origen * (d[4].Rotation + d[4].Position * k), pintar(Color3.fromHex(string.format("%06X", d[5])), color))
+		p.Shape = if d[6] == 0 then Enum.PartType.Ball elseif d[6] == 2 then Enum.PartType.Cylinder else Enum.PartType.Block
+		grupos[d[1]] = grupos[d[1]] or {}
+		table.insert(grupos[d[1]], p)
+	end
+	local torax = grupos.Torax[1]
+	motor("Cuerpo", raiz, torax, raiz.CFrame:PointToObjectSpace(torax.Position))
+	for nombre, piezas in grupos do
+		local base = piezas[1]
+		local movil = nombre:match("^Pata") or nombre:match("^Mandibula")
+		if movil then
+			local punto = torax.CFrame:PointToObjectSpace(extremo(base, torax.Position))
+			local lado = if nombre:match("^%a+D") then 1 else -1
+			local m = motor(if nombre:match("^Pata") then "Pata" else nombre, torax, base, punto)
+			if nombre:match("^Pata") then
+				m:SetAttribute("Lado", lado)
+				m:SetAttribute("Indice", tonumber(nombre:sub(-1)))
+			end
+		elseif base ~= torax then
+			soldar(torax, base)
+		end
+		for i = 2, #piezas do soldar(base, piezas[i]) end
+	end
+end
+
 -- Pone (o reemplaza) la parte visible. tipo: "hormiga" | "reina" | "bicho"
 function Cuerpos.vestir(modelo, tipo, forma, s, color)
 	for _, d in modelo:GetChildren() do
 		if d:GetAttribute("Visual") then d:Destroy() end
 	end
 	colisiones(modelo, s)
+	local molde = if tipo == "reina" then "Reina" elseif tipo == "hormiga" then MOLDE_POR_FORMA[forma] else nil
+	if Config.MODELOS_NUEVOS and molde then
+		vestirMolde(modelo, molde, s, color)
+		modelo:SetAttribute("Escala", s)
+		modelo:SetAttribute("Forma", forma)
+		return
+	end
 	local raiz = modelo.HumanoidRootPart
 	local o = raiz.CFrame
 	local oscuro = color:Lerp(Color3.new(0, 0, 0), 0.35)

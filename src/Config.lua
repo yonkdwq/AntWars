@@ -7,6 +7,7 @@ Config.BICHOS = 0 -- apagados mientras afinamos el PvP (antes 18)
 Config.COMIDA_ACTIVA = false -- apagada; se guarda para la especie que la use
 Config.COMIDAS = 22
 Config.VIDA_REINA = 1500
+Config.MODELOS_NUEVOS = true -- false regresa las hormigas de piezas simples
 
 Config.EMPUJE = 40 -- qué tanto avienta una mordida
 Config.MARGEN_MORDIDA = 2 -- studs extra de hitbox para las mordidas de jugadores
