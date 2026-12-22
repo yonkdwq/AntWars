@@ -46,14 +46,14 @@ local function avisarTodos(texto, color) Aviso:FireAllClients(texto, color) end
 
 local function enNido(pos, colonia)
 	local signo = if colonia == 1 then 1 else -1
-	return pos.Y < -20 and pos.X * signo < -36 and pos.Z * signo < -36
+	return pos.Y < -18 and pos.X * signo < -90 and pos.Z * signo < -90
 end
 local function puntoSuperficie()
 	while true do
 		local p = Vector3.new(rng:NextNumber(-180, 180), 0, rng:NextNumber(-180, 180))
 		local libre = true
 		for c = 1, 2 do
-			if (p - Config.punto(c, 15, 15, 0)).Magnitude < 60 then libre = false end
+			if (p - Config.punto(c, Config.BOCA.i, Config.BOCA.k, 0)).Magnitude < 60 then libre = false end
 		end
 		if libre then return p end
 	end
@@ -361,9 +361,9 @@ local function crearNPC(nombre, tipo, forma, escala, color, pos, datos)
 end
 
 local function crearReina(c)
-	local pos = Mundo.piso(c, 13, 21, 10) + Vector3.new(0, 4.5, 0)
+	local pos = Mundo.piso(c, Config.REINA.i, Config.REINA.k, Config.REINA.capa - 1) + Vector3.new(0, 4.5, 0)
 	local u = crearNPC("Reina", "reina", 2, 3, Config.COLONIAS[c].color, pos, { tipo = "reina", colonia = c, nombre = "la reina" })
-	u.raiz.CFrame = CFrame.lookAt(pos, pos + Vector3.new(0, 0, if c == 1 then -1 else 1))
+	u.raiz.CFrame = CFrame.lookAt(pos, pos + Vector3.new(0.3, 0, 1) * (if c == 1 then 1 else -1))
 	u.raiz.Anchored = true
 	u.frente = u.raiz.CFrame.LookVector
 	u.mira = u.frente
@@ -374,12 +374,11 @@ end
 
 -- ruta de los bots: su sala -> salida -> un paso de la cresta -> nido enemigo -> reina enemiga
 local function elegirRuta(c)
-	local function atras() return Config.ENTRADA_TRASERA and rng:NextNumber() < Config.BOTS_POR_ATRAS end
 	local r = {}
 	local function agregar(colonia, puntos)
 		for _, p in ipairs(puntos) do table.insert(r, Config.punto(colonia, p[1], p[2], 0)) end
 	end
-	agregar(c, if atras() then Config.RUTA_SALIDA_TRASERA else Config.RUTA_SALIDA)
+	agregar(c, Config.RUTA_SALIDA)
 	local total = 0
 	for _, p in Config.PASOS do total += p.peso end
 	local suerte = rng:NextNumber() * total
@@ -387,7 +386,7 @@ local function elegirRuta(c)
 		suerte -= p.peso
 		if suerte <= 0 then agregar(c, p) break end
 	end
-	agregar(3 - c, if atras() then Config.RUTA_ATAQUE_TRASERA else Config.RUTA_ATAQUE)
+	agregar(3 - c, Config.RUTA_ATAQUE)
 	return r
 end
 local function crearBot(c, r)
@@ -398,7 +397,7 @@ local function crearBot(c, r)
 	local forma = if suerte < avance * 0.25 then 3 elseif suerte < 0.25 + avance * 0.35 then 2 else 1
 	local f = Config.FORMAS[forma]
 	local a = Config.APARICION
-	local pos = Mundo.piso(c, a.i + rng:NextInteger(-2, 2), a.k, a.capa) + Vector3.new(0, 3, 0)
+	local pos = Mundo.piso(c, a.i + rng:NextNumber(-1, 1), a.k + rng:NextNumber(0, 3), a.capa - 1) + Vector3.new(0, 3, 0)
 	local u = crearNPC("Bot", "hormiga", forma, f.escala, Config.COLONIAS[c].color, pos,
 		{ tipo = "bot", colonia = c, nombre = "una " .. f.nombre:lower(), forma = forma })
 	u.raiz:SetNetworkOwner(nil)
@@ -418,28 +417,34 @@ local function crearBot(c, r)
 	end)
 end
 
-local function crearBicho(r, enCueva)
+-- casa = punto donde vive: ahí nace, ahí pasea y ahí regresa
+local function crearBicho(r, clase, casa)
 	if r ~= ronda then return end
-	local pos = if enCueva then Mundo.piso(1, 31.5 + rng:NextNumber(-2.5, 2.5), 31.5 + rng:NextNumber(-2.5, 2.5), 6) else suelo(puntoSuperficie())
-	local grande = rng:NextNumber() < 0.35
-	local u = crearNPC("Bicho", "bicho", 1, if grande then 1.7 else 0.9,
-		if grande then Color3.fromRGB(190, 135, 40) else Color3.fromRGB(125, 170, 70), pos + Vector3.new(0, 3, 0),
-		{ tipo = "bicho", colonia = 0, nombre = if grande then "escarabajo" else "pulgón", valor = if grande then 3 else 1 })
+	local b = Config.BICHOS[clase]
+	local u = crearNPC("Bicho", "bicho", 1, b.escala, b.color, casa + Vector3.new(0, 3, 0),
+		{ tipo = "bicho", colonia = 0, nombre = b.nombre, valor = b.valor })
 	u.raiz:SetNetworkOwner(nil)
-	u.grande = grande
-	u.dano = 7
-	u.hum.WalkSpeed = if grande then 13 else 9
-	u.hum.MaxHealth = if grande then 60 else 20
-	u.hum.Health = u.hum.MaxHealth
+	u.casa = casa
+	u.dano = b.dano
+	u.hum.WalkSpeed = b.velocidad
+	u.hum.MaxHealth = b.vida
+	u.hum.Health = b.vida
 	u.hum.Died:Connect(function()
 		alMorir(u)
 		task.wait(1.5)
 		u.modelo:Destroy()
-		task.wait(6)
-		crearBicho(r, enCueva)
+		task.wait(12)
+		crearBicho(r, clase, casa)
 	end)
 end
 
+local function poblar()
+	for clase, lista in { pulgon = Config.PULGONES, escarabajo = Config.ESCARABAJOS } do
+		for _, p in lista do
+			for c = 1, if p.solo then 1 else 2 do task.spawn(crearBicho, ronda, clase, Mundo.piso(c, p[1], p[2], p[3])) end
+		end
+	end
+end
 local function plano(v) return Vector3.new(v.X, 0, v.Z) end
 
 -- igual que las jugadoras: abre las pinzas y pega al cerrarlas, si el blanco sigue ahí
@@ -494,21 +499,26 @@ local function pensarBot(u)
 end
 local function pensarBicho(u)
 	local agresor = u.ultimo
-	if u.grande and agresor and not agresor.muerta and agresor.raiz.Parent and (agresor.raiz.Position - u.raiz.Position).Magnitude < 40 then
-		-- se para a la orilla del cuerpo, no debajo
-		local d = plano(agresor.raiz.Position - u.raiz.Position)
-		u.hum:MoveTo(if d.Magnitude < 3 + radio(agresor) then u.raiz.Position else agresor.raiz.Position)
-		if (agresor.raiz.Position - u.raiz.Position).Magnitude < 6 + radio(agresor) then morderNPC(u, agresor, 1.2, 6) end
+	local lejos = plano(u.raiz.Position - u.casa).Magnitude
+	-- solo sigue a quien lo mordió desde la última vez que se calmó, y no sale de su zona
+	if agresor and u.dano and not agresor.muerta and agresor.raiz.Parent and (u.golpes[agresor] or 0) > (u.calma or 0) then
+		if lejos < Config.ZONA_PERSIGUE and plano(agresor.raiz.Position - u.casa).Magnitude < Config.ZONA_PERSIGUE + 10 then
+			-- se para a la orilla del cuerpo, no debajo
+			local d = plano(agresor.raiz.Position - u.raiz.Position)
+			u.hum:MoveTo(if d.Magnitude < 3 + radio(agresor) then u.raiz.Position else agresor.raiz.Position)
+			if (agresor.raiz.Position - u.raiz.Position).Magnitude < 6 + radio(agresor) then morderNPC(u, agresor, 1.2, 6) end
+			return
+		end
+		u.calma, u.paseo = os.clock(), 0
+	end
+	if lejos > Config.ZONA_PASEO + 4 then
+		u.hum:MoveTo(u.casa)
 	elseif os.clock() > (u.paseo or 0) then
 		u.paseo = os.clock() + rng:NextNumber(3, 7)
-		local p = u.raiz.Position + Vector3.new(rng:NextNumber(-25, 25), 0, rng:NextNumber(-25, 25))
-		for c = 1, 2 do
-			if plano(p - Config.punto(c, 15, 15, 0)).Magnitude < 34 then p = Vector3.zero end
-		end
-		u.hum:MoveTo(p)
+		local z = Config.ZONA_PASEO * 0.7
+		u.hum:MoveTo(u.casa + Vector3.new(rng:NextNumber(-z, z), 0, rng:NextNumber(-z, z)))
 	end
 end
-
 -- la reina voltea hacia donde hay más enemigas juntas y solo muerde lo que tiene enfrente:
 -- un grupo la puede distraer mientras otra le pega por atrás
 local function pensarReina(u)
@@ -616,7 +626,7 @@ local function nuevaRonda()
 	crearReina(1)
 	crearReina(2)
 	if Config.COMIDA_ACTIVA then for _ = 1, Config.COMIDAS do crearComida() end end
-	for i = 1, Config.BICHOS do crearBicho(ronda, i <= Config.BICHOS_CUEVA) end
+	poblar()
 	for c = 1, 2 do
 		for i = 1, Config.BOTS_POR_COLONIA do
 			task.delay(i * 1.5, crearBot, c, ronda)

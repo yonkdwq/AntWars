@@ -96,7 +96,7 @@ for c, col in Config.COLONIAS do
 	local p = Instance.new("Part")
 	p.Anchored, p.CanCollide, p.CanQuery, p.Transparency = true, false, false, 1
 	p.Size = Vector3.one
-	p.Position = Config.punto(c, 15, 15, 0) + Vector3.new(0, 44, 0)
+	p.Position = Config.punto(c, Config.BOCA.i, Config.BOCA.k, 0) + Vector3.new(0, 50, 0)
 	p.Parent = workspace
 	local b = crear("BillboardGui", { Size = UDim2.fromOffset(160, 24), AlwaysOnTop = true, Adornee = p }, p)
 	local l = texto({ Size = UDim2.fromScale(1, 1), TextColor3 = col.brillo, TextSize = 15 }, b)
@@ -289,6 +289,7 @@ R.Golpe.OnClientEvent:Connect(function(modelo, cantidad, autor, desde, espalda)
 		local d = Vector3.new(r.Position.X - desde.X, 0, r.Position.Z - desde.Z)
 		if d.Magnitude > 0.1 then
 			r.AssemblyLinearVelocity = d.Unit * Config.EMPUJE / (modelo:GetAttribute("Escala") or 1) + Vector3.new(0, 10, 0)
+			r:SetAttribute("Empujada", os.clock())
 		end
 	end
 	if autor == yo or modelo == yo.Character then
@@ -507,6 +508,9 @@ RunService.Heartbeat:Connect(function()
 		if sube then
 			local v = yoR.AssemblyLinearVelocity
 			yoR.AssemblyLinearVelocity = Vector3.new(v.X, sube, v.Z)
+		elseif os.clock() - (yoR:GetAttribute("Empujada") or 0) > 0.35 then
+			local v = Config.cuesta(yoR, yoH.MoveDirection, s, yoH.WalkSpeed * math.min(1, yoH.MoveDirection.Magnitude), rayoMundo)
+			if v then yoR.AssemblyLinearVelocity = v end
 		end
 	end
 	tierraTexto.Text = "Tierra " .. (yo:GetAttribute("Tierra") or 0) .. "/" .. Config.TIERRA_MAXIMA

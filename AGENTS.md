@@ -48,6 +48,8 @@ Atributos que el cliente puede leer. Solo el servidor los escribe:
 
 - `Humanoid.MoveDirection` vale cero en los NPC que usan `MoveTo`. Usa `WalkToPoint`.
 - Para subir escalones y muros usa `Config.subida`, que revisa el centro y los hombros. El rayo bajo va por debajo de la panza; si va más arriba, la hormiga se atora.
+- Las rampas (`Config.RAMPAS`) son un piso liso invisible con cubitos de adorno encima. En cuestas, `Config.cuesta` fija la velocidad: la física sola frenaba a las chicas.
+- `PASOS`, `PULGONES` y otras listas pueden llevar campos con nombre (`peso`, `solo`): recórrelas con `ipairs` si solo quieres los puntos.
 - El suavizado de altura va en `BindToRenderStep` y mueve `C0`. En `Stepped` pelea con la física y vibra.
 - `Mundo` guarda todas las celdas en un `buffer`, pero solo crea las piezas que tocan aire. Nunca borres
   ni crees cubos a mano: usa `Mundo.golpear` y `Mundo.poner`.

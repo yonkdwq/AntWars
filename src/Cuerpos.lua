@@ -58,10 +58,13 @@ end
 
 local function colisiones(modelo, s)
 	local raiz = modelo.HumanoidRootPart
-	raiz.Size = Vector3.new(2, 1.4, 2.2) * s
+	raiz.Size = Vector3.new(2, 1, 2.2) * s -- delgado, para que la panza no roce en las subidas
 	local torso = modelo.UpperTorso
 	torso.Size = raiz.Size
-	modelo.Humanoid.HipHeight = 0.8 * s
+	-- sin fricción: la panza roza las subidas y, si no, la frena
+	raiz.CustomPhysicalProperties = PhysicalProperties.new(0.7, 0, 0, 100, 1)
+	torso.CustomPhysicalProperties = raiz.CustomPhysicalProperties
+	modelo.Humanoid.HipHeight = s
 end
 
 -- Moldes hechos a mano (modelos/*.rbxmx)

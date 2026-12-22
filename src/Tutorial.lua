@@ -101,7 +101,7 @@ function Tutorial.iniciar(jugador, gui)
 		{ t = function() return "Entra al nido enemigo y muerde a su reina. Ve acompañada: la reina también pega" end,
 			listo = function()
 				local r = raiz()
-				return r and (r.Position - Config.punto(3 - jugador:GetAttribute("Colonia"), 13, 20, 9)).Magnitude < 45
+				return r and (r.Position - Config.punto(3 - jugador:GetAttribute("Colonia"), Config.REINA.i, Config.REINA.k, Config.REINA.capa)).Magnitude < 45
 			end },
 	}
 	task.spawn(function()

@@ -10,8 +10,8 @@ La meta es que funcione, divierta y no tenga errores antes de agregar contenido.
 
 - 2 colonias, 1 reina por hormiguero. Gana quien mata a la reina enemiga.
 - No se cava ni se pone tierra. Se probó y se decidió quitarlo el 22 de diciembre de 2026: el juego es pelear, explorar y evolucionar. El código queda apagado (`Config.EXCAVAR = false`).
-- El mapa usa cubos de tres tamaños (6, 3 y escalones de 1.5 studs) para que las subidas se caminen: cerros, una cresta entre los nidos, dos túneles que la cruzan, dos troncos huecos y una cueva bajo el centro. `Config.TERRENO` acepta `"mixto"`, `"suave"` y `"parejo"`.
-- Es igual para los dos equipos: cada lado es el otro girado 180 grados.
+- El mapa usa cubos de tres tamaños (6, 3 y escalones de 1.5 studs). Un camino despejado une los dos nidos; a los lados hay tres desvíos: una cueva bajo el centro, un túnel en la montaña y un tronco hueco. `Config.TERRENO` acepta `"mixto"`, `"suave"` y `"parejo"`.
+- Es justo para los dos equipos: cada lado es el otro girado 180 grados. El túnel y el tronco son únicos y quedan a la misma distancia de ambos nidos.
 - Apuntar es trabajo del jugador: la mordida no voltea a la hormiga y solo pega a lo que tiene enfrente (`Config.CONO_MORDIDA`).
 - Lo que está encima o debajo de tu cuerpo sí recibe la mordida.
 - Tus compañeras tienen contorno blanco a través de todo; las enemigas no, para que sirvan las emboscadas.
@@ -21,8 +21,10 @@ La meta es que funcione, divierta y no tenga errores antes de agregar contenido.
 - Hay varias formas de crecer: bichos, golpes a hormigas aunque otro remate, bajas, asistencias, defender a tu reina y dañar a la enemiga.
 - Sin colina: no se entendía y la quitamos.
 - Un clic es una mordida: el clac y el daño entran cuando se cierran las pinzas (`Config.CIERRE`).
-- Jugadores y bots aparecen detrás de su reina, para que siempre haya defensa cerca de ella.
-- Cada nido tiene una entrada. La trasera, directa a la reina, se probó y quedó cerrada (`Config.ENTRADA_TRASERA = false`).
+- Apareces al fondo de la sala, a un lado de la reina y con la rampa de salida enfrente. A la reina se le puede rodear por todos lados.
+- Nada de banderas ni marcos: los lugares se reconocen por cosas naturales (hormiguero de tierra, hongos que brillan, veredas).
+- Los bichos viven en zonas fijas: pulgones bajo sus plantas (1 ADN) y escarabajos en los desvíos (5 ADN). Si te alejas, dejan de seguirte.
+- Cada nido tiene una sola entrada.
 - El pasto alto esconde hasta que muerdes o te muerden.
 - Si se acaba el tiempo gana la reina con más vida; si empatan, la colonia con más bajas.
 - Los controles deben ser simples en celular: morder y evolucionar.
@@ -38,15 +40,14 @@ explicable en una frase corta.
 
 | Sistema | Estado |
 |---|---|
-| Mapa natural con relieve, túneles, cueva, troncos, piedras y plantas | Probado; unos 8,500 cubos, se construye en 1.1 s y corre a 60 FPS en la PC de desarrollo |
+| Mapa con camino principal, cueva, túnel, tronco y plantas | Probado; unos 7,900 cubos y 60 FPS en la PC de desarrollo |
 | Bichos, escondite, daño por la espalda, marcador y resultados | Probado con un jugador y bots |
 | Tutorial de 4 misiones y tarjeta de ayuda (H) | Probado en PC; falta en celular |
 | Reina que voltea hacia el grupo más grande | Probado |
-| Dos hormigueros con túneles curvos, sala, cría, despensa y cámara de la reina | Probado |
+| Dos hormigueros: sala de la reina, rincones de cría y reservas, y rampa de salida | Probado con obrera y Supermajor |
 | Quitar y poner cubos | Apagado por decisión |
-| Entrada trasera en cada nido, usada también por los bots | Cerrada; el código se conserva |
 | Sonidos | Conectados y probados en Studio |
-| Trepar paredes, jugadores y bots | Probado; la Supermajor pasa por la cresta, los dos túneles, los troncos, la piedra y la cueva |
+| Trepar paredes y subir rampas | Probado; se sube parejo por el centro y pegado a las orillas |
 | Morder, ADN, evolucionar | Probado |
 | ADN por dañar a la reina, victoria y reinicio de ronda | Probado |
 | Morir baja una forma y reapareces a los 3 s | Probado |
@@ -63,7 +64,7 @@ explicable en una frase corta.
 4. Balance: un piloto automático llegó a Soldado en 38 s y a Major en 72 s (después subió el costo de las grandes). Falta medir con personas.
 5. Probar en celular: controles, cámara en túneles y rendimiento.
 6. Revisar trampas: el movimiento lo controla el cliente y el servidor no valida velocidad.
-7. Medir el mapa de cubos en un celular. Salir del nido toma de 10 a 13 s.
+7. Medir el mapa de cubos en un celular. Salir del nido toma de 4.5 a 7 s.
 8. Después: votación de mapa y especies.
 
 ## Controles
