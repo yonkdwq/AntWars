@@ -483,7 +483,7 @@ RunService.Stepped:Connect(function(_, dt)
 				d.md.Transform = CFrame.Angles(0, -abre, 0)
 			end
 		end
-		if d.vidaGui then d.vidaGui.Enabled = not m:GetAttribute("Escondida") or m:GetAttribute("Colonia") == yo:GetAttribute("Colonia") end
+		if d.vidaGui then d.vidaGui.Enabled = d.hum.Health > 0 and (not m:GetAttribute("Escondida") or m:GetAttribute("Colonia") == yo:GetAttribute("Colonia")) end
 		if d.vida and d.hum.MaxHealth > 0 then d.vida.Size = UDim2.fromScale(math.clamp(d.hum.Health / d.hum.MaxHealth, 0, 1), 1) end
 	end
 end)

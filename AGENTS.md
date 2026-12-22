@@ -20,6 +20,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Sonidos.lua` | ModuleScript, ReplicatedStorage | Efectos de sonido; los toca `Cliente.lua` |
 | `PruebasMundo.lua` | ModuleScript, ServerScriptService | Pruebas de `Mundo` en modo Edit |
 | `Cliente.lua` | LocalScript, StarterPlayerScripts | Controles, interfaz, sonido y animación |
+| `MuerteHormiga.lua` | LocalScript, StarterPlayerScripts | Patas recogidas, sonido y desvanecimiento al morir |
 | `ConstruirMapa.lua` | No va en el juego | Se ejecuta una vez en modo Edit: iluminación y vista previa |
 
 También debe existir un LocalScript vacío llamado `Animate` en StarterCharacterScripts. Evita que
@@ -50,6 +51,7 @@ Atributos que el cliente puede leer. Solo el servidor los escribe:
 - Para subir escalones y muros usa `Config.subida`, que revisa el centro y los hombros. El rayo bajo va por debajo de la panza; si va más arriba, la hormiga se atora.
 - Las rampas (`Config.RAMPAS`) son un piso liso invisible con cubitos de adorno encima. En cuestas, `Config.cuesta` fija la velocidad: la física sola frenaba a las chicas.
 - `PASOS`, `PULGONES` y otras listas pueden llevar campos con nombre (`peso`, `solo`): recórrelas con `ipairs` si solo quieres los puntos.
+- El servidor ancla el cuerpo muerto (`tumbar`) y lo borra a los `Config.CUERPO` segundos. Para la muerte usa `Died:Once`: al mover un cuerpo muerto, Roblox avisa otra vez.
 - El suavizado de altura va en `BindToRenderStep` y mueve `C0`. En `Stepped` pelea con la física y vibra.
 - `Mundo` guarda todas las celdas en un `buffer`, pero solo crea las piezas que tocan aire. Nunca borres
   ni crees cubos a mano: usa `Mundo.golpear` y `Mundo.poner`.

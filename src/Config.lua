@@ -16,6 +16,7 @@ Config.REINA_VISTA = 45 -- studs en los que nota enemigas y voltea hacia donde h
 Config.REINA_GIRO = 75 -- grados por segundo
 Config.MODELOS_NUEVOS = true -- false regresa las hormigas de piezas simples
 
+Config.CUERPO = 5.5 -- segundos que el cuerpo se queda en el piso
 Config.EMPUJE = 40 -- qué tanto avienta una mordida
 Config.MARGEN_MORDIDA = 2 -- studs extra de hitbox para las mordidas de jugadores
 Config.CONO_MORDIDA = 0.35 -- qué tan de frente hay que estar: 0 = media vuelta, 0.35 = 70 grados a cada lado, 1 = exacto

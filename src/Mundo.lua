@@ -138,7 +138,9 @@ local function generar()
 				local x, z = ii - Config.BOCA.i, kk - Config.BOCA.k
 				local u, v = x * 0.874 + z * 0.486, math.abs(x * 0.486 - z * 0.874) -- a lo largo de la rampa y hacia los lados
 				local d = math.sqrt((u + 4) ^ 2 + v * v) + ruido(ii, kk, 0) * 2.2
-				local frente = if u > -1.5 then suave(v, 2.8, 4.8) * (1 - suave(u, 0, 4)) else 1
+				-- la loma baja redonda hacia la boca y se abre en dos brazos a los lados
+				local centro, brazos = 1 - suave(u, -4.5, 0), 1 - suave(u, -1, 4)
+				local frente = centro + (brazos - centro) * suave(v, 2.2, 5)
 				monte = math.max(monte, math.clamp((8.2 - d) * 0.75, 0, 4) * frente)
 			end
 			h = math.max(h, monte)
@@ -228,7 +230,9 @@ local function generar()
 						if s > 0 and s < largo + 1.6 and lado < r.medio + 0.5 then piso += 0.6 end -- hueco para el piso liso
 						for capa = 1 - ALTO, 8 do
 							local hondo = capa - 0.5
-							vaciar(lugar(c, i, k, capa), math.max(lado - mitad, hondo - piso, piso - r.alto - hondo) + 0.5)
+							-- por arriba es un arco, no una caja
+							local arco = (math.sqrt((lado / (mitad + 0.2)) ^ 2 + (math.max(0, piso - hondo) / (r.alto + 0.6)) ^ 2) - 1) * 2.6
+							vaciar(lugar(c, i, k, capa), math.max(arco, hondo - piso) + 0.5)
 						end
 					end
 				end

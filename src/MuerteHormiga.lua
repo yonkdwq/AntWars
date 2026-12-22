@@ -2,6 +2,7 @@
 local Coleccion = game:GetService("CollectionService")
 local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
+local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Config"))
 local yo = game:GetService("Players").LocalPlayer
 local ultimoCercano = -math.huge
 local conexiones = {}
@@ -52,8 +53,8 @@ local function caer(modelo)
 		TweenService:Create(motor, paso, { C0 = recoger }):Play()
 	end
 
-	-- El bot desaparece a los 2 s, la jugadora reaparece a los 3 s.
-	task.delay(1.22, function()
+	-- El servidor borra el cuerpo a los Config.CUERPO segundos.
+	task.delay(Config.CUERPO - 0.7, function()
 		if not modelo.Parent then return end
 		local hum = modelo:FindFirstChildOfClass("Humanoid")
 		if not hum or hum.Health > 0 then return end

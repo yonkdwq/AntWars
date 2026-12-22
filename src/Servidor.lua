@@ -86,10 +86,27 @@ end
 ---------------------------------------------------------------- daño
 local terminar
 
+-- el cuerpo cae donde murió: ni sale volando ni estorba el paso
+local function tumbar(u)
+	if u.tipo == "reina" or not u.raiz.Parent then return end
+	local s = u.modelo:GetAttribute("Escala") or 1
+	local t = workspace:Raycast(u.raiz.Position, Vector3.new(0, -40, 0), rayoSuelo)
+	u.raiz.Anchored = true
+	for _, n in { "HumanoidRootPart", "UpperTorso" } do
+		local p = u.modelo:FindFirstChild(n)
+		if p then p.CanCollide = false end
+	end
+	if t then
+		local baja = u.raiz.Position.Y - t.Position.Y - s
+		game:GetService("TweenService"):Create(u.raiz, TweenInfo.new(math.clamp(baja / 40, 0.15, 0.6), Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = u.raiz.CFrame - Vector3.new(0, baja, 0) }):Play()
+	end
+end
+
 local function alMorir(u)
 	if u.muerta then return end
 	u.muerta = true
 	unidades[u.modelo] = nil
+	tumbar(u)
 	if u.forma and u.ultimo and bajas[u.ultimo.colonia] then bajas[u.ultimo.colonia] += 1 end
 	local asesino = u.ultimo and u.ultimo.jugador
 	local valor = if u.tipo == "jugador" then Config.ADN_JUGADOR + Config.FORMAS[u.forma].costo // 2
@@ -150,7 +167,7 @@ local function danar(atacante, victima, cantidad)
 	end
 	Golpe:FireAllClients(victima.modelo, math.max(1, math.floor(cantidad)), atacante.jugador, atacante.raiz.Position, espalda)
 	-- empujón: a los NPC aquí; el de los jugadores lo aplica su propio cliente
-	if victima.tipo == "bot" then
+	if victima.tipo == "bot" and victima.hum.Health > 0 then
 		local d = victima.raiz.Position - atacante.raiz.Position
 		d = Vector3.new(d.X, 0, d.Z)
 		if d.Magnitude > 0.1 then
@@ -292,12 +309,18 @@ local function aparecer(jugador)
 	if not modelo then return end
 	local u = registrar(modelo, { tipo = "jugador", colonia = colonia, jugador = jugador, nombre = jugador.DisplayName, forma = 1 })
 	aplicarForma(jugador, u, jugador:GetAttribute("Forma"))
-	u.hum.Died:Connect(function()
+	u.hum.Died:Once(function() -- Once: al mover el cuerpo muerto, Roblox avisa otra vez
 		alMorir(u)
 		if jugador:GetAttribute("Forma") > 1 then jugador:SetAttribute("Forma", jugador:GetAttribute("Forma") - 1) end
 		local r = ronda
 		task.wait(3)
-		if r == ronda and jugador.Character == modelo then aparecer(jugador) end
+		if r == ronda and jugador.Character == modelo then
+			-- se suelta el cuerpo para que se quede en el piso cuando reapareces
+			jugador.Character = nil
+			modelo.Parent = vivos
+			game.Debris:AddItem(modelo, Config.CUERPO - 3)
+			aparecer(jugador)
+		end
 	end)
 end
 
@@ -410,9 +433,9 @@ local function crearBot(c, r)
 	u.progreso = os.clock()
 	u.hum.Died:Connect(function()
 		alMorir(u)
-		task.wait(2)
+		task.wait(Config.CUERPO)
 		u.modelo:Destroy()
-		task.wait(5)
+		task.wait(1.5)
 		crearBot(c, r)
 	end)
 end
@@ -431,9 +454,9 @@ local function crearBicho(r, clase, casa)
 	u.hum.Health = b.vida
 	u.hum.Died:Connect(function()
 		alMorir(u)
-		task.wait(1.5)
+		task.wait(Config.CUERPO)
 		u.modelo:Destroy()
-		task.wait(12)
+		task.wait(8)
 		crearBicho(r, clase, casa)
 	end)
 end
