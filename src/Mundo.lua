@@ -105,13 +105,13 @@ local function generar()
 			if alto > 0 then poner(c, i, k, 1, TIERRA) end
 		end end
 		-- cáscara dura alrededor de la reina
-		local reina = Config.CAMARAS.reina
-		for i = 5, 21 do for k = 13, 27 do for capa = 6, Config.PROFUNDO - 1 do
-			if dentro(reina, i, k, capa, 1.2) then poner(c, i, k, capa, REAL) end
+		local reina, nacimiento = Config.CAMARAS.reina, Config.CAMARAS.nacimiento
+		for i = 5, 21 do for k = 13, 30 do for capa = 6, Config.PROFUNDO - 1 do
+			if dentro(reina, i, k, capa, 1.2) or dentro(nacimiento, i, k, capa, 1.2) then poner(c, i, k, capa, REAL) end
 		end end end
 		-- cámaras
 		for _, cam in Config.CAMARAS do
-			for i = 1, 28 do for k = 1, 27 do for capa = 2, Config.PROFUNDO - 1 do
+			for i = 1, 28 do for k = 1, 29 do for capa = 2, Config.PROFUNDO - 1 do
 				if dentro(cam, i, k, capa, 0) then poner(c, i, k, capa, AIRE) end
 			end end end
 		end
@@ -177,7 +177,8 @@ local function adornos(padre)
 		s.Anchored, s.CanCollide, s.CanQuery, s.Neutral = true, false, false, true
 		s.Transparency, s.Duration = 1, 2
 		s.Size = Vector3.new(12, 1, 12)
-		s.Position = Mundo.piso(c, 13, 6, 6) + Vector3.new(0, 1, 0)
+		local a = Config.APARICION
+		s.CFrame = CFrame.new(Mundo.piso(c, a.i, a.k, a.capa) + Vector3.new(0, 1, 0)) * CFrame.Angles(0, if c == 1 then 0 else math.pi, 0) -- mirando a la reina
 		s.Parent = padre
 	end
 	local lado = W * B

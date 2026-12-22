@@ -326,7 +326,8 @@ local function crearBot(c, r)
 	if r ~= ronda then return end
 	local forma = if rng:NextNumber() < 0.25 then 2 else 1
 	local f = Config.FORMAS[forma]
-	local pos = Mundo.piso(c, rng:NextInteger(11, 15), rng:NextInteger(5, 8), 6) + Vector3.new(0, 3, 0)
+	local a = Config.APARICION
+	local pos = Mundo.piso(c, a.i + rng:NextInteger(-2, 2), a.k, a.capa) + Vector3.new(0, 3, 0)
 	local u = crearNPC("Bot", "hormiga", forma, f.escala, Config.COLONIAS[c].color, pos,
 		{ tipo = "bot", colonia = c, nombre = "una " .. f.nombre:lower(), forma = forma })
 	u.raiz:SetNetworkOwner(nil)

@@ -63,11 +63,14 @@ Config.RADIO_TUNEL = 1.55
 Config.CAMARAS = {
 	sala = { i = 13, k = 6.5, capa = 5.8, ri = 5, rk = 4, rc = 2.3 },
 	reina = { i = 13, k = 20, capa = 9.8, ri = 5.6, rk = 4.8, rc = 2.6 },
+	nacimiento = { i = 13, k = 24.5, capa = 9.8, ri = 4.5, rk = 3, rc = 2.6 }, -- detrás de la reina
 	cria = { i = 4.5, k = 9, capa = 6.8, ri = 3, rk = 3.2, rc = 1.9 },
 	despensa = { i = 22.5, k = 7, capa = 5.6, ri = 3.2, rk = 3, rc = 1.9 },
 }
--- por donde caminan los bots
-Config.RUTA_SALIDA = { { 14, 9 }, { 13, 12 }, { 15, 15 }, { 15, 21 } }
+-- donde aparecen jugadores y bots
+Config.APARICION = { i = 13, k = 24.5, capa = 10 }
+-- por donde caminan los bots: rodean a su reina y suben
+Config.RUTA_SALIDA = { { 10, 22 }, { 11, 18 }, { 12, 17 }, { 9, 14 }, { 9, 11 }, { 11, 8 }, { 14, 9 }, { 13, 12 }, { 15, 15 }, { 15, 21 } }
 Config.RUTA_ATAQUE = { { 15, 21 }, { 15, 15 }, { 13, 12 }, { 14, 9 }, { 11, 8 }, { 9, 11 }, { 9, 14 }, { 12, 17 }, { 13, 18 } }
 -- centro de una columna, con Y = piso debajo de "capa"
 function Config.punto(colonia, i, k, capa)

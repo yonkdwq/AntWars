@@ -11,6 +11,7 @@ La meta es que funcione, divierta y no tenga errores antes de agregar contenido.
 - 2 colonias, 1 reina por hormiguero. Gana quien mata a la reina enemiga.
 - El mundo es de cubos: eliges cuál quitar y dónde poner tierra. Cavar ayuda, no es obligatorio.
 - El ADN sale de cazar bichos, matar hormigas y dañar a la reina.
+- Jugadores y bots aparecen detrás de su reina, para que siempre haya defensa cerca de ella.
 - Los bichos neutrales están apagados mientras se afina el PvP (`Config.BICHOS = 0`).
 - Morder y cavar usan el mismo botón para que sea simple en celular. El enemigo siempre tiene prioridad, y un clic que empezó en pelea no cava hasta soltarlo.
 - La recolección de comida está apagada (`Config.COMIDA_ACTIVA = false`). El código se conserva para Atta.
