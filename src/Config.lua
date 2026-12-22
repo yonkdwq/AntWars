@@ -23,18 +23,17 @@ Config.ADN_JUGADOR = 3 -- más la mitad de lo que costó la forma de la víctima
 Config.ADN_BOT = 3
 Config.DANO_POR_ADN = 50 -- pelear también da: cada tanto daño a hormigas = 1 ADN, aunque otro remate
 Config.ADN_DEFENSA = 2 -- extra por matar cerca de tu reina
-Config.COLINA_RADIO = 24 -- studs
-Config.COLINA_SEGUNDOS = 5 -- cada tanto da 1 ADN a quien la tiene sin enemigos encima; 0 la apaga
 
 -- para que una obrera pueda contra una grande
 Config.BONO_CHICA = 0.2 -- daño extra por cada forma que te lleve de ventaja la víctima
+Config.CIERRE = 0.16 -- segundos entre el clic y el clac: ahí suenan las pinzas y ahí entra el daño
 Config.ESPALDA = 1.5 -- morder por atrás
 Config.DANO_AREA = 0.5 -- daño de la Supermajor a los que no son su blanco principal
 
 -- costo = ADN para llegar a esa forma desde la anterior. cava = fuerza contra bloques
 Config.FORMAS = {
-	{ nombre = "Obrera", costo = 0, vida = 90, dano = 11, velocidad = 28, espera = 0.45, escala = 1.0, alcance = 6, cava = 2 },
-	{ nombre = "Soldado", costo = 6, vida = 140, dano = 18, velocidad = 25, espera = 0.55, escala = 1.4, alcance = 8, cava = 1 },
+	{ nombre = "Obrera", costo = 0, vida = 90, dano = 13, velocidad = 28, espera = 0.55, escala = 1.0, alcance = 6, cava = 2 },
+	{ nombre = "Soldado", costo = 6, vida = 140, dano = 20, velocidad = 25, espera = 0.6, escala = 1.4, alcance = 8, cava = 1 },
 	{ nombre = "Major", costo = 16, vida = 250, dano = 30, velocidad = 22, espera = 0.75, escala = 2.0, alcance = 11, cava = 1 },
 	{ nombre = "Supermajor", costo = 32, vida = 430, dano = 46, velocidad = 19, espera = 1.05, escala = 2.8, alcance = 15, area = true, cava = 1 },
 }
@@ -86,7 +85,7 @@ Config.CAMARAS = {
 	nacimiento = { i = 13, k = 24.5, capa = 9.8, ri = 4.5, rk = 3, rc = 2.6 }, -- detrás de la reina
 	cria = { i = 4.5, k = 9, capa = 6.8, ri = 3, rk = 3.2, rc = 1.9 },
 	despensa = { i = 22.5, k = 7, capa = 5.6, ri = 3.2, rk = 3, rc = 1.9 },
-	cueva = { i = 31.5, k = 31.5, capa = 5.7, ri = 5, rk = 5, rc = 1.7 }, -- neutral, debajo de la colina
+	cueva = { i = 31.5, k = 31.5, capa = 5.7, ri = 5, rk = 5, rc = 1.7 }, -- neutral, debajo del centro
 }
 -- superficie. Todo se escribe para un lado y se repite girado en el otro
 Config.PLANOS = { { 15, 15, 8 }, { 31.5, 31.5, 5 }, { 53.4, 9.6, 5 } } -- zonas parejas: { i, k, radio }

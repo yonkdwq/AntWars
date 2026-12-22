@@ -40,7 +40,7 @@ local function ayuda(gui, tactil)
 	end
 	linea("Ganas al matar a la reina enemiga", true)
 	linea("Formas de juntar ADN", true)
-	linea("•  Muerde pulgones y escarabajos\n•  Pelea: cada golpe suma, aunque otro remate\n•  Párate en la colina del centro sin enemigos encima\n•  Defiende: matar cerca de tu reina da extra\n•  Daña a la reina enemiga")
+	linea("•  Muerde pulgones y escarabajos\n•  Pelea: cada golpe suma, aunque otro remate\n•  Defiende: matar cerca de tu reina da extra\n•  Daña a la reina enemiga")
 	linea("Trucos", true)
 	linea("•  Muerde por la espalda: haces más daño\n•  Siendo chica le pegas más fuerte a las grandes\n•  El pasto alto te esconde hasta que muerdas\n•  En tu nido te curas\n•  Si mueres bajas una forma")
 	linea(if tactil then "Toca ? para cerrar" else "H o ? para cerrar")
@@ -94,7 +94,7 @@ function Tutorial.iniciar(jugador, gui)
 	local pasos = {
 		{ t = function() return "Sal del nido: sigue las luces" end,
 			listo = function() local r = raiz() return r and r.Position.Y > -5 end },
-		{ t = function() return ("Junta ADN: %d de %d\nMuerde bichos, pelea o quédate en la colina"):format(jugador:GetAttribute("ADN") or 0, costo()) end,
+		{ t = function() return ("Junta ADN: %d de %d\nMuerde bichos o pelea con hormigas enemigas"):format(jugador:GetAttribute("ADN") or 0, costo()) end,
 			listo = function() return forma() > 1 or (jugador:GetAttribute("ADN") or 0) >= costo() end },
 		{ t = function() return if tactil then "¡Ya puedes crecer! Toca EVOLUCIONAR" else "¡Ya puedes crecer! Presiona E" end,
 			listo = function() return forma() > 1 end },

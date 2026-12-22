@@ -545,20 +545,6 @@ local function adornos(padre)
 		s.CFrame = CFrame.new(Mundo.piso(c, a.i, a.k, a.capa) + Vector3.new(0, 1, 0)) * CFrame.Angles(0, if c == 1 then 0 else math.pi, 0) -- mirando a la reina
 		s.Parent = padre
 	end
-	-- la colina: el disco cambia de color según quién la tiene
-	local centroMapa = (W - 1) / 2
-	parte(padre, { Name = "Colina", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.5, Config.COLINA_RADIO * 2, Config.COLINA_RADIO * 2),
-		CFrame = CFrame.new(Mundo.piso(1, centroMapa, centroMapa, 1 - ALTO) + Vector3.new(0, 0.15, 0)) * CFrame.Angles(0, 0, math.pi / 2),
-		Color = Color3.fromRGB(235, 235, 225), Material = Enum.Material.Neon, Transparency = 0.7, CastShadow = false })
-	-- postes en la orilla: el pasto tapa el disco cuando lo ves desde el suelo
-	local marcas = Instance.new("Folder")
-	marcas.Name = "Marcas"
-	marcas.Parent = padre
-	for n = 1, 12 do
-		local a, celda = n * math.pi / 6, Config.COLINA_RADIO / B
-		parte(marcas, { Name = "Marca", Size = Vector3.new(1.4, 7, 1.4), Color = Color3.fromRGB(235, 235, 225), Material = Enum.Material.Neon, CastShadow = false,
-			CFrame = CFrame.new(Mundo.piso(1, centroMapa + math.cos(a) * celda, centroMapa + math.sin(a) * celda, 1 - ALTO) + Vector3.new(0, 2.5, 0)) * CFrame.Angles(0, -a, 0) })
-	end
 	plantas(padre)
 	-- las piezas sólidas van en "Mundo" para que los rayos las vean como pared
 	for _, p in Config.PIEZAS do

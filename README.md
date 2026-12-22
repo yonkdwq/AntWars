@@ -18,7 +18,9 @@ La meta es que funcione, divierta y no tenga errores antes de agregar contenido.
 - Una obrera debe poder contra una grande: hace más daño a formas mayores y por la espalda.
 - La reina voltea hacia donde hay más enemigas y solo muerde al frente.
 - Pantalla en español: DEFIENDE y ATACA sobre las reinas.
-- Hay varias formas de crecer: bichos, golpes a hormigas aunque otro remate, bajas, asistencias, defender a tu reina, dañar a la enemiga y ocupar la colina del centro sin rivales.
+- Hay varias formas de crecer: bichos, golpes a hormigas aunque otro remate, bajas, asistencias, defender a tu reina y dañar a la enemiga.
+- Sin colina: no se entendía y la quitamos.
+- Un clic es una mordida: el clac y el daño entran cuando se cierran las pinzas (`Config.CIERRE`).
 - Jugadores y bots aparecen detrás de su reina, para que siempre haya defensa cerca de ella.
 - Cada nido tiene una entrada. La trasera, directa a la reina, se probó y quedó cerrada (`Config.ENTRADA_TRASERA = false`).
 - El pasto alto esconde hasta que muerdes o te muerden.
@@ -37,7 +39,7 @@ explicable en una frase corta.
 | Sistema | Estado |
 |---|---|
 | Mapa natural con relieve, túneles, cueva, troncos, piedras y plantas | Probado; unos 8,500 cubos, se construye en 1.1 s y corre a 60 FPS en la PC de desarrollo |
-| Colina, bichos, escondite, daño por la espalda, marcador y resultados | Probado con un jugador y bots |
+| Bichos, escondite, daño por la espalda, marcador y resultados | Probado con un jugador y bots |
 | Tutorial de 4 misiones y tarjeta de ayuda (H) | Probado en PC; falta en celular |
 | Reina que voltea hacia el grupo más grande | Probado |
 | Dos hormigueros con túneles curvos, sala, cría, despensa y cámara de la reina | Probado |

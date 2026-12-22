@@ -41,7 +41,7 @@ RemoteEvents en `ReplicatedStorage.Remotos`, creados por `Servidor.lua`:
 Atributos que el cliente puede leer. Solo el servidor los escribe:
 
 - **Player:** `ADN`, `Forma` (1 a 4), `Colonia` (1 o 2), `Tierra`, `Carga`
-- **ReplicatedStorage:** `Fase` ("jugando" o "fin"), `Tiempo`, `Ganadora`, `Reina1` y `Reina2` (de 0 a 1), `Colina` (0 vacía, 1 o 2 la colonia que la tiene, 3 en disputa)
+- **ReplicatedStorage:** `Fase` ("jugando" o "fin"), `Tiempo`, `Ganadora`, `Reina1` y `Reina2` (de 0 a 1)
 - **Modelos con la etiqueta `Hormiga`:** `Colonia` (0 = bicho), `Tipo`, `Forma`, `Escala`, `Mordida` (contador), `Escondida`
 
 ### Cosas que ya nos mordieron

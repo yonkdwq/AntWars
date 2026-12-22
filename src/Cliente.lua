@@ -105,21 +105,6 @@ for c, col in Config.COLONIAS do
 	yo:GetAttributeChangedSignal("Colonia"):Connect(poner)
 end
 
--- la colina del centro: quién la tiene
-do
-	local colina = workspace:WaitForChild("Mapa"):WaitForChild("Colina")
-	local ancla = crear("Attachment", { Position = colina.Position + Vector3.new(0, 26, 0) }, workspace.Terrain)
-	local b = crear("BillboardGui", { Size = UDim2.fromOffset(200, 24), AlwaysOnTop = true, Adornee = ancla }, ancla)
-	local l = texto({ Size = UDim2.fromScale(1, 1), TextSize = 15 }, b)
-	local function pintar()
-		local e = RS:GetAttribute("Colina") or 0
-		l.Text = if e == 3 then "◆ COLINA EN DISPUTA" elseif e == yo:GetAttribute("Colonia") then "◆ TU COLINA" elseif e > 0 then "◆ COLINA ENEMIGA" else "◆ COLINA LIBRE"
-		l.TextColor3 = if e == 1 or e == 2 then Config.COLONIAS[e].brillo elseif e == 3 then Color3.fromRGB(255, 205, 60) else Color3.new(1, 1, 1)
-	end
-	pintar()
-	RS:GetAttributeChangedSignal("Colina"):Connect(pintar)
-end
-
 -- resultado al terminar la partida
 local final = redondo(crear("Frame", { Name = "Final", Visible = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.new(0.9, 0, 0, 190), BackgroundColor3 = Color3.fromRGB(28, 23, 20), BackgroundTransparency = 0.1, BorderSizePixel = 0, ZIndex = 30 }), 12)
 crear("UISizeConstraint", { MaxSize = Vector2.new(400, 190) }, final)
@@ -163,13 +148,12 @@ local function miCuerpo()
 end
 
 local function morder()
-	local m, _, r = miCuerpo()
+	local m = miCuerpo()
 	if not m then return end
 	local f = Config.FORMAS[yo:GetAttribute("Forma")]
 	if os.clock() - ultimaMordida < f.espera then return end
 	ultimaMordida = os.clock()
 	impulsos[m] = os.clock()
-	Sonidos.tocar("morder", r)
 	R.Morder:FireServer()
 end
 
@@ -471,14 +455,26 @@ RunService.Stepped:Connect(function(_, dt)
 				d.mordida = n
 				if m ~= yo.Character then
 					impulsos[m] = os.clock()
-					if (d.raiz.Position - camara).Magnitude < 90 then Sonidos.tocar("morderOtra", d.raiz) end
 				end
 			end
-			local t = (os.clock() - (impulsos[m] or 0)) / 0.38
+			-- abre, se lanza, cierra de golpe en Config.CIERRE (clac y daño) y vuelve
+			local t = os.clock() - (impulsos[m] or 0)
 			local abre, avance = 0.12, 0
-			if t < 1 then
-				abre = if t < 0.4 then 0.12 + t / 0.4 * 0.75 else 0.87 - (t - 0.4) / 0.6 * 1.05
-				avance = math.sin(t * math.pi) * 0.9 * s
+			local C = Config.CIERRE
+			if t < C * 0.7 then
+				abre = 0.12 + t / (C * 0.7) * 0.78
+				avance = t / C * 0.9 * s
+			elseif t < C then
+				abre = 0.9 - (t - C * 0.7) / (C * 0.3) * 1.05
+				avance = t / C * 0.9 * s
+			elseif t < C + 0.24 then
+				local v = (t - C) / 0.24
+				abre = -0.15 + v * 0.27
+				avance = (1 - v) * 0.9 * s
+			end
+			if impulsos[m] and t >= C and d.clac ~= impulsos[m] then
+				d.clac = impulsos[m] -- un solo clac por mordida
+				if t < C + 0.2 and (d.raiz.Position - camara).Magnitude < 90 then Sonidos.tocar(if m == yo.Character then "morder" else "morderOtra", d.raiz) end
 			end
 			d.cuerpo.Transform = d.giro * CFrame.new(0, 0, -avance)
 			if d.mi and d.md then

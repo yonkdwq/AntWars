@@ -206,6 +206,9 @@ Morder.OnServerEvent:Connect(function(jugador)
 	local f = Config.FORMAS[u.forma]
 	u.proxima = os.clock() + f.espera * 0.9
 	senalMordida(u)
+	-- el daño entra cuando se cierran las pinzas; se descuenta lo que tardó en llegar el clic
+	task.wait(math.clamp(Config.CIERRE - jugador:GetNetworkPing(), 0, Config.CIERRE))
+	if u.muerta or not jugando or u.hum.Health <= 0 or not u.raiz.Parent then return end
 	local blancos = {}
 	for _, otra in unidades do
 		if otra.colonia ~= u.colonia and not otra.muerta then
@@ -439,11 +442,16 @@ end
 
 local function plano(v) return Vector3.new(v.X, 0, v.Z) end
 
-local function morderNPC(u, blanco, espera)
+-- igual que las jugadoras: abre las pinzas y pega al cerrarlas, si el blanco sigue ahí
+local function morderNPC(u, blanco, espera, alcance, dano)
 	if os.clock() < u.proxima then return end
 	u.proxima = os.clock() + espera
 	senalMordida(u)
-	danar(u, blanco, u.dano)
+	task.delay(Config.CIERRE, function()
+		if u.muerta or blanco.muerta or not jugando or not u.raiz.Parent or not blanco.raiz.Parent then return end
+		if (blanco.raiz.Position - u.raiz.Position).Magnitude - radio(blanco) > alcance + 2 then return end
+		danar(u, blanco, dano or u.dano)
+	end)
 end
 
 local function pensarBot(u)
@@ -453,7 +461,7 @@ local function pensarBot(u)
 		u.progreso = os.clock()
 		if dist < alcance * 0.8 then
 			u.hum:MoveTo(u.raiz.Position + plano(blanco.raiz.Position - u.raiz.Position).Unit * 0.1)
-			morderNPC(u, blanco, 0.9)
+			morderNPC(u, blanco, 0.9, alcance)
 		else
 			u.hum:MoveTo(blanco.raiz.Position)
 		end
@@ -490,7 +498,7 @@ local function pensarBicho(u)
 		-- se para a la orilla del cuerpo, no debajo
 		local d = plano(agresor.raiz.Position - u.raiz.Position)
 		u.hum:MoveTo(if d.Magnitude < 3 + radio(agresor) then u.raiz.Position else agresor.raiz.Position)
-		if (agresor.raiz.Position - u.raiz.Position).Magnitude < 6 + radio(agresor) then morderNPC(u, agresor, 1.2) end
+		if (agresor.raiz.Position - u.raiz.Position).Magnitude < 6 + radio(agresor) then morderNPC(u, agresor, 1.2, 6) end
 	elseif os.clock() > (u.paseo or 0) then
 		u.paseo = os.clock() + rng:NextNumber(3, 7)
 		local p = u.raiz.Position + Vector3.new(rng:NextNumber(-25, 25), 0, rng:NextNumber(-25, 25))
@@ -529,11 +537,7 @@ local function pensarReina(u)
 		local dist = a.dist - radio(a.u)
 		if dist < 14 and (not menor or dist < menor) and Config.deFrente(u.raiz, a.dir * a.dist, 3, radio(a.u), false) then blanco, menor = a.u, dist end
 	end
-	if blanco then
-		u.proxima = os.clock() + 1.8
-		senalMordida(u)
-		danar(u, blanco, 22)
-	end
+	if blanco then morderNPC(u, blanco, 1.8, 14, 22) end
 end
 ---------------------------------------------------------------- comida
 local function crearComida()
@@ -583,40 +587,6 @@ local function revisarComida(jugador, u)
 			Aviso:FireClient(jugador, "Llévala a tu hormiguero", Color3.fromRGB(255, 180, 190))
 			task.delay(8, crearComida)
 			return
-		end
-	end
-end
-
----------------------------------------------------------------- colina
--- quien está en la colina sin enemigos encima junta ADN: crecer sin tener que matar
-local function revisarColina()
-	local dentro, cuenta = {}, { 0, 0 }
-	local centro = workspace.Mapa.Colina.Position
-	for _, u in unidades do
-		if (u.tipo == "jugador" or u.tipo == "bot") and u.hum.Health > 0 then
-			local d = u.raiz.Position - centro
-			if math.abs(d.Y) < 14 and plano(d).Magnitude < Config.COLINA_RADIO then
-				table.insert(dentro, u)
-				cuenta[u.colonia] += 1
-			end
-		end
-	end
-	-- 0 = vacía, 1 o 2 = colonia que la tiene, 3 = en disputa
-	local estado = if cuenta[1] > 0 and cuenta[2] > 0 then 3 elseif cuenta[1] > 0 then 1 elseif cuenta[2] > 0 then 2 else 0
-	RS:SetAttribute("Colina", estado)
-	local color = if estado == 0 then Color3.fromRGB(235, 235, 225) elseif estado == 3 then Color3.fromRGB(255, 205, 60) else Config.COLONIAS[estado].brillo
-	if color ~= workspace.Mapa.Colina.Color then
-		workspace.Mapa.Colina.Color = color
-		for _, m in workspace.Mapa.Marcas:GetChildren() do m.Color = color end
-	end
-	if estado ~= 1 and estado ~= 2 then return end
-	for _, u in dentro do
-		if u.jugador then
-			u.colina = (u.colina or 0) + 1
-			if u.colina >= Config.COLINA_SEGUNDOS then
-				u.colina = 0
-				darADN(u.jugador, 1, "por la colina")
-			end
 		end
 	end
 end
@@ -725,7 +695,6 @@ while true do
 		local queda = math.max(0, math.ceil(fin - os.clock()))
 		RS:SetAttribute("Tiempo", queda)
 		for c = 1, 2 do RS:SetAttribute("Reina" .. c, reinas[c].hum.Health / Config.VIDA_REINA) end
-		if Config.COLINA_SEGUNDOS > 0 then revisarColina() end
 		-- curarse dentro de tu propio nido
 		for _, u in unidades do
 			if u.tipo == "jugador" and u.hum.Health > 0 and enNido(u.raiz.Position, u.colonia) then
