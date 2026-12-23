@@ -4,6 +4,7 @@
 -- Se quita capa por capa, empezando por la que tiene enfrente quien muerde: se avanza hasta quitar la última.
 -- Las piezas van dentro de workspace.Mundo para que los rayos las vean como pared.
 local Config = require(game.ReplicatedStorage:WaitForChild("Config"))
+local Hongos = require(game.ServerScriptService:WaitForChild("Hongos"))
 local V = Vector3.new
 local CLARA, SECA = Color3.fromHex("C79A66"), Color3.fromHex("A87B4E")
 
@@ -118,6 +119,7 @@ function Tierra.armar(jugadoras)
 	local floja, rocas, adorno = Instance.new("Folder"), Instance.new("Folder"), Instance.new("Folder")
 	floja.Name, rocas.Name, adorno.Name = "TierraFloja", "Estrechos", "Estrechos"
 	rocas.Parent, adorno.Parent = mundo, workspace.Mapa
+	local duros = {} -- hongos: se vuelven sólidos al final, para que ningún rayo caiga en un sombrero
 	local T = Config.TIERRA_FLOJA
 	for c = 1, 2 do
 		-- salida del nido
@@ -171,28 +173,9 @@ function Tierra.armar(jugadoras)
 		for n, lado in { -1, 1, -1 } do
 			local s = if n < 3 then 1.5 else 0.9
 			local q = piso(marco * V(lado * (9 + n), 4, 10 + n * 1.5))
-			-- Sombrero en tres pisos, con las esquinas recortadas y la luz bajo el borde.
-			local base = CFrame.new(q) * CFrame.Angles(0, lado * (0.18 + n * 0.37), 0)
-			local function bloque(nombre, x, y, z, w, h, d, color)
-				local p = pieza(adorno, nombre, base * CFrame.new(V(x,y,z)*s), V(w,h,d)*s, color, false)
-				p.CastShadow = false
-				return p
-			end
-			local tapa = brillo:Lerp(Color3.fromHex("783B29"), 0.53)
-			local miel = tapa:Lerp(Color3.fromHex("FFCE84"), 0.24)
-			bloque("Base", 0,0.21,0, 0.92,0.68,0.84, Color3.fromHex("B9936A"))
-			bloque("Pie", 0.04,0.87,0, 0.68,0.92,0.64, Color3.fromHex("D8BB8C"))
-			bloque("Pie", 0.13,1.55,0, 0.52,0.62,0.54, Color3.fromHex("F0DBB4"))
-			local copa = bloque("Copa", 0.13,1.85,0, 1.82,0.22,1.72, brillo)
-			copa.Material = Enum.Material.Neon
-			bloque("Sombrero", 0.13,2.09,0, 2.46,0.34,1.62, tapa)
-			bloque("Sombrero", 0.13,2.08,0, 1.66,0.31,2.32, tapa)
-			bloque("Sombrero", 0.13,2.39,0, 1.89,0.35,1.83, tapa:Lerp(miel,0.52))
-			bloque("Sombrero", 0.19,2.69,0.04, 1.17,0.32,1.09, miel)
+			local copa, solidas = Hongos.grande(adorno, CFrame.new(q) * CFrame.Angles(0, lado * (0.18 + n * 0.37), 0), s, brillo)
 			if n < 3 then
-				local crema = Color3.fromHex("FFE1AC")
-				bloque("Mota", -0.15,2.86,0.14, 0.32,0.06,0.31, crema)
-				bloque("Mota", 0.84,2.58,-0.55, 0.23,0.06,0.26, crema)
+				table.move(solidas, 1, #solidas, #duros + 1, duros)
 				local l = Instance.new("PointLight")
 				l.Color, l.Range, l.Brightness = brillo:Lerp(Color3.new(1, 0.9, 0.8), 0.4), 24, 1.2
 				l.Parent = copa
@@ -229,6 +212,7 @@ function Tierra.armar(jugadoras)
 		table.insert(estrechos, suelo)
 		rellenar(floja, "tunel" .. c, c, ruta, T.tunel, T.tunel.vida, CLARA, SECA)
 	end
+	for _, p in duros do p.CanCollide, p.CanQuery, p.Parent = true, true, rocas end
 	floja.Parent = mundo
 end
 

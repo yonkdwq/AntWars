@@ -1,5 +1,6 @@
 -- Script de ServerScriptService. Se ejecuta una vez por mapa, en los dos nidos.
 local Config = require(game.ReplicatedStorage:WaitForChild("Config"))
+local Hongos = require(game.ServerScriptService:WaitForChild("Hongos"))
 local V, F = Vector3.new, CFrame.new
 local arriba = Vector3.yAxis
 local function bloque(padre, nombre, cf, tam, tono, solido)
@@ -27,19 +28,11 @@ end
 
 -- Entrada y rampa. Todo es adorno sin choque, pegado con rayos al túnel que ya talló Mundo:
 -- así sigue la forma redonda y nunca angosta el paso. Z negativo entra al nido.
--- hongo de sombrero redondo; las laminillas de abajo son las que brillan
-local function hongo(padre, pos, s, tapa, brillo)
-	bloque(padre, "Pie", F(pos + arriba * 0.6 * s), V(0.75, 1.5, 0.75) * s, "C9B48C")
-	bloque(padre, "Pie", F(pos + arriba * 1.7 * s), V(0.5, 1.2, 0.5) * s, "E3D2AE")
-	local l = bloque(padre, "Láminas", F(pos + arriba * 2.25 * s), V(1.7, 0.26, 1.7) * s, brillo)
-	l.Material = Enum.Material.Neon
-	bloque(padre, "Copa", F(pos + arriba * 2.58 * s), V(2.2, 0.45, 2.2) * s, tapa)
-	bloque(padre, "Copa", F(pos + arriba * 2.98 * s), V(1.55, 0.4, 1.55) * s, tapa:Lerp(Color3.new(1, 1, 1), 0.09))
-	bloque(padre, "Copa", F(pos + arriba * 3.3 * s), V(0.8, 0.3, 0.8) * s, tapa:Lerp(Color3.new(1, 1, 1), 0.18))
-	if s > 0.9 then -- los chicos se quedan de adorno
-		for _, p in padre:GetChildren() do
-			if (p.Name == "Pie" or p.Name == "Copa") and (p.Position - pos).Magnitude < 4 * s and p.Size.X > 0.45 * s then p:SetAttribute("Macizo", true) end
-		end
+-- hongo del color del nido. Los chicos se quedan de adorno; los demás los vuelve sólidos Mundo.endurecerHongos
+local function hongo(padre, pos, s, brillo, giro)
+	local l, solidas = Hongos.grande(padre, F(pos) * CFrame.Angles(0, giro, 0), s * 1.15, brillo)
+	if s > 0.9 then
+		for _, p in solidas do p:SetAttribute("Macizo", true) end
 	end
 	return l
 end
@@ -125,7 +118,7 @@ local function galeria(c, plantas, azar, mundo)
 			local px, pz = lado * (x - (k % 2) * 0.8), z + (k - 2) * 1.9
 			local pos = punto(px, -0.5 - Config.canal(r, (largo + pz) / Config.BLOQUE, math.abs(px) / Config.BLOQUE), pz)
 			local brillo = Config.COLONIAS[c].brillo
-			local l = hongo(plantas, pos, s, Config.COLONIAS[c].color:Lerp(Color3.fromRGB(120, 82, 56), 0.35), brillo:Lerp(Color3.fromRGB(255, 214, 170), 0.4))
+			local l = hongo(plantas, pos, s, brillo, j * 1.7 + k)
 			if k == 1 then luz(l, brillo:Lerp(Color3.fromRGB(255, 214, 170), 0.65), 22, 0.8) end
 		end
 	end
@@ -230,7 +223,7 @@ local function camara(c, mundo, detalles, azar)
 				local desde = pared.Position - rumbo * azar:NextNumber(1, 3) + rumbo:Cross(arriba) * (k - 2) * 2
 				local t = workspace:Raycast(desde + arriba * 3, -arriba * 16, rayos)
 				if t then
-					local l = hongo(detalles, t.Position - arriba * 0.2, if k == 2 then 1 else azar:NextNumber(0.4, 0.65), Color3.fromHex("A5613A"), Color3.fromHex("FFD9A0"))
+					local l = hongo(detalles, t.Position - arriba * 0.2, if k == 2 then 1 else azar:NextNumber(0.4, 0.65), Config.COLONIAS[c].brillo, g * 1.7 + k)
 					if k == 2 then luz(l, Color3.fromRGB(255, 200, 140), 18, 0.6) end
 				end
 			end
@@ -254,33 +247,6 @@ local function camara(c, mundo, detalles, azar)
 		end
 	end
 end
--- Reutiliza las tres piezas de cada señal de vereda. La lámina conserva
--- el color que indica la ruta, incluso a distancia.
-local function vereda(detalles, pie, lamina, tapa)
-	local s = pie.Size.Y / 2.2
-	local base = pie.Position - arriba * (0.9 * s)
-	local cf = F(base) * CFrame.Angles(0, math.noise(base.X, base.Z, 4) * 5, 0)
-	local color = lamina.Color
-	local verde = color.G > color.R and color.B < color.R
-	local ancho = if verde then 2.15 else 1.95
-	local alto = if verde then 1.68 else 1.95
-	pie.Size = V(0.54, alto + 0.27, 0.54) * s
-	pie.CFrame = cf * F(0, (alto/2 - 0.1) * s, 0)
-	lamina.Size = V(ancho - 0.28, 0.24, 1.42) * s
-	lamina.CFrame = cf * F(0, alto * s, 0)
-	tapa.Size = V(ancho, 0.42, 1.68) * s
-	tapa.CFrame = cf * F(0, (alto + 0.32) * s, 0)
-	tapa.Color = color:Lerp(Color3.fromHex("45382F"), 0.46)
-	local copa = bloque(detalles, "Sombrerillo", cf * F(0.08*s, (alto + 0.7)*s, 0),
-		V(ancho * 0.68, 0.39, 1.25) * s, color:Lerp(Color3.fromHex("5A4836"), 0.26))
-	copa.CastShadow = false
-	if s > 1 then
-		local mancha = bloque(detalles, "Mota", cf * F(-0.21*s, (alto+0.92)*s, 0.16*s),
-			V(0.38, 0.07, 0.41)*s, color:Lerp(Color3.fromHex("FFF1C4"), 0.6))
-		mancha.CastShadow = false
-	end
-end
-
 local function racion(padre, cf, j)
 	local function parte(nombre, x, y, z, w, h, l, tono)
 		bloque(padre, nombre, cf * F(x,y,z), V(w,h,l), tono).CastShadow = false
@@ -337,7 +303,7 @@ local function ambientar(mapa, mundo, detalles)
 	end	for _,p in mundo:GetChildren() do
 		if p.Name=="B" and p:IsA("Part") then color(p,false) end
 	end
-	local reservas, pies, tapas, laminas = {}, {}, {}, {}
+	local reservas = {}
 	for _,p in mapa:GetChildren() do
 		if not p:IsA("Part") then continue end
 		local v = p.Position
@@ -352,19 +318,7 @@ local function ambientar(mapa, mundo, detalles)
 			local l = p:FindFirstChildOfClass("PointLight")
 			if l then
 				if v.Y < -15 and v.X*v.Z > 0 and math.abs(v.X) > 52 and math.abs(v.Z) > 52 then l.Brightness *= 0.6 end
-			elseif p.Material == Enum.Material.Neon then
-				laminas[V(v.X,0,v.Z)] = p
 			end
-		elseif p.Name == "Pie" then
-			pies[V(v.X,0,v.Z)] = p
-		elseif p.Name == "Sombrero" then
-			tapas[V(v.X,0,v.Z)] = p
-		end
-	end
-	for sitio, pie in pies do
-		local lamina, tapa = laminas[sitio], tapas[sitio]
-		if lamina and tapa and math.abs(lamina.Position.Y - pie.Position.Y) < 1.5 then
-			vereda(detalles, pie, lamina, tapa)
 		end
 	end
 	-- Conserva los puntos de la despensa y deja huecos entre porciones.

@@ -3,6 +3,7 @@
 -- según Config.TERRENO: cubos de tres tamaños ("mixto"), terreno suave o cubos parejos.
 local Config = require(game.ReplicatedStorage.Config)
 local Piezas = require(game.ServerScriptService.Piezas)
+local Hongos = require(game.ServerScriptService.Hongos)
 local B, W, ALTO = Config.BLOQUE, Config.ANCHO, Config.ALTO
 local CAPAS = ALTO + Config.PROFUNDO
 local AIRE, PASTO, TIERRA, HONDA, PIEDRA, REAL, MADRE, CAMINO = 0, 1, 2, 3, 4, 5, 6, 7
@@ -738,14 +739,23 @@ local function plantas(padre)
 			end			if libre and a.Y > -4 and b.Y > -4 then return { CFrame.new(a), CFrame.new(b) * CFrame.Angles(0, math.pi, 0) }, i, k end
 		end
 	end	local function giro() return CFrame.Angles(0, rng:NextNumber(0, 2 * math.pi), 0) end
-	-- pone un modelo de Piezas; tam lo agranda o achica
-	local function planta(nombre, base, tam)
+	-- pone un modelo de Piezas; tam lo agranda o achica. Con "tono", el sombrero rojo del hongo toma ese color y brilla por debajo
+	local function planta(nombre, base, tam, tono)
 		base -= asentar(base.Position, 4 * tam, 5)
 		local grupo = Instance.new("Model")
 		grupo.Name = nombre
 		for _, d in Piezas[nombre] do
 			if typeof(d) == "table" then
 				local p = parte(grupo, { Size = d[1] * tam, CFrame = base * (d[2].Rotation + d[2].Position * tam), Color = Color3.fromHex(string.format("%06X", d[3])) })
+				if tono then
+					local h, sat, v = p.Color:ToHSV()
+					if d[3] == 0xFFDEA9 then
+						p.Color, p.Material = tono:Lerp(Color3.new(), 0.1), Enum.Material.Neon
+					elseif sat > 0.65 then -- los tres pisos del sombrero
+						local th, ts, tv = tono:ToHSV()
+						p.Color = Color3.fromHSV(th, ts, tv * (v * 0.95))
+					end
+				end
 				if nombre == "Hongo" and d[1].Y > 0.5 then table.insert(macizos, p) end
 			end
 		end
@@ -787,8 +797,8 @@ local function plantas(padre)
 				local t = workspace:Raycast(pie + Vector3.new(x, 60, z), Vector3.new(0, -120, 0), rayoPiso)
 				return if t then t.Position else pie
 			end
-			planta("Hongo", CFrame.new(piso(0, 0) - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, n, 0), 0.95)
-			planta("Hongo", CFrame.new(piso(7, 5) - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, n * 2, 0), 0.55)
+			planta("Hongo", CFrame.new(piso(0, 0) - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, n, 0), 0.95, tono)
+			planta("Hongo", CFrame.new(piso(7, 5) - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, n * 2, 0), 0.55, tono)
 			for m = 1, 3 do
 				local tam = rng:NextNumber(1.8, 3.4)
 				local donde = piso(math.cos(m * 2.1) * 5, math.sin(m * 2.1) * 5)
@@ -814,10 +824,8 @@ local function plantas(padre)
 				for c = 1, 2 do
 					local pos = Mundo.piso(c, q.X + x, q.Y + z, 1 - ALTO)
 					local tono = Config.colorDesvio(pos, t.cueva)
-					local pie = parte(padre, { Name = "Pie", Size = Vector3.new(0.5, 2.2, 0.5) * s, Position = pos + Vector3.new(0, 0.9, 0) * s, Color = Color3.fromRGB(222, 210, 182), CastShadow = false })
-					parte(padre, { Name = "Copa", Size = Vector3.new(1.7, 0.35, 1.7) * s, Position = pos + Vector3.new(0, 1.95, 0) * s, Color = tono:Lerp(Color3.new(), 0.12), Material = Enum.Material.Neon, CastShadow = false })
-					local gorro = parte(padre, { Name = "Sombrero", Size = Vector3.new(1.9, 0.5, 1.9) * s, Position = pos + Vector3.new(0, 2.35, 0) * s, Color = tono:Lerp(Color3.fromRGB(96, 70, 52), 0.5), CastShadow = false })
-					if m == 1 then table.insert(macizos, pie) table.insert(macizos, gorro) end
+					local _, solidas = Hongos.chico(padre, CFrame.new(pos - Vector3.new(0, 0.1, 0)) * CFrame.Angles(0, math.noise(pos.X, pos.Z, 4) * 5, 0), s, tono)
+					if m == 1 then table.move(solidas, 1, #solidas, #macizos + 1, macizos) end
 				end
 			end
 		end
@@ -919,14 +927,11 @@ local function adornos(padre)
 	for c, col in Config.COLONIAS do
 		local function hongo(i, k, capa, brillo)
 			local pos = Mundo.piso(c, i, k, capa)
-			local s = 0.85 + (math.floor(i * 7 + k * 13) % 5) * 0.12
-			table.insert(macizos, parte(padre, { Name = "Tallo", Size = Vector3.new(0.9, 1.6, 0.9) * s, Position = pos + Vector3.new(0, 0.6, 0) * s, Color = Color3.fromRGB(206, 190, 160) }))
-			table.insert(macizos, parte(padre, { Name = "Tallo", Size = Vector3.new(0.65, 1.6, 0.65) * s, Position = pos + Vector3.new(0, 1.9, 0) * s, Color = Color3.fromRGB(228, 216, 190) }))
-			local tapa = brillo:Lerp(Color3.fromRGB(96, 58, 40), 0.55)
-			table.insert(macizos, parte(padre, { Name = "Sombrero", Size = Vector3.new(2.7, 0.55, 2.7) * s, Position = pos + Vector3.new(0, 3, 0) * s, Color = tapa }))
-			table.insert(macizos, parte(padre, { Name = "Sombrero", Size = Vector3.new(2, 0.5, 2) * s, Position = pos + Vector3.new(0, 3.5, 0) * s, Color = tapa:Lerp(Color3.new(1, 1, 1), 0.08) }))
-			table.insert(macizos, parte(padre, { Name = "Sombrero", Size = Vector3.new(1.1, 0.4, 1.1) * s, Position = pos + Vector3.new(0, 3.9, 0) * s, Color = tapa:Lerp(Color3.new(1, 1, 1), 0.16) }))
-			local copa = parte(padre, { Name = "Copa", Size = Vector3.new(2.1, 0.3, 2.1) * s, Position = pos + Vector3.new(0, 2.6, 0) * s, Color = brillo:Lerp(Color3.new(), 0.15), Material = Enum.Material.Neon, CastShadow = false })			local luz = Instance.new("PointLight")
+			-- tamaños variados, sin azar para que los dos nidos salgan iguales
+			local n = math.floor(i * 7 + k * 13)
+			local copa, solidas = Hongos.grande(padre, CFrame.new(pos) * CFrame.Angles(0, n * 1.3 + (if c == 2 then math.pi else 0), 0), 1.05 + n % 5 * 0.19, brillo)
+			table.move(solidas, 1, #solidas, #macizos + 1, macizos)
+			local luz = Instance.new("PointLight")
 			luz.Color = brillo:Lerp(Color3.new(1, 0.93, 0.82), 0.8)
 			luz.Range, luz.Brightness = 40, 1.1
 			luz.Parent = copa
