@@ -686,6 +686,24 @@ local function asentar(pos, radio, tope)
 	return Vector3.new(0, math.min(baja, tope), 0)
 end
 
+-- matas, piedritas y restos sueltos que quedaron con una orilla en el aire: bajan hasta tocar, y si el hueco es
+-- casi tan alto como ellos, se quitan
+local SUELTOS = { Mata = true, Guijarro = true, Resto = true, Piedra = true }
+local function apoyar(padre)
+	for _, p in padre:GetChildren() do
+		if not SUELTOS[p.Name] then continue end
+		local s, cf = p.Size / 2, p.CFrame
+		local caida = math.abs(cf.RightVector.Y) * s.X + math.abs(cf.UpVector.Y) * s.Y + math.abs(cf.LookVector.Y) * s.Z
+		local hueco = 0
+		for _, e in { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 }, { 0, 0 } } do
+			local q = cf * Vector3.new(e[1] * s.X * 0.9, -s.Y, e[2] * s.Z * 0.9)
+			local t = workspace:Raycast(Vector3.new(q.X, p.Position.Y + 0.05, q.Z), Vector3.new(0, -40, 0), rayoPiso)
+			hueco = math.max(hueco, if t then p.Position.Y - caida - t.Position.Y else 40)
+		end
+		if hueco > caida * 1.3 then p:Destroy() elseif hueco > 0.1 then p.CFrame = cf - Vector3.new(0, hueco, 0) end
+	end
+end
+
 -- pone una pieza de modelos/ en los dos lados del mapa
 local function colocar(nombre, i, k, giro, hundir, material, padre, solo)
 	local molde = Piezas[nombre]
@@ -1010,6 +1028,7 @@ function Mundo.construir()
 	end
 	rampas(mapa)
 	adornos(mapa)
+	apoyar(mapa)
 	return n
 end
 -- deja el mapa como al inicio, tocando solo lo que cambió

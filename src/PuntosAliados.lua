@@ -1,29 +1,36 @@
 -- LocalScript en StarterPlayerScripts. El contorno blanco sigue a cargo de Cliente.
 local Coleccion = game:GetService("CollectionService")
 local yo = game:GetService("Players").LocalPlayer
+local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Config"))
 local marcas = {}
 
-local function crearPunto(raiz)
+-- el tono de la colonia, más vivo que el del cuerpo para que se note de lejos
+local function tono(colonia)
+	local h, s = Config.COLONIAS[colonia].color:ToHSV()
+	return Color3.fromHSV(h, math.max(s, 0.75), 1)
+end
+
+local function crearPunto(raiz, colonia)
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "PuntoAliado"
 	gui.Adornee = raiz
 	gui.AlwaysOnTop = true
 	gui.LightInfluence = 0
-	gui.Size = UDim2.fromOffset(12, 32)
+	gui.Size = UDim2.fromOffset(18, 42)
 
-	-- Seis píxeles, un borde tenue y un espacio sobre la barra de vida.
+	-- Diez píxeles, un borde blanco y un espacio sobre la barra de vida.
 	local punto = Instance.new("Frame")
 	punto.Name = "Punto"
-	punto.Position = UDim2.fromOffset(3, 2)
-	punto.Size = UDim2.fromOffset(6, 6)
-	punto.BackgroundColor3 = Color3.fromRGB(255, 219, 106)
+	punto.Position = UDim2.fromOffset(4, 3)
+	punto.Size = UDim2.fromOffset(10, 10)
+	punto.BackgroundColor3 = tono(colonia)
 	punto.BorderSizePixel = 0
 	local redondo = Instance.new("UICorner")
 	redondo.CornerRadius = UDim.new(1, 0)
 	redondo.Parent = punto
 	local borde = Instance.new("UIStroke")
-	borde.Color = Color3.fromRGB(54, 39, 18)
-	borde.Transparency = 0.25
+	borde.Color = Color3.new(1, 1, 1)
+	borde.Transparency = 0.15
 	borde.Thickness = 1
 	borde.Parent = punto
 	punto.Parent = gui
@@ -43,7 +50,7 @@ local function actualizar()
 		local hum = m:FindFirstChildOfClass("Humanoid")
 		if not raiz or not hum or hum.Health <= 0 then continue end
 		local gui = marcas[raiz]
-		if not gui or not gui.Parent then gui = crearPunto(raiz) end
+		if not gui or not gui.Parent then gui = crearPunto(raiz, colonia) end
 		local altura = 2 * (m:GetAttribute("Escala") or 1) + 1
 		if gui.StudsOffsetWorldSpace.Y ~= altura then
 			gui.StudsOffsetWorldSpace = Vector3.new(0, altura, 0)

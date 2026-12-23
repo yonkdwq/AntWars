@@ -25,6 +25,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `MuerteHormiga.lua` | LocalScript, StarterPlayerScripts | Patas recogidas, sonido y desvanecimiento al morir. También calla los sonidos de fábrica de Roblox |
 | `Equipo.lua` | LocalScript, StarterPlayerScripts | Pantalla para elegir colonia al entrar. Sin elegir no apareces |
 | `Renacer.lua` | LocalScript, StarterPlayerScripts | Pantalla al morir: quién te mató y de qué forma renaces |
+| `PuntosAliados.lua` | LocalScript, StarterPlayerScripts | Punto del color de la colonia sobre cada aliada; se ve tras las paredes |
 | `Cielo.lua` | LocalScript, StarterPlayerScripts | Día y noche según `Tiempo`, luz pareja y niebla solo en el exterior (`Config.CIELO`) |
 | `Nidos.lua` | Script, ServerScriptService | Adorno de los hormigueros: entrada, rampa, raíces, cama de la reina. Nada choca |
 | `Crias.lua` | Script, ServerScriptService | Montones de huevos, larvas y capullos en la cría y junto a la reina (lista `MONTONES`) |
@@ -87,6 +88,7 @@ Atributos que el cliente puede leer. Solo el servidor los escribe:
 - Las capturas de Studio no muestran los `BillboardGui` con `AlwaysOnTop`: que falten en la foto no es un error.
 - No muevas propiedades de la interfaz en cada cuadro si está escondida.
 - Los escarabajos atacan a la jugadora que se acerca (`Config.ZONA_ALERTA`); a los bots no.
+- Nada flota: `Hongos` busca piso parejo antes de plantar y `apoyar` (en `Mundo`) baja o quita matas, piedritas y restos en orillas. Los cubitos de rampa (`Tierra`) no los ven los rayos.
 - La capa 1 es la superficie y el número crece hacia abajo.
 - El plano se escribe para la colonia 1. La colonia 2 es el mismo girado 180 grados.
 - Si la PC se suspende durante un playtest, el jugador se desconecta. No es un error del juego.
