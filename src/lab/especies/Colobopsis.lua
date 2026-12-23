@@ -1,4 +1,4 @@
--- La hormiga que explota: una bolsa de pegamento con patas. Puede reventar una vez por ronda.
+-- La hormiga que explota: una bolsa de pegamento con patas. Puede reventar una vez por vida.
 local CANELA, CLARO, CAFE, OSCURO = 0x9B4627, 0xBF6734, 0x602E21, 0x2E1B1A
 local GOMA, MIEL, TAPA, PLACA = 0xF2C51D, 0xD99A12, 0x803825, 0x843A22
 local AMARILLO = { Color3.fromRGB(250, 208, 40), Color3.fromRGB(228, 168, 20), Color3.fromRGB(255, 228, 110) }
@@ -9,18 +9,9 @@ local QUEDA, LENTA, FRENO = 0.2, 1.33, 0.45 -- vida que le queda, y cuánto tiem
 local CHARCO, CHARCO_RADIO = { 3, 4, 5 }, { 7, 9.5, 12 }
 local CHARCO_FRENO, CHARCO_DANO = 0.35, 4 -- fracción de velocidad y vida por segundo; no se suma con otro charco
 
-local usadas = setmetatable({}, { __mode = "k" })
-local rs = game:GetService("ReplicatedStorage")
-if game:GetService("RunService"):IsServer() then
-	rs:GetAttributeChangedSignal("Fase"):Connect(function()
-		if rs:GetAttribute("Fase") == "fin" then table.clear(usadas) end
-	end)
-end
-
 -- con o sin la bolsa de pegamento
 local function reventada(A, u, si)
 	u.mem.exploto = si
-	usadas[u.jugador or u] = si or nil
 	A.mostrar(u, "Gaster", not si)
 	A.mostrar(u, "Cola", not si)
 	A.mostrar(u, "Jiron", si)
@@ -28,7 +19,7 @@ end
 
 return {
 	nombre = "Hormiga explosiva", cientifico = "Colobopsis explodens", rol = "Control",
-	lema = "Una vez por ronda: ¡PUM!",
+	lema = "Una vez por vida: ¡PUM!",
 	real = "Vive en las copas de los árboles del sureste de Asia. Ante una intrusa, las obreras chicas aprietan el abdomen hasta que se rompe: mueren, pero la bañan de pegamento amarillo tóxico. Las grandes no explotan: su cabeza chata es el tapón que cierra la entrada del nido.",
 	stats = { vida = 1.22, dano = 1, velocidad = 1.02, espera = 0.95 },
 	crece = { Cabeza = { 0.9, 0.96, 1.2, 1.34 }, Tapon = { 0.02, 0.02, 0.89, 0.99 }, Gaster = { 0.84, 1, 1.1, 1.21 } },
@@ -97,9 +88,6 @@ return {
 		{ "PataD3", "linea", 0.38, 1.48, 0.55, 1.4, 2.25, 1.3, 0.21, CANELA, esp = true },
 		{ "PataD3", "linea", 1.4, 2.25, 1.3, 2.25, 0.1, 2.5, 0.15, CAFE, esp = true },
 	},
-	alNacer = function(A, u)
-		if usadas[u.jugador or u] then reventada(A, u, true) end
-	end,
 	pasiva = { nombre = "Cabeza de tapón", texto = "Desde Major, su cabeza chata quita 25 % del daño de frente." },
 	alRecibir = function(A, u, atacante, n)
 		if u.forma < 3 or atacante == u then return n end
@@ -199,7 +187,7 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "¡Reventar!", texto = "Una vez por ronda, aunque reaparezcas. Se infla 1.5 s (puedes caminar; si te matan antes, no explota) y truena: 45 / 60 / 80 a la que está pegada y menos a las que están lejos. Deja un charco que frena y quema poquito a las enemigas 3 / 4 / 5 s. Mientras más grande, más radio y más charco. No te mueres: quedas con 20 % de vida, lenta 1.3 s y sin abdomen.",
+		{ nombre = "¡Reventar!", texto = "Una vez por vida. Se infla 1.5 s (puedes caminar; si te matan antes, no explota) y truena: 45 / 60 / 80 a la que está pegada y menos a las que están lejos. Deja un charco que frena y quema poquito a las enemigas 3 / 4 / 5 s. Mientras más grande, más radio y más charco. No te mueres: quedas con 20 % de vida, lenta 1.3 s y sin abdomen.",
 			espera = 9999, cortada = 2, carga = INFLA, rango = 6,
 			puede = function(A, u)
 				if u.forma == 1 then return false end
