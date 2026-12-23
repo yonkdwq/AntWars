@@ -343,7 +343,9 @@ local function rampas(adorno)
 						p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
 						p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
 						p.Material = Enum.Material.SmoothPlastic
-						p.Size = Vector3.new(L, 5, L)
+						-- apenas más anchos que su lugar: justo a la medida, sus caras parpadeaban con las de los muros
+						local ancha = L + (if (x + z) % 2 == 0 then 0.06 else 0.12)
+						p.Size = Vector3.new(ancha, 5, ancha)
 						p.Position = Vector3.new(px, y - 2.5 + rng:NextNumber(-0.3, 0.15), pz)
 						p.Color = Config.TIPOS[tipo].color:Lerp(Color3.new(), rng:NextNumber(0, 0.1))
 						p.Parent = adorno

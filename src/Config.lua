@@ -4,17 +4,19 @@ local Config = {}
 Config.DURACION_PARTIDA = 1200 -- segundos
 -- Cielo.lua: cada "dia" segundos anochece, y la noche dura "noche". Todo lo que cambia entre los dos va aquí
 Config.CIELO = {
-	dia = 180, noche = 90, cambio = 20,
-	deDia = { hora = 14.2, sol = 2, afuera = Color3.fromRGB(150, 148, 144), niebla = 0.5, bruma = 3, aire = Color3.fromRGB(212, 206, 192), fondo = Color3.fromRGB(178, 170, 152), tinte = Color3.fromRGB(255, 251, 244) },
-	deNoche = { hora = 24, sol = 1.3, afuera = Color3.fromRGB(112, 126, 170), niebla = 0.5, bruma = 3, aire = Color3.fromRGB(98, 108, 138), fondo = Color3.fromRGB(70, 80, 112), tinte = Color3.fromRGB(240, 243, 255) },
+	ciclo = 600, -- segundos de un mediodía al siguiente: oscurece durante la mitad y aclara la otra mitad, sin saltos
+	deDia = { lejos = Color3.fromRGB(104, 128, 150), hora = 14.2, sol = 2, afuera = Color3.fromRGB(150, 148, 144), niebla = 0.5, bruma = 3, aire = Color3.fromRGB(212, 206, 192), fondo = Color3.fromRGB(178, 170, 152), tinte = Color3.fromRGB(255, 251, 244) },
+	deNoche = { lejos = Color3.fromRGB(26, 40, 84), hora = 24, sol = 1.3, afuera = Color3.fromRGB(112, 126, 170), niebla = 0.5, bruma = 3, aire = Color3.fromRGB(98, 108, 138), fondo = Color3.fromRGB(70, 80, 112), tinte = Color3.fromRGB(240, 243, 255) },
 	adentro = Color3.fromRGB(158, 148, 138), -- luz pareja de nidos y cuevas; no cambia de noche
+	limpio = 75, tapado = 215, -- bajo tierra: a cuántos studs empieza la niebla y a cuántos ya no se ve nada
 	focos = 0.45, -- cuánto alumbran los hongos: más alto hace manchas
 }
-Config.HORMIGAS_POR_COLONIA = 7 -- personas y bots juntos: los bots rellenan lo que falte
+Config.HORMIGAS_POR_COLONIA = 10 -- personas y bots juntos: los bots rellenan lo que falte
 -- cómo piensan los bots
 Config.BOT = {
 	vista = 28, ayuda = 38, -- studs a los que nota a una enemiga, y a una que ya está peleando
 	herida = 0.35, sana = 0.85, -- con menos de esta vida se regresa a curarse; con esta otra vuelve a salir
+	asalto = 0.4, -- cuántas van directo por la reina: rodean por los desvíos y no se quedan a pelear en medio
 	defensoras = 4, -- cuántas regresan si muerden a su reina
 	grupo = 2, espera = 5, -- compañeras que espera antes de entrar al nido enemigo, y segundos máximos
 	cansancio = 7, -- segundos persiguiendo a alguien sin morderla antes de dejarla ir
@@ -171,7 +173,7 @@ Config.ARANAS = { solo(P(0, 0, 5)) } -- cueva
 -- Tierra que se rompe a mordidas (ver Tierra.lua). "vida" se gasta con el número "cava" de cada forma
 Config.TIERRA_FLOJA = {
 	-- "largo": studs de relleno a lo largo; "medio", "abajo" y "arriba": hasta dónde se busca hueco; "maximo": a los tantos segundos se abre sola
-	salida = { donde = 0.62, largo = 35, lado = 5, medio = 20, abajo = 24, arriba = 36, loma = true, vida = 238, porJugadora = 41, maximo = 60 },
+	salida = { donde = 0.62, largo = 35, lado = 5, medio = 20, abajo = 24, arriba = 36, loma = true, vida = 340, porJugadora = 41, maximo = 60 },
 	tunel = { camino = { P(-6.4, 5.7), P(-14, 9.5), P(-24, 10), P(-28.4, 8.9) }, lado = 6, medio = 12, abajo = 12, arriba = 14, vida = 200, estrecho = P(-25.5, 9.9), sale = P(-29.5, 8.6) },
 }
 Config.LUCES_NEUTRALES = { P(-4.5, 3, 5), P(2, 5.5, 5), P(-7, 17, 0) }Config.RADIO_PASTO = 15 -- studs desde el centro de cada mata donde una hormiga queda escondida

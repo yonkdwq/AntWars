@@ -434,17 +434,18 @@ local function crearReina(c)
 end
 
 -- ruta de los bots: su sala -> salida -> un paso de la cresta -> nido enemigo -> reina enemiga
-local function elegirRuta(c)
+local function elegirRuta(c, asalto)
 	local r = {}
 	local function agregar(colonia, puntos)
 		for _, p in ipairs(puntos) do table.insert(r, Config.punto(colonia, p[1], p[2], 0)) end
 	end
 	agregar(c, Config.RUTA_SALIDA)
 	local total = 0
-	for _, p in Config.PASOS do total += p.peso end
+	local function peso(p) return if asalto and #p > 1 then p.peso * 3 else p.peso end
+	for _, p in Config.PASOS do total += peso(p) end
 	local suerte = rng:NextNumber() * total
 	for _, p in Config.PASOS do
-		suerte -= p.peso
+		suerte -= peso(p)
 		if suerte <= 0 then agregar(c, p) break end
 	end
 	agregar(3 - c, Config.RUTA_ATAQUE)
@@ -478,7 +479,8 @@ local function crearBot(c, r)
 	u.hum.Health = u.hum.MaxHealth
 	u.dano = f.dano * 0.6
 	u.lado = if rng:NextNumber() < 0.5 then -1 else 1 -- por dónde rodea
-	u.ruta = elegirRuta(c)
+	u.asalto = rng:NextNumber() < Config.BOT.asalto
+	u.ruta = elegirRuta(c, u.asalto)
 	u.punto = 1
 	u.progreso = os.clock()
 	u.hum.Died:Connect(function()
@@ -586,9 +588,11 @@ local function elegirBlanco(u)
 		local desde, d = separacion(u, otra)
 		local m = d.Magnitude - radio(otra)
 		local peleando = ahora < (otra.vistaHasta or 0)
+		-- las de asalto solo se detienen por quien les estorba o las muerde, hasta que ven a la reina
+		if u.asalto and otra.tipo ~= "reina" and m > 9 and ahora - (u.golpes[otra] or -9) > 2 then continue end
 		if math.abs(d.Y) > 14 or m > (if peleando then B.ayuda else B.vista) or (otra.escondida and m > 9) then continue end
 		local p = m - 8 * (1 - otra.hum.Health / otra.hum.MaxHealth)
-		if otra.tipo == "reina" then p += 12 end
+		if otra.tipo == "reina" then p += if u.asalto then -12 else 12 end
 		if otra == u.blanco then p -= 4 end
 		if ahora - (u.golpes[otra] or -9) < 3 then p -= 5 end
 		if otra.ultimo and otra.ultimo.colonia == u.colonia and ahora - (otra.golpes[otra.ultimo] or -9) < 2 then p -= 3 end
@@ -603,7 +607,7 @@ local function tocaDefender(u, reina)
 	if not quien or os.clock() - (reina.golpes[quien] or -99) > 8 then return false end
 	local mia, antes = (u.raiz.Position - reina.raiz.Position).Magnitude, 0
 	for _, otra in unidades do
-		if otra ~= u and otra.tipo == "bot" and otra.colonia == u.colonia and otra.raiz.Parent and (otra.raiz.Position - reina.raiz.Position).Magnitude < mia then antes += 1 end
+		if otra ~= u and otra.tipo == "bot" and not otra.asalto and otra.colonia == u.colonia and otra.raiz.Parent and (otra.raiz.Position - reina.raiz.Position).Magnitude < mia then antes += 1 end
 	end
 	return antes < Config.BOT.defensoras
 end
@@ -620,7 +624,8 @@ local function pensarBot(u)
 	local B, ahora = Config.BOT, os.clock()
 	local alcance = Config.FORMAS[u.forma].alcance
 	local vida = u.hum.Health / u.hum.MaxHealth
-	if u.herida then u.herida = vida < B.sana else u.herida = vida < B.herida end
+	-- ya dentro del nido enemigo no hay regreso: pelea hasta el final
+	if u.herida then u.herida = vida < B.sana else u.herida = vida < B.herida and u.punto < #u.ruta - 1 end
 	local blanco, dist = elegirBlanco(u)
 	if blanco ~= u.blanco then u.blanco, u.blancoDesde = blanco, ahora end
 	if blanco and dist < alcance * 0.8 then
@@ -662,7 +667,7 @@ local function pensarBot(u)
 	end
 	local ruta, reina = u.ruta, reinas[u.colonia]
 	-- "punto" es el lugar de la ruta al que va. De regreso la recorre al revés, hasta su reina
-	local vuelve = u.herida or tocaDefender(u, reina)
+	local vuelve = u.herida or (not u.asalto and tocaDefender(u, reina))
 	if vuelve ~= (u.vuelve or false) then
 		u.punto = math.clamp(u.punto + (if vuelve then -1 else 1), if vuelve then 0 else 1, #ruta)
 		u.vuelve, u.mejorD, u.progreso = vuelve, nil, ahora

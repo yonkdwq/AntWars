@@ -13,8 +13,8 @@ end
 
 -- 0 = de día, 1 = de noche
 local function oscuridad()
-	local s = (Config.DURACION_PARTIDA - (RS:GetAttribute("Tiempo") or Config.DURACION_PARTIDA)) % (C.dia + C.noche)
-	return pasar(s, C.dia - C.cambio, C.dia) * (1 - pasar(s, C.dia + C.noche - C.cambio, C.dia + C.noche))
+	local s = Config.DURACION_PARTIDA - (RS:GetAttribute("Tiempo") or Config.DURACION_PARTIDA)
+	return (1 - math.cos(s / C.ciclo * 2 * math.pi)) / 2
 end
 
 local aire = L:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere", L)
@@ -36,24 +36,49 @@ end
 workspace.ChildAdded:Connect(vigilar)
 if workspace:FindFirstChild("Mapa") then vigilar(workspace.Mapa) end
 
--- la niebla es solo del exterior: se va al bajar de la superficie y regresa al salir
-local function exterior()
-	local camara = workspace.CurrentCamera
-	return if camara then pasar(camara.CFrame.Position.Y, -9, -1) else 1
+-- Afuera la niebla la pone Atmosphere, que también cubriría el nido. Bajo tierra se cambia por la niebla
+-- simple, que empieza a cierta distancia: el nido se ve limpio y lo de afuera, por la boca, brumoso.
+-- La simple no tapa el cielo, así que frente a cada boca hay un telón lejano de su mismo color
+local telones = {}
+for c = 1, 2 do
+	for _, r in Config.RAMPAS do
+		local a, b = Config.punto(c, r.a[1], r.a[2], 0), Config.punto(c, r.b[1], r.b[2], 0)
+		local dir = (b - a).Unit
+		local p = Instance.new("Part")
+		p.Name = "Telon"
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+		p.Material, p.Transparency = Enum.Material.SmoothPlastic, 1
+		p.Size = Vector3.new(900, 500, 1)
+		p.CFrame = CFrame.lookAt(b + dir * 215, b + dir * 216) + Vector3.new(0, 252, 0)
+		p.Parent = workspace
+		telones[p] = b
+	end
 end
 
-local n, f
+local n
+local bajoTierra = false
 while true do
 	local meta = oscuridad()
-	n = if n then n + (meta - n) * 0.15 else meta
-	local fuera = exterior()
-	f = if f then f + (fuera - f) * 0.3 else fuera
+	n = if n then n + (meta - n) * 0.03 else meta
 	local function entre(k) return D[k] + (N[k] - D[k]) * n end
+	local camara = workspace.CurrentCamera
+	local y = if camara then camara.CFrame.Position.Y else 0
+	bajoTierra = y < (if bajoTierra then -5 else -7)
 	L.ClockTime = entre("hora") % 24
 	L.Brightness = entre("sol")
 	L.Ambient, L.OutdoorAmbient = C.adentro, D.afuera:Lerp(N.afuera, n)
-	aire.Density, aire.Haze, aire.Offset, aire.Glare = entre("niebla") * f, entre("bruma") * f, 0, 0
+	aire.Density, aire.Haze, aire.Offset, aire.Glare = entre("niebla"), entre("bruma"), 0, 0
 	aire.Color, aire.Decay = D.aire:Lerp(N.aire, n), D.fondo:Lerp(N.fondo, n)
+	aire.Parent = if bajoTierra then nil else L
+	-- al ir saliendo la niebla se acerca, para que el cambio no se note
+	L.FogColor, L.FogStart, L.FogEnd = D.lejos:Lerp(N.lejos, n), C.limpio * (1 - pasar(y, -13, -6)), C.tapado
+	local cerca, menor
+	for p, boca in telones do
+		p.Color, p.Transparency = L.FogColor, 1
+		local d = if camara then (camara.CFrame.Position - boca).Magnitude else 0
+		if not menor or d < menor then cerca, menor = p, d end
+	end
+	if bajoTierra then cerca.Transparency = 0 end
 	tinte.Saturation, tinte.Contrast, tinte.TintColor = -0.12, 0.05, D.tinte:Lerp(N.tinte, n)
 	task.wait(0.1)
 end

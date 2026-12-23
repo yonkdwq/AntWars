@@ -88,8 +88,8 @@ local function rellenar(padre, nombre, nido, puntos, T, vida, claro, oscuro)
 			-- con "loma", las primeras capas bajan hasta el suelo: así por fuera parece parte del cerro
 			if T.loma and q.Y > suelo + z * z * 1.6 + 2 + math.abs(q.X / lado) * 1.5 then continue end
 			if not encerrado(marco * q, marco.RightVector) then continue end
-			local giro = CFrame.Angles(azar:NextNumber(-0.07, 0.07), azar:NextNumber(-0.07, 0.07), azar:NextNumber(-0.07, 0.07))
-			local p = pieza(carpeta, "Floja", marco * CFrame.new(q) * giro, Vector3.one * (lado + azar:NextNumber(0.4, 1.1)), claro:Lerp(oscuro, azar:NextNumber()), true)
+			-- cubos parejos, sin encimarse. Cada capa va un pelo más alta o baja: dos caras en el mismo plano parpadean
+			local p = pieza(carpeta, "Floja", marco * CFrame.new(q + V(0, 0.13 + z % 3 * 0.07, 0)), Vector3.one * lado, claro:Lerp(oscuro, azar:NextNumber()), true)
 			table.insert(g.cubos, p)
 			g.capa[p] = z
 		end
