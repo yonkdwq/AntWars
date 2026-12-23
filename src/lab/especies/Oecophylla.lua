@@ -6,7 +6,7 @@ local SEDA = Color3.fromRGB(245, 243, 230)
 -- por forma: Soldado, Major, Supermajor
 local DANO, PEGADA = { 14, 20, 28 }, { 1, 1.5, 2 } -- y segundos pegada al piso
 local CLICS = { 4, 6, 8 } -- clics para romper la seda (cuentan 5 por segundo)
-local ALCANCE, VELOCIDAD, GROSOR = 20, 85, 1.4
+local ALCANCE, VELOCIDAD, GROSOR = 28, 85, 1.4
 
 -- guarda la larva, si no la volvió a sacar mientras tanto
 local function sacarLarva(A, u)
@@ -93,7 +93,7 @@ return {
 	},
 	habilidades = {
 		{ nombre = "Seda", texto = "Saca una larva y dispara un hilo recto, de alcance medio: 14 / 20 / 28, y pega al piso a la primera que toque 1 / 1.5 / 2 s. Pegada puede morder, y rompe la seda antes con 4 / 6 / 8 clics.",
-			espera = 8, carga = 0.45, pose = "tejer", rango = 17,
+			espera = 8, carga = 0.45, pose = "tejer", rango = 24,
 			aviso = function(A, u)
 				sacarLarva(A, u)
 				A.sonido("alas", u, 1.4)

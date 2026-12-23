@@ -69,6 +69,7 @@ function A.radio(u) return 1.6 * (u.modelo:GetAttribute("Escala") or 1) end
 function A.escala(u) return u.modelo:GetAttribute("Escala") or 1 end
 function A.pos(u) return u.raiz.Position end
 function A.mira(u)
+	if u.fijo and ahora() < u.fijo.hasta then return u.fijo.dir end -- se aventó: cuenta hacia donde salió
 	local d = u.raiz.CFrame.LookVector * PLANO
 	return if d.Magnitude > 0.01 then d.Unit else Vector3.zAxis
 end
@@ -419,6 +420,10 @@ function A.danar(u, v, n, etiqueta, opc) return Lab.danar(u, v, n, etiqueta, opc
 local function moverNPC(u, vel, dur, salto)
 	local vez = (u.vezMover or 0) + 1
 	u.vezMover, u.movidaHasta = vez, ahora() + dur
+	u.hum.AutoRotate = u.fijo == nil
+	if u.fijo then
+		task.delay(u.fijo.hasta - ahora(), function() if u.vezMover == vez and u.raiz.Parent then u.hum.AutoRotate = true end end)
+	end
 	u.raiz.AssemblyLinearVelocity = vel
 	if salto then u.hum:ChangeState(Enum.HumanoidStateType.Freefall) end
 	local fin = ahora() + dur
@@ -428,17 +433,20 @@ local function moverNPC(u, vel, dur, salto)
 		u.raiz.AssemblyLinearVelocity = Vector3.new(vel.X, u.raiz.AssemblyLinearVelocity.Y, vel.Z)
 	end)
 end
--- velocidad fija durante "dur" segundos. vel.Y solo se aplica al arrancar
-function A.mover(u, vel, dur, salto)
+-- velocidad fija durante "dur" segundos. vel.Y solo se aplica al arrancar.
+-- recto: segundos que no puede girar ni torcer el camino (se avienta hacia donde ve y ahí termina). Otro movimiento lo corta
+function A.mover(u, vel, dur, salto, recto)
 	if not A.viva(u) or u.raiz.Anchored or u.fija or u.agarre then return end
-	if u.jugador then Mover:FireClient(u.jugador, vel, dur, salto == true) else moverNPC(u, vel, dur, salto) end
+	local dir = A.mira(u)
+	u.fijo = if recto then { dir = dir, hasta = ahora() + recto } else nil
+	if u.jugador then Mover:FireClient(u.jugador, vel, dur, salto == true, recto, dir) else moverNPC(u, vel, dur, salto) end
 end
--- embestida hacia donde mira
-function A.embestir(u, distancia, dur) A.mover(u, A.mira(u) * distancia / dur, dur) end
--- salta en arco hasta "destino" y tarda "t"; al caer llama a fn si sigue viva
+-- embestida hacia donde mira. No se puede torcer; "recto" (segundos) la deja derecha un rato más
+function A.embestir(u, distancia, dur, recto) A.mover(u, A.mira(u) * distancia / dur, dur, false, recto or dur) end
+-- salta en arco hasta "destino" y tarda "t", sin poder girar en el aire; al caer llama a fn si sigue viva
 function A.saltar(u, destino, t, fn)
 	local d = destino - (u.raiz.Position - Vector3.new(0, 2 * A.escala(u), 0))
-	A.mover(u, Vector3.new(d.X / t, d.Y / t + workspace.Gravity * t / 2, d.Z / t), t, true)
+	A.mover(u, Vector3.new(d.X / t, d.Y / t + workspace.Gravity * t / 2, d.Z / t), t, true, t)
 	local serie = u.serie
 	task.delay(t, function()
 		if A.viva(u) and u.serie == serie and fn then

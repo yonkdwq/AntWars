@@ -3,7 +3,7 @@ local ROJO, ROJO2, LADRILLO, NEGRO = 0xB5432A, 0x96331F, 0x7A2A1B, 0x1B1716
 local HUMO, PLATA, PATA, PELO = 0x2C2725, 0x4A4341, 0x4F241A, 0xC9B58A
 local ACIDO = { Color3.fromRGB(232, 240, 150), Color3.fromRGB(205, 222, 90) }
 -- el chorro, por forma: Soldado, Major, Supermajor. El alcance no crece: solo el daño y el grosor
-local ALCANCE, VELOCIDAD = 30, 95
+local ALCANCE, VELOCIDAD = 42, 95
 local DANO, GROSOR = { 24, 28, 33 }, { 1.1, 1.5, 2 }
 local QUEMA, QUEMA_DURA = 3, 2 -- vida por segundo y segundos
 
@@ -18,7 +18,7 @@ return {
 	lema = "Apunta bien y no dejes que se te acerquen.",
 	real = "Hace montículos enormes de agujas de pino. Las obreras se asolean arriba y meten ese calor al nido. No tiene aguijón: si algo amenaza el montículo, muchas se paran, pasan el abdomen entre las patas y lanzan ácido fórmico al aire.",
 	stats = { vida = 0.72, dano = 0.65, velocidad = 1.05 },
-	lejos = 24,
+	lejos = 32,
 	crece = { Cabeza = { 0.94, 1, 1.05, 1.1 }, Gaster = { 0.95, 1, 1.05, 1.1 } },
 	articulaciones = {
 		Cabeza = { 0, 1.78, -1.15 }, Gaster = { 0, 1.6, 1.4 }, Cola = { 0, 1.7, 2.95 },
@@ -89,8 +89,8 @@ return {
 		},
 	},
 	habilidades = {
-		{ nombre = "Chorro de ácido", texto = "Se para y tira un chorro recto hacia donde mira, hasta 30 pasos: 24 / 28 / 33 a la primera que toque, y quema 2 s. No pasa muros. Al crecer sale más grueso, no más lejos. Muerde flojo y aguanta poco: que no se te acerquen.",
-			espera = 5, carga = 0.45, pose = "chorro", rango = 24,
+		{ nombre = "Chorro de ácido", texto = "Se para y tira un chorro recto hacia donde mira, hasta 42 pasos: 24 / 28 / 33 a la primera que toque, y quema 2 s. No pasa muros. Al crecer sale más grueso, no más lejos. Muerde flojo y aguanta poco: que no se te acerquen.",
+			espera = 5, carga = 0.45, pose = "chorro", rango = 34,
 			aviso = function(A, u)
 				A.estado(u, "pesada", 0.7, 0.7, u) -- casi quieta, pero todavía puedes girar para apuntar
 				A.sonido("siseo", u, 1.9)

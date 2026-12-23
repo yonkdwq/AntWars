@@ -361,7 +361,16 @@ local function dejaEmbestir()
 	embiste = nil
 	if e and math.abs(e.h.WalkSpeed - e.paso) < 0.1 then e.h.WalkSpeed = e.antes end
 end
-Mover.OnClientEvent:Connect(function(vel, dur, salto)
+-- aventada: { dir, llano, mueve, hasta, h, salto }. Ni las teclas ni la cámara la giran hasta que termina
+local fijo
+local function dejaFijo()
+	if fijo and fijo.h.Parent then fijo.h.AutoRotate = true end
+	fijo = nil
+end
+local function encarar(r, dir)
+	if r.CFrame.LookVector:Dot(dir) < 0.9995 then r.CFrame = CFrame.lookAt(r.Position, r.Position + dir) end
+end
+Mover.OnClientEvent:Connect(function(vel, dur, salto, recto, dir)
 	local m = yo.Character
 	local r, h = C.raiz(m), m and m:FindFirstChildOfClass("Humanoid")
 	if not r or not h then return end
@@ -371,7 +380,13 @@ Mover.OnClientEvent:Connect(function(vel, dur, salto)
 	if salto then h:ChangeState(Enum.HumanoidStateType.Freefall) end
 	-- se lanza ella misma hacia donde mira: también "camina" hacia allá y a esa velocidad, o su propio paso la frenaba a la mitad
 	dejaEmbestir()
+	dejaFijo()
 	local llano = vel * Vector3.new(1, 0, 1)
+	if recto then
+		fijo = { dir = dir, llano = if llano.Magnitude > 0.1 then llano.Unit else Vector3.zero, mueve = t0 + dur, hasta = t0 + recto, h = h, salto = salto }
+		h.AutoRotate = false
+		encarar(r, dir)
+	end
 	if not salto and h.WalkSpeed > 0 and llano.Magnitude > 20 and llano.Unit:Dot(r.CFrame.LookVector) > 0.9 then
 		embiste = { dir = llano.Unit, hasta = t0 + dur, h = h, paso = llano.Magnitude, antes = h.WalkSpeed }
 		h.WalkSpeed = llano.Magnitude
@@ -427,6 +442,18 @@ RunService:BindToRenderStep("LabRodar", Enum.RenderPriority.Input.Value + 5, fun
 	local r, h = C.raiz(m), m and m:FindFirstChildOfClass("Humanoid")
 	local giro = m and m:GetAttribute("Rodando")
 	if embiste and h and os.clock() < embiste.hasta then h:Move(embiste.dir, false) end
+	if fijo then
+		local t = os.clock()
+		-- si brincó de un lugar alto, sigue derecha hasta tocar el piso
+		local cae = fijo.salto and t < fijo.hasta + 1 and h ~= nil and h.FloorMaterial == Enum.Material.Air
+		local cargada = m ~= nil and (m:GetAttribute("Estados") or ""):find("agarrada") ~= nil -- va soldada a otra: girarla las movería a las dos
+		if h ~= fijo.h or not r or h.Health <= 0 or cargada or (t > fijo.hasta and not cae) then
+			dejaFijo()
+		else
+			h:Move(if t < fijo.mueve then fijo.llano else Vector3.zero, false)
+			encarar(r, fijo.dir)
+		end
+	end
 	if not giro or not r or not h or h.Health <= 0 then rumbo, vuelta, ladeo = nil, 0, 0 return end
 	if not rumbo then
 		local d = r.CFrame.LookVector * Vector3.new(1, 0, 1)

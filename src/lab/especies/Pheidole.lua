@@ -355,7 +355,7 @@ return {
 			usar = function(A, u, n)
 				local s = A.escala(u)
 				A.ocupar(u, TARDA + 0.45)
-				A.embestir(u, AVANCE * s, TARDA)
+				A.embestir(u, AVANCE * s, TARDA, TARDA + 0.35)
 				A.fx("polvo", { pos = A.frente(u, -1.4 * s), n = 7, fuerza = 12 }) -- el empujón de las patas
 				local presa
 				-- espera un poco más de lo que dura: el servidor ve llegar a la jugadora con retraso
@@ -377,6 +377,7 @@ return {
 					return
 				end
 				local serie = u.serie
+				A.mover(u, Vector3.zero, 0.06, false, ATURDE) -- clavada tampoco gira
 				A.estado(u, "aturdida", ATURDE, nil, u)
 				A.pose(u, "clavada" .. n)
 				-- la tierra vuela cuando la cabeza toca el piso, no antes
