@@ -58,8 +58,8 @@ end
 local MONTONES = {
 	{ "cria", 35, 2.7, "Huevo" }, { "cria", 62, 2.9, "Larva" }, { "cria", 88, 2.8, "Huevo" }, { "cria", 114, 2.9, "Capullo" },
 	{ "cria", 140, 2.9, "Larva" }, { "cria", 166, 2.9, "Huevo" }, { "cria", 192, 2.8, "Capullo" }, { "cria", 100, 1.5, "Larva" },
-	-- recién puestos, en la orilla de la sala de la reina
-	{ "reina", 262, 5.6, "Huevo" }, { "reina", 243, 5.9, "Huevo" }, { "reina", 205, 5.9, "Larva" },
+	-- recién puestos, en la orilla de la sala de la reina. Entre 205 y 262 grados va libre: ahí se nace
+	{ "reina", 262, 5.6, "Huevo" }, { "reina", 283, 5.9, "Huevo" }, { "reina", 205, 5.9, "Larva" },
 }
 
 local function decorar(mapa)

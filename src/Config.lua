@@ -16,9 +16,12 @@ Config.HORMIGAS_POR_COLONIA = 10 -- personas y bots juntos: los bots rellenan lo
 Config.BOT = {
 	vista = 28, ayuda = 38, -- studs a los que nota a una enemiga, y a una que ya está peleando
 	herida = 0.35, sana = 0.85, -- con menos de esta vida se regresa a curarse; con esta otra vuelve a salir
-	asalto = 0.4, -- cuántas van directo por la reina: rodean por los desvíos y no se quedan a pelear en medio
+	asalto = 0.6, -- cuántas van directo por la reina: no se quedan a pelear en medio
 	defensoras = 4, -- cuántas regresan si muerden a su reina
-	grupo = 2, espera = 5, -- compañeras que espera antes de entrar al nido enemigo, y segundos máximos
+	grupo = 4, espera = 14, -- compañeras que espera antes de entrar al nido enemigo, y segundos máximos
+	vida = 0.85, dano = 0.8, lenta = 4, -- contra una jugadora de su forma: parte de la vida y del daño, y studs por segundo de menos
+	reina = 0.25, apoyo = 0.6, -- parte de su daño que le hacen a la reina: solas, y con una persona de su colonia cerca
+	renace = 6, -- segundos extra que tarda en volver: da tiempo a que un ataque sirva de algo
 	cansancio = 7, -- segundos persiguiendo a alguien sin morderla antes de dejarla ir
 }
 -- presas. Cada una vive en su zona: si te alejas, deja de seguirte y regresa
@@ -45,14 +48,14 @@ Config.CONO_MORDIDA = 0.35 -- qué tan de frente hay que estar: 0 = media vuelta
 
 -- El ADN cuesta: Soldado sale con 2 o 3 muertes, y una Supermajor debe imponer respeto
 Config.ADN_COMIDA = 0.25
-Config.ADN_MORDIDA = 0.08 -- cada mordida que le entra a una hormiga o a la reina
+Config.ADN_MORDIDA = 0.04 -- cada mordida que le entra a una hormiga o a la reina
 Config.ADN_MATAR = { 0.5, 0.75, 1, 2 } -- según la forma de la víctima
 Config.ADN_REINA = 2
 Config.ADN_ASISTENCIA = 0.25
 Config.ADN_DEFENSA = 0.25 -- extra por matar cerca de tu reina
 Config.ADN_TIEMPO, Config.ADN_CADA = 0.1, 15 -- por seguir en la partida: tanto cada tantos segundos
 Config.ESPERA_MUERTE = 5 -- lo mínimo que esperas al morir; sin elegir forma no renaces
-Config.REGRESO = 0.5 -- parte del ADN gastado en tu forma que recuperas al morir
+Config.REGRESO = 0.25 -- parte del ADN gastado en tu forma que recuperas al morir
 
 -- para que una obrera pueda contra una grande
 Config.BONO_CHICA = 0.2 -- daño extra por cada forma que te lleve de ventaja la víctima
@@ -126,7 +129,11 @@ Config.CAMARAS = { -- centro y radios de cada cámara (ovaladas, con piso parejo
 	despensa = { i = 19.6, k = 7.6, capa = 5, ri = 3.7, rk = 3.9, rc = 2.7 },	cueva = { i = (Config.ANCHO - 1) / 2, k = (Config.ANCHO - 1) / 2, capa = 5, ri = 7, rk = 7, rc = 2.8 }, -- neutral, debajo del centro
 }
 Config.REINA = { i = 11, k = 9.3, capa = 6 }
-Config.APARICION = { i = 5, k = 12.3, capa = 6 }
+-- dónde se nace: atrás de la reina o en la cría, donde haya menos enemigas. "sale" = primer punto rumbo a la rampa
+Config.APARICIONES = {
+	{ i = 7.1, k = 6.7, capa = 6, sale = { 7, 13.4, 5 } },
+	{ i = 7.2, k = 19.8, capa = 5, sale = { 10.2, 20.2, 5 } },
+}
 Config.BOCA = { i = 22.4, k = 21.9 } -- donde la rampa del nido llega a la superficie-- piso liso inclinado: de "a" sube hasta "b". { i, k, piso en bloques bajo la superficie }
 -- medio = mitad del ancho y alto = altura libre, en bloques
 Config.RAMPAS = {
@@ -191,7 +198,7 @@ Config.LUCES_NEUTRALES = { P(-4.5, 3, 5), P(2, 5.5, 5), P(-7, 17, 0) }Config.RAD
 Config.RUTA_SALIDA = { { 7, 13.4, 5 }, { 13.6, 17, 5 }, { 22.4, 21.9, -1 }, P(-16, 0, -1) }
 -- formas de llegar al otro nido: el camino principal, la montaña o el tronco
 Config.PASOS = {
-	{ P(0, 0), peso = 3 },
+	{ P(0, 0), peso = 6 },
 	{ P(-12, 16.5), P(-4, 19.5), P(4, 19.5), P(12, 16.5), peso = 1 },
 	{ P(-12, -16.5), P(-4, -19.5), P(4, -19.5), P(12, -16.5), peso = 1 },
 }Config.RUTA_ATAQUE = { P(-16, 0), { 22.4, 21.9 }, { 13.6, 17 }, { 11.5, 12 } }

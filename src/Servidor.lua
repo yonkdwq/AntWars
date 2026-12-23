@@ -144,7 +144,15 @@ end
 local function danar(atacante, victima, cantidad)
 	if victima.muerta or victima.hum.Health <= 0 or not jugando then return end
 	if victima.modelo:FindFirstChildOfClass("ForceField") then return end
-	if victima.tipo == "reina" and atacante.tipo == "bot" then cantidad *= 0.15 end
+	if victima.tipo == "reina" and atacante.tipo == "bot" then
+		-- solas la van desgastando; con una persona de su lado empujan de verdad
+		local apoyo = false
+		for _, j in Players:GetPlayers() do
+			local otra = j.Character and unidades[j.Character]
+			if otra and otra.colonia == atacante.colonia and not otra.muerta and (otra.raiz.Position - victima.raiz.Position).Magnitude < 60 then apoyo = true end
+		end
+		cantidad *= if apoyo then Config.BOT.apoyo else Config.BOT.reina
+	end
 	-- las chicas muerden donde duele, y atacar por atrás premia moverse
 	local espalda = false
 	if victima.forma and atacante.forma then
@@ -326,11 +334,27 @@ Renacer.OnServerEvent:Connect(function(jugador, forma)
 	if jugador:GetAttribute("ADN") >= Config.precio(forma) then eleccion[jugador] = forma end
 end)
 
+-- cuál de los lugares para nacer tiene más lejos a la enemiga más cercana. Si no hay ninguna cerca, cualquiera
+local function dondeNacer(c)
+	local mejor, lejos, libres = 1, -1, {}
+	for n, a in Config.APARICIONES do
+		local p = Config.punto(c, a.i, a.k, a.capa)
+		local menor = 90
+		for _, u in unidades do
+			if u.forma and u.colonia ~= c and not u.muerta and u.raiz.Parent then menor = math.min(menor, (u.raiz.Position - p).Magnitude) end
+		end
+		if menor >= 90 then table.insert(libres, n) end
+		if menor > lejos then mejor, lejos = n, menor end
+	end
+	return if #libres > 0 then libres[math.random(#libres)] else mejor
+end
+
 local function aparecer(jugador)
 	if not jugador.Parent then return end
 	local colonia = jugador:GetAttribute("Colonia")
 	jugador:SetAttribute("Carga", false)
-	jugador.RespawnLocation = workspace.Mapa["Aparicion" .. colonia]
+	local sitio = dondeNacer(colonia)
+	jugador.RespawnLocation = workspace.Mapa["Aparicion" .. (if sitio > 1 then sitio .. "_" else "") .. colonia]
 	jugador:LoadCharacter()
 	local modelo = jugador.Character
 	if not modelo then return end
@@ -441,18 +465,17 @@ local function crearReina(c)
 end
 
 -- ruta de los bots: su sala -> salida -> un paso de la cresta -> nido enemigo -> reina enemiga
-local function elegirRuta(c, asalto)
+local function elegirRuta(c)
 	local r = {}
 	local function agregar(colonia, puntos)
 		for _, p in ipairs(puntos) do table.insert(r, Config.punto(colonia, p[1], p[2], 0)) end
 	end
 	agregar(c, Config.RUTA_SALIDA)
 	local total = 0
-	local function peso(p) return if asalto and #p > 1 then p.peso * 3 else p.peso end
-	for _, p in Config.PASOS do total += peso(p) end
+	for _, p in Config.PASOS do total += p.peso end
 	local suerte = rng:NextNumber() * total
 	for _, p in Config.PASOS do
-		suerte -= peso(p)
+		suerte -= p.peso
 		if suerte <= 0 then agregar(c, p) break end
 	end
 	agregar(3 - c, Config.RUTA_ATAQUE)
@@ -474,20 +497,22 @@ local function crearBot(c, r)
 	-- conforme avanza la partida salen bots más grandes
 	local avance = 1 - math.clamp((RS:GetAttribute("Tiempo") or Config.DURACION_PARTIDA) / Config.DURACION_PARTIDA, 0, 1)
 	local suerte = rng:NextNumber()
-	local forma = if suerte < avance * 0.25 then 3 elseif suerte < 0.25 + avance * 0.35 then 2 else 1
+	local forma = if suerte < 0.05 + avance * 0.3 then 3 elseif suerte < 0.4 + avance * 0.35 then 2 else 1
 	local f = Config.FORMAS[forma]
-	local a = Config.APARICION
-	local pos = Mundo.piso(c, a.i + rng:NextNumber(-1, 1), a.k + rng:NextNumber(0, 3), a.capa - 1) + Vector3.new(0, 3, 0)
+	local a = Config.APARICIONES[dondeNacer(c)]
+	local pos = Mundo.piso(c, a.i + rng:NextNumber(-1, 1), a.k + rng:NextNumber(-1, 1), a.capa - 1) + Vector3.new(0, 3, 0)
 	local u = crearNPC("Bot", "hormiga", forma, f.escala, Config.COLONIAS[c].color, pos,
 		{ tipo = "bot", colonia = c, nombre = "una " .. f.nombre:lower(), forma = forma })
 	u.raiz:SetNetworkOwner(nil)
-	u.hum.WalkSpeed = f.velocidad - 7
-	u.hum.MaxHealth = f.vida * 0.7
+	u.hum.WalkSpeed = f.velocidad - Config.BOT.lenta
+	u.hum.MaxHealth = f.vida * Config.BOT.vida
 	u.hum.Health = u.hum.MaxHealth
-	u.dano = f.dano * 0.6
+	u.dano = f.dano * Config.BOT.dano
 	u.lado = if rng:NextNumber() < 0.5 then -1 else 1 -- por dónde rodea
 	u.asalto = rng:NextNumber() < Config.BOT.asalto
-	u.ruta = elegirRuta(c, u.asalto)
+	u.ruta = elegirRuta(c)
+	u.regresa = u.ruta[1] -- al volver a curarse entra a la sala de la reina, aunque haya nacido en la cría
+	u.ruta[1] = Config.punto(c, a.sale[1], a.sale[2], 0)
 	u.punto = 1
 	u.progreso = os.clock()
 	u.hum.Died:Connect(function()
@@ -495,7 +520,7 @@ local function crearBot(c, r)
 		alMorir(u)
 		task.wait(Config.CUERPO)
 		u.modelo:Destroy()
-		task.wait(1.5)
+		task.wait(Config.BOT.renace)
 		if r ~= ronda then return end
 		crearBot(c, r)
 	end)
@@ -595,8 +620,8 @@ local function elegirBlanco(u)
 		local desde, d = separacion(u, otra)
 		local m = d.Magnitude - radio(otra)
 		local peleando = ahora < (otra.vistaHasta or 0)
-		-- las de asalto solo se detienen por quien les estorba o las muerde, hasta que ven a la reina
-		if u.asalto and otra.tipo ~= "reina" and m > 9 and ahora - (u.golpes[otra] or -9) > 2 then continue end
+		-- las de asalto pasan corriendo entre la pelea: solo muerden a la que tengan pegada, hasta que ven a la reina
+		if u.asalto and otra.tipo ~= "reina" and u.punto > 3 and m > 4 then continue end
 		if math.abs(d.Y) > 14 or m > (if peleando then B.ayuda else B.vista) or (otra.escondida and m > 9) then continue end
 		local p = m - 8 * (1 - otra.hum.Health / otra.hum.MaxHealth)
 		if otra.tipo == "reina" then p += if u.asalto then -12 else 12 end
@@ -627,20 +652,76 @@ local function companeras(u, distancia)
 	return n
 end
 
+-- camina hacia "meta". Si lleva un segundo sin moverse, algo le estorba: lo rodea por un lado y luego por el otro
+local function ir(u, meta)
+	local ahora, p = os.clock(), u.raiz.Position
+	if not u.sitio or plano(p - u.sitio).Magnitude > 2.5 or ahora - u.sitioVisto > 0.6 then u.sitio, u.sitioDesde = p, ahora end
+	u.sitioVisto = ahora
+	local d = plano(meta - p)
+	if ahora - u.sitioDesde > 1 and d.Magnitude > 3 then
+		u.lado = -u.lado
+		u.rodea, u.sitio, u.sitioDesde = ahora + 0.9, p, ahora
+	end
+	if ahora < (u.rodea or 0) and d.Magnitude > 1 then
+		d = d.Unit
+		meta = p + (Vector3.new(-d.Z, 0, d.X) * u.lado + d * 0.25) * 9
+	end
+	u.hum:MoveTo(meta)
+end
+
+-- La ruta va en plano, así que hay que cuidar la altura. Si le toca entrar a un nido y está arriba de la loma, regresa
+-- a la boca (antes creía que ya estaba adentro y daba vueltas encima). Si cayó a la cueva, sale por la rampa
+local function perdida(u)
+	local p, n = u.raiz.Position, math.max(u.punto, 1)
+	local r = Config.RAMPAS[1]
+	local propio, ajeno = n <= 2, n >= #u.ruta - 1
+	if propio or ajeno then
+		local c = if propio then u.colonia else 3 - u.colonia
+		local a, b = Config.punto(c, r.a[1], r.a[2], 0), Config.punto(c, r.b[1], r.b[2], 0)
+		local s = math.clamp(plano(p - a):Dot((b - a).Unit) / (b - a).Magnitude, 0, 1)
+		if p.Y > -r.a[3] * Config.BLOQUE * (1 - s) + 16 then
+			u.punto, u.mejorD, u.progreso = if propio then 4 else #u.ruta - 3, nil, os.clock()
+			return nil
+		end
+	elseif p.Y < -12 and plano(p).Magnitude < 60 then
+		local q = Config.RAMPAS[2]
+		local mejor, menor
+		for c = 1, 2 do
+			local a, b = Config.punto(c, q.a[1], q.a[2], 0), Config.punto(c, q.b[1], q.b[2], 0)
+			local m = plano(p - a).Magnitude
+			if not menor or m < menor then menor, mejor = m, if m < 8 then b else a end
+		end
+		u.subeCueva = mejor
+	end
+	-- una vez que va por la rampa sigue hasta arriba
+	if u.subeCueva then
+		if p.Y > -4 then u.subeCueva = nil end
+		return u.subeCueva
+	end
+	return nil
+end
+
 local function pensarBot(u)
 	local B, ahora = Config.BOT, os.clock()
 	local alcance = Config.FORMAS[u.forma].alcance
 	local vida = u.hum.Health / u.hum.MaxHealth
 	-- ya dentro del nido enemigo no hay regreso: pelea hasta el final
-	if u.herida then u.herida = vida < B.sana else u.herida = vida < B.herida and u.punto < #u.ruta - 1 end
+	if u.herida then u.herida = vida < B.sana else u.herida = vida < B.herida and u.punto < #u.ruta - 1 and not (u.asalto and u.punto > 4) end
 	local blanco, dist = elegirBlanco(u)
 	if blanco ~= u.blanco then u.blanco, u.blancoDesde = blanco, ahora end
 	if blanco and dist < alcance * 0.8 then
 		-- la tiene a tiro: muerde, aunque vaya de regreso
 		u.progreso, u.blancoDesde = ahora, ahora
 		local d = plano(blanco.raiz.Position - u.raiz.Position)
-		if d.Magnitude > 0.1 then u.hum:MoveTo(u.raiz.Position + d.Unit * 0.1) end
-		morderNPC(u, blanco, 0.9, alcance)
+		if d.Magnitude < 0.1 then d = Vector3.xAxis end
+		if ahora < u.proxima - 0.35 then
+			-- entre mordida y mordida se mueve alrededor: quieta era un blanco fácil
+			local cerca = math.max(radio(blanco) + 1, math.min(d.Magnitude, radio(blanco) + alcance * 0.6))
+			u.hum:MoveTo(blanco.raiz.Position - CFrame.Angles(0, u.lado * 0.8, 0) * d.Unit * cerca)
+		else
+			u.hum:MoveTo(u.raiz.Position + d.Unit * 0.1)
+			morderNPC(u, blanco, 0.9, alcance)
+		end
 		return
 	end
 	if blanco and not u.herida then
@@ -655,7 +736,7 @@ local function pensarBot(u)
 				local costado = CFrame.Angles(0, u.lado * 1.2, 0) * d.Unit * (radio(blanco) + alcance * 0.6)
 				if despejado(u.raiz.Position, meta + costado - u.raiz.Position) then meta += costado end
 			end
-			u.hum:MoveTo(meta)
+			ir(u, meta)
 			return
 		end
 	end
@@ -673,6 +754,13 @@ local function pensarBot(u)
 		end
 	end
 	local ruta, reina = u.ruta, reinas[u.colonia]
+	if u.punto >= 3 then ruta[1] = u.regresa end
+	local rampa = perdida(u)
+	if rampa then
+		u.progreso, u.mejorD = ahora, nil
+		ir(u, rampa)
+		return
+	end
 	-- "punto" es el lugar de la ruta al que va. De regreso la recorre al revés, hasta su reina
 	local vuelve = u.herida or (not u.asalto and tocaDefender(u, reina))
 	if vuelve ~= (u.vuelve or false) then
@@ -684,7 +772,7 @@ local function pensarBot(u)
 		u.progreso = ahora
 		local d = plano(u.raiz.Position - reina.raiz.Position)
 		d = if d.Magnitude > 0.1 then d.Unit else Vector3.xAxis
-		u.hum:MoveTo(reina.raiz.Position + CFrame.Angles(0, u.lado * 0.6, 0) * d * 17)
+		ir(u, reina.raiz.Position + CFrame.Angles(0, u.lado * 0.6, 0) * d * 17)
 		return
 	end
 	local d = plano(ruta[u.punto] - u.raiz.Position)
@@ -706,9 +794,9 @@ local function pensarBot(u)
 		u.mejorD = d.Magnitude
 		u.progreso = os.clock()
 	end
-	u.hum:MoveTo(ruta[u.punto])
+	ir(u, ruta[u.punto])
 	local atorado = os.clock() - u.progreso
-	if atorado > 25 then
+	if atorado > 15 then
 		u.hum.Health = 0
 	elseif Config.EXCAVAR and atorado > 3 and os.clock() > u.proxima and d.Magnitude > 1 then
 		-- camino tapado: se abre paso mordiendo la tierra

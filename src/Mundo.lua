@@ -783,14 +783,13 @@ local function plantas(padre)
 		local tam, g = rng:NextNumber(0.75, 1.1), giro()
 		for _, l in (lugar(50)) do planta("Flor", l * g * CFrame.new(0, -0.4, 0), tam) end
 	end
-	for n = 1, 5 do -- grupitos de tréboles u hongos
-		local nombre = if n % 2 == 0 then "Hongo" else "Trebol"
+	for n = 1, 5 do -- grupitos de tréboles
 		local _, i, k = lugar(50)
 		for m = 1, 3 do
 			local a, tam, g = m * 2.1 + rng:NextNumber(), if m == 1 then 0.95 else rng:NextNumber(0.45, 0.7), giro()
 			local di, dk = math.cos(a) * 1.3, math.sin(a) * 1.3
 			for c = 1, 2 do
-				planta(nombre, CFrame.new(Mundo.piso(c, i + di, k + dk, 1 - ALTO) - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, if c == 2 then math.pi else 0, 0) * g, tam)
+				if n % 2 == 1 then planta("Trebol", CFrame.new(Mundo.piso(c, i + di, k + dk, 1 - ALTO) - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, if c == 2 then math.pi else 0, 0) * g, tam) end
 			end
 		end
 	end
@@ -835,9 +834,9 @@ local function plantas(padre)
 	for _, t in Config.VEREDAS do
 		local a, b = Vector2.new(t[1][1], t[1][2]), Vector2.new(t[2][1], t[2][2])
 		local dir = (b - a).Unit
-		for n = 1, math.floor((b - a).Magnitude / 2.6) do
-			local q = a + dir * (n * 2.6 - 0.6) + Vector2.new(-dir.Y, dir.X) * (if n % 2 == 0 then 2 else -2)
-			for m = 1, 3 do
+		for n = 1, math.floor((b - a).Magnitude / 5) do
+			local q = a + dir * (n * 5 - 2) + Vector2.new(-dir.Y, dir.X) * (if n % 2 == 0 then 2 else -2)
+			for m = 1, 2 do
 				local s, x, z = if m == 1 then 1.15 else rng:NextNumber(0.5, 0.8), rng:NextNumber(-0.35, 0.35), rng:NextNumber(-0.35, 0.35)
 				for c = 1, 2 do
 					local pos = Mundo.piso(c, q.X + x, q.Y + z, 1 - ALTO)
@@ -969,15 +968,19 @@ local function adornos(padre)
 				local largo, giro = rng:NextNumber(3, 7), rng:NextNumber(-0.3, 0.3)
 				parte(padre, { Name = "Raiz", Size = Vector3.new(0.9, largo, 0.9), CFrame = CFrame.new(techo.Position) * CFrame.Angles(giro, ang, 0) * CFrame.new(0, 0.6 - largo / 2, 0), Color = Color3.fromRGB(112, 82, 56) })
 			end
-		end		local s = Instance.new("SpawnLocation")
-		s.Name = "Aparicion" .. c
-		s.Anchored, s.CanCollide, s.CanQuery, s.Neutral = true, false, false, true
-		s.Transparency, s.Duration = 1, 2
-		s.Size = Vector3.new(12, 1, 12)
-		local a = Config.APARICION
-		local pos, frente = Mundo.piso(c, a.i, a.k, a.capa - 1) + Vector3.new(0, 1, 0), Config.punto(c, 13.6, 17, 0)
-		s.CFrame = CFrame.lookAt(pos, Vector3.new(frente.X, pos.Y, frente.Z)) -- mirando a la rampa
-		s.Parent = padre
+		end
+		-- de la última a la primera: Nidos y Crias esperan "Aparicion2" para empezar
+		for n = #Config.APARICIONES, 1, -1 do
+			local a = Config.APARICIONES[n]
+			local s = Instance.new("SpawnLocation")
+			s.Name = "Aparicion" .. (if n > 1 then n .. "_" else "") .. c
+			s.Anchored, s.CanCollide, s.CanQuery, s.Neutral = true, false, false, true
+			s.Transparency, s.Duration = 1, 2
+			s.Size = Vector3.new(10, 1, 10)
+			local pos, frente = Mundo.piso(c, a.i, a.k, a.capa - 1) + Vector3.new(0, 1, 0), Config.punto(c, a.sale[1], a.sale[2], 0)
+			s.CFrame = CFrame.lookAt(pos, Vector3.new(frente.X, pos.Y, frente.Z)) -- mirando hacia la salida
+			s.Parent = padre
+		end
 	end
 	plantas(padre)
 	-- las piezas sólidas van en "Mundo" para que los rayos las vean como pared

@@ -113,7 +113,7 @@ local function galeria(c, plantas, azar, mundo)
 		local lado = if j % 2 == 0 then 1 else -1
 		local t = tocar(punto(0, 3, z), marco.RightVector * lado * 30)
 		local x = if t then math.min(14.5, (t.Position - punto(0, 3, z)).Magnitude - 1.4) else 12
-		for k = 1, 3 do
+		for k = 1, 2 do
 			local s = if k == 1 then 1.2 else azar:NextNumber(0.45, 0.75)
 			local px, pz = lado * (x - (k % 2) * 0.8), z + (k - 2) * 1.9
 			local pos = punto(px, -0.5 - Config.canal(r, (largo + pz) / Config.BLOQUE, math.abs(px) / Config.BLOQUE), pz)
@@ -219,7 +219,7 @@ local function camara(c, mundo, detalles, azar)
 			local rumbo = V(math.cos(ang), 0, math.sin(ang)) * signo
 			local pared = workspace:Raycast(centro - arriba * 1.5, rumbo * 60, rayos)
 			if not pared or pared.Distance > cam.ri * 6 + 6 then continue end
-			for k = 1, 3 do
+			for k = 2, 3 do
 				local desde = pared.Position - rumbo * azar:NextNumber(1, 3) + rumbo:Cross(arriba) * (k - 2) * 2
 				local t = workspace:Raycast(desde + arriba * 3, -arriba * 16, rayos)
 				if t then

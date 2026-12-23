@@ -58,29 +58,40 @@ end
 L.ShadowSoftness = 0.65
 local n
 local bajoTierra = false
+local sale -- 0 = adentro, 1 = afuera. Cambia en segundo y medio, para que al cruzar la boca nada brinque
+local dt = 0
+local antes -- dónde estaba la cámara
 while true do
 	local meta = oscuridad()
-	n = if n then n + (meta - n) * 0.03 else meta
+	n = if n then n + (meta - n) * (1 - 0.97 ^ (dt * 10)) else meta
 	local function entre(k) return D[k] + (N[k] - D[k]) * n end
 	local camara = workspace.CurrentCamera
 	local y = if camara then camara.CFrame.Position.Y else 0
 	bajoTierra = y < (if bajoTierra then -5 else -7)
+	local fuera = if bajoTierra then 0 else 1
+	sale = if sale then sale + math.clamp(fuera - sale, -dt / 1.5, dt / 1.5) else fuera
+	-- al renacer la cámara brinca de un lugar a otro: ahí no hay nada que suavizar
+	local ojo = if camara then camara.CFrame.Position else Vector3.zero
+	if antes and (ojo - antes).Magnitude > 40 then sale = fuera end
+	antes = ojo
+	local suave = pasar(sale, 0, 1)
 	L.ClockTime = entre("hora") % 24
 	L.Brightness = entre("sol")
 	L.Ambient, L.OutdoorAmbient = C.adentro, D.afuera:Lerp(N.afuera, n)
-	aire.Density, aire.Haze, aire.Offset, aire.Glare = entre("niebla"), entre("bruma"), 0, 0
+	aire.Density, aire.Haze, aire.Offset, aire.Glare = entre("niebla") * (0.7 + 0.3 * suave), entre("bruma") * (0.5 + 0.5 * suave), 0, 0
 	aire.Color, aire.Decay = D.aire:Lerp(N.aire, n), D.fondo:Lerp(N.fondo, n)
 	aire.Parent = if bajoTierra then nil else L
-	-- al ir saliendo la niebla se acerca, para que el cambio no se note
-	L.FogColor, L.FogStart, L.FogEnd = D.lejos:Lerp(N.lejos, n), C.limpio * (1 - pasar(y, -13, -6)), C.tapado
+	-- al ir saliendo la niebla se acerca en la parte alta de la rampa, nunca en las salas; al entrar se aleja poco a poco
+	L.FogColor, L.FogStart, L.FogEnd = D.lejos:Lerp(N.lejos, n), C.limpio * (1 - pasar(y, -17, -5)) * (1 - suave), C.tapado
 	local cerca, menor
 	for p, boca in telones do
 		p.Color, p.Transparency = L.FogColor, 1
 		local d = if camara then (camara.CFrame.Position - boca).Magnitude else 0
 		if not menor or d < menor then cerca, menor = p, d end
 	end
-	if bajoTierra then cerca.Transparency = 0 end
+	cerca.Transparency = suave -- el telón se desvanece en vez de desaparecer
 	-- el tinte de noche se quita al bajar al nido
 	tinte.Saturation, tinte.Contrast, tinte.TintColor = -0.12, 0.035, D.tinte:Lerp(N.tinte, n * pasar(y, -14, 0))
-	task.wait(0.1)
+	-- cada cuadro solo al cruzar la boca; lo demás cambia tan lento que basta con diez veces por segundo
+	dt = task.wait(if sale ~= fuera or (y > -30 and y < 2) then 0 else 0.1)
 end

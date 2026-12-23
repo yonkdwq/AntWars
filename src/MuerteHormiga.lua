@@ -1,47 +1,41 @@
 -- LocalScript en StarterPlayerScripts. Cliente ya gira el cuerpo al morir.
 local Coleccion = game:GetService("CollectionService")
 local TweenService = game:GetService("TweenService")
-local Debris = game:GetService("Debris")
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Config"))
+local Sonidos = require(game:GetService("ReplicatedStorage"):WaitForChild("Sonidos"))
 local yo = game:GetService("Players").LocalPlayer
 local ultimoCercano = -math.huge
 local conexiones = {}
 
-local function sonar(raiz, propia)
+-- crujido al morir y golpe al caer. Las grandes suenan más grave; la tuya se oye completa
+local function sonar(raiz, propia, escala)
 	local ahora = os.clock()
 	if not propia then
 		local camara = workspace.CurrentCamera
-		if not camara or (camara.CFrame.Position - raiz.Position).Magnitude > 42 then return end
-		if ahora - ultimoCercano < 0.35 then return end
+		if not camara or (camara.CFrame.Position - raiz.Position).Magnitude > 110 then return end
+		if ahora - ultimoCercano < 0.08 then return end
 		ultimoCercano = ahora
 	end
-
-	-- crujido de caparazón, de ProSoundEffects
-	local sonido = Instance.new("Sound")
-	sonido.Name = "CaidaHormiga"
-	sonido.SoundId = "rbxassetid://9113660777"
-	sonido.Volume = if propia then 0.45 else 0.25
-	sonido.PlaybackSpeed = 0.85
-	sonido.RollOffMinDistance = 8
-	sonido.RollOffMaxDistance = 42
-	sonido.Parent = if propia then game:GetService("SoundService") else raiz
-	Debris:AddItem(sonido, 2)
-	sonido:Play()
+	Sonidos.tocar("muerte", if propia then nil else raiz, 0.95 / math.sqrt(escala) + math.random() * 0.12)
+	task.delay(0.42, function()
+		-- en el lugar y no en el cuerpo: "callar" le quita el volumen a los sonidos de Roblox que van en un modelo
+		if raiz.Parent then Sonidos.tocar("caida", if propia then nil else raiz.Position, 0.9 / math.sqrt(escala)) end
+	end)
 end
 
 local function caer(modelo)
 	local tipo = modelo:GetAttribute("Tipo")
-	if tipo ~= "jugador" and tipo ~= "bot" then return end
+	if tipo == "reina" then return end
 	local raiz = modelo:FindFirstChild("HumanoidRootPart")
 	if not raiz or not modelo:IsDescendantOf(workspace) then return end
 	local propia = modelo == yo.Character
 	local camara = workspace.CurrentCamera
 	if not propia and (not camara or (camara.CFrame.Position - raiz.Position).Magnitude > 180) then return end
-	sonar(raiz, propia)
+	sonar(raiz, propia, modelo:GetAttribute("Escala") or 1)
 
 	-- Cliente controla Transform. Plegamos desde la articulación local sin mover la raíz.
 	for _, motor in modelo:GetDescendants() do
-		if not motor:IsA("Motor6D") or motor.Name ~= "Pata" then continue end
+		if tipo == "bicho" or not motor:IsA("Motor6D") or motor.Name ~= "Pata" then continue end
 		local lado = motor:GetAttribute("Lado")
 		local i = motor:GetAttribute("Indice")
 		if not lado or not i then continue end

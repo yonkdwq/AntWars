@@ -77,10 +77,12 @@ Atributos que el cliente puede leer. Solo el servidor los escribe:
 - `Cielo` reaplica la luz seguido porque `Horizonte` también la cambia al entrar.
 - Los hongos se vuelven sólidos al final, con `Mundo.endurecerHongos`, y pasan a `workspace.Mundo`.
 - Cada colonia tiene `Config.HORMIGAS_POR_COLONIA` hormigas entre personas y bots; `ajustarBots` empareja si alguien entra o se va. El criterio de los bots está en `Config.BOT` y `pensarBot`: recorren `u.ruta` al derecho para atacar y al revés para curarse o defender.
-- Las bots con `u.asalto` van por la reina rodeando y no regresan a defender; las demás pelean en medio.
+- Las bots con `u.asalto` van por la reina y no regresan a defender; las demás pelean en medio. Tres de cada cuatro bots usan el camino principal (`peso` en `PASOS`).
+- `pensarBot` mueve con `ir`, que rodea estorbos, y `perdida` revisa la altura: la ruta va en plano, y una bot sobre la loma creía estar dentro del nido.
+- Se nace en `Config.APARICIONES` (atrás de la reina o en la cría), donde haya menos enemigas. `Aparicion2` se crea al final porque `Nidos` y `Crias` la esperan.
 - Dos caras en el mismo plano parpadean: los adornos van unas centésimas más anchos que los muros que tocan.
 - Bajo tierra `Cielo` quita `Atmosphere` y usa la niebla simple (`FogStart`), con un telón lejano frente a cada boca.
-- El ADN lleva decimales: redondéalo a centésimas al sumar. En pantalla solo van enteros, con `math.floor`. `Config.precio(forma)` es lo que cuesta llegar desde obrera. Al morir se pierde la forma y regresa `Config.REGRESO` de ese precio.
+- El ADN lleva decimales: redondéalo a centésimas al sumar. En pantalla solo van enteros, con `math.floor`. `Config.precio(forma)` es lo que cuesta llegar desde obrera. Al morir se pierde la forma y regresa `Config.REGRESO` (una cuarta parte) de ese precio.
 - El camino se pinta con `tonoSuelo` en cuadros de 3 studs (`TONOS`): solo cambia el color, no la forma ni las celdas.
 - Afuera de las bocas la rampa deja piso invisible: `rampas` busca hoyos con un rayo y los tapa con un cubo de adorno.
 - Lo que se mueva a mano dentro de `workspace.Mundo` o `Mapa` se pierde al dar Play. Lo que quede suelto en `workspace` sí se publica.

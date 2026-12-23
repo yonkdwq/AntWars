@@ -533,7 +533,13 @@ RunService.Stepped:Connect(function(_, dt)
 			-- pegarse a la pared al trepar, o inclinarse con el piso
 			local giro = CFrame.identity
 			if muerta then
-				giro = CFrame.Angles(0, 0, math.pi)
+				if not d.murio then
+					-- cada una cae distinto: patas arriba, de lado o desplomada
+					local azar, lado = math.random(), if math.random() < 0.5 then -1 else 1
+					d.murio = os.clock()
+					d.caida = if azar < 0.35 then CFrame.Angles(0, 0, lado * math.pi) elseif azar < 0.75 then CFrame.Angles(0, lado * 0.4, lado * 1.75) else CFrame.Angles(0.12, lado * 0.5, lado * 0.25)
+				end
+				giro = d.caida
 			elseif vel.Y > 8 and workspace:Raycast(d.raiz.Position + Vector3.new(0, s, 0), d.raiz.CFrame.LookVector * (1.6 * s + 1.5), rayo) then -- solo en muros, no en escalones
 				giro = CFrame.Angles(1.3, 0, 0)
 			else
@@ -550,7 +556,7 @@ RunService.Stepped:Connect(function(_, dt)
 					if eje.Magnitude > 0.02 then giro = CFrame.fromAxisAngle(eje.Unit, math.min(0.8, math.acos(math.clamp(n.Y, -1, 1)))) end
 				end
 			end
-			d.giro = d.giro:Lerp(giro, 1 - math.exp(-dt * 6))
+			d.giro = d.giro:Lerp(giro, 1 - math.exp(-dt * (if muerta then 9 else 6)))
 			-- mordida
 			local n = m:GetAttribute("Mordida")
 			if n ~= d.mordida then
@@ -581,7 +587,18 @@ RunService.Stepped:Connect(function(_, dt)
 					Sonidos.tocar(if m == yo.Character then "morder" elseif not bicho then "morderOtra" elseif s > 3 then "siseo" else "alas", d.raiz)
 				end
 			end
-			d.cuerpo.Transform = d.giro * CFrame.new(0, 0, -avance)
+			-- al morir da un saltito y rebota un poquito
+			local salto = 0
+			if d.murio then
+				local v = os.clock() - d.murio
+				if v < 0.42 then
+					salto = (1.4 + 0.9 * s) * 4 * (v / 0.42) * (1 - v / 0.42)
+				elseif v < 0.62 then
+					local w = (v - 0.42) / 0.2
+					salto = 0.3 * s * 4 * w * (1 - w)
+				end
+			end
+			d.cuerpo.Transform = CFrame.new(0, salto, 0) * d.giro * CFrame.new(0, 0, -avance)
 			if d.mi and d.md then
 				d.mi.Transform = CFrame.Angles(0, abre, 0)
 				d.md.Transform = CFrame.Angles(0, -abre, 0)
