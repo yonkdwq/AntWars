@@ -368,11 +368,12 @@ if soloTactil then
 	end
 	local morderBoton = boton("MORDER", UDim2.new(1, -100, 1, -30), 84, function() mordiendo = true end, function() mordiendo = false end)
 	local ponerBoton = if Config.EXCAVAR then boton("PONER", UDim2.new(1, -196, 1, -30), 66, poner) else nil
-	-- en tablet el botón de saltar de Roblox es más grande: la fila de MORDER se recorre a su izquierda
+	-- en tablet el botón de saltar de Roblox es más grande: MORDER y EVOLUCIONAR se recorren a su izquierda
 	local function acomodar()
 		local corre = if math.min(gui.AbsoluteSize.X, gui.AbsoluteSize.Y) > 500 then 80 else 0
 		morderBoton.Position = UDim2.new(1, -100 - corre, 1, -30)
 		aguijon.boton.Position = UDim2.new(1, -194 - corre, 1, -30)
+		botonEvo.Position = UDim2.new(1, if corre > 0 then -180 else -10, 1, -124)
 		if ponerBoton then ponerBoton.Position = UDim2.new(1, -196 - corre, 1, -30) end
 	end
 	acomodar()
