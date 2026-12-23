@@ -131,11 +131,11 @@ return {
 			aviso = function(A, u) A.sonido("cavar", u, 0.6) end,
 			usar = function(A, u, n)
 				local s = A.escala(u)
-				A.ocupar(u, TARDA + 0.3)
+				A.ocupar(u, TARDA + 0.45)
 				A.embestir(u, AVANCE * s, TARDA)
 				local presa
 				-- espera un poco más de lo que dura: el servidor ve llegar a la jugadora con retraso
-				A.durante(u, TARDA + 0.2, 0.03, function()
+				A.durante(u, TARDA + 0.35, 0.03, function()
 					presa = A.topa(u, 1.5 * s)[1]
 					return presa ~= nil
 				end)

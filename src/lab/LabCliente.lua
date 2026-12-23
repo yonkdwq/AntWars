@@ -354,6 +354,7 @@ Fx.OnClientEvent:Connect(correr)
 
 -- saltos, embestidas y empujones de tu propia hormiga
 local vezMover = 0
+local embiste -- embestida propia en curso: { dir, hasta }
 Mover.OnClientEvent:Connect(function(vel, dur, salto)
 	local m = yo.Character
 	local r, h = C.raiz(m), m and m:FindFirstChildOfClass("Humanoid")
@@ -362,6 +363,9 @@ Mover.OnClientEvent:Connect(function(vel, dur, salto)
 	local vez, t0 = vezMover, os.clock()
 	r:SetAttribute("Empujada", os.clock() + dur)
 	if salto then h:ChangeState(Enum.HumanoidStateType.Freefall) end
+	-- se lanza ella misma hacia donde mira: también "camina" hacia allá, o quieta su cuerpo frenaba la embestida a la mitad
+	local llano = vel * Vector3.new(1, 0, 1)
+	embiste = if not salto and llano.Magnitude > 20 and llano.Unit:Dot(r.CFrame.LookVector) > 0.9 then { dir = llano.Unit, hasta = t0 + dur } else nil
 	r.AssemblyLinearVelocity = vel
 	local c
 	c = RunService.Heartbeat:Connect(function()
@@ -408,6 +412,7 @@ RunService:BindToRenderStep("LabRodar", Enum.RenderPriority.Input.Value + 5, fun
 	local m = yo.Character
 	local r, h = C.raiz(m), m and m:FindFirstChildOfClass("Humanoid")
 	local giro = m and m:GetAttribute("Rodando")
+	if embiste and h and os.clock() < embiste.hasta then h:Move(embiste.dir, false) end
 	if not giro or not r or not h or h.Health <= 0 then rumbo, vuelta, ladeo = nil, 0, 0 return end
 	if not rumbo then
 		local d = r.CFrame.LookVector * Vector3.new(1, 0, 1)
