@@ -658,7 +658,7 @@ boton({ Name = "Panel", Text = "PRUEBAS", Size = UDim2.fromOffset(104, 38), Back
 boton({ Name = "Especies", Text = "ESPECIES", Position = UDim2.fromOffset(110, 0), Size = UDim2.fromOffset(104, 38), BackgroundColor3 = Color3.fromRGB(150, 95, 210), TextSize = 14 }, atajos, function() menu.Visible = true end)
 local function ajustar()
 	local era = chico
-	chico = gui.AbsoluteSize.Y < 560
+	chico = gui.AbsoluteSize.Y < (if tactil then 560 else 500)
 	if chico ~= era then abierta = not chico end
 	acomodar()
 end
