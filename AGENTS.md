@@ -29,6 +29,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Cielo.lua` | LocalScript, StarterPlayerScripts | Día y noche según `Tiempo`, luz pareja y niebla solo en el exterior (`Config.CIELO`) |
 | `Nidos.lua` | Script, ServerScriptService | Adorno de los hormigueros: entrada, rampa, raíces, cama de la reina. Nada choca |
 | `Crias.lua` | Script, ServerScriptService | Montones de huevos, larvas y capullos en la cría y junto a la reina (lista `MONTONES`) |
+| `lab/` | Ver [src/lab/LEEME.md](src/lab/LEEME.md) | Zona de pruebas de especies. Provisional: solo la ve quien creó el juego (o Studio) |
 | `ConstruirMapa.lua` | No va en el juego | Se ejecuta una vez en modo Edit: iluminación y vista previa |
 
 También debe existir un LocalScript vacío llamado `Animate` en StarterCharacterScripts. Evita que
@@ -47,6 +48,7 @@ RemoteEvents en `ReplicatedStorage.Remotos`, creados por `Servidor.lua`:
 | `Murio` | servidor a cliente | nombre de quien mató (o nil), ADN que regresa, segundos de espera |
 | `Renacer` | cliente a servidor | forma de 1 a 4. Solo cuenta mientras espera y si le alcanza. Sin elegir no renace |
 | `Aviso` | servidor a cliente | texto, `Color3` |
+| `LabPide`, `LabFx`, `LabMover` | zona de pruebas | menú (cliente a servidor), efectos y empujones (servidor a cliente) |
 | `Golpe` | servidor a cliente | modelo, cantidad, jugador que pegó (o nil), `Vector3` de quien pegó, si fue por la espalda |
 | `Rompio` | servidor a cliente | `Vector3`, `Color3` |
 
@@ -91,6 +93,7 @@ Atributos que el cliente puede leer. Solo el servidor los escribe:
 - No muevas propiedades de la interfaz en cada cuadro si está escondida.
 - Los escarabajos atacan a la jugadora que se acerca (`Config.ZONA_ALERTA`); a los bots no.
 - Nada flota: `Hongos` busca piso parejo antes de plantar y `apoyar` (en `Mundo`) baja o quita matas, piedritas y restos en orillas. Los cubitos de rampa (`Tierra`) no los ven los rayos.
+- La zona de pruebas (`Config.PRUEBAS`) vive en `src/lab`. Lo que la conecta con el juego lleva la marca `LAB`: para borrarla quita la carpeta y esas líneas. Mientras todas las personas están ahí no hay bots ni corre el reloj.
 - La capa 1 es la superficie y el número crece hacia abajo.
 - El plano se escribe para la colonia 1. La colonia 2 es el mismo girado 180 grados.
 - Si la PC se suspende durante un playtest, el jugador se desconecta. No es un error del juego.

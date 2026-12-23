@@ -628,10 +628,10 @@ workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(ajustar
 ajustar()
 
 ---------------------------------------------------------------- menú grande de especies
-menu = redondo(crear("Frame", { Name = "MenuEspecies", Visible = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0.94, 0, 0.9, 0), BackgroundColor3 = OSCURO, BackgroundTransparency = 0.04, BorderSizePixel = 0, ZIndex = 20, Active = true }, gui), 14)
+menu = redondo(crear("Frame", { Name = "MenuEspecies", Visible = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0.94, 0, 0.9, 0), BackgroundColor3 = OSCURO, BackgroundTransparency = 0, BorderSizePixel = 0, ZIndex = 20, Active = true }, gui), 14)
 crear("UISizeConstraint", { MaxSize = Vector2.new(1120, 680) }, menu)
 letra({ Position = UDim2.fromOffset(18, 12), Size = UDim2.new(0.6, 0, 0, 28), Text = "ESPECIES  ·  " .. #orden, Font = Enum.Font.GothamBold, TextSize = 21, ZIndex = 21 }, menu)
-boton({ Name = "Cerrar", Text = "✕", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 10), Size = UDim2.fromOffset(38, 32), ZIndex = 22, TextSize = 17 }, menu, function() menu.Visible = false end)
+boton({ Name = "Cerrar", Text = "X", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 10), Size = UDim2.fromOffset(38, 32), ZIndex = 22, TextSize = 17 }, menu, function() menu.Visible = false end)
 local rejilla = crear("ScrollingFrame", { Name = "Rejilla", Position = UDim2.fromOffset(14, 50), Size = UDim2.new(0.56, -20, 1, -64), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 8, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 21 }, menu)
 crear("UIGridLayout", { CellSize = UDim2.new(0.333, -8, 0, 74), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder }, rejilla)
 local lado = crear("ScrollingFrame", { Name = "Detalle", Position = UDim2.new(0.56, 6, 0, 50), Size = UDim2.new(0.44, -20, 1, -64), BackgroundColor3 = Color3.fromRGB(42, 35, 30), BorderSizePixel = 0, ScrollBarThickness = 6, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 21 }, menu)
@@ -720,6 +720,7 @@ for i, id in orden do
 	tarjetas[id] = { voto = voto, borde = crear("UIStroke", { Color = colorRol(e.rol), Thickness = 2, Transparency = 0.75, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b) }
 end
 menu:GetPropertyChangedSignal("Visible"):Connect(function()
+	caja.Visible = not menu.Visible
 	if menu.Visible then detalle(elegida or yo:GetAttribute("Especie") or orden[1]) end
 end)
 

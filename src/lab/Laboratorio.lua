@@ -741,8 +741,8 @@ local function ponerMunecos()
 	for i = 1, 4 do puesto({ colonia = 1, ia = "vuelve", forma = i, herida = true, pos = Vector3.new(-100 + i * 13, 0, 40), mira = -Vector3.zAxis }) end
 	letrero(Vector3.new(-68, 14, 40), "ALIADAS HERIDAS", "para curar y dar mejoras")
 	rivalPuesto = puesto({ colonia = 2, ia = "pelea", esRival = true, pos = Vector3.new(0, 0, -130), especie = function() return rivalEspecie end, forma = function() return rivalForma end })
-	letrero(Vector3.new(0, 18, -130), "TU RIVAL", "elígela y ponla a pelear desde el menú", 0, 200)
-	letrero(Vector3.new(-120, 20, -120), "CAMPO DE BATALLA", "6 contra 6 con especies al azar", 0, 200)
+	letrero(Vector3.new(0, 18, -130), "TU RIVAL", "elígela y ponla a pelear desde el menú", 0, 95)
+	letrero(Vector3.new(-120, 20, -120), "CAMPO DE BATALLA", "6 contra 6 con especies al azar", 0, 130)
 end
 
 function Lab.preparar()
@@ -851,6 +851,8 @@ local function pedir(jugador, que, v)
 		if ahora() - (u.ultimaBatalla or -9) < 2 then return end
 		u.ultimaBatalla = ahora()
 		hacerBatalla(jugador)
+		-- a un lado del campo, para verla o meterte
+		if A.viva(u) then jugador.Character:PivotTo(CFrame.lookAt(C + Vector3.new(-62, 8, -125), C + Vector3.new(-115, 6, -125))) end
 	elseif que == "inicio" and A.viva(u) then
 		jugador.Character:PivotTo(CFrame.lookAt(C + Vector3.new(0, 6, 40), C + Vector3.new(0, 6, 0)))
 	elseif que == "museo" and A.viva(u) then
