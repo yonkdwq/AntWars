@@ -251,7 +251,7 @@ local function morderTierra(u)
 	if esTunel then
 		if abierto then
 			avisar(g.nido, "¡ABRIERON UN TÚNEL A TU DESPENSA!", Color3.fromRGB(255, 80, 70), 0)
-			avisar(3 - g.nido, "¡Túnel abierto a la despensa enemiga! Solo caben obreras y soldados", Color3.fromRGB(150, 255, 140), 0)
+			avisar(3 - g.nido, "¡Túnel abierto a la despensa enemiga! La Supermajor no cabe", Color3.fromRGB(150, 255, 140), 0)
 		elseif u.colonia ~= g.nido then
 			avisar(g.nido, "¡Cavan un túnel hacia tu despensa!", Color3.fromRGB(255, 150, 70), 10)
 		end
@@ -845,9 +845,9 @@ while true do
 		for c = 1, 2 do RS:SetAttribute("Reina" .. c, reinas[c].hum.Health / Config.VIDA_REINA) end
 		-- curarse dentro de tu propio nido
 		for _, u in unidades do
-			if u.jugador and u.forma >= 3 and os.clock() > (u.avisoEstrecho or 0) and Tierra.enEstrecho(u.raiz.Position) then
+			if u.jugador and u.forma >= 4 and os.clock() > (u.avisoEstrecho or 0) and Tierra.enEstrecho(u.raiz.Position) then
 				u.avisoEstrecho = os.clock() + 6
-				Aviso:FireClient(u.jugador, "Muy estrecho: solo caben obreras y soldados", Color3.fromRGB(255, 180, 120))
+				Aviso:FireClient(u.jugador, "Muy estrecho para una Supermajor", Color3.fromRGB(255, 180, 120))
 			end
 			if u.tipo == "jugador" and u.hum.Health > 0 and enNido(u.raiz.Position, u.colonia) then
 				u.hum.Health = math.min(u.hum.MaxHealth, u.hum.Health + u.hum.MaxHealth * 0.06)

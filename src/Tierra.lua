@@ -1,18 +1,17 @@
 -- Tierra floja: lo único que se rompe, y se rompe con la misma mordida. ModuleScript de ServerScriptService.
--- "salida1" y "salida2" rellenan la rampa de cada nido al empezar la ronda. Se desprende parejo, capa por
--- capa, y al final se cae lo que falte.
--- "tunel1" y "tunel2" tapan, en la cueva, el túnel que llega a la despensa de ese nido.
+-- "salida1" y "salida2" rellenan la rampa de cada nido al empezar la ronda.
+-- "tunel1" y "tunel2" rellenan todo el túnel que va de la cueva a la despensa de ese nido.
+-- Se quita capa por capa, empezando por la que tiene enfrente quien muerde: se avanza hasta quitar la última.
 -- Las piezas van dentro de workspace.Mundo para que los rayos las vean como pared.
 local Config = require(game.ReplicatedStorage:WaitForChild("Config"))
 local V = Vector3.new
-local LADO = 4 -- studs de cada terrón
 local CLARA, SECA = Color3.fromHex("C79A66"), Color3.fromHex("A87B4E")
 
 local LOMA, HONDA = Color3.fromHex("9A6E4A"), Color3.fromHex("7E5839") -- relleno de la salida: como la loma, un poco más clara
 
 local Tierra = {}
 local grupos = {}
-local estrechos = {} -- centros de los pasos donde no cabe una Major
+local estrechos = {} -- centros de los pasos donde no cabe una Supermajor
 
 local op = OverlapParams.new()
 op.FilterType = Enum.RaycastFilterType.Include
@@ -55,59 +54,50 @@ local function huecos(marco, lado, capas, medio, abajo, arriba)
 	return lista
 end
 
+local function plano(v) return V(v.X, 0, v.Z) end
+
 -- ¿ese punto queda dentro del túnel o de la zanja? Debe haber tierra a los dos lados: así el relleno no asoma
 -- sobre la loma ni invade la sala
 local function encerrado(p, derecha)
 	return workspace:Raycast(p, derecha * 24, rayo) ~= nil and workspace:Raycast(p, derecha * -24, rayo) ~= nil
 end
 
--- relleno macizo a lo largo de la salida
-local function rellenar(padre, nombre, nido, marco, T, vida)
+-- relleno macizo a lo largo de "puntos" (empieza en el primero). Cada capa es una rebanada del túnel
+local function rellenar(padre, nombre, nido, puntos, T, vida, claro, oscuro)
 	local azar = Random.new(19)
 	local carpeta = Instance.new("Folder")
 	carpeta.Name = nombre
-	local lado = T.lado
-	local g = { nombre = nombre, nido = nido, carpeta = carpeta, centro = marco.Position, eje = marco.LookVector, vida = vida, maxima = vida, cubos = {}, lado = lado, derrumbe = T.derrumbe }
-	local suelos = {}
-	for z = 1, T.capas do
-		local q = marco * V(0, 0, (z - (T.capas + 1) / 2) * lado)
-		local t = workspace:Raycast(q + V(0, 12, 0), V(0, -45, 0), rayo)
-		suelos[z] = (if t then t.Position.Y else q.Y) - marco.Position.Y
-	end
-	for _, q in huecos(marco, lado, T.capas, 20, 24, 36) do
-		local x, z = math.round(q.X / lado), math.round(q.Z / lado + (T.capas + 1) / 2)
-		-- afuera baja como loma hasta el suelo: la capa 1 es la de más afuera
-		if q.Y > suelos[z] + z * z * 1.6 + 2 + math.abs(x) * 1.5 or not encerrado(marco * q, marco.RightVector) then
-			continue
+	local lado, largo = T.lado, 0
+	for n = 2, #puntos do largo += (puntos[n] - puntos[n - 1]).Magnitude end
+	local function en(s)
+		s = math.clamp(s, 0, largo)
+		for n = 2, #puntos do
+			local d = (puntos[n] - puntos[n - 1]).Magnitude
+			if s <= d or n == #puntos then return puntos[n - 1]:Lerp(puntos[n], s / d) end
+			s -= d
 		end
-		local giro = CFrame.Angles(azar:NextNumber(-0.07, 0.07), azar:NextNumber(-0.07, 0.07), azar:NextNumber(-0.07, 0.07))
-		local p = pieza(carpeta, "Floja", marco * CFrame.new(q) * giro, Vector3.one * (lado + azar:NextNumber(0.4, 1.1)), LOMA:Lerp(HONDA, azar:NextNumber()), true)
-		table.insert(g.cubos, p)
 	end
-	azar:Shuffle(g.cubos) -- para que cada capa se caiga pareja
-	g.orden = {}
-	for i, p in g.cubos do g.orden[p] = i end
-	g.total = #g.cubos
-	carpeta.Parent = padre
-	grupos[nombre] = g
-end
-
-local function tapar(padre, nombre, nido, marco, medidas, vida)
-	local azar = Random.new(19)
-	local carpeta = Instance.new("Folder")
-	carpeta.Name = nombre
-	local g = { nombre = nombre, nido = nido, carpeta = carpeta, centro = marco.Position, eje = marco.LookVector, vida = vida, maxima = vida, cubos = {} }
-	for _, q in huecos(marco, LADO, 2, medidas.medio, medidas.abajo, medidas.arriba) do
-		local giro = CFrame.Angles(azar:NextNumber(-0.09, 0.09), azar:NextNumber(-0.09, 0.09), azar:NextNumber(-0.09, 0.09))
-		table.insert(g.cubos, pieza(carpeta, "Floja", marco * CFrame.new(q) * giro, Vector3.one * (LADO + azar:NextNumber(0.4, 1.1)), CLARA:Lerp(SECA, azar:NextNumber()), true))
+	local g = { nombre = nombre, nido = nido, carpeta = carpeta, vida = vida, maxima = vida, cubos = {}, capa = {}, centros = {}, lado = lado }
+	for z = 1, math.floor(largo / lado + 0.5) + 1 do
+		local s = (z - 1) * lado
+		local marco = CFrame.lookAt(en(s), en(s) + plano(en(s + lado * 1.5) - en(s - lado * 1.5)))
+		local t = workspace:Raycast(marco * V(0, 12, 0), V(0, -45, 0), rayo)
+		local suelo = (if t then t.Position.Y else marco.Position.Y) - marco.Position.Y
+		g.centros[z] = marco.Position
+		for _, q in huecos(marco, lado, 1, T.medio, T.abajo, T.arriba) do
+			-- con "loma", las primeras capas bajan hasta el suelo: así por fuera parece parte del cerro
+			if T.loma and q.Y > suelo + z * z * 1.6 + 2 + math.abs(q.X / lado) * 1.5 then continue end
+			if not encerrado(marco * q, marco.RightVector) then continue end
+			local giro = CFrame.Angles(azar:NextNumber(-0.07, 0.07), azar:NextNumber(-0.07, 0.07), azar:NextNumber(-0.07, 0.07))
+			local p = pieza(carpeta, "Floja", marco * CFrame.new(q) * giro, Vector3.one * (lado + azar:NextNumber(0.4, 1.1)), claro:Lerp(oscuro, azar:NextNumber()), true)
+			table.insert(g.cubos, p)
+			g.capa[p] = z
+		end
 	end
 	g.total = #g.cubos
 	carpeta.Parent = padre
 	grupos[nombre] = g
 end
-
-local function plano(v) return V(v.X, 0, v.Z) end
-
 local function piso(p)
 	local t = workspace:Raycast(p, V(0, -30, 0), rayo)
 	return if t then t.Position else p - V(0, 6, 0)
@@ -134,14 +124,15 @@ function Tierra.armar(jugadoras)
 		local r = Config.RAMPAS[1]
 		local a = Config.punto(c, r.a[1], r.a[2], 0) - V(0, r.a[3] * Config.BLOQUE, 0)
 		local b = Config.punto(c, r.b[1], r.b[2], 0) - V(0, r.b[3] * Config.BLOQUE, 0)
-		local p = a:Lerp(b, T.salida.donde)
-		rellenar(floja, "salida" .. c, c, CFrame.lookAt(p, p + plano(b - a)), T.salida, T.salida.vida + T.salida.porJugadora * (jugadoras and jugadoras[c] or 0))
+		local p, eje = a:Lerp(b, T.salida.donde), plano(b - a).Unit * T.salida.largo / 2
+		rellenar(floja, "salida" .. c, c, { p + eje, p - eje }, T.salida, T.salida.vida + T.salida.porJugadora * (jugadoras and jugadoras[c] or 0), LOMA, HONDA)
 
 		-- túnel de la cueva a la despensa
 		local function en(q) return Config.punto(c, q[1], q[2], 5) + V(0, 3, 0) end
-		local boca, sigue = en(T.tunel.boca), en(T.tunel.hacia)
+		local ruta = {}
+		for n, q in T.tunel.camino do ruta[n] = en(q) end
+		local boca, sigue = ruta[1], ruta[2]
 		local marco = CFrame.lookAt(boca, boca + plano(sigue - boca))
-		tapar(floja, "tunel" .. c, c, marco, { medio = 16, abajo = 14, arriba = 14 }, T.tunel.vida)
 		-- telaraña sobre la tierra: mientras esté, la araña sigue viva
 		local tela = Instance.new("Folder")
 		tela.Name = "Telarana"
@@ -190,6 +181,7 @@ function Tierra.armar(jugadoras)
 		filtro.Transparency, filtro.CanQuery, filtro.CastShadow = 1, false, false
 		filtro.CollisionGroup = "Estrecho"
 		table.insert(estrechos, suelo)
+		rellenar(floja, "tunel" .. c, c, ruta, T.tunel, T.tunel.vida, CLARA, SECA)
 	end
 	floja.Parent = mundo
 end
@@ -200,30 +192,30 @@ function Tierra.viva(nombre)
 end
 
 local function quitar(g, cuantos, desde)
-	-- primero la capa que da hacia quien muerde: así nadie se cuela por un hoyo antes de que caiga todo
-	local lado = math.sign(g.eje:Dot(desde - g.centro))
-	local function lejos(p)
-		if g.orden then -- relleno: la capa más cercana completa antes de seguir con la otra
-			return math.round(math.abs(g.eje:Dot(p.Position - desde)) / g.lado) * 1000 + g.orden[p]
-		end
-		return (p.Position - desde).Magnitude + (if g.eje:Dot(p.Position - g.centro) * lado > 0 then 0 else 1000)
+	-- la capa más cercana completa antes de seguir con la otra, y en ella primero lo que queda junto a la boca
+	local aqui, menor = 1, math.huge
+	for z, c in g.centros do
+		local d = (c - desde).Magnitude
+		if d < menor then aqui, menor = z, d end
 	end
-	table.sort(g.cubos, function(a, b) return lejos(a) > lejos(b) end)
+	local lejos = {}
+	for _, p in g.cubos do lejos[p] = math.abs(g.capa[p] - aqui) * 1000 + (p.Position - desde).Magnitude end
+	table.sort(g.cubos, function(a, b) return lejos[a] > lejos[b] end)
 	local rotos = {}
 	for _ = 1, math.min(cuantos, #g.cubos) do
 		local p = table.remove(g.cubos)
 		table.insert(rotos, { p.Position, p.Color })
+		g.capa[p] = nil
 		p:Destroy()
 	end
 	return rotos
 end
-
 -- derrumba todo lo que quede
 function Tierra.abrir(nombre)
 	local g = grupos[nombre]
 	if not g or not Tierra.viva(nombre) then return {} end
 	g.vida = 0
-	local rotos = quitar(g, #g.cubos, g.centro)
+	local rotos = quitar(g, #g.cubos, g.centros[1])
 	g.carpeta:Destroy()
 	return rotos
 end
@@ -231,10 +223,10 @@ end
 -- el terrón más cercano que alcanza la mordida: grupo y distancia. "deFrente" pide además mirarlo
 function Tierra.cerca(raiz, alcance, escala, deFrente)
 	for nombre, g in grupos do
-		if (g.centro - raiz.Position).Magnitude > 55 or not Tierra.viva(nombre) then continue end
+		if not Tierra.viva(nombre) then continue end
 		for _, p in g.cubos do
 			local d = p.Position - raiz.Position
-			local radio = (g.lado or LADO) / 2
+			local radio = g.lado / 2
 			if d.Magnitude - radio < alcance and (not deFrente or Config.deFrente(raiz, d, escala, radio, false)) then return g end
 		end
 	end
@@ -244,11 +236,13 @@ end
 -- devuelve los terrones rotos y si ya se abrió
 function Tierra.golpear(g, fuerza, desde)
 	g.vida -= fuerza
-	if g.vida <= g.maxima * (g.derrumbe or Config.TIERRA_FLOJA.derrumbe) then
+	-- los últimos terrones caen juntos: si quedaba uno suelto en una esquina, nadie lo mordía y nunca se abría
+	local quedan = math.ceil(g.total * g.vida / g.maxima)
+	if quedan <= g.total * 0.05 then
 		g.vida = 1
 		return Tierra.abrir(g.nombre), true
 	end
-	return quitar(g, #g.cubos - math.ceil(g.total * g.vida / g.maxima), desde), false
+	return quitar(g, #g.cubos - quedan, desde), false
 end
 
 function Tierra.limpiarTelarana()

@@ -8,18 +8,15 @@ end
 pcall(function() workspace.StreamingEnabled = false end)
 
 local L = game.Lighting
--- tarde polvorienta, de campo de batalla. El nido enemigo se debe seguir viendo desde el tuyo
-L.ClockTime = 17
-L.Brightness = 2.2
-L.Ambient = Color3.fromRGB(138, 122, 110)
-L.OutdoorAmbient = Color3.fromRGB(138, 128, 118)L.ShadowSoftness = 0.4
--- niebla: el nido enemigo apenas se distingue y el fondo se pierde (0.42 lo dejaba ver todo; 0.56 tapa el nido)
+-- luz de día para la vista previa; en el juego la mueve Cielo.lua con los mismos números
+local C = require(game.ReplicatedStorage.Config:Clone()).CIELO
+local D = C.deDia
+L.ClockTime, L.Brightness, L.Ambient, L.OutdoorAmbient, L.ShadowSoftness = D.hora, D.sol, C.adentro, D.afuera, 0.4
 local aire = L:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere", L)
-aire.Density, aire.Offset, aire.Haze, aire.Glare = 0.5, 0.05, 2.6, 0.3
-aire.Color, aire.Decay = Color3.fromRGB(206, 178, 142), Color3.fromRGB(132, 92, 66)
+aire.Density, aire.Offset, aire.Haze, aire.Glare, aire.Color, aire.Decay = D.niebla, 0, D.bruma, 0, D.aire, D.fondo
 local tinte = L:FindFirstChild("Guerra") or Instance.new("ColorCorrectionEffect")
 tinte.Name = "Guerra"
-tinte.Saturation, tinte.Contrast, tinte.TintColor = -0.18, 0.1, Color3.fromRGB(255, 243, 228)
+tinte.Saturation, tinte.Contrast, tinte.TintColor = -0.12, 0.05, D.tinte
 tinte.Parent = L
 local dof = L:FindFirstChildOfClass("DepthOfFieldEffect")
 if dof then dof.Enabled = false end

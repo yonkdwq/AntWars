@@ -9,7 +9,7 @@ local Cuerpos = {}
 local GRUPO = "Hormigas"
 PhysicsService:RegisterCollisionGroup(GRUPO)
 PhysicsService:CollisionGroupSetCollidable(GRUPO, GRUPO, false)
--- pasos estrechos: solo detienen a Majors y Supermajors (grupos "Grande")
+-- pasos estrechos: solo detienen a Supermajors (grupos "Grande")
 PhysicsService:RegisterCollisionGroup("Estrecho")
 PhysicsService:CollisionGroupSetCollidable("Estrecho", GRUPO, false)
 PhysicsService:CollisionGroupSetCollidable("Estrecho", "Default", false)
@@ -126,7 +126,7 @@ end
 
 -- a quién le choca este cuerpo. colonia 0 = bicho. Hay que llamarla cada vez que se viste
 function Cuerpos.agrupar(modelo, colonia, forma)
-	local cuerpo = (if colonia > 0 and (forma or 1) >= 3 then "Grande" else "Cuerpo") .. colonia
+	local cuerpo = (if colonia > 0 and (forma or 1) >= 4 then "Grande" else "Cuerpo") .. colonia
 	for _, n in { "HumanoidRootPart", "UpperTorso" } do modelo[n].CollisionGroup = cuerpo end
 	local c = modelo:FindFirstChild("Casco")
 	if c then c.CollisionGroup = "Casco" .. colonia end

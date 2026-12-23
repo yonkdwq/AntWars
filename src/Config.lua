@@ -1,7 +1,15 @@
 -- Todos los números de balance viven aquí. Cambia esto para probar.
 local Config = {}
 
-Config.DURACION_PARTIDA = 600 -- segundos
+Config.DURACION_PARTIDA = 1200 -- segundos
+-- Cielo.lua: cada "dia" segundos anochece, y la noche dura "noche". Todo lo que cambia entre los dos va aquí
+Config.CIELO = {
+	dia = 180, noche = 90, cambio = 20,
+	deDia = { hora = 14.2, sol = 2, afuera = Color3.fromRGB(150, 148, 144), niebla = 0.5, bruma = 3, aire = Color3.fromRGB(212, 206, 192), fondo = Color3.fromRGB(178, 170, 152), tinte = Color3.fromRGB(255, 251, 244) },
+	deNoche = { hora = 24, sol = 1.3, afuera = Color3.fromRGB(112, 126, 170), niebla = 0.5, bruma = 3, aire = Color3.fromRGB(98, 108, 138), fondo = Color3.fromRGB(70, 80, 112), tinte = Color3.fromRGB(240, 243, 255) },
+	adentro = Color3.fromRGB(158, 148, 138), -- luz pareja de nidos y cuevas; no cambia de noche
+	focos = 0.45, -- cuánto alumbran los hongos: más alto hace manchas
+}
 Config.BOTS_POR_COLONIA = 5
 -- presas. Cada una vive en su zona: si te alejas, deja de seguirte y regresa
 Config.BICHOS = {
@@ -154,9 +162,9 @@ Config.ACORAZADOS = { solo(P(-3, -19.5, 0)), solo(P(3, -19.5, 0)) } -- tronco
 Config.ARANAS = { solo(P(0, 0, 5)) } -- cueva
 -- Tierra que se rompe a mordidas (ver Tierra.lua). "vida" se gasta con el número "cava" de cada forma
 Config.TIERRA_FLOJA = {
-	derrumbe = 0.52, -- cuando queda esta parte (ya cayó la capa de enfrente), lo demás se cae solo
-	salida = { donde = 0.62, lado = 5, capas = 8, vida = 230, porJugadora = 100, derrumbe = 0.25, maximo = 45 }, -- "capas": qué tan hondo es el relleno; "maximo": a los tantos segundos se abre sola
-	tunel = { vida = 150, boca = P(-6.4, 5.7), hacia = P(-14, 9.5), estrecho = P(-25.5, 9.9), sale = P(-29.5, 8.6) },
+	-- "largo": studs de relleno a lo largo; "medio", "abajo" y "arriba": hasta dónde se busca hueco; "maximo": a los tantos segundos se abre sola
+	salida = { donde = 0.62, largo = 35, lado = 5, medio = 20, abajo = 24, arriba = 36, loma = true, vida = 170, porJugadora = 75, maximo = 60 },
+	tunel = { camino = { P(-6.4, 5.7), P(-14, 9.5), P(-24, 10), P(-28.4, 8.9) }, lado = 6, medio = 12, abajo = 12, arriba = 14, vida = 200, estrecho = P(-25.5, 9.9), sale = P(-29.5, 8.6) },
 }
 Config.LUCES_NEUTRALES = { P(-4.5, 3, 5), P(2, 5.5, 5), P(-7, 17, 0) }Config.RADIO_PASTO = 15 -- studs desde el centro de cada mata donde una hormiga queda escondida
 -- por donde caminan los bots, y donde el tutorial pone las luces guía (el tercer número es la capa)
@@ -236,7 +244,12 @@ function Config.subida(raiz, dir, escala, filtro)
 		local t = workspace:Raycast(bajo + lado * n, largo, filtro)
 		if t and t.Instance.Name ~= "Floja" and t.Normal.Y < 0.75 and d:Dot(t.Normal) < -0.45 then -- si solo la rozas, te deslizas
 			local arriba = raiz.Position + alto + lado * n
-			if workspace:Raycast(arriba, largo, filtro) then return 22 end
+			if workspace:Raycast(arriba, largo, filtro) then
+				-- un muro alto no se trepa: en las rampas te subía hasta el techo. Bajo tierra solo escalones
+				local cabe = raiz.Position + lado * n + Vector3.new(0, if raiz.Position.Y < -4 then 5 else 9, 0)
+				if t.Instance.Name ~= "Part" and workspace:Raycast(cabe, largo, filtro) then continue end
+				return 22
+			end
 			local tope = workspace:Raycast(Vector3.new(t.Position.X, arriba.Y, t.Position.Z) + d * 0.3, alto * -2.5, filtro)
 			local falta = if tope then tope.Position.Y + 0.85 * escala - raiz.Position.Y else escala
 			if falta > 0 then r = math.max(r or 0, math.clamp(falta * 14, 13, 24)) end

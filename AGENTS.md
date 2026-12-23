@@ -21,13 +21,14 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Sonidos.lua` | ModuleScript, ReplicatedStorage | Efectos de sonido; los toca `Cliente.lua` |
 | `PruebasMundo.lua` | ModuleScript, ServerScriptService | Pruebas de `Mundo` en modo Edit |
 | `Cliente.lua` | LocalScript, StarterPlayerScripts | Controles, interfaz, sonido y animación |
-| `MuerteHormiga.lua` | LocalScript, StarterPlayerScripts | Patas recogidas, sonido y desvanecimiento al morir |
+| `MuerteHormiga.lua` | LocalScript, StarterPlayerScripts | Patas recogidas, sonido y desvanecimiento al morir. También calla los sonidos de fábrica de Roblox |
+| `Cielo.lua` | LocalScript, StarterPlayerScripts | Día y noche según `Tiempo`, luz pareja y niebla solo en el exterior (`Config.CIELO`) |
 | `Nidos.lua` | Script, ServerScriptService | Adorno de los hormigueros: entrada, rampa, raíces, cama de la reina. Nada choca |
 | `Crias.lua` | Script, ServerScriptService | Montones de huevos, larvas y capullos en la cría y junto a la reina (lista `MONTONES`) |
 | `ConstruirMapa.lua` | No va en el juego | Se ejecuta una vez en modo Edit: iluminación y vista previa |
 
 También debe existir un LocalScript vacío llamado `Animate` en StarterCharacterScripts. Evita que
-Roblox cargue la animación humana.
+Roblox cargue la animación humana. En StarterPlayerScripts hay otro vacío, `RbxCharacterSounds`.
 
 ### Comunicación
 
@@ -61,9 +62,12 @@ Atributos que el cliente puede leer. Solo el servidor los escribe:
 - Los rayos que buscan piso o pared incluyen `workspace.Mundo` y `workspace.Terrain`. Las piezas sólidas van en `Mundo`.
 - Los desvíos (cueva, montaña, tronco) usan `Config.DESVIOS` para su color y `solo(...)` para lo que existe una sola vez. Lo escrito con `P(u, v)` se mide desde el centro: al cambiar `Config.ANCHO` solo se mueven los nidos.
 - La tierra floja (piezas `Floja`, dentro de `workspace.Mundo`) es lo único que se rompe, con la misma mordida. `Config.subida` la ignora para que nadie la trepe, y `nuevaRonda` la arma después de `Nidos` y `Crias`, porque ellos colocan adornos con rayos.
-- Los túneles no se rompen mientras viva la araña (`Config.ARANAS`). Las Majors y Supermajors usan los grupos de colisión `Grande1` y `Grande2`, que chocan con `Estrecho`.
+- Los túneles no se rompen mientras viva la araña (`Config.ARANAS`). Las Supermajors usan los grupos de colisión `Grande1` y `Grande2`, que chocan con `Estrecho`.
 - Los insectos son sólidos: cada cuerpo choca con el `Casco` (caja invisible) de los demás, menos con el de su propia colonia, para no tapar los túneles. Después de `Cuerpos.vestir` hay que llamar `Cuerpos.agrupar`. El casco llega hasta el piso: si queda un hueco, las chicas se cuelan por debajo.
 - La salida va rellena de tierra a lo hondo (`rellenar`) y se desprende capa por capa, pareja. No cavarla donde se muerde: se probó y los bots se atoraban.
+- El último 5 % de la tierra floja cae junto: si quedaba un terrón suelto en una esquina, nadie lo mordía y nunca se abría.
+- `Config.subida` no trepa muros altos: antes, al rozar la pared de la cueva, la hormiga subía hasta el techo.
+- `Cielo` reaplica la luz seguido porque `Horizonte` también la cambia al entrar.
 - Los hongos se vuelven sólidos al final, con `Mundo.endurecerHongos`, y pasan a `workspace.Mundo`.
 - Los escarabajos atacan a la jugadora que se acerca (`Config.ZONA_ALERTA`); a los bots no.
 - La capa 1 es la superficie y el número crece hacia abajo.

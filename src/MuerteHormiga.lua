@@ -16,20 +16,17 @@ local function sonar(raiz, propia)
 		ultimoCercano = ahora
 	end
 
-	-- Timbre del cliente de Roblox, también usado por Sonidos. Aquí cae de tono.
+	-- crujido de caparazón, de ProSoundEffects
 	local sonido = Instance.new("Sound")
 	sonido.Name = "CaidaHormiga"
-	sonido.SoundId = "rbxasset://sounds/volume_slider.ogg"
-	sonido.Volume = if propia then 0.15 else 0.07
-	sonido.PlaybackSpeed = 0.94
+	sonido.SoundId = "rbxassetid://9113660777"
+	sonido.Volume = if propia then 0.45 else 0.25
+	sonido.PlaybackSpeed = 0.85
 	sonido.RollOffMinDistance = 8
 	sonido.RollOffMaxDistance = 42
 	sonido.Parent = if propia then game:GetService("SoundService") else raiz
 	Debris:AddItem(sonido, 2)
 	sonido:Play()
-	TweenService:Create(sonido, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-		PlaybackSpeed = 0.49, Volume = 0,
-	}):Play()
 end
 
 local function caer(modelo)
@@ -67,8 +64,22 @@ local function caer(modelo)
 	end)
 end
 
+-- Roblox le pone a cada personaje sus sonidos de fábrica (el "uuh" al morir, pasos de plástico): se callan
+local function callar(x)
+	if x:IsA("Sound") and x.SoundId:find("^rbxasset://") then
+		x.SoundId, x.Volume = "", 0
+	end
+end
+
 local function observar(modelo)
 	if conexiones[modelo] then return end
+	if not modelo:GetAttribute("Callada") then
+		modelo:SetAttribute("Callada", true)
+		modelo.DescendantAdded:Connect(callar)
+		for _, x in modelo:GetDescendants() do
+			callar(x)
+		end
+	end
 	local hum = modelo:FindFirstChildOfClass("Humanoid") or modelo:WaitForChild("Humanoid", 5)
 	if not hum or hum.Health <= 0 or conexiones[modelo] or not Coleccion:HasTag(modelo, "Hormiga") then return end
 	conexiones[modelo] = hum.Died:Once(function()

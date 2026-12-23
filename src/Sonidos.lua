@@ -92,15 +92,38 @@ end
 local selva, cueva
 local camino = 0
 
+-- música de fondo: una canción tras otra, del catálogo oficial de APM. Se calla al terminar la partida
+local CANCIONES = { 9043371780, 9042816010 } -- "Race to the Artifact (Perc)" y "Danger Zone": tambores de batalla, sin melodía que canse
+local VOLUMEN_MUSICA = 0.2 -- de fondo: por debajo de mordidas y pasos
+local musica, cual = nil, 0
+local function musicalizar(k)
+	if not musica then
+		musica = Instance.new("Sound")
+		musica.Name, musica.Volume = "Musica", 0
+		musica.Parent = SoundService
+		local function otra()
+			cual = cual % #CANCIONES + 1
+			musica.SoundId = "rbxassetid://" .. CANCIONES[cual]
+			musica.TimePosition = 0
+			musica:Play()
+		end
+		musica.Ended:Connect(otra)
+		otra()
+	end
+	local meta = if game.ReplicatedStorage:GetAttribute("Fase") == "fin" then 0 else VOLUMEN_MUSICA * GENERAL
+	musica.Volume += (meta - musica.Volume) * k
+end
+
 -- rapidez: 0 si la hormiga está quieta. escala: las grandes pisan más grave
 function Sonidos.ambiente(dt, altura, rapidez, escala)
 	if not selva then
 		selva, cueva = continuo("Selva", 9112749076), continuo("Cueva", 9118747524)
 	end
 	local k = 1 - math.exp(-dt * 2.5)
+	musicalizar(k)
 	local afuera = math.clamp((altura + 14) / 12, 0, 1)
-	selva.Volume += ((0.1 + 1.4 * afuera) * GENERAL - selva.Volume) * k
-	cueva.Volume += (0.22 * (1 - afuera) * GENERAL - cueva.Volume) * k
+	selva.Volume += ((0.05 + 0.5 * afuera) * GENERAL - selva.Volume) * k
+	cueva.Volume += (0.1 * (1 - afuera) * GENERAL - cueva.Volume) * k
 	camino += rapidez * dt
 	if camino > 7 * escala then
 		camino = 0
