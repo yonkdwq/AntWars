@@ -23,6 +23,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Cliente.lua` | LocalScript, StarterPlayerScripts | Controles, interfaz, sonido y animación |
 | `MuerteHormiga.lua` | LocalScript, StarterPlayerScripts | Patas recogidas, sonido y desvanecimiento al morir. También calla los sonidos de fábrica de Roblox |
 | `Equipo.lua` | LocalScript, StarterPlayerScripts | Pantalla para elegir colonia al entrar. Sin elegir no apareces |
+| `Renacer.lua` | LocalScript, StarterPlayerScripts | Pantalla al morir: quién te mató y de qué forma renaces |
 | `Cielo.lua` | LocalScript, StarterPlayerScripts | Día y noche según `Tiempo`, luz pareja y niebla solo en el exterior (`Config.CIELO`) |
 | `Nidos.lua` | Script, ServerScriptService | Adorno de los hormigueros: entrada, rampa, raíces, cama de la reina. Nada choca |
 | `Crias.lua` | Script, ServerScriptService | Montones de huevos, larvas y capullos en la cría y junto a la reina (lista `MONTONES`) |
@@ -41,6 +42,8 @@ RemoteEvents en `ReplicatedStorage.Remotos`, creados por `Servidor.lua`:
 | `Evolucionar` | cliente a servidor | ninguno |
 | `Cavar`, `Poner` | cliente a servidor | `Vector3`, centro del cubo. El servidor los ignora con `Config.EXCAVAR = false` |
 | `Elegir` | cliente a servidor | 1 o 2, la colonia. Solo cuenta la primera vez y si hay lugar |
+| `Murio` | servidor a cliente | nombre de quien mató (o nil), ADN que regresa, segundos de espera |
+| `Renacer` | cliente a servidor | forma de 1 a 4. Solo cuenta mientras espera y si le alcanza |
 | `Aviso` | servidor a cliente | texto, `Color3` |
 | `Golpe` | servidor a cliente | modelo, cantidad, jugador que pegó (o nil), `Vector3` de quien pegó, si fue por la espalda |
 | `Rompio` | servidor a cliente | `Vector3`, `Color3` |
@@ -75,6 +78,7 @@ Atributos que el cliente puede leer. Solo el servidor los escribe:
 - Las bots con `u.asalto` van por la reina rodeando y no regresan a defender; las demás pelean en medio.
 - Dos caras en el mismo plano parpadean: los adornos van unas centésimas más anchos que los muros que tocan.
 - Bajo tierra `Cielo` quita `Atmosphere` y usa la niebla simple (`FogStart`), con un telón lejano frente a cada boca.
+- El ADN lleva decimales: redondéalo a centésimas al sumar. `Config.precio(forma)` es lo que cuesta llegar desde obrera. Al morir se pierde la forma y regresa `Config.REGRESO` de ese precio.
 - Los escarabajos atacan a la jugadora que se acerca (`Config.ZONA_ALERTA`); a los bots no.
 - La capa 1 es la superficie y el número crece hacia abajo.
 - El plano se escribe para la colonia 1. La colonia 2 es el mismo girado 180 grados.

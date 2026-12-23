@@ -42,7 +42,7 @@ local function ayuda(gui, tactil)
 	linea("Formas de juntar ADN", true)
 	linea("•  Muerde pulgones y escarabajos\n•  Pelea: cada golpe suma, aunque otro remate\n•  Defiende: matar cerca de tu reina da extra\n•  Daña a la reina enemiga")
 	linea("Trucos", true)
-	linea("•  Muerde por la espalda: haces más daño\n•  Siendo chica le pegas más fuerte a las grandes\n•  El pasto alto te esconde hasta que muerdas\n•  Sigue los hongos que brillan: dorado, montaña con escarabajos; verde, tronco con acorazados; azul, cueva de la araña\n•  Mata a la araña y muerde la tierra clara de la cueva: abre un túnel al nido enemigo. La Supermajor no cabe\n•  En tu nido te curas\n•  Si mueres bajas una forma")
+	linea("•  Muerde por la espalda: haces más daño\n•  Siendo chica le pegas más fuerte a las grandes\n•  El pasto alto te esconde hasta que muerdas\n•  Sigue los hongos que brillan: dorado, montaña con escarabajos; verde, tronco con acorazados; azul, cueva de la araña\n•  Mata a la araña y muerde la tierra clara de la cueva: abre un túnel al nido enemigo. La Supermajor no cabe\n•  En tu nido te curas\n•  Si mueres pierdes tu forma, pero no tu ADN, y te regresan la mitad de lo gastado")
 	linea(if tactil then "Toca ? para cerrar" else "H o ? para cerrar")
 	local boton = crear("TextButton", { Name = "BotonAyuda", Text = "?", Position = UDim2.new(1, -14, 0, 50), AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(40, 40),
 		BackgroundColor3 = FONDO, BackgroundTransparency = 0.25, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 20, ZIndex = 22 }, gui)
@@ -98,7 +98,7 @@ function Tutorial.iniciar(jugador, gui)
 				return "Sal del nido: sigue las luces"
 			end,
 			listo = function() local r = raiz() return r and r.Position.Y > -5 end },
-		{ t = function() return ("Junta ADN: %d de %d\nMuerde bichos o pelea con hormigas enemigas"):format(jugador:GetAttribute("ADN") or 0, costo()) end,
+		{ t = function() return ("Junta ADN: %.2f de %d\nMuerde bichos o pelea con hormigas enemigas"):format(jugador:GetAttribute("ADN") or 0, costo()) end,
 			listo = function() return forma() > 1 or (jugador:GetAttribute("ADN") or 0) >= costo() end },
 		{ t = function() return if tactil then "¡Ya puedes crecer! Toca EVOLUCIONAR" else "¡Ya puedes crecer! Presiona E" end,
 			listo = function() return forma() > 1 end },

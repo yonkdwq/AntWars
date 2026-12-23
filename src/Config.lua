@@ -23,12 +23,12 @@ Config.BOT = {
 }
 -- presas. Cada una vive en su zona: si te alejas, deja de seguirte y regresa
 Config.BICHOS = {
-	pulgon = { nombre = "pulgón", vida = 20, valor = 1, velocidad = 9, escala = 0.9, color = Color3.fromRGB(125, 170, 70) },
-	escarabajo = { nombre = "escarabajo", vida = 110, valor = 5, velocidad = 15, escala = 1.7, dano = 14, color = Color3.fromRGB(190, 135, 40) },
+	pulgon = { nombre = "pulgón", vida = 20, valor = 0.2, velocidad = 9, escala = 0.9, color = Color3.fromRGB(125, 170, 70) },
+	escarabajo = { nombre = "escarabajo", vida = 110, valor = 0.75, velocidad = 15, escala = 1.7, dano = 14, color = Color3.fromRGB(190, 135, 40) },
 	-- vive en el tronco: más grande, oscuro y difícil de matar
-	acorazado = { nombre = "escarabajo acorazado", vida = 200, valor = 9, velocidad = 14, escala = 2.1, dano = 18, molde = "Escarabajo", tinte = Color3.fromRGB(74, 76, 40), color = Color3.fromRGB(74, 76, 40) },
+	acorazado = { nombre = "escarabajo acorazado", vida = 200, valor = 1, velocidad = 14, escala = 2.1, dano = 18, molde = "Escarabajo", tinte = Color3.fromRGB(74, 76, 40), color = Color3.fromRGB(74, 76, 40) },
 	-- cuida la cueva: hasta que muere, la tierra floja de los túneles no se puede romper. No vuelve en esa ronda
-	arana = { nombre = "la araña", vida = 420, valor = 14, velocidad = 17, escala = 3.2, dano = 24, espera = 1.3, alcance = 11, alerta = 28, persigue = 40, molde = "Arana", unica = true, color = Color3.fromRGB(74, 58, 54) },
+	arana = { nombre = "la araña", vida = 420, valor = 2, velocidad = 17, escala = 3.2, dano = 24, espera = 1.3, alcance = 11, alerta = 28, persigue = 40, molde = "Arana", unica = true, color = Color3.fromRGB(74, 58, 54) },
 }Config.ZONA_ALERTA = 22 -- los que muerden atacan a la jugadora que se acerque a estos studs
 Config.ZONA_PASEO = 9 -- studs que pasea alrededor de su casa
 Config.ZONA_PERSIGUE = 40 -- studs de su casa hasta donde te sigueConfig.COMIDA_ACTIVA = false -- apagada; se guarda para la especie que la use
@@ -43,13 +43,16 @@ Config.EMPUJE = 40 -- qué tanto avienta una mordida
 Config.MARGEN_MORDIDA = 2 -- studs extra de hitbox para las mordidas de jugadores
 Config.CONO_MORDIDA = 0.35 -- qué tan de frente hay que estar: 0 = media vuelta, 0.35 = 70 grados a cada lado, 1 = exacto
 
-Config.ADN_COMIDA = 2
-Config.DANO_REINA_POR_ADN = 60 -- cada tanto daño a la reina = 1 ADN
-Config.ADN_ASISTENCIA = 2
-Config.ADN_JUGADOR = 3 -- más la mitad de lo que costó la forma de la víctima
-Config.ADN_BOT = 3
-Config.DANO_POR_ADN = 50 -- pelear también da: cada tanto daño a hormigas = 1 ADN, aunque otro remate
-Config.ADN_DEFENSA = 2 -- extra por matar cerca de tu reina
+-- El ADN cuesta: Soldado sale con 2 o 3 muertes, y una Supermajor debe imponer respeto
+Config.ADN_COMIDA = 0.25
+Config.ADN_MORDIDA = 0.08 -- cada mordida que le entra a una hormiga o a la reina
+Config.ADN_MATAR = { 0.5, 0.75, 1, 2 } -- según la forma de la víctima
+Config.ADN_REINA = 2
+Config.ADN_ASISTENCIA = 0.25
+Config.ADN_DEFENSA = 0.25 -- extra por matar cerca de tu reina
+Config.ADN_TIEMPO, Config.ADN_CADA = 0.1, 15 -- por seguir en la partida: tanto cada tantos segundos
+Config.ESPERA_MUERTE = 5 -- segundos para elegir de qué renaces
+Config.REGRESO = 0.5 -- parte del ADN gastado en tu forma que recuperas al morir
 
 -- para que una obrera pueda contra una grande
 Config.BONO_CHICA = 0.2 -- daño extra por cada forma que te lleve de ventaja la víctima
@@ -60,10 +63,17 @@ Config.DANO_AREA = 0.5 -- daño de la Supermajor a los que no son su blanco prin
 -- costo = ADN para llegar a esa forma desde la anterior. cava = fuerza contra bloques
 Config.FORMAS = {
 	{ nombre = "Obrera", costo = 0, vida = 90, dano = 13, velocidad = 28, espera = 0.55, escala = 1.0, alcance = 6, cava = 2 },
-	{ nombre = "Soldado", costo = 6, vida = 140, dano = 20, velocidad = 25, espera = 0.6, escala = 1.4, alcance = 8, cava = 1.5 },
-	{ nombre = "Major", costo = 16, vida = 250, dano = 30, velocidad = 22, espera = 0.75, escala = 1.7, alcance = 10, cava = 1 },
-	{ nombre = "Supermajor", costo = 32, vida = 430, dano = 46, velocidad = 19, espera = 1.05, escala = 2.2, alcance = 13, area = true, cava = 1 },
+	{ nombre = "Soldado", costo = 2, vida = 140, dano = 20, velocidad = 25, espera = 0.6, escala = 1.4, alcance = 8, cava = 1.5 },
+	{ nombre = "Major", costo = 4, vida = 250, dano = 30, velocidad = 22, espera = 0.75, escala = 1.7, alcance = 10, cava = 1 },
+	{ nombre = "Supermajor", costo = 10, vida = 430, dano = 46, velocidad = 19, espera = 1.05, escala = 2.2, alcance = 13, area = true, cava = 1 },
 }
+
+-- ADN que cuesta llegar a una forma desde obrera
+function Config.precio(forma)
+	local n = 0
+	for f = 2, forma do n += Config.FORMAS[f].costo end
+	return n
+end
 
 Config.COLONIAS = {
 	{ nombre = "Colonia Roja", color = Color3.fromRGB(165, 48, 32), brillo = Color3.fromRGB(255, 120, 70) },

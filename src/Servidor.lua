@@ -18,7 +18,7 @@ local function remoto(nombre)
 end
 local Morder, Evolucionar, Aviso, Golpe = remoto("Morder"), remoto("Evolucionar"), remoto("Aviso"), remoto("Golpe")
 local Cavar, Poner, Rompio = remoto("Cavar"), remoto("Poner"), remoto("Rompio")
-local Elegir = remoto("Elegir")
+local Elegir, Murio, Renacer = remoto("Elegir"), remoto("Murio"), remoto("Renacer")
 Mundo.construir()
 remotos.Parent = RS
 
@@ -68,9 +68,10 @@ local function suelo(p)
 end
 
 local function darADN(jugador, cantidad, motivo)
-	jugador:SetAttribute("ADN", jugador:GetAttribute("ADN") + cantidad)
-	jugador.leaderstats.ADN.Value += cantidad
-	Aviso:FireClient(jugador, ("+%d ADN  %s"):format(cantidad, motivo), Color3.fromRGB(150, 255, 140))
+	-- redondeado a centésimas: sumando 0.08 y 0.1 quedaban 1.9999
+	jugador:SetAttribute("ADN", math.round((jugador:GetAttribute("ADN") + cantidad) * 100) / 100)
+	jugador.leaderstats.ADN.Value = math.round((jugador.leaderstats.ADN.Value + cantidad) * 100) / 100
+	if motivo then Aviso:FireClient(jugador, ("+%g ADN  %s"):format(cantidad, motivo), Color3.fromRGB(150, 255, 140)) end
 end
 
 local function registrar(modelo, datos)
@@ -113,9 +114,7 @@ local function alMorir(u)
 	tumbar(u)
 	if u.forma and u.ultimo and bajas[u.ultimo.colonia] then bajas[u.ultimo.colonia] += 1 end
 	local asesino = u.ultimo and u.ultimo.jugador
-	local valor = if u.tipo == "jugador" then Config.ADN_JUGADOR + Config.FORMAS[u.forma].costo // 2
-		elseif u.tipo == "bicho" then u.valor
-		elseif u.tipo == "bot" then Config.ADN_BOT + u.forma - 1 else 10
+	local valor = if u.tipo == "bicho" then u.valor elseif u.forma then Config.ADN_MATAR[u.forma] else Config.ADN_REINA
 	local reina = reinas[3 - u.colonia]
 	if asesino and u.tipo ~= "bicho" and u.tipo ~= "reina" and reina and (reina.raiz.Position - u.raiz.Position).Magnitude < 60 then valor += Config.ADN_DEFENSA end
 	if asesino and asesino.Parent and (u.tipo == "bot" or u.tipo == "jugador") then asesino.leaderstats.Bajas.Value += 1 end
@@ -158,22 +157,8 @@ local function danar(atacante, victima, cantidad)
 	victima.ultimo = atacante
 	local vidaAntes = victima.hum.Health
 	victima.hum:TakeDamage(cantidad)
-	if victima.tipo == "reina" and atacante.jugador then
-		atacante.danoReina = (atacante.danoReina or 0) + vidaAntes - victima.hum.Health
-		local ganado = atacante.danoReina // Config.DANO_REINA_POR_ADN
-		if ganado > 0 then
-			atacante.danoReina -= ganado * Config.DANO_REINA_POR_ADN
-			darADN(atacante.jugador, ganado, "dañaste a la reina")
-		end
-	end
-	if victima.forma and atacante.jugador then
-		atacante.danoPelea = (atacante.danoPelea or 0) + vidaAntes - victima.hum.Health
-		local ganado = atacante.danoPelea // Config.DANO_POR_ADN
-		if ganado > 0 then
-			atacante.danoPelea -= ganado * Config.DANO_POR_ADN
-			darADN(atacante.jugador, ganado, "por pelear")
-		end
-	end
+	-- pelear siempre suma, aunque otro remate o te maten antes
+	if atacante.jugador and victima.tipo ~= "bicho" and victima.hum.Health < vidaAntes then darADN(atacante.jugador, Config.ADN_MORDIDA) end
 	Golpe:FireAllClients(victima.modelo, math.max(1, math.floor(cantidad)), atacante.jugador, atacante.raiz.Position, espalda)
 	-- empujón: a los NPC aquí; el de los jugadores lo aplica su propio cliente
 	if victima.tipo == "bot" and victima.hum.Health > 0 then
@@ -332,6 +317,12 @@ local function aplicarForma(jugador, u, forma)
 	u.hum.Health = f.vida
 end
 
+local eleccion = setmetatable({}, { __mode = "k" }) -- [jugador] = forma con la que quiere renacer; solo existe mientras espera
+Renacer.OnServerEvent:Connect(function(jugador, forma)
+	if not eleccion[jugador] or not table.find({ 1, 2, 3, 4 }, forma) then return end
+	if jugador:GetAttribute("ADN") >= Config.precio(forma) then eleccion[jugador] = forma end
+end)
+
 local function aparecer(jugador)
 	if not jugador.Parent then return end
 	local colonia = jugador:GetAttribute("Colonia")
@@ -344,14 +335,25 @@ local function aparecer(jugador)
 	aplicarForma(jugador, u, jugador:GetAttribute("Forma"))
 	u.hum.Died:Once(function() -- Once: al mover el cuerpo muerto, Roblox avisa otra vez
 		alMorir(u)
-		if jugador:GetAttribute("Forma") > 1 then jugador:SetAttribute("Forma", jugador:GetAttribute("Forma") - 1) end
-		local r = ronda
-		task.wait(3)
+		-- pierde la forma, conserva su ADN y recupera parte de lo que gastó en ella
+		local r, regreso = ronda, Config.precio(u.forma) * Config.REGRESO
+		jugador:SetAttribute("Forma", 1)
+		jugador:SetAttribute("ADN", jugador:GetAttribute("ADN") + regreso)
+		eleccion[jugador] = 1
+		Murio:FireClient(jugador, u.ultimo and u.ultimo.nombre, regreso, Config.ESPERA_MUERTE)
+		task.wait(Config.ESPERA_MUERTE)
+		local forma = eleccion[jugador] or 1
+		eleccion[jugador] = nil
 		if r == ronda and jugador.Character == modelo then
+			local queda = jugador:GetAttribute("ADN") - Config.precio(forma)
+			if forma > 1 and queda >= 0 then
+				jugador:SetAttribute("ADN", math.round(queda * 100) / 100)
+				jugador:SetAttribute("Forma", forma)
+			end
 			-- se suelta el cuerpo para que se quede en el piso cuando reapareces
 			jugador.Character = nil
 			modelo.Parent = vivos
-			game.Debris:AddItem(modelo, Config.CUERPO - 3)
+			game.Debris:AddItem(modelo, math.max(0, Config.CUERPO - Config.ESPERA_MUERTE))
 			aparecer(jugador)
 		end
 	end)
@@ -378,7 +380,7 @@ Evolucionar.OnServerEvent:Connect(function(jugador)
 	local sig = Config.FORMAS[u.forma + 1]
 	local adn = jugador:GetAttribute("ADN")
 	if not sig or adn < sig.costo then return end
-	jugador:SetAttribute("ADN", adn - sig.costo)
+	jugador:SetAttribute("ADN", math.round((adn - sig.costo) * 100) / 100)
 	aplicarForma(jugador, u, u.forma + 1)
 	avisarTodos(("%s evolucionó a %s"):format(jugador.DisplayName, sig.nombre), Config.COLONIAS[u.colonia].brillo)
 end)
@@ -387,7 +389,7 @@ local function entrar(jugador)
 	local marcador = Instance.new("Folder")
 	marcador.Name = "leaderstats"
 	for _, nombre in { "Bajas", "ADN" } do
-		local v = Instance.new("IntValue")
+		local v = Instance.new(if nombre == "ADN" then "NumberValue" else "IntValue")
 		v.Name = nombre
 		v.Parent = marcador
 	end
@@ -840,7 +842,7 @@ local function revisarComida(jugador, u)
 end
 
 ---------------------------------------------------------------- ronda
-local fin = 0
+local fin, pagado = 0, nil
 
 function terminar(ganadora, motivo)
 	if not jugando then return end
@@ -963,6 +965,13 @@ while true do
 		local queda = math.max(0, math.ceil(fin - os.clock()))
 		RS:SetAttribute("Tiempo", queda)
 		ajustarBots()
+		-- ADN por seguir jugando: quien se queda atrás siempre puede remontar
+		if queda % Config.ADN_CADA == 0 and queda ~= pagado then
+			pagado = queda
+			for _, u in unidades do
+				if u.jugador and not u.muerta then darADN(u.jugador, Config.ADN_TIEMPO) end
+			end
+		end
 		for c = 1, 2 do RS:SetAttribute("Reina" .. c, reinas[c].hum.Health / Config.VIDA_REINA) end
 		-- curarse dentro de tu propio nido
 		for _, u in unidades do

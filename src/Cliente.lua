@@ -132,7 +132,7 @@ RS:GetAttributeChangedSignal("Fase"):Connect(function()
 	end
 	table.sort(lista, function(a, b) return a.bajas > b.bajas or (a.bajas == b.bajas and a.adn > b.adn) end)
 	local filas = { "Las más OP de la partida" }
-	for n = 1, math.min(3, #lista) do table.insert(filas, ("%d.  %s   ·   %d bajas   ·   %d ADN"):format(n, lista[n].nombre, lista[n].bajas, lista[n].adn)) end
+	for n = 1, math.min(3, #lista) do table.insert(filas, ("%d.  %s   ·   %d bajas   ·   %g ADN"):format(n, lista[n].nombre, lista[n].bajas, lista[n].adn)) end
 	table.insert(filas, "Otra partida en unos segundos…")
 	finalLista.Text = table.concat(filas, "\n")
 	final.Visible = true
@@ -537,11 +537,11 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	formaTexto.TextColor3 = miColor()
 	if sig then
 		adnBarra.Size = UDim2.fromScale(math.min(1, adn / sig.costo), 1)
-		adnTexto.Text = ("ADN %d / %d"):format(adn, sig.costo)
+		adnTexto.Text = ("ADN %.2f / %d"):format(adn, sig.costo)
 		botonEvo.Text = "EVOLUCIONAR A " .. sig.nombre:upper() .. "  [E]"
 	else
 		adnBarra.Size = UDim2.fromScale(1, 1)
-		adnTexto.Text = ("ADN %d  ·  FORMA MÁXIMA"):format(adn)
+		adnTexto.Text = ("ADN %.2f  ·  FORMA MÁXIMA"):format(adn)
 	end
 	local _, h = miCuerpo()
 	botonEvo.Visible = sig ~= nil and adn >= sig.costo and h ~= nil

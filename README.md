@@ -23,7 +23,7 @@ La meta es que funcione, divierta y no tenga errores antes de agregar contenido.
 - Un clic es una mordida: el clac y el daño entran cuando se cierran las pinzas (`Config.CIERRE`).
 - Apareces al fondo de la sala, a un lado de la reina y con la rampa de salida enfrente. A la reina se le puede rodear por todos lados.
 - Nada de banderas ni marcos: los lugares se reconocen por cosas naturales (hormiguero de tierra, hongos que brillan, veredas).
-- Los bichos viven en zonas fijas: pulgones bajo sus plantas (1 ADN) y escarabajos en los desvíos (5 ADN). Si te alejas, dejan de seguirte.
+- Los bichos viven en zonas fijas: pulgones bajo sus plantas (0.2 ADN) y escarabajos en los desvíos (0.75 ADN). Si te alejas, dejan de seguirte.
 - Cada nido tiene una sola entrada.
 - El pasto alto esconde hasta que muerdes o te muerden.
 - Si se acaba el tiempo gana la reina con más vida; si empatan, la colonia con más bajas.

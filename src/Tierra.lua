@@ -167,6 +167,20 @@ function Tierra.armar(jugadoras)
 			end
 		end
 
+		-- señal discreta: una astilla clavada, con unas pinzas mordiendo un terrón
+		do
+			local q = piso(marco * V(8, 4, 13))
+			local palo = CFrame.lookAt(q, q + marco:VectorToWorldSpace(V(-0.35, 0, 1))) * CFrame.Angles(-0.12, 0, 0.09)
+			pieza(adorno, "Palito", palo * CFrame.new(0, 1.3, 0.2), V(0.4, 3.2, 0.35), Color3.fromRGB(92, 66, 46), false)
+			local tabla = palo * CFrame.new(0, 3, 0)
+			pieza(adorno, "Astilla", tabla, V(3.1, 2.1, 0.35), Color3.fromRGB(126, 92, 62), false)
+			local tinta = Color3.fromRGB(58, 40, 30)
+			for _, l in { -1, 1 } do
+				pieza(adorno, "Pinza", tabla * CFrame.new(l * 0.88, 0.28, -0.2) * CFrame.Angles(0, 0, l * 0.5), V(0.24, 0.95, 0.12), tinta, false)
+				pieza(adorno, "Pinza", tabla * CFrame.new(l * 0.8, -0.4, -0.2) * CFrame.Angles(0, 0, l * -0.75), V(0.24, 0.8, 0.12), tinta, false)
+			end
+			pieza(adorno, "Terron", tabla * CFrame.new(0, -0.05, -0.22), V(0.62, 0.62, 0.16), CLARA, false)
+		end
 		-- paso estrecho: rocas a los lados y arriba. Una pared invisible solo detiene a las grandes
 		local e, luego = en(T.tunel.estrecho), en(T.tunel.sale)
 		local suelo = piso(e)
