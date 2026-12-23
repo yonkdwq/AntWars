@@ -29,7 +29,7 @@ local function cuadro(c, t, baja, nuca, y, z, o)
 end
 -- Hay tres animaciones guardadas para el mismo modelo. Para cambiarla basta esta línea:
 -- "nuestra", "chat" (la del PR 25) o "mezcla" (los movimientos de la nuestra con las antenas de Chat)
-local ANIMACION = "nuestra"
+local ANIMACION = "mezcla"
 
 -- todo es un solo movimiento: cabezazo -> impacto (si le da) o clavada -> levanta (si no). "suave" no frena en cada
 -- cuadro y "entra" son los segundos que tarda en pasar de como venía a la pose nueva
