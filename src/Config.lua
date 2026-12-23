@@ -65,10 +65,10 @@ Config.DANO_AREA = 0.5 -- daño de la Supermajor a los que no son su blanco prin
 
 -- costo = ADN para llegar a esa forma desde la anterior. cava = fuerza contra bloques
 Config.FORMAS = {
-	{ nombre = "Obrera", costo = 0, vida = 90, dano = 13, velocidad = 28, espera = 0.55, escala = 1.0, alcance = 6, cava = 2 },
-	{ nombre = "Soldado", costo = 2, vida = 140, dano = 20, velocidad = 26, espera = 0.6, escala = 1.4, alcance = 8, cava = 1.5 },
-	{ nombre = "Major", costo = 4, vida = 250, dano = 30, velocidad = 24, espera = 0.75, escala = 1.7, alcance = 10, cava = 1 },
-	{ nombre = "Supermajor", costo = 10, vida = 430, dano = 46, velocidad = 23, espera = 1.05, escala = 2.2, alcance = 13, area = true, cava = 1 },
+	{ nombre = "Obrera", costo = 0, vida = 90, dano = 13, velocidad = 29, espera = 0.55, escala = 1.0, alcance = 6, cava = 2 },
+	{ nombre = "Soldado", costo = 2, vida = 140, dano = 20, velocidad = 27, espera = 0.6, escala = 1.4, alcance = 8, cava = 1.5 },
+	{ nombre = "Major", costo = 4, vida = 250, dano = 30, velocidad = 25, espera = 0.75, escala = 1.7, alcance = 10, cava = 1 },
+	{ nombre = "Supermajor", costo = 10, vida = 430, dano = 46, velocidad = 24, espera = 1.05, escala = 2.2, alcance = 13, area = true, cava = 1 },
 }
 
 -- aguijón de la Solenopsis: botón aparte, desde Soldado. dano y alcance van por forma

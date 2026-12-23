@@ -417,7 +417,7 @@ end
 function A.danar(u, v, n, etiqueta, opc) return Lab.danar(u, v, n, etiqueta, opc) end
 
 ---------------------------------------------------------------- movimiento
-local function moverNPC(u, vel, dur, salto)
+local function moverNPC(u, vel, dur, salto, caida)
 	local vez = (u.vezMover or 0) + 1
 	u.vezMover, u.movidaHasta = vez, ahora() + dur
 	u.hum.AutoRotate = u.fijo == nil
@@ -426,27 +426,31 @@ local function moverNPC(u, vel, dur, salto)
 	end
 	u.raiz.AssemblyLinearVelocity = vel
 	if salto then u.hum:ChangeState(Enum.HumanoidStateType.Freefall) end
-	local fin = ahora() + dur
+	local t0 = ahora()
+	local fin = t0 + dur
 	local c
 	c = RunService.Heartbeat:Connect(function()
 		if ahora() > fin or u.vezMover ~= vez or not u.raiz.Parent or u.muerta then c:Disconnect() return end
-		u.raiz.AssemblyLinearVelocity = Vector3.new(vel.X, u.raiz.AssemblyLinearVelocity.Y, vel.Z)
+		u.raiz.AssemblyLinearVelocity = Vector3.new(vel.X, if caida then vel.Y - caida * (ahora() - t0) else u.raiz.AssemblyLinearVelocity.Y, vel.Z)
 	end)
 end
 -- velocidad fija durante "dur" segundos. vel.Y solo se aplica al arrancar.
--- recto: segundos que no puede girar ni torcer el camino (se avienta hacia donde ve y ahí termina). Otro movimiento lo corta
-function A.mover(u, vel, dur, salto, recto)
+-- recto: segundos que no puede girar ni torcer el camino (se avienta hacia donde ve y ahí termina). Otro movimiento lo corta.
+-- caida: gravedad propia mientras dura (studs/s²), para brincos largos y bajitos
+function A.mover(u, vel, dur, salto, recto, caida)
 	if not A.viva(u) or u.raiz.Anchored or u.fija or u.agarre then return end
 	local dir = A.mira(u)
 	u.fijo = if recto then { dir = dir, hasta = ahora() + recto } else nil
-	if u.jugador then Mover:FireClient(u.jugador, vel, dur, salto == true, recto, dir) else moverNPC(u, vel, dur, salto) end
+	if u.jugador then Mover:FireClient(u.jugador, vel, dur, salto == true, recto, dir, caida) else moverNPC(u, vel, dur, salto, caida) end
 end
 -- embestida hacia donde mira. No se puede torcer; "recto" (segundos) la deja derecha un rato más
 function A.embestir(u, distancia, dur, recto) A.mover(u, A.mira(u) * distancia / dur, dur, false, recto or dur) end
--- salta en arco hasta "destino" y tarda "t", sin poder girar en el aire; al caer llama a fn si sigue viva
-function A.saltar(u, destino, t, fn)
+-- salta en arco hasta "destino" y tarda "t", sin poder girar en el aire; al caer llama a fn si sigue viva.
+-- alto: studs que sube a la mitad. Sin él manda la gravedad, y un brinco que tarda mucho sube muchísimo
+function A.saltar(u, destino, t, fn, alto)
 	local d = destino - (u.raiz.Position - Vector3.new(0, 2 * A.escala(u), 0))
-	A.mover(u, Vector3.new(d.X / t, d.Y / t + workspace.Gravity * t / 2, d.Z / t), t, true, t)
+	local caida = if alto then 8 * alto / (t * t) else workspace.Gravity
+	A.mover(u, Vector3.new(d.X / t, d.Y / t + caida * t / 2, d.Z / t), t, true, t, if alto then caida else nil)
 	local serie = u.serie
 	task.delay(t, function()
 		if A.viva(u) and u.serie == serie and fn then

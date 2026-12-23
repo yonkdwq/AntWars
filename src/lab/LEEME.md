@@ -87,7 +87,7 @@ Campos extra, todos opcionales:
 - Buenos: `rapida`, `furia` (más daño), `armadura` con fracción; `escudo` (vida que aguanta); `regenera` (vida por segundo); `invisible`; `inmune`; `firme` (no la mueven ni paralizan); `plantada` (se queda quieta por gusto, puede actuar); `puerta` (para todo lo que llega de frente).
 - Propios de una habilidad: `pesada` (va más lenta por gusto, con fracción) y `rodando` (velocidad fija en studs).
 
-**Moverse:** `A.embestir(u, distancia, segs)`, `A.saltar(u, destino, segs, fnAlCaer)`, `A.mover(v, velocidad, segs, salto, recto)`, `A.empujar(v, desdePos, fuerza, alto)` (fuerza 30 a 60), `A.jalar(v, haciaPos, segs, dejaStuds)`. Quien embiste o salta no puede girar hasta caer; `recto` son los segundos que se queda derecha.
+**Moverse:** `A.embestir(u, distancia, segs)`, `A.saltar(u, destino, segs, fnAlCaer, alto)`, `A.mover(v, velocidad, segs, salto, recto)`, `A.empujar(v, desdePos, fuerza, alto)` (fuerza 30 a 60), `A.jalar(v, haciaPos, segs, dejaStuds)`. Quien embiste o salta no puede girar hasta caer; `recto` son los segundos que se queda derecha.
 
 **Controlar:** `A.atrapar(v, estado, segs, clics, u)` (se zafa picando), `A.agarrar(u, v, segs, clics, freno)` (la carga en las mandíbulas y espera a que termine), `A.aventar(u, v, dir, fuerza, alto, segs)` (aventón que respeta la inmunidad), `A.presa(v)`, `A.tapada(v, desdePos)`. Regresan false si no entró.
 

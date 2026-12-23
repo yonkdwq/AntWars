@@ -370,7 +370,7 @@ end
 local function encarar(r, dir)
 	if r.CFrame.LookVector:Dot(dir) < 0.9995 then r.CFrame = CFrame.lookAt(r.Position, r.Position + dir) end
 end
-Mover.OnClientEvent:Connect(function(vel, dur, salto, recto, dir)
+Mover.OnClientEvent:Connect(function(vel, dur, salto, recto, dir, caida)
 	local m = yo.Character
 	local r, h = C.raiz(m), m and m:FindFirstChildOfClass("Humanoid")
 	if not r or not h then return end
@@ -399,7 +399,7 @@ Mover.OnClientEvent:Connect(function(vel, dur, salto, recto, dir)
 			if vez == vezMover then dejaEmbestir() end
 			return
 		end
-		r.AssemblyLinearVelocity = Vector3.new(vel.X, r.AssemblyLinearVelocity.Y, vel.Z)
+		r.AssemblyLinearVelocity = Vector3.new(vel.X, if caida then vel.Y - caida * (os.clock() - t0) else r.AssemblyLinearVelocity.Y, vel.Z)
 	end)
 end)
 

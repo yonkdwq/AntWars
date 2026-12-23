@@ -4,7 +4,7 @@ local PINZA, PUNTA, BRILLO = 0x8E4A24, 0x3A1B12, 0x8A4A30
 local MARFIL = Color3.fromRGB(240, 225, 195)
 
 -- el brinco, por forma: Soldado, Major, Supermajor
-local LARGO, TARDA = { 17, 19, 21 }, 0.45 -- studs hacia donde miras y segundos en el aire
+local LARGO, ALTO, TARDA = { 34, 38, 42 }, 7, 0.7 -- studs hacia donde miras, studs que sube y segundos en el aire
 local DANO, LANZA = { 28, 38, 50 }, { 44, 48, 52 }
 local ATINA, FALLA = 6, 4 -- segundos de recarga
 local ESTRELLA = 25 -- extra de la Supermajor si la estrella contra un muro
@@ -120,7 +120,23 @@ return {
 	modelosPorForma = formas,
 	poses = {
 		-- se agacha, abre todo y así vuela
-		brinco = { mantiene = true, { 0 }, { 0.12, Cuerpo = { 0, -0.45, 0.6, 5, 0, 0 }, Mandibulas = 90, Antenas = { 12, 0, 0 }, Patas1 = { 0, 0, 8 }, Patas2 = { 0, 0, 12 }, Patas3 = { -5, 0, 14 } }, { 0.22, Cuerpo = { 0, 0, 0, 14, 0, 0 }, Cabeza = { 6, 0, 0 }, Mandibulas = 90, Antenas = { 30, 0, 0 }, Patas3 = { -17, -14, 4 } }, { 0.6, Cuerpo = { 0, 0, 0, -8, 0, 0 }, Cabeza = { 8, 0, 0 }, Mandibulas = 90, Antenas = { 45, 0, 0 }, Patas3 = { -8, -24, 0 } } },
+		-- se agacha, sale de nariz para arriba, se estira a medio vuelo y baja de nariz (en el aire de 0.12 a 0.82)
+		brinco = {
+			mantiene = true, suave = true,
+			{ 0 },
+			{ 0.12, Cuerpo = { 0, -0.45, 0.6, 5, 0, 0 }, Mandibulas = 90, Antenas = { 12, 0, 0 }, Patas1 = { 0, 0, 8 }, Patas2 = { 0, 0, 12 }, Patas3 = { -5, 0, 14 } },
+			{ 0.26, Cuerpo = { 0, 0, 0, 15, 0, 0 }, Cabeza = { 6, 0, 0 }, Mandibulas = 90, Antenas = { 34, 0, 0 }, Patas1 = { 0, 10, 10 }, Patas2 = { 0, -10, 4 }, Patas3 = { -14, -24, 4 } },
+			{ 0.52, Cuerpo = { 0, 0, 0, 4, 0, 0 }, Cabeza = { 4, 0, 0 }, Gaster = { 6, 0, 0 }, Mandibulas = 90, Antenas = { 50, 0, 0 }, Patas1 = { 0, 16, 16 }, Patas2 = { 0, -16, 8 }, Patas3 = { -12, -32, 2 } },
+			{ 0.82, Cuerpo = { 0, 0, 0, -10, 0, 0 }, Cabeza = { 9, 0, 0 }, Gaster = { -6, 0, 0 }, Mandibulas = 90, Antenas = { 40, 0, 0 }, Patas1 = { 0, 12, 4 }, Patas2 = { 0, 0, 0 }, Patas3 = { -6, -12, 0 } },
+		},
+		-- cayó sin atinar: amortigua y cierra las pinzas
+		cae = {
+			suave = true, entra = 0.07,
+			{ 0, Cuerpo = { 0, -0.35, 0, -4, 0, 0 }, Mandibulas = 90, Antenas = { 20, 0, 0 }, Patas = { 0, 0, 10 } },
+			{ 0.1, Cuerpo = { 0, -0.5, -0.2, -2, 0, 0 }, Cabeza = { 5, 0, 0 }, Gaster = { -8, 0, 0 }, Mandibulas = 70, Patas = { 0, 0, 14 } },
+			{ 0.24, Cuerpo = { 0, 0.08, 0, 1, 0, 0 }, Mandibulas = 12 },
+			{ 0.38 },
+		},
 		cerron = { { 0, Mandibulas = 90 }, { 0.04, Mandibulas = 0, Cuerpo = { 0, 0.1, -0.9, -8, 0, 0 }, Cabeza = { -8, 0, 0 }, Patas1 = { 9, 0, 4 } }, { 0.15, Mandibulas = 6, Cuerpo = { 0, 0.5, 0.8, 16, 0, 0 }, Cabeza = { 16, 0, 0 }, Antenas = { 40, 0, 0 }, Patas1 = { 20, 0, 0 }, Patas3 = { -14, 0, 6 } }, { 0.5 } },
 	},
 	fx = {
@@ -149,18 +165,20 @@ return {
 	},
 	habilidades = {
 		{ nombre = "Brinco de mandíbula", texto = "Un brinco hacia donde miras, con las pinzas abiertas. Si encuentra a una enemiga, se cierran: 28 / 38 / 50 y la avienta (solo a una). Recarga 6 s si atina y 4 s si falla. La Supermajor hace 25 más si la estrella contra un muro.",
-			espera = ATINA, carga = 0.12, ocupa = 0.8, mueve = true, pose = "brinco", rango = 17,
+			espera = ATINA, carga = 0.12, ocupa = 1.15, mueve = true, pose = "brinco", rango = 34,
 			aviso = function(A, u) A.sonido("aguijon", u, 0.6) end,
 			usar = function(A, u, n)
 				local presa
 				local serie = u.serie
-				A.ocupar(u, TARDA + 0.1)
+				A.ocupar(u, TARDA + 0.15)
 				A.fx("polvo", { pos = A.pies(u), n = 8 })
 				A.sonido("cavar", u, 1.4)
 				local dir, antes = A.mira(u), A.pos(u)
 				A.colar(u, true) -- no se queda parada encima de nadie; los muros sí la paran
-				A.saltar(u, A.frente(u, LARGO[n]), TARDA)
-				A.durante(u, TARDA + 0.08, 0.03, function()
+				local cae, piso = A.frente(u, LARGO[n]), A.pies(u).Y
+				cae = Vector3.new(cae.X, math.min(cae.Y, piso + 6), cae.Z) -- si enfrente hay un muro no se trepa de un brinco: ahí choca
+				A.saltar(u, cae, TARDA, nil, ALTO)
+				A.durante(u, TARDA + 0.15, 0.03, function()
 					presa = enCamino(A, u, antes, dir)
 					antes = A.pos(u)
 					return presa ~= nil or A.presa(u)
@@ -168,7 +186,7 @@ return {
 				if u.serie == serie and not u.agarre then A.separar(u) end
 				if not A.viva(u) or u.serie ~= serie then return end
 				if not presa or A.presa(u) then
-					A.pose(u, nil)
+					A.pose(u, if presa or A.presa(u) then nil else "cae")
 					return FALLA
 				end
 				A.mover(u, dir * -16 - Vector3.new(0, 12, 0), 0.2) -- el chasquido la echa para atrás, como a las de verdad
