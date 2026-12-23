@@ -18,6 +18,7 @@ local function remoto(nombre)
 end
 local Morder, Evolucionar, Aviso, Golpe = remoto("Morder"), remoto("Evolucionar"), remoto("Aviso"), remoto("Golpe")
 local Cavar, Poner, Rompio = remoto("Cavar"), remoto("Poner"), remoto("Rompio")
+local Elegir = remoto("Elegir")
 Mundo.construir()
 remotos.Parent = RS
 
@@ -383,11 +384,6 @@ Evolucionar.OnServerEvent:Connect(function(jugador)
 end)
 
 local function entrar(jugador)
-	local n = { 0, 0 }
-	for _, j in Players:GetPlayers() do
-		local c = j:GetAttribute("Colonia")
-		if c then n[c] += 1 end
-	end
 	local marcador = Instance.new("Folder")
 	marcador.Name = "leaderstats"
 	for _, nombre in { "Bajas", "ADN" } do
@@ -399,9 +395,19 @@ local function entrar(jugador)
 	jugador:SetAttribute("ADN", 0)
 	jugador:SetAttribute("Tierra", 0)
 	jugador:SetAttribute("Forma", 1)
-	jugador:SetAttribute("Colonia", if n[1] <= n[2] then 1 else 2)
+end -- sin Colonia no aparece: la elige en la pantalla de Equipo
+
+-- elige una sola vez, y solo si queda lugar
+Elegir.OnServerEvent:Connect(function(jugador, c)
+	if (c ~= 1 and c ~= 2) or jugador:GetAttribute("Colonia") or not jugador:GetAttribute("Forma") then return end
+	local n = 0
+	for _, j in Players:GetPlayers() do
+		if j:GetAttribute("Colonia") == c then n += 1 end
+	end
+	if n >= Config.HORMIGAS_POR_COLONIA then return end
+	jugador:SetAttribute("Colonia", c)
 	if jugando then aparecer(jugador) end
-end
+end)
 
 ---------------------------------------------------------------- NPC
 local function crearNPC(nombre, tipo, forma, escala, color, pos, datos)
@@ -456,6 +462,7 @@ end
 
 local function crearBot(c, r)
 	if r ~= ronda then return end
+	if cupos[c] > botsQueTocan(c) then cupos[c] -= 1 return end -- una persona ya tomó su lugar
 	-- conforme avanza la partida salen bots más grandes
 	local avance = 1 - math.clamp((RS:GetAttribute("Tiempo") or Config.DURACION_PARTIDA) / Config.DURACION_PARTIDA, 0, 1)
 	local suerte = rng:NextNumber()
@@ -481,7 +488,6 @@ local function crearBot(c, r)
 		u.modelo:Destroy()
 		task.wait(1.5)
 		if r ~= ronda then return end
-		if cupos[c] > botsQueTocan(c) then cupos[c] -= 1 return end -- entró una persona: le deja su lugar
 		crearBot(c, r)
 	end)
 end

@@ -22,6 +22,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `PruebasMundo.lua` | ModuleScript, ServerScriptService | Pruebas de `Mundo` en modo Edit |
 | `Cliente.lua` | LocalScript, StarterPlayerScripts | Controles, interfaz, sonido y animación |
 | `MuerteHormiga.lua` | LocalScript, StarterPlayerScripts | Patas recogidas, sonido y desvanecimiento al morir. También calla los sonidos de fábrica de Roblox |
+| `Equipo.lua` | LocalScript, StarterPlayerScripts | Pantalla para elegir colonia al entrar. Sin elegir no apareces |
 | `Cielo.lua` | LocalScript, StarterPlayerScripts | Día y noche según `Tiempo`, luz pareja y niebla solo en el exterior (`Config.CIELO`) |
 | `Nidos.lua` | Script, ServerScriptService | Adorno de los hormigueros: entrada, rampa, raíces, cama de la reina. Nada choca |
 | `Crias.lua` | Script, ServerScriptService | Montones de huevos, larvas y capullos en la cría y junto a la reina (lista `MONTONES`) |
@@ -39,6 +40,7 @@ RemoteEvents en `ReplicatedStorage.Remotos`, creados por `Servidor.lua`:
 | `Morder` | cliente a servidor | ninguno |
 | `Evolucionar` | cliente a servidor | ninguno |
 | `Cavar`, `Poner` | cliente a servidor | `Vector3`, centro del cubo. El servidor los ignora con `Config.EXCAVAR = false` |
+| `Elegir` | cliente a servidor | 1 o 2, la colonia. Solo cuenta la primera vez y si hay lugar |
 | `Aviso` | servidor a cliente | texto, `Color3` |
 | `Golpe` | servidor a cliente | modelo, cantidad, jugador que pegó (o nil), `Vector3` de quien pegó, si fue por la espalda |
 | `Rompio` | servidor a cliente | `Vector3`, `Color3` |
