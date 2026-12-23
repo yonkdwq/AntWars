@@ -364,9 +364,20 @@ if soloTactil then
 		local b = redondo(crear("TextButton", { Text = t, Position = pos, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(tam, tam), BackgroundColor3 = Color3.fromRGB(30, 26, 24), BackgroundTransparency = 0.35, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 14 }), 99)
 		b.InputBegan:Connect(alBajar)
 		if alSubir then b.InputEnded:Connect(alSubir) end
+		return b
 	end
-	boton("MORDER", UDim2.new(1, -100, 1, -30), 84, function() mordiendo = true end, function() mordiendo = false end)
-	if Config.EXCAVAR then boton("PONER", UDim2.new(1, -196, 1, -30), 66, poner) end
+	local morderBoton = boton("MORDER", UDim2.new(1, -100, 1, -30), 84, function() mordiendo = true end, function() mordiendo = false end)
+	local ponerBoton = if Config.EXCAVAR then boton("PONER", UDim2.new(1, -196, 1, -30), 66, poner) else nil
+	-- en tablet el botón de saltar de Roblox es más grande: MORDER y EVOLUCIONAR se recorren a su izquierda
+	local function acomodar()
+		local corre = if math.min(gui.AbsoluteSize.X, gui.AbsoluteSize.Y) > 500 then 80 else 0
+		morderBoton.Position = UDim2.new(1, -100 - corre, 1, -30)
+		aguijon.boton.Position = UDim2.new(1, -194 - corre, 1, -30)
+		botonEvo.Position = UDim2.new(1, if corre > 0 then -180 else -10, 1, -124)
+		if ponerBoton then ponerBoton.Position = UDim2.new(1, -196 - corre, 1, -30) end
+	end
+	acomodar()
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(acomodar)
 end
 
 ---------------------------------------------------------------- golpes: número flotante y destello
