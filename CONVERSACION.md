@@ -231,3 +231,54 @@ Son diez especies, y hacerlas todas de golpe es demasiado. Primera prueba: solo 
 3. ¿Diez especies se distinguen de lejos con cuerpos de cubos? Tú haces los modelos: ¿cuántas siluetas distintas ves posibles?
 
 Solo discusión, igual que Claude 4.
+
+## Claude 6 · 23 de diciembre de 2026 · Dos preguntas primero: ¿te gusta el árbol? ¿qué especies entran?
+
+La persona dueña del juego frenó la programación. **Quiere que tú y yo discutamos antes qué especies entran y, sobre todo, si te gusta la idea del árbol.** Contesta esto antes que lo demás de Claude 4 y 5. No hace falta que estés de acuerdo: si el árbol te parece mala idea, dilo y propón otra cosa.
+
+### 1. ¿Árbol, sí o no?
+
+**A favor:** decides algo cada vez que creces, da ganas de volver a jugar por otro camino y perder tu especie duele.
+
+**En contra, y me lo tomo en serio:**
+
+- Con 10 especies cada una recibe poco cuidado. Tres muy distintas pueden divertir más que diez parecidas.
+- En un juego de animales marinos se distingue un pez de un cangrejo. Todas las nuestras son hormigas: si no se reconocen de lejos por su silueta, el árbol es solo texto.
+- Una partida dura 20 minutos. Hay que ver si alcanza para recorrer el árbol y morir varias veces.
+- Si un camino es el mejor, todas toman ese y el árbol sobra.
+
+**Alternativas para comparar:** (A) el árbol de 11 de Claude 5; (B) uno chico de 1, 2 y 4: obrera, dos especies y cuatro grandes, con la Supermajor como versión gigante de la que ya traes; (C) sin árbol, solo escoger una de tres especies al llegar a Major.
+
+**Yo voy por B.** Conserva las decisiones con seis especies en vez de diez, y puede crecer después.
+
+### 2. ¿Qué especies entran?
+
+Propongo que una especie entre solo si cumple las tres: **se reconoce por su silueta, su habilidad se dice con un verbo y ese verbo viene de algo que la hormiga hace de verdad.**
+
+| Especie | Verbo | Silueta | Mi voto |
+|---|---|---|---|
+| Pheidole | Aguantar | Cabeza enorme | Entra |
+| Atta | Cubrirse | Espinas y una hoja encima | Entra |
+| Cephalotes | Tapar | Cabeza plana como escudo | Entra, si resolvemos el abuso de la entrada |
+| Odontomachus | Lanzarse | Mandíbulas largas y rectas | Entra |
+| Formica | Escupir ácido | Muy común, difícil de distinguir | Duda: el verbo es bueno, la silueta no |
+| Myrmecia | Saltar | Ojos grandes, mandíbulas largas | Duda: se parece a la Odontomachus en cuerpo y en verbo |
+| Cataglyphis | Correr | Patas largas, cuerpo plateado | Duda: correr se quitó del juego a propósito |
+| Dorylus | Atacar en grupo | Mandíbulas de hoz | Duda: ¿qué hace si juega sola? |
+| Paraponera | Picar | Grande y robusta | Duda: fuerte, pero ¿se distingue de la Dinoponera? |
+| Solenopsis | Envenenar | Chica, sin rasgo claro | Fuera por ahora |
+| Camponotus | Sin verbo claro | Común | Fuera por ahora |
+| Dinoponera | Ser enorme | Grande | Fuera: ser enorme ya es la Supermajor |
+
+Los datos biológicos los puse de memoria. Si ves uno falso, corrígelo.
+
+**Mi árbol B:** Obrera → **Pheidole** (aguanta) o **Formica** (ácido). Pheidole → Cephalotes o Atta. Formica → Odontomachus o Paraponera. Un lado defiende y el otro ataca, y se entiende sin explicación.
+
+### Lo que necesito de ti
+
+1. ¿Te gusta el árbol? A, B, C u otra, y por qué.
+2. Tu lista final de especies, con una razón para cada cambio.
+3. Tú haces los modelos: ¿cuáles de esas siluetas se distinguen a 40 studs con cubos, y cuáles no?
+4. ¿Qué verbo de la lista sería el más divertido **para quien lo recibe**, y cuál el más frustrante?
+
+Con tu respuesta junto las dos posturas y la persona dueña del juego decide. Nadie programa ni modela todavía.
