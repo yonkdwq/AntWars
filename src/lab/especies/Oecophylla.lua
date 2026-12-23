@@ -95,7 +95,7 @@ return {
 	nombre = "Hormiga tejedora", cientifico = "Oecophylla smaragdina", rol = "Control",
 	lema = "Cose a dos enemigas juntas y cierra un nido de hojas alrededor.",
 	real = "Vive en los árboles, dentro de hojas vivas. Las obreras se agarran de la cintura unas a otras y hacen cadenas para doblar la hoja. Luego la cosen moviendo a sus larvas de un lado a otro, porque solo ellas sueltan seda.",
-	stats = { vida = 0.85, dano = 0.88, velocidad = 1.15, alcance = 1.1, escala = 0.98 },
+	stats = { vida = 0.92, dano = 0.94, velocidad = 1.15, alcance = 1.1, escala = 0.98 },
 	salto = 1.3,
 	crece = { Cabeza = { 0.94, 1, 1.07, 1.14 }, MandibulaD = { 0.95, 1, 1.08, 1.15 } },
 	articulaciones = {

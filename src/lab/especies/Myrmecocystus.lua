@@ -55,7 +55,7 @@ return {
 	nombre = "Hormiga mielera", cientifico = "Myrmecocystus mexicanus", rol = "Apoyo",
 	lema = "Guarda miel en la barriga y la reparte de boca en boca.",
 	real = "Vive en zonas secas de México y Estados Unidos. Algunas obreras, las repletas, cuelgan del techo del nido con el abdomen hinchado de líquido dulce y lo devuelven boca a boca cuando falta comida. En México se comen desde hace siglos.",
-	stats = { vida = 0.95, dano = 0.65, velocidad = 1.05, espera = 0.95, escala = 0.95 },
+	stats = { vida = 1.02, dano = 0.7, velocidad = 1.05, espera = 0.95, escala = 0.95 },
 	crece = { Cabeza = { 0.95, 1, 1.05, 1.08 } },
 	padres = { Media = "Gaster", Llena = "Gaster", Repleta = "Gaster" },
 	ocultos = { "Media", "Llena", "Repleta" },

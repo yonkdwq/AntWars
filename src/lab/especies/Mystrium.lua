@@ -8,7 +8,7 @@ return {
 	nombre = "Hormiga Drácula", cientifico = "Mystrium camillae", rol = "Asesina",
 	lema = "Truena las pinzas como dedos y se bebe a la que quede mareada.",
 	real = "Aprieta las puntas de sus mandíbulas una contra otra hasta que resbalan, como al tronar los dedos: es uno de los movimientos más rápidos que se han medido en un animal. Las adultas se alimentan de la hemolinfa de sus propias larvas: les hacen un hoyito y beben sin matarlas.",
-	stats = { vida = 0.95, dano = 1.1, velocidad = 0.95, espera = 1.05, escala = 0.9 },
+	stats = { vida = 0.9, dano = 1.04, velocidad = 0.95, espera = 1.05, escala = 0.9 },
 	crece = { Cabeza = { 0.9, 1, 1.12, 1.24 }, Mandibula = { 0.9, 1, 1.06, 1.12 } },
 	articulaciones = {
 		Cabeza = { 0, 1.5, -1.1 }, Gaster = { 0, 1.35, 1.5 }, Cola = { 0, 1.4, 2.9 },

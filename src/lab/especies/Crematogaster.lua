@@ -31,7 +31,7 @@ return {
 	nombre = "Hormiga acróbata", cientifico = "Crematogaster scutellaris", rol = "Control",
 	lema = "Pega con la cola, y su cola llega a todos lados.",
 	real = "Tiene el abdomen en forma de corazón y lo levanta sobre la cabeza cuando se alarma. Su cintura se une por arriba del abdomen, así que puede apuntarlo casi a cualquier lado. Su aguijón termina en espátula: más que picar, embarra veneno espumoso.",
-	stats = { vida = 0.94, dano = 0.88, velocidad = 1.1, espera = 0.9, escala = 0.95 },
+	stats = { vida = 1, dano = 0.92, velocidad = 1.1, espera = 0.9, escala = 0.95 },
 	salto = 1.35,
 	crece = { Cabeza = { 0.95, 1, 1.08, 1.16 }, Gaster = { 0.92, 0.98, 1.04, 1.1 } },
 	articulaciones = {

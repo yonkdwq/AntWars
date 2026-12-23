@@ -17,7 +17,7 @@ return {
 	nombre = "Marabunta africana", cientifico = "Dorylus", rol = "Control",
 	lema = "No te ve. Tampoco te suelta.",
 	real = "Es ciega: se guía por el olor y el tacto. Marcha en columnas de millones, con las soldado a los lados en guardia y los sables abiertos. Muerde tan fuerte que no suelta ni muerta: en África oriental se ha usado su mordida para cerrar heridas, quitándole el cuerpo y dejando la cabeza como puntada.",
-	stats = { vida = 1.05, dano = 1.1, velocidad = 0.95, espera = 1.15, alcance = 1.2 },
+	stats = { vida = 1.14, dano = 1.16, velocidad = 0.95, espera = 1.15, alcance = 1.2 },
 	crece = { Cabeza = { 0.68, 1, 1.18, 1.38 }, Mandibula = { 0.6, 1, 1.05, 1.1 } },
 	articulaciones = {
 		Cabeza = { 0, 1.5, -1.15 }, Gaster = { 0, 1.35, 1.6 }, Cola = { 0, 1.4, 3.1 },

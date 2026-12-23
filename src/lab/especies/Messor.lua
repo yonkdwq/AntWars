@@ -122,7 +122,7 @@ return {
 	nombre = "Hormiga cosechadora", cientifico = "Messor barbarus", rol = "Tiradora",
 	lema = "Te tira la semilla... y con la que sobra hace pan.",
 	real = "Vive de semillas: hace caminos larguísimos para cargarlas y las guarda en graneros bajo tierra. Las grandes tienen una cabeza roja enorme, llena de músculo, para partirlas. Mastican el grano con saliva hasta hacer una pasta que se conoce como pan de hormiga.",
-	stats = { vida = 1.08, dano = 1.06, velocidad = 0.88, espera = 1.1 },
+	stats = { vida = 1.14, dano = 1.1, velocidad = 0.88, espera = 1.1 },
 	lejos = 17,
 	crece = { Cabeza = { 0.78, 1, 1.28, 1.52 }, Gaster = { 1.05, 1, 0.98, 0.96 } },
 	articulaciones = {

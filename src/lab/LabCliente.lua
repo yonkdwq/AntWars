@@ -627,11 +627,19 @@ boton({ Name = "Curar", Text = "Curarme", LayoutOrder = sigue(), Size = UDim2.ne
 local rivalTexto = letra({ LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, 18), Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = Color3.fromRGB(255, 205, 110) }, caja)
 filaFormas("rivalForma")
 local pelea = boton({ Name = "Rival", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, 28) }, caja, function() Pide:FireServer("rival") end)
-boton({ Name = "Batalla", Text = "Batalla 6 contra 6 al azar", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, 28), BackgroundColor3 = Color3.fromRGB(160, 90, 40) }, caja, function() Pide:FireServer("batalla") end)
+-- al viajar, la cámara queda detrás de la hormiga y no viendo al lado contrario
+local function viajar(donde)
+	Pide:FireServer(donde)
+	task.delay(0.35, function()
+		local r = yo.Character and yo.Character:FindFirstChild("HumanoidRootPart")
+		if r then workspace.CurrentCamera.CFrame = CFrame.lookAt(r.Position - r.CFrame.LookVector * 16 + Vector3.new(0, 8, 0), r.Position) end
+	end)
+end
+boton({ Name = "Batalla", Text = "Batalla 6 contra 6 al azar", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, 28), BackgroundColor3 = Color3.fromRGB(160, 90, 40) }, caja, function() viajar("batalla") end)
 do
 	local fila = crear("Frame", { LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, 28), BackgroundTransparency = 1 }, caja)
-	boton({ Name = "Inicio", Text = "Ir al centro", Size = UDim2.new(0.5, -3, 1, 0) }, fila, function() Pide:FireServer("inicio") end)
-	boton({ Name = "Museo", Text = "Ir al museo", Size = UDim2.new(0.5, -3, 1, 0), Position = UDim2.new(0.5, 3, 0, 0) }, fila, function() Pide:FireServer("museo") end)
+	boton({ Name = "Inicio", Text = "Ir al centro", Size = UDim2.new(0.5, -3, 1, 0) }, fila, function() viajar("inicio") end)
+	boton({ Name = "Museo", Text = "Ir al museo", Size = UDim2.new(0.5, -3, 1, 0), Position = UDim2.new(0.5, 3, 0, 0) }, fila, function() viajar("museo") end)
 end
 local dano = letra({ LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, 18), TextSize = 13, TextColor3 = Color3.fromRGB(255, 160, 130), Text = "" }, caja)
 -- en pantallas chicas el panel se encoge

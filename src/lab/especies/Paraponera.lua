@@ -48,7 +48,7 @@ return {
 	nombre = "Hormiga bala", cientifico = "Paraponera clavata", rol = "Cazadora",
 	lema = "Un piquete. El dolor regresa cuando ya lo habías olvidado.",
 	real = "Vive en las selvas de Centro y Sudamérica. Su piquete es de los más dolorosos que se conocen: el dolor llega en oleadas y puede durar un día. Cuando la molestan frota partes de su cuerpo y chilla, y ese aviso se alcanza a oír.",
-	stats = { vida = 1.15, dano = 1.12, velocidad = 0.92, espera = 1.2, escala = 1.08 },
+	stats = { vida = 1.22, dano = 1.2, velocidad = 0.92, espera = 1.2, escala = 1.08 },
 	crece = { Cabeza = { 0.96, 1, 1.04, 1.08 }, Gaster = { 1, 1, 1.02, 1.05 } }, -- las obreras cambian de tamaño, casi no de forma
 	articulaciones = {
 		Cabeza = { 0, 1.8, -1.2 }, Gaster = { 0, 1.6, 1.85 }, Cola = { 0, 1.75, 3.1 },

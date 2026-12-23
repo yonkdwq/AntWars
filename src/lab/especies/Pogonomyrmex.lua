@@ -83,7 +83,7 @@ return {
 	nombre = "Cosechadora de Maricopa", cientifico = "Pogonomyrmex maricopa", rol = "Tiradora",
 	lema = "Te ciega con arena, te pica una vez y se sienta a contar.",
 	real = "Vive en los desiertos de Arizona y el norte de México. Cosecha semillas y acarrea arena con la barba de pelos que tiene bajo la cabeza. Su veneno está entre los más tóxicos que se han medido en un insecto.",
-	stats = { vida = 0.92, dano = 0.85, velocidad = 0.97, espera = 1.05 },
+	stats = { vida = 1, dano = 0.94, velocidad = 0.97, espera = 1.05 },
 	lejos = 22,
 	crece = { Cabeza = { 0.98, 1.02, 1.08, 1.14 } },
 	articulaciones = {
