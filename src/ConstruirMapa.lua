@@ -11,12 +11,12 @@ local L = game.Lighting
 -- luz de día para la vista previa; en el juego la mueve Cielo.lua con los mismos números
 local C = require(game.ReplicatedStorage.Config:Clone()).CIELO
 local D = C.deDia
-L.ClockTime, L.Brightness, L.Ambient, L.OutdoorAmbient, L.ShadowSoftness = D.hora, D.sol, C.adentro, D.afuera, 0.4
+L.ClockTime, L.Brightness, L.Ambient, L.OutdoorAmbient, L.ShadowSoftness = D.hora, D.sol, C.adentro, D.afuera, 0.65
 local aire = L:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere", L)
 aire.Density, aire.Offset, aire.Haze, aire.Glare, aire.Color, aire.Decay = D.niebla, 0, D.bruma, 0, D.aire, D.fondo
 local tinte = L:FindFirstChild("Guerra") or Instance.new("ColorCorrectionEffect")
 tinte.Name = "Guerra"
-tinte.Saturation, tinte.Contrast, tinte.TintColor = -0.12, 0.05, D.tinte
+tinte.Saturation, tinte.Contrast, tinte.TintColor = -0.12, 0.035, D.tinte
 tinte.Parent = L
 local dof = L:FindFirstChildOfClass("DepthOfFieldEffect")
 if dof then dof.Enabled = false end

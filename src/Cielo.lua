@@ -39,9 +39,10 @@ if workspace:FindFirstChild("Mapa") then vigilar(workspace.Mapa) end
 -- la niebla es solo del exterior: se va al bajar de la superficie y regresa al salir
 local function exterior()
 	local camara = workspace.CurrentCamera
-	return if camara then pasar(camara.CFrame.Position.Y, -9, -1) else 1
+	return if camara then pasar(camara.CFrame.Position.Y, -14, 0) else 1
 end
 
+L.ShadowSoftness = 0.65
 local n, f
 while true do
 	local meta = oscuridad()
@@ -54,6 +55,6 @@ while true do
 	L.Ambient, L.OutdoorAmbient = C.adentro, D.afuera:Lerp(N.afuera, n)
 	aire.Density, aire.Haze, aire.Offset, aire.Glare = entre("niebla") * f, entre("bruma") * f, 0, 0
 	aire.Color, aire.Decay = D.aire:Lerp(N.aire, n), D.fondo:Lerp(N.fondo, n)
-	tinte.Saturation, tinte.Contrast, tinte.TintColor = -0.12, 0.05, D.tinte:Lerp(N.tinte, n)
+	tinte.Saturation, tinte.Contrast, tinte.TintColor = -0.12, 0.035, D.tinte:Lerp(N.tinte, n * f)
 	task.wait(0.1)
 end
