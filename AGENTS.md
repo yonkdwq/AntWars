@@ -15,7 +15,6 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Cuerpos.lua` | ModuleScript, ServerScriptService | Modelos de hormigas, reina y bichos |
 | `Moldes.lua` | ModuleScript, ServerScriptService | Generado desde `modelos/` con `herramientas/GenerarMoldes.ps1`. No editar a mano |
 | `Piezas.lua` | ModuleScript, ServerScriptService | Generado igual que `Moldes.lua`: pasto, tronco, piedra, flor, hongo y trébol. No editar a mano |
-| `Siluetas.lua` | ModuleScript, ServerScriptService | La araña. También trae hormigas simples que no se usan: a la persona dueña del juego no le gustaron (`Config.HORMIGAS_SIMPLES = false`) |
 | `Tierra.lua` | ModuleScript, ServerScriptService | Tierra floja: tapón de cada salida, túneles de la cueva a las despensas, telaraña y paso estrecho |
 | `Tutorial.lua` | ModuleScript, ReplicatedStorage | Misiones, luces guía y tarjeta de ayuda |
 | `Servidor.lua` | Script, ServerScriptService | Rondas, combate, ADN, jugadores, bots, reinas |
@@ -62,7 +61,10 @@ Atributos que el cliente puede leer. Solo el servidor los escribe:
 - Los rayos que buscan piso o pared incluyen `workspace.Mundo` y `workspace.Terrain`. Las piezas sólidas van en `Mundo`.
 - Los desvíos (cueva, montaña, tronco) usan `Config.DESVIOS` para su color y `solo(...)` para lo que existe una sola vez. Lo escrito con `P(u, v)` se mide desde el centro: al cambiar `Config.ANCHO` solo se mueven los nidos.
 - La tierra floja (piezas `Floja`, dentro de `workspace.Mundo`) es lo único que se rompe, con la misma mordida. `Config.subida` la ignora para que nadie la trepe, y `nuevaRonda` la arma después de `Nidos` y `Crias`, porque ellos colocan adornos con rayos.
-- Los túneles no se rompen mientras viva la araña (`Config.ARANAS`). Las Majors y Supermajors usan el grupo de colisión `HormigasGrandes`, que choca con `Estrecho`.
+- Los túneles no se rompen mientras viva la araña (`Config.ARANAS`). Las Majors y Supermajors usan los grupos de colisión `Grande1` y `Grande2`, que chocan con `Estrecho`.
+- Los insectos son sólidos: cada cuerpo choca con el `Casco` (caja invisible) de los demás, menos con el de su propia colonia, para no tapar los túneles. Después de `Cuerpos.vestir` hay que llamar `Cuerpos.agrupar`. El casco llega hasta el piso: si queda un hueco, las chicas se cuelan por debajo.
+- La salida va rellena de tierra a lo hondo (`rellenar`) y se desprende capa por capa, pareja. No cavarla donde se muerde: se probó y los bots se atoraban.
+- Los hongos se vuelven sólidos al final, con `Mundo.endurecerHongos`, y pasan a `workspace.Mundo`.
 - Los escarabajos atacan a la jugadora que se acerca (`Config.ZONA_ALERTA`); a los bots no.
 - La capa 1 es la superficie y el número crece hacia abajo.
 - El plano se escribe para la colonia 1. La colonia 2 es el mismo girado 180 grados.

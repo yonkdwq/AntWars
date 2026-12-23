@@ -18,7 +18,6 @@ Config.COMIDAS = 22
 Config.VIDA_REINA = 1500
 Config.REINA_VISTA = 45 -- studs en los que nota enemigas y voltea hacia donde hay más
 Config.REINA_GIRO = 75 -- grados por segundo
-Config.HORMIGAS_SIMPLES = false -- true usa las hormigas de Siluetas.lua en vez de Moldes.lua; la araña siempre sale de Siluetas
 Config.MODELOS_NUEVOS = true -- false regresa las hormigas de piezas simples
 
 Config.CUERPO = 5.5 -- segundos que el cuerpo se queda en el piso
@@ -156,7 +155,7 @@ Config.ARANAS = { solo(P(0, 0, 5)) } -- cueva
 -- Tierra que se rompe a mordidas (ver Tierra.lua). "vida" se gasta con el número "cava" de cada forma
 Config.TIERRA_FLOJA = {
 	derrumbe = 0.52, -- cuando queda esta parte (ya cayó la capa de enfrente), lo demás se cae solo
-	salida = { donde = 0.6, vida = 60, porJugadora = 35, maximo = 20 }, -- "maximo": a los tantos segundos se abre sola
+	salida = { donde = 0.62, lado = 5, capas = 8, vida = 230, porJugadora = 100, derrumbe = 0.25, maximo = 45 }, -- "capas": qué tan hondo es el relleno; "maximo": a los tantos segundos se abre sola
 	tunel = { vida = 150, boca = P(-6.4, 5.7), hacia = P(-14, 9.5), estrecho = P(-25.5, 9.9), sale = P(-29.5, 8.6) },
 }
 Config.LUCES_NEUTRALES = { P(-4.5, 3, 5), P(2, 5.5, 5), P(-7, 17, 0) }Config.RADIO_PASTO = 15 -- studs desde el centro de cada mata donde una hormiga queda escondida

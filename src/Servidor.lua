@@ -81,6 +81,7 @@ local function registrar(modelo, datos)
 	unidades[modelo] = datos
 	modelo:SetAttribute("Colonia", datos.colonia)
 	modelo:SetAttribute("Tipo", datos.tipo)
+	Cuerpos.agrupar(modelo, datos.colonia, datos.forma)
 	modelo.Destroying:Connect(function() unidades[modelo] = nil end)
 	return datos
 end
@@ -94,7 +95,7 @@ local function tumbar(u)
 	local s = u.modelo:GetAttribute("Escala") or 1
 	local t = workspace:Raycast(u.raiz.Position, Vector3.new(0, -40, 0), rayoSuelo)
 	u.raiz.Anchored = true
-	for _, n in { "HumanoidRootPart", "UpperTorso" } do
+	for _, n in { "HumanoidRootPart", "UpperTorso", "Casco" } do
 		local p = u.modelo:FindFirstChild(n)
 		if p then p.CanCollide = false end
 	end
@@ -338,6 +339,7 @@ local function aplicarForma(jugador, u, forma)
 	u.forma = forma
 	jugador:SetAttribute("Forma", forma)
 	Cuerpos.vestir(u.modelo, "hormiga", forma, f.escala, Config.COLONIAS[u.colonia].color)
+	Cuerpos.agrupar(u.modelo, u.colonia, forma)
 	u.hum.WalkSpeed = f.velocidad
 	u.hum.MaxHealth = f.vida
 	u.hum.Health = f.vida
@@ -614,9 +616,12 @@ local function pensarBicho(u)
 	if u.dano and not (agresor and not agresor.muerta and agresor.raiz.Parent and (u.golpes[agresor] or 0) > (u.calma or 0)) then agresor = intrusa(u) end
 	if agresor and u.dano then
 		if lejos < zona and plano(agresor.raiz.Position - u.casa).Magnitude < zona + 10 then
-			-- se para a la orilla del cuerpo, no debajo
+			-- se para cuando su cabeza llega a la otra, y si la tiene encimada retrocede
 			local d = plano(agresor.raiz.Position - u.raiz.Position)
-			u.hum:MoveTo(if d.Magnitude < alcance - 3 + radio(agresor) then u.raiz.Position else agresor.raiz.Position)
+			local casco = u.modelo:FindFirstChild("Casco")
+			local tope = radio(agresor) + (if casco then casco.Size.Z / 2 - u.raiz.CFrame:PointToObjectSpace(casco.Position).Z else alcance - 3)
+			local atras = if d.Magnitude > 0.1 then d.Unit else u.raiz.CFrame.LookVector
+			u.hum:MoveTo(if d.Magnitude < tope - 1.5 then u.raiz.Position - atras * 5 elseif d.Magnitude < tope + 0.5 then u.raiz.Position else agresor.raiz.Position)
 			if (agresor.raiz.Position - u.raiz.Position).Magnitude < alcance + radio(agresor) then
 				if d.Magnitude > 0.1 then u.raiz.CFrame = CFrame.lookAt(u.raiz.Position, u.raiz.Position + d) end
 				morderNPC(u, agresor, b.espera or 1, alcance)
@@ -739,6 +744,7 @@ local function nuevaRonda()
 	Mundo.restaurar()
 	-- los adornos se colocan con rayos: que terminen antes de tapar la salida
 	for _, n in { "InteriorNidos", "Crias" } do workspace.Mapa:WaitForChild(n, 4) end
+	Mundo.endurecerHongos()
 	local cuantas = { 0, 0 }
 	for _, j in Players:GetPlayers() do
 		local c = j:GetAttribute("Colonia")

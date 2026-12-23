@@ -4,20 +4,30 @@ local CollectionService = game:GetService("CollectionService")
 
 local Config = require(game.ReplicatedStorage.Config)
 local Moldes = require(script.Parent.Moldes)
-local Siluetas = require(script.Parent.Siluetas)
 
 local Cuerpos = {}
 local GRUPO = "Hormigas"
 PhysicsService:RegisterCollisionGroup(GRUPO)
 PhysicsService:CollisionGroupSetCollidable(GRUPO, GRUPO, false)
--- Majors y Supermajors chocan además con los pasos estrechos
-local GRANDES = "HormigasGrandes"
-PhysicsService:RegisterCollisionGroup(GRANDES)
-PhysicsService:CollisionGroupSetCollidable(GRANDES, GRANDES, false)
-PhysicsService:CollisionGroupSetCollidable(GRANDES, GRUPO, false)
+-- pasos estrechos: solo detienen a Majors y Supermajors (grupos "Grande")
 PhysicsService:RegisterCollisionGroup("Estrecho")
 PhysicsService:CollisionGroupSetCollidable("Estrecho", GRUPO, false)
 PhysicsService:CollisionGroupSetCollidable("Estrecho", "Default", false)
+-- Insectos sólidos: cada quien choca con el casco de los demás, menos con el de su propia colonia (se taparían los túneles).
+-- Cuerpo = lo que camina y toca el mapa; Casco = caja invisible del tamaño del modelo, que no toca el mapa.
+-- El número es la colonia; 0 son los bichos.
+local PROPIOS = { "Cuerpo0", "Cuerpo1", "Cuerpo2", "Grande1", "Grande2", "Casco0", "Casco1", "Casco2" }
+for _, n in PROPIOS do PhysicsService:RegisterCollisionGroup(n) end
+for i, a in PROPIOS do
+	for j = i, #PROPIOS do
+		local b = PROPIOS[j]
+		local choca = a:sub(1, 5) ~= "Casco" and b:sub(1, 5) == "Casco" and a:sub(-1) ~= b:sub(-1) and a ~= "Cuerpo0" -- los bichos no se trepan en las hormigas
+		PhysicsService:CollisionGroupSetCollidable(a, b, choca)
+	end
+	PhysicsService:CollisionGroupSetCollidable(a, GRUPO, false)
+	PhysicsService:CollisionGroupSetCollidable(a, "Estrecho", a:sub(1, 6) == "Grande")
+	if a:sub(1, 5) == "Casco" then PhysicsService:CollisionGroupSetCollidable(a, "Default", false) end
+end
 
 local function pieza(modelo, nombre, tam, cf, color, esfera)
 	local p = Instance.new("Part")
@@ -78,7 +88,7 @@ end
 
 -- Moldes hechos a mano (modelos/*.rbxmx)
 local MOLDE_POR_FORMA = { "Obrera", "Soldado", "Major", "Supermajor" }
-local ESCALA_MOLDE = { Obrera = 1, Soldado = 1.4, Major = 2, Supermajor = 2.8, Reina = 3, Pulgon = 0.9, Escarabajo = 1.7 } -- con la que vienen hechos
+local ESCALA_MOLDE = { Obrera = 1, Soldado = 1.4, Major = 2, Supermajor = 2.8, Reina = 3, Pulgon = 0.9, Escarabajo = 1.7, Arana = 3.2 } -- con la que vienen hechos
 
 local function pintar(original, color)
 	if not color or color == Config.COLONIAS[1].color then return original end -- los moldes ya son de la colonia roja
@@ -96,18 +106,48 @@ local function extremo(p, punto)
 	return if (a - punto).Magnitude < (b - punto).Magnitude then a else b
 end
 
+-- caja invisible alrededor de tórax, cabeza y abdomen: en ella chocan y se paran los demás
+local function ponerCasco(modelo, raiz, piezas, s)
+	local a, b = Vector3.one * math.huge, Vector3.one * -math.huge
+	for _, p in piezas do
+		local q = raiz.CFrame:ToObjectSpace(p.CFrame)
+		local r, t = q.Rotation, p.Size / 2
+		local mitad = (r.RightVector * t.X):Abs() + (r.UpVector * t.Y):Abs() + (r.LookVector * t.Z):Abs()
+		a, b = a:Min(q.Position - mitad), b:Max(q.Position + mitad)
+	end
+	a = Vector3.new(a.X, math.min(a.Y, -1.45 * s), a.Z) -- hasta el piso: que nadie camine por debajo de la panza
+	local tam, medio = (b - a) * Vector3.new(0.85, 1, 0.8), (a + b) / 2
+	local c = pieza(modelo, "Casco", tam, raiz.CFrame * CFrame.new(medio), Color3.new())
+	c.Transparency, c.CastShadow = 1, false
+	c.CanCollide, c.CanQuery = true, true
+	c.CustomPhysicalProperties = PhysicalProperties.new(0.7, 0.3, 0, 1, 1)
+	soldar(raiz, c)
+end
+
+-- a quién le choca este cuerpo. colonia 0 = bicho. Hay que llamarla cada vez que se viste
+function Cuerpos.agrupar(modelo, colonia, forma)
+	local cuerpo = (if colonia > 0 and (forma or 1) >= 3 then "Grande" else "Cuerpo") .. colonia
+	for _, n in { "HumanoidRootPart", "UpperTorso" } do modelo[n].CollisionGroup = cuerpo end
+	local c = modelo:FindFirstChild("Casco")
+	if c then c.CollisionGroup = "Casco" .. colonia end
+end
+
 local function vestirMolde(modelo, molde, s, color)
 	local raiz = modelo.HumanoidRootPart
 	local origen = raiz.CFrame * CFrame.new(0, -1.5 * s, 0) -- los moldes tienen el piso en y = 0
-	local simple = Config.HORMIGAS_SIMPLES and Siluetas[molde] or if molde == "Arana" then Siluetas.Arana else nil
-	local k = s / (if simple then 1 else ESCALA_MOLDE[molde])
+	local k = s / ESCALA_MOLDE[molde]
 	local grupos = {}
-	for _, d in simple or Moldes[molde] do
+	for _, d in Moldes[molde] do
 		local p = pieza(modelo, d[2], d[3] * k, origen * (d[4].Rotation + d[4].Position * k), pintar(Color3.fromHex(string.format("%06X", d[5])), color))
 		p.Shape = if d[6] == 0 then Enum.PartType.Ball elseif d[6] == 2 then Enum.PartType.Cylinder else Enum.PartType.Block
 		grupos[d[1]] = grupos[d[1]] or {}
 		table.insert(grupos[d[1]], p)
 	end
+	local macizo = {}
+	for _, n in { "Torax", "Gaster", "Cabeza", "Caparazon" } do
+		for _, p in grupos[n] or {} do table.insert(macizo, p) end
+	end
+	ponerCasco(modelo, raiz, macizo, s)
 	local torax = grupos.Torax[1]
 	motor("Cuerpo", raiz, torax, raiz.CFrame:PointToObjectSpace(torax.Position))
 	for nombre, piezas in grupos do
@@ -134,7 +174,6 @@ function Cuerpos.vestir(modelo, tipo, forma, s, color, moldeBicho, tinte)
 		if d:GetAttribute("Visual") then d:Destroy() end
 	end
 	colisiones(modelo, s)
-	for _, n in { "HumanoidRootPart", "UpperTorso" } do modelo[n].CollisionGroup = if tipo == "hormiga" and forma >= 3 then GRANDES else GRUPO end
 	local molde = if moldeBicho then moldeBicho elseif tipo == "reina" then "Reina" elseif tipo == "hormiga" then MOLDE_POR_FORMA[forma] elseif s > 1 then "Escarabajo" else "Pulgon"
 	if Config.MODELOS_NUEVOS and molde then
 		vestirMolde(modelo, molde, s, if tipo == "bicho" then tinte else color) -- los bichos traen su propio color

@@ -36,6 +36,11 @@ local function hongo(padre, pos, s, tapa, brillo)
 	bloque(padre, "Copa", F(pos + arriba * 2.58 * s), V(2.2, 0.45, 2.2) * s, tapa)
 	bloque(padre, "Copa", F(pos + arriba * 2.98 * s), V(1.55, 0.4, 1.55) * s, tapa:Lerp(Color3.new(1, 1, 1), 0.09))
 	bloque(padre, "Copa", F(pos + arriba * 3.3 * s), V(0.8, 0.3, 0.8) * s, tapa:Lerp(Color3.new(1, 1, 1), 0.18))
+	if s > 0.9 then -- los chicos se quedan de adorno
+		for _, p in padre:GetChildren() do
+			if (p.Name == "Pie" or p.Name == "Copa") and (p.Position - pos).Magnitude < 4 * s and p.Size.X > 0.45 * s then p:SetAttribute("Macizo", true) end
+		end
+	end
 	return l
 end
 

@@ -657,6 +657,21 @@ local function colocar(nombre, i, k, giro, hundir, material, padre, solo)
 	end
 end
 
+-- Hongos: el servidor los vuelve sólidos cuando ya está todo puesto, para que lo que se coloca con rayos
+-- no caiga sobre un sombrero. Van a "Mundo" para que se puedan trepar
+local macizos = {}
+function Mundo.endurecerHongos()
+	for _, p in workspace.Mapa:GetDescendants() do -- los que pone Nidos
+		if p:GetAttribute("Macizo") then table.insert(macizos, p) end
+	end
+	for _, p in macizos do
+		p:SetAttribute("Macizo", nil)
+		p.CanCollide, p.CanQuery = true, true
+		p.Parent = carpeta
+	end
+	table.clear(macizos)
+end
+
 local function plantas(padre)
 	local rng = Random.new(29)
 	local function color(a, b) return a:Lerp(b, rng:NextNumber()) end
@@ -684,7 +699,8 @@ local function plantas(padre)
 		grupo.Name = nombre
 		for _, d in Piezas[nombre] do
 			if typeof(d) == "table" then
-				parte(grupo, { Size = d[1] * tam, CFrame = base * (d[2].Rotation + d[2].Position * tam), Color = Color3.fromHex(string.format("%06X", d[3])) })
+				local p = parte(grupo, { Size = d[1] * tam, CFrame = base * (d[2].Rotation + d[2].Position * tam), Color = Color3.fromHex(string.format("%06X", d[3])) })
+				if nombre == "Hongo" and d[1].Y > 0.5 then table.insert(macizos, p) end
 			end
 		end
 		grupo.Parent = padre
@@ -752,9 +768,10 @@ local function plantas(padre)
 				for c = 1, 2 do
 					local pos = Mundo.piso(c, q.X + x, q.Y + z, 1 - ALTO)
 					local tono = Config.colorDesvio(pos, t.cueva)
-					parte(padre, { Name = "Pie", Size = Vector3.new(0.5, 2.2, 0.5) * s, Position = pos + Vector3.new(0, 0.9, 0) * s, Color = Color3.fromRGB(222, 210, 182), CastShadow = false })
+					local pie = parte(padre, { Name = "Pie", Size = Vector3.new(0.5, 2.2, 0.5) * s, Position = pos + Vector3.new(0, 0.9, 0) * s, Color = Color3.fromRGB(222, 210, 182), CastShadow = false })
 					parte(padre, { Name = "Copa", Size = Vector3.new(1.7, 0.35, 1.7) * s, Position = pos + Vector3.new(0, 1.95, 0) * s, Color = tono:Lerp(Color3.new(), 0.12), Material = Enum.Material.Neon, CastShadow = false })
-					parte(padre, { Name = "Sombrero", Size = Vector3.new(1.9, 0.5, 1.9) * s, Position = pos + Vector3.new(0, 2.35, 0) * s, Color = tono:Lerp(Color3.fromRGB(96, 70, 52), 0.5), CastShadow = false })
+					local gorro = parte(padre, { Name = "Sombrero", Size = Vector3.new(1.9, 0.5, 1.9) * s, Position = pos + Vector3.new(0, 2.35, 0) * s, Color = tono:Lerp(Color3.fromRGB(96, 70, 52), 0.5), CastShadow = false })
+					if m == 1 then table.insert(macizos, pie) table.insert(macizos, gorro) end
 				end
 			end
 		end
@@ -830,12 +847,12 @@ local function adornos(padre)
 		local function hongo(i, k, capa, brillo)
 			local pos = Mundo.piso(c, i, k, capa)
 			local s = 0.85 + (math.floor(i * 7 + k * 13) % 5) * 0.12
-			parte(padre, { Name = "Tallo", Size = Vector3.new(0.9, 1.6, 0.9) * s, Position = pos + Vector3.new(0, 0.6, 0) * s, Color = Color3.fromRGB(206, 190, 160) })
-			parte(padre, { Name = "Tallo", Size = Vector3.new(0.65, 1.6, 0.65) * s, Position = pos + Vector3.new(0, 1.9, 0) * s, Color = Color3.fromRGB(228, 216, 190) })
+			table.insert(macizos, parte(padre, { Name = "Tallo", Size = Vector3.new(0.9, 1.6, 0.9) * s, Position = pos + Vector3.new(0, 0.6, 0) * s, Color = Color3.fromRGB(206, 190, 160) }))
+			table.insert(macizos, parte(padre, { Name = "Tallo", Size = Vector3.new(0.65, 1.6, 0.65) * s, Position = pos + Vector3.new(0, 1.9, 0) * s, Color = Color3.fromRGB(228, 216, 190) }))
 			local tapa = brillo:Lerp(Color3.fromRGB(96, 58, 40), 0.55)
-			parte(padre, { Name = "Sombrero", Size = Vector3.new(2.7, 0.55, 2.7) * s, Position = pos + Vector3.new(0, 3, 0) * s, Color = tapa })
-			parte(padre, { Name = "Sombrero", Size = Vector3.new(2, 0.5, 2) * s, Position = pos + Vector3.new(0, 3.5, 0) * s, Color = tapa:Lerp(Color3.new(1, 1, 1), 0.08) })
-			parte(padre, { Name = "Sombrero", Size = Vector3.new(1.1, 0.4, 1.1) * s, Position = pos + Vector3.new(0, 3.9, 0) * s, Color = tapa:Lerp(Color3.new(1, 1, 1), 0.16) })
+			table.insert(macizos, parte(padre, { Name = "Sombrero", Size = Vector3.new(2.7, 0.55, 2.7) * s, Position = pos + Vector3.new(0, 3, 0) * s, Color = tapa }))
+			table.insert(macizos, parte(padre, { Name = "Sombrero", Size = Vector3.new(2, 0.5, 2) * s, Position = pos + Vector3.new(0, 3.5, 0) * s, Color = tapa:Lerp(Color3.new(1, 1, 1), 0.08) }))
+			table.insert(macizos, parte(padre, { Name = "Sombrero", Size = Vector3.new(1.1, 0.4, 1.1) * s, Position = pos + Vector3.new(0, 3.9, 0) * s, Color = tapa:Lerp(Color3.new(1, 1, 1), 0.16) }))
 			local copa = parte(padre, { Name = "Copa", Size = Vector3.new(2.1, 0.3, 2.1) * s, Position = pos + Vector3.new(0, 2.6, 0) * s, Color = brillo:Lerp(Color3.new(), 0.15), Material = Enum.Material.Neon, CastShadow = false })			local luz = Instance.new("PointLight")
 			luz.Color = brillo:Lerp(Color3.new(1, 0.93, 0.82), 0.8)
 			luz.Range, luz.Brightness = 40, 1.1

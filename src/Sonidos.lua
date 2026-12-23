@@ -3,6 +3,7 @@ local Debris = game:GetService("Debris")
 local SoundService = game:GetService("SoundService")
 local azar = Random.new()
 local MAX_POR_EFECTO = 4
+local GENERAL = 0.6 -- volumen de todo el juego: 1 es como vienen los números de abajo
 
 -- "ids": catálogo de audio de Roblox, de ProSoundEffects y APMOfficial (gratis para usar en juegos de Roblox).
 -- "archivo": content-sounds.zip del cliente oficial de Roblox.
@@ -56,7 +57,7 @@ function Sonidos.tocar(nombre, donde, tono)
 	local sonido = Instance.new("Sound")
 	sonido.Name = nombre
 	sonido.SoundId = if efecto.ids then "rbxassetid://" .. efecto.ids[azar:NextInteger(1, #efecto.ids)] else "rbxasset://sounds/" .. efecto.archivo
-	sonido.Volume = efecto.volumen
+	sonido.Volume = efecto.volumen * GENERAL
 	sonido.PlaybackSpeed = (tono or efecto.tono) * (if efecto.exacto or tono then 1 else azar:NextNumber(0.96, 1.04))
 	sonido.RollOffMinDistance = 15
 	sonido.RollOffMaxDistance = 120
@@ -98,8 +99,8 @@ function Sonidos.ambiente(dt, altura, rapidez, escala)
 	end
 	local k = 1 - math.exp(-dt * 2.5)
 	local afuera = math.clamp((altura + 14) / 12, 0, 1)
-	selva.Volume += (0.1 + 1.4 * afuera - selva.Volume) * k
-	cueva.Volume += (0.22 * (1 - afuera) - cueva.Volume) * k
+	selva.Volume += ((0.1 + 1.4 * afuera) * GENERAL - selva.Volume) * k
+	cueva.Volume += (0.22 * (1 - afuera) * GENERAL - cueva.Volume) * k
 	camino += rapidez * dt
 	if camino > 7 * escala then
 		camino = 0

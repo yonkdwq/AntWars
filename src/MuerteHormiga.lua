@@ -20,7 +20,7 @@ local function sonar(raiz, propia)
 	local sonido = Instance.new("Sound")
 	sonido.Name = "CaidaHormiga"
 	sonido.SoundId = "rbxasset://sounds/volume_slider.ogg"
-	sonido.Volume = if propia then 0.24 else 0.11
+	sonido.Volume = if propia then 0.15 else 0.07
 	sonido.PlaybackSpeed = 0.94
 	sonido.RollOffMinDistance = 8
 	sonido.RollOffMaxDistance = 42
