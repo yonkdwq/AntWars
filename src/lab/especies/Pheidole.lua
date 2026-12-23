@@ -1,17 +1,17 @@
 -- Cabezona: la soldado es casi pura cabeza. Muele semillas y enemigas, y pega con la cabezota.
-local MIEL, CANELA, ROJIZO, OSCURO = 0xB4713A, 0x8F5228, 0x9E4F24, 0x3A1F14
-local BRILLO, NOCHE, CLARO = 0xC27A44, 0x241510, 0xD6A062
+local MIEL, CANELA, ROJIZO, OSCURO = 0xB16A33, 0x7C3B20, 0xAC4D22, 0x452319
+local BRILLO, NOCHE = 0xAD5127, 0x1E1211
 -- el cabezazo, por forma: Soldado, Major, Supermajor
 local DANO, EMPUJE = { 32, 45, 60 }, { 30, 36, 42 }
 local AVANCE, TARDA = 7, 0.26 -- lo que se lanza (por escala: 7 = casi 2 cuerpos) y en cuántos segundos
 local ATURDE = 1.5 -- segundos clavada de cabeza si no le da a nadie
 local CAE, LEVANTA = 0.14, 0.42 -- de esos: lo que tarda en irse de boca, y en volver a caer de patas
 
-local CABEZA = { 0.72, 1.25, 1.6, 1.92 } -- tamaño de la cabeza por forma
+local CABEZA = { 0.72, 1.15, 1.47, 1.76 } -- tamaño de la cabeza por forma
 
 -- cuánto hay que subir el cuerpo para que la cabeza (de tamaño c) no atraviese el piso.
 -- baja = grados que el cuerpo apunta hacia abajo; nuca = grados que la cabeza dobla además del cuerpo
-local PUNTAS = { { 1.77, -0.1 }, { 1.67, -0.34 }, { 1.2, -0.5 }, { 0.2, -0.5 } } -- { al frente, arriba } desde el cuello
+local PUNTAS = { {1.765,-0.425}, {1.525,-0.5}, {0.175,-0.5}, {0.005,0.68} } -- silueta sin las pinzas, que se entierran
 local function alza(c, baja, nuca)
 	local a, b = math.rad(baja), math.rad(baja + nuca)
 	local cuello, menor = 1.45 - 0.95 * math.sin(a) + 0.15 * math.cos(a), math.huge
@@ -27,36 +27,122 @@ local function cuadro(c, t, baja, nuca, y, z, o)
 	k.lado, k.tuerce, k.sacude = nil, nil, nil
 	return k
 end
+-- Hay tres animaciones guardadas para el mismo modelo. Para cambiarla basta esta línea:
+-- "nuestra", "chat" (la del PR 25) o "mezcla" (los movimientos de la nuestra con las antenas de Chat)
+local ANIMACION = "nuestra"
+
 -- todo es un solo movimiento: cabezazo -> impacto (si le da) o clavada -> levanta (si no). "suave" no frena en cada
 -- cuadro y "entra" son los segundos que tarda en pasar de como venía a la pose nueva
+local ANIMACIONES = {}
+-- la de Claude: se prepara y rebota con más vuelo
+ANIMACIONES.nuestra = function(n, c)
+	return {
+		-- se agacha con la cabeza atrás, sale estirada, da el latigazo y, si no encuentra a nadie, la cabeza la va jalando de boca
+		cabezazo = {
+			suave = true, entra = 0.08,
+			{ 0 },
+			cuadro(c, 0.14, -9, -24, -0.2, 0.9, { Mandibulas = 34, Antenas = { 40, 0, 0 }, Gaster = { -14, 0, 0 }, Patas1 = { 0, 16, 0 }, Patas2 = { 0, 14, 0 }, Patas3 = { 0, 12, 0 } }),
+			cuadro(c, 0.22, -12, -30, -0.24, 1.15, { Mandibulas = 42, Antenas = { 50, 0, 0 }, Gaster = { -18, 0, 0 }, Patas1 = { 0, 22, 0 }, Patas2 = { 0, 18, 0 }, Patas3 = { 0, 16, 0 } }),
+			cuadro(c, 0.31, 3, -14, 0.35, -0.3, { Mandibulas = 30, Antenas = { 58, 0, 0 }, Gaster = { 6, 0, 0 }, Patas1 = { 0, 10, 14 }, Patas2 = { 0, -26, 6 }, Patas3 = { 0, -38, 6 } }),
+			cuadro(c, 0.4, 7, 20, 0.2, -1, { Mandibulas = -4, Antenas = { 30, 0, 0 }, Gaster = { -14, 0, 0 }, Patas1 = { 0, -16, 16 }, Patas2 = { 0, -34, 12 }, Patas3 = { 0, -42, 12 } }),
+			cuadro(c, 0.52, 14, 22, 0, -1.1, { Mandibulas = -4, Antenas = { 10, 0, 0 }, Gaster = { -22, 0, 0 }, Patas1 = { 0, -24, 8 }, Patas2 = { 0, -26, 16 }, Patas3 = { 0, -34, 20 } }),
+			cuadro(c, 0.68, 26, 19, 0, -1.2, { Mandibulas = 2, Antenas = { 0, 0, 0 }, Gaster = { -14, 0, 0 }, Patas1 = { 0, -10, 10 }, Patas2 = { 0, -10, 26 }, Patas3 = { 0, -20, 32 } }),
+			cuadro(c, 0.86, 46, 12, 0, -1.35, { Mandibulas = 6, Antenas = { -10, 0, 0 }, Gaster = { -4, 0, 0 }, Patas1 = { 0, 10, 18 }, Patas2 = { 0, 8, 34 }, Patas3 = { 0, -6, 40 } }),
+			cuadro(c, 1.15, 60, 8, 0, -1.4, { Mandibulas = 8, Antenas = { -14, 0, 0 }, Gaster = { 0, 0, 0 }, Patas1 = { 0, 14, 22 }, Patas2 = { 0, 10, 36 }, Patas3 = { 0, 0, 42 } }),
+			{ 1.6 }, -- por si la interrumpen a medio camino: vuelve sola a sus patas
+		},
+		-- le dio: se frena de golpe contra la otra, el abdomen le pega el jalón, rebota y sacude la cabeza
+		impacto = {
+			suave = true, entra = 0.1,
+			cuadro(c, 0, 9, 14, 0, -1.1, { Mandibulas = -4, Gaster = { -34, 0, 0 }, Antenas = { -30, 0, 0 }, Patas1 = { 0, 18, 0 }, Patas2 = { 0, 12, 0 }, Patas3 = { 0, -10, 6 } }),
+			cuadro(c, 0.11, 10, 12, 0, -1.05, { Mandibulas = -4, Gaster = { -38, 0, 0 }, Antenas = { -36, 0, 0 }, Patas1 = { 0, 20, 0 }, Patas2 = { 0, 14, 0 }, Patas3 = { 0, -10, 6 } }),
+			cuadro(c, 0.24, -11, -16, 0.1, 0.5, { Mandibulas = 22, Gaster = { -4, 0, 0 }, Antenas = { 34, 0, 0 }, Patas1 = { 0, 14, 16 }, Patas2 = { 0, 10, 0 }, Patas3 = { 0, 8, 0 } }),
+			cuadro(c, 0.4, 4, 6, -0.16, 0.2, { sacude = 14, Mandibulas = 6, Gaster = { -10, 0, 0 }, Antenas = { -10, 0, 0 } }),
+			cuadro(c, 0.52, 1, 0, 0, 0.05, { sacude = -12, Gaster = { 3, 0, 0 }, Antenas = { 12, 0, 0 } }),
+			cuadro(c, 0.64, 0, 0, 0, 0, { sacude = 7 }),
+			{ 0.82 },
+		},
+		-- hace fuerza, se destapa de un jalón, cae de patas y se sacude la tierra
+		levanta = {
+			suave = true, entra = 0.08,
+			cuadro(c, 0, 92, 0, -0.05, -1.6, { Mandibulas = 8, Gaster = { 0, 0, 0 }, Patas = { 0, 0, 24 } }),
+			cuadro(c, 0.12, 98, 0, -0.16, -1.6, { Mandibulas = 0, Gaster = { 20, 0, 0 }, Patas = { 0, 24, 8 } }),
+			cuadro(c, 0.24, 66, -10, 0.25, -1.1, { Mandibulas = 26, Gaster = { -16, 0, 0 }, Patas = { 0, -8, 36 } }),
+			cuadro(c, 0.36, 18, -16, 0.5, -0.4, { Mandibulas = 24, Gaster = { -22, 0, 0 }, Patas = { 0, 6, 26 } }),
+			cuadro(c, 0.46, -4, 6, -0.3, 0, { Mandibulas = 0, Gaster = { 4, 0, 0 }, Patas = { 0, 0, 10 } }),
+			cuadro(c, 0.58, 1, -6, 0.05, 0, { sacude = 18, Antenas = { 20, 0, 0 }, Gaster = { -5, 0, 0 } }),
+			cuadro(c, 0.69, 0, -4, 0, 0, { sacude = -16, Antenas = { -14, 0, 0 } }),
+			cuadro(c, 0.8, 0, 0, 0, 0, { sacude = 8 }),
+			{ 0.95 },
+		},
+		-- antenas mientras está clavada; q = segundos desde que tocó el piso
+		antenas = function(q) return { -30 + 12 * math.sin(q * 11), 0, 10 * math.sin(q * 8) } end,
+	}
+end
+-- la de Chat: más contenida, y recoge las antenas al quedar clavada
+ANIMACIONES.chat = function(n, c)
+	return {
+		-- se agacha con la cabeza atrás, sale estirada, da el latigazo y, si no encuentra a nadie, la cabeza la va jalando de boca
+		cabezazo = {
+			suave = true, entra = 0.08,
+			{ 0 },
+			cuadro(c, 0.14, -6, -15, -0.16, 0.68, { Mandibulas = 34, Antenas = { 40, 0, 0 }, Gaster = { -14, 0, 0 }, Patas1 = { 0, 16, 0 }, Patas2 = { 0, 14, 0 }, Patas3 = { 0, 12, 0 } }),
+			cuadro(c, 0.22, -8, -19, -0.19, 0.83 + 0.06*n, { Mandibulas = 42, Antenas = { 50, 0, 0 }, Gaster = { -18, 0, 0 }, Patas1 = { 0, 22, 0 }, Patas2 = { 0, 18, 0 }, Patas3 = { 0, 16, 0 } }),
+			cuadro(c, 0.31, 2, -8, 0.18, -0.39, { Mandibulas = 30, Antenas = { 58, 0, 0 }, Gaster = { 6, 0, 0 }, Patas1 = { 0, 10, 14 }, Patas2 = { 0, -26, 6 }, Patas3 = { 0, -38, 6 } }),
+			cuadro(c, 0.4, 6, 12, 0.1, -1, { Mandibulas = 0, Antenas = { 30, 0, 0 }, Gaster = { -14, 0, 0 }, Patas1 = { 0, -16, 16 }, Patas2 = { 0, -34, 12 }, Patas3 = { 0, -42, 12 } }),
+			cuadro(c, 0.52, 12, 18, 0, -1.1, { Mandibulas = 0, Antenas = { 10, 0, 0 }, Gaster = { -22, 0, 0 }, Patas1 = { 0, -24, 8 }, Patas2 = { 0, -26, 16 }, Patas3 = { 0, -34, 20 } }),
+			cuadro(c, 0.68, 26, 19, 0, -1.2, { Mandibulas = 2, Antenas = { 0, 0, 0 }, Gaster = { -14, 0, 0 }, Patas1 = { 0, -10, 10 }, Patas2 = { 0, -10, 26 }, Patas3 = { 0, -20, 32 } }),
+			cuadro(c, 0.86, 46, 12, 0, -1.35, { Mandibulas = 6, Antenas = { 40, 0, 0 }, Gaster = { -4, 0, 0 }, Patas1 = { 0, 10, 18 }, Patas2 = { 0, 8, 34 }, Patas3 = { 0, -6, 40 } }),
+			cuadro(c, 1.15, 60, 8, 0, -1.4, { Mandibulas = 8, Antenas = { -14, 0, 0 }, Gaster = { 0, 0, 0 }, Patas1 = { 0, 14, 22 }, Patas2 = { 0, 10, 36 }, Patas3 = { 0, 0, 42 } }),
+			{ 1.6 }, -- por si la interrumpen a medio camino: vuelve sola a sus patas
+		},
+		-- le dio: se frena de golpe contra la otra, el abdomen le pega el jalón, rebota y sacude la cabeza
+		impacto = {
+			suave = true, entra = 0.1,
+			cuadro(c, 0, 9, 14, 0, -1.1, { Mandibulas = 0, Gaster = { -34, 0, 0 }, Antenas = { -30, 0, 0 }, Patas1 = { 0, 18, 0 }, Patas2 = { 0, 12, 0 }, Patas3 = { 0, -10, 6 } }),
+			cuadro(c, 0.11, 10, 12, 0, -1.05, { Mandibulas = 0, Gaster = { -38, 0, 0 }, Antenas = { -36, 0, 0 }, Patas1 = { 0, 20, 0 }, Patas2 = { 0, 14, 0 }, Patas3 = { 0, -10, 6 } }),
+			cuadro(c, 0.24, -8, -11, 0.09, 0.36, { Mandibulas = 22, Gaster = { -4, 0, 0 }, Antenas = { 34, 0, 0 }, Patas1 = { 0, 14, 16 }, Patas2 = { 0, 10, 0 }, Patas3 = { 0, 8, 0 } }),
+			cuadro(c, 0.4, 4, 6, -0.16, 0.2, { sacude = 14, Mandibulas = 6, Gaster = { -10, 0, 0 }, Antenas = { -10, 0, 0 } }),
+			cuadro(c, 0.52, 1, 0, 0, 0.05, { sacude = -12, Gaster = { 3, 0, 0 }, Antenas = { 12, 0, 0 } }),
+			cuadro(c, 0.64, 0, 0, 0, 0, { sacude = 7 }),
+			{ 0.82 },
+		},
+		-- hace fuerza, se destapa de un jalón, cae de patas y se sacude la tierra
+		levanta = {
+			suave = true, entra = 0.08,
+			cuadro(c, 0, 92, 0, -0.05, -1.6, { Mandibulas = 8, Antenas = { 82, 0, 0 }, Gaster = { 0, 0, 0 }, Patas = { 0, 0, 24 } }),
+			cuadro(c, 0.12, 98, 0, -0.16, -1.6, { Mandibulas = 0, Antenas = { 88, 0, 0 }, Gaster = { 20, 0, 0 }, Patas = { 0, 24, 8 } }),
+			cuadro(c, 0.24, 66, -10, 0.25, -1.1, { Mandibulas = 26, Antenas = { 44, 0, 0 }, Gaster = { -16, 0, 0 }, Patas = { 0, -8, 36 } }),
+			cuadro(c, 0.36, 18, -16, 0.5, -0.4, { Mandibulas = 24, Gaster = { -22, 0, 0 }, Patas = { 0, 6, 26 } }),
+			cuadro(c, 0.46, -4, 6, -0.3, 0, { Mandibulas = 0, Gaster = { 4, 0, 0 }, Patas = { 0, 0, 10 } }),
+			cuadro(c, 0.58, 1, -6, 0.05, 0, { sacude = 18, Antenas = { 20, 0, 0 }, Gaster = { -5, 0, 0 } }),
+			cuadro(c, 0.69, 0, -4, 0, 0, { sacude = -16, Antenas = { -14, 0, 0 } }),
+			cuadro(c, 0.8, 0, 0, 0, 0, { sacude = 8 }),
+			{ 0.95 },
+		},
+		-- antenas mientras está clavada; q = segundos desde que tocó el piso
+		antenas = function(q) return { 82 + 7 * math.sin(q * 11), 0, 10 * math.sin(q * 8) } end,
+	}
+end
+-- la nuestra, sin enterrar las antenas ni encimar las pinzas
+ANIMACIONES.mezcla = function(n, c)
+	local a, b = ANIMACIONES.nuestra(n, c), ANIMACIONES.chat(n, c)
+	for _, parte in { "cabezazo", "impacto", "levanta" } do
+		for i, k in a[parte] do
+			if type(k) ~= "table" then continue end -- suave y entra
+			k.Antenas = b[parte][i].Antenas
+			if k.Mandibulas then k.Mandibulas = math.max(0, k.Mandibulas) end
+		end
+	end
+	a.antenas = b.antenas
+	return a
+end
+
 local poses = {}
 for n = 1, 3 do
 	local c = CABEZA[n + 1]
-	-- se agacha con la cabeza atrás, sale estirada, da el latigazo y, si no encuentra a nadie, la cabeza la va jalando de boca
-	poses["cabezazo" .. n] = {
-		suave = true, entra = 0.08,
-		{ 0 },
-		cuadro(c, 0.14, -9, -24, -0.2, 0.9, { Mandibulas = 34, Antenas = { 40, 0, 0 }, Gaster = { -14, 0, 0 }, Patas1 = { 0, 16, 0 }, Patas2 = { 0, 14, 0 }, Patas3 = { 0, 12, 0 } }),
-		cuadro(c, 0.22, -12, -30, -0.24, 1.15, { Mandibulas = 42, Antenas = { 50, 0, 0 }, Gaster = { -18, 0, 0 }, Patas1 = { 0, 22, 0 }, Patas2 = { 0, 18, 0 }, Patas3 = { 0, 16, 0 } }),
-		cuadro(c, 0.31, 3, -14, 0.35, -0.3, { Mandibulas = 30, Antenas = { 58, 0, 0 }, Gaster = { 6, 0, 0 }, Patas1 = { 0, 10, 14 }, Patas2 = { 0, -26, 6 }, Patas3 = { 0, -38, 6 } }),
-		cuadro(c, 0.4, 7, 20, 0.2, -1, { Mandibulas = -4, Antenas = { 30, 0, 0 }, Gaster = { -14, 0, 0 }, Patas1 = { 0, -16, 16 }, Patas2 = { 0, -34, 12 }, Patas3 = { 0, -42, 12 } }),
-		cuadro(c, 0.52, 14, 22, 0, -1.1, { Mandibulas = -4, Antenas = { 10, 0, 0 }, Gaster = { -22, 0, 0 }, Patas1 = { 0, -24, 8 }, Patas2 = { 0, -26, 16 }, Patas3 = { 0, -34, 20 } }),
-		cuadro(c, 0.68, 26, 19, 0, -1.2, { Mandibulas = 2, Antenas = { 0, 0, 0 }, Gaster = { -14, 0, 0 }, Patas1 = { 0, -10, 10 }, Patas2 = { 0, -10, 26 }, Patas3 = { 0, -20, 32 } }),
-		cuadro(c, 0.86, 46, 12, 0, -1.35, { Mandibulas = 6, Antenas = { -10, 0, 0 }, Gaster = { -4, 0, 0 }, Patas1 = { 0, 10, 18 }, Patas2 = { 0, 8, 34 }, Patas3 = { 0, -6, 40 } }),
-		cuadro(c, 1.15, 60, 8, 0, -1.4, { Mandibulas = 8, Antenas = { -14, 0, 0 }, Gaster = { 0, 0, 0 }, Patas1 = { 0, 14, 22 }, Patas2 = { 0, 10, 36 }, Patas3 = { 0, 0, 42 } }),
-		{ 1.6 }, -- por si la interrumpen a medio camino: vuelve sola a sus patas
-	}
-	-- le dio: se frena de golpe contra la otra, el abdomen le pega el jalón, rebota y sacude la cabeza
-	poses["impacto" .. n] = {
-		suave = true, entra = 0.1,
-		cuadro(c, 0, 9, 14, 0, -1.1, { Mandibulas = -4, Gaster = { -34, 0, 0 }, Antenas = { -30, 0, 0 }, Patas1 = { 0, 18, 0 }, Patas2 = { 0, 12, 0 }, Patas3 = { 0, -10, 6 } }),
-		cuadro(c, 0.11, 10, 12, 0, -1.05, { Mandibulas = -4, Gaster = { -38, 0, 0 }, Antenas = { -36, 0, 0 }, Patas1 = { 0, 20, 0 }, Patas2 = { 0, 14, 0 }, Patas3 = { 0, -10, 6 } }),
-		cuadro(c, 0.24, -11, -16, 0.1, 0.5, { Mandibulas = 22, Gaster = { -4, 0, 0 }, Antenas = { 34, 0, 0 }, Patas1 = { 0, 14, 16 }, Patas2 = { 0, 10, 0 }, Patas3 = { 0, 8, 0 } }),
-		cuadro(c, 0.4, 4, 6, -0.16, 0.2, { sacude = 14, Mandibulas = 6, Gaster = { -10, 0, 0 }, Antenas = { -10, 0, 0 } }),
-		cuadro(c, 0.52, 1, 0, 0, 0.05, { sacude = -12, Gaster = { 3, 0, 0 }, Antenas = { 12, 0, 0 } }),
-		cuadro(c, 0.64, 0, 0, 0, 0, { sacude = 7 }),
-		{ 0.82 },
-	}
+	local a = ANIMACIONES[ANIMACION](n, c)
+	poses["cabezazo" .. n], poses["impacto" .. n], poses["levanta" .. n] = a.cabezazo, a.impacto, a.levanta
 	-- no le dio: termina de caer cada vez más rápido, se entierra, rebota y se queda pataleando de cabeza
 	local clavada = { suave = true, mantiene = true, entra = CAE, acelera = true }
 	for i = 0, 26 do
@@ -67,7 +153,7 @@ for n = 1, 3 do
 		local mece = 9 * (1 - math.exp(-6 * q)) * cansa * math.sin(q * 7)
 		local k = { lado = mece, tuerce = 7 * (1 - golpe) * math.sin(q * 4.6), Mandibulas = 10 + 5 * math.sin(q * 9) }
 		k.Gaster = { -6 - 30 * golpe * math.cos(q * 17 - 0.9), -1.3 * mece, 0 } -- el abdomen llega tarde a todo
-		k.Antenas = { -30 + 12 * math.sin(q * 11), 0, 10 * math.sin(q * 8) }
+		k.Antenas = a.antenas(q)
 		for p = 1, 3 do
 			for l = -1, 1, 2 do
 				local fase = p * 2.1 + (if l == 1 then 0 else math.pi)
@@ -78,19 +164,6 @@ for n = 1, 3 do
 		table.insert(clavada, cuadro(c, t, baja, 0, -0.05 - 0.22 * golpe, -1.6, k))
 	end
 	poses["clavada" .. n] = clavada
-	-- hace fuerza, se destapa de un jalón, cae de patas y se sacude la tierra
-	poses["levanta" .. n] = {
-		suave = true, entra = 0.08,
-		cuadro(c, 0, 92, 0, -0.05, -1.6, { Mandibulas = 8, Gaster = { 0, 0, 0 }, Patas = { 0, 0, 24 } }),
-		cuadro(c, 0.12, 98, 0, -0.16, -1.6, { Mandibulas = 0, Gaster = { 20, 0, 0 }, Patas = { 0, 24, 8 } }),
-		cuadro(c, 0.24, 66, -10, 0.25, -1.1, { Mandibulas = 26, Gaster = { -16, 0, 0 }, Patas = { 0, -8, 36 } }),
-		cuadro(c, 0.36, 18, -16, 0.5, -0.4, { Mandibulas = 24, Gaster = { -22, 0, 0 }, Patas = { 0, 6, 26 } }),
-		cuadro(c, 0.46, -4, 6, -0.3, 0, { Mandibulas = 0, Gaster = { 4, 0, 0 }, Patas = { 0, 0, 10 } }),
-		cuadro(c, 0.58, 1, -6, 0.05, 0, { sacude = 18, Antenas = { 20, 0, 0 }, Gaster = { -5, 0, 0 } }),
-		cuadro(c, 0.69, 0, -4, 0, 0, { sacude = -16, Antenas = { -14, 0, 0 } }),
-		cuadro(c, 0.8, 0, 0, 0, 0, { sacude = 8 }),
-		{ 0.95 },
-	}
 end
 
 -- grietas que tiene v (las hace cualquier cabezona al morder)
@@ -98,69 +171,69 @@ local function grietas(v)
 	local g = v.mem and v.mem.grietas
 	return if g and os.clock() < g.hasta then g.n else 0
 end
+-- Las cuatro formas comparten el cuello y los puntos de giro de las poses.
+local function variante(i)
+	local lista = {}
+	local function caja(g,x,y,z,u,v,w,c,par)
+		table.insert(lista, {g,"caja",x,y,z,u,v,w,c,esp=par})
+	end
+	local function par(g,x,y,z,u,v,w,d,c)
+		table.insert(lista, {g,"linea",x,y,z,u,v,w,d,c,esp=true})
+	end
+	local peso = ({0.82,1,1.13,1.28})[i]
+	local T,H = "Torax","Cabeza"
+	caja(T,0.78*peso,0.67,1.53,0,1.45,0,CANELA)
+	caja(T,0.97*peso,0.58,0.76,0,1.72,-0.42,MIEL)
+	caja(T,0.49,0.45,0.69,0,1.54,-0.96,OSCURO)
+	caja(T,0.29,0.26,1.04,0,1.42,1.16,OSCURO)
+	caja(T,0.42,0.48,0.27,0,1.57,0.97,CANELA)
+	caja(T,0.54,0.45,0.34,0,1.55,1.42,ROJIZO)
+	-- La frente cruza el centro sin cortes. La hendidura solo llega a la nuca.
+	local ancho = ({0.61,0.75,0.84,0.91})[i]
+	caja(H,ancho*1.79,1.02,1.35,0,1.61,-1.8,ROJIZO)
+	caja(H,1.03,0.75,0.37,0,1.55,-2.53,CANELA)
+	if i == 1 then
+		caja(H,1.01,0.21,1.05,0,2.09,-1.79,BRILLO)
+		caja(H,0.9,0.75,0.31,0,1.63,-1.1,ROJIZO)
+	else
+		caja(H,ancho-0.055,1.12,1.05,ancho*0.5+0.028,1.72,-1.48,ROJIZO,true)
+		caja(H,ancho-0.19,0.30,0.82,ancho*0.5+0.03,2.19,-1.26,BRILLO,true)
+		caja(H,ancho*1.38,0.15,0.59,0,2.094,-2.15,BRILLO)
+	end
+	caja(H,0.14,if i==1 then 0.29 else 0.215,0.25,ancho*0.92,1.76,-2.18,NOCHE,true)
+	local d = ({0.235,0.31,0.35,0.38})[i]
+	par("MandibulaD",0.42,1.45,-2.55,0.52,1.39,-2.93,d,OSCURO)
+	par("MandibulaD",0.52,1.39,-2.93,0.155,1.35,-3.16,d*0.78,NOCHE)
+	local largo = if i == 1 then 1.38 else 1
+	par("AntenaD",0.4,1.92,-2.4,ancho+0.25,2.44,-2.74,0.1,CANELA)
+	par("AntenaD",ancho+0.25,2.44,-2.74,ancho+0.39,2.08,-2.74-0.75*largo,0.128,MIEL)
+	caja("Gaster",0.97,0.82,0.61,0,1.53,1.87,CANELA)
+	caja("Gaster",1.31,1.03,0.92,0,1.56,2.37,OSCURO)
+	caja("Gaster",1.03,0.18,0.72,0,2.08,2.33,0x64311F)
+	caja("Cola",1.03,0.8,0.48,0,1.51,2.99,OSCURO)
+	caja("Cola",0.59,0.46,0.28,0,1.49,3.31,NOCHE)
+	for j,p in {{-0.48,1.5,2.18,-0.79,2.39,-1.53},{0,1.59,2.05,0.09,2.52,0.19},{0.52,1.39,2.14,1.32,2.27,2.48}} do
+		local g="PataD"..j
+		par(g,0.33*peso,1.4,p[1],p[2],p[3],p[4],0.205*peso,MIEL)
+		par(g,p[2],p[3],p[4],p[5],0.053*peso,p[6],0.14*peso,CANELA)
+	end
+	return lista
+end
+local formas = {variante(1),variante(2),variante(3),variante(4)}
+
 return {
 	nombre = "Cabezona", cientifico = "Pheidole dentata", rol = "Tanque",
 	lema = "Todo cabeza. Y la cabeza pega.",
 	real = "Tiene dos castas muy distintas: obreras chicas y soldados con una cabeza enorme, llena de músculo para cerrar las mandíbulas. Cuando una obrera chica se topa con una hormiga de fuego, deja un rastro de olor hasta el nido y las soldados llegan a cortar en pedazos a la invasora. Muchas de sus parientes muelen semillas con esa cabeza.",
 	stats = { vida = 1.08, dano = 1.02, velocidad = 0.86, espera = 1.12 },
 	formas = { { vida = 75, dano = 11, velocidad = 33, escala = 0.85, espera = 0.5 } }, -- la obrera chica es otra cosa: ligera y rápida
-	crece = { Cabeza = { 0.72, 1.25, 1.6, 1.92 }, Gaster = { 0.95, 1, 1, 1 } },
+	crece = { Cabeza = CABEZA, Gaster = { 0.95, 1, 1, 1 } },
 	articulaciones = {
 		Cabeza = { 0, 1.6, -0.95 }, Gaster = { 0, 1.5, 1.6 }, Cola = { 0, 1.52, 2.75 },
 		MandibulaD = { 0.42, 1.45, -2.55 }, AntenaD = { 0.4, 1.92, -2.4 },
 	},
-	modelo = {
-		-- tórax chiquito, jorobado al frente
-		{ "Torax", "caja", 0.8, 0.66, 1.4, 0, 1.45, 0, CANELA },
-		{ "Torax", "caja", 0.94, 0.56, 0.72, 0, 1.74, -0.36, MIEL },
-		{ "Torax", "caja", 0.62, 0.14, 0.5, 0, 2.06, -0.36, BRILLO },
-		{ "Torax", "caja", 0.68, 0.46, 0.5, 0, 1.56, 0.56, CANELA },
-		{ "Torax", "linea", 0.24, 1.72, 0.66, 0.34, 2.1, 0.9, 0.13, OSCURO, esp = true },
-		-- cintura de dos nudos
-		{ "Torax", "caja", 0.28, 0.24, 0.8, 0, 1.36, 1.1, CANELA },
-		{ "Torax", "caja", 0.44, 0.56, 0.22, 0, 1.6, 1.02, MIEL },
-		{ "Torax", "caja", 0.56, 0.42, 0.26, 0, 1.52, 1.4, MIEL },
-		{ "Torax", "caja", 0.44, 0.42, 0.4, 0, 1.56, -0.86, OSCURO },
-		-- cabeza descomunal: dos lóbulos de músculo partidos por un surco
-		{ "Cabeza", "caja", 1.24, 0.94, 1.16, 0, 1.66, -1.83, ROJIZO },
-		{ "Cabeza", "caja", 0.62, 1.02, 0.8, 0.42, 1.8, -1.36, ROJIZO, esp = true },
-		{ "Cabeza", "caja", 0.46, 0.8, 0.34, 0.42, 1.82, -0.92, CANELA, esp = true },
-		{ "Cabeza", "caja", 0.46, 0.2, 1.0, 0.34, 2.26, -1.5, BRILLO, esp = true },
-		{ "Cabeza", "caja", 0.36, 0.36, 1.2, 0.62, 2.06, -1.56, ROJIZO, rz = 45, esp = true },
-		{ "Cabeza", "caja", 0.36, 0.36, 1.1, 0.6, 1.32, -1.66, CANELA, rz = 45, esp = true },
-		{ "Cabeza", "caja", 1.5, 0.56, 0.94, 0, 1.68, -1.76, ROJIZO },
-		{ "Cabeza", "caja", 1.04, 0.3, 0.62, 0, 2.04, -2.22, BRILLO, rx = -34 },
-		{ "Cabeza", "caja", 0.12, 0.1, 1.3, 0, 2.15, -1.45, OSCURO },
-		{ "Cabeza", "caja", 0.05, 0.06, 0.92, 0.24, 2.35, -1.48, CANELA, esp = true },
-		{ "Cabeza", "caja", 0.05, 0.06, 0.8, 0.42, 2.35, -1.44, CANELA, esp = true },
-		{ "Cabeza", "caja", 0.96, 0.56, 0.28, 0, 1.54, -2.48, CANELA },
-		{ "Cabeza", "caja", 0.5, 0.2, 0.12, 0, 1.5, -2.66, OSCURO },
-		{ "Cabeza", "caja", 0.08, 0.18, 0.2, 0.76, 1.8, -2.02, NOCHE, esp = true },
-		-- mandíbulas cortas y gordas, de moler
-		{ "MandibulaD", "linea", 0.42, 1.45, -2.55, 0.6, 1.4, -2.92, 0.4, OSCURO, esp = true },
-		{ "MandibulaD", "linea", 0.6, 1.4, -2.92, 0.22, 1.36, -3.22, 0.34, NOCHE, esp = true },
-		{ "MandibulaD", "caja", 0.12, 0.2, 0.16, 0.1, 1.36, -3.12, CLARO, esp = true },
-		-- antenas delgadas con maza de tres piezas
-		{ "AntenaD", "linea", 0.4, 1.92, -2.4, 0.95, 2.3, -2.55, 0.1, CANELA, esp = true },
-		{ "AntenaD", "linea", 0.95, 2.3, -2.55, 1.12, 2.05, -3.0, 0.09, MIEL, esp = true },
-		{ "AntenaD", "linea", 1.12, 2.05, -3.0, 1.16, 1.86, -3.4, 0.14, CLARO, esp = true },
-		-- abdomen chico y ovalado
-		{ "Gaster", "caja", 1.08, 0.9, 0.6, 0, 1.5, 1.9, CANELA },
-		{ "Gaster", "caja", 1.34, 1.06, 0.8, 0, 1.54, 2.38, OSCURO },
-		{ "Gaster", "caja", 1.38, 1.1, 0.12, 0, 1.54, 2.1, MIEL },
-		{ "Gaster", "caja", 0.96, 0.14, 0.66, 0, 2.12, 2.36, CANELA },
-		{ "Cola", "caja", 1.1, 0.86, 0.46, 0, 1.52, 2.94, OSCURO },
-		{ "Cola", "caja", 1.14, 0.9, 0.1, 0, 1.52, 2.78, MIEL },
-		{ "Cola", "caja", 0.66, 0.54, 0.32, 0, 1.5, 3.28, CANELA },
-		{ "Cola", "caja", 0.2, 0.2, 0.2, 0, 1.48, 3.5, OSCURO },
-		-- patas delgadas: parece imposible que carguen esa cabeza
-		{ "PataD1", "linea", 0.38, 1.4, -0.45, 1.5, 2.05, -0.75, 0.22, MIEL, esp = true },
-		{ "PataD1", "linea", 1.5, 2.05, -0.75, 2.3, 0.1, -1.35, 0.15, CANELA, esp = true },
-		{ "PataD2", "linea", 0.38, 1.4, 0.05, 1.5, 2.1, 0.15, 0.22, MIEL, esp = true },
-		{ "PataD2", "linea", 1.5, 2.1, 0.15, 2.4, 0.1, 0.3, 0.15, CANELA, esp = true },
-		{ "PataD3", "linea", 0.38, 1.4, 0.5, 1.35, 2.1, 1.2, 0.22, MIEL, esp = true },
-		{ "PataD3", "linea", 1.35, 2.1, 1.2, 2.15, 0.1, 2.3, 0.15, CANELA, esp = true },
-	},
+	modelo = formas[2],
+	modelosPorForma = formas,
 	pasiva = { nombre = "Muele semillas", texto = "Cada mordida tuya le hace una grieta a la enemiga (hasta 3, duran 5 s). Muerdes 10 % más fuerte por grieta." },
 	antesDeMorder = function(A, u, v, n) return n * (1 + 0.1 * grietas(v)) end,
 	alMorder = function(A, u, v)
@@ -195,20 +268,42 @@ return {
 				end
 			end, function() for _, x in rayas do x.q:Destroy() end end)
 		end,
-		-- estrellitas dando vueltas alrededor de la que quedó clavada
+		-- Estrellas pixeladas de cuatro puntas, visibles de frente incluso desde arriba.
 		mareo = function(C, p)
 			local r = C.raiz(p.modelo)
-			if not r then return end
-			local s, estrellas = p.modelo:GetAttribute("Escala") or 1, {}
-			for i = 1, 5 do estrellas[i] = C.pieza({ Size = Vector3.new(0.45, 0.45, 0.12) * s, Color = Color3.fromRGB(255, 222, 90), Material = Enum.Material.Neon }) end
-			C.cuadros(p.dura, function(k)
-				local rr = C.raiz(p.modelo)
-				if not rr or p.modelo.Humanoid.Health <= 0 then error("ya no") end
-				for i, q in estrellas do
-					local a = k * p.dura * 5 + i / #estrellas * math.pi * 2
-					q.CFrame = CFrame.new(rr.Position + rr.CFrame.LookVector * 1.6 * s + Vector3.new(math.cos(a) * 2.4, 2.6 + math.sin(a * 2) * 0.25, math.sin(a) * 2.4) * s) * CFrame.Angles(0, -a, math.pi / 4)
+			local hum = p.modelo:FindFirstChildOfClass("Humanoid")
+			if not r or not hum then return end
+			local s = p.modelo:GetAttribute("Escala") or 1
+			local estrellas = {}
+			local filas = {"...#...","...#...","..###..","#######","..###..","...#...","...#..."}
+			for i = 1, 3 do
+				local gui = Instance.new("BillboardGui")
+				gui.Name = "EstrellaMareo"
+				gui.Adornee, gui.LightInfluence, gui.MaxDistance = r, 0, 160
+				gui.Size = UDim2.fromScale(0.01,0.01)
+				for y, fila in filas do
+					for x, tramo in fila:gmatch("()(#+)") do
+						local pixel = Instance.new("Frame")
+						pixel.BorderSizePixel = 0
+						pixel.BackgroundColor3 = Color3.fromRGB(251,198,78)
+						pixel.Position = UDim2.fromScale((x-1)/#filas,(y-1)/#filas)
+						pixel.Size = UDim2.fromScale(#tramo/#filas,1/#filas)
+						pixel.Parent = gui
+					end
 				end
-			end, function() for _, q in estrellas do q:Destroy() end end)
+				gui.Parent = r
+				game.Debris:AddItem(gui,p.dura+0.15)
+				estrellas[i] = gui
+			end
+			C.cuadros(p.dura, function(k)
+				if not r.Parent or hum.Health <= 0 then error("fin") end
+				for i, gui in estrellas do
+					local a = k * math.pi * 2 + i * math.pi * 2/3
+					local tam = s * (0.88+0.09*math.sin(2*a)) * math.clamp(math.min(k*9,(1-k)*7),0.01,1)
+					gui.Size = UDim2.fromScale(tam,tam)
+					gui.StudsOffsetWorldSpace = r.CFrame.LookVector * (1.6*s) + Vector3.new(2.24*math.cos(a),2.83+0.31*math.sin(2*a),2.24*math.sin(a))*s
+				end
+			end, function() for _, gui in estrellas do gui:Destroy() end end)
 		end,
 		-- rajadas en el piso donde cayó la cabeza
 		rajada = function(C, p)
