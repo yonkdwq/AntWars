@@ -5,7 +5,7 @@ local AMARILLO = { Color3.fromRGB(250, 208, 40), Color3.fromRGB(228, 168, 20), C
 -- por forma: Soldado, Major, Supermajor
 local INFLA = 1.5 -- segundos inflándose; si la matan antes, no explota
 local RADIO, DANO = { 9, 11.5, 14 }, { 45, 60, 80 } -- el daño es para la que está pegada; mientras más lejos, menos (hasta la mitad)
-local QUEDA, LENTA, FRENO = 0.2, 4, 0.45 -- vida que le queda, y cuánto tiempo y qué tan lenta anda después
+local QUEDA, LENTA, FRENO = 0.2, 1.33, 0.45 -- vida que le queda, y cuánto tiempo y qué tan lenta anda después
 local CHARCO, CHARCO_RADIO = { 3, 4, 5 }, { 7, 9.5, 12 }
 local CHARCO_FRENO, CHARCO_DANO = 0.35, 4 -- fracción de velocidad y vida por segundo; no se suma con otro charco
 
@@ -154,7 +154,7 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "¡Reventar!", texto = "Una vez por vida. Se infla 1.5 s (puedes caminar; si te matan antes, no explota) y truena: 45 / 60 / 80 a la que está pegada y menos a las que están lejos. Deja un charco que frena y quema poquito a las enemigas 3 / 4 / 5 s. Mientras más grande, más radio y más charco. No te mueres: quedas con 20 % de vida, lenta 4 s y sin abdomen.",
+		{ nombre = "¡Reventar!", texto = "Una vez por vida. Se infla 1.5 s (puedes caminar; si te matan antes, no explota) y truena: 45 / 60 / 80 a la que está pegada y menos a las que están lejos. Deja un charco que frena y quema poquito a las enemigas 3 / 4 / 5 s. Mientras más grande, más radio y más charco. No te mueres: quedas con 20 % de vida, lenta 1.3 s y sin abdomen.",
 			espera = 9999, cortada = 2, carga = INFLA, rango = 6,
 			puede = function(A, u)
 				if not u.mem.exploto then return true end
