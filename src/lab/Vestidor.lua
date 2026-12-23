@@ -18,9 +18,10 @@ local function padreDe(e, g)
 end
 
 -- { grupo, clase, tam, cf, color, opciones } ya con espejos, en espacio del molde (piso en y = 0, frente hacia -Z)
-local function despiezar(e)
+local function despiezar(e, forma)
 	local lista = {}
-	for _, r in e.modelo do
+	local piezas = (e.modelosPorForma and e.modelosPorForma[forma]) or e.modelo
+	for _, r in piezas do
 		local clase, tam, cf, color = r[2], nil, nil, r[9]
 		if clase == "linea" then
 			local a, b, g = Vector3.new(r[3], r[4], r[5]), Vector3.new(r[6], r[7], r[8]), r[9]
@@ -77,7 +78,7 @@ function Vestidor.vestir(modelo, e, forma, s, color)
 	P.colisiones(modelo, s)
 	local raiz = modelo.HumanoidRootPart
 	local origen = raiz.CFrame * CFrame.new(0, -1.5 * s, 0)
-	local lista = despiezar(e)
+	local lista = despiezar(e, forma)
 	local puntos, factor, pasos = {}, {}, {}
 	for _, d in lista do
 		local g = d[1]
