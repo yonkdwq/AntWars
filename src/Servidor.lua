@@ -498,7 +498,7 @@ local function entrar(jugador)
 	jugador:SetAttribute("ADN", 0)
 	jugador:SetAttribute("Tierra", 0)
 	jugador:SetAttribute("Forma", 1)
-	jugador:SetAttribute("PuedeProbar", game:GetService("RunService"):IsStudio() or (game.CreatorType == Enum.CreatorType.User and jugador.UserId == game.CreatorId))
+	jugador:SetAttribute("PuedeProbar", Config.PRUEBAS.paraTodos or game:GetService("RunService"):IsStudio() or (game.CreatorType == Enum.CreatorType.User and jugador.UserId == game.CreatorId))
 end -- sin Colonia no aparece: la elige en la pantalla de Equipo
 
 -- elige una sola vez, y solo si queda lugar

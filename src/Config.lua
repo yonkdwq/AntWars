@@ -80,8 +80,9 @@ Config.AGUIJON = {
 	paraliza = 0.5, inmune = 4, -- solo la Supermajor. Después nadie la puede paralizar durante "inmune" segundos
 }
 
--- zona de pruebas: una arena lejos del mapa. Solo entra quien creó el juego, o cualquiera desde Studio
-Config.PRUEBAS = { centro = Vector3.new(2500, 200, 2500), lado = 480 }
+-- zona de pruebas: una arena lejos del mapa.
+-- paraTodos = true: le sale a cualquiera que entre al juego. false: solo a quien lo creó, o a cualquiera desde Studio
+Config.PRUEBAS = { centro = Vector3.new(2500, 200, 2500), lado = 480, paraTodos = true }
 
 -- ADN que cuesta llegar a una forma desde obrera
 function Config.precio(forma)

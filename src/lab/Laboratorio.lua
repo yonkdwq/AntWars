@@ -997,6 +997,16 @@ local function ponerMunecos()
 	letrero(Vector3.new(-120, 20, -120), "CAMPO DE BATALLA", "6 contra 6 con especies al azar", 0, 130)
 end
 
+-- la rival es de todos los que están en la zona: que a todos les diga lo mismo su menú
+local function avisarRival()
+	for _, j in Players:GetPlayers() do
+		if j:GetAttribute("Pruebas") then
+			j:SetAttribute("RivalPelea", rivalPelea)
+			j:SetAttribute("RivalEspecie", rivalEspecie)
+		end
+	end
+end
+
 function Lab.preparar()
 	if not zona or not zona:IsDescendantOf(workspace) then
 		table.clear(puestos)
@@ -1007,9 +1017,9 @@ function Lab.preparar()
 	if not hay then
 		table.clear(puestos)
 		rivalPelea = false
-		for _, j in Players:GetPlayers() do j:SetAttribute("RivalPelea", false) end
 		ponerMunecos()
 	end
+	avisarRival()
 	return zona.AparicionPruebas
 end
 
@@ -1081,6 +1091,14 @@ function Lab.alMorir(u)
 	gancho(u, "alMorir", u.ultimo)
 end
 
+local quienBatalla, ultimaBatalla = nil, -99
+-- la rival se vuelve a armar en cada cambio: no más de 4 veces por segundo entre todos
+local cambioRival = -9
+local function turnoRival()
+	if ahora() - cambioRival < 0.25 then return false end
+	cambioRival = ahora()
+	return true
+end
 local function pedir(jugador, que, v)
 	local u = jugador.Character and P.unidades[jugador.Character]
 	if not u or not u.prueba or not P.jugando() then return end
@@ -1104,18 +1122,23 @@ local function pedir(jugador, que, v)
 		for n = 1, 2 do jugador:SetAttribute("LabEspera" .. n, 0) end
 	elseif que == "rival" then
 		rivalPelea = not rivalPelea
-		jugador:SetAttribute("RivalPelea", rivalPelea)
+		avisarRival()
 	elseif que == "rivalEspecie" and type(v) == "string" and Especies[v] then
+		if not turnoRival() then return end
 		rivalEspecie = v
-		jugador:SetAttribute("RivalEspecie", v)
+		avisarRival()
 		rivalPuesto.poner()
 	elseif que == "rivalForma" and forma then
+		if not turnoRival() then return end
 		rivalForma = v
 		rivalPuesto.poner()
 	elseif que == "batalla" then
-		if ahora() - (u.ultimaBatalla or -9) < 2 then return end
-		u.ultimaBatalla = ahora()
-		hacerBatalla(jugador)
+		-- hay un solo campo: si otra persona acaba de empezar una, te lleva a esa en vez de quitársela
+		local suya = quienBatalla == jugador or not quienBatalla or not quienBatalla.Parent
+		if ahora() - ultimaBatalla >= (if suya then 2 else 30) then
+			quienBatalla, ultimaBatalla = jugador, ahora()
+			hacerBatalla(jugador)
+		end
 		-- a un lado del campo, para verla o meterte
 		if A.viva(u) then jugador.Character:PivotTo(CFrame.lookAt(C + Vector3.new(-62, 8, -125), C + Vector3.new(-115, 6, -125))) end
 	elseif que == "inicio" and A.viva(u) then
@@ -1185,7 +1208,14 @@ end
 -- el servidor presta: unidades, vivos, rayoSuelo, registrar, alMorir, picar, senalMordida, jugando(), Golpe, Aviso, remoto
 function Lab.iniciar(puente)
 	P = puente
-	Pide, Fx, Mover = P.remoto("LabPide"), P.remoto("LabFx"), P.remoto("LabMover")
+	local efectos
+	Pide, efectos, Mover = P.remoto("LabPide"), P.remoto("LabFx"), P.remoto("LabMover")
+	-- los efectos solo le llegan a quien está en la zona: quien juega la partida normal ni se entera
+	Fx = { FireAllClients = function(_, ...)
+		for _, j in Players:GetPlayers() do
+			if j:GetAttribute("Pruebas") then efectos:FireClient(j, ...) end
+		end
+	end }
 	Pide.OnServerEvent:Connect(pedir)
 	RS.Remotos.Morder.OnServerEvent:Connect(function(jugador)
 		local u = jugador.Character and P.unidades[jugador.Character]
