@@ -91,21 +91,18 @@ end
 -- u = de un nido al otro (0 en el centro); v = hacia los lados
 local function diagonal(i, k) return (i + k - (W - 1)) / math.sqrt(2), (i - k) / math.sqrt(2) end
 local FRENTE = -diagonal(Config.BOCA.i, Config.BOCA.k) -- qué tan lejos del centro queda la boca de cada nido
--- true si la columna es de camino o de vereda
-local function esCamino(i, k)
+-- qué tan adentro del camino o de una vereda está un punto, en bloques. Negativo = afuera
+local function enCamino(i, k)
 	local u, v = diagonal(i, k)
-	local orilla = math.noise(i * 0.31, k * 0.31, 9.3) * 2.6 + math.noise(i * 0.8, k * 0.8, 2.1) * 1.4
-	if math.abs(u) < FRENTE + 1 and math.abs(v) + orilla < Config.CAMINO then
-		return math.noise(i * 0.55, k * 0.55, 4.7) <= 0.27 -- manchones de pasto en medio
-	end
+	local orilla = math.noise(i * 0.31, k * 0.31, 9.3) * 2.2 + math.noise(i * 0.8, k * 0.8, 2.1) * 1.2
+	local m = if math.abs(u) < FRENTE + 1 then Config.CAMINO - math.abs(v) - orilla else -9
 	for c = 1, 2 do
 		local ii, kk = if c == 1 then i else W - 1 - i, if c == 1 then k else W - 1 - k
-		for _, t in Config.VEREDAS do
-			if alTramo(ii, kk, t[1], t[2]) + orilla * 0.3 < 1.6 then return true end
-		end
+		for _, t in Config.VEREDAS do m = math.max(m, 1.6 - alTramo(ii, kk, t[1], t[2]) - orilla * 0.3) end
 	end
-	return false
+	return m
 end
+local function esCamino(i, k) return enCamino(i, k) > 0 end
 local function altura(i, k)
 	local h = math.clamp(0.2 + ruidoJusto(i, k, 0.085, 3.3) * 1.5, 0, 1.6)
 	-- la cresta separa los dos nidos: se cruza por el camino, por el túnel o por el tronco
@@ -286,6 +283,10 @@ end
 -- Rampas: se camina sobre un piso liso invisible y se ven cubitos de tierra que siguen la subida
 local function rampas(adorno)
 	local rng = Random.new(5)
+	-- para hallar hoyos: solo lo que se ve, sin los pisos invisibles que se crean aquí
+	local vistos = RaycastParams.new()
+	vistos.FilterType = Enum.RaycastFilterType.Include
+	vistos.FilterDescendantsInstances = carpeta:GetChildren()
 	local function invisible(tam, marco)
 		local p = Instance.new("Part")
 		p.Name = "Rampa"
@@ -334,7 +335,13 @@ local function rampas(adorno)
 					local px, pz = (x + 0.5) * L, (z + 0.5) * L
 					local d = Vector3.new(px - a.X, 0, pz - a.Z)
 					local s, lado = d:Dot(dir), math.abs(d.X * dir.Z - d.Z * dir.X)
-					if s > -1 and s < llano + 1.6 * B and lado < ancho / 2 - 0.5 then
+					-- afuera de la boca faltaban cubos: se pisaba el piso invisible sobre un hoyo
+					local dentro, hoyo = s > -1 and s < llano + 1.6 * B and lado < ancho / 2 - 0.5, false
+					if not dentro and s >= llano and s < llano + 3 * B and lado < ancho / 2 + 1 then
+						local t = workspace:Raycast(Vector3.new(px, b.Y + 2, pz), Vector3.new(0, -14, 0), vistos)
+						hoyo = not t or t.Position.Y < b.Y - 0.5
+					end
+					if dentro or hoyo then
 						local y = a.Y + (b.Y - a.Y) * math.clamp(s / llano, 0, 1) - Config.canal(r, s / B, lado / B)
 						local veta = math.noise(px * 0.06, pz * 0.06, 3.1) + rng:NextNumber(-0.25, 0.25)
 						local tipo = if y > -5 and rng:NextNumber() < 0.35 then PASTO elseif veta > 0.18 then TIERRA elseif veta < -0.22 then HONDA else CAMINO
@@ -346,7 +353,7 @@ local function rampas(adorno)
 						-- apenas más anchos que su lugar: justo a la medida, sus caras parpadeaban con las de los muros
 						local ancha = L + (if (x + z) % 2 == 0 then 0.06 else 0.12)
 						p.Size = Vector3.new(ancha, 5, ancha)
-						p.Position = Vector3.new(px, y - 2.5 + rng:NextNumber(-0.3, 0.15), pz)
+						p.Position = Vector3.new(px, y - 2.5 + (if hoyo then -0.1 else rng:NextNumber(-0.3, 0.15)), pz)
 						p.Color = Config.TIPOS[tipo].color:Lerp(Color3.new(), rng:NextNumber(0, 0.1))
 						p.Parent = adorno
 					end
@@ -443,6 +450,28 @@ local function esculpir()
 end
 
 ---------------------------------------------------------------- cubos de tres tamaños
+-- tonos que solo se ven (en las celdas siguen siendo camino o pasto): el centro va pisado y claro,
+-- la orilla oscura y luego tierra con pasto, para que el camino no termine en un corte
+local PISADA, ORILLA, MEZCLA = 101, 102, 103
+local TONOS = { [PISADA] = Color3.fromRGB(170, 130, 88), [ORILLA] = Color3.fromRGB(128, 95, 59), [MEZCLA] = Color3.fromRGB(113, 120, 60) }
+local function tonoSuelo(x, z)
+	local m = enCamino(x / B + W / 2 - 0.5, z / B + W / 2 - 0.5)
+	if m < -1.4 then return PASTO end
+	m += math.noise(x / 5.3, z / 5.3, 2.2) * 0.9
+	return if m > 1.7 then PISADA elseif m > 0.5 then CAMINO elseif m > -0.1 then ORILLA elseif m > -0.65 then MEZCLA else PASTO
+end
+-- true si es la pura piel de una loma con pasto: ahí un costado de tierra se veía como un parche cuadrado
+local function pielDeLoma(x, techo, z)
+	local i, k = math.floor(x / B + W / 2), math.floor(z / B + W / 2)
+	if techo < 0.5 or i < 0 or k < 0 or i >= W or k >= W then return false end
+	local h = alturas[i + k * W]
+	if h * B - techo > 9 then return false end
+	for capa = 1 - ALTO, 1 do
+		local t = buffer.readu8(tipos, indice(i, k, capa))
+		if t ~= AIRE then return t == PASTO end
+	end
+	return false
+end
 -- Grandes de 6 studs donde todo está lleno, medianos de 3 en las orillas y escalones de 1.5
 -- sobre el piso, para que las subidas se caminen. Solo se crean los que se ven.
 local function apilar()
@@ -538,19 +567,34 @@ local function apilar()
 		p.Material = Enum.Material.SmoothPlastic
 		p.Size, p.Position = tam, centroB
 		local tono = 0.92 + (math.floor(centroB.X * 7.3 + centroB.Y * 13.7 + centroB.Z * 29.1) % 97) / 97 * 0.12
-		local col = Config.TIPOS[tipo].color
+		local col = TONOS[tipo] or Config.TIPOS[tipo].color
+		if tipo == PASTO then -- zonas de pasto más seco y más húmedo, en vez de un solo verde
+			local n = math.noise(centroB.X / 47, centroB.Z / 47, 5.5) * 1.5
+			col = col:Lerp(if n > 0 then Color3.fromRGB(134, 160, 66) else Color3.fromRGB(66, 122, 62), math.min(0.6, math.abs(n)))
+		end
 		p.Color = Color3.new(math.min(1, col.R * tono), math.min(1, col.G * tono), math.min(1, col.B * tono))
 		p.Parent = carpeta
 		cuenta += 1
 		if cuenta % 1000 == 0 then task.wait() end
 	end
+	-- el suelo del camino se parte en cuadros de 3 studs para que su orilla sea dispareja. No cambia la forma
+	local function vestir(pos, tam, tipo)
+		local techo = pos.Y + tam.Y / 2
+		if (tipo == TIERRA or tipo == PIEDRA) and pielDeLoma(pos.X, techo, pos.Z) then tipo = PASTO end
+		if tipo ~= PASTO and tipo ~= CAMINO or techo < -0.5 then bloque(pos, tam, tipo) return end
+		if tam.X <= L then bloque(pos, tam, tonoSuelo(pos.X, pos.Z)) return end
+		local t = {}
+		for x = -1, 1, 2 do for z = -1, 1, 2 do table.insert(t, { x * L / 2, z * L / 2, tonoSuelo(pos.X + x * L / 2, pos.Z + z * L / 2) }) end end
+		if t[1][3] == t[2][3] and t[2][3] == t[3][3] and t[3][3] == t[4][3] then bloque(pos, tam, t[1][3]) return end
+		for _, q in t do bloque(pos + Vector3.new(q[1], 0, q[2]), Vector3.new(L, tam.Y, L), q[3]) end
+	end
 	local function poner(i, k, c, a, h)
 		local pos = Vector3.new((i + a / 2) * L - medio, ALTO * B - (c + h / 2) * L, (k + a / 2) * L - medio)
-		bloque(pos, Vector3.new(a, h, a) * L, tipoDe(pos.X, pos.Y, pos.Z))
+		vestir(pos, Vector3.new(a, h, a) * L, tipoDe(pos.X, pos.Y, pos.Z))
 	end
 	local function escalon(i, k, c, a)
 		local pos = Vector3.new((i + a / 2) * L - medio, ALTO * B - (c + 0.75) * L, (k + a / 2) * L - medio)
-		bloque(pos, Vector3.new(a, 0.5, a) * L, tipoDe(pos.X, pos.Y - L, pos.Z))
+		vestir(pos, Vector3.new(a, 0.5, a) * L, tipoDe(pos.X, pos.Y - L, pos.Z))
 	end
 	for c = 0, pisos - 1, 2 do
 		for k = 0, n - 1, 2 do
@@ -824,6 +868,33 @@ local function plantas(padre)
 			for n = 1, 3 do
 				local alto = rng:NextNumber(1, 2.4)
 				parte(padre, { Name = "Mata", Size = Vector3.new(0.8, alto, 0.4), CFrame = CFrame.new(pos) * CFrame.Angles(0, n * 2.1 + u, 0) * CFrame.new(0, 0, 0.7) * CFrame.Angles(0.3, 0, 0) * CFrame.new(0, alto / 2 - 0.5, 0), Color = tono, CastShadow = false })
+			end
+		end
+	end
+	-- piedritas medio enterradas y pasto en la orilla del camino y de las veredas. Con su propio azar,
+	-- para no mover las demás plantas
+	local suelto, puestas = Random.new(77), 0
+	for _ = 1, 2600 do
+		if puestas >= 110 then break end
+		local i, k = suelto:NextNumber(2, W - 3), suelto:NextNumber(2, W - 3)
+		local m = enCamino(i, k)
+		if m < -0.7 or m > 0.6 then continue end
+		local pos = Mundo.piso(1, i, k, 1 - ALTO)
+		if math.abs(pos.Y) > 2 then continue end
+		puestas += 1
+		if puestas % 3 == 0 then
+			for _ = 1, suelto:NextInteger(2, 4) do
+				local t = suelto:NextNumber(0.6, 1.9)
+				local q = pos + Vector3.new(suelto:NextNumber(-2.5, 2.5), 0, suelto:NextNumber(-2.5, 2.5))
+				q -= asentar(q, t * 0.6, 2)
+				parte(padre, { Name = "Guijarro", Size = Vector3.new(t * 1.25, t * 0.7, t), CFrame = CFrame.new(q + Vector3.new(0, t * 0.12, 0)) * CFrame.Angles(suelto:NextNumber(-0.15, 0.15), suelto:NextNumber(0, 6), 0), CastShadow = false,
+					Color = Color3.fromRGB(122, 112, 100):Lerp(Color3.fromRGB(150, 122, 90), suelto:NextNumber()) })
+			end
+		else
+			local tono = Color3.fromRGB(84, 138, 54):Lerp(Color3.fromRGB(140, 172, 74), suelto:NextNumber())
+			for n = 1, 4 do
+				local alto = suelto:NextNumber(1.2, 3)
+				parte(padre, { Name = "Mata", Size = Vector3.new(0.7, alto, 0.35), CFrame = CFrame.new(pos) * CFrame.Angles(0, n * 1.6 + i, 0) * CFrame.new(0, 0, 0.6) * CFrame.Angles(0.35, 0, 0) * CFrame.new(0, alto / 2 - 0.5, 0), Color = tono, CastShadow = false })
 			end
 		end
 	end

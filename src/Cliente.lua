@@ -63,23 +63,66 @@ local function barra(pos, tam, ancla, color)
 	local f = redondo(crear("Frame", { Position = pos, Size = tam, AnchorPoint = ancla, BackgroundColor3 = Color3.fromRGB(20, 18, 16), BackgroundTransparency = 0.3, BorderSizePixel = 0 }))
 	local r = redondo(crear("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = color, BorderSizePixel = 0 }, f))
 	local t = texto({ Size = UDim2.fromScale(1, 1), TextSize = 13, ZIndex = 3 }, f)
-	return r, t
+	return r, t, f
 end
+-- 1240 -> "1,240"
+local function miles(n) return (tostring(n):reverse():gsub("(%d%d%d)(%d)", "%1,%2"):reverse()) end
 
-local reinaBarra, reinaTexto = {}, {}
+local reinaBarra, reinaTexto, reinaBorde = {}, {}, {}
 for c = 1, 2 do
 	local lado = if c == 1 then -1 else 1
-	reinaBarra[c], reinaTexto[c] = barra(UDim2.new(0.5, 50 * lado, 0, 10), UDim2.new(0.26, 0, 0, 22), Vector2.new(if c == 1 then 1 else 0, 0), Config.COLONIAS[c].brillo:Lerp(Color3.new(0, 0, 0), 0.35))
+	local fondo
+	reinaBarra[c], reinaTexto[c], fondo = barra(UDim2.new(0.5, 50 * lado, 0, 8), UDim2.new(0.28, 0, 0, 28), Vector2.new(if c == 1 then 1 else 0, 0), Config.COLONIAS[c].brillo:Lerp(Color3.new(0, 0, 0), 0.35))
+	reinaTexto[c].TextScaled = true
+	crear("UITextSizeConstraint", { MaxTextSize = 15 }, reinaTexto[c])
+	reinaBorde[c] = crear("UIStroke", { Color = Color3.fromRGB(255, 70, 55), Thickness = 3, Transparency = 1 }, fondo)
+end
+-- mi reina parpadea un momento cada vez que le bajan la vida
+local reinaAntes, reinaHerida = {}, 0
+for c = 1, 2 do
+	reinaAntes[c] = RS:GetAttribute("Reina" .. c) or 1
+	RS:GetAttributeChangedSignal("Reina" .. c):Connect(function()
+		local v = RS:GetAttribute("Reina" .. c) or 1
+		if v < reinaAntes[c] and c == yo:GetAttribute("Colonia") then reinaHerida = os.clock() end
+		reinaAntes[c] = v
+	end)
 end
 local reloj = texto({ Position = UDim2.new(0.5, 0, 0, 8), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(90, 26), TextSize = 20 })
 
-local vidaBarra, vidaTexto = barra(UDim2.new(0.5, 0, 1, -16), UDim2.fromOffset(300, 22), Vector2.new(0.5, 1), Color3.fromRGB(95, 175, 80))
-local adnBarra, adnTexto = barra(UDim2.new(0.5, 0, 1, -44), UDim2.fromOffset(300, 22), Vector2.new(0.5, 1), Color3.fromRGB(150, 95, 210))
-local formaTexto = texto({ Position = UDim2.new(0.5, 0, 1, -70), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(300, 24), TextSize = 20 })
+local VERDE, AMARILLO, ROJO = Color3.fromRGB(85, 175, 75), Color3.fromRGB(220, 170, 45), Color3.fromRGB(215, 60, 50)
+local vidaBarra, vidaTexto, vidaFondo = barra(UDim2.new(0.5, 0, 1, -14), UDim2.new(0.42, 0, 0, 34), Vector2.new(0.5, 1), VERDE)
+vidaTexto.TextSize = 20
+local adnBarra, adnTexto, adnFondo = barra(UDim2.new(0.5, 0, 1, -54), UDim2.new(0.42, 0, 0, 20), Vector2.new(0.5, 1), Color3.fromRGB(150, 95, 210))
+for _, f in { vidaFondo, adnFondo } do crear("UISizeConstraint", { MinSize = Vector2.new(190, 0), MaxSize = Vector2.new(360, math.huge) }, f) end
+-- lo que vas ganando de ADN sube chiquito junto a su barra
+local adnAntes = yo:GetAttribute("ADN") or 0
+yo:GetAttributeChangedSignal("ADN"):Connect(function()
+	local a = yo:GetAttribute("ADN") or 0
+	local gano = a - adnAntes
+	adnAntes = a
+	if gano < 0.005 then return end
+	local l = texto({ Name = "Gano", Position = UDim2.new(1, 8, 0, 0), Size = UDim2.fromOffset(60, 20), Text = ("+%.2f"):format(gano), TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(230, 205, 255), TextStrokeTransparency = 0.2 }, adnFondo)
+	TweenService:Create(l, TweenInfo.new(1.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.new(1, 8, 0, -24), TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+	game.Debris:AddItem(l, 1.4)
+end)
+-- orilla roja cuando te queda poca vida
+local orillas = {}
+local orillaGui
+do
+	local g = crear("ScreenGui", { Name = "Orilla", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = -1, Enabled = false }, yo.PlayerGui)
+	orillaGui = g
+	for _, o in { { 0, 0, 0.14, 1, 0 }, { 0.86, 0, 0.14, 1, 180 }, { 0, 0, 1, 0.18, 90 }, { 0, 0.82, 1, 0.18, 270 } } do
+		local f = crear("Frame", { Position = UDim2.fromScale(o[1], o[2]), Size = UDim2.fromScale(o[3], o[4]), BackgroundColor3 = Color3.fromRGB(200, 20, 15), BackgroundTransparency = 1, BorderSizePixel = 0 }, g)
+		crear("UIGradient", { Rotation = o[5], Transparency = NumberSequence.new(0, 1) }, f)
+		table.insert(orillas, f)
+	end
+end
+local formaTexto = texto({ Position = UDim2.new(0.5, 0, 1, -76), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(300, 24), TextSize = 20 })
 local tierraTexto = texto({ Position = UDim2.new(0.5, 162, 1, -16), AnchorPoint = Vector2.new(0, 1), Size = UDim2.fromOffset(120, 22), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(225, 180, 130) })
 tierraTexto.Visible = Config.EXCAVAR
-local botonEvo = redondo(crear("TextButton", { Name = "Evolucionar", Position = UDim2.new(0.5, 0, 1, -100), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(260, 40),
+local botonEvo = redondo(crear("TextButton", { Name = "Evolucionar", Position = UDim2.new(0.5, 0, 1, -106), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(260, 40),
 	BackgroundColor3 = Color3.fromRGB(150, 95, 210), TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 18, Visible = false }))
+local brilloEvo = crear("UIStroke", { Color = Color3.fromRGB(255, 225, 130), Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, botonEvo)
 local ayuda = texto({ Position = UDim2.new(0, 14, 1, -14), AnchorPoint = Vector2.new(0, 1), Size = UDim2.fromOffset(300, 90), TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Bottom,
 	Text = (if Config.EXCAVAR then "Clic: morder hacia el frente; si no hay enemigo, cavar\nF o R: poner tierra" else "Clic: morder hacia el frente") .. "\nE: evolucionar  ·  H: ayuda\nCamina contra un muro para trepar", Font = Enum.Font.GothamMedium })
 local avisos = crear("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0.5, 0, 0, 70), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(600, 200) })
@@ -140,7 +183,7 @@ end)
 
 ---------------------------------------------------------------- acciones
 local ultimaMordida = 0
-local soloTactil = UIS.TouchEnabled and not UIS.MouseEnabled
+local soloTactil = UIS.PreferredInput == Enum.PreferredInput.Touch -- MouseEnabled a veces dice que sí en un celular
 local mordiendo = false
 local peleando = false -- si el clic empezó en pelea, no cava hasta que lo sueltes
 local ultimoEnemigo = 0 -- última vez que hubo un enemigo al alcance
@@ -281,6 +324,8 @@ end)
 
 if soloTactil then
 	ayuda.Visible = false
+	-- arriba de MORDER, para no tapar a tu hormiga en pantallas chicas
+	botonEvo.AnchorPoint, botonEvo.Position, botonEvo.Size, botonEvo.TextSize = Vector2.new(1, 1), UDim2.new(1, -10, 1, -124), UDim2.fromOffset(200, 38), 13
 	local function boton(t, pos, tam, alBajar, alSubir)
 		local b = redondo(crear("TextButton", { Text = t, Position = pos, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(tam, tam), BackgroundColor3 = Color3.fromRGB(30, 26, 24), BackgroundTransparency = 0.35, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 14 }), 99)
 		b.InputBegan:Connect(alBajar)
@@ -291,6 +336,33 @@ if soloTactil then
 end
 
 ---------------------------------------------------------------- golpes: número flotante y destello
+-- las mordidas seguidas a la misma hormiga se suman en un solo número
+local sumas = {} -- [modelo] = { gui, letra, total, espalda, vez }
+local function mostrarDano(modelo, r, cantidad, mio, espalda)
+	local d = sumas[modelo]
+	if not d or not d.gui.Parent then
+		local s = modelo:GetAttribute("Escala") or 1
+		local b = crear("BillboardGui", { Name = "Dano", Size = UDim2.fromOffset(220, 44), AlwaysOnTop = true, Adornee = r, StudsOffsetWorldSpace = Vector3.new(0, 2 * s + 1, 0), SizeOffset = Vector2.new(0, 1.45) }, r) -- arriba del nombre
+		d = { gui = b, letra = texto({ Size = UDim2.fromScale(1, 1), TextStrokeTransparency = 0.2 }, b), total = 0, vez = 0 }
+		sumas[modelo] = d
+	end
+	d.total += cantidad
+	d.vez += 1
+	d.espalda = espalda and mio
+	local l, vez = d.letra, d.vez
+	l.Text = if d.espalda then d.total .. " ¡ESPALDA!" else tostring(d.total)
+	l.TextColor3 = if d.espalda then Color3.fromRGB(255, 195, 50) elseif mio then Color3.new(1, 1, 1) else Color3.fromRGB(255, 80, 70)
+	l.TextSize = 40
+	TweenService:Create(l, TweenInfo.new(0.18), { TextSize = 30 }):Play()
+	task.delay(1.2, function()
+		if d.vez ~= vez then return end -- hubo otra mordida: sigue sumando
+		sumas[modelo] = nil
+		TweenService:Create(d.gui, TweenInfo.new(0.5), { StudsOffsetWorldSpace = d.gui.StudsOffsetWorldSpace + Vector3.new(0, 2, 0) }):Play()
+		TweenService:Create(l, TweenInfo.new(0.5), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+		game.Debris:AddItem(d.gui, 0.6)
+	end)
+end
+
 R.Golpe.OnClientEvent:Connect(function(modelo, cantidad, autor, desde, espalda)
 	local r = modelo and modelo:FindFirstChild("HumanoidRootPart")
 	if not r then return end
@@ -305,14 +377,7 @@ R.Golpe.OnClientEvent:Connect(function(modelo, cantidad, autor, desde, espalda)
 			r:SetAttribute("Empujada", os.clock())
 		end
 	end
-	if autor == yo or modelo == yo.Character then
-		local s = modelo:GetAttribute("Escala") or 1
-		local b = crear("BillboardGui", { Size = UDim2.fromOffset(160, 30), AlwaysOnTop = true, Adornee = r, StudsOffsetWorldSpace = Vector3.new(math.random(-10, 10) / 10, 2 * s + 1, 0) }, r)
-		local l = texto({ Size = UDim2.fromScale(1, 1), Text = if espalda and autor == yo then cantidad .. " ¡ESPALDA!" else tostring(cantidad), TextSize = 22, TextColor3 = if espalda and autor == yo then Color3.fromRGB(255, 160, 50) elseif autor == yo then Color3.fromRGB(255, 235, 120) else Color3.fromRGB(255, 90, 80) }, b)
-		TweenService:Create(b, TweenInfo.new(0.7), { StudsOffsetWorldSpace = b.StudsOffsetWorldSpace + Vector3.new(0, 3, 0) }):Play()
-		TweenService:Create(l, TweenInfo.new(0.7), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
-		game.Debris:AddItem(b, 0.8)
-	end
+	if autor == yo or modelo == yo.Character then mostrarDano(modelo, r, cantidad, autor == yo, espalda) end
 	if not modelo:FindFirstChild("Destello") then
 		local h = crear("Highlight", { Name = "Destello", FillColor = Color3.new(1, 1, 1), FillTransparency = 0.4, OutlineTransparency = 1, DepthMode = Enum.HighlightDepthMode.Occluded }, modelo)
 		game.Debris:AddItem(h, 0.1)
@@ -355,11 +420,21 @@ local function ponerVida(m, d)
 	local tipo = m:GetAttribute("Tipo")
 	local enemigo = m:GetAttribute("Colonia") ~= yo:GetAttribute("Colonia")
 	local s = m:GetAttribute("Escala") or 1
-	local b = crear("BillboardGui", { Name = "Vida", Size = UDim2.fromOffset(if tipo == "reina" then 120 else 44, 6), Adornee = d.raiz, StudsOffsetWorldSpace = Vector3.new(0, 2 * s + 1, 0), MaxDistance = 130 }, m)
+	local b = crear("BillboardGui", { Name = "Vida", Size = UDim2.fromOffset(if tipo == "reina" then 120 else 52, 8), Adornee = d.raiz, StudsOffsetWorldSpace = Vector3.new(0, 2 * s + 1, 0), MaxDistance = 130 }, m)
 	d.vidaGui = b
 	local fondo = crear("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(20, 18, 16), BorderSizePixel = 0 }, b)
 	d.vida = crear("Frame", { Size = UDim2.fromScale(1, 1), BorderSizePixel = 0,
 		BackgroundColor3 = if tipo == "bicho" then Color3.fromRGB(225, 205, 90) elseif enemigo then Color3.fromRGB(230, 75, 60) else Color3.fromRGB(95, 195, 90) }, fondo)
+end
+
+-- nombre y forma, solo de personas. No atraviesa paredes, y el de una enemiga se lee solo de cerca
+local function ponerNombre(m, d)
+	local j = Players:GetPlayerFromCharacter(m)
+	if not j or j == yo then return end
+	local enemigo = m:GetAttribute("Colonia") ~= yo:GetAttribute("Colonia")
+	d.nombreGui = crear("BillboardGui", { Name = "Nombre", Size = UDim2.fromOffset(200, 34), Adornee = d.raiz, LightInfluence = 0, SizeOffset = Vector2.new(0, 0.68), MaxDistance = if enemigo then 45 else 110 }, m)
+	texto({ Size = UDim2.new(1, 0, 0, 18), Text = j.DisplayName, TextSize = 16, TextStrokeTransparency = 0.3, TextColor3 = if enemigo then Color3.fromRGB(255, 125, 110) else Color3.fromRGB(160, 235, 150) }, d.nombreGui)
+	d.nombreForma = texto({ Position = UDim2.fromOffset(0, 18), Size = UDim2.new(1, 0, 0, 14), TextSize = 12, TextStrokeTransparency = 0.4 }, d.nombreGui)
 end
 
 task.spawn(function()
@@ -372,8 +447,20 @@ task.spawn(function()
 					if n then
 						n.forma = m:GetAttribute("Forma")
 						n.mordida = m:GetAttribute("Mordida")
-						if d then n.vida, n.vidaGui = d.vida, d.vidaGui else ponerVida(m, n) end
+						if d then n.vida, n.vidaGui, n.nombreGui, n.nombreForma = d.vida, d.vidaGui, d.nombreGui, d.nombreForma else ponerVida(m, n) end
 						cuerpos[m] = n
+						d = n
+					end
+				end
+				if d and d.vidaGui then
+					if not d.nombreGui then ponerNombre(m, d) end
+					-- al crecer, los letreros suben con ella
+					local alto = 2 * (m:GetAttribute("Escala") or 1) + 1
+					d.vidaGui.StudsOffsetWorldSpace = Vector3.new(0, alto, 0)
+					if d.nombreGui then
+						d.nombreGui.StudsOffsetWorldSpace = Vector3.new(0, alto, 0)
+						local f = Config.FORMAS[m:GetAttribute("Forma")]
+						d.nombreForma.Text = if f then f.nombre else ""
 					end
 				end
 			end
@@ -500,6 +587,7 @@ RunService.Stepped:Connect(function(_, dt)
 			end
 		end
 		if d.vidaGui then d.vidaGui.Enabled = d.hum.Health > 0 and (not m:GetAttribute("Escondida") or m:GetAttribute("Colonia") == yo:GetAttribute("Colonia")) end
+		if d.nombreGui then d.nombreGui.Enabled = d.vidaGui.Enabled end
 		if d.vida and d.hum.MaxHealth > 0 then d.vida.Size = UDim2.fromScale(math.clamp(d.hum.Health / d.hum.MaxHealth, 0, 1), 1) end
 	end
 end)
@@ -538,19 +626,26 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	if sig then
 		adnBarra.Size = UDim2.fromScale(math.min(1, adn / sig.costo), 1)
 		adnTexto.Text = ("ADN %.2f / %d"):format(adn, sig.costo)
-		botonEvo.Text = "EVOLUCIONAR A " .. sig.nombre:upper() .. "  [E]"
+		botonEvo.Text = "EVOLUCIONAR A " .. sig.nombre:upper() .. (if soloTactil then "" else "  [E]")
 	else
 		adnBarra.Size = UDim2.fromScale(1, 1)
 		adnTexto.Text = ("ADN %.2f  ·  FORMA MÁXIMA"):format(adn)
 	end
 	local _, h = miCuerpo()
 	botonEvo.Visible = sig ~= nil and adn >= sig.costo and h ~= nil
-	vidaBarra.Size = UDim2.fromScale(if h then math.clamp(h.Health / h.MaxHealth, 0, 1) else 0, 1)
+	if botonEvo.Visible then brilloEvo.Transparency = 0.45 + 0.45 * math.sin(os.clock() * 5) end -- moverlo escondido redibujaba toda la interfaz
+	local vida = if h then math.clamp(h.Health / h.MaxHealth, 0, 1) else 0
+	vidaBarra.Size = UDim2.fromScale(vida, 1)
+	vidaBarra.BackgroundColor3 = if vida > 0.5 then AMARILLO:Lerp(VERDE, vida * 2 - 1) else ROJO:Lerp(AMARILLO, math.max(0, vida - 0.25) * 4)
+	local peligro = if h and vida < 0.35 then (1 - vida / 0.35) * 0.5 + 0.25 + 0.1 * math.sin(os.clock() * 6) else 0
+	orillaGui.Enabled = peligro > 0
+	if peligro > 0 then for _, o in orillas do o.BackgroundTransparency = 1 - peligro end end
 	vidaTexto.Text = if h then ("%d / %d"):format(math.ceil(h.Health), h.MaxHealth) else "Reapareciendo…"
 	for c = 1, 2 do
 		local v = RS:GetAttribute("Reina" .. c) or 1
 		reinaBarra[c].Size = UDim2.fromScale(v, 1)
-		reinaTexto[c].Text = (if yo:GetAttribute("Colonia") == c then "Tu reina " else "Reina enemiga ") .. math.ceil(v * 100) .. "%"
+		reinaTexto[c].Text = (if yo:GetAttribute("Colonia") == c then "Tu reina " else "Reina enemiga ") .. miles(math.ceil(v * Config.VIDA_REINA - 0.01)) .. " / " .. miles(Config.VIDA_REINA)
+		reinaBorde[c].Transparency = if c == yo:GetAttribute("Colonia") and os.clock() - reinaHerida < 2 then 0.5 + 0.5 * math.sin(os.clock() * 14) else 1
 	end
 	local t = RS:GetAttribute("Tiempo") or 0
 	reloj.Text = if RS:GetAttribute("Fase") == "fin" then "FIN" else ("%d:%02d"):format(t // 60, t % 60)

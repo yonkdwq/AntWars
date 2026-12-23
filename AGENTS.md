@@ -79,6 +79,12 @@ Atributos que el cliente puede leer. Solo el servidor los escribe:
 - Dos caras en el mismo plano parpadean: los adornos van unas centésimas más anchos que los muros que tocan.
 - Bajo tierra `Cielo` quita `Atmosphere` y usa la niebla simple (`FogStart`), con un telón lejano frente a cada boca.
 - El ADN lleva decimales: redondéalo a centésimas al sumar. `Config.precio(forma)` es lo que cuesta llegar desde obrera. Al morir se pierde la forma y regresa `Config.REGRESO` de ese precio.
+- El camino se pinta con `tonoSuelo` en cuadros de 3 studs (`TONOS`): solo cambia el color, no la forma ni las celdas.
+- Afuera de las bocas la rampa deja piso invisible: `rampas` busca hoyos con un rayo y los tapa con un cubo de adorno.
+- Lo que se mueva a mano dentro de `workspace.Mundo` o `Mapa` se pierde al dar Play. Lo que quede suelto en `workspace` sí se publica.
+- Para saber si es celular usa `UIS.PreferredInput`. Con `MouseEnabled` no salía el botón MORDER.
+- Las capturas de Studio no muestran los `BillboardGui` con `AlwaysOnTop`: que falten en la foto no es un error.
+- No muevas propiedades de la interfaz en cada cuadro si está escondida.
 - Los escarabajos atacan a la jugadora que se acerca (`Config.ZONA_ALERTA`); a los bots no.
 - La capa 1 es la superficie y el número crece hacia abajo.
 - El plano se escribe para la colonia 1. La colonia 2 es el mismo girado 180 grados.

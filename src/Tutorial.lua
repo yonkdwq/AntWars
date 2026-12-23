@@ -78,7 +78,7 @@ local function luces(colonia)
 end
 
 function Tutorial.iniciar(jugador, gui)
-	local tactil = UIS.TouchEnabled and not UIS.MouseEnabled
+	local tactil = UIS.PreferredInput == Enum.PreferredInput.Touch
 	ayuda(gui, tactil)
 	local mision = panel({ Name = "Mision", Position = UDim2.new(0, 14, 0, 50), Size = UDim2.new(0.27, 0, 0, 0) }, gui)
 	crear("UISizeConstraint", { MinSize = Vector2.new(170, 0), MaxSize = Vector2.new(270, math.huge) }, mision)
