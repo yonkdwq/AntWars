@@ -382,7 +382,18 @@ local POSES = {
 local CERO = { 0, 0, 0, 0, 0, 0 }
 local cuerpos = {} -- [modelo] = { uniones, pose }
 
+-- el cuerpo llega por partes desde el servidor: hay que releer cuando llega otra articulación,
+-- sin confundir una ya girada por una pose con su lugar original
+local originales = setmetatable({}, { __mode = "k" })
+local vigilados = setmetatable({}, { __mode = "k" })
+
 local function leer(m)
+	if not vigilados[m] then
+		vigilados[m] = true
+		m.DescendantAdded:Connect(function(x)
+			if x:IsA("Motor6D") and cuerpos[m] then cuerpos[m].testigo = nil end
+		end)
+	end
 	local d = { partes = {}, nucleo = nil }
 	for _, x in m:GetDescendants() do
 		if x:IsA("Motor6D") then
@@ -398,7 +409,8 @@ local function leer(m)
 			elseif n == "MandibulaD" or n == "MandibulaI" then claves = { n, "Mandibulas" }
 			elseif n == "Gaster" or n == "Cola" then claves = { n } end
 			if claves then
-				table.insert(d.partes, { m = x, c0 = x.C0, claves = claves, espejo = claves[1]:match("I%d*$") ~= nil, mandibula = n:match("^Mandibula") ~= nil })
+				originales[x] = originales[x] or x.C0
+				table.insert(d.partes, { m = x, c0 = originales[x], claves = claves, espejo = claves[1]:match("I%d*$") ~= nil, mandibula = n:match("^Mandibula") ~= nil })
 				d.testigo = d.testigo or x
 			end
 		end
@@ -445,9 +457,9 @@ RunService:BindToRenderStep("LabPoses", Enum.RenderPriority.Camera.Value - 8, fu
 		if not r or not h or (r.Position - camara).Magnitude > 200 then continue end
 		local d = cuerpos[m]
 		if not d or not d.testigo or not d.testigo.Parent then
-			local p = d and d.marca
+			local v = d or {}
 			d = leer(m)
-			d.marca, d.fase = p, azar:NextNumber(0, 6)
+			d.marca, d.pose, d.desde, d.ritmo, d.fase = v.marca, v.pose, v.desde, v.ritmo, v.fase or azar:NextNumber(0, 6)
 			cuerpos[m] = d
 		end
 		if h.Health <= 0 then continue end

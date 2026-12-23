@@ -800,6 +800,9 @@ end
 
 ---------------------------------------------------------------- jugadora
 function Lab.vestirJugador(jugador, u, forma)
+	-- Roblox mete un script que cura sola a la jugadora: aquí estorba para medir peleas (para eso está "Curarme")
+	local cura = u.modelo:FindFirstChild("Health")
+	if cura and cura:IsA("Script") then cura:Destroy() end
 	u.lab = true
 	u.especie = Especies[jugador:GetAttribute("Especie") or "Solenopsis"] or Especies[orden[1]]
 	jugador:SetAttribute("Forma", forma)
