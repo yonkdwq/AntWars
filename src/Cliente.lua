@@ -89,6 +89,11 @@ for c = 1, 2 do
 end
 local reloj = texto({ Position = UDim2.new(0.5, 0, 0, 8), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(90, 26), TextSize = 20 })
 
+if yo:GetAttribute("Pruebas") then -- LAB: ahí no hay partida
+	reloj.Visible = false
+	for c = 1, 2 do reinaTexto[c].Parent.Visible = false end
+end
+
 local VERDE, AMARILLO, ROJO = Color3.fromRGB(85, 175, 75), Color3.fromRGB(220, 170, 45), Color3.fromRGB(215, 60, 50)
 local vidaBarra, vidaTexto, vidaFondo = barra(UDim2.new(0.5, 0, 1, -14), UDim2.new(0.42, 0, 0, 34), Vector2.new(0.5, 1), VERDE)
 vidaTexto.TextSize = 20
@@ -313,7 +318,7 @@ end)
 
 -- aguijón: Q, o su botón. Curva el abdomen a la derecha y pica lo que tengas enfrente
 local aguijon = { picadas = {}, lista = 0 }
-function aguijon.puede() return (yo:GetAttribute("Forma") or 1) >= 2 and (Config.AGUIJON.enPartida or yo:GetAttribute("Pruebas") == true) end
+function aguijon.puede() return (yo:GetAttribute("Forma") or 1) >= 2 and Config.AGUIJON.enPartida and not yo:GetAttribute("Pruebas") end -- la zona de pruebas trae sus propios botones
 function aguijon.usar()
 	local m = miCuerpo()
 	if not m or not aguijon.puede() or os.clock() < aguijon.lista or os.clock() - ultimaMordida < Config.FORMAS[yo:GetAttribute("Forma")].espera then return end
@@ -395,7 +400,7 @@ end
 R.Golpe.OnClientEvent:Connect(function(modelo, cantidad, autor, desde, espalda)
 	local r = modelo and modelo:FindFirstChild("HumanoidRootPart")
 	if not r then return end
-	if autor == yo then
+	if autor == yo and desde then
 		Sonidos.tocar("golpe", r)
 	end
 	if modelo == yo.Character then Sonidos.tocar("herida") end
@@ -623,7 +628,7 @@ RunService.Stepped:Connect(function(_, dt)
 			local piquetes = m:GetAttribute("Aguijon")
 			if piquetes ~= d.piquetes then
 				d.piquetes = piquetes
-				if m ~= yo.Character then aguijon.picadas[m] = os.clock() end
+				if m ~= yo.Character or os.clock() - (aguijon.picadas[m] or 0) > 1 then aguijon.picadas[m] = os.clock() end
 			end
 			if d.gaster then
 				local g, cola, desde = 0, 0, aguijon.picadas[m]

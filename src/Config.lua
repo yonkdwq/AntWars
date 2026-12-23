@@ -81,7 +81,7 @@ Config.AGUIJON = {
 }
 
 -- zona de pruebas: una arena lejos del mapa. Solo entra quien creó el juego, o cualquiera desde Studio
-Config.PRUEBAS = { centro = Vector3.new(2500, 200, 2500), lado = 160 }
+Config.PRUEBAS = { centro = Vector3.new(2500, 200, 2500), lado = 480 }
 
 -- ADN que cuesta llegar a una forma desde obrera
 function Config.precio(forma)

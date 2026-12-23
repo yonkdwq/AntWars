@@ -281,4 +281,7 @@ function Cuerpos.base(nombre)
 	return modelo
 end
 
+-- LAB: lo usa el laboratorio (src/lab) para armar especies nuevas
+Cuerpos.partes = { pieza = pieza, soldar = soldar, colisiones = colisiones, ponerCasco = ponerCasco }
+
 return Cuerpos

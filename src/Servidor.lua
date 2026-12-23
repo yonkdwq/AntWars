@@ -5,6 +5,7 @@ local Config = require(RS.Config)
 local Cuerpos = require(script.Parent.Cuerpos)
 local Mundo = require(script.Parent.Mundo)
 local Tierra = require(script.Parent.Tierra)
+local Lab = require(script.Parent.Laboratorio) -- LAB: la zona de pruebas. Para quitarla, borra src/lab y lo que diga LAB
 
 Players.CharacterAutoLoads = false
 
@@ -19,7 +20,7 @@ end
 local Morder, Evolucionar, Aviso, Golpe = remoto("Morder"), remoto("Evolucionar"), remoto("Aviso"), remoto("Golpe")
 local Cavar, Poner, Rompio = remoto("Cavar"), remoto("Poner"), remoto("Rompio")
 local Elegir, Murio, Renacer = remoto("Elegir"), remoto("Murio"), remoto("Renacer")
-local Aguijon, Prueba = remoto("Aguijon"), remoto("Prueba")
+local Aguijon = remoto("Aguijon")
 Mundo.construir()
 remotos.Parent = RS
 
@@ -118,6 +119,7 @@ local function alMorir(u)
 	u.muerta = true
 	unidades[u.modelo] = nil
 	tumbar(u)
+	Lab.alMorir(u) -- LAB
 	if u.forma and not u.prueba and u.tipo ~= "maniqui" and u.ultimo and bajas[u.ultimo.colonia] then bajas[u.ultimo.colonia] += 1 end
 	local asesino = u.ultimo and u.ultimo.jugador
 	local valor = if u.tipo == "bicho" then u.valor elseif u.forma then Config.ADN_MATAR[u.forma] else Config.ADN_REINA
@@ -146,6 +148,7 @@ end
 
 -- se queda clavada un instante, pero puede morder. Luego nadie la paraliza durante un rato
 local function paralizar(u)
+	if u.lab then Lab.paralizar(u, Config.AGUIJON.paraliza) return end -- LAB
 	local A, ahora = Config.AGUIJON, os.clock()
 	if u.tipo == "reina" or u.muerta or u.hum.Health <= 0 or ahora < (u.inmuneHasta or 0) then return end
 	u.inmuneHasta = ahora + A.paraliza + A.inmune
@@ -162,6 +165,11 @@ local function paralizar(u)
 end
 
 local function danar(atacante, victima, cantidad, aguijon)
+	if victima.lab then -- LAB
+		Lab.danar(atacante, victima, cantidad, if aguijon then "AGUIJÓN" else nil, { mordida = not aguijon })
+		if aguijon and atacante.forma >= 4 then paralizar(victima) end
+		return
+	end
 	if victima.muerta or victima.hum.Health <= 0 or not jugando then return end
 	if victima.modelo:FindFirstChildOfClass("ForceField") then return end
 	if aguijon and victima.tipo == "reina" then cantidad = Config.FORMAS[atacante.forma].dano end -- a la reina, lo mismo que una mordida
@@ -268,8 +276,8 @@ end
 
 Morder.OnServerEvent:Connect(function(jugador)
 	local u = jugador.Character and unidades[jugador.Character]
-	if not u or u.muerta or not jugando or os.clock() < u.proxima then return end
-	local f = Config.FORMAS[u.forma]
+	if not u or u.muerta or not jugando or os.clock() < u.proxima or (u.lab and not Lab.puedeMorder(u)) then return end
+	local f = u.f or Config.FORMAS[u.forma] -- LAB: u.f son los números de su especie
 	u.proxima = os.clock() + f.espera * 0.9
 	senalMordida(u)
 	-- el daño entra cuando se cierran las pinzas; se descuenta lo que tardó en llegar el clic
@@ -316,7 +324,7 @@ local function picar(u, descuento)
 end
 Aguijon.OnServerEvent:Connect(function(jugador)
 	local u = jugador.Character and unidades[jugador.Character]
-	if not u or not (Config.AGUIJON.enPartida or u.prueba) then return end
+	if not u or u.prueba or not Config.AGUIJON.enPartida then return end -- en la zona de pruebas se pide como habilidad
 	picar(u, jugador:GetNetworkPing())
 end)
 
@@ -367,6 +375,7 @@ end)
 
 ---------------------------------------------------------------- jugadores
 local function aplicarForma(jugador, u, forma)
+	if u.prueba then Lab.vestirJugador(jugador, u, forma) return end -- LAB
 	local f = Config.FORMAS[forma]
 	u.forma = forma
 	jugador:SetAttribute("Forma", forma)
@@ -398,7 +407,6 @@ local function dondeNacer(c)
 	return if #libres > 0 then libres[math.random(#libres)] else mejor
 end
 
-local prepararZona -- arma la arena y sus muñecos; está más abajo porque usa crearNPC
 local aparecer
 function aparecer(jugador)
 	if not jugador.Parent then return end
@@ -406,7 +414,7 @@ function aparecer(jugador)
 	jugador:SetAttribute("Carga", false)
 	local sitio = dondeNacer(colonia)
 	local prueba = jugador:GetAttribute("Pruebas") == true
-	jugador.RespawnLocation = if prueba then prepararZona(3 - colonia) else workspace.Mapa["Aparicion" .. (if sitio > 1 then sitio .. "_" else "") .. colonia]
+	jugador.RespawnLocation = if prueba then Lab.preparar() else workspace.Mapa["Aparicion" .. (if sitio > 1 then sitio .. "_" else "") .. colonia]
 	jugador:LoadCharacter()
 	local modelo = jugador.Character
 	if not modelo then return end
@@ -524,120 +532,22 @@ local function crearNPC(nombre, tipo, forma, escala, color, pos, datos)
 	return registrar(m, datos)
 end
 
----------------------------------------------------------------- zona de pruebas
--- arena plana lejos del mapa: cuatro muñecos quietos, uno por forma, y una rival que pelea si se lo pides
-local zona, rival, rivalPelea = nil, nil, false
-local muneco
-function muneco(c, forma, lugar, esRival)
-	local r, f = ronda, Config.FORMAS[forma]
-	local pos = Config.PRUEBAS.centro + lugar + Vector3.new(0, 2 * f.escala + 0.5, 0)
-	local u = crearNPC("Muneco", "hormiga", forma, f.escala, Config.COLONIAS[c].color, pos, { tipo = "maniqui", colonia = c, nombre = "una " .. f.nombre:lower() .. " de prueba", forma = forma })
-	u.raiz.CFrame = CFrame.lookAt(pos, pos + Vector3.zAxis)
-	u.hum.WalkSpeed = f.velocidad - Config.BOT.lenta
-	u.hum.MaxHealth, u.hum.Health = f.vida, f.vida
-	u.dano = f.dano * Config.BOT.dano
-	if esRival then
-		rival = u
-		u.raiz:SetNetworkOwner(nil)
-	else
-		u.raiz.Anchored = true
-	end
-	u.hum.Died:Once(function()
-		if u.retirado then return end
-		alMorir(u)
-		task.wait(2)
-		u.modelo:Destroy()
-		if r == ronda then muneco(c, if esRival then u.siguiente or forma else forma, lugar, esRival) end
-	end)
-end
-
-function prepararZona(c)
-	local Z = Config.PRUEBAS
-	if not zona or not zona:IsDescendantOf(workspace) then
-		zona = Instance.new("Folder")
-		zona.Name = "Pruebas"
-		local function bloque(tam, lugar, color)
-			local p = Instance.new("Part")
-			p.Name, p.Anchored, p.Material = "Cubo", true, Enum.Material.SmoothPlastic
-			p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
-			p.Size, p.Position, p.Color = tam, Z.centro + lugar, color
-			p.Parent = zona
-			return p
-		end
-		local n = Z.lado / 16
-		for i = 1, n do
-			for k = 1, n do
-				bloque(Vector3.new(16, 6, 16), Vector3.new((i - (n + 1) / 2) * 16, -3, (k - (n + 1) / 2) * 16), if (i + k) % 2 == 0 then Color3.fromRGB(104, 142, 62) else Color3.fromRGB(96, 133, 57))
-			end
-		end
-		for _, s in { -1, 1 } do
-			bloque(Vector3.new(Z.lado + 12, 24, 6), Vector3.new(0, 6, s * (Z.lado / 2 + 3)), Color3.fromRGB(122, 86, 55))
-			bloque(Vector3.new(6, 24, Z.lado), Vector3.new(s * (Z.lado / 2 + 3), 6, 0), Color3.fromRGB(114, 80, 51))
-			local tope = bloque(Vector3.new(Z.lado + 12, 80, 2), Vector3.new(0, 50, s * (Z.lado / 2 + 1)), Color3.new()) -- para no salirse trepando
-			local tope2 = bloque(Vector3.new(2, 80, Z.lado), Vector3.new(s * (Z.lado / 2 + 1), 50, 0), Color3.new())
-			tope.Transparency, tope2.Transparency = 1, 1
-		end
-		local a = Instance.new("SpawnLocation")
-		a.Name, a.Anchored, a.CanCollide, a.CanQuery, a.Neutral, a.Transparency, a.Duration = "AparicionPruebas", true, false, false, true, 1, 0
-		a.Size = Vector3.new(8, 1, 8)
-		a.CFrame = CFrame.lookAt(Z.centro + Vector3.new(0, 1, 30), Z.centro + Vector3.new(0, 1, 0))
-		a.Parent = zona
-		zona.Parent = workspace.Mundo
-	end
+-- LAB: lo que le presta el servidor a la zona de pruebas
+Lab.iniciar({
+	unidades = unidades, vivos = vivos, rayoSuelo = rayoSuelo, registrar = registrar, alMorir = alMorir, senalMordida = senalMordida,
+	picar = function(u) picar(u, 0) end, jugando = function() return jugando end, Golpe = Golpe, Aviso = Aviso, remoto = remoto,
+})
+-- true si hay alguien y todos están en la zona de pruebas: el mapa se queda sin bots y la partida se congela
+local function soloPruebas()
 	local hay = false
-	for _, u in unidades do if u.tipo == "maniqui" then hay = true end end
-	if not hay then
-		rivalPelea = false
-		for _, j in Players:GetPlayers() do j:SetAttribute("RivalPelea", false) end
-		for forma = 1, 4 do muneco(c, forma, Vector3.new((forma - 2.5) * 24, 0, -14), false) end
-		muneco(c, 2, Vector3.new(0, 0, -54), true)
-	end
-	return zona.AparicionPruebas
-end
-
-local function pensarRival(u)
-	local blanco, menor
-	for _, otra in unidades do
-		if otra.prueba and not otra.muerta and otra.raiz.Parent then
-			local m = (otra.raiz.Position - u.raiz.Position).Magnitude
-			if not menor or m < menor then blanco, menor = otra, m end
+	for _, j in Players:GetPlayers() do
+		if j:GetAttribute("Colonia") then
+			if not j:GetAttribute("Pruebas") then return false end
+			hay = true
 		end
 	end
-	if not rivalPelea or not blanco then u.hum:MoveTo(u.raiz.Position) return end
-	local alcance, d = Config.FORMAS[u.forma].alcance, (blanco.raiz.Position - u.raiz.Position) * Vector3.new(1, 0, 1)
-	local dist = menor - radio(blanco)
-	if dist > alcance * 0.75 or d.Magnitude < 0.1 then u.hum:MoveTo(blanco.raiz.Position) return end
-	u.hum:MoveTo(u.raiz.Position + d.Unit * 0.1)
-	if u.forma >= 2 and dist < Config.AGUIJON.alcance[u.forma] and os.clock() > (u.proximoAguijon or 0) then
-		task.spawn(picar, u, 0)
-	elseif os.clock() > u.proxima then
-		u.proxima = os.clock() + 0.9
-		senalMordida(u)
-		task.delay(Config.CIERRE, function()
-			if u.muerta or blanco.muerta or not jugando or not blanco.raiz.Parent then return end
-			if (blanco.raiz.Position - u.raiz.Position).Magnitude - radio(blanco) < alcance + 2 then danar(u, blanco, u.dano) end
-		end)
-	end
+	return hay
 end
-
--- botones del panel de pruebas
-Prueba.OnServerEvent:Connect(function(jugador, que, valor)
-	local u = jugador.Character and unidades[jugador.Character]
-	if not u or not u.prueba or u.muerta or not jugando then return end
-	if que == "forma" and table.find({ 1, 2, 3, 4 }, valor) then
-		aplicarForma(jugador, u, valor)
-	elseif que == "curar" then
-		u.hum.Health = u.hum.MaxHealth
-	elseif que == "rival" then
-		rivalPelea = not rivalPelea
-		jugador:SetAttribute("RivalPelea", rivalPelea)
-	elseif que == "formaRival" and table.find({ 1, 2, 3, 4 }, valor) and rival and not rival.muerta then
-		local viejo, c = rival, rival.colonia
-		viejo.retirado = true
-		viejo.modelo:Destroy()
-		muneco(c, valor, Vector3.new(0, 0, -54), true)
-	end
-end)
 
 local function crearReina(c)
 	local pos = Mundo.piso(c, Config.REINA.i, Config.REINA.k, Config.REINA.capa - 1) + Vector3.new(0, 4.5, 0)
@@ -671,6 +581,7 @@ end
 -- bots que le tocan a cada colonia según cuántas personas tiene, y los que hay (vivos o por renacer)
 local cupos = { 0, 0 }
 local function botsQueTocan(c)
+	if soloPruebas() then return 0 end -- LAB
 	local n = Config.HORMIGAS_POR_COLONIA
 	for _, j in Players:GetPlayers() do
 		if coloniaDe(j) == c then n -= 1 end
@@ -1231,7 +1142,7 @@ task.spawn(function()
 						end
 					end
 					if u.tipo == "bot" then pensarBot(u)
-					elseif u.tipo == "maniqui" then if u == rival then pensarRival(u) end
+					elseif u.tipo == "maniqui" then Lab.pensar(u) -- LAB
 					elseif u.tipo == "bicho" then pensarBicho(u)
 					elseif u.tipo == "reina" then pensarReina(u)
 					elseif u.jugador and Config.COMIDA_ACTIVA then revisarComida(u.jugador, u) end
@@ -1244,6 +1155,7 @@ end)
 while true do
 	task.wait(1)
 	if jugando then
+		if soloPruebas() then fin += 1 end -- LAB: el reloj no corre
 		local queda = math.max(0, math.ceil(fin - os.clock()))
 		RS:SetAttribute("Tiempo", queda)
 		ajustarBots()
