@@ -65,21 +65,23 @@ local function horizonte(padre)
 
 	-- Robles al fondo. Las copas y horquillas se ven entre las briznas.
 	local function roble(x,z,h,giro)
-		h = h*1.39
+		local escala = h / 185
+		h = h*1.84
+		local grosor = 1.22 * escala
 		local b = F(x,0,z)*R(0,giro,0)
 		local tronco = b*V(entre(-19,19),h*0.48,0)
-		rama(b*V(0,-25,0),tronco,55,59,"523932")
+		rama(b*V(0,-25,0),tronco,55*grosor,59*grosor,"523932")
 		rama(b*V(-21,-18,22),tronco+V(-15,0,18),21,23,"704634")
 		for j=-1,1 do
 			local codo = b*V(j*63,h*0.71,j*27)
 			local copa = b*V(j*109,h+entre(-35,26),entre(-44,44))
-			rama(tronco,codo,31,34,"523B35")
+			rama(tronco,codo,31*grosor,34*grosor,"523B35")
 			rama(codo,copa,22,24,"674537")
 			if j ~= 0 then
 				local lateral = b*V(j*123,h*(0.59+j*0.042),j*42)
 				rama(codo,lateral,15,18,"593A2C")
 				local punta = F(lateral)*R(0,giro,0)
-				pieza("Dosel",punta,V(94,46,108),"304E37")
+				pieza("Dosel",punta,V(113,58,123),"304E37")
 				pieza("Dosel",punta*F(j*28,23,12),V(81,34,79),"476137")
 				pieza("Follaje",punta*F(j*49,4,-26),V(55,29,63),"395A38")
 			end
@@ -88,7 +90,7 @@ local function horizonte(padre)
 				local a=k*math.pi/2+j
 				pieza("Follaje",hojas*F(76*math.sin(a),entre(-44,21),73*math.cos(a)),V(entre(60,99),entre(36,69),entre(59,91)),matiz("365337","617C3E"))
 			end
-			pieza("Dosel",hojas,V(155,82,151),matiz("244C3E","395F39"))
+			pieza("Dosel",hojas,V(179,96,172),matiz("244C3E","395F39"))
 			pieza("Dosel",hojas*F(-29,38,15),V(125,61,134),matiz("447238","66853B"))
 			pieza("Dosel",hojas*F(33,-11,-49),V(114,49,146),matiz("315A34","486E37"))
 		end
@@ -206,6 +208,26 @@ local function horizonte(padre)
 	end
 	for _,b in {{-159,292,75,1.45,0.46},{168,274,64,0.8,0.27},{-9,262,-160,1.5,0.78},{46,287,227,1.06,-0.1}} do
 		nube(table.unpack(b))
+	end
+	-- Segunda línea entre los robles. Copas más bajas para cerrar los
+	-- huecos a ras del suelo sin repetir toda la ramificación del primer plano.
+	for _, datos in {
+		{-134,-348,222,0.15}, {232,-320,276,-0.5}, {356,68,231,1.48},
+		{308,275,257,0.93}, {-208,332,204,0.53}, {-352,-112,268,1.18},
+	} do
+		local x,z,h,giro = table.unpack(datos)
+		local b = F(x,0,z)*R(0,giro,0)
+		local horquilla = b*V(7,h*0.52,0)
+		rama(b*V(0,-22,0),horquilla,43,46,"594237")
+		for j=-1,1 do
+			local alto = if j == 0 then h else h*(0.67 + j*0.075)
+			local centro = b*V(j*68,alto,j*19)
+			rama(horquilla,centro,19,22,"624335")
+			local eje = F(centro)*R(0,giro+0.23*j,0)
+			pieza("Dosel",eje,V(119,61,106),matiz("294939","405E3B"))
+			pieza("Follaje",eje*F(-9,34,5),V(90,35,86),matiz("466535","607A41"))
+			pieza("Follaje",eje*F(38,-17,24),V(71,38,82),"385A38")
+		end
 	end
 	fondo.Parent = padre
 end
