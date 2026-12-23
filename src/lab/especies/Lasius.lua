@@ -46,7 +46,7 @@ return {
 	nombre = "Hormiga negra de jardín", cientifico = "Lasius niger", rol = "Invocadora",
 	lema = "Cuida su rebaño, lo ordeña y suelta un cielo de aladas.",
 	real = "Pastorea pulgones: los toca con las antenas para que suelten melaza, un jugo dulce que la colonia bebe, y los defiende de las catarinas. En verano, muchos hormigueros sueltan a sus reinas y machos con alas el mismo día. Después del vuelo, la reina se arranca las alas y funda su colonia.",
-	stats = { vida = 0.85, dano = 0.8, velocidad = 1.1, espera = 0.9, escala = 0.9 },
+	stats = { vida = 0.74, dano = 0.72, velocidad = 1.1, espera = 0.9, escala = 0.9 },
 	articulaciones = {
 		Cabeza = { 0, 1.7, -1.05 }, Gaster = { 0, 1.5, 1.35 }, Cola = { 0, 1.7, 2.95 },
 		MandibulaD = { 0.3, 1.45, -2.3 }, AntenaD = { 0.26, 2.05, -2.1 }, AlaD = { 0.32, 2.2, -0.2 },

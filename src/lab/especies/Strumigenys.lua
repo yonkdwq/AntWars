@@ -21,7 +21,7 @@ return {
 	nombre = "Hormiga trampa diminuta", cientifico = "Strumigenys", rol = "Asesina",
 	lema = "No la ves. No se mueve. ¡Zas!",
 	real = "Mide unos 2 o 3 milímetros y vive entre la hojarasca. Se queda inmóvil con las mandíbulas abiertas hasta que un colémbolo se acerca, lo atrapa de golpe, lo levanta del piso y lo pica. Lleva tejido esponjoso en la cintura; se cree que su olor podría atraer a las presas.",
-	stats = { vida = 0.6, dano = 0.95, velocidad = 1.05, espera = 1.1, alcance = 0.85, escala = 0.62 },
+	stats = { vida = 0.72, dano = 1.2, velocidad = 1.05, espera = 1.1, alcance = 0.85, escala = 0.62 },
 	crece = { Cabeza = { 1, 1.04, 1.1, 1.16 } },
 	articulaciones = {
 		Cabeza = { 0, 1.55, -1.0 }, Gaster = { 0, 1.5, 2.1 }, Cola = { 0, 1.6, 3.4 },

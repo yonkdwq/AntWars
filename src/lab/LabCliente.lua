@@ -338,6 +338,10 @@ local function correr(nombre, p)
 	if nombre == "propio" then
 		local e = Especies[p.especie]
 		local f = e and e.fx and e.fx[p.nombre]
+		-- si cambió de especie a media habilidad, el efecto es de la especie anterior
+		if not f then
+			for _, x in Especies do if x.fx and x.fx[p.nombre] then f = x.fx[p.nombre] break end end
+		end
 		if not f then warn("LAB: no hay efecto " .. tostring(p.especie) .. ":" .. tostring(p.nombre)) return end
 		ok, m = pcall(f, C, p.p)
 	else

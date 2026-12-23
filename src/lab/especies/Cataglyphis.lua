@@ -110,7 +110,7 @@ return {
 	nombre = "Hormiga plateada del Sahara", cientifico = "Cataglyphis bombycina", rol = "Asesina",
 	lema = "Entre más corre, más corta. Y siempre sabe volver a casa.",
 	real = "Es la hormiga más rápida que se ha medido: a toda velocidad galopa y por momentos ninguna pata toca el suelo. Sus pelos plateados reflejan el sol y por eso sale al mediodía, cuando los lagartos se esconden. Vaga en zigzag buscando insectos muertos por el calor y regresa al nido en línea recta, guiándose por el sol y contando sus pasos. Sus soldados tienen mandíbulas de sable.",
-	stats = { vida = 0.74, dano = 0.95, velocidad = 1.32, espera = 0.9, escala = 0.95 },
+	stats = { vida = 0.84, dano = 1.1, velocidad = 1.32, espera = 0.9, escala = 0.95 },
 	salto = 1.15,
 	crece = { Mandibula = { 0.62, 0.8, 1.2, 1.45 }, Cabeza = { 0.94, 1, 1.08, 1.16 } },
 	articulaciones = {

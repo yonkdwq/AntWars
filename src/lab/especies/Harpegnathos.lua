@@ -38,7 +38,7 @@ return {
 	nombre = "Saltadora de la India", cientifico = "Harpegnathos saltator", rol = "Asesina",
 	lema = "Brinca, te avienta al aire y ahí mismo te atrapa.",
 	real = "Salta varias veces el largo de su cuerpo y puede atrapar presas en el aire. Cuando falta la reina, las obreras se baten en duelos de antenas y las ganadoras empiezan a poner huevos. A ellas se les encoge el cerebro, y les vuelve a crecer si dejan de ser reproductoras.",
-	stats = { vida = 0.72, dano = 1.1, velocidad = 1.12, espera = 0.9, escala = 0.95 },
+	stats = { vida = 0.78, dano = 1.14, velocidad = 1.12, espera = 0.9, escala = 0.95 },
 	salto = 1.8,
 	crece = { Cabeza = { 0.96, 1, 1.02, 1.05 } }, -- no tiene castas de obreras: todas son iguales
 	articulaciones = {

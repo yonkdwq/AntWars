@@ -23,7 +23,7 @@ return {
 	nombre = "Cortadora de hojas", cientifico = "Atta cephalotes", rol = "Apoyo",
 	lema = "Corta hojas, se cubre con ellas y cultiva la comida de todas.",
 	real = "No se come las hojas: las corta, las carga sobre la cabeza y con ellas alimenta un hongo que cultiva bajo tierra. Ese hongo es la comida de la colonia. Las hermanas más chiquitas viajan montadas en la hoja y espantan a las moscas que atacan a la que carga.",
-	stats = { vida = 1.1, dano = 0.75, velocidad = 1, alcance = 1.05 },
+	stats = { vida = 0.98, dano = 0.68, velocidad = 1, alcance = 1.05 },
 	crece = { Cabeza = { 0.85, 1.05, 1.25, 1.42 }, Hoja = { 1.4, 1.25, 1.12, 1.05 } },
 	padres = { Hoja = "Cabeza", Trozo = "Cabeza" },
 	ocultos = { "Hoja", "Trozo" },

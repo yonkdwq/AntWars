@@ -21,7 +21,7 @@ return {
 	nombre = "Hormiga espinosa dorada", cientifico = "Polyrhachis ammon", rol = "Tanque",
 	lema = "Muérdela por atrás. Te reto.",
 	real = "Es de Australia y su abdomen brilla por un vello dorado. Del tórax y de la cintura le salen espinas largas y curvas que estorban a quien quiera morderla. No tiene aguijón: dobla el abdomen por debajo del cuerpo y rocía ácido fórmico hacia el frente.",
-	stats = { vida = 1.12, dano = 0.88, velocidad = 1.04 },
+	stats = { vida = 1.06, dano = 0.84, velocidad = 1.04 },
 	crece = { Pua = { 0.8, 1, 1.18, 1.35 }, Cabeza = { 1, 1, 1.05, 1.08 } },
 	articulaciones = {
 		Cabeza = { 0, 1.95, -1.0 }, Gaster = { 0, 1.75, 1.5 }, Cola = { 0, 1.75, 2.8 },

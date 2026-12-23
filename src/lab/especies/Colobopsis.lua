@@ -38,7 +38,7 @@ return {
 	nombre = "Hormiga explosiva", cientifico = "Colobopsis explodens", rol = "Control",
 	lema = "Si la acorralas, te revienta encima.",
 	real = "Vive en las copas de los árboles del sureste de Asia. Ante una intrusa, las obreras chicas aprietan el abdomen hasta que se rompe: mueren, pero la bañan de pegamento amarillo tóxico. Las grandes no explotan: su cabeza chata es el tapón que cierra la entrada del nido.",
-	stats = { vida = 1.05, dano = 0.8, velocidad = 1.02, espera = 0.95 },
+	stats = { vida = 1.22, dano = 1, velocidad = 1.02, espera = 0.95 },
 	crece = { Cabeza = { 0.9, 0.96, 1.2, 1.34 }, Tapon = { 0.02, 0.02, 1, 1.06 }, Gaster = { 1.16, 1.12, 1.05, 1.05 } },
 	articulaciones = {
 		Cabeza = { 0, 1.7, -1.15 }, Tapon = { 0, 1.72, -1.95 }, Gaster = { 0, 1.55, 1.35 }, Cola = { 0, 1.68, 2.85 },

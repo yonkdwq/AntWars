@@ -27,7 +27,7 @@ return {
 	nombre = "Hormiga de ojos gigantes", cientifico = "Gigantiops destructor", rol = "Cazadora",
 	lema = "Ya vio tu mordida antes de que la dieras.",
 	real = "Vive en la Amazonia y tiene los ojos más grandes de todas las hormigas. Caza sola y de día, guiándose con la vista. Es de las pocas hormigas que brincan, y mece el abdomen para llegar más lejos.",
-	stats = { vida = 0.78, dano = 0.95, velocidad = 1.18, espera = 0.95 },
+	stats = { vida = 0.92, dano = 1.15, velocidad = 1.18, espera = 0.95 },
 	salto = 1.7,
 	crece = { Cabeza = { 1, 1.02, 1.05, 1.08 } },
 	articulaciones = {

@@ -49,7 +49,7 @@ return {
 	nombre = "Hormiga argentina", cientifico = "Linepithema humile", rol = "Apoyo",
 	lema = "Traza carreteras de olor y pelea como si todas fueran una.",
 	real = "Es chiquita y no tiene aguijón. Nació en Sudamérica y viajó con la gente a muchos países. Sus nidos no pelean entre sí: se unen en supercolonias enormes, conectadas por caminos de olor muy transitados, y así sacan a hormigas más grandes que ellas.",
-	stats = { vida = 0.78, dano = 0.68, velocidad = 1.2, espera = 0.8, escala = 0.82 },
+	stats = { vida = 0.72, dano = 0.64, velocidad = 1.2, espera = 0.8, escala = 0.82 },
 	crece = { Gaster = { 1, 1.02, 1.04, 1.07 } },
 	articulaciones = {
 		Cabeza = { 0, 1.42, -1.2 }, Gaster = { 0, 1.2, 1.35 }, Cola = { 0, 1.35, 2.5 },

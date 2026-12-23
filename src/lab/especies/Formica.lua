@@ -32,7 +32,7 @@ return {
 	nombre = "Hormiga roja de los bosques", cientifico = "Formica rufa", rol = "Tiradora",
 	lema = "Párate al sol, apunta lejos y que llueva ácido.",
 	real = "Hace montículos enormes de agujas de pino. Las obreras se asolean arriba y meten ese calor al nido. No tiene aguijón: si algo amenaza el montículo, muchas se paran, pasan el abdomen entre las patas y lanzan ácido fórmico al aire.",
-	stats = { vida = 0.8, dano = 0.75, velocidad = 1.05 },
+	stats = { vida = 0.9, dano = 0.85, velocidad = 1.05 },
 	lejos = 26,
 	crece = { Cabeza = { 0.94, 1, 1.05, 1.1 }, Gaster = { 0.95, 1, 1.05, 1.1 } },
 	articulaciones = {

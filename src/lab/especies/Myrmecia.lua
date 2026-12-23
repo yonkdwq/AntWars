@@ -72,7 +72,7 @@ return {
 	nombre = "Hormiga bulldog", cientifico = "Myrmecia gulosa", rol = "Cazadora",
 	lema = "Si te clavó los ojos, ya viene por ti.",
 	real = "Vive en el este de Australia y es de las hormigas que mejor ven: voltea a mirar a quien se acerca y lo persigue. Caza sola, guiada por la vista. Se prende con sus mandíbulas largas y dentadas, y dobla el abdomen para picar.",
-	stats = { vida = 0.9, dano = 1.1, velocidad = 1.1, espera = 1.05, alcance = 1.05 },
+	stats = { vida = 0.98, dano = 1.24, velocidad = 1.1, espera = 1.05, alcance = 1.05 },
 	salto = 1.3,
 	crece = { Cabeza = { 0.94, 1, 1.05, 1.1 } }, -- casi todas las obreras son del mismo tipo: grandes
 	articulaciones = {

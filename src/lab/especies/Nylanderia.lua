@@ -28,7 +28,7 @@ return {
 	nombre = "Hormiga loca", cientifico = "Nylanderia fulva", rol = "Apoyo",
 	lema = "Nadie le atina, y su baño de ácido cura hasta el veneno de la hormiga de fuego.",
 	real = "Le dicen loca porque corre en zigzag, sin rumbo fijo. No tiene aguijón. Cuando la hormiga de fuego la embarra de veneno, se para en las patas traseras, dobla el abdomen, toma su propio ácido fórmico con la boca y se lo unta por todo el cuerpo: así lo neutraliza. Gracias a eso le ha quitado terreno a la hormiga de fuego en el sur de Estados Unidos.",
-	stats = { vida = 0.82, dano = 0.75, velocidad = 1.22, espera = 0.75, escala = 0.85 },
+	stats = { vida = 0.96, dano = 0.9, velocidad = 1.22, espera = 0.75, escala = 0.85 },
 	salto = 1.1,
 	crece = { Gaster = { 0.95, 1, 1.06, 1.12 } },
 	articulaciones = {

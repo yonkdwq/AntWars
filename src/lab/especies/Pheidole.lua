@@ -20,7 +20,7 @@ return {
 	nombre = "Cabezona", cientifico = "Pheidole dentata", rol = "Tanque",
 	lema = "Todo cabeza. Y la cabeza pega.",
 	real = "Tiene dos castas muy distintas: obreras chicas y soldados con una cabeza enorme, llena de músculo para cerrar las mandíbulas. Cuando una obrera chica se topa con una hormiga de fuego, deja un rastro de olor hasta el nido y las soldados llegan a cortar en pedazos a la invasora. Muchas de sus parientes muelen semillas con esa cabeza.",
-	stats = { vida = 1.15, dano = 1.15, velocidad = 0.86, espera = 1.12 },
+	stats = { vida = 1.08, dano = 1.02, velocidad = 0.86, espera = 1.12 },
 	formas = { { vida = 75, dano = 11, velocidad = 33, escala = 0.85, espera = 0.5 } }, -- la obrera chica es otra cosa: ligera y rápida
 	crece = { Cabeza = { 0.72, 1.25, 1.6, 1.92 }, Gaster = { 0.95, 1, 1, 1 } },
 	articulaciones = {
@@ -203,7 +203,7 @@ return {
 				A.sonido("alerta", u, 1.5)
 				if not A.esperar(u, 0.4) then return end
 				for i = 1, n do
-					local m = A.invocar(u, { forma = 3, escala = 1.1, vida = 70, dano = 9, velocidad = 26, dura = 10, max = 5, pos = A.frente(u, -3 * s, (i - (n + 1) / 2) * 5) })
+					local m = A.invocar(u, { forma = 3, escala = 1.1, vida = 60, dano = 7, velocidad = 26, dura = 10, max = 5, pos = A.frente(u, -3 * s, (i - (n + 1) / 2) * 5) })
 					m.f.alcance = 5 -- son chaparras: muerden de cerca
 					A.fx("polvo", { pos = A.pies(m), n = 5 })
 					if A.viva(v) then correrA(A, m, v, 0.55) end

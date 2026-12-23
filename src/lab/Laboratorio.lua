@@ -268,7 +268,10 @@ function Lab.danar(a, v, n, etiqueta, opc)
 	v.ultimo = a
 	local quien = a.amo or a
 	local total = n + bloqueado
-	if quien.jugador then medir(quien.jugador, total) end
+	if quien.jugador then
+		medir(quien.jugador, total)
+		if v.guerra then quien.enGuerra = ahora() + 15 end
+	end
 	if a.estados and not opc.tic then A.quitar(a, "invisible") end -- atacar te descubre
 	if n > 0 then v.hum.Health -= n end
 	P.Golpe:FireAllClients(v.modelo, math.max(1, math.floor(total)), quien.jugador, if opc.tic or opc.empuje == 0 or valor(v, "firme") or not a.raiz.Parent then nil else a.raiz.Position, if bloqueado >= total then "ESCUDO" else etiqueta or false)
@@ -446,6 +449,7 @@ local function vestir(u, forma)
 	Vestidor.vestir(u.modelo, u.especie, forma, u.f.escala, Config.COLONIAS[u.colonia].color)
 	u.modelo:SetAttribute("Especie", u.especie.id)
 	u.modelo:SetAttribute("Pose", nil)
+	u.modelo:SetAttribute("Escondida", nil) -- si cambió de especie estando invisible
 	Cuerpos.agrupar(u.modelo, u.colonia, forma)
 	u.estados, u.mem, u.esperas = {}, {}, {}
 	u.hum.MaxHealth = u.f.vida
@@ -543,10 +547,12 @@ end
 ---------------------------------------------------------------- cerebro
 local function blancoDe(u)
 	local mejor, menor
+	local guerra = u.guerra or (u.amo and u.amo.guerra)
 	for _, v in P.unidades do
 		if v.lab and v.colonia ~= u.colonia and A.viva(v) and not v.adorno and (v.jugador or v.cria or v.ia == "pelea" or (u.amo and v.ia)) then
 			local d = (v.raiz.Position - u.raiz.Position).Magnitude
 			if valor(v, "invisible") and d > 10 then continue end
+			if guerra and v.jugador and ahora() > (v.enGuerra or 0) then continue end -- a quien solo mira la batalla no la tocan
 			if d < (u.vista or 160) and (not menor or d < menor) then mejor, menor = v, d end
 		end
 	end
