@@ -112,7 +112,7 @@ return {
 			k = k and tonumber(k:match("^Montada(%d)$"))
 			if k and k > (if u.cria then 0 else CUPO[u.forma]) then
 				p:Destroy()
-			elseif u.forma == 1 and p:GetAttribute("Grupo") then
+			elseif u.forma == 1 and p:GetAttribute("Grupo") and p.Name ~= "MarcaColonia" then
 				p.Color = p.Color:Lerp(C_CHICA, 0.68) -- las obreras son más claras: así se ve que son las mismas del lomo
 			end
 		end
