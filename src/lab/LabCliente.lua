@@ -354,7 +354,13 @@ Fx.OnClientEvent:Connect(correr)
 
 -- saltos, embestidas y empujones de tu propia hormiga
 local vezMover = 0
-local embiste -- embestida propia en curso: { dir, hasta }
+local embiste -- embestida propia en curso: { dir, hasta, h, paso, antes }
+-- regresa su paso normal, salvo que el servidor ya se lo haya cambiado (por ejemplo, quedó aturdida)
+local function dejaEmbestir()
+	local e = embiste
+	embiste = nil
+	if e and math.abs(e.h.WalkSpeed - e.paso) < 0.1 then e.h.WalkSpeed = e.antes end
+end
 Mover.OnClientEvent:Connect(function(vel, dur, salto)
 	local m = yo.Character
 	local r, h = C.raiz(m), m and m:FindFirstChildOfClass("Humanoid")
@@ -363,13 +369,21 @@ Mover.OnClientEvent:Connect(function(vel, dur, salto)
 	local vez, t0 = vezMover, os.clock()
 	r:SetAttribute("Empujada", os.clock() + dur)
 	if salto then h:ChangeState(Enum.HumanoidStateType.Freefall) end
-	-- se lanza ella misma hacia donde mira: también "camina" hacia allá, o quieta su cuerpo frenaba la embestida a la mitad
+	-- se lanza ella misma hacia donde mira: también "camina" hacia allá y a esa velocidad, o su propio paso la frenaba a la mitad
+	dejaEmbestir()
 	local llano = vel * Vector3.new(1, 0, 1)
-	embiste = if not salto and llano.Magnitude > 20 and llano.Unit:Dot(r.CFrame.LookVector) > 0.9 then { dir = llano.Unit, hasta = t0 + dur } else nil
+	if not salto and h.WalkSpeed > 0 and llano.Magnitude > 20 and llano.Unit:Dot(r.CFrame.LookVector) > 0.9 then
+		embiste = { dir = llano.Unit, hasta = t0 + dur, h = h, paso = llano.Magnitude, antes = h.WalkSpeed }
+		h.WalkSpeed = llano.Magnitude
+	end
 	r.AssemblyLinearVelocity = vel
 	local c
 	c = RunService.Heartbeat:Connect(function()
-		if vez ~= vezMover or os.clock() - t0 > dur or not r.Parent or h.Health <= 0 then c:Disconnect() return end
+		if vez ~= vezMover or os.clock() - t0 > dur or not r.Parent or h.Health <= 0 then
+			c:Disconnect()
+			if vez == vezMover then dejaEmbestir() end
+			return
+		end
 		r.AssemblyLinearVelocity = Vector3.new(vel.X, r.AssemblyLinearVelocity.Y, vel.Z)
 	end)
 end)
