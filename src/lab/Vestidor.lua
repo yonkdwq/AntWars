@@ -3,7 +3,6 @@
 local Cuerpos = require(script.Parent.Cuerpos)
 local P = Cuerpos.partes
 local Vestidor = {}
-local MARCA = true -- placa del color de la colonia sobre el tórax. false la quita de todas las especies
 
 local PADRES = { Cabeza = "Torax", Gaster = "Torax", Cola = "Gaster" }
 local function espejo(nombre) return (nombre:gsub("D(%d*)$", "I%1")) end
@@ -66,48 +65,6 @@ local function unir(nombre, a, b, donde)
 	m.C0, m.C1 = a.CFrame:ToObjectSpace(donde), b.CFrame:ToObjectSpace(donde)
 	m.Parent = b
 	return m
-end
-
--- Los modelos no se pintan del color de su colonia: llevan una placa chica en el lomo, del mismo tono que PuntosAliados.
--- Va en la caja más ancha del tórax que no tenga nada encima (espinas, jorobas, cabeza).
-local function ponerMarca(modelo, torax, tapan, s, color)
-	local mejor, puntos
-	for _, p in torax do
-		if p.Shape ~= Enum.PartType.Block or p.CFrame.UpVector.Y < 0.9 then continue end
-		local ancho, largo = math.min(p.Size.X * 0.62, 0.7 * s), math.min(p.Size.Z * 0.62, 0.6 * s)
-		for _, z in { 0, 0.16, -0.16 } do
-			local cf = p.CFrame * CFrame.new(0, p.Size.Y / 2, z * p.Size.Z)
-			local libres = 0
-			for _, x in { -0.5, 0, 0.5 } do
-				for _, l in { -0.5, 0, 0.5 } do
-					local tapado = false
-					for _, h in { 0.05, 0.15, 0.3, 0.5 } do
-						local punto = cf * Vector3.new(x * ancho, h * s, l * largo)
-						for _, q in tapan do
-							local d, m = q.CFrame:PointToObjectSpace(punto), q.Size / 2
-							if q ~= p and math.abs(d.X) < m.X and math.abs(d.Y) < m.Y and math.abs(d.Z) < m.Z then tapado = true break end
-						end
-						if tapado then break end
-					end
-					if not tapado then libres += 1 end
-				end
-			end
-			local nota = libres * 10 + ancho * largo / (s * s) - math.abs(z)
-			if not puntos or nota > puntos then mejor, puntos = { cf = cf, ancho = ancho, largo = largo }, nota end
-		end
-	end
-	if not mejor then return end
-	local h, sat = color:ToHSV()
-	local borde = 0.07 * s
-	for _, d in {
-		{ Vector3.new(mejor.ancho + borde * 2, 0.08 * s, mejor.largo + borde * 2), 0.03, Color3.fromRGB(240, 236, 225) },
-		{ Vector3.new(mejor.ancho, 0.08 * s, mejor.largo), 0.06, Color3.fromHSV(h, math.max(sat, 0.75), 1) },
-	} do
-		local p = P.pieza(modelo, "MarcaColonia", d[1], mejor.cf * CFrame.new(0, d[2] * s, 0), d[3])
-		p:SetAttribute("Grupo", "Torax") -- se esconde y se vuelve transparente junto con él
-		p:SetAttribute("Alfa", 0)
-		P.soldar(torax[1], p)
-	end
 end
 
 function Vestidor.vestir(modelo, e, forma, s, color)
@@ -181,13 +138,6 @@ function Vestidor.vestir(modelo, e, forma, s, color)
 			end
 		end
 		for i = 2, #piezas do P.soldar(piezas[1], piezas[i]) end
-	end
-	if MARCA and color then
-		local tapan = {}
-		for g, piezas in grupos do
-			if not table.find(e.ocultos or {}, g) and not g:match("^Antena") then table.move(piezas, 1, #piezas, #tapan + 1, tapan) end
-		end
-		ponerMarca(modelo, grupos.Torax, tapan, s, color)
 	end
 	-- lo que empieza escondido (hojas, escudos, bultos): se enseña con A.mostrar
 	for _, g in e.ocultos or {} do Vestidor.mostrar(modelo, g, false) end
