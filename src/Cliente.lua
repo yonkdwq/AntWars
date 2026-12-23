@@ -729,7 +729,7 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 		adnTexto.Text = ("ADN %d  ·  FORMA MÁXIMA"):format(math.floor(adn))
 	end
 	local _, h = miCuerpo()
-	botonEvo.Visible = sig ~= nil and adn >= sig.costo and h ~= nil
+	botonEvo.Visible = sig ~= nil and adn >= sig.costo and h ~= nil and not (soloTactil and yo:GetAttribute("Pruebas")) -- LAB: en celular quedaba encimado con la habilidad; ahí la forma se cambia en el panel
 	if botonEvo.Visible then brilloEvo.Transparency = 0.45 + 0.45 * math.sin(os.clock() * 5) end -- moverlo escondido redibujaba toda la interfaz
 	local vida = if h then math.clamp(h.Health / h.MaxHealth, 0, 1) else 0
 	vidaBarra.Size = UDim2.fromScale(vida, 1)
