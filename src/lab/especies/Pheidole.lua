@@ -5,27 +5,92 @@ local BRILLO, NOCHE, CLARO = 0xC27A44, 0x241510, 0xD6A062
 local DANO, EMPUJE = { 32, 45, 60 }, { 30, 36, 42 }
 local AVANCE, TARDA = 7, 0.26 -- lo que se lanza (por escala: 7 = casi 2 cuerpos) y en cuántos segundos
 local ATURDE = 1.5 -- segundos clavada de cabeza si no le da a nadie
+local CAE, LEVANTA = 0.14, 0.42 -- de esos: lo que tarda en irse de boca, y en volver a caer de patas
 
 local CABEZA = { 0.72, 1.25, 1.6, 1.92 } -- tamaño de la cabeza por forma
 
--- clavada: el cuerpo parado a 90 grados con la cabeza enterrada en el piso. "sube" depende de qué tan larga es la cabeza
-local function parada(t, sube, giro, lado, pata)
-	return { t, Cuerpo = { 0, sube, -1.6, -90 + giro, lado, 0 }, Cabeza = { 0, 0, 0 }, Mandibulas = 10, Gaster = { -14 - giro, lado, 0 }, Antenas = { -40, 0, 0 }, Patas1 = { pata, 0, 20 }, Patas2 = { -pata, 0, 24 }, Patas3 = { pata, 0, 20 } }
+-- cuánto hay que subir el cuerpo para que la cabeza (de tamaño c) no atraviese el piso.
+-- baja = grados que el cuerpo apunta hacia abajo; nuca = grados que la cabeza dobla además del cuerpo
+local PUNTAS = { { 1.77, -0.1 }, { 1.67, -0.34 }, { 1.2, -0.5 }, { 0.2, -0.5 } } -- { al frente, arriba } desde el cuello
+local function alza(c, baja, nuca)
+	local a, b = math.rad(baja), math.rad(baja + nuca)
+	local cuello, menor = 1.45 - 0.95 * math.sin(a) + 0.15 * math.cos(a), math.huge
+	for _, q in PUNTAS do menor = math.min(menor, cuello + c * (q[2] * math.cos(b) - q[1] * math.sin(b))) end
+	return math.max(0, -menor)
 end
-local poses = {
-	-- echa la cabeza atrás y se avienta con ella por delante
-	cabezazo = { { 0 }, { 0.22, Cuerpo = { 0, 0.4, 0.9, 16, 0, 0 }, Cabeza = { 28, 0, 0 }, Mandibulas = 40, Patas1 = { 20, 0, 0 }, Gaster = { 16, 0, 0 } }, { 0.36, Cuerpo = { 0, 0, -0.9, -10, 0, 0 }, Cabeza = { -22, 0, 0 }, Mandibulas = -4, Gaster = { -22, 0, 0 } }, { 0.7 } },
-}
+-- un cuadro: el cuerpo y la cabeza por ángulos, y las demás partes en "o"
+local function cuadro(c, t, baja, nuca, y, z, o)
+	local k = o or {}
+	k[1] = t
+	k.Cuerpo = { 0, alza(c, baja, nuca) + y, z, -baja, k.lado or 0, k.tuerce or 0 }
+	k.Cabeza = { -nuca, k.sacude or 0, 0 }
+	k.lado, k.tuerce, k.sacude = nil, nil, nil
+	return k
+end
+-- todo es un solo movimiento: cabezazo -> impacto (si le da) o clavada -> levanta (si no). "suave" no frena en cada
+-- cuadro y "entra" son los segundos que tarda en pasar de como venía a la pose nueva
+local poses = {}
 for n = 1, 3 do
-	local sube = 1.77 * CABEZA[n + 1] - 0.5
-	-- entra de golpe, se tambalea y patalea en el aire
-	local clavada = { mantiene = true, { 0, Cuerpo = { 0, 0, -0.9, -10, 0, 0 }, Cabeza = { -22, 0, 0 } }, parada(0.14, sube, -8, 0, 0) }
-	for i = 1, 12 do
-		local v = if i % 2 == 0 then 1 else -1
-		table.insert(clavada, parada(0.14 + i * 0.2, sube, v * 3, v * 9 * math.max(0.3, 1 - i * 0.08), v * 26))
+	local c = CABEZA[n + 1]
+	-- se agacha con la cabeza atrás, sale estirada, da el latigazo y, si no encuentra a nadie, la cabeza la va jalando de boca
+	poses["cabezazo" .. n] = {
+		suave = true, entra = 0.08,
+		{ 0 },
+		cuadro(c, 0.14, -9, -24, -0.2, 0.9, { Mandibulas = 34, Antenas = { 40, 0, 0 }, Gaster = { -14, 0, 0 }, Patas1 = { 0, 16, 0 }, Patas2 = { 0, 14, 0 }, Patas3 = { 0, 12, 0 } }),
+		cuadro(c, 0.22, -12, -30, -0.24, 1.15, { Mandibulas = 42, Antenas = { 50, 0, 0 }, Gaster = { -18, 0, 0 }, Patas1 = { 0, 22, 0 }, Patas2 = { 0, 18, 0 }, Patas3 = { 0, 16, 0 } }),
+		cuadro(c, 0.31, 3, -14, 0.35, -0.3, { Mandibulas = 30, Antenas = { 58, 0, 0 }, Gaster = { 6, 0, 0 }, Patas1 = { 0, 10, 14 }, Patas2 = { 0, -26, 6 }, Patas3 = { 0, -38, 6 } }),
+		cuadro(c, 0.4, 7, 20, 0.2, -1, { Mandibulas = -4, Antenas = { 30, 0, 0 }, Gaster = { -14, 0, 0 }, Patas1 = { 0, -16, 16 }, Patas2 = { 0, -34, 12 }, Patas3 = { 0, -42, 12 } }),
+		cuadro(c, 0.52, 14, 22, 0, -1.1, { Mandibulas = -4, Antenas = { 10, 0, 0 }, Gaster = { -22, 0, 0 }, Patas1 = { 0, -24, 8 }, Patas2 = { 0, -26, 16 }, Patas3 = { 0, -34, 20 } }),
+		cuadro(c, 0.68, 26, 19, 0, -1.2, { Mandibulas = 2, Antenas = { 0, 0, 0 }, Gaster = { -14, 0, 0 }, Patas1 = { 0, -10, 10 }, Patas2 = { 0, -10, 26 }, Patas3 = { 0, -20, 32 } }),
+		cuadro(c, 0.86, 46, 12, 0, -1.35, { Mandibulas = 6, Antenas = { -10, 0, 0 }, Gaster = { -4, 0, 0 }, Patas1 = { 0, 10, 18 }, Patas2 = { 0, 8, 34 }, Patas3 = { 0, -6, 40 } }),
+		cuadro(c, 1.15, 60, 8, 0, -1.4, { Mandibulas = 8, Antenas = { -14, 0, 0 }, Gaster = { 0, 0, 0 }, Patas1 = { 0, 14, 22 }, Patas2 = { 0, 10, 36 }, Patas3 = { 0, 0, 42 } }),
+		{ 1.6 }, -- por si la interrumpen a medio camino: vuelve sola a sus patas
+	}
+	-- le dio: se frena de golpe contra la otra, el abdomen le pega el jalón, rebota y sacude la cabeza
+	poses["impacto" .. n] = {
+		suave = true, entra = 0.05,
+		cuadro(c, 0, 9, 14, 0, -1.1, { Mandibulas = -4, Gaster = { -34, 0, 0 }, Antenas = { -30, 0, 0 }, Patas1 = { 0, 18, 0 }, Patas2 = { 0, 12, 0 }, Patas3 = { 0, -10, 6 } }),
+		cuadro(c, 0.07, 10, 12, 0, -1.05, { Mandibulas = -4, Gaster = { -38, 0, 0 }, Antenas = { -36, 0, 0 }, Patas1 = { 0, 20, 0 }, Patas2 = { 0, 14, 0 }, Patas3 = { 0, -10, 6 } }),
+		cuadro(c, 0.2, -11, -16, 0.1, 0.5, { Mandibulas = 22, Gaster = { -4, 0, 0 }, Antenas = { 34, 0, 0 }, Patas1 = { 0, 14, 16 }, Patas2 = { 0, 10, 0 }, Patas3 = { 0, 8, 0 } }),
+		cuadro(c, 0.36, 4, 6, -0.16, 0.2, { sacude = 14, Mandibulas = 6, Gaster = { -10, 0, 0 }, Antenas = { -10, 0, 0 } }),
+		cuadro(c, 0.48, 1, 0, 0, 0.05, { sacude = -12, Gaster = { 3, 0, 0 }, Antenas = { 12, 0, 0 } }),
+		cuadro(c, 0.6, 0, 0, 0, 0, { sacude = 7 }),
+		{ 0.78 },
+	}
+	-- no le dio: termina de caer cada vez más rápido, se entierra, rebota y se queda pataleando de cabeza
+	local clavada = { suave = true, mantiene = true, entra = CAE, acelera = true }
+	for i = 0, 26 do
+		local t = i * 0.07
+		local q = math.max(0, t - CAE)
+		local golpe, cansa = math.exp(-5 * q), 0.45 + 0.55 * math.exp(-0.9 * q)
+		local baja = 90 + 9 * golpe * math.cos(q * 19)
+		local mece = 9 * (1 - math.exp(-6 * q)) * cansa * math.sin(q * 7)
+		local k = { lado = mece, tuerce = 7 * (1 - golpe) * math.sin(q * 4.6), Mandibulas = 10 + 5 * math.sin(q * 9) }
+		k.Gaster = { -6 - 30 * golpe * math.cos(q * 17 - 0.9), -1.3 * mece, 0 } -- el abdomen llega tarde a todo
+		k.Antenas = { -30 + 12 * math.sin(q * 11), 0, 10 * math.sin(q * 8) }
+		for p = 1, 3 do
+			for l = -1, 1, 2 do
+				local fase = p * 2.1 + (if l == 1 then 0 else math.pi)
+				-- las patas se abren con el golpe y luego patalean, cada una a su tiempo
+				k["Pata" .. (if l == 1 then "D" else "I") .. p] = { 24 * cansa * math.sin(q * 15 + fase), l * 26 * cansa * math.cos(q * 15 + fase) * (1 - golpe), l * (24 + 24 * golpe + 9 * math.sin(q * 15 + fase + 1)) }
+			end
+		end
+		table.insert(clavada, cuadro(c, t, baja, 0, -0.05 - 0.22 * golpe, -1.6, k))
 	end
 	poses["clavada" .. n] = clavada
-	poses["levanta" .. n] = { parada(0, sube, 0, 0, 0), { 0.3 } } -- se despega y cae de patas
+	-- hace fuerza, se destapa de un jalón, cae de patas y se sacude la tierra
+	poses["levanta" .. n] = {
+		suave = true, entra = 0.08,
+		cuadro(c, 0, 92, 0, -0.05, -1.6, { Mandibulas = 8, Gaster = { 0, 0, 0 }, Patas = { 0, 0, 24 } }),
+		cuadro(c, 0.12, 98, 0, -0.16, -1.6, { Mandibulas = 0, Gaster = { 20, 0, 0 }, Patas = { 0, 24, 8 } }),
+		cuadro(c, 0.24, 66, -10, 0.25, -1.1, { Mandibulas = 26, Gaster = { -16, 0, 0 }, Patas = { 0, -8, 36 } }),
+		cuadro(c, 0.36, 18, -16, 0.5, -0.4, { Mandibulas = 24, Gaster = { -22, 0, 0 }, Patas = { 0, 6, 26 } }),
+		cuadro(c, 0.46, -4, 6, -0.3, 0, { Mandibulas = 0, Gaster = { 4, 0, 0 }, Patas = { 0, 0, 10 } }),
+		cuadro(c, 0.58, 1, -6, 0.05, 0, { sacude = 18, Antenas = { 20, 0, 0 }, Gaster = { -5, 0, 0 } }),
+		cuadro(c, 0.69, 0, -4, 0, 0, { sacude = -16, Antenas = { -14, 0, 0 } }),
+		cuadro(c, 0.8, 0, 0, 0, 0, { sacude = 8 }),
+		{ 0.95 },
+	}
 end
 
 -- grietas que tiene v (las hace cualquier cabezona al morder)
@@ -159,12 +224,16 @@ return {
 	},
 	habilidades = {
 		{ nombre = "Cabezazo", texto = "Se lanza al frente con la cabeza: 32 / 45 / 60 a la primera que tope, y la avienta. Si no le da a nadie, se queda clavada de cabeza y aturdida 1.5 s.",
-			espera = 6, carga = 0.22, ocupa = 1.6, mueve = true, pose = "cabezazo", rango = 8,
-			aviso = function(A, u) A.sonido("cavar", u, 0.6) end,
+			espera = 6, carga = 0.22, ocupa = 1.6, mueve = true, rango = 8,
+			aviso = function(A, u, n)
+				A.pose(u, "cabezazo" .. n)
+				A.sonido("cavar", u, 0.6)
+			end,
 			usar = function(A, u, n)
 				local s = A.escala(u)
 				A.ocupar(u, TARDA + 0.45)
 				A.embestir(u, AVANCE * s, TARDA)
+				A.fx("polvo", { pos = A.frente(u, -1.4 * s), n = 7, fuerza = 12 }) -- el empujón de las patas
 				local presa
 				-- espera un poco más de lo que dura: el servidor ve llegar a la jugadora con retraso
 				A.durante(u, TARDA + 0.35, 0.03, function()
@@ -173,6 +242,7 @@ return {
 				end)
 				if not A.viva(u) or A.presa(u) then return end
 				if presa then
+					A.pose(u, "impacto" .. n)
 					A.mover(u, Vector3.zero, 0.06)
 					local dir = A.plano(A.pos(presa) - A.pos(u))
 					dir = if dir.Magnitude > 0.2 then dir.Unit else A.mira(u)
@@ -183,15 +253,20 @@ return {
 					A.aventar(u, presa, dir, EMPUJE[n], 14)
 					return
 				end
-				local pos, serie = A.frente(u, 2.6 * s), u.serie
+				local serie = u.serie
 				A.estado(u, "aturdida", ATURDE, nil, u)
 				A.pose(u, "clavada" .. n)
-				A.fxPropio(u, "mareo", { modelo = u.modelo, dura = ATURDE })
+				-- la tierra vuela cuando la cabeza toca el piso, no antes
+				task.wait(CAE)
+				if not A.viva(u) or u.serie ~= serie then return end
+				local pos = A.frente(u, 2.6 * s)
+				A.fxPropio(u, "mareo", { modelo = u.modelo, dura = ATURDE - CAE - 0.25 })
+				A.fx("temblor", { fuerza = 0.2 + 0.15 * n, pos = pos })
 				A.fxPropio(u, "rajada", { pos = pos, radio = 1.6 * s })
 				A.fx("polvo", { pos = pos, n = 12, fuerza = 16 })
 				A.sonido("desplome", u, 1.3)
 				A.texto(u, "¡CLAVADA!", Color3.fromRGB(255, 210, 140))
-				task.wait(ATURDE)
+				task.wait(ATURDE - CAE - LEVANTA)
 				if A.viva(u) and u.serie == serie then A.pose(u, "levanta" .. n) end
 			end },
 	},

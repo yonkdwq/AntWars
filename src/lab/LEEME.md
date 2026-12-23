@@ -109,7 +109,7 @@ Campos extra, todos opcionales:
 
 ### Poses
 
-`poses = { nombre = { { 0 }, { 0.3, Cuerpo = {x,y,z, gx,gy,gz}, Gaster = {gx,gy,gz}, … }, { 0.8 } } }`: cuadros clave con el segundo y los giros en grados; lo que no se menciona vuelve a su lugar. `mantiene = true` la deja en el último cuadro hasta `A.pose(u, nil)`.
+`poses = { nombre = { { 0 }, { 0.3, Cuerpo = {x,y,z, gx,gy,gz}, Gaster = {gx,gy,gz}, … }, { 0.8 } } }`: cuadros clave con el segundo y los giros en grados; lo que no se menciona vuelve a su lugar. `mantiene = true` la deja en el último cuadro hasta `A.pose(u, nil)`. `suave = true` pasa por los cuadros sin frenarse en cada uno; `entra = 0.1` son los segundos para llegar desde la pose anterior sin brincar (`acelera = true`: cada vez más rápido, para caídas).
 - Partes: `Cuerpo` (6 números, x y z en studs), `Cabeza`, `Gaster`, `Cola`, `Antenas`, `Mandibulas` (un número: grados que abre), `Patas1`, `Patas2`, `Patas3` (o `PataD1`…), y tus grupos extra por nombre.
 - Signos: giro X **positivo levanta la cabeza / el frente**; en `Gaster` y `Cola` es al revés: X negativo sube la punta (hasta ponerla sobre la espalda) y positivo la mete por debajo hacia el frente. En `Cuerpo`, z negativo avanza, z positivo retrocede. Giro Y positivo manda el abdomen a la derecha y la cabeza a la izquierda.
 - Ya hechas: `embestida, rugido, cabezazo, rocio, rociar_arriba, aguijonazo, salto, giro, agachada` (se mantiene).

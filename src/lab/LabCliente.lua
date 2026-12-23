@@ -450,6 +450,7 @@ RunService:BindToRenderStep("LabRodar", Enum.RenderPriority.Input.Value + 5, fun
 end)
 
 ---------------------------------------------------------------- poses
+-- opciones: mantiene (no regresa sola), suave (corrido, sin parar en cada cuadro), entra (segundos para llegar desde la pose anterior), acelera
 -- cuadros clave: { segundo, Parte = { giroX, giroY, giroZ } o { x, y, z, giroX, giroY, giroZ }, … }. Cuerpo siempre lleva 6; Mandibulas un número (abre)
 local POSES = {
 	embestida = { { 0 }, { 0.12, Cuerpo = { 0, 0, 0.6, 6, 0, 0 }, Cabeza = { -10, 0, 0 } }, { 0.25, Cuerpo = { 0, 0, -0.8, -8, 0, 0 }, Cabeza = { 8, 0, 0 } }, { 0.55 } },
@@ -500,6 +501,27 @@ local function leer(m)
 	end
 	return d
 end
+-- "suave": curva que pasa por los cuadros sin frenarse en cada uno (solo donde el movimiento cambia de sentido)
+local function pendiente(x, y, z, dx, dy)
+	local m1, m2 = (y - x) / dx, (z - y) / dy
+	return if m1 * m2 <= 0 then 0 else 2 * m1 * m2 / (m1 + m2)
+end
+local function corrido(pose, i, t, clave, va, vb)
+	local a, b, antes, luego = pose[i], pose[i + 1], pose[i - 1], pose[i + 2]
+	local dt = math.max(0.001, b[1] - a[1])
+	local k = math.clamp((t - a[1]) / dt, 0, 1)
+	local function curva(x, y, w, z)
+		local m1 = if antes then pendiente(w, x, y, a[1] - antes[1], dt) else 0
+		local m2 = if luego then pendiente(x, y, z, dt, luego[1] - b[1]) else 0
+		local k2, k3 = k * k, k * k * k
+		return (2 * k3 - 3 * k2 + 1) * x + (k3 - 2 * k2 + k) * dt * m1 + (3 * k2 - 2 * k3) * y + (k3 - k2) * dt * m2
+	end
+	local vw, vz = antes and antes[clave], luego and luego[clave]
+	if type(va) == "number" or type(vb) == "number" then return curva(va or 0, vb or 0, vw or 0, vz or 0) end
+	local r = {}
+	for j = 1, #(va or vb) do r[j] = curva((va or CERO)[j] or 0, (vb or CERO)[j] or 0, (vw or CERO)[j] or 0, (vz or CERO)[j] or 0) end
+	return r
+end
 -- valor de una parte en el segundo t
 local function muestra(pose, t, clave)
 	local a, b
@@ -512,6 +534,7 @@ local function muestra(pose, t, clave)
 	end
 	local va, vb = a[clave], b[clave]
 	if not va and not vb then return nil end
+	if pose.suave then return corrido(pose, table.find(pose, a), t, clave, va, vb) end
 	local k = math.clamp((t - a[1]) / math.max(0.001, b[1] - a[1]), 0, 1)
 	k = k * k * (3 - 2 * k)
 	if type(va) == "number" or type(vb) == "number" then return (va or 0) + ((vb or 0) - (va or 0)) * k end
@@ -553,6 +576,9 @@ RunService:BindToRenderStep("LabPoses", Enum.RenderPriority.Camera.Value - 8, fu
 			local e = Especies[m:GetAttribute("Especie")]
 			d.pose = (e and e.poses and e.poses[nombre]) or POSES[nombre]
 			d.desde, d.ritmo = t, tonumber(ritmo) or 1
+			-- "entra": sale de como venía el cuerpo en vez de brincar al primer cuadro
+			d.entra = d.pose and d.pose.entra
+			if d.entra then for _, p in d.partes do p.previa = p.ultima or CFrame.identity end end
 			if nombre and nombre ~= "" and not d.pose then warn("LAB: no hay pose " .. nombre .. " en " .. m:GetAttribute("Especie")) end
 		end
 		local s = m:GetAttribute("Escala") or 1
@@ -581,6 +607,12 @@ RunService:BindToRenderStep("LabPoses", Enum.RenderPriority.Camera.Value - 8, fu
 				if c == "Gaster" and p.m.Name == "Lab_Gaster" then v = CFrame.Angles(math.sin(t * 1.7 + d.fase) * 0.03, 0, 0)
 				elseif c:match("^Antena") then v = CFrame.Angles(math.sin(t * 3.1 + d.fase + (if p.espejo then 1.7 else 0)) * 0.12, math.sin(t * 2.3 + d.fase) * 0.1 * (if p.espejo then -1 else 1), 0) end
 			end
+			if pose and d.entra and tp < d.entra and p.previa then
+				local k = tp / d.entra
+				k = if pose.acelera then k * (0.5 + 0.5 * k) else 1 - (1 - k) * (1 - k)
+				v = p.previa:Lerp(v or CFrame.identity, k)
+			end
+			p.ultima = v
 			if v and ladeo ~= 0 and m == yo.Character and p.claves[1] == "Cuerpo" then v = CFrame.Angles(0, 0, ladeo) * v end
 			if v or p.movida then
 				-- la mordida (Cliente) también gira las pinzas con Transform: sumadas se abrían de más y atravesaban la cabeza. Aquí manda la pose
