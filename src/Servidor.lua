@@ -19,6 +19,7 @@ end
 local Morder, Evolucionar, Aviso, Golpe = remoto("Morder"), remoto("Evolucionar"), remoto("Aviso"), remoto("Golpe")
 local Cavar, Poner, Rompio = remoto("Cavar"), remoto("Poner"), remoto("Rompio")
 local Elegir, Murio, Renacer = remoto("Elegir"), remoto("Murio"), remoto("Renacer")
+local Aguijon, Prueba = remoto("Aguijon"), remoto("Prueba")
 Mundo.construir()
 remotos.Parent = RS
 
@@ -45,6 +46,8 @@ local ronda = 0
 local aranaViva = false -- mientras viva, los túneles no se pueden abrir
 
 ---------------------------------------------------------------- utilidades
+-- colonia por la que pelea, o nil si no ha elegido o está en la zona de pruebas
+local function coloniaDe(j) return if j:GetAttribute("Pruebas") then nil else j:GetAttribute("Colonia") end
 local function avisarTodos(texto, color) Aviso:FireAllClients(texto, color) end
 
 local function enNido(pos, colonia)
@@ -115,7 +118,7 @@ local function alMorir(u)
 	u.muerta = true
 	unidades[u.modelo] = nil
 	tumbar(u)
-	if u.forma and u.ultimo and bajas[u.ultimo.colonia] then bajas[u.ultimo.colonia] += 1 end
+	if u.forma and not u.prueba and u.tipo ~= "maniqui" and u.ultimo and bajas[u.ultimo.colonia] then bajas[u.ultimo.colonia] += 1 end
 	local asesino = u.ultimo and u.ultimo.jugador
 	local valor = if u.tipo == "bicho" then u.valor elseif u.forma then Config.ADN_MATAR[u.forma] else Config.ADN_REINA
 	local reina = reinas[3 - u.colonia]
@@ -130,7 +133,7 @@ local function alMorir(u)
 			end
 		end
 	end
-	if u.tipo == "jugador" and u.ultimo then
+	if u.tipo == "jugador" and u.ultimo and not u.prueba then
 		avisarTodos(("%s cayó ante %s"):format(u.nombre, u.ultimo.nombre), Color3.fromRGB(255, 210, 120))
 	end
 	if u.clase == "arana" then
@@ -141,9 +144,27 @@ local function alMorir(u)
 	if u.tipo == "reina" then terminar(3 - u.colonia, "¡La reina enemiga murió!") end
 end
 
-local function danar(atacante, victima, cantidad)
+-- se queda clavada un instante, pero puede morder. Luego nadie la paraliza durante un rato
+local function paralizar(u)
+	local A, ahora = Config.AGUIJON, os.clock()
+	if u.tipo == "reina" or u.muerta or u.hum.Health <= 0 or ahora < (u.inmuneHasta or 0) then return end
+	u.inmuneHasta = ahora + A.paraliza + A.inmune
+	local antes, salto = u.hum.WalkSpeed, u.hum.JumpHeight
+	u.hum.WalkSpeed, u.hum.JumpHeight = 0, 0
+	u.modelo:SetAttribute("Paralizada", true)
+	if u.jugador then Aviso:FireClient(u.jugador, "¡Te paralizaron!", Color3.fromRGB(200, 160, 255)) end
+	task.delay(A.paraliza, function()
+		if not u.modelo.Parent then return end
+		if u.hum.WalkSpeed == 0 then u.hum.WalkSpeed = antes end -- si evolucionó mientras tanto, ya trae la suya
+		u.hum.JumpHeight = salto
+		u.modelo:SetAttribute("Paralizada", nil)
+	end)
+end
+
+local function danar(atacante, victima, cantidad, aguijon)
 	if victima.muerta or victima.hum.Health <= 0 or not jugando then return end
 	if victima.modelo:FindFirstChildOfClass("ForceField") then return end
+	if aguijon and victima.tipo == "reina" then cantidad = Config.FORMAS[atacante.forma].dano end -- a la reina, lo mismo que una mordida
 	if victima.tipo == "reina" and atacante.tipo == "bot" then
 		-- solas la van desgastando; con una persona de su lado empujan de verdad
 		local apoyo = false
@@ -157,7 +178,7 @@ local function danar(atacante, victima, cantidad)
 	local espalda = false
 	if victima.forma and atacante.forma then
 		cantidad *= 1 + Config.BONO_CHICA * math.max(0, victima.forma - atacante.forma)
-		if atacante.jugador then
+		if atacante.jugador and not aguijon then
 			local d = (victima.raiz.Position - atacante.raiz.Position) * Vector3.new(1, 0, 1)
 			espalda = d.Magnitude > 0.1 and d.Unit:Dot(victima.raiz.CFrame.LookVector) > 0.5
 			if espalda then cantidad *= Config.ESPALDA end
@@ -170,7 +191,8 @@ local function danar(atacante, victima, cantidad)
 	victima.hum:TakeDamage(cantidad)
 	-- pelear siempre suma, aunque otro remate o te maten antes
 	if atacante.jugador and victima.tipo ~= "bicho" and victima.hum.Health < vidaAntes then darADN(atacante.jugador, Config.ADN_MORDIDA) end
-	Golpe:FireAllClients(victima.modelo, math.max(1, math.floor(cantidad)), atacante.jugador, atacante.raiz.Position, espalda)
+	Golpe:FireAllClients(victima.modelo, math.max(1, math.floor(cantidad)), atacante.jugador, atacante.raiz.Position, if aguijon then "AGUIJÓN" elseif espalda then "ESPALDA" else false)
+	if aguijon and atacante.forma >= 4 then paralizar(victima) end
 	-- empujón: a los NPC aquí; el de los jugadores lo aplica su propio cliente
 	if victima.tipo == "bot" and victima.hum.Health > 0 then
 		local d = victima.raiz.Position - atacante.raiz.Position
@@ -271,6 +293,33 @@ Morder.OnServerEvent:Connect(function(jugador)
 	end
 end)
 
+-- curva el abdomen hacia la derecha y pica a la más cercana que tenga enfrente. Si falla, igual gasta el aguijón
+local function picar(u, descuento)
+	local A, ahora = Config.AGUIJON, os.clock()
+	if u.forma < 2 or u.muerta or u.hum.Health <= 0 or not jugando or ahora < math.max(u.proxima, u.proximoAguijon or 0) then return end
+	u.proximoAguijon = ahora + A.espera * 0.96
+	u.proxima = ahora + A.carga + 0.3 -- mientras pica no muerde
+	u.modelo:SetAttribute("Aguijon", (u.modelo:GetAttribute("Aguijon") or 0) + 1)
+	task.wait(math.clamp(A.carga - descuento, 0.1, A.carga))
+	if u.muerta or not jugando or u.hum.Health <= 0 or not u.raiz.Parent then return end
+	local f, blanco, menor = Config.FORMAS[u.forma], nil, nil
+	for _, otra in unidades do
+		if otra.colonia ~= u.colonia and not otra.muerta and otra.raiz.Parent then
+			local desde, d = separacion(u, otra)
+			local dist = d.Magnitude - radio(otra)
+			if dist < A.alcance[u.forma] + (if u.jugador then Config.MARGEN_MORDIDA else 0) and (not menor or dist < menor) and Config.deFrente(u.raiz, d, f.escala, radio(otra), otra.tipo == "bicho") and despejado(desde, d) then
+				blanco, menor = otra, dist
+			end
+		end
+	end
+	if blanco then danar(u, blanco, A.dano[u.forma], true) end
+end
+Aguijon.OnServerEvent:Connect(function(jugador)
+	local u = jugador.Character and unidades[jugador.Character]
+	if not u or not (Config.AGUIJON.enPartida or u.prueba) then return end
+	picar(u, jugador:GetNetworkPing())
+end)
+
 ---------------------------------------------------------------- bloques
 local function romper(idx, fuerza, jugador)
 	local tipo = Mundo.golpear(idx, fuerza)
@@ -349,19 +398,32 @@ local function dondeNacer(c)
 	return if #libres > 0 then libres[math.random(#libres)] else mejor
 end
 
-local function aparecer(jugador)
+local prepararZona -- arma la arena y sus muñecos; está más abajo porque usa crearNPC
+local aparecer
+function aparecer(jugador)
 	if not jugador.Parent then return end
 	local colonia = jugador:GetAttribute("Colonia")
 	jugador:SetAttribute("Carga", false)
 	local sitio = dondeNacer(colonia)
-	jugador.RespawnLocation = workspace.Mapa["Aparicion" .. (if sitio > 1 then sitio .. "_" else "") .. colonia]
+	local prueba = jugador:GetAttribute("Pruebas") == true
+	jugador.RespawnLocation = if prueba then prepararZona(3 - colonia) else workspace.Mapa["Aparicion" .. (if sitio > 1 then sitio .. "_" else "") .. colonia]
 	jugador:LoadCharacter()
 	local modelo = jugador.Character
 	if not modelo then return end
-	local u = registrar(modelo, { tipo = "jugador", colonia = colonia, jugador = jugador, nombre = jugador.DisplayName, forma = 1 })
+	local u = registrar(modelo, { tipo = "jugador", colonia = colonia, jugador = jugador, nombre = jugador.DisplayName, forma = 1, prueba = prueba })
 	aplicarForma(jugador, u, jugador:GetAttribute("Forma"))
 	u.hum.Died:Once(function() -- Once: al mover el cuerpo muerto, Roblox avisa otra vez
 		alMorir(u)
+		if prueba then -- en la zona de pruebas regresa sola y con la misma forma
+			local r = ronda
+			task.wait(2)
+			if r == ronda and jugador.Character == modelo then
+				jugador.Character = nil
+				modelo:Destroy()
+				aparecer(jugador)
+			end
+			return
+		end
 		-- pierde la forma, conserva su ADN y recupera parte de lo que gastó en ella
 		local r, regreso = ronda, Config.precio(u.forma) * Config.REGRESO
 		jugador:SetAttribute("Forma", 1)
@@ -411,6 +473,7 @@ Evolucionar.OnServerEvent:Connect(function(jugador)
 	if not sig or adn < sig.costo then return end
 	jugador:SetAttribute("ADN", math.round((adn - sig.costo) * 100) / 100)
 	aplicarForma(jugador, u, u.forma + 1)
+	if u.prueba then return end
 	avisarTodos(("%s evolucionó a %s"):format(jugador.DisplayName, sig.nombre), Config.COLONIAS[u.colonia].brillo)
 end)
 
@@ -426,14 +489,23 @@ local function entrar(jugador)
 	jugador:SetAttribute("ADN", 0)
 	jugador:SetAttribute("Tierra", 0)
 	jugador:SetAttribute("Forma", 1)
+	jugador:SetAttribute("PuedeProbar", game:GetService("RunService"):IsStudio() or (game.CreatorType == Enum.CreatorType.User and jugador.UserId == game.CreatorId))
 end -- sin Colonia no aparece: la elige en la pantalla de Equipo
 
 -- elige una sola vez, y solo si queda lugar
-Elegir.OnServerEvent:Connect(function(jugador, c)
+Elegir.OnServerEvent:Connect(function(jugador, c, pruebas)
 	if (c ~= 1 and c ~= 2) or jugador:GetAttribute("Colonia") or not jugador:GetAttribute("Forma") then return end
+	if pruebas == true then
+		if not jugador:GetAttribute("PuedeProbar") then return end
+		jugador:SetAttribute("Pruebas", true)
+		jugador:SetAttribute("Forma", 2) -- para tener el aguijón desde el principio
+		jugador:SetAttribute("Colonia", c)
+		if jugando then aparecer(jugador) end
+		return
+	end
 	local n = 0
 	for _, j in Players:GetPlayers() do
-		if j:GetAttribute("Colonia") == c then n += 1 end
+		if coloniaDe(j) == c then n += 1 end
 	end
 	if n >= Config.HORMIGAS_POR_COLONIA then return end
 	jugador:SetAttribute("Colonia", c)
@@ -451,6 +523,121 @@ local function crearNPC(nombre, tipo, forma, escala, color, pos, datos)
 	m.Parent = vivos
 	return registrar(m, datos)
 end
+
+---------------------------------------------------------------- zona de pruebas
+-- arena plana lejos del mapa: cuatro muñecos quietos, uno por forma, y una rival que pelea si se lo pides
+local zona, rival, rivalPelea = nil, nil, false
+local muneco
+function muneco(c, forma, lugar, esRival)
+	local r, f = ronda, Config.FORMAS[forma]
+	local pos = Config.PRUEBAS.centro + lugar + Vector3.new(0, 2 * f.escala + 0.5, 0)
+	local u = crearNPC("Muneco", "hormiga", forma, f.escala, Config.COLONIAS[c].color, pos, { tipo = "maniqui", colonia = c, nombre = "una " .. f.nombre:lower() .. " de prueba", forma = forma })
+	u.raiz.CFrame = CFrame.lookAt(pos, pos + Vector3.zAxis)
+	u.hum.WalkSpeed = f.velocidad - Config.BOT.lenta
+	u.hum.MaxHealth, u.hum.Health = f.vida, f.vida
+	u.dano = f.dano * Config.BOT.dano
+	if esRival then
+		rival = u
+		u.raiz:SetNetworkOwner(nil)
+	else
+		u.raiz.Anchored = true
+	end
+	u.hum.Died:Once(function()
+		if u.retirado then return end
+		alMorir(u)
+		task.wait(2)
+		u.modelo:Destroy()
+		if r == ronda then muneco(c, if esRival then u.siguiente or forma else forma, lugar, esRival) end
+	end)
+end
+
+function prepararZona(c)
+	local Z = Config.PRUEBAS
+	if not zona or not zona:IsDescendantOf(workspace) then
+		zona = Instance.new("Folder")
+		zona.Name = "Pruebas"
+		local function bloque(tam, lugar, color)
+			local p = Instance.new("Part")
+			p.Name, p.Anchored, p.Material = "Cubo", true, Enum.Material.SmoothPlastic
+			p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+			p.Size, p.Position, p.Color = tam, Z.centro + lugar, color
+			p.Parent = zona
+			return p
+		end
+		local n = Z.lado / 16
+		for i = 1, n do
+			for k = 1, n do
+				bloque(Vector3.new(16, 6, 16), Vector3.new((i - (n + 1) / 2) * 16, -3, (k - (n + 1) / 2) * 16), if (i + k) % 2 == 0 then Color3.fromRGB(104, 142, 62) else Color3.fromRGB(96, 133, 57))
+			end
+		end
+		for _, s in { -1, 1 } do
+			bloque(Vector3.new(Z.lado + 12, 24, 6), Vector3.new(0, 6, s * (Z.lado / 2 + 3)), Color3.fromRGB(122, 86, 55))
+			bloque(Vector3.new(6, 24, Z.lado), Vector3.new(s * (Z.lado / 2 + 3), 6, 0), Color3.fromRGB(114, 80, 51))
+			local tope = bloque(Vector3.new(Z.lado + 12, 80, 2), Vector3.new(0, 50, s * (Z.lado / 2 + 1)), Color3.new()) -- para no salirse trepando
+			local tope2 = bloque(Vector3.new(2, 80, Z.lado), Vector3.new(s * (Z.lado / 2 + 1), 50, 0), Color3.new())
+			tope.Transparency, tope2.Transparency = 1, 1
+		end
+		local a = Instance.new("SpawnLocation")
+		a.Name, a.Anchored, a.CanCollide, a.CanQuery, a.Neutral, a.Transparency, a.Duration = "AparicionPruebas", true, false, false, true, 1, 0
+		a.Size = Vector3.new(8, 1, 8)
+		a.CFrame = CFrame.lookAt(Z.centro + Vector3.new(0, 1, 30), Z.centro + Vector3.new(0, 1, 0))
+		a.Parent = zona
+		zona.Parent = workspace.Mundo
+	end
+	local hay = false
+	for _, u in unidades do if u.tipo == "maniqui" then hay = true end end
+	if not hay then
+		rivalPelea = false
+		for _, j in Players:GetPlayers() do j:SetAttribute("RivalPelea", false) end
+		for forma = 1, 4 do muneco(c, forma, Vector3.new((forma - 2.5) * 24, 0, -14), false) end
+		muneco(c, 2, Vector3.new(0, 0, -54), true)
+	end
+	return zona.AparicionPruebas
+end
+
+local function pensarRival(u)
+	local blanco, menor
+	for _, otra in unidades do
+		if otra.prueba and not otra.muerta and otra.raiz.Parent then
+			local m = (otra.raiz.Position - u.raiz.Position).Magnitude
+			if not menor or m < menor then blanco, menor = otra, m end
+		end
+	end
+	if not rivalPelea or not blanco then u.hum:MoveTo(u.raiz.Position) return end
+	local alcance, d = Config.FORMAS[u.forma].alcance, (blanco.raiz.Position - u.raiz.Position) * Vector3.new(1, 0, 1)
+	local dist = menor - radio(blanco)
+	if dist > alcance * 0.75 or d.Magnitude < 0.1 then u.hum:MoveTo(blanco.raiz.Position) return end
+	u.hum:MoveTo(u.raiz.Position + d.Unit * 0.1)
+	if u.forma >= 2 and dist < Config.AGUIJON.alcance[u.forma] and os.clock() > (u.proximoAguijon or 0) then
+		task.spawn(picar, u, 0)
+	elseif os.clock() > u.proxima then
+		u.proxima = os.clock() + 0.9
+		senalMordida(u)
+		task.delay(Config.CIERRE, function()
+			if u.muerta or blanco.muerta or not jugando or not blanco.raiz.Parent then return end
+			if (blanco.raiz.Position - u.raiz.Position).Magnitude - radio(blanco) < alcance + 2 then danar(u, blanco, u.dano) end
+		end)
+	end
+end
+
+-- botones del panel de pruebas
+Prueba.OnServerEvent:Connect(function(jugador, que, valor)
+	local u = jugador.Character and unidades[jugador.Character]
+	if not u or not u.prueba or u.muerta or not jugando then return end
+	if que == "forma" and table.find({ 1, 2, 3, 4 }, valor) then
+		aplicarForma(jugador, u, valor)
+	elseif que == "curar" then
+		u.hum.Health = u.hum.MaxHealth
+	elseif que == "rival" then
+		rivalPelea = not rivalPelea
+		jugador:SetAttribute("RivalPelea", rivalPelea)
+	elseif que == "formaRival" and table.find({ 1, 2, 3, 4 }, valor) and rival and not rival.muerta then
+		local viejo, c = rival, rival.colonia
+		viejo.retirado = true
+		viejo.modelo:Destroy()
+		muneco(c, valor, Vector3.new(0, 0, -54), true)
+	end
+end)
 
 local function crearReina(c)
 	local pos = Mundo.piso(c, Config.REINA.i, Config.REINA.k, Config.REINA.capa - 1) + Vector3.new(0, 4.5, 0)
@@ -486,7 +673,7 @@ local cupos = { 0, 0 }
 local function botsQueTocan(c)
 	local n = Config.HORMIGAS_POR_COLONIA
 	for _, j in Players:GetPlayers() do
-		if j:GetAttribute("Colonia") == c then n -= 1 end
+		if coloniaDe(j) == c then n -= 1 end
 	end
 	return math.max(0, n)
 end
@@ -961,7 +1148,7 @@ local function nuevaRonda()
 	Mundo.endurecerHongos()
 	local cuantas = { 0, 0 }
 	for _, j in Players:GetPlayers() do
-		local c = j:GetAttribute("Colonia")
+		local c = coloniaDe(j)
 		if c then cuantas[c] += 1 end
 	end
 	Tierra.armar(cuantas)
@@ -994,7 +1181,7 @@ local function nuevaRonda()
 		j:SetAttribute("ADN", 0)
 		j:SetAttribute("Juntado", 0)
 		j:SetAttribute("Tierra", 0)
-		j:SetAttribute("Forma", 1)
+		j:SetAttribute("Forma", if j:GetAttribute("Pruebas") then 2 else 1)
 		if j:GetAttribute("Colonia") then task.spawn(aparecer, j) end
 	end
 	avisarTodos("¡Muerdan la tierra floja para abrir la salida!", Color3.fromRGB(255, 215, 120))
@@ -1015,7 +1202,7 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 				u.raiz.CFrame *= CFrame.Angles(0, math.clamp(falta, -tope, tope), 0)
 			end
 		end
-		if (u.tipo == "bot" or u.tipo == "bicho") and u.raiz.Parent and u.hum.Health > 0 then
+		if (u.tipo == "bot" or u.tipo == "bicho") and u.raiz.Parent and u.hum.Health > 0 and u.hum.WalkSpeed > 0 then
 			local dir = plano(u.hum.WalkToPoint - u.raiz.Position) -- con MoveTo, MoveDirection queda en cero
 			if dir.Magnitude > 1 then
 				local s = u.modelo:GetAttribute("Escala")
@@ -1044,6 +1231,7 @@ task.spawn(function()
 						end
 					end
 					if u.tipo == "bot" then pensarBot(u)
+					elseif u.tipo == "maniqui" then if u == rival then pensarRival(u) end
 					elseif u.tipo == "bicho" then pensarBicho(u)
 					elseif u.tipo == "reina" then pensarReina(u)
 					elseif u.jugador and Config.COMIDA_ACTIVA then revisarComida(u.jugador, u) end

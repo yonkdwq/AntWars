@@ -161,6 +161,21 @@ local function vestirMolde(modelo, molde, s, color)
 				m:SetAttribute("Lado", lado)
 				m:SetAttribute("Indice", tonumber(nombre:sub(-1)))
 			end
+		elseif nombre == "Gaster" and table.find(MOLDE_POR_FORMA, molde) then
+			-- el abdomen se dobla en dos partes para el aguijón: donde se une al tórax y cerca de la punta
+			local function frente(p) return torax.CFrame:PointToObjectSpace((p.CFrame * CFrame.new(0, 0, -p.Size.Z / 2)).Position) end
+			local union, cola = base, nil
+			for _, p in piezas do
+				if p.Name == "Union" then union = p elseif p.Name == "Declive" then cola = p end
+			end
+			motor("Gaster", torax, base, frente(union))
+			if cola then
+				motor("Cola", base, cola, base.CFrame:PointToObjectSpace((cola.CFrame * CFrame.new(0, 0, -cola.Size.Z / 2)).Position))
+				for i = 2, #piezas do
+					if piezas[i] ~= cola then soldar(if piezas[i].Name == "Punta" then cola else base, piezas[i]) end
+				end
+				continue
+			end
 		elseif base ~= torax then
 			soldar(torax, base)
 		end

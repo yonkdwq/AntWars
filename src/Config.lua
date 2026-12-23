@@ -71,6 +71,18 @@ Config.FORMAS = {
 	{ nombre = "Supermajor", costo = 10, vida = 430, dano = 46, velocidad = 19, espera = 1.05, escala = 2.2, alcance = 13, area = true, cava = 1 },
 }
 
+-- aguijón de la Solenopsis: botón aparte, desde Soldado. dano y alcance van por forma
+Config.AGUIJON = {
+	enPartida = false, -- mientras se prueba solo existe en la zona de pruebas
+	dano = { 0, 36, 50, 65 },
+	alcance = { 0, 6.5, 8.5, 11 },
+	espera = 6, carga = 0.35, -- segundos entre uno y otro, y lo que tarda en curvar el abdomen antes de picar
+	paraliza = 0.5, inmune = 4, -- solo la Supermajor. Después nadie la puede paralizar durante "inmune" segundos
+}
+
+-- zona de pruebas: una arena lejos del mapa. Solo entra quien creó el juego, o cualquiera desde Studio
+Config.PRUEBAS = { centro = Vector3.new(2500, 200, 2500), lado = 160 }
+
 -- ADN que cuesta llegar a una forma desde obrera
 function Config.precio(forma)
 	local n = 0

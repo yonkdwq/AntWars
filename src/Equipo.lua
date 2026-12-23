@@ -39,6 +39,13 @@ for c, col in Config.COLONIAS do
 	end)
 end
 
+-- zona de pruebas: el servidor solo deja entrar a quien creó el juego, o desde Studio
+if yo:GetAttribute("PuedeProbar") then
+	local b = crear("TextButton", { Name = "Pruebas", Text = "Zona de pruebas (solo tú la ves)", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.5, 117), Size = UDim2.fromOffset(300, 40), BackgroundColor3 = Color3.fromRGB(70, 58, 50), BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = 16, TextColor3 = Color3.new(1, 1, 1) }, gui)
+	crear("UICorner", { CornerRadius = UDim.new(0, 10) }, b)
+	b.Activated:Connect(function() Elegir:FireServer(1, true) end)
+end
+
 -- mientras elige se ve el campo de batalla desde un lado
 local desde = Config.punto(1, (Config.ANCHO - 1) / 2 - 9.9, (Config.ANCHO - 1) / 2 - 11.3, 0) + Vector3.new(0, 22, 0)
 local hacia = Config.punto(1, (Config.ANCHO - 1) / 2 + 6.4, (Config.ANCHO - 1) / 2 + 7.8, 0) + Vector3.new(0, 6, 0)
@@ -46,7 +53,7 @@ while not yo:GetAttribute("Colonia") do
 	local n = { 0, 0 }
 	for _, j in Players:GetPlayers() do
 		local c = j:GetAttribute("Colonia")
-		if c then n[c] += 1 end
+		if c and not j:GetAttribute("Pruebas") then n[c] += 1 end
 	end
 	for c = 1, 2 do
 		cuentas[c].Text = if n[c] >= Config.HORMIGAS_POR_COLONIA then "Llena"

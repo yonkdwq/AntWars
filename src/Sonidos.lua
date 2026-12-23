@@ -17,6 +17,7 @@ local efectos = {
 	herida = { archivo = "action_jump_land.mp3", volumen = 1.3, tono = 0.55 }, -- te pegaron a ti: más grave
 	muerte = { ids = { 9113660777 }, volumen = 1.6, tono = 0.85 }, -- crujido de caparazón
 	caida = { archivo = "action_jump_land.mp3", volumen = 0.7, tono = 0.7 }, -- el cuerpo toca el piso después del saltito
+	aguijon = { ids = PINZAS, volumen = 0.5, tono = 1.7 }, -- piquete: más agudo que la mordida
 	siseo = { ids = { 9120049675, 9120049821 }, volumen = 0.8, tono = 1.35 }, -- araña
 	alas = { ids = { 9113974245 }, volumen = 2.5, tono = 0.9 }, -- escarabajos; la grabación viene muy bajita
 	adn = { ids = { 9119668978 }, volumen = 0.22, tono = 1.5 },

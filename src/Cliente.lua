@@ -130,6 +130,7 @@ local avisos = crear("Frame", { BackgroundTransparency = 1, Position = UDim2.new
 crear("UIListLayout", { HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 2) }, avisos)
 
 R.Aviso.OnClientEvent:Connect(function(t, color)
+	if yo:GetAttribute("Pruebas") and not t:find("^¡Te ") then return end -- en la zona de pruebas no importa la partida
 	for _, s in SUENAN do
 		if t:sub(1, #s[1]) == s[1] then Sonidos.tocar(s[2]) break end
 	end
@@ -163,7 +164,7 @@ crear("UISizeConstraint", { MaxSize = Vector2.new(400, 190) }, final)
 local finalTitulo = texto({ Size = UDim2.new(1, 0, 0, 56), TextSize = 32, ZIndex = 31 }, final)
 local finalLista = texto({ Position = UDim2.fromOffset(0, 58), Size = UDim2.new(1, 0, 0, 120), TextSize = 16, Font = Enum.Font.GothamMedium, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 31 }, final)
 RS:GetAttributeChangedSignal("Fase"):Connect(function()
-	if RS:GetAttribute("Fase") ~= "fin" then final.Visible = false return end
+	if RS:GetAttribute("Fase") ~= "fin" or yo:GetAttribute("Pruebas") then final.Visible = false return end
 	task.wait(0.3) -- a que lleguen la ganadora y el marcador
 	if RS:GetAttribute("Fase") ~= "fin" then return end
 	local g = RS:GetAttribute("Ganadora")
@@ -310,6 +311,32 @@ UIS.TouchTapInWorld:Connect(function(p, procesado)
 	toqueHasta = os.clock() + 1.6
 end)
 
+-- aguijón: Q, o su botón. Curva el abdomen a la derecha y pica lo que tengas enfrente
+local aguijon = { picadas = {}, lista = 0 }
+function aguijon.puede() return (yo:GetAttribute("Forma") or 1) >= 2 and (Config.AGUIJON.enPartida or yo:GetAttribute("Pruebas") == true) end
+function aguijon.usar()
+	local m = miCuerpo()
+	if not m or not aguijon.puede() or os.clock() < aguijon.lista or os.clock() - ultimaMordida < Config.FORMAS[yo:GetAttribute("Forma")].espera then return end
+	aguijon.lista = os.clock() + Config.AGUIJON.espera
+	ultimaMordida = os.clock() + Config.AGUIJON.carga + 0.3 - Config.FORMAS[yo:GetAttribute("Forma")].espera -- mientras pica no muerde
+	aguijon.picadas[m] = os.clock()
+	R.Aguijon:FireServer()
+end
+aguijon.boton = redondo(crear("TextButton", { Name = "Aguijon", Text = "AGUIJÓN", Visible = false, AnchorPoint = Vector2.new(1, 1), Position = if soloTactil then UDim2.new(1, -194, 1, -30) else UDim2.new(1, -24, 1, -24), Size = UDim2.fromOffset(84, 84),
+	BackgroundColor3 = Color3.fromRGB(120, 62, 150), BackgroundTransparency = 0.2, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 14 }), 99)
+aguijon.boton.InputBegan:Connect(function(i)
+	if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then aguijon.usar() end
+end)
+task.spawn(function()
+	while true do
+		task.wait(0.1)
+		local b, falta = aguijon.boton, aguijon.lista - os.clock()
+		b.Visible = aguijon.puede() and miCuerpo() ~= nil
+		b.Text = if falta > 0 then tostring(math.ceil(falta)) elseif soloTactil then "AGUIJÓN" else "AGUIJÓN\n[Q]"
+		b.BackgroundTransparency = if falta > 0 then 0.65 else 0.2
+	end
+end)
+
 local function evolucionar() R.Evolucionar:FireServer() end
 botonEvo.Activated:Connect(evolucionar)
 
@@ -317,6 +344,7 @@ UIS.InputBegan:Connect(function(i, procesado)
 	if procesado then return end
 	if i.UserInputType == Enum.UserInputType.MouseButton1 or i.KeyCode == Enum.KeyCode.ButtonR2 then mordiendo = true
 	elseif i.KeyCode == Enum.KeyCode.E or i.KeyCode == Enum.KeyCode.ButtonY then evolucionar()
+	elseif i.KeyCode == Enum.KeyCode.Q or i.KeyCode == Enum.KeyCode.ButtonL2 then aguijon.usar()
 	elseif i.KeyCode == Enum.KeyCode.F or i.KeyCode == Enum.KeyCode.R or i.KeyCode == Enum.KeyCode.ButtonX then poner() end
 end)
 UIS.InputEnded:Connect(function(i)
@@ -349,9 +377,9 @@ local function mostrarDano(modelo, r, cantidad, mio, espalda)
 	end
 	d.total += cantidad
 	d.vez += 1
-	d.espalda = espalda and mio
+	d.espalda = mio and espalda
 	local l, vez = d.letra, d.vez
-	l.Text = if d.espalda then d.total .. " ¡ESPALDA!" else tostring(d.total)
+	l.Text = if d.espalda then d.total .. " ¡" .. d.espalda .. "!" else tostring(d.total)
 	l.TextColor3 = if d.espalda then Color3.fromRGB(255, 195, 50) elseif mio then Color3.new(1, 1, 1) else Color3.fromRGB(255, 80, 70)
 	l.TextSize = 40
 	TweenService:Create(l, TweenInfo.new(0.18), { TextSize = 30 }):Play()
@@ -399,6 +427,8 @@ local function leer(m)
 		if x:IsA("Motor6D") then
 			if x.Name == "Pata" then table.insert(d.patas, x)
 			elseif x.Name == "Cuerpo" then d.cuerpo = x
+			elseif x.Name == "Gaster" then d.gaster = x
+			elseif x.Name == "Cola" then d.cola = x
 			elseif x.Name == "MandibulaI" then d.mi = x
 			elseif x.Name == "MandibulaD" then d.md = x end
 		end
@@ -448,6 +478,7 @@ task.spawn(function()
 					if n then
 						n.forma = m:GetAttribute("Forma")
 						n.mordida = m:GetAttribute("Mordida")
+						n.piquetes = m:GetAttribute("Aguijon")
 						if d then n.vida, n.vidaGui, n.nombreGui, n.nombreForma = d.vida, d.vidaGui, d.nombreGui, d.nombreForma else ponerVida(m, n) end
 						cuerpos[m] = n
 						d = n
@@ -587,6 +618,36 @@ RunService.Stepped:Connect(function(_, dt)
 					Sonidos.tocar(if m == yo.Character then "morder" elseif not bicho then "morderOtra" elseif s > 3 then "siseo" else "alas", d.raiz)
 				end
 			end
+			-- aguijón: el abdomen se va a la derecha en curva (carga), da el latigazo hacia el frente y regresa
+			local vuelta, lejos = 0, 0
+			local piquetes = m:GetAttribute("Aguijon")
+			if piquetes ~= d.piquetes then
+				d.piquetes = piquetes
+				if m ~= yo.Character then aguijon.picadas[m] = os.clock() end
+			end
+			if d.gaster then
+				local g, cola, desde = 0, 0, aguijon.picadas[m]
+				local v = if desde and not muerta then os.clock() - desde else 9
+				local A = Config.AGUIJON.carga
+				if v < A then
+					local k = math.sin(v / A * math.pi / 2)
+					g, cola, vuelta, lejos = 1.0 * k, 0.7 * k, 0.3 * k, -0.3 * s * k
+				elseif v < A + 0.08 then
+					local k = (v - A) / 0.08
+					g, cola, vuelta, lejos = 1.0 + 0.6 * k, 0.7 + 0.35 * k, 0.3 + 0.6 * k, (-0.3 + 1.5 * k) * s
+				elseif v < A + 0.45 then
+					local k = 1 - (v - A - 0.08) / 0.37
+					k = k * k * (3 - 2 * k)
+					g, cola, vuelta, lejos = 1.6 * k, 1.05 * k, 0.9 * k, 1.2 * s * k
+				end
+				d.gaster.Transform = CFrame.Angles(0, g, 0)
+				if d.cola then d.cola.Transform = CFrame.Angles(0, cola, 0) end
+				if desde and v >= A and d.pico ~= desde then
+					d.pico = desde
+					if v < A + 0.2 and (d.raiz.Position - camara).Magnitude < 90 then Sonidos.tocar("aguijon", d.raiz) end
+				end
+			end
+			if m:GetAttribute("Paralizada") and not muerta then vuelta += math.sin(os.clock() * 70) * 0.06 end -- tiembla
 			-- al morir da un saltito y rebota un poquito
 			local salto = 0
 			if d.murio then
@@ -598,7 +659,7 @@ RunService.Stepped:Connect(function(_, dt)
 					salto = 0.3 * s * 4 * w * (1 - w)
 				end
 			end
-			d.cuerpo.Transform = CFrame.new(0, salto, 0) * d.giro * CFrame.new(0, 0, -avance)
+			d.cuerpo.Transform = CFrame.new(0, salto, 0) * d.giro * CFrame.new(0, 0, -avance - lejos) * CFrame.Angles(0, vuelta, 0)
 			if d.mi and d.md then
 				d.mi.Transform = CFrame.Angles(0, abre, 0)
 				d.md.Transform = CFrame.Angles(0, -abre, 0)
@@ -625,7 +686,7 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	-- trepar: caminar contra un cubo te sube
 	local yoM, yoH, yoR = miCuerpo()
 	Sonidos.ambiente(dtCuadro, workspace.CurrentCamera.CFrame.Position.Y, if yoM and yoH.MoveDirection.Magnitude > 0.1 then (yoR.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude else 0, if yoM then yoM:GetAttribute("Escala") or 1 else 1)
-	if yoM and yoH.MoveDirection.Magnitude > 0.1 then
+	if yoM and yoH.MoveDirection.Magnitude > 0.1 and yoH.WalkSpeed > 0 then
 		local s = yoM:GetAttribute("Escala") or 1
 		local sube = Config.subida(yoR, yoH.MoveDirection, s, rayoMundo)
 		if sube then
@@ -674,4 +735,4 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	end
 end)
 
-require(RS:WaitForChild("Tutorial")).iniciar(yo, gui)
+if not yo:GetAttribute("Pruebas") then require(RS:WaitForChild("Tutorial")).iniciar(yo, gui) end
