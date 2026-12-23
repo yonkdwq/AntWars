@@ -88,7 +88,7 @@ Piso en y = 0, el frente es **-Z**, la derecha **+X**. Tamaño de obrera: tórax
 
 `poses = { nombre = { { 0 }, { 0.3, Cuerpo = {x,y,z, gx,gy,gz}, Gaster = {gx,gy,gz}, … }, { 0.8 } } }`: cuadros clave con el segundo y los giros en grados; lo que no se menciona vuelve a su lugar. `mantiene = true` la deja en el último cuadro hasta `A.pose(u, nil)`.
 - Partes: `Cuerpo` (6 números, x y z en studs), `Cabeza`, `Gaster`, `Cola`, `Antenas`, `Mandibulas` (un número: grados que abre), `Patas1`, `Patas2`, `Patas3` (o `PataD1`…), y tus grupos extra por nombre.
-- Signos: giro X **positivo levanta la cabeza / el frente**; en `Gaster` X positivo sube la punta y negativo la mete por debajo hacia el frente. En `Cuerpo`, z negativo avanza, z positivo retrocede. Giro Y positivo manda el abdomen a la derecha y la cabeza a la izquierda.
+- Signos: giro X **positivo levanta la cabeza / el frente**; en `Gaster` y `Cola` es al revés: X negativo sube la punta (hasta ponerla sobre la espalda) y positivo la mete por debajo hacia el frente. En `Cuerpo`, z negativo avanza, z positivo retrocede. Giro Y positivo manda el abdomen a la derecha y la cabeza a la izquierda.
 - Ya hechas: `embestida, rugido, cabezazo, rocio, rociar_arriba, aguijonazo, salto, giro, agachada` (se mantiene).
 - El golpe se siente si el cuadro del impacto cae justo al terminar `carga`.
 
