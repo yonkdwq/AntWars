@@ -120,8 +120,8 @@ return {
 	modelosPorForma = formas,
 	poses = {
 		-- se agacha, abre todo y así vuela
-		brinco = { mantiene = true, { 0 }, { 0.12, Cuerpo = { 0, -0.45, 0.6, 5, 0, 0 }, Mandibulas = 90, Antenas = { 12, 0, 0 } }, { 0.22, Cuerpo = { 0, 0, 0, 14, 0, 0 }, Cabeza = { 6, 0, 0 }, Mandibulas = 90, Antenas = { 30, 0, 0 }, Patas3 = { 25, 0, 0 } }, { 0.6, Cuerpo = { 0, 0, 0, -8, 0, 0 }, Cabeza = { 8, 0, 0 }, Mandibulas = 90, Antenas = { 45, 0, 0 }, Patas3 = { 10, 0, 0 } } },
-		cerron = { { 0, Mandibulas = 90 }, { 0.04, Mandibulas = 0, Cuerpo = { 0, 0, -0.9, -8, 0, 0 }, Cabeza = { -8, 0, 0 } }, { 0.15, Mandibulas = 6, Cuerpo = { 0, 0.5, 0.8, 16, 0, 0 }, Cabeza = { 16, 0, 0 }, Antenas = { 40, 0, 0 }, Patas1 = { 20, 0, 0 } }, { 0.5 } },
+		brinco = { mantiene = true, { 0 }, { 0.12, Cuerpo = { 0, -0.45, 0.6, 5, 0, 0 }, Mandibulas = 90, Antenas = { 12, 0, 0 }, Patas1 = { 0, 0, 8 }, Patas2 = { 0, 0, 12 }, Patas3 = { -5, 0, 14 } }, { 0.22, Cuerpo = { 0, 0, 0, 14, 0, 0 }, Cabeza = { 6, 0, 0 }, Mandibulas = 90, Antenas = { 30, 0, 0 }, Patas3 = { -17, -14, 4 } }, { 0.6, Cuerpo = { 0, 0, 0, -8, 0, 0 }, Cabeza = { 8, 0, 0 }, Mandibulas = 90, Antenas = { 45, 0, 0 }, Patas3 = { -8, -24, 0 } } },
+		cerron = { { 0, Mandibulas = 90 }, { 0.04, Mandibulas = 0, Cuerpo = { 0, 0.1, -0.9, -8, 0, 0 }, Cabeza = { -8, 0, 0 }, Patas1 = { 9, 0, 4 } }, { 0.15, Mandibulas = 6, Cuerpo = { 0, 0.5, 0.8, 16, 0, 0 }, Cabeza = { 16, 0, 0 }, Antenas = { 40, 0, 0 }, Patas1 = { 20, 0, 0 }, Patas3 = { -14, 0, 6 } }, { 0.5 } },
 	},
 	fx = {
 		-- las dos pinzas barren el aire y chocan en medio

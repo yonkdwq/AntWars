@@ -43,11 +43,11 @@ return {
 		{ "Cabeza", "caja", 1.06, 0.86, 1.14, 0, 1.72, -1.72, CANELA },
 		{ "Cabeza", "caja", 0.87, 0.19, 0.85, 0, 2.18, -1.69, TAPA },
 		{ "Cabeza", "caja", 0.7, 0.44, 0.24, 0, 1.56, -2.3, CAFE },
-		{ "Cabeza", "caja", 0.15, 0.29, 0.27, 0.55, 1.91, -1.56, 0x0C0807, esp = true },
+		{ "Cabeza", "caja", 0.2, 0.29, 0.3, 0.6, 2.04, -1.52, 0x0C0807, esp = true },
 
 		-- cara de tapón: solo se nota en Major y Supermajor (en las chicas queda escondida dentro de la cabeza)
 		-- Frente truncada, lisa y sin manchas que parezcan ojos.
-		{ "Tapon", "caja", 1.36, 0.84, 0.81, 0, 1.79, -2.09, CAFE },
+		{ "Tapon", "caja", 1.36, 0.6, 0.81, 0, 1.67, -2.09, CAFE },
 		{ "Tapon", "caja", 1.19, 1.06, 0.84, 0, 1.79, -2.1, TAPA },
 		{ "Tapon", "caja", 0.9, 1.21, 0.75, 0, 1.79, -2.13, TAPA },
 		{ "Tapon", "caja", 0.62, 0.73, 0.16, 0, 1.73, -2.48, CANELA },
@@ -136,43 +136,61 @@ return {
 			C.sonido("muerte", p.pos, 0.6)
 			local piso = p.pos.Y - 1.2 * p.s
 			C.efectos.estallido({ pos = p.pos, color = { Color3.fromRGB(84, 50, 30), Color3.fromRGB(42, 26, 18) }, n = 12, fuerza = 30, tam = 0.5 * p.s, dura = 0.8 })
-			-- La goma se extiende en una sola capa con orillas desiguales.
-			local ambar = Color3.fromRGB(162, 115, 37)
-			if p.resina then
-				local r = p.resina
-				local bandas = {}
-				for i, ancho in { 0.38, 0.63, 0.76, 0.9, 0.91, 1, 0.97, 0.96, 0.94, 0.84, 0.8, 0.57, 0.34 } do
-					local z = (i - 7) * 2 / 13
-					local alto = 0.32 + 0.16 * (1 - z*z)
-					local q = C.pieza({ Size = Vector3.one * 0.05, Position = p.pos, Color = if i < 3 or i > 11 then Color3.fromRGB(145, 99, 38) else ambar, Material = Enum.Material.Plastic })
-					bandas[i] = { q, Vector3.new(math.sin(i*2) * 0.035 * r, alto/2, z*r), Vector3.new(2*r*ancho, alto, r*2/13) }
-				end
-				for _, t in { {-1,2,0.62,0.28}, {-0.72,2.21,0.3,0.18}, {1.9,-0.65,0.45,0.29}, {2.15,-0.35,0.24,0.25}, {-2,-1.18,0.25,0.2} } do
-                    local q = C.pieza({ Size = Vector3.one * 0.05, Position = p.pos, Color = Color3.fromRGB(185,139,61), Material = Enum.Material.Plastic })
-                    table.insert(bandas, { q, Vector3.new(t[1]*r/3.375, 0.47, t[2]*r/3.375), Vector3.new(t[3]*r/3.375, 0.16, t[4]*r/3.375) })
-                end
-                local centro = Vector3.new(p.pos.X, piso, p.pos.Z)
-				C.cuadros(0.5, function(k)
-					local f = 0.06 + 0.94 * (1 - (1-k)^3)
-					for _, b in bandas do
-						b[1].Size = b[3] * f
-						b[1].Position = centro + b[2] * f
-					end
-				end, function()
-					for _, b in bandas do
-						local q = b[1]
-						game.Debris:AddItem(q, p.dura - 0.5)
-						task.delay(p.dura - 1.15, function()
-							if q.Parent then C.tween(q, 0.62, { Transparency = 1 }) end
-						end)
-					end
-				end)
+			-- un solo charco redondeado: manchas encimadas, con la orilla más oscura, brillos y burbujas
+			local r, centro = p.resina, Vector3.new(p.pos.X, piso, p.pos.Z)
+			local manchas = {} -- { pieza, a dónde llega, radio, alto }
+			local function mancha(x, z, radio, alto, color, brillo)
+				local q = C.pieza({ Shape = Enum.PartType.Cylinder, Size = Vector3.one * 0.05, Position = p.pos, Color = color, Reflectance = brillo or 0 })
+				table.insert(manchas, { q, Vector3.new(x, 0, z), radio, alto })
 			end
+			local ORILLA, RESINA, LUZ = Color3.fromRGB(128, 80, 24), Color3.fromRGB(190, 128, 32), Color3.fromRGB(236, 182, 66)
+			mancha(0, 0, 0.78 * r, 0.2, ORILLA)
+			mancha(0, 0, 0.72 * r, 0.32, RESINA, 0.04)
+			for i = 1, 11 do
+				local a, gordo = (i + C.azar:NextNumber(-0.25, 0.25)) / 11 * math.pi * 2, C.azar:NextNumber(0.2, 0.32) * r
+				local d = C.azar:NextNumber(0.92, 1) * r - gordo
+				-- cada una a su altura, para que no parpadeen al encimarse
+				mancha(math.cos(a) * d, math.sin(a) * d, gordo, 0.2 + i * 0.006, ORILLA)
+				mancha(math.cos(a) * (d - 0.03 * r), math.sin(a) * (d - 0.03 * r), gordo * 0.8, 0.32 + i * 0.006, RESINA, 0.04)
+			end
+			for i = 1, 5 do
+				local a, d = i * 2.4 + C.azar:NextNumber(-0.4, 0.4), C.azar:NextNumber(0.15, 0.62) * r
+				mancha(math.cos(a) * d, math.sin(a) * d, C.azar:NextNumber(0.07, 0.16) * r, 0.4 + i * 0.006, LUZ, 0.12)
+			end
+			local burbujas = {}
+			for i = 1, 7 do
+				local a, d, g = C.azar:NextNumber(0, 6.28), C.azar:NextNumber(0.1, 0.8) * r, C.azar:NextNumber(0.05, 0.09) * r
+				local q = C.pieza({ Shape = Enum.PartType.Ball, Size = Vector3.one * 0.05, Color = LUZ, Reflectance = 0.1, Position = centro + Vector3.new(math.cos(a) * d, 0.34, math.sin(a) * d) })
+				burbujas[i] = { q, g, i * 0.9 }
+			end
+			local ACOSTADA, dura = CFrame.Angles(0, 0, math.pi / 2), p.dura
+			C.cuadros(dura, function(k)
+				local t = k * dura
+				local f = 0.06 + 0.94 * (1 - (1 - math.min(1, t / 0.5)) ^ 3)
+				local seca = math.clamp((dura - t) / 0.55, 0, 1) -- al final se encoge y se hunde
+				if t < 0.6 or seca < 1 then
+					f *= 0.75 + 0.25 * seca
+					for _, b in manchas do
+						local alto = math.max(0.05, b[4] * math.min(1, f) * seca)
+						b[1].Size = Vector3.new(alto, b[3] * 2 * f, b[3] * 2 * f)
+						b[1].CFrame = CFrame.new(centro + b[2] * f + Vector3.new(0, alto / 2, 0)) * ACOSTADA
+						b[1].Transparency = (1 - seca) ^ 2
+					end
+				end
+				for _, b in burbujas do
+					local crece = ((t + b[3]) % 1.3) / 1.3 -- sale, se infla y truena
+					b[1].Size = Vector3.one * math.max(0.05, b[2] * 2 * crece * seca)
+					b[1].Transparency = if t < 0.45 or crece > 0.94 then 1 else 0.1
+				end
+			end, function()
+				for _, b in manchas do b[1]:Destroy() end
+				for _, b in burbujas do b[1]:Destroy() end
+			end)
 			for i = 1, 24 do
 				local a, d = i * 2.4, p.resina * 0.92 * math.sqrt(C.azar:NextNumber(0.03, 1))
-				local meta = Vector3.new(p.pos.X + math.cos(a) * d, piso + (if p.resina then 0.46 else 0.29) + i * 0.002, p.pos.Z + math.sin(a) * d)
+				local meta = Vector3.new(p.pos.X + math.cos(a) * d, piso + 0.44 + i * 0.002, p.pos.Z + math.sin(a) * d)
 				local g = C.azar:NextNumber(0.5, 1.15) * math.sqrt(p.s)
-				local q = C.pieza({ Size = Vector3.one * g, Color = if p.resina then Color3.fromRGB(205, 154, 48) else AMARILLO[i % 3 + 1], Position = p.pos })
+				local q = C.pieza({ Size = Vector3.one * g, Color = AMARILLO[i % 3 + 1], Position = p.pos })
 				local alto = C.azar:NextNumber(2, 6)
 				C.cuadros(C.azar:NextNumber(0.25, 0.5), function(k)
 					q.Size = Vector3.new(g, g, g * (1 + 1.2 * math.sin(k * math.pi)))
@@ -180,7 +198,7 @@ return {
 				end, function()
 					q.CFrame = CFrame.new(meta) * CFrame.Angles(0, a, 0)
 					q.Size = Vector3.new(g * 1.25, 0.12, g * 1.65)
-					C.tween(q, if p.resina then 0.42 else 0.5, { Transparency = 1 }, "Quad", "In")
+					C.tween(q, 0.42, { Transparency = 1 }, "Quad", "In")
 					game.Debris:AddItem(q, 0.55)
 				end)
 			end
@@ -227,7 +245,8 @@ return {
 					local lejos = math.max(0, A.plano(A.pos(v) - pos).Magnitude - 2 * (A.radio(v) + A.radio(u))) -- de cuerpo a cuerpo, no de centro a centro
 					A.danar(u, v, DANO[n] * (1 - 0.5 * math.min(1, lejos / r)), "¡PUM!", { empuje = 0 })
 				end
-				A.charco(u, { pos = pies, radio = CHARCO_RADIO[n], dura = CHARCO[n], color = Color3.fromRGB(137, 88, 24), alfa = 0.08, enemiga = function(v)
+				-- este solo pega (alfa = 1): el que se ve lo pinta "reventon"
+				A.charco(u, { pos = pies, radio = CHARCO_RADIO[n], dura = CHARCO[n], alfa = 1, enemiga = function(v)
 					A.estado(v, "lenta", 0.8, CHARCO_FRENO, u)
 					A.estado(v, "veneno", 0.8, CHARCO_DANO, u)
 				end })
