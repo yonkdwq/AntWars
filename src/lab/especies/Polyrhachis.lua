@@ -3,7 +3,7 @@ local NEGRO, CARBON, PARDO, HUESO = 0x18161A, 0x2A2629, 0x40281F, 0xCDB07A
 local ORO, ORO2, ORO3, MIEL = 0xC58D2B, 0xE8BC4E, 0x8F601B, 0xF6DA86
 -- la rodada, por forma: Soldado, Major, Supermajor
 local DURA = 3 -- segundos
-local VEL, GIRO = { 46, 44, 42 }, { 200, 160, 105 } -- studs por segundo, y grados por segundo que alcanza a girar
+local VEL, GIRO = { 46, 44, 42 }, { 230, 195, 160 } -- studs por segundo, y grados por segundo que alcanza a girar (agarra y suelta la vuelta poco a poco)
 local DANO, EMPUJE = { 16, 22, 30 }, { 36, 42, 54 }
 local GRADUAL = 1.2 -- lo que tarda en agarrar vuelo con el arranque gradual (se cambia en el panel)
 

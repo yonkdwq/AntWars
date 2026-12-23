@@ -3,7 +3,7 @@ local MIEL, CANELA, ROJIZO, OSCURO = 0xB4713A, 0x8F5228, 0x9E4F24, 0x3A1F14
 local BRILLO, NOCHE, CLARO = 0xC27A44, 0x241510, 0xD6A062
 -- el cabezazo, por forma: Soldado, Major, Supermajor
 local DANO, EMPUJE = { 32, 45, 60 }, { 30, 36, 42 }
-local AVANCE, TARDA = 4, 0.18 -- lo que se lanza (por escala: más o menos un cuerpo) y en cuántos segundos
+local AVANCE, TARDA = 7, 0.26 -- lo que se lanza (por escala: 7 = casi 2 cuerpos) y en cuántos segundos
 local ATURDE = 1 -- segundos clavada de cabeza si no le da a nadie
 
 -- grietas que tiene v (las hace cualquier cabezona al morder)
@@ -126,16 +126,17 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "Cabezazo", texto = "Se lanza poquito al frente con la cabeza: 32 / 45 / 60 a la primera que tope, y la empuja. Es golpe, no movilidad. Si no le da a nadie, se queda clavada de cabeza y aturdida 1 s.",
-			espera = 6, carga = 0.22, ocupa = 1.6, mueve = true, pose = "cabezazo", rango = 5,
+		{ nombre = "Cabezazo", texto = "Se lanza al frente con la cabeza: 32 / 45 / 60 a la primera que tope, y la avienta. Si no le da a nadie, se queda clavada de cabeza y aturdida 1 s.",
+			espera = 6, carga = 0.22, ocupa = 1.6, mueve = true, pose = "cabezazo", rango = 8,
 			aviso = function(A, u) A.sonido("cavar", u, 0.6) end,
 			usar = function(A, u, n)
 				local s = A.escala(u)
 				A.ocupar(u, TARDA + 0.3)
 				A.embestir(u, AVANCE * s, TARDA)
 				local presa
-				A.durante(u, TARDA + 0.06, 0.03, function()
-					presa = A.enCono(u, 3.4 * s, 80)[1]
+				-- espera un poco más de lo que dura: el servidor ve llegar a la jugadora con retraso
+				A.durante(u, TARDA + 0.2, 0.03, function()
+					presa = A.topa(u, 1.5 * s)[1]
 					return presa ~= nil
 				end)
 				if not A.viva(u) or A.presa(u) then return end

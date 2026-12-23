@@ -110,6 +110,30 @@ function A.enCono(u, alcance, grados)
 	end
 	return r
 end
+-- enemigas que tocas con la cabeza, de la más cercana a la más lejana. Mide de cuerpo a cuerpo: entre centros,
+-- dos grandes de frente chocaban antes de "alcanzarse" y el golpe nunca entraba
+function A.topa(u, margen)
+	local casco = u.modelo:FindFirstChild("Casco")
+	local hocico = if casco then casco.Size.Z / 2 - u.raiz.CFrame:PointToObjectSpace(casco.Position).Z else A.radio(u)
+	local pos, m, lista = A.pos(u), A.mira(u), {}
+	for _, v in A.enemigos(u, pos, hocico + margen + 40) do
+		local suyo, dist = v.modelo:FindFirstChild("Casco"), math.huge
+		for _, k in { 0.4, 0.7, 1 } do
+			local p = pos + m * hocico * k
+			local cerca = A.pos(v)
+			if suyo then
+				local q, t = suyo.CFrame:PointToObjectSpace(p), suyo.Size / 2
+				cerca = suyo.CFrame:PointToWorldSpace(Vector3.new(math.clamp(q.X, -t.X, t.X), math.clamp(q.Y, -t.Y, t.Y), math.clamp(q.Z, -t.Z, t.Z)))
+			end
+			local d = (cerca - p).Magnitude - (if suyo then 0 else A.radio(v))
+			dist = math.min(dist, d)
+		end
+		if dist < margen then table.insert(lista, { v, dist }) end
+	end
+	table.sort(lista, function(a, b) return a[2] < b[2] end)
+	for i, x in lista do lista[i] = x[1] end
+	return lista
+end
 -- enemigas dentro de una franja recta al frente
 function A.enLinea(u, largo, ancho)
 	local r, m = {}, A.mira(u)

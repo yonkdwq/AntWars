@@ -403,26 +403,31 @@ local function pideMover()
 	return v
 end
 local rumbo
+local vuelta, ladeo = 0, 0 -- giro que lleva (radianes por segundo) y cuánto se recarga la bola hacia ese lado
 RunService:BindToRenderStep("LabRodar", Enum.RenderPriority.Input.Value + 5, function(dt)
 	local m = yo.Character
 	local r, h = C.raiz(m), m and m:FindFirstChildOfClass("Humanoid")
 	local giro = m and m:GetAttribute("Rodando")
-	if not giro or not r or not h or h.Health <= 0 then rumbo = nil return end
+	if not giro or not r or not h or h.Health <= 0 then rumbo, vuelta, ladeo = nil, 0, 0 return end
 	if not rumbo then
 		local d = r.CFrame.LookVector * Vector3.new(1, 0, 1)
 		rumbo = if d.Magnitude > 0.05 then d.Unit else Vector3.zAxis
 	end
-	local pide = pideMover()
+	local pide, quiere = pideMover(), 0
+	local tope = math.rad(giro)
 	if pide.Magnitude > 0.1 then
 		local mira = workspace.CurrentCamera.CFrame.LookVector * Vector3.new(1, 0, 1)
 		if mira.Magnitude > 0.05 then
 			local hacia = CFrame.lookAt(Vector3.zero, mira):VectorToWorldSpace(Vector3.new(pide.X, 0, pide.Z)).Unit
 			local falta = math.atan2(rumbo:Cross(hacia).Y, rumbo:Dot(hacia))
-			local tope = math.rad(giro) * dt
-			rumbo = CFrame.Angles(0, math.clamp(falta, -tope, tope), 0):VectorToWorldSpace(rumbo).Unit
+			quiere = math.clamp(falta * 4, -tope, tope) -- afloja al ir llegando: así no se para en seco ni se pasa
 		end
 	end
-	h:Move(rumbo, false)
+	-- la vuelta agarra fuerza poco a poco, como algo pesado que rueda, y en las cerradas pierde tantita velocidad
+	vuelta += (quiere - vuelta) * (1 - math.exp(-dt * 14))
+	rumbo = CFrame.Angles(0, vuelta * dt, 0):VectorToWorldSpace(rumbo).Unit
+	ladeo = vuelta / tope * math.rad(22)
+	h:Move(rumbo * (1 - 0.15 * math.abs(vuelta) / tope), false)
 end)
 
 ---------------------------------------------------------------- poses
@@ -557,6 +562,7 @@ RunService:BindToRenderStep("LabPoses", Enum.RenderPriority.Camera.Value - 8, fu
 				if c == "Gaster" and p.m.Name == "Lab_Gaster" then v = CFrame.Angles(math.sin(t * 1.7 + d.fase) * 0.03, 0, 0)
 				elseif c:match("^Antena") then v = CFrame.Angles(math.sin(t * 3.1 + d.fase + (if p.espejo then 1.7 else 0)) * 0.12, math.sin(t * 2.3 + d.fase) * 0.1 * (if p.espejo then -1 else 1), 0) end
 			end
+			if v and ladeo ~= 0 and m == yo.Character and p.claves[1] == "Cuerpo" then v = CFrame.Angles(0, 0, ladeo) * v end
 			if v or p.movida then
 				-- la mordida (Cliente) también gira las pinzas con Transform: sumadas se abrían de más y atravesaban la cabeza. Aquí manda la pose
 				if v and p.mandibula then v *= p.m.Transform:Inverse() end
