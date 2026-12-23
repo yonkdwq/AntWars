@@ -347,7 +347,7 @@ return {
 	},
 	habilidades = {
 		{ nombre = "Cabezazo", texto = "Se lanza al frente con la cabeza: 32 / 45 / 60 a la primera que tope, y la avienta. Si no le da a nadie, se queda clavada de cabeza y aturdida 1.5 s.",
-			espera = 6, carga = 0.22, ocupa = 1.6, mueve = true, rango = 8,
+			espera = 6, carga = 0.22, ocupa = 1.6, mueve = true, rango = 13, -- más que su mordida: si no, la rival grande se paraba a morder y nunca se lanzaba
 			aviso = function(A, u, n)
 				A.pose(u, "cabezazo" .. n)
 				A.sonido("cavar", u, 0.6)
