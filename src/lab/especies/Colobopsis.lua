@@ -119,7 +119,7 @@ return {
 			{ 0.79, Patas3 = { 0, -12, 0 }, Cuerpo = { -0.22, 0.8, 0, 24, 0, -6 }, Gaster = { 66, -14, 0 }, Cola = { 60, 0, 0 }, Mandibulas = 55 },
 			{ 0.9, Antenas = { 22, 0, 0 }, Patas3 = { 0, -20, 0 }, Cuerpo = { 0, 0.9, 0, 28, 0, 0 }, Gaster = { 70, 0, 0 }, Cola = { 62, 0, 0 }, Mandibulas = 60 },
 			{ 0.96, Cuerpo = { 0, -0.6, -0.8, -20, 0, 0 }, Cabeza = { -14, 0, 0 }, Antenas = { 40, 0, 0 } },
-			{ 1.17, Cuerpo = { 0, 0.1, -0.3, -0.5, -10, 0, 0 }, Cabeza = { -10, 0, 0 } },
+			{ 1.17, Cuerpo = { 0, -0.1, -0.3, -10, 0, 0 }, Cabeza = { -10, 0, 0 } },
 			{ 1.52 },
 		},
 	},
@@ -199,7 +199,7 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "¡Reventar!", texto = "Una vez por vida. Se infla 1.5 s (puedes caminar; si te matan antes, no explota) y truena: 45 / 60 / 80 a la que está pegada y menos a las que están lejos. Deja un charco que frena y quema poquito a las enemigas 3 / 4 / 5 s. Mientras más grande, más radio y más charco. No te mueres: quedas con 20 % de vida, lenta 1.3 s y sin abdomen.",
+		{ nombre = "¡Reventar!", texto = "Una vez por ronda, aunque reaparezcas. Se infla 1.5 s (puedes caminar; si te matan antes, no explota) y truena: 45 / 60 / 80 a la que está pegada y menos a las que están lejos. Deja un charco que frena y quema poquito a las enemigas 3 / 4 / 5 s. Mientras más grande, más radio y más charco. No te mueres: quedas con 20 % de vida, lenta 1.3 s y sin abdomen.",
 			espera = 9999, cortada = 2, carga = INFLA, rango = 6,
 			puede = function(A, u)
 				if u.forma == 1 then return false end

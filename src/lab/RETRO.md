@@ -20,7 +20,7 @@ Lo que dijo la persona dueña al probarlas. Lo de **Trece aprobadas** ya está p
 | Hormiga | Pedido | Tentativo |
 |---|---|---|
 | Fuego (Solenopsis) | Un piquete, recarga y vuelve a picar en cadena | Hasta 3 sobre la misma, recarga 4 s, ventana 6 s |
-| Explosiva (Colobopsis) | Explotar no siempre mata; más grande, más radio y más charco | Una vez por vida, queda con 20 % de vida y lenta 1.3 s (antes 4; 23 dic yona pidió un tercio) |
+| Explosiva (Colobopsis) | Explotar no siempre mata; más grande, más radio y más charco | Una vez por ronda (PR 23; antes, por vida), queda con 20 % de vida y lenta 1.3 s (antes 4; 23 dic yona pidió un tercio) |
 | Espinosa (Polyrhachis) | Rodar sin frenarse con hormigas (como Wrecking Ball). 23 dic: va bien, pero las vueltas se sentían artificiales | 3 s; la vuelta agarra y suelta poco a poco y la bola se ladea |
 | Cabezona (Pheidole) | Si falla, se queda aturdida. 23 dic: no pegaba de frente y se quedaba corta | Avanza 7 por escala (antes 4) y mide de cuerpo a cuerpo (`A.topa`); al fallar queda parada a 90 grados con la cabeza en el piso, 1.5 s (`ATURDE`). Animación rehecha de corrido (se veía cortada): cabezazo, impacto o clavada, levanta |
 | Odontomachus | Saltito a donde miras; avienta a una; si falla recarga antes | 6 s o 4 s; daño extra contra muro en Supermajor |
