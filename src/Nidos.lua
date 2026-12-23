@@ -254,6 +254,59 @@ local function camara(c, mundo, detalles, azar)
 		end
 	end
 end
+-- Reutiliza las tres piezas de cada señal de vereda. La lámina conserva
+-- el color que indica la ruta, incluso a distancia.
+local function vereda(detalles, pie, lamina, tapa)
+	local s = pie.Size.Y / 2.2
+	local base = pie.Position - arriba * (0.9 * s)
+	local cf = F(base) * CFrame.Angles(0, math.noise(base.X, base.Z, 4) * 5, 0)
+	local color = lamina.Color
+	local verde = color.G > color.R and color.B < color.R
+	local ancho = if verde then 2.15 else 1.95
+	local alto = if verde then 1.68 else 1.95
+	pie.Size = V(0.54, alto + 0.27, 0.54) * s
+	pie.CFrame = cf * F(0, (alto/2 - 0.1) * s, 0)
+	lamina.Size = V(ancho - 0.28, 0.24, 1.42) * s
+	lamina.CFrame = cf * F(0, alto * s, 0)
+	tapa.Size = V(ancho, 0.42, 1.68) * s
+	tapa.CFrame = cf * F(0, (alto + 0.32) * s, 0)
+	tapa.Color = color:Lerp(Color3.fromHex("45382F"), 0.46)
+	local copa = bloque(detalles, "Sombrerillo", cf * F(0.08*s, (alto + 0.7)*s, 0),
+		V(ancho * 0.68, 0.39, 1.25) * s, color:Lerp(Color3.fromHex("5A4836"), 0.26))
+	copa.CastShadow = false
+	if s > 1 then
+		local mancha = bloque(detalles, "Mota", cf * F(-0.21*s, (alto+0.92)*s, 0.16*s),
+			V(0.38, 0.07, 0.41)*s, color:Lerp(Color3.fromHex("FFF1C4"), 0.6))
+		mancha.CastShadow = false
+	end
+end
+
+local function racion(padre, cf, j)
+	local function parte(nombre, x, y, z, w, h, l, tono)
+		bloque(padre, nombre, cf * F(x,y,z), V(w,h,l), tono).CastShadow = false
+	end
+	if j % 2 == 0 then
+		-- Recorte de hoja, con el nervio y una esquina mordida.
+		parte("Hoja", 0,0.21,0, 1.86,0.42,1.8, "648139")
+		parte("Punta", 0,0.2,-1.2, 1.04,0.4,0.7, "819E40")
+		parte("Borde", -0.26,0.19,1.08, 1.19,0.38,0.52, "527237")
+		parte("Nervio", 0,0.46,0.03, 0.15,0.13,2.73, "ADC65A")
+		parte("Pecíolo", 0,0.27,1.49, 0.23,0.32,0.6, "8BA44D")
+	elseif j == 5 or j == 11 then
+		-- Trozo de fruta con piel y pulpa clara.
+		parte("Piel", 0,0.21,0, 1.82,0.42,2.51, "A74030")
+		parte("Pulpa", 0,0.79,0, 1.74,0.78,2.43, "F3CD83")
+		parte("Pulpa", 0,1.34,0.39, 1.62,0.36,1.57, "FFE2A4")
+		parte("Semilla", -0.24,1.53,0.44, 0.3,0.08,0.55, "653727")
+	else
+		parte("Grano", 0,0.59,0, 1.73,1.18,1.94, "C68A3F")
+		parte("Lomo", 0,1.3,0, 1.15,0.34,1.77, "E4B968")
+		parte("Surco", 0,1.48,0, 0.13,0.06,1.57, "A36932")
+		parte("Germen", 0,0.53,-1.14, 1.18,0.86,0.46, "F2D48A")
+		parte("Cáscara", 0,0.54,1.14, 1.11,0.8,0.46, "905629")
+	end
+end
+
 local function ambientar(mapa, mundo, detalles)
 	-- Colores de tierra que cambian suave: húmeda y oscura arriba, pisada y clara abajo, con manchas
 	-- grandes de barro. Las medidas salen de Config, así siguen al mapa.
@@ -284,7 +337,7 @@ local function ambientar(mapa, mundo, detalles)
 	end	for _,p in mundo:GetChildren() do
 		if p.Name=="B" and p:IsA("Part") then color(p,false) end
 	end
-	local reservas = {}
+	local reservas, pies, tapas, laminas = {}, {}, {}, {}
 	for _,p in mapa:GetChildren() do
 		if not p:IsA("Part") then continue end
 		local v = p.Position
@@ -295,13 +348,26 @@ local function ambientar(mapa, mundo, detalles)
 		elseif p.Name=="Raiz" then
 			-- Sustituidas por ramificaciones unidas al techo.
 			p.Transparency=1
-		elseif p.Name=="Copa" and v.Y< -15 and v.X*v.Z>0 and math.abs(v.X)>52 and math.abs(v.Z)>52 then
+		elseif p.Name == "Copa" then
 			local l = p:FindFirstChildOfClass("PointLight")
-			if l then l.Brightness *= 0.6 end
+			if l then
+				if v.Y < -15 and v.X*v.Z > 0 and math.abs(v.X) > 52 and math.abs(v.Z) > 52 then l.Brightness *= 0.6 end
+			elseif p.Material == Enum.Material.Neon then
+				laminas[V(v.X,0,v.Z)] = p
+			end
+		elseif p.Name == "Pie" then
+			pies[V(v.X,0,v.Z)] = p
+		elseif p.Name == "Sombrero" then
+			tapas[V(v.X,0,v.Z)] = p
 		end
 	end
-	-- Semillas y recortes de hoja en montones bajos, con los mismos anclajes.
-	local semillas = {"A98043","9C6135","BA9157","7C9440","98713F","8A9B4E"}
+	for sitio, pie in pies do
+		local lamina, tapa = laminas[sitio], tapas[sitio]
+		if lamina and tapa and math.abs(lamina.Position.Y - pie.Position.Y) < 1.5 then
+			vereda(detalles, pie, lamina, tapa)
+		end
+	end
+	-- Conserva los puntos de la despensa y deja huecos entre porciones.
 	table.sort(reservas,function(a,b)
 		if a.Position.X~=b.Position.X then return a.Position.X<b.Position.X end
 		return a.Position.Z<b.Position.Z
@@ -313,16 +379,7 @@ local function ambientar(mapa, mundo, detalles)
 		local marco = F(base)*CFrame.Angles(0,angulo,0)
 		p.Transparency = 1
 		if j%3==0 then continue end
-		local verde = j%2==0
-		local h = if verde then 0.47 else 1.37
-		bloque(detalles,"Reserva",marco*F(0,h/2,0),V(1.83,h,2.74),semillas[(j-1)%6+1])
-		if verde then
-			bloque(detalles,"Hoja",marco*F(0.32,h+0.24,0.26)*CFrame.Angles(0,0.48,0),V(1.64,0.48,2.81),"73863A")
-			bloque(detalles,"Nervio",marco*F(0.32,h+0.55,0.26)*CFrame.Angles(0,0.48,0),V(0.21,0.14,2.7),"A4AE4A")
-		else
-			bloque(detalles,"Grano",marco*F(0,h+0.22,0),V(1.23,0.44,2.05),"C49859")
-			bloque(detalles,"Cáscara",marco*F(0,h/2,-1.47),V(1.12,0.85,0.36),"69432D")
-		end
+		racion(detalles, marco, j)
 	end
 end
 

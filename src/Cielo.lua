@@ -55,6 +55,7 @@ for c = 1, 2 do
 	end
 end
 
+L.ShadowSoftness = 0.65
 local n
 local bajoTierra = false
 while true do
@@ -79,6 +80,7 @@ while true do
 		if not menor or d < menor then cerca, menor = p, d end
 	end
 	if bajoTierra then cerca.Transparency = 0 end
-	tinte.Saturation, tinte.Contrast, tinte.TintColor = -0.12, 0.05, D.tinte:Lerp(N.tinte, n)
+	-- el tinte de noche se quita al bajar al nido
+	tinte.Saturation, tinte.Contrast, tinte.TintColor = -0.12, 0.035, D.tinte:Lerp(N.tinte, n * pasar(y, -14, 0))
 	task.wait(0.1)
 end

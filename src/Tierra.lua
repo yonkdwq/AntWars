@@ -134,23 +134,36 @@ function Tierra.armar(jugadoras)
 		local boca, sigue = ruta[1], ruta[2]
 		local marco = CFrame.lookAt(boca, boca + plano(sigue - boca))
 		-- telaraña sobre la tierra: mientras esté, la araña sigue viva
-		local tela = Instance.new("Folder")
+		-- Los amarres llegan al tapón. El centro se adelanta hacia la cueva.
+		local tela = Instance.new("Model")
 		tela.Name = "Telarana"
-		tela.Parent = adorno
-		local puntas = {}
-		for n = 1, 9 do
-			local ang = n / 9 * 2 * math.pi + 0.3
-			puntas[n] = marco * V(math.cos(ang) * 9.5, math.sin(ang) * 8 + 1, 5.6)
-		end
-		local medio = marco * V(0, 1, 6.2)
-		local function hilo(x, y)
-			local p = pieza(tela, "Hilo", CFrame.lookAt((x + y) / 2, y), V(0.16, 0.16, (x - y).Magnitude), Color3.fromRGB(232, 232, 224), false)
+		local signo = if c == 1 then 1 else -1
+		local medio = marco * V(-1.35 * signo, 2, 6.9)
+		local radios = {}
+		local function hilo(a, b, ancho, tono)
+			local p = pieza(tela, "Seda", CFrame.lookAt((a+b)/2, b),
+				V(ancho, ancho, (a-b).Magnitude + ancho * 0.45), tono, false)
 			p.CastShadow = false
 		end
-		for n = 1, 9 do
-			hilo(medio, puntas[n])
-			for _, k in { 0.4, 0.75 } do hilo(medio:Lerp(puntas[n], k), medio:Lerp(puntas[n % 9 + 1], k)) end
+		local seda, borde = Color3.fromHex("EBE5D6"), Color3.fromHex("C9C5B9")
+		for n, xy in { {10,2}, {8,7}, {2,9}, {-5,8}, {-10,5}, {-10,-1}, {-7,-6}, {-2,-7}, {5,-6}, {10,-3} } do
+			local fin = marco * V(xy[1] * signo, xy[2], 5.45)
+			hilo(medio, fin, 0.18, seda)
+			local sesgo = math.sin(n * 4) * 0.042
+			radios[n] = { medio:Lerp(fin, 0.21 + sesgo), medio:Lerp(fin, 0.47 + sesgo), medio:Lerp(fin, 0.77 - sesgo) }
 		end
+		for n, r in radios do
+			local vecino = radios[n % #radios + 1]
+			hilo(r[1], vecino[1], 0.14, seda)
+			hilo(r[2], vecino[2], 0.13, borde)
+			-- Dos claros y una ligera caída en la vuelta exterior.
+			if n ~= 6 and n ~= 9 then
+				local curva = r[3]:Lerp(vecino[3], 0.5):Lerp(medio, 0.07) - V(0, 0.17, 0)
+				hilo(r[3], curva, 0.12, borde)
+				hilo(curva, vecino[3], 0.12, borde)
+			end
+		end
+		tela.Parent = adorno
 		-- hongos del color del nido al que lleva
 		local azar, brillo = Random.new(7), Config.COLONIAS[c].brillo
 		for n, lado in { -1, 1, -1 } do
