@@ -879,7 +879,9 @@ local function bloque(tam, pos, color, nombre)
 	return p
 end
 local function letrero(pos, titulo, sub, alto, lejos)
-	local p = bloque(Vector3.one, pos, Color3.new(), "Letrero")
+	local puesto = zona:FindFirstChild("Letrero " .. titulo) -- los muñecos se ponen otra vez en cada partida; los letreros ya están
+	if puesto then return puesto end
+	local p = bloque(Vector3.one, pos, Color3.new(), "Letrero " .. titulo)
 	p.Transparency, p.CanCollide, p.CanQuery = 1, false, false
 	local b = Instance.new("BillboardGui")
 	b.Size, b.MaxDistance, b.LightInfluence = UDim2.fromOffset(230, 46), lejos or 120, 0
@@ -974,7 +976,7 @@ local function puesto(o)
 			P.alMorir(u)
 			task.wait(2)
 			if u.modelo.Parent then u.modelo:Destroy() end
-			if s.u == u then s.poner() end
+			if s.u == u and table.find(puestos, s) then s.poner() end -- si en eso empezó otra partida, ya hay uno nuevo en su lugar
 		end)
 	end
 	s.poner()
@@ -1068,7 +1070,7 @@ local function hacerBatalla(jugador)
 			local n = { 0, 0 }
 			for c = 1, 2 do for _, u in bandos[c] do if A.viva(u) then n[c] += 1 end end end
 			if n[1] == 0 or n[2] == 0 then
-				if jugador.Parent then P.Aviso:FireClient(jugador, "¡Te aviso! Ganaron las " .. (if n[1] > 0 then "rojas" else "negras"), Color3.fromRGB(255, 215, 120)) end
+				if jugador.Parent and n[1] ~= n[2] then P.Aviso:FireClient(jugador, "¡Te aviso! Ganaron las " .. (if n[1] > 0 then "rojas" else "negras"), Color3.fromRGB(255, 215, 120)) end
 				break
 			end
 		end
@@ -1094,9 +1096,15 @@ function Lab.vestirJugador(jugador, u, forma)
 	u.crias = nil
 	vestir(u, forma)
 end
+-- armar un cuerpo cuesta: no más de 4 cambios de especie o forma por segundo
+local function turnoCambio(u)
+	if ahora() - (u.cambio or -9) < 0.25 then return false end
+	u.cambio = ahora()
+	return true
+end
 function Lab.elegir(jugador, id)
 	local u = jugador.Character and P.unidades[jugador.Character]
-	if not Especies[id] then return end
+	if not Especies[id] or (u and not turnoCambio(u)) then return end
 	jugador:SetAttribute("Especie", id)
 	if u and u.prueba and A.viva(u) then
 		Lab.vestirJugador(jugador, u, jugador:GetAttribute("Forma"))
@@ -1146,7 +1154,8 @@ local function pedir(jugador, que, v)
 		zafar(u, 1)
 	elseif que == "arranque" then jugador:SetAttribute("LabGradual", not jugador:GetAttribute("LabGradual"))
 	elseif que == "especie" and type(v) == "string" then Lab.elegir(jugador, v)
-	elseif que == "forma" and forma and A.viva(u) then Lab.vestirJugador(jugador, u, v)
+	elseif que == "forma" and forma and A.viva(u) then
+		if turnoCambio(u) then Lab.vestirJugador(jugador, u, v) end
 	elseif que == "curar" and A.viva(u) then
 		u.hum.Health = u.hum.MaxHealth
 		A.limpiar(u)
@@ -1174,11 +1183,16 @@ local function pedir(jugador, que, v)
 			hacerBatalla(jugador)
 		end
 		-- a un lado del campo, para verla o meterte
-		if A.viva(u) then jugador.Character:PivotTo(CFrame.lookAt(C + Vector3.new(-62, 8, -125), C + Vector3.new(-115, 6, -125))) end
+		if A.viva(u) then
+			Lab.soltarTodo(u)
+			jugador.Character:PivotTo(CFrame.lookAt(C + Vector3.new(-62, 8, -125), C + Vector3.new(-115, 6, -125)))
+		end
 	elseif que == "inicio" and A.viva(u) then
+		Lab.soltarTodo(u) -- van soldadas: si no, se lleva de viaje a la otra
 		alInicio(jugador)
 	elseif que == "bando" and A.viva(u) then cambiarBando(jugador, u)
 	elseif que == "museo" and A.viva(u) then
+		Lab.soltarTodo(u)
 		jugador.Character:PivotTo(CFrame.lookAt(C + Vector3.new(0, 6, 68), C + Vector3.new(0, 6, 100)))
 	end
 end

@@ -115,6 +115,7 @@ return {
 	-- el servidor avisa a quién alcanzó el aguijón
 	alPicar = function(A, u, v)
 		local m, n = u.mem, u.forma - 1
+		if n < 1 then return end -- se cambió a obrera a medio piquete
 		local sigue = m.presa == v and os.clock() < (m.hasta or 0)
 		local van = if sigue then m.cadena + 1 else 1
 		if A.danar(u, v, DANO[van][n], "PIQUETE " .. van, { empuje = 0 }) <= 0 then return end -- se lo taparon

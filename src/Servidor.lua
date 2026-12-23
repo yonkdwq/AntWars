@@ -165,6 +165,7 @@ local function paralizar(u)
 end
 
 local function danar(atacante, victima, cantidad, aguijon)
+	if victima.lab ~= atacante.lab then return end -- LAB: la zona de pruebas y la partida no se tocan, aunque alguien haga trampa para llegar de una a la otra
 	if victima.lab then -- LAB
 		if aguijon and Lab.alPicar(atacante, victima) then return end
 		Lab.danar(atacante, victima, cantidad, if aguijon then "AGUIJÓN" else nil, { mordida = not aguijon })
@@ -294,7 +295,10 @@ Morder.OnServerEvent:Connect(function(jugador)
 			end
 		end
 	end
-	if #blancos == 0 then morderTierra(u) return end -- primero las enemigas; la tierra solo si no hay nadie
+	if #blancos == 0 then -- primero las enemigas; la tierra solo si no hay nadie
+		if not u.lab then morderTierra(u) end -- LAB: desde la zona de pruebas no se abren las salidas de la partida
+		return
+	end
 	table.sort(blancos, function(a, b) return a.d < b.d end)
 	for i, b in blancos do
 		if i > 1 and not f.area then break end
@@ -719,7 +723,7 @@ local function elegirBlanco(u)
 	local B, ahora = Config.BOT, os.clock()
 	local mejor, mejorD, mejorP
 	for _, otra in unidades do
-		if otra.colonia == u.colonia or otra.tipo == "bicho" or otra.muerta or otra.hum.Health <= 0 or not otra.raiz.Parent then continue end
+		if otra.colonia == u.colonia or otra.tipo == "bicho" or otra.lab or otra.muerta or otra.hum.Health <= 0 or not otra.raiz.Parent then continue end
 		if otra == u.ignora and ahora < u.ignoraHasta then continue end
 		if (otra.raiz.Position - u.raiz.Position).Magnitude > B.ayuda + 20 then continue end
 		local desde, d = separacion(u, otra)
@@ -1105,6 +1109,17 @@ local function nuevaRonda()
 	avisarTodos("¡Muerdan la tierra floja para abrir la salida!", Color3.fromRGB(255, 215, 120))
 end
 
+-- quien se sale deja de contar en ese momento: su cuerpo no se queda de blanco y suelta a quien cargaba (o la sueltan)
+Players.PlayerRemoving:Connect(function(jugador)
+	for modelo, u in table.clone(unidades) do
+		if u.jugador == jugador then
+			u.muerta = true
+			unidades[modelo] = nil
+			modelo:Destroy() -- antes de soltar: así ya no le toca nada a quien se va
+			if u.lab then Lab.soltarTodo(u) end -- LAB
+		end
+	end
+end)
 Players.PlayerAdded:Connect(entrar)
 for _, j in Players:GetPlayers() do entrar(j) end
 nuevaRonda()
@@ -1149,7 +1164,9 @@ task.spawn(function()
 						end
 					end
 					if u.tipo == "bot" then pensarBot(u)
-					elseif u.tipo == "maniqui" then Lab.pensar(u) -- LAB
+					elseif u.tipo == "maniqui" then -- LAB: si una especie falla, que no deje sin cerebro a las bots de la partida
+						local ok, e = pcall(Lab.pensar, u)
+						if not ok then warn("LAB pensar: " .. tostring(e)) end
 					elseif u.tipo == "bicho" then pensarBicho(u)
 					elseif u.tipo == "reina" then pensarReina(u)
 					elseif u.jugador and Config.COMIDA_ACTIVA then revisarComida(u.jugador, u) end
