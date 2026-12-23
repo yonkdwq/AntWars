@@ -592,9 +592,9 @@ local teclas = { "Q", "F" }
 local botones = {}
 local function usar(n) Pide:FireServer("habilidad", n) end
 for n = 1, 2 do
-	local tam = if n == 1 then 92 else 78
+	local tam = if tactil then (if n == 1 then 80 else 72) elseif n == 1 then 92 else 78 -- en celular van arriba de MORDER y de saltar, sin tapar la vida
 	local b = redondo(crear("TextButton", { Name = "Habilidad" .. n, Text = "", AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(tam, tam), BackgroundColor3 = CAFE, BorderSizePixel = 0, AutoButtonColor = false,
-		Position = if tactil then (if n == 1 then UDim2.new(1, -194, 1, -26) else UDim2.new(1, -296, 1, -30)) else (if n == 1 then UDim2.new(1, -20, 1, -20) else UDim2.new(1, -124, 1, -24)) }, gui), 99)
+		Position = if tactil then (if n == 1 then UDim2.new(1, -102, 1, -122) else UDim2.new(1, -16, 1, -100)) else (if n == 1 then UDim2.new(1, -20, 1, -20) else UDim2.new(1, -124, 1, -24)) }, gui), 99)
 	local t = letra({ Size = UDim2.new(1, -8, 1, 0), Position = UDim2.fromOffset(4, 0), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 12 }, b)
 	local borde = crear("UIStroke", { Color = BLANCO, Thickness = 2, Transparency = 0.4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
 	b.InputBegan:Connect(function(i)
@@ -602,31 +602,32 @@ for n = 1, 2 do
 	end)
 	botones[n] = { b = b, t = t, borde = borde }
 end
-local recurso = redondo(crear("Frame", { Name = "Recurso", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -20, 1, -128), Size = UDim2.fromOffset(190, 22), BackgroundColor3 = OSCURO, BackgroundTransparency = 0.2, BorderSizePixel = 0, Visible = false }, gui))
+local recurso = redondo(crear("Frame", { Name = "Recurso", AnchorPoint = Vector2.new(1, if tactil then 0 else 1), Position = if tactil then UDim2.new(1, -16, 0, 8) else UDim2.new(1, -20, 1, -128), Size = UDim2.fromOffset(190, 22), BackgroundColor3 = OSCURO, BackgroundTransparency = 0.2, BorderSizePixel = 0, Visible = false }, gui))
 local recursoBarra = redondo(crear("Frame", { Size = UDim2.fromScale(0, 1), BorderSizePixel = 0 }, recurso))
 local recursoTexto = letra({ Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 13, ZIndex = 3 }, recurso)
 
 -- panel chico de la izquierda
-local caja = redondo(crear("Frame", { Name = "Caja", Position = UDim2.fromOffset(14, 50), Size = UDim2.fromOffset(212, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = OSCURO, BackgroundTransparency = 0.15, BorderSizePixel = 0 }, gui), 10)
+local caja = redondo(crear("ScrollingFrame", { Name = "Caja", Position = UDim2.fromOffset(14, 50), Size = UDim2.fromOffset(212, 100), CanvasSize = UDim2.new(), ScrollBarThickness = 4, ScrollingDirection = Enum.ScrollingDirection.Y, BackgroundColor3 = OSCURO, BackgroundTransparency = 0.15, BorderSizePixel = 0 }, gui), 10)
 crear("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 10), PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }, caja)
-crear("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, caja)
+local listaCaja = crear("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, caja)
+local ALTO = if tactil then 36 else 28 -- para el dedo, más altos
 local vezOrden = 0
 local function sigue() vezOrden += 1 return vezOrden end
 local menu
 local especieTexto = letra({ LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, 34), Font = Enum.Font.GothamBold, TextSize = 15 }, caja)
 boton({ Name = "Menu", Text = "ELEGIR ESPECIE" .. (if tactil then "" else "  [M]"), LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, 36), BackgroundColor3 = Color3.fromRGB(150, 95, 210), TextSize = 15 }, caja, function() menu.Visible = not menu.Visible end)
 local function filaFormas(que)
-	local fila = crear("Frame", { Name = que, LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, 62), BackgroundTransparency = 1 }, caja)
-	crear("UIGridLayout", { CellSize = UDim2.new(0.5, -3, 0, 28), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder }, fila)
+	local fila = crear("Frame", { Name = que, LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO * 2 + 6), BackgroundTransparency = 1 }, caja)
+	crear("UIGridLayout", { CellSize = UDim2.new(0.5, -3, 0, ALTO), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder }, fila)
 	for n, f in BASE do boton({ Name = "Forma" .. n, Text = f.nombre, LayoutOrder = n }, fila, function() Pide:FireServer(que, n) end) end
 	return fila
 end
 local misFormas = filaFormas("forma")
-local sinEsperas = boton({ Name = "SinEsperas", Text = "", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, 28) }, caja, function() Pide:FireServer("sinEsperas") end)
-boton({ Name = "Curar", Text = "Curarme", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, 28) }, caja, function() Pide:FireServer("curar") end)
+local sinEsperas = boton({ Name = "SinEsperas", Text = "", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO) }, caja, function() Pide:FireServer("sinEsperas") end)
+boton({ Name = "Curar", Text = "Curarme", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO) }, caja, function() Pide:FireServer("curar") end)
 local rivalTexto = letra({ LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, 18), Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = Color3.fromRGB(255, 205, 110) }, caja)
 filaFormas("rivalForma")
-local pelea = boton({ Name = "Rival", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, 28) }, caja, function() Pide:FireServer("rival") end)
+local pelea = boton({ Name = "Rival", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO) }, caja, function() Pide:FireServer("rival") end)
 -- al viajar, la cámara queda detrás de la hormiga y no viendo al lado contrario
 local function viajar(donde)
 	Pide:FireServer(donde)
@@ -635,21 +636,34 @@ local function viajar(donde)
 		if r then workspace.CurrentCamera.CFrame = CFrame.lookAt(r.Position - r.CFrame.LookVector * 16 + Vector3.new(0, 8, 0), r.Position) end
 	end)
 end
-boton({ Name = "Batalla", Text = "Batalla 6 contra 6 al azar", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, 28), BackgroundColor3 = Color3.fromRGB(160, 90, 40) }, caja, function() viajar("batalla") end)
+boton({ Name = "Batalla", Text = "Batalla 6 contra 6 al azar", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO), BackgroundColor3 = Color3.fromRGB(160, 90, 40) }, caja, function() viajar("batalla") end)
 do
-	local fila = crear("Frame", { LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, 28), BackgroundTransparency = 1 }, caja)
+	local fila = crear("Frame", { LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO), BackgroundTransparency = 1 }, caja)
 	boton({ Name = "Inicio", Text = "Ir al centro", Size = UDim2.new(0.5, -3, 1, 0) }, fila, function() viajar("inicio") end)
 	boton({ Name = "Museo", Text = "Ir al museo", Size = UDim2.new(0.5, -3, 1, 0), Position = UDim2.new(0.5, 3, 0, 0) }, fila, function() viajar("museo") end)
 end
 local dano = letra({ LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, 18), TextSize = 13, TextColor3 = Color3.fromRGB(255, 160, 130), Text = "" }, caja)
--- en pantallas chicas el panel se encoge
-local escala = crear("UIScale", {}, caja)
-local function ajustar()
-	local alto = workspace.CurrentCamera.ViewportSize.Y
-	escala.Scale = math.clamp((alto - 60) / 560, 0.45, 1)
+-- en pantallas chicas el panel empieza cerrado, para no tapar el juego, y se recorre con el dedo
+local chico, abierta = false, true
+local atajos = crear("Frame", { Name = "Atajos", Position = UDim2.fromOffset(14, 6), Size = UDim2.fromOffset(230, 38), BackgroundTransparency = 1, Visible = false }, gui)
+local function acomodar()
+	local alto = gui.AbsoluteSize.Y
+	local cabe = listaCaja.AbsoluteContentSize.Y + 20
+	caja.CanvasSize = UDim2.fromOffset(0, cabe)
+	caja.Size = UDim2.fromOffset(212, math.min(cabe, math.max(120, alto - 60)))
+	caja.Visible = abierta and not (menu and menu.Visible)
+	atajos.Visible = chico and not (menu and menu.Visible)
 end
-workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(ajustar)
-ajustar()
+boton({ Name = "Panel", Text = "PRUEBAS", Size = UDim2.fromOffset(104, 38), BackgroundColor3 = OSCURO, TextSize = 14 }, atajos, function() abierta = not abierta acomodar() end)
+boton({ Name = "Especies", Text = "ESPECIES", Position = UDim2.fromOffset(110, 0), Size = UDim2.fromOffset(104, 38), BackgroundColor3 = Color3.fromRGB(150, 95, 210), TextSize = 14 }, atajos, function() menu.Visible = true end)
+local function ajustar()
+	local era = chico
+	chico = gui.AbsoluteSize.Y < 560
+	if chico ~= era then abierta = not chico end
+	acomodar()
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajustar)
+listaCaja:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(acomodar)
 
 ---------------------------------------------------------------- menú grande de especies
 menu = redondo(crear("Frame", { Name = "MenuEspecies", Visible = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0.94, 0, 0.9, 0), BackgroundColor3 = OSCURO, BackgroundTransparency = 0, BorderSizePixel = 0, ZIndex = 20, Active = true }, gui), 14)
@@ -662,6 +676,8 @@ local lado = crear("ScrollingFrame", { Name = "Detalle", Position = UDim2.new(0.
 redondo(lado, 10)
 crear("UIPadding", { PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 12), PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 14) }, lado)
 crear("UIListLayout", { Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder }, lado)
+
+ajustar()
 
 -- votos: se quedan mientras dura la partida y salen en un texto que se puede copiar
 local votos = {}
@@ -686,7 +702,7 @@ local function detalle(id)
 	local n = 0
 	local function pon(o) n += 1 o.LayoutOrder = n o.ZIndex = 22 return o end
 	-- la hormiga dando vueltas
-	local vista = pon(redondo(crear("ViewportFrame", { Size = UDim2.new(1, 0, 0, 190), BackgroundColor3 = Color3.fromRGB(88, 104, 76), BorderSizePixel = 0, Ambient = Color3.fromRGB(150, 150, 150), LightColor = Color3.fromRGB(255, 245, 225), LightDirection = Vector3.new(-1, -1.5, -0.6) }, lado), 10))
+	local vista = pon(redondo(crear("ViewportFrame", { Size = UDim2.new(1, 0, 0, if chico then 72 else 190), BackgroundColor3 = Color3.fromRGB(88, 104, 76), BorderSizePixel = 0, Ambient = Color3.fromRGB(150, 150, 150), LightColor = Color3.fromRGB(255, 245, 225), LightDirection = Vector3.new(-1, -1.5, -0.6) }, lado), 10))
 	local zona = workspace.Mundo:FindFirstChild("Pruebas")
 	local original = zona and zona.Museo:FindFirstChild(id)
 	if original then
@@ -709,12 +725,12 @@ local function detalle(id)
 		return pon(letra(base, lado))
 	end
 	parrafo(e.nombre, { Font = Enum.Font.GothamBold, TextSize = 21 })
-	parrafo((e.rol or "") .. "  ·  " .. (e.cientifico or ""), { TextColor3 = colorRol(e.rol):Lerp(BLANCO, 0.35), Font = Enum.Font.GothamBold, TextSize = 14 })
 	local fila = pon(crear("Frame", { Size = UDim2.new(1, 0, 0, 38), BackgroundTransparency = 1 }, lado))
-	boton({ Name = "Ser", Text = "SER ESTA", Size = UDim2.new(0.4, -4, 1, 0), BackgroundColor3 = Color3.fromRGB(80, 150, 75), TextSize = 15, ZIndex = 23 }, fila, function() Pide:FireServer("especie", id) menu.Visible = false end)
+	boton({ Name = "Ser", Text = "SER ESTA", Size = UDim2.new(0.4, -4, 1, 0), BackgroundColor3 = Color3.fromRGB(80, 150, 75), TextSize = 15, ZIndex = 23 }, fila, function() Pide:FireServer("especie", id) menu.Visible = false if chico then abierta = false acomodar() end end)
 	boton({ Name = "DeRival", Text = "DE RIVAL", Size = UDim2.new(0.3, -4, 1, 0), Position = UDim2.new(0.4, 2, 0, 0), BackgroundColor3 = Color3.fromRGB(160, 60, 45), ZIndex = 23 }, fila, function() Pide:FireServer("rivalEspecie", id) end)
 	boton({ Name = "Si", Text = "👍", Size = UDim2.new(0.15, -3, 1, 0), Position = UDim2.new(0.7, 3, 0, 0), TextSize = 19, ZIndex = 23 }, fila, function() votos[id] = if votos[id] == 1 then nil else 1 pintarVotos() end)
 	boton({ Name = "No", Text = "👎", Size = UDim2.new(0.15, -3, 1, 0), Position = UDim2.new(0.85, 3, 0, 0), TextSize = 19, ZIndex = 23 }, fila, function() votos[id] = if votos[id] == -1 then nil else -1 pintarVotos() end)
+	parrafo((e.rol or "") .. "  ·  " .. (e.cientifico or ""), { TextColor3 = colorRol(e.rol):Lerp(BLANCO, 0.35), Font = Enum.Font.GothamBold, TextSize = 14 })
 	parrafo(e.lema or "", { TextColor3 = Color3.fromRGB(255, 225, 160), TextSize = 15 })
 	-- barras contra la hormiga normal
 	for _, x in { { "Vida", "vida" }, { "Mordida", "dano" }, { "Velocidad", "velocidad" }, { "Alcance", "alcance" } } do
@@ -744,7 +760,7 @@ for i, id in orden do
 	tarjetas[id] = { voto = voto, borde = crear("UIStroke", { Color = colorRol(e.rol), Thickness = 2, Transparency = 0.75, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b) }
 end
 menu:GetPropertyChangedSignal("Visible"):Connect(function()
-	caja.Visible = not menu.Visible
+	acomodar()
 	if menu.Visible then detalle(elegida or yo:GetAttribute("Especie") or orden[1]) end
 end)
 

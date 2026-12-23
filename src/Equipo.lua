@@ -17,7 +17,7 @@ end
 
 local gui = crear("ScreenGui", { Name = "Equipo", ResetOnSpawn = false, DisplayOrder = 10 }, yo:WaitForChild("PlayerGui"))
 local caja = crear("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0.92, 0, 0, 210), BackgroundColor3 = Color3.fromRGB(28, 23, 20), BackgroundTransparency = 0.12, BorderSizePixel = 0 }, gui)
-crear("UISizeConstraint", { MaxSize = Vector2.new(520, 210) }, caja)
+local tope = crear("UISizeConstraint", { MaxSize = Vector2.new(520, 210) }, caja)
 crear("UICorner", { CornerRadius = UDim.new(0, 12) }, caja)
 local titulo = crear("TextLabel", { Text = "Elige tu colonia", Size = UDim2.new(1, 0, 0, 54), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 26, TextColor3 = Color3.new(1, 1, 1) }, caja)
 
@@ -39,12 +39,19 @@ for c, col in Config.COLONIAS do
 	end)
 end
 
--- zona de pruebas: el servidor solo deja entrar a quien creó el juego, o desde Studio
-if yo:GetAttribute("PuedeProbar") then
-	local b = crear("TextButton", { Name = "Pruebas", Text = "Zona de pruebas (solo tú la ves)", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.5, 117), Size = UDim2.fromOffset(300, 40), BackgroundColor3 = Color3.fromRGB(70, 58, 50), BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = 16, TextColor3 = Color3.new(1, 1, 1) }, gui)
+-- zona de pruebas: el servidor solo deja entrar a quien creó el juego, o desde Studio.
+-- En Roblox el permiso llega después que esta pantalla, así que hay que esperarlo
+local puesto = false
+local function ponerPruebas()
+	if puesto or not yo:GetAttribute("PuedeProbar") or not gui.Parent then return end
+	puesto = true
+	caja.Size, tope.MaxSize = UDim2.new(0.92, 0, 0, 264), Vector2.new(520, 264) -- va dentro de la caja: en un celular acostado, abajo no cabe
+	local b = crear("TextButton", { Name = "Pruebas", Text = "Zona de pruebas (solo tú la ves)", Position = UDim2.fromOffset(16, 208), Size = UDim2.new(1, -32, 0, 44), BackgroundColor3 = Color3.fromRGB(110, 75, 150), BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = 16, TextColor3 = Color3.new(1, 1, 1) }, caja)
 	crear("UICorner", { CornerRadius = UDim.new(0, 10) }, b)
 	b.Activated:Connect(function() Elegir:FireServer(1, true) end)
 end
+yo:GetAttributeChangedSignal("PuedeProbar"):Connect(ponerPruebas)
+ponerPruebas()
 
 -- mientras elige se ve el campo de batalla desde un lado
 local desde = Config.punto(1, (Config.ANCHO - 1) / 2 - 9.9, (Config.ANCHO - 1) / 2 - 11.3, 0) + Vector3.new(0, 22, 0)
