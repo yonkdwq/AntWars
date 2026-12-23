@@ -48,14 +48,14 @@ for n = 1, 3 do
 	}
 	-- le dio: se frena de golpe contra la otra, el abdomen le pega el jalón, rebota y sacude la cabeza
 	poses["impacto" .. n] = {
-		suave = true, entra = 0.05,
+		suave = true, entra = 0.1,
 		cuadro(c, 0, 9, 14, 0, -1.1, { Mandibulas = -4, Gaster = { -34, 0, 0 }, Antenas = { -30, 0, 0 }, Patas1 = { 0, 18, 0 }, Patas2 = { 0, 12, 0 }, Patas3 = { 0, -10, 6 } }),
-		cuadro(c, 0.07, 10, 12, 0, -1.05, { Mandibulas = -4, Gaster = { -38, 0, 0 }, Antenas = { -36, 0, 0 }, Patas1 = { 0, 20, 0 }, Patas2 = { 0, 14, 0 }, Patas3 = { 0, -10, 6 } }),
-		cuadro(c, 0.2, -11, -16, 0.1, 0.5, { Mandibulas = 22, Gaster = { -4, 0, 0 }, Antenas = { 34, 0, 0 }, Patas1 = { 0, 14, 16 }, Patas2 = { 0, 10, 0 }, Patas3 = { 0, 8, 0 } }),
-		cuadro(c, 0.36, 4, 6, -0.16, 0.2, { sacude = 14, Mandibulas = 6, Gaster = { -10, 0, 0 }, Antenas = { -10, 0, 0 } }),
-		cuadro(c, 0.48, 1, 0, 0, 0.05, { sacude = -12, Gaster = { 3, 0, 0 }, Antenas = { 12, 0, 0 } }),
-		cuadro(c, 0.6, 0, 0, 0, 0, { sacude = 7 }),
-		{ 0.78 },
+		cuadro(c, 0.11, 10, 12, 0, -1.05, { Mandibulas = -4, Gaster = { -38, 0, 0 }, Antenas = { -36, 0, 0 }, Patas1 = { 0, 20, 0 }, Patas2 = { 0, 14, 0 }, Patas3 = { 0, -10, 6 } }),
+		cuadro(c, 0.24, -11, -16, 0.1, 0.5, { Mandibulas = 22, Gaster = { -4, 0, 0 }, Antenas = { 34, 0, 0 }, Patas1 = { 0, 14, 16 }, Patas2 = { 0, 10, 0 }, Patas3 = { 0, 8, 0 } }),
+		cuadro(c, 0.4, 4, 6, -0.16, 0.2, { sacude = 14, Mandibulas = 6, Gaster = { -10, 0, 0 }, Antenas = { -10, 0, 0 } }),
+		cuadro(c, 0.52, 1, 0, 0, 0.05, { sacude = -12, Gaster = { 3, 0, 0 }, Antenas = { 12, 0, 0 } }),
+		cuadro(c, 0.64, 0, 0, 0, 0, { sacude = 7 }),
+		{ 0.82 },
 	}
 	-- no le dio: termina de caer cada vez más rápido, se entierra, rebota y se queda pataleando de cabeza
 	local clavada = { suave = true, mantiene = true, entra = CAE, acelera = true }
@@ -257,7 +257,7 @@ return {
 				A.estado(u, "aturdida", ATURDE, nil, u)
 				A.pose(u, "clavada" .. n)
 				-- la tierra vuela cuando la cabeza toca el piso, no antes
-				task.wait(CAE)
+				task.wait(CAE - 0.07) -- el aviso tarda un poco en llegar a las pantallas
 				if not A.viva(u) or u.serie ~= serie then return end
 				local pos = A.frente(u, 2.6 * s)
 				A.fxPropio(u, "mareo", { modelo = u.modelo, dura = ATURDE - CAE - 0.25 })
@@ -266,7 +266,7 @@ return {
 				A.fx("polvo", { pos = pos, n = 12, fuerza = 16 })
 				A.sonido("desplome", u, 1.3)
 				A.texto(u, "¡CLAVADA!", Color3.fromRGB(255, 210, 140))
-				task.wait(ATURDE - CAE - LEVANTA)
+				task.wait(ATURDE - CAE + 0.07 - LEVANTA)
 				if A.viva(u) and u.serie == serie then A.pose(u, "levanta" .. n) end
 			end },
 	},
