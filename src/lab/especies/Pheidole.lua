@@ -188,7 +188,7 @@ for n = 1, 3 do
 			end
 		end
 		k = cuadro(c, t, baja, 0, -0.05 - 0.22 * golpe, -1.6, k)
-		if ANIMACION == "mezcla" then libra(c, k, 0.62) end
+		if ANIMACION == "mezcla" then libra(c, k, 0.8) end
 		table.insert(clavada, k)
 	end
 	poses["clavada" .. n] = clavada
