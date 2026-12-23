@@ -1,4 +1,3 @@
--- La hormiga que ya tiene el juego: usa sus cuerpos hechos a mano ("molde") y su aguijonazo en curva.
 -- Una habilidad: un piquete por recarga. Si repites sobre la misma enemiga, cada uno duele más.
 local DANO = { { 22, 30, 40 }, { 30, 42, 54 }, { 42, 58, 72 } } -- [piquete de la cadena][Soldado, Major, Supermajor]
 local ESPERA, VENTANA = 4, 6 -- segundos entre piquetes, y los que tienes para seguir la cadena
@@ -10,11 +9,104 @@ local function contar(A, u, n)
 	A.recurso(u, "Piquetes", n, 3, ROJO)
 end
 
+-- Solenopsis. El pecíolo y el postpecíolo forman dos nudos entre el tórax y el gáster.
+local LACA, COBRE, TEJA = 0xB4381B, 0xD95821, 0x80251B
+local OSCURO, PATA, NEGRO = 0x39191A, 0x6B2B1C, 0x180F10
+local function variante(i)
+	local h = ({0.81,1,1.19,1.39})[i]
+	local w = ({0.83,1,1.18,1.34})[i]
+	local g = ({0.75,0.96,1.09,1.22})[i]
+	local t = ({0.78,1,1.18,1.46})[i]
+	local m = {}
+	local function caja(grupo,x,y,z,u,v,l,c,par)
+		table.insert(m,{grupo,"caja",x,y,z,u,v,l,c,esp=par})
+	end
+	local function linea(grupo,x,y,z,u,v,l,d,c)
+		table.insert(m,{grupo,"linea",x,y,z,u,v,l,d,c,esp=true})
+	end
+	caja("Torax",0.83*w,0.72*t,1.52,0,1.62,-0.06,LACA)
+	caja("Torax",1.01*w,0.73*t,0.67,0,1.77,-0.55,COBRE)
+	caja("Torax",0.56*w,0.44,0.46,0,1.55,-0.99,TEJA)
+
+	local H="Cabeza"
+	local z=-1.63-(h-1)*0.26
+	caja(H,1.29*h,0.95*h,1.16,0,1.64,z,LACA)
+	caja(H,1.02*h,0.22,0.84,0,1.64+0.49*h,z+0.01,COBRE)
+	caja(H,0.97*h,0.56*h,0.32,0,1.53,z-0.62,TEJA)
+	if i>=3 then
+		caja(H,0.56*h,0.28,0.65,0.36*h,1.64+0.49*h,z+0.21,LACA,true)
+	end
+	caja(H,0.16,0.28,0.31,0.646*h,1.77,z-0.15,NEGRO,true)
+	local x=0.34*h
+	linea("AntenaD",x,1.88,z-0.48,0.91*h,2.56,-2.49,0.105*t,PATA)
+	linea("AntenaD",0.91*h,2.56,-2.49,1.09*h,2.01,-3.61,0.117*t,OSCURO)
+
+	local punta=-2.71-(i-1)*0.105
+	linea("MandibulaD",x,1.47,z-0.63,0.46*h,1.42,punta+0.19,0.215*t,OSCURO)
+	linea("MandibulaD",0.46*h,1.42,punta+0.19,0.08,1.4,punta,0.168*t,NEGRO)
+	for j,p in {{-0.56,1.36,2.25,-1.18,2.21,-2.03},{0,1.65,2.28,0,2.66,0.22},{0.47,1.45,2.47,1.41,2.46,2.65}} do
+		local grupo="PataD"..j
+		local y=0.048*t
+		linea(grupo,0.31*w,1.56,p[1],p[2],p[3],p[4],0.19*t,PATA)
+		linea(grupo,p[2],p[3],p[4],p[5],y,p[6],0.14*t,TEJA)
+
+	end
+	caja("Cintura",0.32,0.31,0.96,0,1.57,1.11,TEJA)
+	caja("Cintura",0.42,0.38,0.31,0,1.76,0.94,LACA)
+	caja("Cintura",0.53,0.43,0.33,0,1.73,1.36,TEJA)
+	caja("Gaster",1.42*g,1.11*g,1.07,0,1.63,2.26,OSCURO)
+	caja("Gaster",1.03*g,0.91*g,0.54,0,1.62,1.75,TEJA)
+	caja("Gaster",1.17*g,0.23,0.82,0,1.63+0.56*g,2.28,0x542124)
+	caja("Cola",1.08*g,0.87*g,0.61,0,1.59,3.02,OSCURO)
+	caja("Cola",0.66*g,0.58*g,0.38,0,1.55,3.42,NEGRO)
+	if i>1 then
+		caja("Pua",0.19,0.19,0.79,0,1.54,2.18,0xC16B2F)
+		caja("Pua",0.1,0.1,1.15,0,1.54,3.1,0xF0B459)
+	end
+	return m
+end
+local formas={variante(1),variante(2),variante(3),variante(4)}
+
+local picadura = { suave = true }
+-- Tiempo, giros sucesivos, extensión, descenso, inclinación de la cabeza, pinzas y giro del tórax.
+for _, f in {
+	{0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+	{0.08, -10.32, -4, -3, 0, 0, 0, -5, 13, -3},
+	{0.19, 38.64, 26, 18, 0, 0.08, 0.13, -3, 19, 6},
+	{0.27, 76.72, 50, 36, 5, 0.36, 0.36, 2, 8, 13},
+	{0.31, 85.6, 55, 41, 4, 0.85, 0.42, 3, 4, 15},
+	{0.35, 88.03999999999999, 57, 44, 3, 1.78, 0.29, 4, 0, 16},
+	{0.39, 88.03999999999999, 57, 44, 3, 1.78, 0.29, 4, 0, 16},
+	{0.46, 76.28, 48, 34, 6, 0.34, 0.36, 1, 5, 12},
+	{0.58, 29.2, 21, 10, 0, 0.04, 0.16, -3, 9, 5},
+	{0.69, -5.4399999999999995, -3, -2, 0, 0, 0, 1, 1, -1},
+	{0.8, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+} do
+	local a = math.rad(f[5])
+	local k = f[7]
+	-- El tórax gira alrededor del cuello mientras la cabeza sigue mirando al blanco.
+	local giro = math.rad(f[10])
+	table.insert(picadura, {
+		f[1], Cuerpo = {1.1*math.sin(giro),0,1.1*(math.cos(giro)-1),0,f[10],0},
+		Cintura = {0,-k*0.32,0,0,f[2],0}, Gaster = {0,-k*0.42,0,0,f[3],0}, Cola = {0,-k*0.26,0,0,f[4],0},
+		Pua = {math.sin(a)*f[6],0,math.cos(a)*f[6],0,f[5],0},
+		Cabeza = {f[8],-f[10],0}, Mandibulas = f[9], Antenas = {f[9],-f[9]*0.65,0},
+		PataD3 = {0,-56*k,0}, PataD2 = {0,-91*k,0}, PataD1 = {0,42*k,0},
+	})
+end
+
 return {
 	nombre = "Hormiga de fuego", cientifico = "Solenopsis invicta", rol = "Cazadora",
 	lema = "Un piquete arde. Tres seguidos, ni te cuento.",
 	real = "Se prende con las mandíbulas y pica varias veces girando el cuerpo. Su veneno arde como quemadura. En las inundaciones, toda la colonia se abraza y forma una balsa viva que flota.",
-	cuerpo = "molde",
+	modelo = formas[2],
+	modelosPorForma = formas,
+	padres = { Gaster = "Cintura", Cola = "Gaster", Pua = "Cola" },
+	articulaciones = {
+		Cabeza = {0,1.6,-1.1}, Cintura = {0,1.57,0.65}, Gaster = {0,1.57,1.55},
+		Cola = {0,1.57,2.8}, Pua = {0,1.54,3.51},
+	},
+	poses = { picar = picadura },
 	stats = { vida = 0.88, dano = 0.85 },
 	alNacer = function(A, u) contar(A, u, 0) end,
 	alPulso = function(A, u)
@@ -42,7 +134,9 @@ return {
 			espera = ESPERA, carga = 0, rango = 8,
 			usar = function(A, u)
 				u.proxima = 0
+				A.pose(u, "picar")
 				A.picar(u)
+				if A.viva(u) then A.sonido("aguijon", u, 1) end
 			end },
 	},
 }
