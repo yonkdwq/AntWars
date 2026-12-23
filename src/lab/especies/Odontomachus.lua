@@ -41,74 +41,87 @@ local function estrellar(A, u, v, dir)
 	end)
 end
 
+-- Cuatro variantes de juego. La bisagra permanece fija al cambiar la longitud.
+local function variante(i)
+	local ancho = ({0.82,1,1.16,1.32})[i]
+	local largo = ({1.64,2.16,2.36,2.57})[i]
+	local g = ({0.17,0.215,0.265,0.32})[i]
+	local patas = ({0.83,1,1.12,1.29})[i]
+	local lista = {}
+	local function caja(grupo,w,h,d,x,y,z,color,par,rx)
+		table.insert(lista,{grupo,"caja",w,h,d,x,y,z,color,esp=par,rx=rx})
+	end
+	local function vara(grupo,x,y,z,u,v,w,t,color)
+		table.insert(lista,{grupo,"linea",x,y,z,u,v,w,t,color,esp=true})
+	end
+	local T,H,J = "Torax","Cabeza","MandibulaD"
+	local cobre, sombra, ojo = 0xAE592E, 0x24191C, 0x100E10
+	caja(T,.77*ancho,.68,2,0,1.62,0,CAFE)
+	caja(T,1.02*ancho,.76,.88,0,1.78,-.58,ROJIZO,false,-9)
+	caja(T,.71*ancho,.36,.79,0,1.96,.14,0x803C25,false,6)
+	caja(T,.64*ancho,.53,.59,0,1.72,.81,CAFE,false,12)
+	caja(T,.48,.44,.68,0,1.73,-1.17,NEGRO)
+	caja(T,.29,.31,.95,0,1.49,1.35,NEGRO)
+	caja(T,.46*ancho,.73,.43,0,1.74,1.43,ROJIZO)
+	caja(T,.26,.38,.26,0,2.22,1.43,CAFE,false,9)
+	if i>=3 then caja(T,.78*ancho,.16,.57,0,2.17,-.55,BRILLO,false,-9) end
+	-- Cabeza excavada entre dos lóbulos sobre los ojos.
+	caja(H,1.01*ancho,.72,1.38,0,1.76,-1.94,CAFE)
+	caja(H,.47*ancho,.72,1.08,.323*ancho,1.86,-1.85,ROJIZO,true)
+	caja(H,1.37*ancho,.83,.85,0,1.77,-2.55,ROJIZO)
+	caja(H,.49*ancho,.16,1.36,.298*ancho,2.17,-2.21,0x984827,true)
+	caja(H,.94*ancho,.6,.44,0,1.7,-3.04,CAFE)
+	caja(H,.235,.35,.43,.672*ancho,1.91,-2.64,ojo,true)
+	caja(H,.059,.09,.12,.672*ancho+.106,2,-2.73,0xD6A466,true)
+	if i==4 then caja(H,.25,.43,.72,.6*ancho,1.7,-2.1,0x572617,true) end
+	-- Dos ejes paralelos, dientes terminales y cerdas finas bajo el plano del golpe.
+	local z=-3.2-largo
+	caja(J,g*1.34,g*1.38,.35,.22,1.62,-3.26,PUNTA,true)
+	vara(J,.22,1.62,-3.28,.36,1.62,-3.69,g*1.12,cobre)
+	caja(J,g,g*.96,largo-.42,.36,1.62,(-3.69+z)/2,PINZA,true)
+	caja(J,g*1.06,g,.26,.36,1.62,z+.05,PUNTA,true)
+	vara(J,.36,1.62,z,.077,1.58,z-.14,.136,PUNTA)
+	vara(J,.35,1.62,z+.32,.154,1.62,z+.24,.107,PUNTA)
+	if i>1 then vara(J,.35,1.62,z+.6,.212,1.63,z+.56,.081,PUNTA) end
+	vara("Gatillo",.084,1.43,-3.16,.114,1.31,-3.2-largo*.52,.042,0xC99455)
+	vara("AntenaD",.31,2.03,-2.82,1.2,2.88,-3.22,.117,CAFE)
+	vara("AntenaD",1.2,2.88,-3.22,1.72,2.37,-4.48,.105,0x8E4E2C)
+	vara("AntenaD",1.72,2.37,-4.48,1.8,2.24,-4.78,.123,0xC48842)
+	local a=.55+.45*ancho
+	caja("Gaster",.98*a,.84,.55,0,1.62,1.95,CAFE)
+	caja("Gaster",1.39*a,1.03,1.03,0,1.69,2.62,sombra)
+	caja("Gaster",1.08*a,.25,.84,0,2.21,2.59,0x442421)
+	caja("Gaster",1.24*a,1.01,.18,0,1.68,3.17,0x75371F)
+	caja("Cola",1.13*a,.94,.65,0,1.65,3.54,sombra)
+	caja("Cola",.76*a,.66,.38,0,1.61,3.99,NEGRO)
+	caja("Cola",.32,.28,.25,0,1.56,4.22,CAFE)
+	for n,p in {{-.6,1.52,2.37,-1.53,2.36,-2.53},{.04,1.86,2.49,.08,2.76,.14},{.64,1.68,2.59,1.69,2.48,3.13}} do
+		local grupo="PataD"..n
+		local k=.82+.18*ancho
+		local x,y,u=p[2]*k,p[3],p[5]*k
+		vara(grupo,.31*ancho,1.54,p[1],x,y,p[4],.213*patas,CAFE)
+		vara(grupo,x,y,p[4],u,.145,p[6],.145*patas,0x804329)
+		vara(grupo,u,.145,p[6],u+.33,.075,p[6]+(n-2)*.4,.12,0x3C2420)
+	end
+	return lista
+end
+local formas={variante(1),variante(2),variante(3),variante(4)}
 return {
 	nombre = "Hormiga de mandíbula trampa", cientifico = "Odontomachus bauri", rol = "Cazadora",
 	lema = "Brinca, chasquea y te manda a volar.",
 	real = "Abre las mandíbulas 180 grados y las deja trabadas; unos pelitos largos son el gatillo. Se cierran a más de 100 km/h, en menos de un milisegundo. Si las cierra contra el piso o contra una intrusa, sale disparada por los aires y así escapa.",
 	stats = { vida = 0.95, dano = 1.08, velocidad = 1.15, alcance = 1.1 },
 	padres = { Gatillo = "Cabeza" },
-	crece = { Cabeza = { 0.94, 1, 1.06, 1.12 }, Mandibula = { 0.92, 1, 1.08, 1.16 } },
 	articulaciones = {
 		Cabeza = { 0, 1.75, -1.2 }, Gaster = { 0, 1.55, 1.75 }, Cola = { 0, 1.62, 3.1 },
-		MandibulaD = { 0.2, 1.62, -3.2 }, AntenaD = { 0.3, 2.05, -2.85 },
+		MandibulaD = { 0.22, 1.62, -3.2 }, AntenaD = { 0.31, 2.03, -2.82 },
 	},
-	modelo = {
-		-- tórax delgado y largo, con el pronoto abombado
-		{ "Torax", "caja", 0.78, 0.7, 2.0, 0, 1.62, 0, CAFE },
-		{ "Torax", "caja", 0.94, 0.74, 0.86, 0, 1.8, -0.62, ROJIZO, rx = -10 },
-		{ "Torax", "caja", 0.6, 0.4, 0.84, 0, 1.96, 0.22, ROJIZO, rx = 6 },
-		{ "Torax", "caja", 0.62, 0.5, 0.6, 0, 1.78, 0.86, CAFE, rx = 14 },
-		{ "Torax", "caja", 0.4, 0.4, 0.6, 0, 1.72, -1.2, NEGRO },
-		-- pecíolo: un cono que termina en espina, rasgo de Odontomachus
-		{ "Torax", "caja", 0.28, 0.28, 0.9, 0, 1.44, 1.35, NEGRO },
-		{ "Torax", "caja", 0.5, 0.66, 0.4, 0, 1.76, 1.42, ROJIZO },
-		{ "Torax", "caja", 0.32, 0.4, 0.28, 0, 2.2, 1.46, CAFE },
-		{ "Torax", "linea", 0, 2.3, 1.46, 0, 2.72, 1.62, 0.13, NEGRO },
-		-- cabeza larga: angosta atrás, ancha donde van los ojos y con un surco en medio
-		{ "Cabeza", "caja", 0.98, 0.74, 1.3, 0, 1.76, -1.9, ROJIZO },
-		{ "Cabeza", "caja", 0.36, 0.6, 0.5, 0.32, 1.8, -1.36, CAFE, esp = true },
-		{ "Cabeza", "caja", 1.3, 0.82, 0.84, 0, 1.76, -2.56, ROJIZO },
-		{ "Cabeza", "caja", 0.42, 0.14, 1.5, 0.27, 2.19, -2.2, BRILLO, esp = true },
-		{ "Cabeza", "caja", 0.1, 0.1, 1.6, 0, 2.15, -2.1, NEGRO },
-		{ "Cabeza", "caja", 0.92, 0.6, 0.36, 0, 1.66, -3.08, CAFE },
-		{ "Cabeza", "caja", 0.24, 0.36, 0.4, 0.68, 1.96, -2.72, 0x0B0807, esp = true },
-		{ "Cabeza", "caja", 0.08, 0.1, 0.12, 0.79, 2.06, -2.8, 0xD8C8B0, esp = true },
-		-- pelitos gatillo
-		{ "Gatillo", "linea", 0.07, 1.36, -3.2, 0.12, 1.24, -4.5, 0.05, 0xE8C890, esp = true },
-		-- pinzas larguísimas, juntas al centro, con dientes doblados en la punta
-		{ "MandibulaD", "caja", 0.3, 0.34, 0.34, 0.21, 1.62, -3.3, PUNTA, esp = true },
-		{ "MandibulaD", "linea", 0.21, 1.62, -3.3, 0.36, 1.64, -4.4, 0.25, PINZA, esp = true },
-		{ "MandibulaD", "linea", 0.36, 1.64, -4.4, 0.34, 1.6, -5.5, 0.22, PINZA, esp = true },
-		{ "MandibulaD", "linea", 0.34, 1.6, -5.5, 0.07, 1.5, -5.68, 0.18, PUNTA, esp = true },
-		{ "MandibulaD", "linea", 0.34, 1.68, -5.3, 0.1, 1.74, -5.36, 0.14, PUNTA, esp = true },
-		{ "MandibulaD", "linea", 0.33, 1.62, -4.9, 0.17, 1.62, -4.94, 0.1, PUNTA, esp = true },
-		{ "MandibulaD", "linea", 0.33, 1.63, -4.55, 0.19, 1.63, -4.58, 0.09, PUNTA, esp = true },
-		-- antenas largas y delgadas
-		{ "AntenaD", "linea", 0.3, 2.05, -2.85, 1.15, 2.95, -3.2, 0.12, AMBAR, esp = true },
-		{ "AntenaD", "linea", 1.15, 2.95, -3.2, 1.75, 2.45, -4.7, 0.1, AMBAR, esp = true },
-		-- abdomen angosto y brillante, con aguijón
-		{ "Gaster", "caja", 0.9, 0.86, 0.5, 0, 1.62, 1.95, CAFE },
-		{ "Gaster", "caja", 1.28, 1.14, 1.0, 0, 1.7, 2.6, NEGRO },
-		{ "Gaster", "caja", 0.86, 0.12, 0.8, 0, 2.31, 2.56, ROJIZO },
-		{ "Gaster", "caja", 1.3, 1.16, 0.1, 0, 1.7, 3.06, BRILLO },
-		{ "Cola", "caja", 1.14, 1.0, 0.72, 0, 1.68, 3.46, NEGRO },
-		{ "Cola", "caja", 0.74, 0.66, 0.4, 0, 1.64, 3.96, CAFE },
-		{ "Cola", "linea", 0, 1.6, 4.1, 0, 1.5, 4.62, 0.12, 0xC98A4A },
-		-- patas muy largas: es corredora
-		{ "PataD1", "linea", 0.36, 1.5, -0.6, 1.55, 2.6, -1.4, 0.24, ROJIZO, esp = true },
-		{ "PataD1", "linea", 1.55, 2.6, -1.4, 2.35, 0.55, -2.5, 0.16, AMBAR, esp = true },
-		{ "PataD1", "linea", 2.35, 0.55, -2.5, 2.65, 0.1, -2.95, 0.12, AMBAR, esp = true },
-		{ "PataD2", "linea", 0.36, 1.5, 0.05, 1.8, 2.65, 0.05, 0.24, ROJIZO, esp = true },
-		{ "PataD2", "linea", 1.8, 2.65, 0.05, 2.75, 0.55, 0.15, 0.16, AMBAR, esp = true },
-		{ "PataD2", "linea", 2.75, 0.55, 0.15, 3.15, 0.1, 0.2, 0.12, AMBAR, esp = true },
-		{ "PataD3", "linea", 0.36, 1.5, 0.65, 1.6, 2.75, 1.6, 0.24, ROJIZO, esp = true },
-		{ "PataD3", "linea", 1.6, 2.75, 1.6, 2.5, 0.55, 3.0, 0.16, AMBAR, esp = true },
-		{ "PataD3", "linea", 2.5, 0.55, 3.0, 2.8, 0.1, 3.5, 0.12, AMBAR, esp = true },
-	},
+	modelo = formas[2],
+	modelosPorForma = formas,
 	poses = {
 		-- se agacha, abre todo y así vuela
-		brinco = { mantiene = true, { 0 }, { 0.12, Cuerpo = { 0, -0.45, 0.6, 5, 0, 0 }, Mandibulas = 60 }, { 0.22, Cuerpo = { 0, 0, 0, 14, 0, 0 }, Cabeza = { 6, 0, 0 }, Mandibulas = 90, Antenas = { 30, 0, 0 }, Patas3 = { 25, 0, 0 } }, { 0.6, Cuerpo = { 0, 0, 0, -8, 0, 0 }, Cabeza = { 8, 0, 0 }, Mandibulas = 90, Antenas = { 45, 0, 0 }, Patas3 = { 10, 0, 0 } } },
-		cerron = { { 0, Mandibulas = 90 }, { 0.04, Mandibulas = -3, Cuerpo = { 0, 0, -0.9, -8, 0, 0 }, Cabeza = { -8, 0, 0 } }, { 0.15, Cuerpo = { 0, 0.5, 0.8, 16, 0, 0 }, Cabeza = { 16, 0, 0 }, Antenas = { 40, 0, 0 }, Patas1 = { 20, 0, 0 } }, { 0.5 } },
+		brinco = { mantiene = true, { 0 }, { 0.12, Cuerpo = { 0, -0.45, 0.6, 5, 0, 0 }, Mandibulas = 90, Antenas = { 12, 0, 0 } }, { 0.22, Cuerpo = { 0, 0, 0, 14, 0, 0 }, Cabeza = { 6, 0, 0 }, Mandibulas = 90, Antenas = { 30, 0, 0 }, Patas3 = { 25, 0, 0 } }, { 0.6, Cuerpo = { 0, 0, 0, -8, 0, 0 }, Cabeza = { 8, 0, 0 }, Mandibulas = 90, Antenas = { 45, 0, 0 }, Patas3 = { 10, 0, 0 } } },
+		cerron = { { 0, Mandibulas = 90 }, { 0.04, Mandibulas = 0, Cuerpo = { 0, 0, -0.9, -8, 0, 0 }, Cabeza = { -8, 0, 0 } }, { 0.15, Mandibulas = 6, Cuerpo = { 0, 0.5, 0.8, 16, 0, 0 }, Cabeza = { 16, 0, 0 }, Antenas = { 40, 0, 0 }, Patas1 = { 20, 0, 0 } }, { 0.5 } },
 	},
 	fx = {
 		-- las dos pinzas barren el aire y chocan en medio
