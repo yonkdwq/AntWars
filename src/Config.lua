@@ -51,7 +51,7 @@ Config.ADN_REINA = 2
 Config.ADN_ASISTENCIA = 0.25
 Config.ADN_DEFENSA = 0.25 -- extra por matar cerca de tu reina
 Config.ADN_TIEMPO, Config.ADN_CADA = 0.1, 15 -- por seguir en la partida: tanto cada tantos segundos
-Config.ESPERA_MUERTE = 5 -- segundos para elegir de qué renaces
+Config.ESPERA_MUERTE = 5 -- lo mínimo que esperas al morir; sin elegir forma no renaces
 Config.REGRESO = 0.5 -- parte del ADN gastado en tu forma que recuperas al morir
 
 -- para que una obrera pueda contra una grande

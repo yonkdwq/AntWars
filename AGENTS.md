@@ -44,14 +44,14 @@ RemoteEvents en `ReplicatedStorage.Remotos`, creados por `Servidor.lua`:
 | `Cavar`, `Poner` | cliente a servidor | `Vector3`, centro del cubo. El servidor los ignora con `Config.EXCAVAR = false` |
 | `Elegir` | cliente a servidor | 1 o 2, la colonia. Solo cuenta la primera vez y si hay lugar |
 | `Murio` | servidor a cliente | nombre de quien mató (o nil), ADN que regresa, segundos de espera |
-| `Renacer` | cliente a servidor | forma de 1 a 4. Solo cuenta mientras espera y si le alcanza |
+| `Renacer` | cliente a servidor | forma de 1 a 4. Solo cuenta mientras espera y si le alcanza. Sin elegir no renace |
 | `Aviso` | servidor a cliente | texto, `Color3` |
 | `Golpe` | servidor a cliente | modelo, cantidad, jugador que pegó (o nil), `Vector3` de quien pegó, si fue por la espalda |
 | `Rompio` | servidor a cliente | `Vector3`, `Color3` |
 
 Atributos que el cliente puede leer. Solo el servidor los escribe:
 
-- **Player:** `ADN`, `Forma` (1 a 4), `Colonia` (1 o 2), `Tierra`, `Carga`
+- **Player:** `ADN`, `Juntado` (total de la partida), `Forma` (1 a 4), `Colonia` (1 o 2), `Tierra`, `Carga`
 - **ReplicatedStorage:** `Fase` ("jugando" o "fin"), `Tiempo`, `Ganadora`, `Reina1` y `Reina2` (de 0 a 1)
 - **Modelos con la etiqueta `Hormiga`:** `Colonia` (0 = bicho), `Tipo`, `Forma`, `Escala`, `Mordida` (contador), `Escondida`
 
@@ -79,7 +79,7 @@ Atributos que el cliente puede leer. Solo el servidor los escribe:
 - Las bots con `u.asalto` van por la reina rodeando y no regresan a defender; las demás pelean en medio.
 - Dos caras en el mismo plano parpadean: los adornos van unas centésimas más anchos que los muros que tocan.
 - Bajo tierra `Cielo` quita `Atmosphere` y usa la niebla simple (`FogStart`), con un telón lejano frente a cada boca.
-- El ADN lleva decimales: redondéalo a centésimas al sumar. `Config.precio(forma)` es lo que cuesta llegar desde obrera. Al morir se pierde la forma y regresa `Config.REGRESO` de ese precio.
+- El ADN lleva decimales: redondéalo a centésimas al sumar. En pantalla solo van enteros, con `math.floor`. `Config.precio(forma)` es lo que cuesta llegar desde obrera. Al morir se pierde la forma y regresa `Config.REGRESO` de ese precio.
 - El camino se pinta con `tonoSuelo` en cuadros de 3 studs (`TONOS`): solo cambia el color, no la forma ni las celdas.
 - Afuera de las bocas la rampa deja piso invisible: `rampas` busca hoyos con un rayo y los tapa con un cubo de adorno.
 - Lo que se mueva a mano dentro de `workspace.Mundo` o `Mapa` se pierde al dar Play. Lo que quede suelto en `workspace` sí se publica.

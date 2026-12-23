@@ -94,14 +94,15 @@ local vidaBarra, vidaTexto, vidaFondo = barra(UDim2.new(0.5, 0, 1, -14), UDim2.n
 vidaTexto.TextSize = 20
 local adnBarra, adnTexto, adnFondo = barra(UDim2.new(0.5, 0, 1, -54), UDim2.new(0.42, 0, 0, 20), Vector2.new(0.5, 1), Color3.fromRGB(150, 95, 210))
 for _, f in { vidaFondo, adnFondo } do crear("UISizeConstraint", { MinSize = Vector2.new(190, 0), MaxSize = Vector2.new(360, math.huge) }, f) end
--- lo que vas ganando de ADN sube chiquito junto a su barra
+-- el ADN lleva decimales por dentro, pero en pantalla solo se ven enteros (hacia abajo: si dice 2, ya tienes 2).
+-- Al completar uno, sube un "+1" chiquito junto a su barra
 local adnAntes = yo:GetAttribute("ADN") or 0
 yo:GetAttributeChangedSignal("ADN"):Connect(function()
 	local a = yo:GetAttribute("ADN") or 0
-	local gano = a - adnAntes
+	local gano = math.floor(a) - math.floor(adnAntes)
 	adnAntes = a
 	if gano < 0.005 then return end
-	local l = texto({ Name = "Gano", Position = UDim2.new(1, 8, 0, 0), Size = UDim2.fromOffset(60, 20), Text = ("+%.2f"):format(gano), TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(230, 205, 255), TextStrokeTransparency = 0.2 }, adnFondo)
+	local l = texto({ Name = "Gano", Position = UDim2.new(1, 8, 0, 0), Size = UDim2.fromOffset(60, 20), Text = "+" .. gano, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(230, 205, 255), TextStrokeTransparency = 0.2 }, adnFondo)
 	TweenService:Create(l, TweenInfo.new(1.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.new(1, 8, 0, -24), TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
 	game.Debris:AddItem(l, 1.4)
 end)
@@ -175,7 +176,7 @@ RS:GetAttributeChangedSignal("Fase"):Connect(function()
 	end
 	table.sort(lista, function(a, b) return a.bajas > b.bajas or (a.bajas == b.bajas and a.adn > b.adn) end)
 	local filas = { "Las más OP de la partida" }
-	for n = 1, math.min(3, #lista) do table.insert(filas, ("%d.  %s   ·   %d bajas   ·   %g ADN"):format(n, lista[n].nombre, lista[n].bajas, lista[n].adn)) end
+	for n = 1, math.min(3, #lista) do table.insert(filas, ("%d.  %s   ·   %d bajas   ·   %d ADN"):format(n, lista[n].nombre, lista[n].bajas, lista[n].adn)) end
 	table.insert(filas, "Otra partida en unos segundos…")
 	finalLista.Text = table.concat(filas, "\n")
 	final.Visible = true
@@ -625,11 +626,11 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	formaTexto.TextColor3 = miColor()
 	if sig then
 		adnBarra.Size = UDim2.fromScale(math.min(1, adn / sig.costo), 1)
-		adnTexto.Text = ("ADN %.2f / %d"):format(adn, sig.costo)
+		adnTexto.Text = ("ADN %d / %d"):format(math.floor(adn), sig.costo)
 		botonEvo.Text = "EVOLUCIONAR A " .. sig.nombre:upper() .. (if soloTactil then "" else "  [E]")
 	else
 		adnBarra.Size = UDim2.fromScale(1, 1)
-		adnTexto.Text = ("ADN %.2f  ·  FORMA MÁXIMA"):format(adn)
+		adnTexto.Text = ("ADN %d  ·  FORMA MÁXIMA"):format(math.floor(adn))
 	end
 	local _, h = miCuerpo()
 	botonEvo.Visible = sig ~= nil and adn >= sig.costo and h ~= nil
@@ -640,7 +641,7 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	local peligro = if h and vida < 0.35 then (1 - vida / 0.35) * 0.5 + 0.25 + 0.1 * math.sin(os.clock() * 6) else 0
 	orillaGui.Enabled = peligro > 0
 	if peligro > 0 then for _, o in orillas do o.BackgroundTransparency = 1 - peligro end end
-	vidaTexto.Text = if h then ("%d / %d"):format(math.ceil(h.Health), h.MaxHealth) else "Reapareciendo…"
+	vidaTexto.Text = if h then ("%d / %d"):format(math.ceil(h.Health), h.MaxHealth) else "Sin vida"
 	for c = 1, 2 do
 		local v = RS:GetAttribute("Reina" .. c) or 1
 		reinaBarra[c].Size = UDim2.fromScale(v, 1)

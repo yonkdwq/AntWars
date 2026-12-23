@@ -70,8 +70,11 @@ end
 local function darADN(jugador, cantidad, motivo)
 	-- redondeado a centésimas: sumando 0.08 y 0.1 quedaban 1.9999
 	jugador:SetAttribute("ADN", math.round((jugador:GetAttribute("ADN") + cantidad) * 100) / 100)
-	jugador.leaderstats.ADN.Value = math.round((jugador.leaderstats.ADN.Value + cantidad) * 100) / 100
-	if motivo then Aviso:FireClient(jugador, ("+%g ADN  %s"):format(cantidad, motivo), Color3.fromRGB(150, 255, 140)) end
+	-- la tabla de jugadores enseña lo juntado en la partida, solo en enteros
+	local junto = math.round(((jugador:GetAttribute("Juntado") or 0) + cantidad) * 100) / 100
+	jugador:SetAttribute("Juntado", junto)
+	jugador.leaderstats.ADN.Value = math.floor(junto)
+	if motivo then Aviso:FireClient(jugador, (if cantidad % 1 == 0 then "+" .. cantidad .. " ADN  " else "+ADN  ") .. motivo, Color3.fromRGB(150, 255, 140)) end
 end
 
 local function registrar(modelo, datos)
@@ -317,9 +320,9 @@ local function aplicarForma(jugador, u, forma)
 	u.hum.Health = f.vida
 end
 
-local eleccion = setmetatable({}, { __mode = "k" }) -- [jugador] = forma con la que quiere renacer; solo existe mientras espera
+local eleccion = setmetatable({}, { __mode = "k" }) -- [jugador] = forma con la que quiere renacer, o false si no ha elegido; solo existe mientras espera
 Renacer.OnServerEvent:Connect(function(jugador, forma)
-	if not eleccion[jugador] or not table.find({ 1, 2, 3, 4 }, forma) then return end
+	if eleccion[jugador] == nil or not table.find({ 1, 2, 3, 4 }, forma) then return end
 	if jugador:GetAttribute("ADN") >= Config.precio(forma) then eleccion[jugador] = forma end
 end)
 
@@ -339,12 +342,14 @@ local function aparecer(jugador)
 		local r, regreso = ronda, Config.precio(u.forma) * Config.REGRESO
 		jugador:SetAttribute("Forma", 1)
 		jugador:SetAttribute("ADN", jugador:GetAttribute("ADN") + regreso)
-		eleccion[jugador] = 1
+		eleccion[jugador] = false
 		Murio:FireClient(jugador, u.ultimo and u.ultimo.nombre, regreso, Config.ESPERA_MUERTE)
 		task.wait(Config.ESPERA_MUERTE)
-		local forma = eleccion[jugador] or 1
-		eleccion[jugador] = nil
-		if r == ronda and jugador.Character == modelo then
+		-- nadie renace solo: se queda esperando hasta que elija. Si acaba la partida, nuevaRonda lo regresa
+		while not eleccion[jugador] and r == ronda and jugando and jugador.Parent do task.wait(0.1) end
+		local forma = eleccion[jugador]
+		if r == ronda then eleccion[jugador] = nil end
+		if forma and r == ronda and jugando and jugador.Character == modelo then
 			local queda = jugador:GetAttribute("ADN") - Config.precio(forma)
 			if forma > 1 and queda >= 0 then
 				jugador:SetAttribute("ADN", math.round(queda * 100) / 100)
@@ -899,6 +904,7 @@ local function nuevaRonda()
 	for _, j in Players:GetPlayers() do
 		j.leaderstats.ADN.Value, j.leaderstats.Bajas.Value = 0, 0
 		j:SetAttribute("ADN", 0)
+		j:SetAttribute("Juntado", 0)
 		j:SetAttribute("Tierra", 0)
 		j:SetAttribute("Forma", 1)
 		if j:GetAttribute("Colonia") then task.spawn(aparecer, j) end

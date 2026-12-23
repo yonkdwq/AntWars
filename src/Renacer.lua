@@ -1,5 +1,5 @@
 -- LocalScript en StarterPlayerScripts. Pantalla al morir: quién te mató y de qué forma renaces.
--- Solo pide la forma: el servidor guarda la elección, cobra el ADN y decide cuándo sales.
+-- Solo pide la forma: el servidor guarda la elección, cobra el ADN y decide cuándo sales. Sin elegir no renaces.
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local UIS = game:GetService("UserInputService")
@@ -31,11 +31,11 @@ local fila = crear("Frame", { Name = "Fila", Position = UDim2.fromOffset(12, 74)
 crear("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, fila)
 local espera = texto({ Position = UDim2.new(0, 0, 1, -42), Size = UDim2.new(1, 0, 0, 30) }, caja)
 
-local elegida, sale, extra = 1, 0, ""
+local elegida, sale, extra = nil, 0, ""
 local botones = {}
 local function adn() return yo:GetAttribute("ADN") or 0 end
 local function pintar()
-	cuenta.Text = ("Tienes %.2f ADN"):format(adn()) .. extra
+	cuenta.Text = ("Tienes %d ADN"):format(math.floor(adn())) .. extra
 	for n, b in botones do
 		local alcanza = adn() >= Config.precio(n)
 		b.boton.BackgroundColor3 = if n == elegida then Color3.fromRGB(150, 95, 210) else Color3.fromRGB(58, 48, 42)
@@ -75,12 +75,14 @@ Murio.OnClientEvent:Connect(function(asesino, regreso, segundos)
 	if RS:GetAttribute("Fase") == "fin" then return end
 	titulo.Text = if asesino then "Te mató " .. asesino else "Moriste"
 	extra = if regreso > 0 then ("  ·  te regresaron %g de lo que gastaste"):format(regreso) else ""
-	elegida, sale = 1, os.clock() + segundos
+	elegida, sale = nil, os.clock() + segundos
 	gui.Enabled = true
 	pintar()
-	while gui.Enabled and os.clock() < sale do
-		espera.Text = ("Renaces como %s en %d"):format(Config.FORMAS[elegida].nombre, math.ceil(sale - os.clock()))
+	while gui.Enabled do
+		local falta = math.ceil(sale - os.clock())
+		espera.Text = if not elegida then "Elige una forma para renacer"
+			elseif falta > 0 then ("Renaces como %s en %d"):format(Config.FORMAS[elegida].nombre, falta)
+			else "Renaciendo…"
 		task.wait(0.1)
 	end
-	espera.Text = "Renaciendo…"
 end)
