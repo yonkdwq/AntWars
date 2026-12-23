@@ -154,7 +154,7 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "¡Reventar!", texto = "Una vez por vida. Se infla 1.5 s (puedes caminar; si te matan antes, no explota) y truena: 45 / 60 / 80 a la que está pegada y menos a las que están lejos. Deja un charco que frena y quema poquito a las enemigas 3 / 4 / 5 s. Mientras más grande, más radio y más charco. No te mueres: quedas con 20 % de vida, lenta 1.3 s y sin abdomen.",
+		{ nombre = "¡Reventar!", texto = "Una vez por vida. Se infla 1.5 s (puedes caminar; si te matan antes, no explota) y truena: 45 / 60 / 80 a la que está pegada y menos a las que están lejos. Deja un charco que frena y quema poquito a las enemigas 3 / 4 / 5 s. Mientras más grande, más radio y más charco. No te mueres: quedas con 20 % de vida, lenta 2 s y sin abdomen.",
 			espera = 9999, cortada = 2, carga = INFLA, rango = 6,
 			puede = function(A, u)
 				if u.forma == 1 then return false end

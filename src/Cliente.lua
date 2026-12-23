@@ -375,6 +375,14 @@ if soloTactil then
 		aguijon.boton.Position = UDim2.new(1, -194 - corre, 1, -30)
 		botonEvo.Position = UDim2.new(1, if corre > 0 then -180 else -10, 1, -124)
 		if ponerBoton then ponerBoton.Position = UDim2.new(1, -196 - corre, 1, -30) end
+		-- con la pantalla parada no caben al centro: las barras se recorren a la izquierda de MORDER
+		local ancho = gui.AbsoluteSize.X
+		local libre = ancho - 100 - corre - 84 - 10 -- hasta dónde pueden llegar
+		local chica = math.clamp(libre - 8, 0, 190)
+		local mitad = math.clamp(ancho * 0.42, chica, 360) / 2
+		local centro = math.min(ancho / 2, libre - mitad)
+		for _, f in { vidaFondo, adnFondo } do f.UISizeConstraint.MinSize = Vector2.new(chica, 0) end
+		for _, x in { vidaFondo, adnFondo, formaTexto } do x.Position = UDim2.new(0, centro, 1, x.Position.Y.Offset) end
 	end
 	acomodar()
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(acomodar)
