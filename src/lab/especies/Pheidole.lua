@@ -4,7 +4,29 @@ local BRILLO, NOCHE, CLARO = 0xC27A44, 0x241510, 0xD6A062
 -- el cabezazo, por forma: Soldado, Major, Supermajor
 local DANO, EMPUJE = { 32, 45, 60 }, { 30, 36, 42 }
 local AVANCE, TARDA = 7, 0.26 -- lo que se lanza (por escala: 7 = casi 2 cuerpos) y en cuántos segundos
-local ATURDE = 1 -- segundos clavada de cabeza si no le da a nadie
+local ATURDE = 1.5 -- segundos clavada de cabeza si no le da a nadie
+
+local CABEZA = { 0.72, 1.25, 1.6, 1.92 } -- tamaño de la cabeza por forma
+
+-- clavada: el cuerpo parado a 90 grados con la cabeza enterrada en el piso. "sube" depende de qué tan larga es la cabeza
+local function parada(t, sube, giro, lado, pata)
+	return { t, Cuerpo = { 0, sube, -1.6, -90 + giro, lado, 0 }, Cabeza = { 0, 0, 0 }, Mandibulas = 10, Gaster = { -14 - giro, lado, 0 }, Antenas = { -40, 0, 0 }, Patas1 = { pata, 0, 20 }, Patas2 = { -pata, 0, 24 }, Patas3 = { pata, 0, 20 } }
+end
+local poses = {
+	-- echa la cabeza atrás y se avienta con ella por delante
+	cabezazo = { { 0 }, { 0.22, Cuerpo = { 0, 0.4, 0.9, 16, 0, 0 }, Cabeza = { 28, 0, 0 }, Mandibulas = 40, Patas1 = { 20, 0, 0 }, Gaster = { 16, 0, 0 } }, { 0.36, Cuerpo = { 0, 0, -0.9, -10, 0, 0 }, Cabeza = { -22, 0, 0 }, Mandibulas = -4, Gaster = { -22, 0, 0 } }, { 0.7 } },
+}
+for n = 1, 3 do
+	local sube = 1.77 * CABEZA[n + 1] - 0.5
+	-- entra de golpe, se tambalea y patalea en el aire
+	local clavada = { mantiene = true, { 0, Cuerpo = { 0, 0, -0.9, -10, 0, 0 }, Cabeza = { -22, 0, 0 } }, parada(0.14, sube, -8, 0, 0) }
+	for i = 1, 12 do
+		local v = if i % 2 == 0 then 1 else -1
+		table.insert(clavada, parada(0.14 + i * 0.2, sube, v * 3, v * 9 * math.max(0.3, 1 - i * 0.08), v * 26))
+	end
+	poses["clavada" .. n] = clavada
+	poses["levanta" .. n] = { parada(0, sube, 0, 0, 0), { 0.3 } } -- se despega y cae de patas
+end
 
 -- grietas que tiene v (las hace cualquier cabezona al morder)
 local function grietas(v)
@@ -85,12 +107,7 @@ return {
 			if antes == 2 then A.texto(v, "¡AGRIETADA!", Color3.fromRGB(255, 210, 140)) end
 		end
 	end,
-	poses = {
-		-- echa la cabeza atrás y se avienta con ella por delante
-		cabezazo = { { 0 }, { 0.22, Cuerpo = { 0, 0.4, 0.9, 16, 0, 0 }, Cabeza = { 28, 0, 0 }, Mandibulas = 40, Patas1 = { 20, 0, 0 }, Gaster = { 16, 0, 0 } }, { 0.36, Cuerpo = { 0, 0, -0.9, -10, 0, 0 }, Cabeza = { -22, 0, 0 }, Mandibulas = -4, Gaster = { -22, 0, 0 } }, { 0.7 } },
-		-- falló: la cabeza clavada en el piso, el abdomen al aire y las patas pataleando
-		clavada = { mantiene = true, { 0, Cuerpo = { 0, 0, -0.9, -10, 0, 0 }, Cabeza = { -22, 0, 0 } }, { 0.12, Cuerpo = { 0, 0.5, -0.4, -34, 0, 0 }, Cabeza = { -30, 0, 0 }, Gaster = { -26, 0, 0 }, Patas3 = { 30, 0, 0 }, Antenas = { -30, 0, 0 } }, { 0.4, Cuerpo = { 0, 0.5, -0.4, -34, 5, 3 }, Cabeza = { -30, 0, 0 }, Gaster = { -20, 10, 0 }, Patas3 = { 10, 0, 0 } }, { 0.7, Cuerpo = { 0, 0.5, -0.4, -34, -5, -3 }, Cabeza = { -30, 0, 0 }, Gaster = { -28, -10, 0 }, Patas3 = { 34, 0, 0 } }, { 1, Cuerpo = { 0, 0.5, -0.4, -34, 0, 0 }, Cabeza = { -30, 0, 0 }, Gaster = { -24, 0, 0 }, Patas3 = { 12, 0, 0 } } },
-	},
+	poses = poses,
 	fx = {
 		-- rayas oscuras sobre el lomo de la mordida: una por grieta
 		grieta = function(C, p)
@@ -113,6 +130,21 @@ return {
 				end
 			end, function() for _, x in rayas do x.q:Destroy() end end)
 		end,
+		-- estrellitas dando vueltas alrededor de la que quedó clavada
+		mareo = function(C, p)
+			local r = C.raiz(p.modelo)
+			if not r then return end
+			local s, estrellas = p.modelo:GetAttribute("Escala") or 1, {}
+			for i = 1, 5 do estrellas[i] = C.pieza({ Size = Vector3.new(0.45, 0.45, 0.12) * s, Color = Color3.fromRGB(255, 222, 90), Material = Enum.Material.Neon }) end
+			C.cuadros(p.dura, function(k)
+				local rr = C.raiz(p.modelo)
+				if not rr or p.modelo.Humanoid.Health <= 0 then error("ya no") end
+				for i, q in estrellas do
+					local a = k * p.dura * 5 + i / #estrellas * math.pi * 2
+					q.CFrame = CFrame.new(rr.Position + rr.CFrame.LookVector * 1.6 * s + Vector3.new(math.cos(a) * 2.4, 2.6 + math.sin(a * 2) * 0.25, math.sin(a) * 2.4) * s) * CFrame.Angles(0, -a, math.pi / 4)
+				end
+			end, function() for _, q in estrellas do q:Destroy() end end)
+		end,
 		-- rajadas en el piso donde cayó la cabeza
 		rajada = function(C, p)
 			for i = 1, 9 do
@@ -126,7 +158,7 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "Cabezazo", texto = "Se lanza al frente con la cabeza: 32 / 45 / 60 a la primera que tope, y la avienta. Si no le da a nadie, se queda clavada de cabeza y aturdida 1 s.",
+		{ nombre = "Cabezazo", texto = "Se lanza al frente con la cabeza: 32 / 45 / 60 a la primera que tope, y la avienta. Si no le da a nadie, se queda clavada de cabeza y aturdida 1.5 s.",
 			espera = 6, carga = 0.22, ocupa = 1.6, mueve = true, pose = "cabezazo", rango = 8,
 			aviso = function(A, u) A.sonido("cavar", u, 0.6) end,
 			usar = function(A, u, n)
@@ -153,13 +185,14 @@ return {
 				end
 				local pos, serie = A.frente(u, 2.6 * s), u.serie
 				A.estado(u, "aturdida", ATURDE, nil, u)
-				A.pose(u, "clavada")
+				A.pose(u, "clavada" .. n)
+				A.fxPropio(u, "mareo", { modelo = u.modelo, dura = ATURDE })
 				A.fxPropio(u, "rajada", { pos = pos, radio = 1.6 * s })
 				A.fx("polvo", { pos = pos, n = 12, fuerza = 16 })
 				A.sonido("desplome", u, 1.3)
 				A.texto(u, "¡CLAVADA!", Color3.fromRGB(255, 210, 140))
 				task.wait(ATURDE)
-				if A.viva(u) and u.serie == serie then A.pose(u, nil) end
+				if A.viva(u) and u.serie == serie then A.pose(u, "levanta" .. n) end
 			end },
 	},
 }
