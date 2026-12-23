@@ -725,6 +725,7 @@ for n = 1, 2 do
 	local t = letra({ Size = UDim2.new(1, -8, 1, 0), Position = UDim2.fromOffset(4, 0), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 12 }, b)
 	local borde = crear("UIStroke", { Color = BLANCO, Thickness = 2, Transparency = 0.4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
 	b.InputBegan:Connect(function(i)
+		if i.UserInputState ~= Enum.UserInputState.Begin then return end -- un dedo que solo pasa por encima al mover la cámara no cuenta
 		if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then apretar(n, i) end
 	end)
 	botones[n] = { b = b, t = t, borde = borde }
@@ -733,7 +734,7 @@ local recurso = redondo(crear("Frame", { Name = "Recurso", AnchorPoint = Vector2
 local recursoBarra = redondo(crear("Frame", { Size = UDim2.fromScale(0, 1), BorderSizePixel = 0 }, recurso))
 local recursoTexto = letra({ Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 13, ZIndex = 3 }, recurso)
 
-local zafar = redondo(crear("Frame", { Name = "Zafar", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.3), Size = UDim2.fromOffset(300, 34), BackgroundColor3 = OSCURO, BackgroundTransparency = 0.15, BorderSizePixel = 0, Visible = false }, gui))
+local zafar = redondo(crear("Frame", { Name = "Zafar", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.3), Size = UDim2.fromOffset(340, 34), BackgroundColor3 = OSCURO, BackgroundTransparency = 0.15, BorderSizePixel = 0, Visible = false }, gui))
 local zafarBarra = redondo(crear("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(110, 190, 80), BorderSizePixel = 0 }, zafar))
 local zafarTexto = letra({ Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 16, ZIndex = 3 }, zafar)
 
@@ -792,8 +793,14 @@ boton({ Name = "Panel", Text = "PRUEBAS", Size = UDim2.fromOffset(104, 38), Back
 boton({ Name = "Especies", Text = "ESPECIES", Position = UDim2.fromOffset(110, 0), Size = UDim2.fromOffset(104, 38), BackgroundColor3 = Color3.fromRGB(150, 95, 210), TextSize = 14 }, atajos, function() menu.Visible = true end)
 local function ajustar()
 	local era = chico
-	chico = gui.AbsoluteSize.Y < (if tactil then 560 else 500)
+	chico = tactil or gui.AbsoluteSize.Y < 500 -- en tablet también: abierto tapa donde va el pulgar que camina
 	if chico ~= era then abierta = not chico end
+	if tactil then
+		-- en tablet el botón de saltar de Roblox es más grande y queda donde irían estos: se recorren a su izquierda
+		local tablet = math.min(gui.AbsoluteSize.X, gui.AbsoluteSize.Y) > 500
+		botones[1].b.Position = if tablet then UDim2.new(1, -194, 1, -122) else UDim2.new(1, -102, 1, -122)
+		botones[2].b.Position = if tablet then UDim2.new(1, -284, 1, -122) else UDim2.new(1, -16, 1, -100)
+	end
 	acomodar()
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajustar)
@@ -836,7 +843,7 @@ local function detalle(id)
 	local n = 0
 	local function pon(o) n += 1 o.LayoutOrder = n o.ZIndex = 22 return o end
 	-- la hormiga dando vueltas
-	local vista = pon(redondo(crear("ViewportFrame", { Size = UDim2.new(1, 0, 0, if chico then 72 else 190), BackgroundColor3 = Color3.fromRGB(88, 104, 76), BorderSizePixel = 0, Ambient = Color3.fromRGB(150, 150, 150), LightColor = Color3.fromRGB(255, 245, 225), LightDirection = Vector3.new(-1, -1.5, -0.6) }, lado), 10))
+	local vista = pon(redondo(crear("ViewportFrame", { Size = UDim2.new(1, 0, 0, if gui.AbsoluteSize.Y < 560 then 72 else 190), BackgroundColor3 = Color3.fromRGB(88, 104, 76), BorderSizePixel = 0, Ambient = Color3.fromRGB(150, 150, 150), LightColor = Color3.fromRGB(255, 245, 225), LightDirection = Vector3.new(-1, -1.5, -0.6) }, lado), 10))
 	local zona = workspace.Mundo:FindFirstChild("Pruebas")
 	local original = zona and zona.Museo:FindFirstChild(id)
 	if original then
@@ -948,7 +955,7 @@ task.spawn(function()
 		if z then
 			local lleva, meta = z:match("^(%d+)|(%d+)$")
 			zafarBarra.Size = UDim2.fromScale(math.clamp(tonumber(lleva) / tonumber(meta), 0, 1), 1)
-			zafarTexto.Text = ("¡PICA RÁPIDO PARA ZAFARTE!  %s / %s"):format(lleva, meta)
+			zafarTexto.Text = (if tactil then "¡TOCA RÁPIDO PARA ZAFARTE!" else "¡PICA RÁPIDO PARA ZAFARTE!") .. `  {lleva} / {meta}`
 		end
 		local p = yo:GetAttribute("RivalPelea")
 		pelea.Text = if p then "Rival: peleando" else "Rival: quieta (toca para pelear)"
