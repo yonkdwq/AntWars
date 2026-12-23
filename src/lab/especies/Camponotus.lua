@@ -2,8 +2,9 @@
 local NEGRO, CAFE, CANELA, OSCURO = 0x2B211E, 0x4A2F24, 0x8A5230, 0x1A1413
 -- por forma: Soldado, Major, Supermajor
 local DANO = { 14, 20, 28 }
-local AGUANTA, CLICS = 2, 8 -- segundos que la trae cargando, y clics con los que se zafa (cuentan 5 por segundo)
-local FRENO = 0.35 -- velocidad que pierde mientras carga
+local APRIETA = { 2, 3, 4 } -- vida por segundo que le quita mientras la carga
+local AGUANTA, CLICS = 3, 12 -- segundos que la trae cargando, y clics con los que se zafa (cuentan 5 por segundo)
+local FRENO = 0.2 -- velocidad que pierde mientras carga
 local ATINA, FALLA = 9, 4 -- segundos de recarga
 
 return {
@@ -61,7 +62,7 @@ return {
 		alzar = { mantiene = true, { 0, Cuerpo = { 0, 0, -1, -8, 0, 0 }, Cabeza = { -10, 0, 0 }, Mandibulas = 20 }, { 0.2, Cuerpo = { 0, 0.4, 0, 14, 0, 0 }, Cabeza = { 30, 0, 0 }, Mandibulas = 22, Antenas = { 30, 0, 0 }, Gaster = { 12, 0, 0 } } },
 	},
 	habilidades = {
-		{ nombre = "Alzar", texto = "Muerde (14 / 20 / 28), alza a la enemiga con la cabeza y se la lleva hasta 2 s; tú sigues caminando, más lento. La Soldado puede con obreras y soldados; la Major, también con majors; la Supermajor, con todas. Ella puede morderte, y se zafa con 8 clics.",
+		{ nombre = "Alzar", texto = "Muerde (14 / 20 / 28), alza a la enemiga con la cabeza y se la lleva hasta 3 s, apretándola (2 / 3 / 4 de vida por segundo); tú sigues caminando, un poco más lento. La Soldado puede con obreras y soldados; la Major, también con majors; la Supermajor, con todas. Ella puede morderte, y se zafa con 12 clics.",
 			espera = ATINA, carga = 0.25, ocupa = AGUANTA + 0.6, pose = "mordisco", rango = 6,
 			cuando = function(A, u) return u.blanco ~= nil and u.blanco.forma <= u.forma end,
 			usar = function(A, u, n)
@@ -76,6 +77,13 @@ return {
 				end
 				A.pose(u, "alzar")
 				local serie = u.serie
+				task.spawn(function()
+					task.wait(0.5)
+					while A.viva(u) and A.viva(v) and v.agarre and v.agarre.de == u do
+						A.danar(u, v, APRIETA[n], nil, { tic = true, empuje = 0 })
+						task.wait(1)
+					end
+				end)
 				local cargo = A.agarrar(u, v, AGUANTA, CLICS, FRENO)
 				if A.viva(u) and u.serie == serie then A.pose(u, nil) end
 				return if cargo then ATINA else FALLA

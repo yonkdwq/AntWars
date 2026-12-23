@@ -27,7 +27,7 @@ Lo que dijo la persona dueña al probarlas. Lo de **Trece aprobadas** ya está p
 | Formica | Chorro recto, buen alcance, muerde flojo y poca vida | 42 studs (antes 30: 23 dic, yona lo sintió corto); balance por casta pendiente |
 | Bala (Paraponera) | Cargar la mandíbula y a carga llena picar 1, 2 o 3 veces | 1.5 s de carga, aguanta 2 s |
 | Cephalotes | Le gustó la puerta, dudó de la embestida | Solo puerta de 3, 4 o 5 s, sin embestida |
-| Camponotus | Agarra alzando la cabeza, máximo por casta, se puede mover | 2 s u 8 clics |
+| Camponotus | Agarra alzando la cabeza, máximo por casta, se puede mover | 3 s o 12 clics (antes 2 s u 8; 23 dic yona la sintió corta), aprieta 2, 3 o 4 de vida por segundo y camina 20 % más lento |
 | Tejedora (Oecophylla) | Seda que pega al piso y se rompe con clics | 1, 1.5 o 2 s. Alcance 28 studs (antes 20: 23 dic, yona lo sintió corto) |
 | Legionaria (Eciton) | Apoyo sin mejora grande | 20 % de velocidad 3 s a 2, 3 o 4 aliadas |
 | Lasius | Un pulgón que las enemigas pueden matar, no en la sala de la reina | Aguanta 2, 3 o 4 mordidas; guarda 1, 2 o 3 gotas |
