@@ -258,6 +258,32 @@ function A.colar(u, si)
 	end
 	local c = u.modelo:FindFirstChild("Casco")
 	if c then c.CanCollide = not si end
+	u.vezColar = (u.vezColar or 0) + 1
+end
+-- la otra hormiga con la que está encimada, o nil
+local function encimada(u)
+	for _, v in P.unidades do
+		if v ~= u and v.lab and not v.muerta and v.raiz.Parent then
+			local d = v.raiz.Position - u.raiz.Position
+			if math.abs(d.Y) < 3 * (A.escala(u) + A.escala(v)) and (d * PLANO).Magnitude < 1.5 * (A.radio(u) + A.radio(v)) then return v end
+		end
+	end
+	return nil
+end
+-- vuelve a chocar con las demás hasta que ya no esté encimada con ninguna: si no, el choque la deja parada encima
+function A.separar(u)
+	local vez, serie, fin = u.vezColar, u.serie, ahora() + 2
+	task.spawn(function()
+		task.wait(0.15)
+		while A.viva(u) and u.vezColar == vez and u.serie == serie and ahora() < fin do
+			local v = encimada(u)
+			if not v then break end
+			local d = (u.raiz.Position - v.raiz.Position) * PLANO
+			A.mover(u, (if d.Magnitude > 0.3 then d.Unit else A.mira(u)) * 14 + Vector3.new(0, math.min(0, u.raiz.AssemblyLinearVelocity.Y), 0), 0.15)
+			task.wait(0.15)
+		end
+		if u.raiz.Parent and u.vezColar == vez and u.serie == serie then A.colar(u, false) end
+	end)
 end
 
 ---------------------------------------------------------------- efectos y poses
@@ -427,8 +453,8 @@ function liberar(v)
 	if v.raiz.Parent then
 		v.raiz.Massless = false
 		v.hum.PlatformStand = false
-		A.colar(v, false)
 		if not v.raiz.Anchored then v.raiz:SetNetworkOwner(v.jugador) end
+		A.separar(v)
 	end
 	if g.de.raiz.Parent then
 		g.de.raiz.RootPriority = 0
@@ -599,7 +625,7 @@ local function vestir(u, forma)
 	u.modelo:SetAttribute("Pose", nil)
 	u.modelo:SetAttribute("Escondida", nil) -- si cambió de especie estando invisible
 	Cuerpos.agrupar(u.modelo, u.colonia, forma)
-	u.estados, u.mem, u.esperas, u.zafe = {}, {}, {}, nil
+	u.estados, u.mem, u.esperas, u.zafe, u.duroHasta = {}, {}, {}, nil, nil
 	if u.jugador then u.jugador:SetAttribute("LabZafar", nil) end
 	u.hum.MaxHealth = u.f.vida
 	u.hum.Health = u.f.vida

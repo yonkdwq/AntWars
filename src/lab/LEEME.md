@@ -91,7 +91,7 @@ Campos extra, todos opcionales:
 
 **Controlar:** `A.atrapar(v, estado, segs, clics, u)` (se zafa picando), `A.agarrar(u, v, segs, clics, freno)` (la carga en las mandíbulas y espera a que termine), `A.aventar(u, v, dir, fuerza, alto, segs)` (aventón que respeta la inmunidad), `A.presa(v)`, `A.tapada(v, desdePos)`. Regresan false si no entró.
 
-**Otras:** `A.colar(u, true)` (atraviesa hormigas, no muros), `A.muro(u, dir, largo)` (distancia al muro o nil), `A.zonaReina(pos)`, `A.recargar(u, n, segs)`.
+**Otras:** `A.colar(u, true)` (atraviesa hormigas, no muros; para terminar usa `A.separar(u)`, que espera a que no esté encimada), `A.muro(u, dir, largo)` (distancia al muro o nil), `A.zonaReina(pos)`, `A.recargar(u, n, segs)`.
 
 **Tiempo:** `if not A.esperar(u, segs) then return end`, `A.durante(u, dura, paso, fn)`, `A.ocupar(u, segs)` (no puede morder).
 

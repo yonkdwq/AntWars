@@ -181,7 +181,7 @@ return {
 				A.quitar(u, "rodando")
 				A.mostrar(u, "Pata", true)
 				if not A.viva(u) then return end
-				if not u.agarre then A.colar(u, false) end
+				if not u.agarre then A.separar(u) end
 				A.pose(u, "desenrollar")
 				A.fx("polvo", { pos = A.frente(u, 2 * s), n = 12, fuerza = 18 })
 				A.sonido("caida", u, 0.8)

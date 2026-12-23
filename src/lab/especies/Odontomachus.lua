@@ -9,6 +9,22 @@ local DANO, LANZA = { 28, 38, 50 }, { 44, 48, 52 }
 local ATINA, FALLA = 6, 4 -- segundos de recarga
 local ESTRELLA = 25 -- extra de la Supermajor si la estrella contra un muro
 
+-- la primera enemiga en el camino entre "antes" y las puntas de las pinzas. Mira todo el tramo: en un brinco se avanza mucho entre una revisión y otra
+local function enCamino(A, u, antes, dir)
+	local s, pos = A.escala(u), A.pos(u)
+	local largo = math.max(0, A.plano(pos - antes):Dot(dir)) + 3.6 * s
+	local mejor, cerca
+	for _, v in A.enemigos(u, pos, largo + 3 * s) do
+		local d = A.pos(v) - antes
+		local avance = A.plano(d):Dot(dir)
+		local lado = (A.plano(d) - dir * avance).Magnitude
+		if avance > 0 and avance < largo + A.radio(v) and lado < 1.6 * s + A.radio(v) and math.abs(d.Y) < 6 * s and (not cerca or avance < cerca) then
+			mejor, cerca = v, avance
+		end
+	end
+	return mejor
+end
+
 -- solo la Supermajor: si la que aventó pega contra un muro, le duele otra vez
 local function estrellar(A, u, v, dir)
 	task.spawn(function()
@@ -123,27 +139,30 @@ return {
 			espera = ATINA, carga = 0.12, ocupa = 0.8, mueve = true, pose = "brinco", rango = 17,
 			aviso = function(A, u) A.sonido("aguijon", u, 0.6) end,
 			usar = function(A, u, n)
-				local s, presa = A.escala(u), nil
+				local presa
 				local serie = u.serie
 				A.ocupar(u, TARDA + 0.1)
 				A.fx("polvo", { pos = A.pies(u), n = 8 })
 				A.sonido("cavar", u, 1.4)
+				local dir, antes = A.mira(u), A.pos(u)
+				A.colar(u, true) -- no se queda parada encima de nadie; los muros sí la paran
 				A.saltar(u, A.frente(u, LARGO[n]), TARDA)
 				A.durante(u, TARDA + 0.08, 0.03, function()
-					presa = A.enCono(u, 3.6 * s, 110)[1]
+					presa = enCamino(A, u, antes, dir)
+					antes = A.pos(u)
 					return presa ~= nil or A.presa(u)
 				end)
+				if u.serie == serie and not u.agarre then A.separar(u) end
 				if not A.viva(u) or u.serie ~= serie then return end
 				if not presa or A.presa(u) then
 					A.pose(u, nil)
 					return FALLA
 				end
-				A.mover(u, Vector3.zero, 0.08)
+				A.mover(u, dir * -16 - Vector3.new(0, 12, 0), 0.2) -- el chasquido la echa para atrás, como a las de verdad
 				A.pose(u, "cerron")
 				A.fxPropio(u, "chasquido", { modelo = u.modelo, fuerza = 1.2 })
 				A.sonido("morder", u, 0.5)
 				A.sonido("golpe", presa, 0.6)
-				local dir = A.mira(u)
 				A.fx("estallido", { pos = A.pos(presa), color = MARFIL, n = 10, fuerza = 26, tam = 0.4 })
 				A.danar(u, presa, DANO[n], "¡CHASQUIDO!", { empuje = 0 })
 				if A.aventar(u, presa, dir, LANZA[n], 26, 0.35) and n == 3 then estrellar(A, u, presa, dir) end

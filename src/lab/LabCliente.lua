@@ -376,6 +376,32 @@ task.spawn(function()
 	local ok, c = pcall(function() return require(yo:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule", 10)):GetControls() end)
 	if ok then controles = c end
 end)
+-- hacia dónde pide ir la persona: X a la derecha, Z hacia atrás (igual que GetMoveVector).
+-- El PlayerModule nuevo ya no trae GetControls: usa un InputAction que se llama MoveAction
+local accion
+task.spawn(function()
+	while not controles and not accion do
+		for _, donde in { yo, game:GetService("StarterPlayer") } do
+			local a = donde:FindFirstChild("MoveAction", true)
+			if a and a:IsA("InputAction") then accion = a break end
+		end
+		task.wait(1)
+	end
+end)
+local TECLAS = { [Enum.KeyCode.W] = { 0, -1 }, [Enum.KeyCode.Up] = { 0, -1 }, [Enum.KeyCode.S] = { 0, 1 }, [Enum.KeyCode.Down] = { 0, 1 }, [Enum.KeyCode.A] = { -1, 0 }, [Enum.KeyCode.D] = { 1, 0 } }
+local function pideMover()
+	local v = if controles then controles:GetMoveVector() else Vector3.zero
+	if v.Magnitude < 0.1 and accion then
+		local e = accion:GetState()
+		if typeof(e) == "Vector2" then v = Vector3.new(e.X, 0, -e.Y) end
+	end
+	if v.Magnitude < 0.1 and not UIS:GetFocusedTextBox() then
+		for tecla, d in TECLAS do
+			if UIS:IsKeyDown(tecla) then v += Vector3.new(d[1], 0, d[2]) end
+		end
+	end
+	return v
+end
 local rumbo
 RunService:BindToRenderStep("LabRodar", Enum.RenderPriority.Input.Value + 5, function(dt)
 	local m = yo.Character
@@ -386,7 +412,7 @@ RunService:BindToRenderStep("LabRodar", Enum.RenderPriority.Input.Value + 5, fun
 		local d = r.CFrame.LookVector * Vector3.new(1, 0, 1)
 		rumbo = if d.Magnitude > 0.05 then d.Unit else Vector3.zAxis
 	end
-	local pide = if controles then controles:GetMoveVector() else Vector3.zero
+	local pide = pideMover()
 	if pide.Magnitude > 0.1 then
 		local mira = workspace.CurrentCamera.CFrame.LookVector * Vector3.new(1, 0, 1)
 		if mira.Magnitude > 0.05 then
