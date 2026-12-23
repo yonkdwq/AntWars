@@ -898,6 +898,7 @@ end
 local ROLES = { Tanque = 0x5B7FC7, Cazadora = 0xC7503F, Asesina = 0x8A4FC0, Apoyo = 0x4FAE6A, Tiradora = 0xC9A227, Invocadora = 0xB8683A, Control = 0x3FA7A0 }
 local puestos = {} -- muñecos que renacen: { crear = function, u }
 
+local INICIO = { Vector3.new(0, 0, 40), Vector3.new(-190, 0, 34) } -- por bando: rojas y negras
 local function armarArena()
 	zona = Instance.new("Folder")
 	zona.Name = "Pruebas"
@@ -927,6 +928,11 @@ local function armarArena()
 	a.Size = Vector3.new(8, 1, 8)
 	a.CFrame = CFrame.lookAt(C + Vector3.new(0, 1, 40), C + Vector3.new(0, 1, 0))
 	a.Parent = zona
+	-- las negras aparecen del otro lado, junto a sus propios muñecos: así nadie las espera al renacer
+	local b = a:Clone()
+	b.Name = "AparicionPruebas2"
+	b.CFrame = CFrame.lookAt(C + INICIO[2] + Vector3.new(0, 1, 0), C + INICIO[2] + Vector3.new(0, 1, -40))
+	b.Parent = zona
 
 	-- museo: una de cada especie sobre su piedra
 	museo = Instance.new("Folder")
@@ -987,7 +993,7 @@ local function ponerMunecos()
 	puesto({ colonia = 2, ia = "vuelve", forma = 4, vida = 20000, costal = true, pos = Vector3.new(-80, 0, -20) })
 	letrero(Vector3.new(-80, 18, -20), "COSTAL", "no se muere: mide tu daño")
 	for i = 1, 4 do puesto({ colonia = 1, ia = "vuelve", forma = i, herida = true, pos = Vector3.new(-100 + i * 13, 0, 40), mira = -Vector3.zAxis }) end
-	letrero(Vector3.new(-68, 14, 40), "ALIADAS HERIDAS", "para curar y dar mejoras")
+	letrero(Vector3.new(-68, 14, 40), "ROJAS HERIDAS", "para curar y dar mejoras")
 	rivalPuesto = puesto({ colonia = 2, ia = "pelea", esRival = true, pos = Vector3.new(0, 0, -130), especie = function() return rivalEspecie end, forma = function() return rivalForma end })
 	letrero(Vector3.new(0, 18, -130), "TU RIVAL", "elígela y ponla a pelear desde el menú", 0, 95)
 	puesto({ colonia = 2, reina = true, tam = 3, forma = 4, vida = 4000, costal = true, nombre = "la reina enemiga", pos = Vector3.new(110, 0, -125) })
@@ -1007,7 +1013,19 @@ local function avisarRival()
 	end
 end
 
-function Lab.preparar()
+-- lo mismo para practicar, pero visto desde las negras. Solo se pone si alguien está en ese bando
+local conNegras = false
+local function ponerNegras()
+	conNegras = true
+	for f = 1, 4 do puesto({ colonia = 1, ia = "vuelve", forma = f, pos = Vector3.new(-190 + (f - 2.5) * 20, 0, -14) }) end
+	letrero(Vector3.new(-190, 14, -14), "MUÑECOS DE LAS NEGRAS", "una de cada forma: no pelean")
+	puesto({ colonia = 1, ia = "vuelve", forma = 4, vida = 20000, costal = true, pos = Vector3.new(-130, 0, -20) })
+	letrero(Vector3.new(-130, 18, -20), "COSTAL DE LAS NEGRAS", "no se muere: mide tu daño")
+	for i = 1, 4 do puesto({ colonia = 2, ia = "vuelve", forma = i, herida = true, pos = Vector3.new(-222 + i * 13, 0, 62), mira = -Vector3.zAxis }) end
+	letrero(Vector3.new(-190, 14, 62), "NEGRAS HERIDAS", "para curar y dar mejoras")
+end
+
+function Lab.preparar(colonia)
 	if not zona or not zona:IsDescendantOf(workspace) then
 		table.clear(puestos)
 		armarArena()
@@ -1016,11 +1034,12 @@ function Lab.preparar()
 	for _, u in P.unidades do if u.tipo == "maniqui" and not u.cria then hay = true end end
 	if not hay then
 		table.clear(puestos)
-		rivalPelea = false
+		rivalPelea, conNegras = false, false
 		ponerMunecos()
 	end
+	if colonia == 2 and not conNegras then ponerNegras() end
 	avisarRival()
-	return zona.AparicionPruebas
+	return if colonia == 2 then zona.AparicionPruebas2 else zona.AparicionPruebas
 end
 
 -- 6 contra 6, especies al azar
@@ -1049,7 +1068,7 @@ local function hacerBatalla(jugador)
 			local n = { 0, 0 }
 			for c = 1, 2 do for _, u in bandos[c] do if A.viva(u) then n[c] += 1 end end end
 			if n[1] == 0 or n[2] == 0 then
-				if jugador.Parent then P.Aviso:FireClient(jugador, "¡Te aviso! Ganaron las " .. (if n[1] > 0 then "aliadas" else "enemigas"), Color3.fromRGB(255, 215, 120)) end
+				if jugador.Parent then P.Aviso:FireClient(jugador, "¡Te aviso! Ganaron las " .. (if n[1] > 0 then "rojas" else "negras"), Color3.fromRGB(255, 215, 120)) end
 				break
 			end
 		end
@@ -1099,6 +1118,21 @@ local function turnoRival()
 	cambioRival = ahora()
 	return true
 end
+local function alInicio(jugador)
+	local p = C + (INICIO[jugador:GetAttribute("Colonia")] or INICIO[1]) + Vector3.new(0, 6, 0)
+	jugador.Character:PivotTo(CFrame.lookAt(p, p - Vector3.zAxis * 40))
+end
+-- se pasa al otro bando para pelear contra las demás personas (o para dejar de hacerlo)
+local function cambiarBando(jugador, u)
+	if ahora() - (u.cambioBando or -9) < 3 then return end
+	u.cambioBando = ahora()
+	u.colonia = 3 - u.colonia
+	u.modelo:SetAttribute("Colonia", u.colonia)
+	jugador:SetAttribute("Colonia", u.colonia)
+	jugador.RespawnLocation = Lab.preparar(u.colonia)
+	Lab.vestirJugador(jugador, u, u.forma)
+	alInicio(jugador)
+end
 local function pedir(jugador, que, v)
 	local u = jugador.Character and P.unidades[jugador.Character]
 	if not u or not u.prueba or not P.jugando() then return end
@@ -1142,7 +1176,8 @@ local function pedir(jugador, que, v)
 		-- a un lado del campo, para verla o meterte
 		if A.viva(u) then jugador.Character:PivotTo(CFrame.lookAt(C + Vector3.new(-62, 8, -125), C + Vector3.new(-115, 6, -125))) end
 	elseif que == "inicio" and A.viva(u) then
-		jugador.Character:PivotTo(CFrame.lookAt(C + Vector3.new(0, 6, 40), C + Vector3.new(0, 6, 0)))
+		alInicio(jugador)
+	elseif que == "bando" and A.viva(u) then cambiarBando(jugador, u)
 	elseif que == "museo" and A.viva(u) then
 		jugador.Character:PivotTo(CFrame.lookAt(C + Vector3.new(0, 6, 68), C + Vector3.new(0, 6, 100)))
 	end

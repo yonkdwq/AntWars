@@ -754,13 +754,6 @@ local function filaFormas(que)
 	return fila
 end
 local misFormas = filaFormas("forma")
-local sinEsperas = boton({ Name = "SinEsperas", Text = "", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO) }, caja, function() Pide:FireServer("sinEsperas") end)
-boton({ Name = "Curar", Text = "Curarme", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO) }, caja, function() Pide:FireServer("curar") end)
--- solo sale con la espinosa: para comparar los dos arranques de la rodada
-local arranque = boton({ Name = "Arranque", Text = "", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO), Visible = false }, caja, function() Pide:FireServer("arranque") end)
-local rivalTexto = letra({ LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, 18), Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = Color3.fromRGB(255, 205, 110) }, caja)
-filaFormas("rivalForma")
-local pelea = boton({ Name = "Rival", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO) }, caja, function() Pide:FireServer("rival") end)
 -- al viajar, la cámara queda detrás de la hormiga y no viendo al lado contrario
 local function viajar(donde)
 	Pide:FireServer(donde)
@@ -769,6 +762,14 @@ local function viajar(donde)
 		if r then workspace.CurrentCamera.CFrame = CFrame.lookAt(r.Position - r.CFrame.LookVector * 16 + Vector3.new(0, 8, 0), r.Position) end
 	end)
 end
+local bando = boton({ Name = "Bando", Text = "", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO) }, caja, function() viajar("bando") end)
+local sinEsperas = boton({ Name = "SinEsperas", Text = "", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO) }, caja, function() Pide:FireServer("sinEsperas") end)
+boton({ Name = "Curar", Text = "Curarme", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO) }, caja, function() Pide:FireServer("curar") end)
+-- solo sale con la espinosa: para comparar los dos arranques de la rodada
+local arranque = boton({ Name = "Arranque", Text = "", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO), Visible = false }, caja, function() Pide:FireServer("arranque") end)
+local rivalTexto = letra({ LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, 18), Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = Color3.fromRGB(255, 205, 110) }, caja)
+filaFormas("rivalForma")
+local pelea = boton({ Name = "Rival", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO) }, caja, function() Pide:FireServer("rival") end)
 boton({ Name = "Batalla", Text = "Batalla 6 contra 6 al azar", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO), BackgroundColor3 = Color3.fromRGB(160, 90, 40) }, caja, function() viajar("batalla") end)
 do
 	local fila = crear("Frame", { LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO), BackgroundTransparency = 1 }, caja)
@@ -934,6 +935,9 @@ task.spawn(function()
 			end
 		end
 		for n = 1, 4 do misFormas["Forma" .. n].BackgroundColor3 = if n == forma then Color3.fromRGB(80, 150, 75) else CAFE end
+		local roja = yo:GetAttribute("Colonia") == 1
+		bando.Text = if roja then "Bando: ROJAS (cambiar)" else "Bando: NEGRAS (cambiar)"
+		bando.BackgroundColor3 = if roja then Color3.fromRGB(165, 55, 40) else Color3.fromRGB(45, 45, 52)
 		local s = yo:GetAttribute("LabSinEsperas")
 		sinEsperas.Text = if s then "Sin esperas: SÍ" else "Sin esperas: no"
 		sinEsperas.BackgroundColor3 = if s then Color3.fromRGB(80, 150, 75) else CAFE

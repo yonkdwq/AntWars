@@ -125,7 +125,7 @@ local function alMorir(u)
 	local valor = if u.tipo == "bicho" then u.valor elseif u.forma then Config.ADN_MATAR[u.forma] else Config.ADN_REINA
 	local reina = reinas[3 - u.colonia]
 	if asesino and u.tipo ~= "bicho" and u.tipo ~= "reina" and reina and (reina.raiz.Position - u.raiz.Position).Magnitude < 60 then valor += Config.ADN_DEFENSA end
-	if asesino and asesino.Parent and (u.tipo == "bot" or u.tipo == "jugador") then asesino.leaderstats.Bajas.Value += 1 end
+	if asesino and asesino.Parent and (u.tipo == "bot" or u.tipo == "jugador") and not u.prueba then asesino.leaderstats.Bajas.Value += 1 end
 	for quien, cuando in u.golpes do
 		if quien.jugador and quien.jugador.Parent and os.clock() - cuando < 15 then
 			if quien.jugador == asesino then
@@ -415,7 +415,7 @@ function aparecer(jugador)
 	jugador:SetAttribute("Carga", false)
 	local sitio = dondeNacer(colonia)
 	local prueba = jugador:GetAttribute("Pruebas") == true
-	jugador.RespawnLocation = if prueba then Lab.preparar() else workspace.Mapa["Aparicion" .. (if sitio > 1 then sitio .. "_" else "") .. colonia]
+	jugador.RespawnLocation = if prueba then Lab.preparar(colonia) else workspace.Mapa["Aparicion" .. (if sitio > 1 then sitio .. "_" else "") .. colonia]
 	jugador:LoadCharacter()
 	local modelo = jugador.Character
 	if not modelo then return end
@@ -508,7 +508,13 @@ Elegir.OnServerEvent:Connect(function(jugador, c, pruebas)
 		if not jugador:GetAttribute("PuedeProbar") then return end
 		jugador:SetAttribute("Pruebas", true)
 		jugador:SetAttribute("Forma", 2) -- para tener el aguijón desde el principio
-		jugador:SetAttribute("Colonia", c)
+		-- se reparten solas en los dos bandos para que se puedan pegar; ahí mismo hay un botón para cambiarse
+		local cuantas = { 0, 0 }
+		for _, j in Players:GetPlayers() do
+			local suya = j ~= jugador and j:GetAttribute("Pruebas") and j:GetAttribute("Colonia")
+			if suya then cuantas[suya] += 1 end
+		end
+		jugador:SetAttribute("Colonia", if cuantas[2] < cuantas[1] then 2 else 1)
 		if jugando then aparecer(jugador) end
 		return
 	end

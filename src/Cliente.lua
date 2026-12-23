@@ -473,6 +473,17 @@ local function ponerNombre(m, d)
 	d.nombreForma = texto({ Position = UDim2.fromOffset(0, 18), Size = UDim2.new(1, 0, 0, 14), TextSize = 12, TextStrokeTransparency = 0.4 }, d.nombreGui)
 end
 
+-- en la zona de pruebas alguien se puede cambiar de bando: su letrero, o todos si eres tú, cambian de color
+local function repintar(m, d)
+	for _, g in { d.vidaGui, d.nombreGui, m:FindFirstChild("Letrero") } do g:Destroy() end
+	d.vida, d.vidaGui, d.nombreGui, d.nombreForma = nil, nil, nil, nil
+	d.colonia = m:GetAttribute("Colonia")
+	ponerVida(m, d)
+end
+yo:GetAttributeChangedSignal("Colonia"):Connect(function()
+	for m, d in cuerpos do if m.Parent then repintar(m, d) end end
+end)
+
 task.spawn(function()
 	while true do
 		for _, m in CollectionService:GetTagged("Hormiga") do
@@ -485,10 +496,12 @@ task.spawn(function()
 						n.mordida = m:GetAttribute("Mordida")
 						n.piquetes = m:GetAttribute("Aguijon")
 						if d then n.vida, n.vidaGui, n.nombreGui, n.nombreForma = d.vida, d.vidaGui, d.nombreGui, d.nombreForma else ponerVida(m, n) end
+						n.colonia = m:GetAttribute("Colonia")
 						cuerpos[m] = n
 						d = n
 					end
 				end
+				if d and d.colonia ~= m:GetAttribute("Colonia") then repintar(m, d) end
 				if d and d.vidaGui then
 					if not d.nombreGui then ponerNombre(m, d) end
 					-- al crecer, los letreros suben con ella
