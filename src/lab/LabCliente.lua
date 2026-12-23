@@ -819,7 +819,7 @@ local function detalle(id)
 	end
 	if e.pasiva then parrafo("PASIVA  ·  " .. e.pasiva.nombre .. "\n" .. e.pasiva.texto, { TextSize = 14 }) end
 	for i, h in e.habilidades or {} do
-		parrafo(("%s  ·  %s   (%s s, desde %s)\n%s"):format(teclas[i], h.nombre:upper(), tostring(h.espera or 6), BASE[h.desde or i + 1].nombre, h.texto), { TextSize = 14, TextColor3 = if i == 1 then Color3.fromRGB(215, 235, 255) else Color3.fromRGB(255, 215, 190) })
+		parrafo(("%s  ·  %s   (%s, desde %s)\n%s"):format(teclas[i], h.nombre:upper(), if (h.espera or 6) > 900 then "una vez por vida" else `{h.espera or 6} s`, BASE[h.desde or i + 1].nombre, h.texto), { TextSize = 14, TextColor3 = if i == 1 then Color3.fromRGB(215, 235, 255) else Color3.fromRGB(255, 215, 190) })
 	end
 	if e.real then parrafo("EN LA VIDA REAL\n" .. e.real, { TextSize = 13, TextColor3 = Color3.fromRGB(190, 215, 175) }) end
 	parrafo("TUS VOTOS (tócalo y copia con Ctrl+A, Ctrl+C)", { TextSize = 12, TextColor3 = Color3.fromRGB(170, 160, 150) })

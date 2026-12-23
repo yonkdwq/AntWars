@@ -320,14 +320,37 @@ local function rampas(adorno)
 			end
 			invisible(Vector3.new(ancho, 5, 2.6 * B), CFrame.lookAt(b, b + dir) * CFrame.new(0, -2.48, -1.3 * B))
 			-- borde liso junto a cada pared: quien sube pegado se desliza en vez de atorarse en los cubos.
+			-- Solo donde de verdad hay pared: donde la rampa se abre a los cuartos quedaba un muro invisible en el aire
+			local rumbo = CFrame.lookAt(a, b)
+			local function hayPared(p, x)
+				local centro = p - derecha * x
+				for _, alto in { 2.5, 6 } do
+					local t = workspace:Raycast(centro + Vector3.new(0, alto, 0), derecha * math.sign(x) * (math.abs(x) + 7), vistos)
+					if not t then return false end
+				end
+				return true
+			end
+			-- "alto" y "sube": medida del borde y cuánto queda su centro sobre la línea de p0 a p1
+			local function borde(p0, p1, alto, sube)
+				local tramos = math.max(1, math.round((p1 - p0).Magnitude / 3))
+				local inicio
+				for n = 1, tramos + 1 do
+					local p = p0:Lerp(p1, (n - 0.5) / tramos)
+					local pared = n <= tramos and hayPared(p, (p - a):Dot(derecha))
+					if pared and not inicio then inicio = n - 1 end
+					if not pared and inicio then
+						local q0, q1 = p0:Lerp(p1, inicio / tramos), p0:Lerp(p1, (n - 1) / tramos)
+						invisible(Vector3.new(2, alto, (q1 - q0).Magnitude), CFrame.lookAt(q0:Lerp(q1, 0.5), q1) * CFrame.new(0, sube, 0))
+						inicio = nil
+					end
+				end
+			end
 			for _, lado in { -1, 1 } do
-				local x = lado * ((r.medio - 0.5) * B + 1)
-				invisible(Vector3.new(2, 11, (b - a).Magnitude - 5.2 * B), CFrame.lookAt(a:Lerp(b, 0.5), b) * CFrame.new(x, 2.5, -1.3 * B))
+				local x, largo = lado * ((r.medio - 0.5) * B + 1), (b - a).Magnitude
+				borde(rumbo * Vector3.new(x, 0, -3.9 * B), rumbo * Vector3.new(x, 0, 1.3 * B - largo), 11, 2.5)
 				-- y en la base, en diagonal, siguiendo el embudo
-				local rumbo = CFrame.lookAt(a, b)
 				-- si es "abierta" va corta y a 45 grados: deja libre la vuelta hacia los cuartos
-				local p0, p1 = rumbo * (if r.abierta then Vector3.new(x + lado * 1.1 * B, 4, -2.8 * B) else Vector3.new(x + lado * 1.7 * B, 4, 0)), rumbo * Vector3.new(x - lado * 0.4, 4, -4 * B)
-				invisible(Vector3.new(2, 8, (p1 - p0).Magnitude), CFrame.lookAt(p0:Lerp(p1, 0.5), p1))
+				borde(rumbo * (if r.abierta then Vector3.new(x + lado * 1.1 * B, 0, -2.8 * B) else Vector3.new(x + lado * 1.7 * B, 0, 0)), rumbo * Vector3.new(x - lado * 0.4, 0, -4 * B), 8, 4)
 			end
 			local L, radio = B / 2, llano / 2 + ancho
 			local medio = a:Lerp(b, 0.5)
@@ -337,7 +360,7 @@ local function rampas(adorno)
 					local d = Vector3.new(px - a.X, 0, pz - a.Z)
 					local s, lado = d:Dot(dir), math.abs(d.X * dir.Z - d.Z * dir.X)
 					-- afuera de la boca faltaban cubos: se pisaba el piso invisible sobre un hoyo
-					local dentro, hoyo = s > -1 and s < llano + 1.6 * B and lado < ancho / 2 - 0.5, false
+					local dentro, hoyo = s > -1 and s < llano + 1.6 * B and lado < ancho / 2 + 0.7, false
 					if not dentro and s >= llano and s < llano + 3 * B and lado < ancho / 2 + 1 then
 						local t = workspace:Raycast(Vector3.new(px, b.Y + 2, pz), Vector3.new(0, -14, 0), vistos)
 						hoyo = not t or t.Position.Y < b.Y - 0.5
@@ -353,8 +376,16 @@ local function rampas(adorno)
 						p.Material = Enum.Material.SmoothPlastic
 						-- apenas más anchos que su lugar: justo a la medida, sus caras parpadeaban con las de los muros
 						local ancha = L + (if (x + z) % 2 == 0 then 0.06 else 0.12)
-						p.Size = Vector3.new(ancha, 5, ancha)
-						p.Position = Vector3.new(px, y - 2.5 + (if hoyo then -0.1 else rng:NextNumber(-0.3, 0.15)), pz)
+						-- en la orilla que da a un cuarto más hondo llega hasta el piso: si no, se veía hueca por debajo
+						local grueso = 5
+						if dentro and (lado > ancho / 2 - L * 1.5 or s < L) then
+							local t = workspace:Raycast(Vector3.new(px, y - 4.5, pz), Vector3.new(0, -9, 0), vistos)
+							if t then grueso = math.max(5, y - t.Position.Y + 0.3) end
+							-- lo que pasa del piso liso también choca: así nadie se mete debajo de la rampa
+							if grueso > 5.5 then invisible(Vector3.new(L, grueso - 4, L), CFrame.new(px, y - 4 - (grueso - 4) / 2, pz)) end
+						end
+						p.Size = Vector3.new(ancha, grueso, ancha)
+						p.Position = Vector3.new(px, y - grueso / 2 + (if hoyo then -0.1 else rng:NextNumber(-0.3, 0.15)), pz)
 						p.Color = Config.TIPOS[tipo].color:Lerp(Color3.new(), rng:NextNumber(0, 0.1))
 						p.Parent = adorno
 					end
