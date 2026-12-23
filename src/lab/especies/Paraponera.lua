@@ -1,52 +1,39 @@
--- Hormiga bala: un solo piquete (Q) cuyo dolor regresa en oleadas, y un chillido (F) que las despierta.
+-- Hormiga bala: mantienes el botón para cargar la mandíbula; a carga máxima además pica, y el dolor regresa en punzadas.
 local TINTO, RUBI, NEGRO, CARBON, CAFE = 0x4A1E16, 0x6B2C1E, 0x1E1211, 0x2F1A17, 0x5A3024
 local PELO, UNA, OJO, BRILLO = 0xC9A06A, 0x8E5A38, 0x0C0909, 0x7E7470
 
 local DOLOR = Color3.fromRGB(235, 70, 45)
-local CADA = { 2.5, 3, 3.5, 3.5 } -- segundos entre oleada y oleada
-local CUANTO = { 0.7, 1, 1.4, 1.8 } -- cada una duele más que la anterior
+-- por forma: Soldado, Major, Supermajor
+local CARGA, AGUANTA = 1.5, 2 -- segundos para llenar la carga, y los que la puede sostener llena
+local FRENO = 0.55 -- velocidad que pierde mientras carga
+local MORDIDA = { { 16, 34 }, { 22, 46 }, { 30, 62 } } -- soltando luego luego, y casi llena
+local PIQUETE, PUNZADA, CADA = { 34, 46, 62 }, { 12, 14, 16 }, 1.1 -- golpe a carga máxima; cada punzada y segundos entre ellas
+local ESPERA = 7
 
--- el dolor de v: vive en su memoria, así se borra si renace. Se acaba si la limpian ("bala" es un estado malo)
-local function clavar(A, u, v, base, oleadas)
+-- n punzadas de dolor después del piquete: 1 / 2 / 3. Se acaban si la limpian ("bala" es un estado malo)
+local function clavar(A, u, v, n)
 	A.MALOS.bala = true
-	local total = 1
-	for i = 1, oleadas do total += CADA[i] end
-	if not A.estado(v, "bala", total, 1, u) then return end
-	local d = { sig = os.clock() + CADA[1] }
+	if not A.estado(v, "bala", CADA * n + 0.3, 1, u) then return end
+	local d = {}
 	v.mem.bala = d
 	task.spawn(function()
-		for i = 1, oleadas do
-			if i > 1 then d.sig = os.clock() + CADA[i] end
-			local aviso = false
-			while os.clock() < d.sig do
-				task.wait(0.1)
-				if v.mem.bala ~= d or not A.viva(v) or not A.tiene(v, "bala") then return end
-				if not aviso and d.sig - os.clock() < 0.6 then
-					aviso = true
-					A.fxPropio(u, "punzada", { modelo = v.modelo })
-				end
-			end
+		for i = 1, n do
+			task.wait(CADA - 0.6)
+			if v.mem.bala ~= d or not A.viva(v) or not A.tiene(v, "bala") then return end
+			A.fxPropio(u, "punzada", { modelo = v.modelo })
+			task.wait(0.6)
 			if v.mem.bala ~= d or not A.viva(v) then return end
 			A.fxPropio(u, "espasmo", { modelo = v.modelo, k = i })
 			A.sonido("herida", v, 0.8 + i * 0.15)
-			A.danar(u, v, base * CUANTO[i], "OLEADA " .. i, { empuje = 0, perfora = true })
-			if not A.viva(v) then return end
-			A.estado(v, "lenta", 0.8, 0.75, u) -- se retuerce
-			A.estado(v, "debil", 1.6, 0.3, u)
-		end
-		if v.mem.bala == d then
-			v.mem.bala = nil
-			A.quitar(v, "bala")
+			A.danar(u, v, PUNZADA[n], "PUNZADA " .. i, { empuje = 0, tic = true })
+			A.estado(v, "lenta", 0.6, 0.3, u)
 		end
 	end)
-end
-local function adolorida(A, v)
-	return if v.mem and v.mem.bala and A.tiene(v, "bala") then v.mem.bala else nil
 end
 
 return {
 	nombre = "Hormiga bala", cientifico = "Paraponera clavata", rol = "Cazadora",
-	lema = "Un piquete. El dolor regresa cuando ya lo habías olvidado.",
+	lema = "Aprieta, aguanta… y clávale la bala.",
 	real = "Vive en las selvas de Centro y Sudamérica. Su piquete es de los más dolorosos que se conocen: el dolor llega en oleadas y puede durar un día. Cuando la molestan frota partes de su cuerpo y chilla, y ese aviso se alcanza a oír.",
 	stats = { vida = 1.22, dano = 1.2, velocidad = 0.92, espera = 1.2, escala = 1.08 },
 	crece = { Cabeza = { 0.96, 1, 1.04, 1.08 }, Gaster = { 1, 1, 1.02, 1.05 } }, -- las obreras cambian de tamaño, casi no de forma
@@ -110,34 +97,19 @@ return {
 		{ "PataD3", "linea", 1.6, 2.6, 1.5, 2.55, 0.1, 2.95, 0.21, CAFE, esp = true },
 	},
 
-	pasiva = { nombre = "Donde más duele", texto = "Cada mordida a una enemiga que ya picó le adelanta 1 s la siguiente oleada de dolor." },
-	alMorder = function(A, u, v)
-		local d = adolorida(A, v)
-		if d then d.sig -= 1 end
-	end,
-
 	poses = {
 		-- se abraza a la presa, sube el cuerpo y mete el abdomen por debajo como lanza
 		bala = {
-			{ 0 },
-			{ 0.3, Cuerpo = { 0, 1.2, 0.8, 26, 0, 0 }, Cabeza = { -18, 0, 0 }, Mandibulas = 40, Patas1 = { 35, 0, 0 }, Antenas = { 35, 0, 0 }, Gaster = { 28, 0, 0 }, Cola = { -20, 0, 0 } },
-			{ 0.42, Cuerpo = { 0, 1.3, -1.3, 42, 0, 0 }, Cabeza = { -34, 0, 0 }, Mandibulas = 0, Patas1 = { 20, 0, 0 }, Antenas = { 35, 0, 0 }, Gaster = { 92, 0, 0 }, Cola = { 55, 0, 0 } },
-			{ 0.66, Cuerpo = { 0, 1.2, -1.1, 40, 0, 0 }, Cabeza = { -32, 0, 0 }, Mandibulas = 0, Patas1 = { 20, 0, 0 }, Antenas = { 35, 0, 0 }, Gaster = { 98, 0, 0 }, Cola = { 60, 0, 0 } },
-			{ 1.0 },
+			{ 0, Cuerpo = { 0, 0.7, 0.9, 16, 0, 0 }, Mandibulas = 60, Gaster = { 60, 0, 0 }, Cola = { 30, 0, 0 } },
+			{ 0.06, Cuerpo = { 0, 1.2, 0.8, 26, 0, 0 }, Cabeza = { -18, 0, 0 }, Mandibulas = 40, Patas1 = { 35, 0, 0 }, Antenas = { 35, 0, 0 }, Gaster = { 28, 0, 0 }, Cola = { -20, 0, 0 } },
+			{ 0.14, Cuerpo = { 0, 1.3, -1.3, 42, 0, 0 }, Cabeza = { -34, 0, 0 }, Mandibulas = 0, Patas1 = { 20, 0, 0 }, Antenas = { 35, 0, 0 }, Gaster = { 92, 0, 0 }, Cola = { 55, 0, 0 } },
+			{ 0.5, Cuerpo = { 0, 1.2, -1.1, 40, 0, 0 }, Cabeza = { -32, 0, 0 }, Mandibulas = 0, Patas1 = { 20, 0, 0 }, Antenas = { 35, 0, 0 }, Gaster = { 98, 0, 0 }, Cola = { 60, 0, 0 } },
+			{ 0.85 },
 		},
-		-- se afianza y frota el abdomen contra la cintura, rapidísimo; luego suelta el chillido
-		chillido = {
-			{ 0 },
-			{ 0.1, Cuerpo = { 0, -0.3, 0.3, -4, 0, 0 }, Gaster = { -22, 0, 0 }, Mandibulas = 12 },
-			{ 0.17, Cuerpo = { 0, -0.3, 0.3, -4, 0, 0 }, Gaster = { 6, 0, 0 }, Mandibulas = 12 },
-			{ 0.24, Cuerpo = { 0, -0.3, 0.3, -4, 0, 0 }, Gaster = { -24, 0, 0 }, Mandibulas = 18 },
-			{ 0.31, Cuerpo = { 0, -0.3, 0.3, -4, 0, 0 }, Gaster = { 6, 0, 0 }, Mandibulas = 18 },
-			{ 0.38, Cuerpo = { 0, -0.3, 0.3, -4, 0, 0 }, Gaster = { -26, 0, 0 }, Mandibulas = 24 },
-			{ 0.45, Cuerpo = { 0, -0.3, 0.3, -4, 0, 0 }, Gaster = { 6, 0, 0 }, Mandibulas = 24 },
-			{ 0.58, Cuerpo = { 0, 0.9, -0.3, 24, 0, 0 }, Cabeza = { 8, 0, 0 }, Gaster = { -30, 0, 0 }, Mandibulas = 50, Patas1 = { 30, 0, 0 }, Antenas = { 45, 0, 0 } },
-			{ 0.95, Cuerpo = { 0, 0.9, -0.3, 22, 0, 0 }, Cabeza = { 8, 0, 0 }, Gaster = { -20, 0, 0 }, Mandibulas = 50, Patas1 = { 30, 0, 0 }, Antenas = { 45, 0, 0 } },
-			{ 1.25 },
-		},
+		-- abre las mandíbulas cada vez más y tiembla; se queda así hasta soltar
+		cargando = { mantiene = true, { 0 }, { 0.75, Cuerpo = { 0, 0.3, 0.5, 8, 0, 0 }, Mandibulas = 30, Cabeza = { 6, 0, 0 }, Gaster = { 20, 0, 0 } }, { 1.5, Cuerpo = { 0, 0.7, 0.9, 16, 0, 0 }, Mandibulas = 60, Cabeza = { 10, 0, 0 }, Patas1 = { 20, 0, 0 }, Gaster = { 55, 0, 0 }, Cola = { 25, 0, 0 } }, { 2, Cuerpo = { 0.08, 0.7, 0.9, 16, 0, 2 }, Mandibulas = 64, Cabeza = { 10, 0, 0 }, Patas1 = { 20, 0, 0 }, Gaster = { 60, 0, 0 }, Cola = { 30, 0, 0 } }, { 2.5, Cuerpo = { -0.08, 0.7, 0.9, 16, 0, -2 }, Mandibulas = 60, Cabeza = { 10, 0, 0 }, Patas1 = { 20, 0, 0 }, Gaster = { 55, 0, 0 }, Cola = { 25, 0, 0 } }, { 3.5, Cuerpo = { 0.08, 0.7, 0.9, 16, 0, 2 }, Mandibulas = 64, Cabeza = { 10, 0, 0 }, Patas1 = { 20, 0, 0 }, Gaster = { 60, 0, 0 }, Cola = { 30, 0, 0 } } },
+		-- soltó antes: puro mordisco
+		tarascada = { { 0, Cuerpo = { 0, 0.3, 0.5, 8, 0, 0 }, Mandibulas = 40 }, { 0.08, Cuerpo = { 0, 0, -1.2, -8, 0, 0 }, Mandibulas = -4, Cabeza = { -8, 0, 0 } }, { 0.4 } },
 	},
 
 	fx = {
@@ -172,82 +144,83 @@ return {
 				union.Transform = CFrame.new(0, C.azar:NextNumber(-f, f) * s, 0) * CFrame.Angles(C.azar:NextNumber(-f, f), C.azar:NextNumber(-f, f) * 1.4, C.azar:NextNumber(-f, f) * 1.4)
 			end, function() union.Transform = CFrame.identity end)
 		end,
-		-- frotar: polvito y rayitas que vibran en la cintura
-		frotar = function(C, p)
-			for i = 0, 5 do
-				task.delay(i * 0.08, function()
-					local r = C.raiz(p.modelo)
-					if not r then return end
-					local s = p.modelo:GetAttribute("Escala") or 1
-					for _, lado in { -1, 1 } do
-						local q = C.pieza({ Size = Vector3.new(0.08, 0.5, 0.08) * s, Color = Color3.fromRGB(235, 205, 150), CFrame = r.CFrame * CFrame.new(lado * 0.7 * s, 1.0 * s, 1.7 * s) * CFrame.Angles(0, 0, -lado * 0.5) }, 0.2)
-						C.tween(q, 0.18, { CFrame = q.CFrame * CFrame.new(lado * 0.9 * s, 0.7 * s, 0), Transparency = 1 })
-					end
-					C.sonido("siseo", r.Position, 2 + i * 0.12)
-				end)
-			end
-		end,
-		-- el sonido se ve como arcos de aire que empujan el polvo
-		onda = function(C, p)
-			for v = 0, 2 do
-				task.delay(v * 0.11, function()
-					C.efectos.anillo({ pos = p.pos, radio = p.radio * (1 - v * 0.12), color = Color3.fromRGB(225, 200, 160), neon = false, dura = 0.42, alto = 0.6, tam = 0.45 })
-				end)
-			end
-			C.efectos.estallido({ pos = p.pos, color = Color3.fromRGB(150, 125, 95), n = 12, fuerza = 24, tam = 0.6, dura = 0.6 })
-			C.temblar(1, p.pos)
+		-- el aguijón: una lanza clara que sale por debajo y se clava en la presa
+		lanza = function(C, p)
+			local a, b = C.raiz(p.modelo), C.raiz(p.victima)
+			if not a or not b then return end
+			local s = p.modelo:GetAttribute("Escala") or 1
+			local q = C.pieza({ Size = Vector3.one * 0.1, Color = Color3.fromRGB(255, 225, 170), Material = Enum.Material.Neon })
+			C.cuadros(0.4, function(k)
+				local de, hasta = a.CFrame * Vector3.new(0, -0.6 * s, -1.2 * s), b.Position
+				local d = hasta - de
+				if d.Magnitude < 0.1 then return end
+				local largo = d.Magnitude * math.min(1, k * 6)
+				local g = 0.34 * s * (1 - k * 0.8)
+				q.Size = Vector3.new(g, g, largo)
+				q.CFrame = CFrame.lookAt(de + d.Unit * largo / 2, hasta)
+				q.Transparency = math.max(0, k - 0.6) * 2.5
+			end, function() q:Destroy() end)
 		end,
 	},
 
 	habilidades = {
-		{ nombre = "Piquete bala", texto = "Se abraza a una enemiga y la pica: 14 / 19 / 26 de daño. El dolor regresa 3 veces, a los 2.5, 5.5 y 9 s, cada vez más fuerte (la última pega 10 / 14 / 18), y la deja lenta y débil un momento. Si la limpian, se acaba.",
-			espera = 9, carga = 0.42, pose = "bala", rango = 7,
-			cuando = function(A, u) return u.blanco ~= nil and not adolorida(A, u.blanco) end,
-			aviso = function(A, u) A.sonido("siseo", u, 2.3) end,
+		{ nombre = "Mandíbula cargada", texto = "Mantén el botón: abre la mandíbula mientras caminas lento, y al soltar muerde más fuerte (de 16 / 22 / 30 a 34 / 46 / 62). A carga máxima (1.5 s, brilla) también clava el aguijón: 34 / 46 / 62 y 1 / 2 / 3 punzadas de dolor. Aguanta llena 2 s; si no la sueltas, se le pasa.",
+			espera = ESPERA, carga = 0, ocupa = CARGA + AGUANTA + 0.5, mantener = true, rango = 9,
 			usar = function(A, u, n)
-				local v = A.objetivo(u, u.f.alcance + 2.5, 100)
-				if not v then
-					A.embestir(u, 4, 0.12)
-					return false
+				local t0, llena = os.clock(), false
+				local lista = Color3.fromRGB(255, 215, 90)
+				local serie = u.serie
+				A.ocupar(u, CARGA + AGUANTA + 0.3)
+				A.estado(u, "pesada", CARGA + AGUANTA + 0.3, FRENO, u)
+				A.pose(u, "cargando")
+				A.sonido("cavar", u, 1.6)
+				local function terminar()
+					A.recurso(u, nil)
+					A.quitar(u, "pesada")
 				end
-				A.jalar(u, A.pos(v), 0.1, A.radio(v) + 2.6 * A.escala(u))
-				A.sonido("aguijon", u, 0.6)
-				A.fx("estallido", { pos = A.pos(v), color = { DOLOR, Color3.fromRGB(240, 225, 190) }, n = 12, tam = 0.45 * A.escala(u), fuerza = 20, dura = 0.45 })
-				A.danar(u, v, ({ 14, 19, 26 })[n], "¡BALA!", { empuje = 0 })
-				if A.viva(v) then
-					A.estado(v, "enredada", 0.5, 1, u)
-					local avisada = u.mem.chillo and os.clock() < u.mem.chillo
-					u.mem.chillo = nil
-					clavar(A, u, v, ({ 7, 10, 13 })[n], if avisada then 4 else 3)
-				end
-				return true
-			end },
-		{ nombre = "Chillido", texto = "Frota el cuerpo y chilla: las enemigas a 15 / 18 pasos se echan para atrás (10 / 16 de daño). A las que ya picó les despierta la siguiente oleada en ese instante. Su próximo piquete trae una oleada más.",
-			espera = 15, carga = 0.55, pose = "chillido", rango = 12,
-			aviso = function(A, u, n)
-				A.fxPropio(u, "frotar", { modelo = u.modelo })
-				A.fx("aviso", { pos = A.pies(u), radio = ({ 0, 15, 18 })[n], dura = 0.55, color = Color3.fromRGB(225, 170, 100) })
-			end,
-			usar = function(A, u, n)
-				local r = ({ 0, 15, 18 })[n]
-				A.fxPropio(u, "onda", { pos = A.pies(u), radio = r })
-				A.sonido("siseo", u, 2.6)
-				A.sonido("alas", u, 2.2)
-				u.mem.chillo = os.clock() + 7
-				for _, v in A.enemigos(u, A.pos(u), r) do
-					A.danar(u, v, ({ 0, 10, 16 })[n], "CHILLIDO", { empuje = 0 })
-					if A.viva(v) then
-						local d = adolorida(A, v)
-						if d then d.sig = math.min(d.sig, os.clock() + 0.25) end
-						-- no salen volando: retroceden aunque no quieran
-						if not A.tiene(v, "firme") and not A.tiene(v, "inmune") then
-							local lejos = A.plano(A.pos(v) - A.pos(u))
-							lejos = if lejos.Magnitude > 0.1 then lejos.Unit else A.mira(u)
-							A.mover(v, lejos * 30 / math.sqrt(A.escala(v)), 0.6)
-						end
+				while not u.soltada do
+					local t = os.clock() - t0
+					A.recurso(u, if llena then "¡SUELTA!" else "Carga", math.min(t, CARGA), CARGA, if llena then lista else DOLOR)
+					if not llena and t >= CARGA then
+						llena = true
+						A.fx("aura", { modelo = u.modelo, color = lista, n = 14, dura = 0.6 })
+						A.texto(u, "¡LISTA!", lista)
+						A.sonido("aguijon", u, 0.7)
+					end
+					if t > CARGA + AGUANTA then -- se cansó
+						terminar()
+						A.pose(u, nil)
+						u.proxima = os.clock() + 0.3
+						return ESPERA / 2
+					end
+					if not u.jugador and llena and u.blanco and A.viva(u.blanco) then -- la bot suelta cuando ya alcanza
+						A.mirar(u, A.pos(u.blanco))
+						if (A.pos(u.blanco) - A.pos(u)).Magnitude - A.radio(u.blanco) < u.f.alcance then break end
+					end
+					if not A.esperar(u, 0.05) or A.tiene(u, "agarrada") then
+						if u.serie == serie then terminar() A.pose(u, nil) end
+						return ESPERA / 2
 					end
 				end
-				return true
+				terminar()
+				local k = math.min(1, (os.clock() - t0) / CARGA)
+				A.pose(u, if llena then "bala" else "tarascada")
+				u.proxima = os.clock() + 0.5
+				if not A.esperar(u, 0.12) then return end
+				local v = A.objetivo(u, u.f.alcance + 2, 100)
+				A.sonido("morder", u, 0.6)
+				if not v then return ESPERA end
+				if not llena then
+					local m = MORDIDA[n]
+					A.danar(u, v, m[1] + (m[2] - m[1]) * k, "MORDIDA CARGADA", { empuje = 0 })
+					return ESPERA
+				end
+				A.sonido("aguijon", u, 0.6)
+				A.fxPropio(u, "lanza", { modelo = u.modelo, victima = v.modelo })
+				A.fx("estallido", { pos = A.pos(v), color = { DOLOR, Color3.fromRGB(240, 225, 190) }, n = 14, tam = 0.45 * A.escala(u), fuerza = 22, dura = 0.45 })
+				A.danar(u, v, PIQUETE[n], "¡BALA!", { empuje = 0 })
+				if A.viva(v) then clavar(A, u, v, n) end
+				return ESPERA
 			end },
 	},
 }

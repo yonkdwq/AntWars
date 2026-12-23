@@ -370,6 +370,35 @@ Mover.OnClientEvent:Connect(function(vel, dur, salto)
 	end)
 end)
 
+-- hecha bola: rueda sola hacia adelante y tú la guías. "Rodando" = grados por segundo que alcanza a girar
+local controles
+task.spawn(function()
+	local ok, c = pcall(function() return require(yo:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule", 10)):GetControls() end)
+	if ok then controles = c end
+end)
+local rumbo
+RunService:BindToRenderStep("LabRodar", Enum.RenderPriority.Input.Value + 5, function(dt)
+	local m = yo.Character
+	local r, h = C.raiz(m), m and m:FindFirstChildOfClass("Humanoid")
+	local giro = m and m:GetAttribute("Rodando")
+	if not giro or not r or not h or h.Health <= 0 then rumbo = nil return end
+	if not rumbo then
+		local d = r.CFrame.LookVector * Vector3.new(1, 0, 1)
+		rumbo = if d.Magnitude > 0.05 then d.Unit else Vector3.zAxis
+	end
+	local pide = if controles then controles:GetMoveVector() else Vector3.zero
+	if pide.Magnitude > 0.1 then
+		local mira = workspace.CurrentCamera.CFrame.LookVector * Vector3.new(1, 0, 1)
+		if mira.Magnitude > 0.05 then
+			local hacia = CFrame.lookAt(Vector3.zero, mira):VectorToWorldSpace(Vector3.new(pide.X, 0, pide.Z)).Unit
+			local falta = math.atan2(rumbo:Cross(hacia).Y, rumbo:Dot(hacia))
+			local tope = math.rad(giro) * dt
+			rumbo = CFrame.Angles(0, math.clamp(falta, -tope, tope), 0):VectorToWorldSpace(rumbo).Unit
+		end
+	end
+	h:Move(rumbo, false)
+end)
+
 ---------------------------------------------------------------- poses
 -- cuadros clave: { segundo, Parte = { giroX, giroY, giroZ } o { x, y, z, giroX, giroY, giroZ }, … }. Cuerpo siempre lleva 6; Mandibulas un número (abre)
 local POSES = {
@@ -503,6 +532,8 @@ RunService:BindToRenderStep("LabPoses", Enum.RenderPriority.Camera.Value - 8, fu
 				elseif c:match("^Antena") then v = CFrame.Angles(math.sin(t * 3.1 + d.fase + (if p.espejo then 1.7 else 0)) * 0.12, math.sin(t * 2.3 + d.fase) * 0.1 * (if p.espejo then -1 else 1), 0) end
 			end
 			if v or p.movida then
+				-- la mordida (Cliente) también gira las pinzas con Transform: sumadas se abrían de más y atravesaban la cabeza. Aquí manda la pose
+				if v and p.mandibula then v *= p.m.Transform:Inverse() end
 				p.m.C0 = p.c0 * (v or CFrame.identity)
 				p.movida = v ~= nil
 			end
@@ -521,8 +552,8 @@ RunService:BindToRenderStep("LabTemblor", Enum.RenderPriority.Camera.Value + 5, 
 end)
 
 ---------------------------------------------------------------- estados sobre la cabeza
-local ICONOS = { paralizada = "⚡", aturdida = "💫", enredada = "🕸", lenta = "🐌", veneno = "☠", acido = "🧪", sangrado = "🩸", marcada = "🎯", debil = "🥀", silenciada = "🤐", rapida = "💨", furia = "🔥", armadura = "🛡", escudo = "🔰", regenera = "💚", invisible = "👁", inmune = "✨", firme = "⛰" }
-local TINTES = { veneno = Color3.fromRGB(140, 220, 70), acido = Color3.fromRGB(230, 220, 70), sangrado = Color3.fromRGB(200, 30, 35), furia = Color3.fromRGB(255, 120, 40), regenera = Color3.fromRGB(110, 240, 120), rapida = Color3.fromRGB(190, 235, 255) }
+local ICONOS = { paralizada = "⚡", aturdida = "💫", enredada = "🕸", lenta = "🐌", veneno = "☠", acido = "🧪", sangrado = "🩸", marcada = "🎯", debil = "🥀", silenciada = "🤐", rapida = "💨", furia = "🔥", armadura = "🛡", escudo = "🔰", regenera = "💚", invisible = "👁", inmune = "✨", firme = "⛰", ardor = "♨", agarrada = "✊", puerta = "🚪" }
+local TINTES = { ardor = Color3.fromRGB(255, 95, 45), veneno = Color3.fromRGB(140, 220, 70), acido = Color3.fromRGB(230, 220, 70), sangrado = Color3.fromRGB(200, 30, 35), furia = Color3.fromRGB(255, 120, 40), regenera = Color3.fromRGB(110, 240, 120), rapida = Color3.fromRGB(190, 235, 255) }
 local letras = {}
 task.spawn(function()
 	while true do
@@ -591,6 +622,19 @@ end
 local teclas = { "Q", "F" }
 local botones = {}
 local function usar(n) Pide:FireServer("habilidad", n) end
+-- las que se mantienen (hormiga bala) necesitan saber cuándo sueltas, aunque el dedo ya no esté sobre el botón
+local apretando
+local function apretar(n, entrada)
+	usar(n)
+	apretando = entrada
+end
+UIS.InputEnded:Connect(function(i)
+	if not apretando then return end
+	if i == apretando or (i.UserInputType == apretando.UserInputType and i.KeyCode == apretando.KeyCode and i.UserInputType ~= Enum.UserInputType.Touch) then
+		apretando = nil
+		Pide:FireServer("soltar")
+	end
+end)
 for n = 1, 2 do
 	local tam = if tactil then (if n == 1 then 80 else 72) elseif n == 1 then 92 else 78 -- en celular van arriba de MORDER y de saltar, sin tapar la vida
 	local b = redondo(crear("TextButton", { Name = "Habilidad" .. n, Text = "", AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(tam, tam), BackgroundColor3 = CAFE, BorderSizePixel = 0, AutoButtonColor = false,
@@ -598,13 +642,17 @@ for n = 1, 2 do
 	local t = letra({ Size = UDim2.new(1, -8, 1, 0), Position = UDim2.fromOffset(4, 0), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 12 }, b)
 	local borde = crear("UIStroke", { Color = BLANCO, Thickness = 2, Transparency = 0.4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
 	b.InputBegan:Connect(function(i)
-		if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then usar(n) end
+		if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then apretar(n, i) end
 	end)
 	botones[n] = { b = b, t = t, borde = borde }
 end
 local recurso = redondo(crear("Frame", { Name = "Recurso", AnchorPoint = Vector2.new(1, if tactil then 0 else 1), Position = if tactil then UDim2.new(1, -16, 0, 8) else UDim2.new(1, -20, 1, -128), Size = UDim2.fromOffset(190, 22), BackgroundColor3 = OSCURO, BackgroundTransparency = 0.2, BorderSizePixel = 0, Visible = false }, gui))
 local recursoBarra = redondo(crear("Frame", { Size = UDim2.fromScale(0, 1), BorderSizePixel = 0 }, recurso))
 local recursoTexto = letra({ Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 13, ZIndex = 3 }, recurso)
+
+local zafar = redondo(crear("Frame", { Name = "Zafar", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.3), Size = UDim2.fromOffset(300, 34), BackgroundColor3 = OSCURO, BackgroundTransparency = 0.15, BorderSizePixel = 0, Visible = false }, gui))
+local zafarBarra = redondo(crear("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(110, 190, 80), BorderSizePixel = 0 }, zafar))
+local zafarTexto = letra({ Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 16, ZIndex = 3 }, zafar)
 
 -- panel chico de la izquierda
 local caja = redondo(crear("ScrollingFrame", { Name = "Caja", Position = UDim2.fromOffset(14, 50), Size = UDim2.fromOffset(212, 100), CanvasSize = UDim2.new(), ScrollBarThickness = 4, ScrollingDirection = Enum.ScrollingDirection.Y, BackgroundColor3 = OSCURO, BackgroundTransparency = 0.15, BorderSizePixel = 0 }, gui), 10)
@@ -625,6 +673,8 @@ end
 local misFormas = filaFormas("forma")
 local sinEsperas = boton({ Name = "SinEsperas", Text = "", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO) }, caja, function() Pide:FireServer("sinEsperas") end)
 boton({ Name = "Curar", Text = "Curarme", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO) }, caja, function() Pide:FireServer("curar") end)
+-- solo sale con la espinosa: para comparar los dos arranques de la rodada
+local arranque = boton({ Name = "Arranque", Text = "", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO), Visible = false }, caja, function() Pide:FireServer("arranque") end)
 local rivalTexto = letra({ LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, 18), Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = Color3.fromRGB(255, 205, 110) }, caja)
 filaFormas("rivalForma")
 local pelea = boton({ Name = "Rival", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO) }, caja, function() Pide:FireServer("rival") end)
@@ -764,10 +814,15 @@ menu:GetPropertyChangedSignal("Visible"):Connect(function()
 	if menu.Visible then detalle(elegida or yo:GetAttribute("Especie") or orden[1]) end
 end)
 
+-- atrapada (seda, mandíbulas): cada clic o toque ayuda a zafarte, también sobre el botón MORDER
+UIS.InputBegan:Connect(function(i)
+	if not yo:GetAttribute("LabZafar") then return end
+	if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch or i.KeyCode == Enum.KeyCode.ButtonR2 then Pide:FireServer("zafar") end
+end)
 UIS.InputBegan:Connect(function(i, procesado)
 	if procesado then return end
-	if i.KeyCode == Enum.KeyCode.Q or i.KeyCode == Enum.KeyCode.ButtonL2 then usar(1)
-	elseif i.KeyCode == Enum.KeyCode.F or i.KeyCode == Enum.KeyCode.ButtonL1 then usar(2)
+	if i.KeyCode == Enum.KeyCode.Q or i.KeyCode == Enum.KeyCode.ButtonL2 then apretar(1, i)
+	elseif i.KeyCode == Enum.KeyCode.F or i.KeyCode == Enum.KeyCode.ButtonL1 then apretar(2, i)
 	elseif i.KeyCode == Enum.KeyCode.M then menu.Visible = not menu.Visible end
 end)
 
@@ -788,8 +843,8 @@ task.spawn(function()
 				local desde = h.desde or n + 1
 				local falta = (yo:GetAttribute("LabEspera" .. n) or 0) - workspace:GetServerTimeNow()
 				local lista = forma >= desde and falta <= 0
-				x.t.Text = if forma < desde then h.nombre .. "\n🔒 " .. BASE[desde].nombre elseif falta > 0 then ("%.0f"):format(math.ceil(falta)) else h.nombre .. (if tactil then "" else "\n[" .. teclas[n] .. "]")
-				x.t.TextSize = if falta > 0 and forma >= desde then 26 else 12
+				x.t.Text = if forma < desde then h.nombre .. "\n🔒 " .. BASE[desde].nombre elseif falta > 900 then "UNA VEZ\nPOR VIDA" elseif falta > 0 then ("%.0f"):format(math.ceil(falta)) else h.nombre .. (if tactil then "" else "\n[" .. teclas[n] .. "]")
+				x.t.TextSize = if falta > 0 and falta <= 900 and forma >= desde then 26 else 12
 				x.b.BackgroundColor3 = colorRol(e.rol)
 				x.b.BackgroundTransparency = if lista then 0.1 else 0.6
 				x.borde.Transparency = if lista then 0.1 else 0.8
@@ -799,6 +854,15 @@ task.spawn(function()
 		local s = yo:GetAttribute("LabSinEsperas")
 		sinEsperas.Text = if s then "Sin esperas: SÍ" else "Sin esperas: no"
 		sinEsperas.BackgroundColor3 = if s then Color3.fromRGB(80, 150, 75) else CAFE
+		arranque.Visible = e ~= nil and e.dosArranques == true
+		arranque.Text = if yo:GetAttribute("LabGradual") then "Arranque: gradual" else "Arranque: rápido"
+		local z = yo:GetAttribute("LabZafar")
+		zafar.Visible = z ~= nil
+		if z then
+			local lleva, meta = z:match("^(%d+)|(%d+)$")
+			zafarBarra.Size = UDim2.fromScale(math.clamp(tonumber(lleva) / tonumber(meta), 0, 1), 1)
+			zafarTexto.Text = ("¡PICA RÁPIDO PARA ZAFARTE!  %s / %s"):format(lleva, meta)
+		end
 		local p = yo:GetAttribute("RivalPelea")
 		pelea.Text = if p then "Rival: peleando" else "Rival: quieta (toca para pelear)"
 		pelea.BackgroundColor3 = if p then Color3.fromRGB(160, 60, 45) else CAFE

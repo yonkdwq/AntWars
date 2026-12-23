@@ -1,42 +1,25 @@
--- La hormiga que explota: una bolsa de pegamento con patas. Todo lo que hace le cuesta vida.
+-- La hormiga que explota: una bolsa de pegamento con patas. Puede reventar una vez por vida.
 local CANELA, CLARO, CAFE, OSCURO = 0xA8683A, 0xC48A54, 0x6E3F24, 0x2A1A12
 local GOMA, MIEL, TAPA, BORDE, PLACA = 0xF2C51D, 0xD99A12, 0x8A5C3A, 0x33201A, 0x82502F
 local AMARILLO = { Color3.fromRGB(250, 208, 40), Color3.fromRGB(228, 168, 20), Color3.fromRGB(255, 228, 110) }
-local SIN_ABDOMEN = 7 -- segundos sin abdomen después de reventar
+-- por forma: Soldado, Major, Supermajor
+local INFLA = 1.5 -- segundos inflándose; si la matan antes, no explota
+local RADIO, DANO = { 9, 11.5, 14 }, { 45, 60, 80 } -- el daño es el del centro; en la orilla entra la mitad
+local QUEDA, LENTA, FRENO = 0.2, 4, 0.45 -- vida que le queda, y cuánto tiempo y qué tan lenta anda después
+local CHARCO, CHARCO_RADIO = { 3, 4, 5 }, { 7, 9.5, 12 }
+local CHARCO_FRENO, CHARCO_DANO = 0.35, 4 -- fracción de velocidad y vida por segundo; no se suma con otro charco
 
-local function gastar(u, fraccion, minimo)
-	local vida, tope = u.hum.Health, u.hum.MaxHealth
-	u.hum.Health = math.max(math.min(vida, tope * minimo), vida - tope * fraccion)
-end
--- hebra de goma: puede moverse, pero al estirarla la regresa al punto donde quedó pegada
-local function pegar(A, u, v, n, ancla, segs)
-	local pegadas = u.mem.pegadas or {}
-	u.mem.pegadas = pegadas
-	local hasta = os.clock() + segs
-	pegadas[v] = hasta
-	A.estado(v, "lenta", segs, 0.25, u)
-	A.fxPropio(u, "hebras", { modelo = v.modelo, punto = ancla + Vector3.new(0, 0.3, 0), dura = segs })
-	task.spawn(function()
-		while os.clock() < hasta and A.viva(v) and pegadas[v] == hasta do
-			local lejos = A.plano(A.pos(v) - ancla).Magnitude - A.radio(v)
-			if lejos > 5.5 then
-				A.jalar(v, ancla, 0.25, A.radio(v) + 3)
-				A.estado(v, "acido", 1, 3 + n, u)
-				A.sonido("aviso", v, 0.6)
-				task.wait(0.35)
-			end
-			task.wait(0.1)
-		end
-	end)
-end
-local function estaPegada(u, v)
-	local t = u.mem.pegadas and u.mem.pegadas[v]
-	return t ~= nil and os.clock() < t
+-- con o sin la bolsa de pegamento
+local function reventada(A, u, si)
+	u.mem.exploto = si
+	A.mostrar(u, "Gaster", not si)
+	A.mostrar(u, "Cola", not si)
+	A.mostrar(u, "Jiron", si)
 end
 
 return {
 	nombre = "Hormiga explosiva", cientifico = "Colobopsis explodens", rol = "Control",
-	lema = "Si la acorralas, te revienta encima.",
+	lema = "Una vez por vida: ¡PUM!",
 	real = "Vive en las copas de los árboles del sureste de Asia. Ante una intrusa, las obreras chicas aprietan el abdomen hasta que se rompe: mueren, pero la bañan de pegamento amarillo tóxico. Las grandes no explotan: su cabeza chata es el tapón que cierra la entrada del nido.",
 	stats = { vida = 1.22, dano = 1, velocidad = 1.02, espera = 0.95 },
 	crece = { Cabeza = { 0.9, 0.96, 1.2, 1.34 }, Tapon = { 0.02, 0.02, 1, 1.06 }, Gaster = { 1.16, 1.12, 1.05, 1.05 } },
@@ -104,41 +87,13 @@ return {
 		{ "PataD3", "linea", 0.38, 1.48, 0.55, 1.4, 2.25, 1.3, 0.23, CLARO, esp = true },
 		{ "PataD3", "linea", 1.4, 2.25, 1.3, 2.25, 0.1, 2.5, 0.15, CAFE, esp = true },
 	},
-	pasiva = { nombre = "Última voluntad", texto = "Al morir también revienta (12 / 18 / 26 / 34), si todavía tiene abdomen. Desde Major, su cabeza de tapón quita 25 % del daño de frente." },
+	pasiva = { nombre = "Cabeza de tapón", texto = "Desde Major, su cabeza chata quita 25 % del daño de frente." },
 	alRecibir = function(A, u, atacante, n)
 		if u.forma < 3 or atacante == u then return n end
 		local d = A.plano(A.pos(atacante) - A.pos(u))
 		return if d.Magnitude > 0.1 and d.Unit:Dot(A.mira(u)) > 0.6 then n * 0.75 else n
 	end,
-	alMorir = function(A, u)
-		if u.mem.sinAbdomen then return end
-		local pos, n, s = A.pos(u), u.forma, A.escala(u)
-		local r = 6 + n * 1.2
-		local piso = A.suelo(pos)
-		A.fx("aviso", { pos = piso, radio = r, color = AMARILLO[1], dura = 0.45 })
-		A.sonido("siseo", pos, 0.8)
-		task.delay(0.45, function()
-			A.mostrar(u, "Gaster", false)
-			A.mostrar(u, "Cola", false)
-			A.mostrar(u, "Jiron", true)
-			A.fxPropio(u, "reventon", { pos = piso + Vector3.new(0, 1.2 * s, 0), radio = r, s = s })
-			for _, v in A.enemigos(u, pos, r) do
-				A.danar(u, v, ({ 12, 18, 26, 34 })[n], "REVENTÓN", { empuje = 0 })
-				A.estado(v, "lenta", 3, 0.4, u)
-				A.estado(v, "veneno", 3, 3 + n, u)
-			end
-		end)
-	end,
 	poses = {
-		-- le da la espalda a la enemiga, junta las patas y exprime el abdomen
-		exprimir = {
-			{ 0 },
-			{ 0.22, Cuerpo = { 0, -0.2, 0.3, 6, 150, 0 }, Gaster = { 18, 0, 0 }, Cola = { 20, 0, 0 } },
-			{ 0.32, Cuerpo = { 0, -0.5, 0.4, 12, 180, 0 }, Gaster = { 30, 0, 0 }, Cola = { 42, 0, 0 }, Patas3 = { 0, -18, 0 } },
-			{ 0.42, Cuerpo = { 0, 0.3, -0.9, -14, 180, 0 }, Gaster = { -14, 0, 0 }, Cola = { -12, 0, 0 }, Cabeza = { 14, 0, 0 } },
-			{ 0.6, Cuerpo = { 0, 0.2, -0.7, -10, 180, 0 }, Gaster = { -10, 0, 0 }, Cola = { 6, 0, 0 } },
-			{ 0.95 },
-		},
 		-- se encoge y tiembla cada vez más rápido hasta que truena
 		apretar = {
 			{ 0 },
@@ -156,36 +111,6 @@ return {
 		},
 	},
 	fx = {
-		-- hebras de goma entre el piso y la pegada; se adelgazan al estirarse
-		hebras = function(C, p)
-			local r = C.raiz(p.modelo)
-			if not r then return end
-			local s = p.modelo:GetAttribute("Escala") or 1
-			local hilos = {}
-			for i = 1, 5 do
-				hilos[i] = {
-					q = C.pieza({ Size = Vector3.one * 0.1, Color = AMARILLO[i % 3 + 1], Transparency = 0.08 }),
-					a = Vector3.new(C.azar:NextNumber(-1.6, 1.6), -0.2, C.azar:NextNumber(-1.6, 1.6)),
-					b = CFrame.new(C.azar:NextNumber(-0.9, 0.9) * s, C.azar:NextNumber(-0.9, 0.3) * s, C.azar:NextNumber(-1.8, 1.8) * s),
-					g = C.azar:NextNumber(0.3, 0.55),
-				}
-			end
-			local plasta = C.pieza({ Size = Vector3.new(4, 0.24, 4), Color = AMARILLO[2], Position = p.punto - Vector3.new(0, 0.2, 0), Transparency = 0.15 })
-			C.cuadros(p.dura, function(k)
-				if not r.Parent then error("ya no") end
-				for _, h in hilos do
-					local de, a = p.punto + h.a, (r.CFrame * h.b).Position
-					local d = (a - de).Magnitude
-					local g = math.clamp(h.g * 5 / math.max(d, 2), 0.1, 0.8) * (if k > 0.85 then (1 - k) / 0.15 else 1)
-					h.q.Size = Vector3.new(math.max(g, 0.05), math.max(g, 0.05), d)
-					h.q.CFrame = CFrame.lookAt((de + a) / 2, a + Vector3.new(0, 0.01, 0.01))
-				end
-				plasta.Transparency = 0.15 + 0.85 * math.max(0, k - 0.8) / 0.2
-			end, function()
-				plasta:Destroy()
-				for _, h in hilos do h.q:Destroy() end
-			end)
-		end,
 		-- la bolsa se hincha entre las placas antes de tronar
 		hinchar = function(C, p)
 			local r = C.raiz(p.modelo)
@@ -229,88 +154,48 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "Pegamento amarillo", texto = "Se voltea y exprime el abdomen: 20 / 27 / 36 al frente. Quedan atadas con goma 2.8 s: si se alejan, las regresa de un jalón y les quema. Le cuesta 6 % de su vida.",
-			espera = 7, carga = 0.42, rango = 9,
-			cuando = function(A, u) return not u.mem.sinAbdomen and u.hum.Health > u.hum.MaxHealth * 0.2 end,
-			aviso = function(A, u)
-				if u.mem.sinAbdomen then return end
-				A.pose(u, "exprimir")
-				A.sonido("poner", u, 0.6)
+		{ nombre = "¡Reventar!", texto = "Una vez por vida. Se infla 1.5 s (puedes caminar; si te matan antes, no explota) y truena: 45 / 60 / 80 en el centro y la mitad en la orilla. Deja un charco que frena y quema poquito a las enemigas 3 / 4 / 5 s. Mientras más grande, más radio y más charco. No te mueres: quedas con 20 % de vida, lenta 4 s y sin abdomen.",
+			espera = 9999, cortada = 2, carga = INFLA, rango = 6,
+			puede = function(A, u)
+				if not u.mem.exploto then return true end
+				if u.jugador and u.jugador:GetAttribute("LabSinEsperas") then -- solo para probar
+					reventada(A, u, false)
+					return true
+				end
+				A.texto(u, "¡YA NO TENGO ABDOMEN!", AMARILLO[1])
+				return false
 			end,
-			usar = function(A, u, n)
-				if u.mem.sinAbdomen then
-					A.texto(u, "¡Sin abdomen!", AMARILLO[1])
-					return false
-				end
-				local largo, m = 11 + n * 2, A.mira(u)
-				gastar(u, 0.06, 0.04)
-				A.ocupar(u, 0.35)
-				A.fx("cono", { pos = A.pos(u) + m * A.escala(u), dir = m, largo = largo, grados = 60, color = AMARILLO, n = 18 + n * 4, tam = 0.65 * A.escala(u), alto = 1.4 })
-				A.sonido("siseo", u, 0.6)
-				A.sonido("romper", u, 1.6)
-				for _, v in A.enCono(u, largo, 60) do
-					A.danar(u, v, ({ 20, 27, 36 })[n], "PEGAMENTO", { empuje = 0 })
-					if A.viva(v) then pegar(A, u, v, n, A.suelo(A.pos(v)), 2.8) end
-				end
-			end },
-		{ nombre = "¡Reventar!", texto = "Se hincha 0.9 s (puede correr hacia ti) y truena: 46 / 62 en el centro, la mitad en la orilla, y pega al piso a las de junto. 30 % más a las que ya tenían goma. Pierde 60 % de su vida y 7 s de abdomen.",
-			espera = 22, carga = 0.9, rango = 6,
 			cuando = function(A, u)
-				if u.mem.sinAbdomen then return false end
-				local cerca = A.enemigos(u, A.pos(u), 8)
-				return #cerca >= 2 or u.hum.Health < u.hum.MaxHealth * 0.5 or (cerca[1] ~= nil and estaPegada(u, cerca[1]) and cerca[1].hum.Health < 80)
+				return #A.enemigos(u, A.pos(u), 9) >= 2 or u.hum.Health < u.hum.MaxHealth * 0.5
 			end,
 			aviso = function(A, u, n)
-				if u.mem.sinAbdomen then return end
-				A.pose(u, "apretar")
-				A.estado(u, "rapida", 0.9, 0.3, u)
-				A.fxPropio(u, "hinchar", { modelo = u.modelo, dura = 0.9 })
-				A.charco(u, { pos = A.pies(u), radio = 9 + n * 1.5, dura = 0.9, sigue = u, tipo = "anillo", color = AMARILLO[1], alfa = 0.1 })
+				A.pose(u, "apretar", 1 / INFLA)
+				A.fxPropio(u, "hinchar", { modelo = u.modelo, dura = INFLA })
+				A.charco(u, { pos = A.pies(u), radio = RADIO[n], dura = INFLA, sigue = u, tipo = "anillo", color = AMARILLO[1], alfa = 0.1 })
 				local serie = u.serie
 				task.spawn(function()
-					for i = 1, 6 do
+					for i = 1, 8 do
 						if not A.viva(u) or u.serie ~= serie then return end
-						A.sonido("aviso", u, 0.8 + i * 0.2)
-						task.wait(0.24 - i * 0.025)
+						A.sonido("aviso", u, 0.8 + i * 0.16)
+						task.wait(0.28 - i * 0.022)
 					end
 				end)
 			end,
 			usar = function(A, u, n)
-				if u.mem.sinAbdomen then
-					A.texto(u, "¡Sin abdomen!", AMARILLO[1])
-					return false
-				end
-				local serie, r, pos, pies = u.serie, 9 + n * 1.5, A.pos(u), A.pies(u)
-				u.mem.sinAbdomen = true
-				A.mostrar(u, "Gaster", false)
-				A.mostrar(u, "Cola", false)
-				A.mostrar(u, "Jiron", true)
+				local r, pos, pies = RADIO[n], A.pos(u), A.pies(u)
+				reventada(A, u, true)
 				A.fxPropio(u, "reventon", { pos = pies + Vector3.new(0, 1.2 * A.escala(u), 0), radio = r, s = A.escala(u) })
-				gastar(u, 0.6, 0.05)
+				u.hum.Health = math.min(u.hum.Health, u.hum.MaxHealth * QUEDA)
+				A.estado(u, "lenta", LENTA, FRENO, u)
 				A.ocupar(u, 0.7)
 				for _, v in A.enemigos(u, pos, r) do
 					local lejos = math.max(0, A.plano(A.pos(v) - pos).Magnitude - A.radio(v))
-					local dano = ({ 0, 46, 62 })[n] * (1 - 0.5 * math.min(1, lejos / r))
-					if estaPegada(u, v) then dano *= 1.3 end
-					A.danar(u, v, dano, "¡PUM!", { empuje = 0 })
-					if A.viva(v) then
-						A.estado(v, "veneno", 4, 3 + n, u)
-						if lejos < 5 then A.estado(v, "enredada", 1.1, nil, u) end
-						pegar(A, u, v, n, A.suelo(A.pos(v)), 2.8)
-					end
+					A.danar(u, v, DANO[n] * (1 - 0.5 * math.min(1, lejos / r)), "¡PUM!", { empuje = 0 })
 				end
-				A.charco(u, { pos = pies, radio = r * 0.7, dura = 5, color = AMARILLO[2], alfa = 0.25, enemiga = function(v) A.estado(v, "lenta", 0.8, 0.45, u) end })
-				-- más ligera mientras le vuelve a crecer
-				A.estado(u, "rapida", SIN_ABDOMEN, 0.25, u)
-				task.delay(SIN_ABDOMEN, function()
-					if not A.viva(u) or u.serie ~= serie then return end
-					u.mem.sinAbdomen = nil
-					A.mostrar(u, "Jiron", false)
-					A.mostrar(u, "Gaster", true)
-					A.mostrar(u, "Cola", true)
-					A.sonido("evolucionar", u, 1.3)
-					A.fx("aura", { modelo = u.modelo, color = AMARILLO[1], n = 8 })
-				end)
+				A.charco(u, { pos = pies, radio = CHARCO_RADIO[n], dura = CHARCO[n], color = AMARILLO[2], alfa = 0.25, enemiga = function(v)
+					A.estado(v, "lenta", 0.8, CHARCO_FRENO, u)
+					A.estado(v, "veneno", 0.8, CHARCO_DANO, u)
+				end })
 			end },
 	},
 }

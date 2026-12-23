@@ -8,7 +8,14 @@ Todo lo de aquí vive en `src/lab` y solo existe en la zona de pruebas. Para bor
 | `Laboratorio.lua` | Servidor: arena, muñecos, estados, daño, saltos, tiros, charcos, crías y cerebro de las rivales |
 | `Vestidor.lua` | Servidor: arma el cuerpo con la lista de piezas de la especie |
 | `LabCliente.lua` | Menú, botones, poses y efectos |
-| `especies/<Id>.lua` | Una especie: modelo, números, pasiva y dos habilidades. `Camponotus.lua` es el ejemplo completo |
+| `especies/<Id>.lua` | Una especie: modelo, números y habilidad. `Polyrhachis.lua` es un buen ejemplo del formato de una sola habilidad |
+
+## Reglas acordadas (23 dic 2026)
+
+- Una habilidad por especie, con un solo botón. La obrera no tiene. Cada casta cambia la misma habilidad.
+- Nada automático y nada que invoque hormigas. Los aventones son moderados.
+- Ya siguen esto 13: Solenopsis, Colobopsis, Polyrhachis, Pheidole, Odontomachus, Formica, Paraponera, Cephalotes, Camponotus, Oecophylla, Eciton, Lasius y Myrmecocystus. Sus números están en las tablas de arriba de cada archivo. Las otras 19 siguen con el formato viejo de dos habilidades hasta que se discutan.
+- Lo compartido está en `AJUSTES`, arriba de `Laboratorio.lua`: inmunidad después de un control, daño de habilidades a la reina, zona de la reina y clics para zafarse.
 
 ## Archivo de una especie
 
@@ -45,9 +52,11 @@ Piso en y = 0, el frente es **-Z**, la derecha **+X**. Tamaño de obrera: tórax
 - `alNacer(A, u)`, `alPulso(A, u)` (cada medio segundo), `alMorir(A, u, asesina)`, `alMatar(A, u, victima)`
 - `antesDeMorder(A, u, v, n, opc)` y `alRecibir(A, u, atacante, n, opc)`: regresan el daño nuevo. `opc.mordida` dice si fue mordida; `opc.porAtras` si fue por la espalda.
 - `alMorder(A, u, v, n)`: después de una mordida que sí pegó.
+- `alPicar(A, u, v)`: picó con el aguijón normal; si regresa true, reemplaza el piquete de siempre.
+- `alTapar(A, u, atacante)`: su puerta paró un golpe. `alProbar(A, u, aliada)`: una aliada la mordió (así se cobra la miel).
 - `pasiva = { nombre, texto }` la describe para el menú.
 
-### `habilidades` (dos: Q desde Soldado, F desde Major)
+### `habilidades` (una, en Q desde Soldado; las especies viejas tienen otra en F desde Major)
 
 ```lua
 { nombre = "…", texto = "qué hace, con números por forma", espera = 8, carga = 0.35, pose = "rocio", rango = 13,
@@ -58,6 +67,15 @@ Piso en y = 0, el frente es **-Z**, la derecha **+X**. Tamaño de obrera: tórax
 
 `usar` puede esperar con `A.esperar`. Escribe los valores por forma así: `({ 22, 30, 42 })[n]`. En la F, el primero no se usa (0).
 
+Campos extra, todos opcionales:
+
+- `ocupa = 3`: cuánto puede durar `usar`; la espera empieza a contar cuando termina.
+- `mueve = true`: no se puede usar estando atrapada.
+- `puede(A, u)`: si regresa false, no arranca ni gasta nada.
+- `cortada = 2`: espera que le queda si la interrumpen durante la carga.
+- `mantener = true`: se deja apretado; `u.soltada` dice cuándo soltó el botón.
+- Si `usar` regresa un número, esa es la espera (por ejemplo, menos si falló).
+
 ## Caja `A` (servidor)
 
 **Buscar:** `A.enemigos(u, pos, radio)`, `A.aliadas(u, pos, radio, conmigo)`, `A.enCono(u, alcance, grados)`, `A.enLinea(u, largo, ancho)`, `A.objetivo(u, alcance, grados)` (una o nil), `A.punto(u, alcance)` (dónde cae algo lanzado), `A.frente(u, dist, lado)`, `A.pos(u)`, `A.pies(u)`, `A.suelo(pos)`, `A.mira(u)`, `A.escala(u)` (1 a 2.2), `A.radio(u)`, `A.viva(u)`, `A.azar` (Random). De una unidad `v`: `v.hum.Health`, `v.hum.MaxHealth`, `v.forma`, `v.especie.id`, `v.jugador`, `v.cria`, `v.colonia`.
@@ -65,10 +83,15 @@ Piso en y = 0, el frente es **-Z**, la derecha **+X**. Tamaño de obrera: tórax
 **Daño y vida:** `A.danar(u, v, n, "ETIQUETA", { empuje = 0, perfora = true })`, `A.curar(u, v, n, "etiqueta")`.
 
 **Estados:** `A.estado(v, nombre, segs, valor, u)`, `A.tiene(v, nombre)` (valor o nil), `A.quitar(v, nombre)`, `A.limpiar(v)` (quita lo malo, regresa cuántos).
-- Malos: `paralizada` (no se mueve, sí muerde), `aturdida` (nada), `enredada` (no se mueve); después de uno de estos hay 3 s de inmunidad. `lenta`, `debil`, `marcada` (recibe más) con fracción 0.3 = 30 %. `veneno`, `acido`, `sangrado` con vida por segundo. `silenciada` (sin habilidades).
-- Buenos: `rapida`, `furia` (más daño), `armadura` con fracción; `escudo` (vida que aguanta); `regenera` (vida por segundo); `invisible`; `inmune`; `firme` (no la mueven ni paralizan); `plantada` (se queda quieta por gusto, puede actuar).
+- Malos: `paralizada` (no se mueve, sí muerde), `aturdida` (nada), `enredada` (no se mueve); `agarrada`; después de uno de estos, o de un aventón, hay `AJUSTES.inmunidad` segundos (4) sin que nadie la controle. Lo que una se hace sola no cuenta. `lenta`, `debil`, `marcada` (recibe más) con fracción 0.3 = 30 %. `veneno`, `acido`, `sangrado`, `ardor` con vida por segundo. `silenciada` (sin habilidades).
+- Buenos: `rapida`, `furia` (más daño), `armadura` con fracción; `escudo` (vida que aguanta); `regenera` (vida por segundo); `invisible`; `inmune`; `firme` (no la mueven ni paralizan); `plantada` (se queda quieta por gusto, puede actuar); `puerta` (para todo lo que llega de frente).
+- Propios de una habilidad: `pesada` (va más lenta por gusto, con fracción) y `rodando` (velocidad fija en studs).
 
 **Moverse:** `A.embestir(u, distancia, segs)`, `A.saltar(u, destino, segs, fnAlCaer)`, `A.mover(v, velocidad, segs)`, `A.empujar(v, desdePos, fuerza, alto)` (fuerza 30 a 60), `A.jalar(v, haciaPos, segs, dejaStuds)`.
+
+**Controlar:** `A.atrapar(v, estado, segs, clics, u)` (se zafa picando), `A.agarrar(u, v, segs, clics, freno)` (la carga en las mandíbulas y espera a que termine), `A.aventar(u, v, dir, fuerza, alto, segs)` (aventón que respeta la inmunidad), `A.presa(v)`, `A.tapada(v, desdePos)`. Regresan false si no entró.
+
+**Otras:** `A.colar(u, true)` (atraviesa hormigas, no muros), `A.muro(u, dir, largo)` (distancia al muro o nil), `A.zonaReina(pos)`, `A.recargar(u, n, segs)`.
 
 **Tiempo:** `if not A.esperar(u, segs) then return end`, `A.durante(u, dura, paso, fn)`, `A.ocupar(u, segs)` (no puede morder).
 
@@ -102,5 +125,5 @@ Piso en y = 0, el frente es **-Z**, la derecha **+X**. Tamaño de obrera: tórax
 Vida normal: 90 / 140 / 250 / 430. Mordida: 13 / 20 / 30 / 46, cada 0.55 a 1.05 s.
 - Una habilidad de golpe único: 30 a 70 en Supermajor. En área: 20 a 45. Curar: 25 a 90. Nada mata de un golpe a una obrera llena.
 - Todo lo fuerte se avisa (carga ≥ 0.3 s con señal) y tiene cómo evitarse o castigarse.
-- Q cada 5 a 10 s. F cada 12 a 25 s. Paralizar o aturdir: 0.4 a 1.2 s.
+- Espera de 5 a 12 s según qué tan fuerte es. En las viejas, F cada 12 a 25 s. Paralizar o aturdir: 0.4 a 1.2 s.
 - La idea la entiende un niño en una frase. Que se note qué especie es por cómo pelea.

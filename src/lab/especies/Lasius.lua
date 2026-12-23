@@ -1,11 +1,13 @@
--- Pastora: pone un rebaño de pulgones que da melaza y, con esa azúcar, suelta un vuelo nupcial.
--- Los pulgones y las aladas son crías de esta misma especie: el modelo trae escondidos los grupos Pulgon, Gota y Ala.
+-- Pastora: cuida un solo pulgón que da gotas de melaza. Las enemigas se lo pueden matar.
+-- El pulgón es una cría de esta misma especie: el modelo trae escondidos los grupos Pulgon y Gota1 a Gota3.
 local OSCURO, CAFE, SEDA, SEDA_CLARA = 0x211B18, 0x382C25, 0x51463D, 0x6B5E52
 local PATA, PATA_CLARA, AMBAR, MANDIBULA = 0x5C3E29, 0x7A573A, 0xC98B33, 0x3B2519
 local VERDE, VERDE_CLARO, VERDE_OSCURO, OJO = 0x93C549, 0xBCE07A, 0x4F7328, 0x5A1D16
-local ALA, VENA = 0xDCE8EE, 0x6E5A44
 local MIEL = Color3.fromRGB(240, 172, 52)
-local CADA = 4 -- segundos que tarda cada gota
+-- por forma: Soldado, Major, Supermajor
+local CADA, CURA = 5, { 16, 20, 26 } -- segundos que tarda cada gota, y vida que da
+local AGUANTA, GUARDA = { 2, 3, 4 }, { 1, 2, 3 } -- mordidas que aguanta el pulgón y gotas que junta
+local MUDAR, MUERTO = 3, 15 -- espera después de ponerlo, y si te lo matan
 
 -- deja solo el grupo que se pide y quita las demás piezas (guarda las que llevan una articulación, que ocupa la animación)
 local function disfrazar(A, r, quedan)
@@ -18,42 +20,31 @@ local function disfrazar(A, r, quedan)
 	end
 	for g in esconder do A.mostrar(r, g, false) end
 end
-local PULGON = { Pulgon = true, Gota = true }
-local ALADA = { Torax = true, Cabeza = true, Gaster = true, Cola = true, MandibulaD = true, MandibulaI = true, AntenaD = true, AntenaI = true, AlaD = true, AlaI = true,
-	PataD1 = true, PataD2 = true, PataD3 = true, PataI1 = true, PataI2 = true, PataI3 = true }
+local PULGON = { Pulgon = true, Gota1 = true, Gota2 = true, Gota3 = true }
 
-local function rebano(A, u)
-	local vivos = {}
-	for _, x in u.mem.rebano or {} do
-		if A.viva(x) then table.insert(vivos, x) end
-	end
-	u.mem.rebano = vivos
-	return vivos
+local function pulgon(A, u)
+	local x = u.mem.mio
+	return if x and A.viva(x) then x else nil
 end
-local function cuidando(A, u)
-	for _, x in rebano(A, u) do
-		if (A.pos(x) - A.pos(u)).Magnitude < 14 + A.radio(u) then return true end
-	end
-	return false
-end
-local function ponerGota(A, x, si)
-	x.mem.gota = si
-	if not si then x.mem.lista = os.clock() + CADA end
-	A.mostrar(x, "Gota", si)
+local function ponerGotas(A, x, n)
+	x.mem.gotas = n
+	for i = 1, 3 do A.mostrar(x, "Gota" .. i, i <= n) end
+	local duena = x.mem.duena
+	if duena and duena.mem.mio == x then A.recurso(duena, "Melaza", n, x.mem.tope, MIEL) end
 end
 
 return {
-	nombre = "Hormiga negra de jardín", cientifico = "Lasius niger", rol = "Invocadora",
-	lema = "Cuida su rebaño, lo ordeña y suelta un cielo de aladas.",
+	nombre = "Hormiga negra de jardín", cientifico = "Lasius niger", rol = "Apoyo",
+	lema = "Cuida a su pulgón y su pulgón las cuida a todas.",
 	real = "Pastorea pulgones: los toca con las antenas para que suelten melaza, un jugo dulce que la colonia bebe, y los defiende de las catarinas. En verano, muchos hormigueros sueltan a sus reinas y machos con alas el mismo día. Después del vuelo, la reina se arranca las alas y funda su colonia.",
 	stats = { vida = 0.68, dano = 0.68, velocidad = 1.1, espera = 0.9, escala = 0.9 },
 	articulaciones = {
 		Cabeza = { 0, 1.7, -1.05 }, Gaster = { 0, 1.5, 1.35 }, Cola = { 0, 1.7, 2.95 },
-		MandibulaD = { 0.3, 1.45, -2.3 }, AntenaD = { 0.26, 2.05, -2.1 }, AlaD = { 0.32, 2.2, -0.2 },
-		Bebe = { 0, 1.5, -2.6 }, Pulgon = { 0, 0.5, 0 }, Gota = { 0, 1.0, 1.5 },
+		MandibulaD = { 0.3, 1.45, -2.3 }, AntenaD = { 0.26, 2.05, -2.1 },
+		Bebe = { 0, 1.5, -2.6 }, Pulgon = { 0, 0.5, 0 }, Gota1 = { 0, 1.0, 1.5 }, Gota2 = { 0.6, 1.9, 0.9 }, Gota3 = { -0.6, 1.9, 0.9 },
 	},
 	padres = { Bebe = "Cabeza", Gota = "Pulgon" },
-	ocultos = { "Pulgon", "Gota", "Ala" },
+	ocultos = { "Pulgon", "Gota1", "Gota2", "Gota3" },
 	modelo = {
 		-- tórax con talle: lomo, hueco y giba, cubierto de vello sedoso
 		{ "Torax", "caja", 0.86, 0.72, 1.6, 0, 1.55, 0, CAFE },
@@ -114,26 +105,30 @@ return {
 		{ "Pulgon", "linea", 0.65, 0.8, -0.6, 1.4, 0.06, -1.1, 0.13, VERDE_OSCURO, esp = true },
 		{ "Pulgon", "linea", 0.75, 0.8, 0.1, 1.6, 0.06, 0.15, 0.13, VERDE_OSCURO, esp = true },
 		{ "Pulgon", "linea", 0.8, 0.8, 0.7, 1.55, 0.06, 1.35, 0.13, VERDE_OSCURO, esp = true },
-		{ "Gota", "bola", 0.95, 0.95, 0.95, 0, 1.15, 1.75, 0xF0AC34, alfa = 0.15 },
-		{ "Gota", "caja", 0.2, 0.2, 0.2, 0.2, 1.45, 1.95, 0xFFF3CF },
-		-- alas de princesa (escondidas), abiertas
-		{ "AlaD", "caja", 3.5, 0.05, 1.05, 2.05, 2.3, -0.15, ALA, ry = 10, alfa = 0.45, esp = true },
-		{ "AlaD", "caja", 2.2, 0.05, 0.75, 1.45, 2.25, 0.75, ALA, ry = -8, alfa = 0.5, esp = true },
-		{ "AlaD", "linea", 0.32, 2.34, -0.3, 3.7, 2.34, -0.9, 0.09, VENA, esp = true },
+		{ "Gota1", "bola", 0.95, 0.95, 0.95, 0, 1.15, 1.75, 0xF0AC34, alfa = 0.15 },
+		{ "Gota1", "caja", 0.2, 0.2, 0.2, 0.2, 1.45, 1.95, 0xFFF3CF },
+		{ "Gota2", "bola", 0.85, 0.85, 0.85, 0.8, 2.45, 1.25, 0xF0AC34, alfa = 0.15 },
+		{ "Gota3", "bola", 0.85, 0.85, 0.85, -0.8, 2.45, 1.25, 0xF0AC34, alfa = 0.15 },
 	},
-	pasiva = { nombre = "Buena pastora", texto = "Cerca de sus pulgones corre 15 % más y muerde 25 % más fuerte. Quien ataque a un pulgón queda señalada 3 segundos y recibe 25 % más daño." },
 	alPulso = function(A, u)
-		if u.mem.pulgon then
-			if not u.mem.gota then
-				if os.clock() >= u.mem.lista then ponerGota(A, u, true) end
+		local m = u.mem
+		if m.pulgon then
+			if not A.viva(m.duena) or m.duena.mem.mio ~= u then -- se quedó sin pastora
+				u.retirado, u.muerta = true, true
+				u.modelo:Destroy()
 				return
 			end
-			-- la primera aliada herida que se acerque se bebe la gota
+			if m.gotas < m.tope and os.clock() >= m.lista then
+				m.lista = os.clock() + CADA
+				ponerGotas(A, u, m.gotas + 1)
+			end
+			if m.gotas < 1 then return end
+			-- la primera aliada herida que se acerque se bebe una gota
 			for _, x in A.aliadas(u, A.pos(u), 5.5) do
-				if not x.mem.pulgon and x.hum.Health < x.hum.MaxHealth - 1 then
-					ponerGota(A, u, false)
-					A.curar(u.amo or u, x, u.mem.melaza, "MELAZA")
-					A.estado(x, "rapida", 2, 0.15, u)
+				if not x.fija and x.hum.Health < x.hum.MaxHealth - 1 then
+					if m.gotas == m.tope then m.lista = os.clock() + CADA end
+					ponerGotas(A, u, m.gotas - 1)
+					A.curar(m.duena, x, m.cura, "MELAZA")
 					A.fx("estallido", { pos = A.pos(u) + Vector3.new(0, 0.5, 0), color = MIEL, n = 6, tam = 0.4, fuerza = 12, dura = 0.45 })
 					A.sonido("adn", u, 1.5)
 					return
@@ -141,34 +136,28 @@ return {
 			end
 			return
 		end
-		if u.cria then return end
-		if cuidando(A, u) then A.estado(u, "rapida", 0.8, 0.15, u) end
-		local gotas = 0
-		for _, x in u.mem.rebano do
-			if x.mem.gota then gotas += 1 end
-		end
-		if u.mem.gotas ~= gotas then
-			u.mem.gotas = gotas
-			A.recurso(u, "Melaza", gotas, ({ 2, 2, 3, 4 })[u.forma], MIEL)
-		end
-		local lleva = os.clock() >= (u.esperas[1] or 0) -- trae otra cría en la boca en cuanto puede ponerla
-		if u.mem.lleva ~= lleva then
-			u.mem.lleva = lleva
+		-- trae al pulgón en la boca cuando no tiene uno puesto y ya puede ponerlo
+		local lleva = u.forma > 1 and not pulgon(A, u) and os.clock() >= (u.esperas[1] or 0)
+		if m.lleva ~= lleva then
+			m.lleva = lleva
 			A.mostrar(u, "Bebe", lleva)
 		end
 	end,
-	antesDeMorder = function(A, u, v, n) return if not u.cria and cuidando(A, u) then n * 1.25 else n end,
-	alRecibir = function(A, u, atacante, n)
-		if u.mem.pulgon and atacante ~= u and atacante.estados and os.clock() > (u.mem.alarma or 0) then
-			u.mem.alarma = os.clock() + 1
-			A.estado(atacante, "marcada", 3, 0.25, u)
-			A.texto(u, "¡ALARMA!", Color3.fromRGB(255, 120, 90))
-			A.sonido("siseo", u, 2)
-		end
-		return n
+	-- al pulgón se le cuentan mordidas, no vida: quien sea que lo muerda le quita una
+	alRecibir = function(A, u, _, n)
+		return if u.mem.pulgon then 1 else n
 	end,
 	alMorir = function(A, u)
-		if u.mem.pulgon then A.fx("estallido", { pos = u.raiz.Position, color = { Color3.fromRGB(147, 197, 73), MIEL }, n = 14, tam = 0.6, fuerza = 18 }) end
+		local m = u.mem
+		if not m.pulgon then return end
+		A.fx("estallido", { pos = u.raiz.Position, color = { Color3.fromRGB(147, 197, 73), MIEL }, n = 14, tam = 0.6, fuerza = 18 })
+		local d = m.duena
+		if d.mem.mio == u and A.viva(d) then
+			d.mem.mio = nil
+			A.recurso(d, nil)
+			A.recargar(d, 1, MUERTO)
+			A.texto(d, "¡MATARON A TU PULGÓN!", Color3.fromRGB(255, 120, 90))
+		end
 	end,
 	poses = {
 		-- agacha la cabeza, abre la boca y luego acaricia con las antenas
@@ -182,107 +171,38 @@ return {
 			{ 0.75, Cabeza = { -24, 0, 0 }, Cuerpo = { 0, -0.3, -0.5, -10, 0, 0 }, Antenas = { -8, 0, 0 } },
 			{ 1.05 },
 		},
-		-- se encoge y se estira al cielo con las antenas y el abdomen arriba
-		llamado = {
-			{ 0 },
-			{ 0.2, Cuerpo = { 0, -0.6, 0.2, -6, 0, 0 }, Cabeza = { -18, 0, 0 }, Antenas = { -35, 0, 0 } },
-			{ 0.45, Cuerpo = { 0, 1.0, 0.2, 32, 0, 0 }, Cabeza = { 24, 0, 0 }, Antenas = { 45, 0, 0 }, Patas1 = { 45, 0, 0 }, Gaster = { -22, 0, 0 } },
-			{ 0.95, Cuerpo = { 0, 1.0, 0.2, 34, 0, 0 }, Cabeza = { 28, 0, 0 }, Antenas = { 30, 0, 0 }, Patas1 = { 50, 0, 0 }, Gaster = { -26, 0, 0 } },
-			{ 1.3 },
-		},
-		aleteo = {
-			{ 0, Alas = { 0, 0, -10 } },
-			{ 0.06, Alas = { 0, 0, 55 } }, { 0.12, Alas = { 0, 0, -30 } }, { 0.18, Alas = { 0, 0, 55 } }, { 0.24, Alas = { 0, 0, -30 } },
-			{ 0.3, Alas = { 0, 0, 55 } }, { 0.36, Alas = { 0, 0, -30 }, Cuerpo = { 0, 0, 0, 24, 0, 0 } }, { 0.42, Alas = { 0, 0, 55 }, Cuerpo = { 0, 0, 0, 26, 0, 0 } }, { 0.48, Alas = { 0, 0, -30 } },
-			{ 0.54, Alas = { 0, 0, 55 } }, { 0.6, Alas = { 0, 0, -30 } }, { 0.66, Alas = { 0, 0, 55 } }, { 0.72, Alas = { 0, 0, -30 } },
-			{ 0.78, Alas = { 0, 0, 55 } }, { 0.84, Alas = { 0, 0, -30 } }, { 0.9, Alas = { 0, 0, 55 } }, { 0.96, Alas = { 0, 0, -30 } },
-			{ 1.02, Alas = { 0, 0, 60 }, Cuerpo = { 0, 0, 0, -24, 0, 0 } }, { 1.35, Alas = { 0, 0, 70 }, Cuerpo = { 0, 0, 0, -34, 0, 0 } }, { 1.5 },
-		},
-	},
-	fx = {
-		-- las alas sueltas caen meciéndose como hojas
-		alas = function(C, p)
-			for i = 1, 4 do
-				local lado, f = if i % 2 == 0 then 1 else -1, C.azar:NextNumber(0, 6)
-				local base = p.pos + Vector3.new(lado * C.azar:NextNumber(0.6, 1.6), 2.2, C.azar:NextNumber(-1, 1))
-				local q = C.pieza({ Size = Vector3.new(if i > 2 then 1.7 else 2.6, 0.06, 0.8), Color = Color3.fromRGB(220, 232, 238), Transparency = 0.4, Position = base }, 1.7)
-				C.cuadros(1.5, function(k)
-					q.CFrame = CFrame.new(base + Vector3.new(lado * k * 2 + math.sin(k * 9 + f) * 0.8, -2.1 * k, 0)) * CFrame.Angles(math.sin(k * 8 + f) * 0.4, f + k * 3, math.cos(k * 9 + f) * 0.5)
-					q.Transparency = 0.4 + 0.6 * k ^ 4
-				end, function() q:Destroy() end)
-			end
-		end,
 	},
 	habilidades = {
-		{ nombre = "Pastorear", texto = "Pone un pulgón (hasta 2 / 3 / 4; si ya no caben, muda al más viejo). Cada 4 segundos da una gota de melaza que cura 10 / 14 / 18 a la aliada herida que se acerque. Cuídalos: se los pueden comer.",
-			espera = 6, carga = 0.32, pose = "posar", rango = 70,
-			cuando = function(A, u) return #rebano(A, u) < ({ 2, 2, 3, 4 })[u.forma] end,
+		{ nombre = "Pulgón", texto = "Pone su único pulgón; si ya tenía uno, lo muda con todo y gotas. Junta una gota cada 5 s (guarda 1 / 2 / 3) y cura 16 / 20 / 26 a la aliada herida que se acerque. Las enemigas lo matan con 2 / 3 / 4 mordidas, y entonces tardas 15 s en traer otro. Cerca de una reina no se puede poner.",
+			espera = MUDAR, carga = 0.32, pose = "posar", rango = 70,
+			cuando = function(A, u) return pulgon(A, u) == nil end,
 			usar = function(A, u, n)
-				local lista = rebano(A, u)
-				while #lista >= n + 1 do
-					local viejo = table.remove(lista, 1)
+				local lugar = A.frente(u, 4.2 * A.escala(u))
+				if A.zonaReina(lugar) then
+					A.texto(u, "Aquí no: es la sala de la reina", MIEL)
+					return false
+				end
+				local viejo, gotas, mordidas = pulgon(A, u), 0, 0
+				if viejo then
+					gotas = viejo.mem.gotas
+					mordidas = viejo.hum.MaxHealth - viejo.hum.Health -- mudarlo no lo cura
 					A.fx("polvo", { pos = A.pos(viejo), n = 5 })
 					viejo.retirado, viejo.muerta = true, true
 					viejo.modelo:Destroy()
 				end
-				local lugar = A.frente(u, 4.2 * A.escala(u))
-				local x = A.invocar(u, { forma = 1, pos = lugar, escala = 1 + 0.12 * n, vida = 30 + 15 * n, dano = 0, dura = 40, max = 14, ia = "pasta" })
-				x.mem.pulgon, x.mem.melaza = true, ({ 10, 14, 18 })[n]
+				local x = A.invocar(u, { forma = 1, pos = lugar, escala = 1 + 0.12 * n, vida = AGUANTA[n], dano = 0, dura = 3600, max = 1, ia = "pasta" })
+				x.fija = true
+				x.hum.Health = math.max(0.5, x.hum.MaxHealth - mordidas)
+				local m = x.mem
+				m.pulgon, m.duena, m.tope, m.cura, m.lista = true, u, GUARDA[n], CURA[n], os.clock() + CADA
 				disfrazar(A, x, PULGON)
 				A.mostrar(x, "Pulgon", true)
-				ponerGota(A, x, false)
-				x.mem.lista = os.clock() + 2
-				table.insert(lista, x)
+				u.mem.mio = x
+				ponerGotas(A, x, gotas)
 				u.mem.lleva = false
 				A.mostrar(u, "Bebe", false)
 				A.fx("polvo", { pos = lugar, n = 6, fuerza = 9 })
 				A.sonido("poner", lugar, 1.4)
-			end },
-		{ nombre = "Vuelo nupcial", texto = "Despegan 3 / 4 princesas aladas, y una más por cada pulgón con gota lista (se la gasta). Caen sobre la zona de enfrente: 10 / 13 cada una, se arrancan las alas y pelean 8 segundos.",
-			espera = 18, carga = 0.5, pose = "llamado", rango = 26,
-			aviso = function(A, u, n)
-				u.mem.meta = A.punto(u, 24 + 2 * n, 80)
-				A.sonido("alas", u, 0.8)
-				A.fx("aviso", { pos = u.mem.meta, radio = 8, dura = 1.9, color = Color3.fromRGB(255, 160, 60) })
-			end,
-			usar = function(A, u, n)
-				local meta, salen = u.mem.meta or A.punto(u, 26, 80), {}
-				for i = 1, n + 1 do
-					local a = i / (n + 1) * math.pi * 2
-					table.insert(salen, A.pos(u) + Vector3.new(math.cos(a), 0, math.sin(a)) * (4 * A.escala(u)))
-				end
-				for _, x in rebano(A, u) do
-					if x.mem.gota then
-						ponerGota(A, x, false)
-						A.fx("estallido", { pos = A.pos(x), color = MIEL, n = 8, tam = 0.4, fuerza = 14 })
-						table.insert(salen, A.pos(x) + Vector3.new(0, 0, 3))
-					end
-				end
-				local dano = ({ 0, 10, 13 })[n]
-				for i, sale in salen do
-					if not A.viva(u) then return end
-					local giro, lejos = i * 2.4, if i == 1 then 0 else 3 + (i % 3) * 1.6
-					local cae = A.suelo(meta + Vector3.new(math.cos(giro), 0, math.sin(giro)) * lejos)
-					local x = A.invocar(u, { forma = 1, pos = sale, escala = 0.85, vida = 30, dano = 6, dura = 9.5, max = 14, ia = "vuela" })
-					disfrazar(A, x, ALADA)
-					A.mostrar(x, "Ala", true)
-					A.pose(x, "aleteo")
-					A.sonido("alas", x, 1.3 + i * 0.05)
-					local d = (cae - sale) * Vector3.new(1, 0, 1)
-					if d.Magnitude > 1 then x.raiz.CFrame = CFrame.lookAt(x.raiz.Position, x.raiz.Position + d) end
-					task.delay(0.3, function()
-						if not A.viva(x) then return end
-						A.saltar(x, cae, 1.05, function()
-							A.mostrar(x, "Ala", false)
-							A.fxPropio(x, "alas", { pos = A.pos(x) })
-							A.fx("polvo", { pos = cae, n = 6 })
-							A.sonido("golpe", x, 1.5)
-							for _, v in A.enemigos(x, cae, 3.6) do A.danar(x, v, dano, "CAÍDA") end
-							x.ia = "pelea"
-						end)
-					end)
-					if not A.esperar(u, 0.09) then return end
-				end
 			end },
 	},
 }

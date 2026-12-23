@@ -20,6 +20,15 @@ local rivalPelea = false
 local rivalEspecie, rivalForma = "Solenopsis", 2
 local batalla = 0
 
+-- números compartidos por todas las especies: se ajustan aquí
+local AJUSTES = {
+	inmunidad = 4, -- segundos sin que nadie te vuelva a controlar (paralizar, enredar, agarrar, aventar) después de una vez
+	danoReina = 0.3, -- parte del daño de las habilidades que le entra a la reina
+	zonaReina = 32, -- studs alrededor de una reina donde no se puede poner nada
+	clicsPorSegundo = 5, -- los que cuentan para zafarse: picar más rápido no ayuda (ni un autoclic)
+	clicsBot = 3, -- los que da por segundo una hormiga sin jugadora
+}
+
 ---------------------------------------------------------------- especies
 local Especies, orden = {}, {}
 Lab.Especies = Especies
@@ -128,10 +137,10 @@ function A.mirar(u, hacia)
 end
 
 ---------------------------------------------------------------- estados
--- duro: no se mueve. Después de uno, nadie le puede poner otro durante 3 segundos
-local DUROS = { paralizada = true, aturdida = true, enredada = true }
-local MALOS = { paralizada = true, aturdida = true, enredada = true, lenta = true, veneno = true, acido = true, sangrado = true, marcada = true, debil = true, silenciada = true }
-local TICS = { veneno = "VENENO", acido = "ÁCIDO", sangrado = "SANGRE" }
+-- duro: no se mueve. Después de uno, nadie le puede poner otro durante AJUSTES.inmunidad
+local DUROS = { paralizada = true, aturdida = true, enredada = true, agarrada = true }
+local MALOS = { paralizada = true, aturdida = true, enredada = true, agarrada = true, ardor = true, lenta = true, veneno = true, acido = true, sangrado = true, marcada = true, debil = true, silenciada = true }
+local TICS = { veneno = "VENENO", acido = "ÁCIDO", sangrado = "SANGRE", ardor = "ARDE" }
 A.MALOS = MALOS
 
 local function valor(u, n)
@@ -139,11 +148,23 @@ local function valor(u, n)
 	return if e and ahora() < e.hasta then e.valor or 1 else nil
 end
 function A.tiene(u, n) return valor(u, n) end
+-- no la mueve nadie: la reina, los pulgones y quien trae "firme"
+local function quieta(u) return u.fija or valor(u, "firme") ~= nil end
+-- true si algo que viene de "desde" choca con su puerta (Cephalotes): ni daña ni controla
+local function tapada(u, desde)
+	if not valor(u, "puerta") then return false end
+	local d = (desde - u.raiz.Position) * PLANO
+	return d.Magnitude < 0.1 or d.Unit:Dot(A.mira(u)) > 0.35
+end
+A.tapada = tapada
+-- no puede moverse por su cuenta
+function A.presa(u) return valor(u, "paralizada") or valor(u, "aturdida") or valor(u, "enredada") or valor(u, "agarrada") end
 
 local function aplicarPaso(u)
 	if not u.raiz.Parent then return end
-	local v = u.f.velocidad * (u.paso or 1) * (1 + (valor(u, "rapida") or 0)) * (1 - math.min(0.9, valor(u, "lenta") or 0))
-	if valor(u, "paralizada") or valor(u, "aturdida") or valor(u, "enredada") or valor(u, "plantada") then v = 0 end
+	local v = u.f.velocidad * (u.paso or 1) * (1 + (valor(u, "rapida") or 0)) * (1 - math.min(0.9, valor(u, "lenta") or 0)) * (1 - (valor(u, "pesada") or 0))
+	v = valor(u, "rodando") or v
+	if A.presa(u) or valor(u, "plantada") then v = 0 end
 	u.hum.WalkSpeed = v
 	u.hum.JumpHeight = if v == 0 then 0 else 9 * (u.especie.salto or 1)
 end
@@ -155,9 +176,15 @@ local function anunciar(u)
 	if u.modelo:GetAttribute("Estados") ~= s then u.modelo:SetAttribute("Estados", s) end
 	aplicarPaso(u)
 end
+local liberar
 function A.quitar(u, n)
 	if not u.estados or not u.estados[n] then return end
 	u.estados[n] = nil
+	if n == "agarrada" then liberar(u) end
+	if u.zafe and u.zafe.estado == n then
+		u.zafe = nil
+		if u.jugador then u.jugador:SetAttribute("LabZafar", nil) end
+	end
 	if n == "invisible" then
 		Vestidor.velar(u.modelo, 0)
 		u.modelo:SetAttribute("Escondida", nil)
@@ -168,10 +195,13 @@ end
 -- escudo = vida que aguanta. Regresa false si no entró
 function A.estado(u, n, segs, cuanto, de)
 	if not u.lab or not A.viva(u) then return false end
-	if MALOS[n] and de ~= u and (valor(u, "inmune") or (DUROS[n] and valor(u, "firme"))) then return false end
-	if DUROS[n] then
-		if ahora() < (u.duroHasta or 0) then return false end
-		u.duroHasta = ahora() + segs + 3
+	if MALOS[n] and u.fija and not u.reina then return false end -- a los pulgones solo los matan los golpes
+	if MALOS[n] and de ~= u then
+		if valor(u, "inmune") or (DUROS[n] and quieta(u)) or (de and de.raiz and tapada(u, de.raiz.Position)) then return false end
+		if DUROS[n] then -- lo que una se hace sola (aturdirse al fallar) ni se evita ni da inmunidad
+			if ahora() < (u.duroHasta or 0) then return false end
+			u.duroHasta = ahora() + segs + AJUSTES.inmunidad
+		end
 	end
 	local e = u.estados[n]
 	if e and ahora() < e.hasta and type(cuanto) == "number" and (e.valor or 0) > cuanto and n ~= "escudo" then cuanto = e.valor end -- se queda el más fuerte
@@ -190,6 +220,44 @@ function A.limpiar(u)
 		if MALOS[k] then A.quitar(u, k) n += 1 end
 	end
 	return n
+end
+
+-- estado del que se puede zafar picando el botón de morder. Regresa false si no entró
+function A.atrapar(v, n, segs, clics, de)
+	if not A.estado(v, n, segs, 1, de) then
+		if A.viva(v) and ahora() < (v.duroHasta or 0) then Fx:FireAllClients("texto", { pos = v.raiz.Position + Vector3.new(0, 3 * A.escala(v) + 1, 0), texto = "INMUNE", color = Color3.fromRGB(200, 215, 255) }) end
+		return false
+	end
+	v.zafe = { estado = n, lleva = 0, meta = clics }
+	if v.jugador then v.jugador:SetAttribute("LabZafar", "0|" .. clics) end
+	return true
+end
+local function zafar(u, n)
+	local z = u.zafe
+	if not z or not valor(u, z.estado) then return end
+	z.lleva += n
+	if u.jugador then u.jugador:SetAttribute("LabZafar", math.floor(z.lleva) .. "|" .. z.meta) end
+	if z.lleva >= z.meta then
+		A.quitar(u, z.estado)
+		u.duroHasta = ahora() + AJUSTES.inmunidad
+		Fx:FireAllClients("texto", { pos = u.raiz.Position + Vector3.new(0, 3 * A.escala(u) + 1, 0), texto = "¡SE ZAFÓ!", color = Color3.fromRGB(190, 255, 170) })
+	end
+end
+-- gasta el turno de control de v (para aventones). false si no se le puede hacer nada ahorita
+local function controlar(u, v, segs)
+	if not A.viva(v) or quieta(v) or valor(v, "inmune") or v.agarre or tapada(v, u.raiz.Position) or ahora() < (v.duroHasta or 0) then return false end
+	v.duroHasta = ahora() + segs + AJUSTES.inmunidad
+	return true
+end
+-- mientras atraviesa a las demás hormigas solo la paran los muros
+function A.colar(u, si)
+	if si then
+		for _, n in { "HumanoidRootPart", "UpperTorso" } do u.modelo[n].CollisionGroup = "Cuerpo0" end
+	else
+		Cuerpos.agrupar(u.modelo, u.colonia, u.forma)
+	end
+	local c = u.modelo:FindFirstChild("Casco")
+	if c then c.CanCollide = not si end
 end
 
 ---------------------------------------------------------------- efectos y poses
@@ -241,6 +309,10 @@ function Lab.danar(a, v, n, etiqueta, opc)
 	opc = opc or {}
 	if not v.lab or not A.viva(v) or v.adorno or not P.jugando() then return 0 end
 	if v.modelo:FindFirstChildOfClass("ForceField") or valor(v, "inmune") then return 0 end
+	if not opc.tic and a ~= v and tapada(v, a.raiz.Position) then
+		gancho(v, "alTapar", a)
+		return 0
+	end
 	if opc.mordida and a.forma and v.forma then
 		n *= 1 + Config.BONO_CHICA * math.max(0, v.forma - a.forma)
 		local d = (v.raiz.Position - a.raiz.Position) * PLANO
@@ -252,6 +324,7 @@ function Lab.danar(a, v, n, etiqueta, opc)
 	end
 	if a.estados then n *= (1 + (valor(a, "furia") or 0)) * (1 - math.min(0.9, valor(a, "debil") or 0)) end
 	n *= 1 + (valor(v, "marcada") or 0)
+	if v.reina and not opc.mordida then n *= AJUSTES.danoReina end
 	if opc.mordida then n = gancho(a, "antesDeMorder", v, n, opc) or n end
 	if not opc.perfora then n *= 1 - math.min(0.85, valor(v, "armadura") or 0) end
 	if not opc.fijo and not opc.tic then n = gancho(v, "alRecibir", a, n, opc) or n end
@@ -274,13 +347,15 @@ function Lab.danar(a, v, n, etiqueta, opc)
 	end
 	if a.estados and not opc.tic then A.quitar(a, "invisible") end -- atacar te descubre
 	if n > 0 then v.hum.Health -= n end
-	P.Golpe:FireAllClients(v.modelo, math.max(1, math.floor(total)), quien.jugador, if opc.tic or opc.empuje == 0 or valor(v, "firme") or not a.raiz.Parent then nil else a.raiz.Position, if bloqueado >= total then "ESCUDO" else etiqueta or false)
+	local clavada = quieta(v) or v.agarre ~= nil or valor(v, "rodando") ~= nil -- el golpe no la mueve
+	P.Golpe:FireAllClients(v.modelo, math.max(1, math.floor(total)), quien.jugador, if opc.tic or opc.empuje == 0 or clavada or not a.raiz.Parent then nil else a.raiz.Position, if bloqueado >= total then "ESCUDO" else etiqueta or false)
 	if v.hum.Health <= 0 then
+		Lab.soltarTodo(v) -- antes de que el cuerpo se ancle, o deja clavada a quien la cargaba
 		P.alMorir(v)
 		gancho(a, "alMatar", v)
 		return total
 	end
-	if not opc.tic and opc.empuje ~= 0 and not v.jugador and not v.raiz.Anchored and not valor(v, "firme") and a.raiz.Parent then
+	if not opc.tic and opc.empuje ~= 0 and not v.jugador and not v.raiz.Anchored and not clavada and a.raiz.Parent then
 		local d = (v.raiz.Position - a.raiz.Position) * PLANO
 		if d.Magnitude > 0.1 then v.raiz.AssemblyLinearVelocity = d.Unit * Config.EMPUJE / A.escala(v) + Vector3.new(0, 8, 0) end
 	end
@@ -305,7 +380,7 @@ local function moverNPC(u, vel, dur, salto)
 end
 -- velocidad fija durante "dur" segundos. vel.Y solo se aplica al arrancar
 function A.mover(u, vel, dur, salto)
-	if not A.viva(u) or u.raiz.Anchored then return end
+	if not A.viva(u) or u.raiz.Anchored or u.fija or u.agarre then return end
 	if u.jugador then Mover:FireClient(u.jugador, vel, dur, salto == true) else moverNPC(u, vel, dur, salto) end
 end
 -- embestida hacia donde mira
@@ -324,14 +399,76 @@ function A.saltar(u, destino, t, fn)
 end
 -- avienta a v lejos de "desde" (Vector3). Las grandes se mueven menos
 function A.empujar(v, desde, fuerza, alto)
-	if valor(v, "firme") or valor(v, "inmune") then return end
+	if quieta(v) or valor(v, "inmune") or tapada(v, desde) then return end
 	local d = (v.raiz.Position - desde) * PLANO
 	d = if d.Magnitude > 0.1 then d.Unit else Vector3.xAxis
 	A.mover(v, d * fuerza / math.sqrt(A.escala(v)) + Vector3.new(0, alto or 14, 0), 0.3, (alto or 14) > 20)
 end
+-- avienta a v hacia "dir" y le da la inmunidad compartida. Regresa false si no la movió
+function A.aventar(u, v, dir, fuerza, alto, segs)
+	if not controlar(u, v, segs or 0.3) then return false end
+	A.mover(v, dir * fuerza / math.sqrt(A.escala(v)) + Vector3.new(0, alto or 14, 0), segs or 0.3, (alto or 14) > 20)
+	return true
+end
+-- distancia al muro que tenga hacia "dir" a menos de "largo", o nil
+function A.muro(u, dir, largo)
+	local t = workspace:Raycast(u.raiz.Position, dir * largo, P.rayoSuelo)
+	return if t and math.abs(t.Normal.Y) < 0.5 then (t.Position - u.raiz.Position).Magnitude else nil
+end
+
+-- cargar a otra en las mandíbulas. Van soldadas: quien carga manda en el movimiento
+function liberar(v)
+	local g = v.agarre
+	if not g then return end
+	v.agarre = nil
+	g.de.cargaA = nil
+	g.union:Destroy()
+	A.quitar(g.de, "pesada")
+	if v.raiz.Parent then
+		v.raiz.Massless = false
+		v.hum.PlatformStand = false
+		A.colar(v, false)
+		if not v.raiz.Anchored then v.raiz:SetNetworkOwner(v.jugador) end
+	end
+	if g.de.raiz.Parent then
+		g.de.raiz.RootPriority = 0
+		if not g.de.raiz.Anchored then g.de.raiz:SetNetworkOwner(g.de.jugador) end
+	end
+end
+-- u levanta a v hasta "segs" segundos o hasta que se zafe con "clics". freno = fracción de velocidad que pierde u.
+-- Espera a que termine y regresa true; false si no la pudo agarrar
+function A.agarrar(u, v, segs, clics, freno)
+	if u.cargaA or u.agarre or v.cargaA or not A.atrapar(v, "agarrada", segs, clics, u) then return false end
+	local s, sv = A.escala(u), A.escala(v)
+	local w = Instance.new("Weld")
+	w.Name, w.Part0, w.Part1 = "Agarre", u.raiz, v.raiz
+	w.C0 = CFrame.new(0, 1.3 * s, -(2.6 * s + 0.6 * sv)) * CFrame.Angles(0, math.rad(130), 0) -- ladeada, viendo a quien la carga: así la puede morder
+	v.agarre, u.cargaA = { de = u, union = w }, v
+	v.vezMover = (v.vezMover or 0) + 1 -- corta cualquier empujón que trajera
+	v.hum.PlatformStand = true
+	v.raiz.Massless = true
+	u.raiz.RootPriority = 1
+	A.colar(v, true)
+	w.Parent = u.raiz
+	u.raiz:SetNetworkOwner(u.jugador)
+	A.estado(u, "pesada", segs, freno, u)
+	A.ocupar(u, segs) -- trae la boca llena
+	while v.agarre and v.agarre.de == u and A.esperar(u, 0.05) and A.viva(v) and valor(v, "agarrada") do end
+	if v.agarre and v.agarre.de == u then
+		if valor(v, "agarrada") then A.quitar(v, "agarrada") else liberar(v) end
+	end
+	u.proxima = math.min(u.proxima, ahora() + 0.2)
+	return true
+end
+-- suelta a quien cargue y a quien la cargue
+function Lab.soltarTodo(u)
+	if u.cargaA then A.quitar(u.cargaA, "agarrada") end
+	if u.agarre then A.quitar(u, "agarrada") end
+end
+
 -- la acerca hasta quedar a "deja" studs de "hacia"
 function A.jalar(v, hacia, t, deja)
-	if valor(v, "firme") or valor(v, "inmune") then return end
+	if quieta(v) or valor(v, "inmune") then return end
 	local d = (hacia - v.raiz.Position) * PLANO
 	local falta = d.Magnitude - (deja or 4)
 	if falta > 0.5 then A.mover(v, d.Unit * falta / t, t) end
@@ -441,17 +578,29 @@ function A.bloque(o)
 	return p
 end
 
+-- true si "pos" está en la sala de una reina
+function A.zonaReina(pos)
+	for _, v in P.unidades do
+		if v.lab and v.reina and A.viva(v) and ((v.raiz.Position - pos) * PLANO).Magnitude < AJUSTES.zonaReina then return true end
+	end
+	return false
+end
+
 local function vestir(u, forma)
+	Lab.soltarTodo(u)
 	u.serie = (u.serie or 0) + 1
 	u.forma = forma
 	u.f = ficha(u.especie, forma)
 	if u.tam then u.f.escala = u.tam end
-	Vestidor.vestir(u.modelo, u.especie, forma, u.f.escala, Config.COLONIAS[u.colonia].color)
+	if u.reina then Cuerpos.vestir(u.modelo, "reina", forma, u.f.escala, Config.COLONIAS[u.colonia].color)
+	else Vestidor.vestir(u.modelo, u.especie, forma, u.f.escala, Config.COLONIAS[u.colonia].color) end
 	u.modelo:SetAttribute("Especie", u.especie.id)
+	u.modelo:SetAttribute("Rodando", nil)
 	u.modelo:SetAttribute("Pose", nil)
 	u.modelo:SetAttribute("Escondida", nil) -- si cambió de especie estando invisible
 	Cuerpos.agrupar(u.modelo, u.colonia, forma)
-	u.estados, u.mem, u.esperas = {}, {}, {}
+	u.estados, u.mem, u.esperas, u.zafe = {}, {}, {}, nil
+	if u.jugador then u.jugador:SetAttribute("LabZafar", nil) end
 	u.hum.MaxHealth = u.f.vida
 	u.hum.Health = u.f.vida
 	anunciar(u)
@@ -471,7 +620,12 @@ local function crear(datos, pos, especie, forma, mira)
 	local u = P.registrar(m, datos)
 	vestir(u, forma)
 	if datos.vida then u.hum.MaxHealth, u.hum.Health = datos.vida, datos.vida end
-	u.raiz:SetNetworkOwner(nil)
+	if u.reina then -- como la de verdad: clavada en su sala
+		m:PivotTo(CFrame.lookAt(pos + Vector3.new(0, 1.5 * s, 0), pos + Vector3.new(0, 1.5 * s, 0) + (mira or Vector3.zAxis)))
+		u.raiz.Anchored = true
+	else
+		u.raiz:SetNetworkOwner(nil)
+	end
 	return u
 end
 
@@ -517,29 +671,62 @@ end
 function Lab.puedeMorder(u) return not valor(u, "aturdida") and not valor(u, "inofensiva") end
 function Lab.paralizar(u, segs) A.estado(u, "paralizada", segs) end
 
+-- la jugadora soltó el botón (solo le importa a las habilidades con "mantener")
+function Lab.soltar(u) u.soltada = true end
+-- vuelve a contar la espera de la habilidad n desde este momento
+function A.recargar(u, n, segs)
+	if u.jugador and u.jugador:GetAttribute("LabSinEsperas") then segs = math.min(segs, 0.8) end
+	u.esperas[n] = ahora() + segs
+	if u.jugador then u.jugador:SetAttribute("LabEspera" .. n, workspace:GetServerTimeNow() + segs) end
+end
+-- la aguijoneada en curva ya encontró a quién. true si la especie decide qué pasa
+function Lab.alPicar(u, v)
+	if not u.lab or not u.especie.alPicar then return false end
+	gancho(u, "alPicar", v)
+	return true
+end
+-- una aliada muerde la gota que otra ofrece en la boca
+local function probar(u)
+	if not u.lab or not A.viva(u) or u.hum.Health >= u.hum.MaxHealth - 1 then return end
+	for _, v in A.aliadas(u, u.raiz.Position, 24) do
+		if v.especie.alProbar and v.mem.bolita then
+			local d = v.raiz.Position + A.mira(v) * 3 * A.escala(v) - u.raiz.Position
+			if (d * PLANO).Magnitude < u.f.alcance + 2 and Config.deFrente(u.raiz, d, A.escala(u), 1.5, true) then
+				gancho(v, "alProbar", u)
+				return
+			end
+		end
+	end
+end
+
 function Lab.usar(u, n)
 	local h = u.especie.habilidades and u.especie.habilidades[n]
 	if not h or not A.viva(u) or not P.jugando() or u.forma < (h.desde or n + 1) then return false end
-	if ahora() < (u.esperas[n] or 0) or valor(u, "aturdida") or valor(u, "silenciada") or ahora() < (u.usando or 0) then return false end
-	local espera = if u.jugador and u.jugador:GetAttribute("LabSinEsperas") then 0.8 else h.espera or 6
-	local function cobrar(segs)
-		u.esperas[n] = ahora() + segs
-		if u.jugador then u.jugador:SetAttribute("LabEspera" .. n, workspace:GetServerTimeNow() + segs) end
-	end
-	cobrar(espera)
+	if ahora() < (u.esperas[n] or 0) or valor(u, "aturdida") or valor(u, "silenciada") or valor(u, "agarrada") or ahora() < (u.usando or 0) then return false end
+	if h.mueve and A.presa(u) then return false end -- atrapada no se escapa con su habilidad: tiene que zafarse
+	if h.puede and not h.puede(A, u) then return false end
+	local espera, serie = h.espera or 6, u.serie
+	-- "ocupa": lo más que puede durar. La espera de verdad empieza cuando termina
+	A.recargar(u, n, h.ocupa or espera)
 	local carga = h.carga or 0
-	u.usando = ahora() + carga + 0.1
+	u.usando = ahora() + carga + (h.ocupa or 0) + 0.1
+	u.soltada = false
 	A.ocupar(u, carga + 0.25)
 	if u.blanco and A.viva(u.blanco) then A.mirar(u, u.blanco.raiz.Position) end
 	if h.pose then A.pose(u, h.pose) end
 	task.spawn(function()
 		local ok, r = xpcall(function()
 			if h.aviso then h.aviso(A, u, u.forma - 1) end
-			if carga > 0 and not A.esperar(u, carga) then return nil end
+			if carga > 0 and not A.esperar(u, carga) then return h.cortada end
 			return h.usar(A, u, u.forma - 1)
 		end, debug.traceback)
 		if not ok then warn(("LAB %s habilidad %d: %s"):format(u.especie.id, n, tostring(r))) end
-		if r == false and A.viva(u) then cobrar(math.min(espera, 1)) end -- no había a quién: casi no gasta
+		if u.serie ~= serie or not A.viva(u) then return end
+		if h.ocupa then u.usando = 0 end
+		-- "usar" puede regresar cuántos segundos de espera cobra; false = no había a quién, casi no gasta
+		if type(r) == "number" then A.recargar(u, n, r)
+		elseif r == false then A.recargar(u, n, math.min(espera, 1))
+		elseif h.ocupa then A.recargar(u, n, espera) end
 	end)
 	return true
 end
@@ -602,7 +789,12 @@ local function pelear(u)
 end
 
 function Lab.pensar(u)
-	if not u.lab or ahora() < (u.movidaHasta or 0) or u.hum.WalkSpeed <= 0 then return end
+	if not u.lab then return end
+	if u.agarre then -- la traen cargando: muerde a quien la agarró
+		if u.ia == "pelea" and ahora() > u.proxima and Lab.puedeMorder(u) then morderNPC(u, u.agarre.de) end
+		return
+	end
+	if ahora() < (u.movidaHasta or 0) or u.hum.WalkSpeed <= 0 then return end
 	if u.ia == "pelea" then
 		if u.esRival and not rivalPelea then
 			if (u.raiz.Position - u.casa).Magnitude > 8 then u.hum:MoveTo(u.casa) end
@@ -719,7 +911,7 @@ local function puesto(o)
 		if s.u then s.u.retirado = true if s.u.modelo.Parent then s.u.modelo:Destroy() end end
 		local e = Especies[if type(o.especie) == "function" then o.especie() else o.especie or "Solenopsis"] or Especies[orden[1]]
 		local forma = if type(o.forma) == "function" then o.forma() else o.forma
-		local u = crear({ colonia = o.colonia, ia = o.ia, nombre = o.nombre, vida = o.vida, esRival = o.esRival, costal = o.costal, herida = o.herida, nombreModelo = o.modelo }, C + o.pos, e, forma, o.mira)
+		local u = crear({ colonia = o.colonia, ia = o.ia, nombre = o.nombre, vida = o.vida, esRival = o.esRival, costal = o.costal, herida = o.herida, nombreModelo = o.modelo, reina = o.reina, fija = o.reina, tam = o.tam }, C + o.pos, e, forma, o.mira)
 		s.u = u
 		if o.herida then u.hum.Health = u.hum.MaxHealth * 0.3 end
 		u.hum.Died:Once(function()
@@ -748,6 +940,10 @@ local function ponerMunecos()
 	letrero(Vector3.new(-68, 14, 40), "ALIADAS HERIDAS", "para curar y dar mejoras")
 	rivalPuesto = puesto({ colonia = 2, ia = "pelea", esRival = true, pos = Vector3.new(0, 0, -130), especie = function() return rivalEspecie end, forma = function() return rivalForma end })
 	letrero(Vector3.new(0, 18, -130), "TU RIVAL", "elígela y ponla a pelear desde el menú", 0, 95)
+	puesto({ colonia = 2, reina = true, tam = 3, forma = 4, vida = 4000, costal = true, nombre = "la reina enemiga", pos = Vector3.new(110, 0, -125) })
+	puesto({ colonia = 1, reina = true, tam = 3, forma = 4, vida = 4000, costal = true, nombre = "tu reina", pos = Vector3.new(185, 0, -125) })
+	letrero(Vector3.new(110, 22, -125), "REINA ENEMIGA", "nada la mueve y las habilidades le hacen poco")
+	letrero(Vector3.new(185, 22, -125), "TU REINA", "cerca de ella no se pueden poner pulgones")
 	letrero(Vector3.new(-120, 20, -120), "CAMPO DE BATALLA", "6 contra 6 con especies al azar", 0, 130)
 end
 
@@ -829,7 +1025,10 @@ function Lab.elegir(jugador, id)
 	end
 end
 function Lab.alMorir(u)
-	if u.lab then gancho(u, "alMorir", u.ultimo) end
+	if not u.lab then return end
+	Lab.soltarTodo(u)
+	if u.jugador then u.jugador:SetAttribute("LabZafar", nil) end
+	gancho(u, "alMorir", u.ultimo)
 end
 
 local function pedir(jugador, que, v)
@@ -837,6 +1036,13 @@ local function pedir(jugador, que, v)
 	if not u or not u.prueba or not P.jugando() then return end
 	local forma = type(v) == "number" and table.find({ 1, 2, 3, 4 }, v) ~= nil
 	if que == "habilidad" and (v == 1 or v == 2) then Lab.usar(u, v)
+	elseif que == "soltar" then Lab.soltar(u)
+	elseif que == "zafar" then
+		-- cada clic cuenta, pero no más rápido que AJUSTES.clicsPorSegundo (con un margen por la red)
+		if ahora() < (u.proximoClic or 0) then return end
+		u.proximoClic = math.max(ahora() - 0.1, u.proximoClic or 0) + 1 / AJUSTES.clicsPorSegundo
+		zafar(u, 1)
+	elseif que == "arranque" then jugador:SetAttribute("LabGradual", not jugador:GetAttribute("LabGradual"))
 	elseif que == "especie" and type(v) == "string" then Lab.elegir(jugador, v)
 	elseif que == "forma" and forma and A.viva(u) then Lab.vestirJugador(jugador, u, v)
 	elseif que == "curar" and A.viva(u) then
@@ -876,7 +1082,7 @@ local function latido()
 		local cambio = false
 		for n, e in table.clone(u.estados) do
 			if ahora() >= e.hasta then
-				if n == "invisible" then A.quitar(u, n) else u.estados[n] = nil end
+				if n == "invisible" or n == "agarrada" or (u.zafe and u.zafe.estado == n) then A.quitar(u, n) else u.estados[n] = nil end
 				cambio = true
 			elseif TICS[n] and ahora() >= e.tic then
 				e.tic = ahora() + 0.5
@@ -889,6 +1095,19 @@ local function latido()
 		end
 		if not A.viva(u) then continue end
 		if cambio then anunciar(u) end
+		if u.zafe and not u.jugador then zafar(u, AJUSTES.clicsBot * 0.1) end
+		-- las bots heridas también saben picar la gota que les ofrecen
+		if not u.jugador and not u.fija and ahora() > (u.sorbo or 0) and u.hum.Health < u.hum.MaxHealth * 0.9 then
+			u.sorbo = ahora() + 0.6
+			for _, v in A.aliadas(u, u.raiz.Position, u.f.alcance + 8) do
+				if v.mem.bolita then
+					A.mirar(u, v.raiz.Position)
+					P.senalMordida(u)
+					task.delay(Config.CIERRE, probar, u)
+					break
+				end
+			end
+		end
 		if ahora() >= (u.pulso or 0) then
 			u.pulso = ahora() + 0.5
 			gancho(u, "alPulso")
@@ -918,6 +1137,10 @@ function Lab.iniciar(puente)
 	P = puente
 	Pide, Fx, Mover = P.remoto("LabPide"), P.remoto("LabFx"), P.remoto("LabMover")
 	Pide.OnServerEvent:Connect(pedir)
+	RS.Remotos.Morder.OnServerEvent:Connect(function(jugador)
+		local u = jugador.Character and P.unidades[jugador.Character]
+		if u and u.prueba and P.jugando() and Lab.puedeMorder(u) then task.delay(Config.CIERRE, probar, u) end
+	end)
 	task.spawn(function()
 		while true do
 			task.wait(0.1)

@@ -1,8 +1,14 @@
--- Ejemplo completo para las demás especies: modelo propio, poses, pasiva y dos habilidades.
+-- Ejemplo completo para las demás especies: modelo propio, poses, pasiva y habilidad.
 local NEGRO, CAFE, CANELA, OSCURO = 0x2B211E, 0x4A2F24, 0x8A5230, 0x1A1413
+-- por forma: Soldado, Major, Supermajor
+local DANO = { 14, 20, 28 }
+local AGUANTA, CLICS = 2, 8 -- segundos que la trae cargando, y clics con los que se zafa (cuentan 5 por segundo)
+local FRENO = 0.35 -- velocidad que pierde mientras carga
+local ATINA, FALLA = 9, 4 -- segundos de recarga
+
 return {
 	nombre = "Hormiga carpintera gigante", cientifico = "Camponotus gigas", rol = "Tanque",
-	lema = "Aguanta todo y baña de ácido a las que se amontonan.",
+	lema = "Te muerde, te alza y te lleva a donde quiere.",
 	real = "De las hormigas más grandes del mundo: la soldado pasa de 2.5 cm. No tiene aguijón. Muerde, dobla el abdomen hacia el frente y rocía ácido fórmico en la herida.",
 	stats = { vida = 1.3, dano = 0.85, velocidad = 0.88, espera = 1.1 },
 	crece = { Cabeza = { 0.92, 1.05, 1.2, 1.38 }, Gaster = { 1, 1, 1.05, 1.08 } },
@@ -51,35 +57,28 @@ return {
 		return if u.hum.Health < u.hum.MaxHealth * 0.4 then n * 0.75 else n
 	end,
 	poses = {
-		pisoton = { { 0 }, { 0.35, Cuerpo = { 0, 1.1, 0.5, 34, 0, 0 }, Patas1 = { 35, 0, 0 }, Mandibulas = 35 }, { 0.47, Cuerpo = { 0, -0.5, -0.3, -9, 0, 0 }, Cabeza = { -14, 0, 0 } }, { 0.85 } },
+		mordisco = { { 0 }, { 0.18, Cuerpo = { 0, 0.2, 0.5, 8, 0, 0 }, Cabeza = { 8, 0, 0 }, Mandibulas = 55 }, { 0.28, Cuerpo = { 0, 0, -1, -8, 0, 0 }, Cabeza = { -10, 0, 0 }, Mandibulas = 0 }, { 0.6 } },
+		alzar = { mantiene = true, { 0, Cuerpo = { 0, 0, -1, -8, 0, 0 }, Cabeza = { -10, 0, 0 }, Mandibulas = 20 }, { 0.2, Cuerpo = { 0, 0.4, 0, 14, 0, 0 }, Cabeza = { 30, 0, 0 }, Mandibulas = 22, Antenas = { 30, 0, 0 }, Gaster = { 12, 0, 0 } } },
 	},
 	habilidades = {
-		{ nombre = "Ácido fórmico", texto = "Dobla el abdomen al frente y rocía un abanico: 22 / 30 / 42 de daño, y deja ácido que quema 3 s y baja la armadura.",
-			espera = 8, carga = 0.35, pose = "rocio", rango = 13,
-			aviso = function(A, u) A.sonido("siseo", u, 1.8) end,
+		{ nombre = "Alzar", texto = "Muerde (14 / 20 / 28), alza a la enemiga con la cabeza y se la lleva hasta 2 s; tú sigues caminando, más lento. La Soldado puede con obreras y soldados; la Major, también con majors; la Supermajor, con todas. Ella puede morderte, y se zafa con 8 clics.",
+			espera = ATINA, carga = 0.25, ocupa = AGUANTA + 0.6, pose = "mordisco", rango = 6,
+			cuando = function(A, u) return u.blanco ~= nil and u.blanco.forma <= u.forma end,
 			usar = function(A, u, n)
-				local largo, dano = ({ 13, 16, 20 })[n], ({ 22, 30, 42 })[n]
-				A.fx("cono", { pos = A.pos(u), dir = A.mira(u), largo = largo, grados = 70, color = { Color3.fromRGB(225, 235, 90), Color3.fromRGB(190, 215, 60) }, neon = true, n = 24 + n * 8, tam = 0.6 * A.escala(u) })
-				for _, v in A.enCono(u, largo, 70) do
-					A.danar(u, v, dano, "ÁCIDO", { empuje = 0 })
-					A.estado(v, "acido", 3, 4 + n * 2, u)
-					A.estado(v, "marcada", 3, 0.12, u)
+				local v = A.objetivo(u, u.f.alcance + 1, 90)
+				A.sonido("morder", u, 0.6)
+				if not v then return FALLA end
+				A.danar(u, v, DANO[n], "PRESA", { empuje = 0 })
+				if not A.viva(v) then return ATINA end
+				if v.forma > u.forma or v.fija then
+					A.texto(u, "¡PESA MUCHO!", Color3.fromRGB(255, 210, 140))
+					return FALLA
 				end
-			end },
-		{ nombre = "Pisotón", texto = "Se levanta y cae con todo: 30 / 45 alrededor, avienta y hace lentas a las enemigas.",
-			espera = 14, carga = 0.45, pose = "pisoton", rango = 9,
-			aviso = function(A, u, n) A.fx("aviso", { pos = A.pies(u), radio = 11 + n, dura = 0.45, color = Color3.fromRGB(255, 160, 60) }) end,
-			usar = function(A, u, n)
-				local r = 11 + n
-				A.fx("anillo", { pos = A.pies(u), radio = r, color = Color3.fromRGB(170, 130, 85), neon = false, alto = 2.5 })
-				A.fx("polvo", { pos = A.pies(u), n = 18, fuerza = 24 })
-				A.fx("temblor", { fuerza = 1.6, pos = A.pos(u) })
-				A.sonido("desplome", u, 1.2)
-				for _, v in A.enemigos(u, A.pos(u), r) do
-					A.danar(u, v, ({ 0, 30, 45 })[n], "PISOTÓN", { empuje = 0 })
-					A.empujar(v, A.pos(u), 40, 24)
-					A.estado(v, "lenta", 2.5, 0.35, u)
-				end
+				A.pose(u, "alzar")
+				local serie = u.serie
+				local cargo = A.agarrar(u, v, AGUANTA, CLICS, FRENO)
+				if A.viva(u) and u.serie == serie then A.pose(u, nil) end
+				return if cargo then ATINA else FALLA
 			end },
 	},
 }

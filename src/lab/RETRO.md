@@ -1,6 +1,6 @@
 # Retro de las especies (zona de pruebas)
 
-Lo que dijo la persona dueña al probarlas. **Nada de esto está aprobado para programar:** primero se discute especie por especie.
+Lo que dijo la persona dueña al probarlas. Lo de **Trece aprobadas** ya está programado en la zona de pruebas, y falta que lo pruebe en Studio. **Lo demás no está aprobado para programar:** primero se discute especie por especie. No se borra ninguna hormiga.
 
 ## Reglas para todas (23 dic 2026)
 
@@ -10,7 +10,32 @@ Lo que dijo la persona dueña al probarlas. **Nada de esto está aprobado para p
 - Que no aparezcan cosas de la nada (hojas, hormiguitas).
 - Cuidado con repetir "agarrar a alguien": ya hay muchas así.
 
-## Una por una
+- La obrera no tiene habilidad. Cada casta cambia la misma habilidad.
+- Los aventones, moderados. Aventar a varias a la vez está roto.
+
+## Trece aprobadas (programadas el 23 dic 2026, por probar)
+
+"Pedido" es lo que dijo la persona dueña. "Tentativo" lo propuso Claude y se ajusta al probar.
+
+| Hormiga | Pedido | Tentativo |
+|---|---|---|
+| Fuego (Solenopsis) | Un piquete, recarga y vuelve a picar en cadena | Hasta 3 sobre la misma, recarga 4 s, ventana 6 s |
+| Explosiva (Colobopsis) | Explotar no siempre mata; más grande, más radio y más charco | Una vez por vida, queda con 20 % de vida y lenta |
+| Espinosa (Polyrhachis) | Rodar sin frenarse con hormigas (como Wrecking Ball) | 3 s; botón para comparar arranque rápido y gradual |
+| Cabezona (Pheidole) | Embestida muy corta; si falla, se queda aturdida | 1 s aturdida |
+| Odontomachus | Saltito a donde miras; avienta a una; si falla recarga antes | 6 s o 4 s; daño extra contra muro en Supermajor |
+| Formica | Chorro recto, buen alcance, muerde flojo y poca vida | 30 studs; balance por casta pendiente |
+| Bala (Paraponera) | Cargar la mandíbula y a carga llena picar 1, 2 o 3 veces | 1.5 s de carga, aguanta 2 s |
+| Cephalotes | Le gustó la puerta, dudó de la embestida | Solo puerta de 3, 4 o 5 s, sin embestida |
+| Camponotus | Agarra alzando la cabeza, máximo por casta, se puede mover | 2 s u 8 clics |
+| Tejedora (Oecophylla) | Seda que pega al piso y se rompe con clics | 1, 1.5 o 2 s |
+| Legionaria (Eciton) | Apoyo sin mejora grande | 20 % de velocidad 3 s a 2, 3 o 4 aliadas |
+| Lasius | Un pulgón que las enemigas pueden matar, no en la sala de la reina | Aguanta 2, 3 o 4 mordidas; guarda 1, 2 o 3 gotas |
+| Mielera (Myrmecocystus) | Se achica el gáster y saca la bolita; otra la pica para curarse | Guarda 1, 2 o 3 gotas |
+
+De la de lodo y la plateada del Sahara le gustan los diseños, no las habilidades: quiere aprovecharlos después.
+
+## Una por una (primera tanda)
 
 | Hormiga | Veredicto | Qué dijo |
 |---|---|---|
@@ -25,4 +50,6 @@ Lo que dijo la persona dueña al probarlas. **Nada de esto está aprobado para p
 | Drácula (Mystrium) | Decente | Sin cambios pedidos |
 | Trampa diminuta (Strumigenys) | Decente | Solo entendió "Levantar y picar"; la otra no. Duda porque ya hay muchas que agarran |
 
-Faltan 22 por revisar.
+## Notas de la segunda tanda
+
+Explosiva 10, espinosa 9, cabezona 9, Cephalotes 7 a 8, Odontomachus 7 (se le bugueaban las mandíbulas), Lasius 7, gigante sin reina 6 a 7, ojos gigantes 5, bulldog 5 (se parece a Odontomachus), africana 5, merodeadora 5, amazona 4, Messor 4, cornezuelo 2. Acróbata: no la entendió. Pogonomyrmex: le gusta la hormiga, no sus habilidades.

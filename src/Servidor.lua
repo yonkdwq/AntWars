@@ -166,6 +166,7 @@ end
 
 local function danar(atacante, victima, cantidad, aguijon)
 	if victima.lab then -- LAB
+		if aguijon and Lab.alPicar(atacante, victima) then return end
 		Lab.danar(atacante, victima, cantidad, if aguijon then "AGUIJÓN" else nil, { mordida = not aguijon })
 		if aguijon and atacante.forma >= 4 then paralizar(victima) end
 		return

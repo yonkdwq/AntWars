@@ -691,7 +691,7 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	-- trepar: caminar contra un cubo te sube
 	local yoM, yoH, yoR = miCuerpo()
 	Sonidos.ambiente(dtCuadro, workspace.CurrentCamera.CFrame.Position.Y, if yoM and yoH.MoveDirection.Magnitude > 0.1 then (yoR.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude else 0, if yoM then yoM:GetAttribute("Escala") or 1 else 1)
-	if yoM and yoH.MoveDirection.Magnitude > 0.1 and yoH.WalkSpeed > 0 then
+	if yoM and yoH.MoveDirection.Magnitude > 0.1 and yoH.WalkSpeed > 0 and not yoM:GetAttribute("Rodando") then -- LAB: hecha bola no trepa muros
 		local s = yoM:GetAttribute("Escala") or 1
 		local sube = Config.subida(yoR, yoH.MoveDirection, s, rayoMundo)
 		if sube then

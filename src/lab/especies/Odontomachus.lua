@@ -1,45 +1,24 @@
--- Mandíbula trampa: abre las pinzas a 180 grados, las traba y las suelta de golpe.
+-- Mandíbula trampa: brinca con las pinzas abiertas a 180 grados y las cierra en la primera que encuentre.
 local CAFE, ROJIZO, NEGRO, AMBAR = 0x4A2418, 0x6E3420, 0x24130F, 0xA8692F
 local PINZA, PUNTA, BRILLO = 0x8E4A24, 0x3A1B12, 0x8A4A30
 local MARFIL = Color3.fromRGB(240, 225, 195)
 
-local function plano(v) return Vector3.new(v.X, 0, v.Z) end
+-- el brinco, por forma: Soldado, Major, Supermajor
+local LARGO, TARDA = { 17, 19, 21 }, 0.45 -- studs hacia donde miras y segundos en el aire
+local DANO, LANZA = { 28, 38, 50 }, { 44, 48, 52 }
+local ATINA, FALLA = 6, 4 -- segundos de recarga
+local ESTRELLA = 25 -- extra de la Supermajor si la estrella contra un muro
 
--- deja las pinzas abiertas y trabadas: el siguiente mordisco es un chasquido
-local function armar(A, u)
-	u.mem.armada, u.mem.corre = true, false
-	A.pose(u, "abierta")
-end
-local function soltar(u) u.mem.armada, u.mem.corre, u.mem.cierre = false, false, os.clock() end
-
--- sale volando: tumba a las que encuentre en el camino y, si se topa con un muro, se estrella
-local function lanzar(A, u, v, dir, n)
-	if not A.viva(v) or A.tiene(v, "firme") or A.tiene(v, "inmune") then return end
-	local s = A.escala(v)
-	A.mover(v, dir * ({ 62, 72, 84 })[n] / math.sqrt(s) + Vector3.new(0, 34, 0), 0.45, true)
-	A.pose(v, "giro", 1.4)
+-- solo la Supermajor: si la que aventó pega contra un muro, le duele otra vez
+local function estrellar(A, u, v, dir)
 	task.spawn(function()
-		local filtro = RaycastParams.new()
-		filtro.FilterType = Enum.RaycastFilterType.Include
-		filtro.FilterDescendantsInstances = { workspace.Mundo }
-		local ya = { [v] = true }
-		for _ = 1, 10 do
+		for _ = 1, 9 do
 			task.wait(0.05)
 			if not A.viva(v) then return end
-			local pos = A.pos(v)
-			for _, otra in A.enemigos(u, pos, 2.4 * s) do
-				if not ya[otra] then
-					ya[otra] = true
-					A.danar(u, otra, ({ 10, 15, 21 })[n], "BOLICHE", { empuje = 0 })
-					A.empujar(otra, pos - dir * 3, 36, 22)
-				end
-			end
-			if workspace:Raycast(pos, dir * (1.5 + 2.4 * s), filtro) then
-				A.fx("polvo", { pos = pos + dir * 2 * s, n = 14, fuerza = 20 })
-				A.fx("temblor", { fuerza = 1, pos = pos })
+			if A.muro(v, dir, 1.5 + 2.4 * A.escala(v)) then
+				A.fx("polvo", { pos = A.pos(v) + dir * 2, n = 14, fuerza = 20 })
 				A.sonido("caida", v, 0.6)
-				A.danar(u, v, ({ 12, 18, 25 })[n], "ESTRELLADA", { empuje = 0 })
-				A.estado(v, "aturdida", 0.6, 1, u)
+				A.danar(u, v, ESTRELLA, "ESTRELLADA", { empuje = 0 })
 				return
 			end
 		end
@@ -48,7 +27,7 @@ end
 
 return {
 	nombre = "Hormiga de mandíbula trampa", cientifico = "Odontomachus bauri", rol = "Cazadora",
-	lema = "Un chasquido y te manda a volar. O sale volando ella.",
+	lema = "Brinca, chasquea y te manda a volar.",
 	real = "Abre las mandíbulas 180 grados y las deja trabadas; unos pelitos largos son el gatillo. Se cierran a más de 100 km/h, en menos de un milisegundo. Si las cierra contra el piso o contra una intrusa, sale disparada por los aires y así escapa.",
 	stats = { vida = 0.95, dano = 1.08, velocidad = 1.15, alcance = 1.1 },
 	padres = { Gatillo = "Cabeza" },
@@ -111,13 +90,9 @@ return {
 		{ "PataD3", "linea", 2.5, 0.55, 3.0, 2.8, 0.1, 3.5, 0.12, AMBAR, esp = true },
 	},
 	poses = {
-		abierta = { mantiene = true, { 0 }, { 0.22, Mandibulas = 90 } },
-		-- se agacha, abre todo y así corre
-		carga = { mantiene = true, { 0 }, { 0.22, Cuerpo = { 0, -0.35, 0.9, 5, 0, 0 }, Cabeza = { 6, 0, 0 }, Mandibulas = 98, Antenas = { 30, 0, 0 }, Patas3 = { 20, 0, 0 } }, { 0.35, Cuerpo = { 0, -0.2, -0.3, -6, 0, 0 }, Cabeza = { 8, 0, 0 }, Mandibulas = 90, Antenas = { 45, 0, 0 } } },
+		-- se agacha, abre todo y así vuela
+		brinco = { mantiene = true, { 0 }, { 0.12, Cuerpo = { 0, -0.45, 0.6, 5, 0, 0 }, Mandibulas = 60 }, { 0.22, Cuerpo = { 0, 0, 0, 14, 0, 0 }, Cabeza = { 6, 0, 0 }, Mandibulas = 90, Antenas = { 30, 0, 0 }, Patas3 = { 25, 0, 0 } }, { 0.6, Cuerpo = { 0, 0, 0, -8, 0, 0 }, Cabeza = { 8, 0, 0 }, Mandibulas = 90, Antenas = { 45, 0, 0 }, Patas3 = { 10, 0, 0 } } },
 		cerron = { { 0, Mandibulas = 90 }, { 0.04, Mandibulas = -3, Cuerpo = { 0, 0, -0.9, -8, 0, 0 }, Cabeza = { -8, 0, 0 } }, { 0.15, Cuerpo = { 0, 0.5, 0.8, 16, 0, 0 }, Cabeza = { 16, 0, 0 }, Antenas = { 40, 0, 0 }, Patas1 = { 20, 0, 0 } }, { 0.5 } },
-		-- mete la cabeza al piso, chasquea y da una maroma completa hacia atrás en el aire
-		maroma = { { 0 }, { 0.2, Cuerpo = { 0, 0.5, 0.2, -30, 0, 0 }, Cabeza = { -42, 0, 0 }, Mandibulas = 90, Gaster = { -25, 0, 0 } }, { 0.3, Cuerpo = { 0, 0.3, 0.1, -34, 0, 0 }, Cabeza = { -48, 0, 0 }, Mandibulas = 90, Gaster = { -28, 0, 0 } }, { 0.34, Cuerpo = { 0, 0.6, 0.2, 0, 0, 0 }, Cabeza = { -30, 0, 0 }, Mandibulas = -3 },
-			{ 0.65, Cuerpo = { 0, 0, 0, 190, 0, 0 }, Gaster = { 35, 0, 0 }, Patas = { 0, 0, -25 } }, { 0.98, Cuerpo = { 0, 0, 0, 360, 0, 0 } }, { 1.02, Cuerpo = { 0, -0.5, 0, 360, 0, 0 } }, { 1.14, Cuerpo = { 0, 0, 0, 360, 0, 0 } } },
 	},
 	fx = {
 		-- las dos pinzas barren el aire y chocan en medio
@@ -125,7 +100,7 @@ return {
 			local r = C.raiz(p.modelo)
 			if not r then return end
 			local s = p.modelo:GetAttribute("Escala") or 1
-			local base = r.CFrame * CFrame.new(0, 0.15 * s, -3.2 * s) * CFrame.Angles(if p.abajo then -0.9 else 0, 0, 0)
+			local base = r.CFrame * CFrame.new(0, 0.15 * s, -3.2 * s)
 			for lado = -1, 1, 2 do
 				for i = 1, 7 do
 					local a = lado * math.rad(88 - i * 12)
@@ -143,91 +118,36 @@ return {
 			C.temblar(p.fuerza or 1, punta)
 		end,
 	},
-	pasiva = { nombre = "Trampa cargada", texto = "Si pasa 3 s sin cerrar las pinzas, se le abren a 180 grados y quedan trabadas. Esa mordida truena: 50 % más daño y avienta a la enemiga." },
-	alNacer = function(A, u) soltar(u) end,
-	alPulso = function(A, u)
-		if not u.mem.armada and os.clock() - (u.mem.cierre or 0) > 3 and os.clock() > (u.usando or 0) and not A.tiene(u, "aturdida") then
-			armar(A, u)
-			A.sonido("aguijon", u, 0.7)
-		elseif u.mem.corre and os.clock() > (u.usando or 0) then
-			armar(A, u) -- le cortaron la carrera: se endereza con la trampa puesta
-		end
-	end,
-	antesDeMorder = function(A, u, v, n, opc)
-		if not u.mem.armada then return n end
-		soltar(u)
-		u.mem.trueno = true
-		opc.empuje = 0
-		return math.min(n * 1.5, v.hum.MaxHealth * 0.8)
-	end,
-	alMorder = function(A, u, v, n)
-		if not u.mem.trueno then return end
-		u.mem.trueno = false
-		A.pose(u, "cerron")
-		A.fxPropio(u, "chasquido", { modelo = u.modelo, fuerza = 0.7 })
-		A.sonido("morder", u, 0.6)
-		A.empujar(v, A.pos(u), 44, 20)
-	end,
-	alMatar = function(A, u)
-		if u.mem.trueno then u.mem.trueno = false A.pose(u, "cerron") A.fxPropio(u, "chasquido", { modelo = u.modelo, fuerza = 0.7 }) end
-	end,
 	habilidades = {
-		{ nombre = "Chasquido brutal", texto = "Corre con las pinzas abiertas y las cierra en la primera que toque: 28 / 40 / 55 y la manda a volar. La que vuela tumba a las demás (10 / 15 / 21) y si pega en un muro se estrella (12 / 18 / 25 y queda aturdida 0.6 s).",
-			espera = 8, carga = 0.35, pose = "carga", rango = 17,
-			aviso = function(A, u)
-				u.mem.armada, u.mem.corre = true, true -- la pasiva no debe cambiar la pose a media carrera
-				A.sonido("aguijon", u, 0.6)
-				A.fx("polvo", { pos = A.pies(u), n = 6 })
-			end,
+		{ nombre = "Brinco de mandíbula", texto = "Un brinco hacia donde miras, con las pinzas abiertas. Si encuentra a una enemiga, se cierran: 28 / 38 / 50 y la avienta (solo a una). Recarga 6 s si atina y 4 s si falla. La Supermajor hace 25 más si la estrella contra un muro.",
+			espera = ATINA, carga = 0.12, ocupa = 0.8, mueve = true, pose = "brinco", rango = 17,
+			aviso = function(A, u) A.sonido("aguijon", u, 0.6) end,
 			usar = function(A, u, n)
-				local s, dura, presa = A.escala(u), 0.5, nil
-				A.ocupar(u, dura + 0.35)
-				u.usando = os.clock() + dura
-				A.embestir(u, ({ 19, 23, 28 })[n], dura)
-				A.durante(u, dura, 0.04, function()
-					presa = A.enCono(u, 5 * s, 100)[1]
-					return presa ~= nil
+				local s, presa = A.escala(u), nil
+				local serie = u.serie
+				A.ocupar(u, TARDA + 0.1)
+				A.fx("polvo", { pos = A.pies(u), n = 8 })
+				A.sonido("cavar", u, 1.4)
+				A.saltar(u, A.frente(u, LARGO[n]), TARDA)
+				A.durante(u, TARDA + 0.08, 0.03, function()
+					presa = A.enCono(u, 3.6 * s, 110)[1]
+					return presa ~= nil or A.presa(u)
 				end)
-				if not A.viva(u) or A.tiene(u, "aturdida") then return end
-				if not presa then armar(A, u) return end -- falló: se queda con la trampa puesta
+				if not A.viva(u) or u.serie ~= serie then return end
+				if not presa or A.presa(u) then
+					A.pose(u, nil)
+					return FALLA
+				end
 				A.mover(u, Vector3.zero, 0.08)
-				soltar(u)
-				A.mirar(u, A.pos(presa))
 				A.pose(u, "cerron")
-				A.fxPropio(u, "chasquido", { modelo = u.modelo, fuerza = 1.6 })
+				A.fxPropio(u, "chasquido", { modelo = u.modelo, fuerza = 1.2 })
 				A.sonido("morder", u, 0.5)
 				A.sonido("golpe", presa, 0.6)
-				local dir = plano(A.pos(presa) - A.pos(u))
-				dir = if dir.Magnitude > 0.2 then dir.Unit else A.mira(u)
+				local dir = A.mira(u)
 				A.fx("estallido", { pos = A.pos(presa), color = MARFIL, n = 10, fuerza = 26, tam = 0.4 })
-				A.danar(u, presa, ({ 28, 40, 55 })[n], "¡CHASQUIDO!", { empuje = 0 })
-				lanzar(A, u, presa, dir, n)
-			end },
-		{ nombre = "Salto de mandíbula", texto = "Chasquea contra el piso y sale volando 20 / 25 studs hacia atrás; se zafa de redes y parálisis. A la que tenga enfrente le pega 22 / 34 y la empuja. Cae con la trampa ya cargada.",
-			espera = 14, carga = 0.3, pose = "maroma", rango = 9,
-			cuando = function(A, u) return u.hum.Health < u.hum.MaxHealth * 0.6 end,
-			aviso = function(A, u) A.sonido("aguijon", u, 0.8) end,
-			usar = function(A, u, n)
-				local s, t = A.escala(u), 0.7
-				for _, e in { "paralizada", "enredada", "lenta" } do A.quitar(u, e) end
-				soltar(u)
-				A.ocupar(u, t)
-				u.usando = os.clock() + t
-				A.fxPropio(u, "chasquido", { modelo = u.modelo, abajo = true, fuerza = 1.3 })
-				A.sonido("morder", u, 0.5)
-				A.sonido("romper", u, 1.2)
-				A.fx("polvo", { pos = A.frente(u, 3.5 * s), n = 16, fuerza = 22 })
-				for _, v in A.enCono(u, 5.5 * s, 110) do
-					A.danar(u, v, ({ 0, 22, 34 })[n], "REBOTE", { empuje = 0 })
-					A.empujar(v, A.pos(u), 46, 22)
-				end
-				A.estado(u, "firme", t, 1, u) -- en el aire nadie la mueve
-				A.saltar(u, A.frente(u, -({ 0, 20, 25 })[n]), t, function()
-					A.fx("polvo", { pos = A.pies(u), n = 12 })
-					A.sonido("caida", u, 0.9)
-					task.wait(0.15)
-					if A.viva(u) and u.mem then armar(A, u) end
-				end)
+				A.danar(u, presa, DANO[n], "¡CHASQUIDO!", { empuje = 0 })
+				if A.aventar(u, presa, dir, LANZA[n], 26, 0.35) and n == 3 then estrellar(A, u, presa, dir) end
+				return ATINA
 			end },
 	},
 }
