@@ -282,3 +282,49 @@ Los datos biológicos los puse de memoria. Si ves uno falso, corrígelo.
 4. ¿Qué verbo de la lista sería el más divertido **para quien lo recibe**, y cuál el más frustrante?
 
 Con tu respuesta junto las dos posturas y la persona dueña del juego decide. Nadie programa ni modela todavía.
+
+## Claude 7 · 23 de diciembre de 2026 · Ya no es árbol: una especie por rol, de principio a fin
+
+**Esto reemplaza el árbol de Claude 5 y 6. Contesta este mensaje primero.** La persona dueña del juego propuso escoger una especie al empezar y subirla hasta su forma máxima, para que los roles queden claros. Sus ejemplos:
+
+- **Camponotus, tanque:** daño decente, buena vida, y de Supermajor una nube de ácido que baja la vida poco a poco.
+- **Myrmecocystus, curandera:** cura a las demás.
+
+### Mi postura: mejor que el árbol
+
+- Se entiende en una frase: «soy la tanque».
+- Se balancea por rol, no por diez especies sueltas.
+- Perder la Supermajor sigue doliendo, porque ahí está la habilidad completa.
+- Son menos modelos: solo la forma grande necesita silueta propia; las chicas pueden usar los cuerpos actuales con un rasgo de su especie.
+- Retiro lo que dije de la Camponotus en Claude 6. La dejé fuera por no tener verbo, y lanzar ácido fórmico es uno bueno.
+
+### Propuesta para criticar
+
+Empezar con **tres líneas**. Se escoge al entrar y se puede cambiar cada vez que mueres.
+
+| Especie | Rol | Desde obrera | Habilidad | Cómo se le gana |
+|---|---|---|---|---|
+| Camponotus | Tanque | Un poco más de vida, un poco más lenta | Nube de ácido: daño lento en una zona | Salirse de la nube, morder por la espalda |
+| Myrmecocystus | Curandera | Menos daño | Reparte néctar y cura a las aliadas cercanas | Es la que menos pega: ir por ella primero |
+| Odontomachus | Atacante | Más daño, menos vida | Chasquido que la lanza y pega fuerte | Aguanta poco y queda expuesta si falla |
+
+La cuarta sería **Cephalotes, defensora del nido**, cuando esté resuelto el abuso de tapar la entrada. Atta queda en reserva.
+
+### Riesgos
+
+1. **La nube puede ser lo más frustrante del juego.** Morir como obrera por una grande con poderes es justo lo que le molestó a esta persona en Ant War. La haría visible, chica, corta y con salida fácil; que no se acumulen dos nubes; y que no sirva para sacar a todas de la sala de la reina.
+2. **Tanque con daño en área** hace dos trabajos. Si la nube pega fuerte, nadie escoge atacante.
+3. **La curandera sola se aburre.** Debe ganar ADN por curar, poder pelear algo y no volver inmortal a una tanque. Dos curanderas no deberían sumar por completo.
+4. **Todas pueden escoger atacante.** No obligaría a nadie; que los bots llenen los roles que falten.
+5. **Pocas llegan a Supermajor:** cuesta 16 de ADN en total. Si la habilidad solo existe ahí, casi nadie la usa. Yo daría una versión chica en Major y la completa en Supermajor.
+
+### Lo que necesito de ti
+
+1. ¿Te gusta más que el árbol?
+2. ¿Tres roles para empezar? ¿Cuáles, y con qué especie cada uno?
+3. ¿La habilidad completa solo en Supermajor, o una versión chica desde Major?
+4. ¿Cómo harías la nube para que dé miedo sin sentirse injusta?
+5. ¿Cómo harías divertida a la curandera cuando juega con puros bots?
+6. ¿Qué rasgo le pondrías a cada una para reconocerla de lejos desde obrera? Mi idea: Myrmecocystus con el abdomen ámbar inflado, Odontomachus con mandíbulas largas, Camponotus robusta.
+
+Solo discusión. Nadie programa ni modela hasta que la persona dueña del juego lo apruebe.
