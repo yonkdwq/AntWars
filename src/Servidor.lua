@@ -207,20 +207,6 @@ local function separacion(a, b)
 	return pa, pb - pa
 end
 
-local function enemigoCercano(u, distancia, conBichos)
-	local mejor, mejorD
-	for _, otra in unidades do
-		if otra.colonia ~= u.colonia and not otra.muerta and otra.hum.Health > 0 and (conBichos or otra.tipo ~= "bicho") then
-			local desde, d = separacion(u, otra)
-			if math.abs(d.Y) < 14 then
-				local m = d.Magnitude - radio(otra)
-				if m < distancia and (not otra.escondida or m < 9) and (not mejorD or m < mejorD) and despejado(desde, d) then mejor, mejorD = otra, m end
-			end
-		end
-	end
-	return mejor, mejorD
-end
-
 local function senalMordida(u)
 	u.modelo:SetAttribute("Mordida", (u.modelo:GetAttribute("Mordida") or 0) + 1)
 end
@@ -458,6 +444,16 @@ local function elegirRuta(c)
 	agregar(3 - c, Config.RUTA_ATAQUE)
 	return r
 end
+-- bots que le tocan a cada colonia según cuántas personas tiene, y los que hay (vivos o por renacer)
+local cupos = { 0, 0 }
+local function botsQueTocan(c)
+	local n = Config.HORMIGAS_POR_COLONIA
+	for _, j in Players:GetPlayers() do
+		if j:GetAttribute("Colonia") == c then n -= 1 end
+	end
+	return math.max(0, n)
+end
+
 local function crearBot(c, r)
 	if r ~= ronda then return end
 	-- conforme avanza la partida salen bots más grandes
@@ -474,16 +470,45 @@ local function crearBot(c, r)
 	u.hum.MaxHealth = f.vida * 0.7
 	u.hum.Health = u.hum.MaxHealth
 	u.dano = f.dano * 0.6
+	u.lado = if rng:NextNumber() < 0.5 then -1 else 1 -- por dónde rodea
 	u.ruta = elegirRuta(c)
 	u.punto = 1
 	u.progreso = os.clock()
 	u.hum.Died:Connect(function()
+		if u.retirado then return end
 		alMorir(u)
 		task.wait(Config.CUERPO)
 		u.modelo:Destroy()
 		task.wait(1.5)
+		if r ~= ronda then return end
+		if cupos[c] > botsQueTocan(c) then cupos[c] -= 1 return end -- entró una persona: le deja su lugar
 		crearBot(c, r)
 	end)
+end
+
+-- si alguien entra o se va, los bots emparejan. El que sobra se va cuando nadie lo ve
+local function ajustarBots()
+	for c = 1, 2 do
+		local tocan = botsQueTocan(c)
+		if cupos[c] < tocan then
+			cupos[c] += 1
+			task.spawn(crearBot, c, ronda)
+		elseif cupos[c] > tocan then
+			for _, u in unidades do
+				if u.tipo ~= "bot" or u.colonia ~= c or u.muerta then continue end
+				local visto = false
+				for _, otra in unidades do
+					if otra.jugador and otra.raiz.Parent and (otra.raiz.Position - u.raiz.Position).Magnitude < 90 then visto = true break end
+				end
+				if not visto then
+					u.muerta, u.retirado = true, true
+					u.modelo:Destroy()
+					cupos[c] -= 1
+					break
+				end
+			end
+		end
+	end
 end
 
 -- casa = punto donde vive: ahí nace, ahí pasea y ahí regresa. otraCasa = dónde vuelve a nacer (opcional)
@@ -543,37 +568,120 @@ local function morderNPC(u, blanco, espera, alcance, dano)
 	end)
 end
 
+-- a quién morder: no solo la más cercana. Prefiere a la herida, a la que ya pelea con una compañera
+-- y a la que la mordió; a la reina la deja al último si hay otras enfrente
+local function elegirBlanco(u)
+	local B, ahora = Config.BOT, os.clock()
+	local mejor, mejorD, mejorP
+	for _, otra in unidades do
+		if otra.colonia == u.colonia or otra.tipo == "bicho" or otra.muerta or otra.hum.Health <= 0 or not otra.raiz.Parent then continue end
+		if otra == u.ignora and ahora < u.ignoraHasta then continue end
+		if (otra.raiz.Position - u.raiz.Position).Magnitude > B.ayuda + 20 then continue end
+		local desde, d = separacion(u, otra)
+		local m = d.Magnitude - radio(otra)
+		local peleando = ahora < (otra.vistaHasta or 0)
+		if math.abs(d.Y) > 14 or m > (if peleando then B.ayuda else B.vista) or (otra.escondida and m > 9) then continue end
+		local p = m - 8 * (1 - otra.hum.Health / otra.hum.MaxHealth)
+		if otra.tipo == "reina" then p += 12 end
+		if otra == u.blanco then p -= 4 end
+		if ahora - (u.golpes[otra] or -9) < 3 then p -= 5 end
+		if otra.ultimo and otra.ultimo.colonia == u.colonia and ahora - (otra.golpes[otra.ultimo] or -9) < 2 then p -= 3 end
+		if (not mejorP or p < mejorP) and despejado(desde, d) then mejor, mejorD, mejorP = otra, m, p end
+	end
+	return mejor, mejorD
+end
+
+-- true si muerden a su reina y es de las que están más cerca para ir a defenderla
+local function tocaDefender(u, reina)
+	local quien = reina.ultimo
+	if not quien or os.clock() - (reina.golpes[quien] or -99) > 8 then return false end
+	local mia, antes = (u.raiz.Position - reina.raiz.Position).Magnitude, 0
+	for _, otra in unidades do
+		if otra ~= u and otra.tipo == "bot" and otra.colonia == u.colonia and otra.raiz.Parent and (otra.raiz.Position - reina.raiz.Position).Magnitude < mia then antes += 1 end
+	end
+	return antes < Config.BOT.defensoras
+end
+
+local function companeras(u, distancia)
+	local n = 0
+	for _, otra in unidades do
+		if otra ~= u and otra.forma and otra.colonia == u.colonia and otra.raiz.Parent and (otra.raiz.Position - u.raiz.Position).Magnitude < distancia then n += 1 end
+	end
+	return n
+end
+
 local function pensarBot(u)
+	local B, ahora = Config.BOT, os.clock()
 	local alcance = Config.FORMAS[u.forma].alcance
-	local blanco, dist = enemigoCercano(u, 26, false)
-	if blanco then
-		u.progreso = os.clock()
-		if dist < alcance * 0.8 then
-			u.hum:MoveTo(u.raiz.Position + plano(blanco.raiz.Position - u.raiz.Position).Unit * 0.1)
-			morderNPC(u, blanco, 0.9, alcance)
-		else
-			u.hum:MoveTo(blanco.raiz.Position)
-		end
+	local vida = u.hum.Health / u.hum.MaxHealth
+	if u.herida then u.herida = vida < B.sana else u.herida = vida < B.herida end
+	local blanco, dist = elegirBlanco(u)
+	if blanco ~= u.blanco then u.blanco, u.blancoDesde = blanco, ahora end
+	if blanco and dist < alcance * 0.8 then
+		-- la tiene a tiro: muerde, aunque vaya de regreso
+		u.progreso, u.blancoDesde = ahora, ahora
+		local d = plano(blanco.raiz.Position - u.raiz.Position)
+		if d.Magnitude > 0.1 then u.hum:MoveTo(u.raiz.Position + d.Unit * 0.1) end
+		morderNPC(u, blanco, 0.9, alcance)
 		return
+	end
+	if blanco and not u.herida then
+		if ahora - u.blancoDesde > B.cansancio then
+			u.ignora, u.ignoraHasta = blanco, ahora + 5 -- no la alcanza: sigue su camino
+		else
+			u.progreso, u.mejorD = ahora, nil
+			-- si otra ya la tiene ocupada, le llega por un costado en vez de amontonarse
+			local meta, d = blanco.raiz.Position, plano(u.raiz.Position - blanco.raiz.Position)
+			local ocupada = blanco.ultimo and blanco.ultimo ~= u and ahora - (blanco.golpes[blanco.ultimo] or -9) < 2
+			if ocupada and dist < 18 and d.Magnitude > 0.1 then
+				local costado = CFrame.Angles(0, u.lado * 1.2, 0) * d.Unit * (radio(blanco) + alcance * 0.6)
+				if despejado(u.raiz.Position, meta + costado - u.raiz.Position) then meta += costado end
+			end
+			u.hum:MoveTo(meta)
+			return
+		end
 	end
 	-- la salida sigue tapada: ayuda a abrirla
 	if u.punto <= 3 and Tierra.viva("salida" .. u.colonia) then
-		u.progreso = os.clock()
-		if Tierra.cerca(u.raiz, Config.FORMAS[u.forma].alcance, 1, false) then
+		u.progreso = ahora
+		if Tierra.cerca(u.raiz, alcance, 1, false) then
 			u.hum:MoveTo(u.raiz.Position)
-			if os.clock() >= u.proxima then
-				u.proxima = os.clock() + 0.9
+			if ahora >= u.proxima then
+				u.proxima = ahora + 0.9
 				senalMordida(u)
 				morderTierra(u)
 			end
 			return
 		end
 	end
-	local ruta = u.ruta
+	local ruta, reina = u.ruta, reinas[u.colonia]
+	-- "punto" es el lugar de la ruta al que va. De regreso la recorre al revés, hasta su reina
+	local vuelve = u.herida or tocaDefender(u, reina)
+	if vuelve ~= (u.vuelve or false) then
+		u.punto = math.clamp(u.punto + (if vuelve then -1 else 1), if vuelve then 0 else 1, #ruta)
+		u.vuelve, u.mejorD, u.progreso = vuelve, nil, ahora
+	end
+	if u.punto < 1 then
+		-- ya está en casa: da vueltas cuidando a la reina mientras se cura
+		u.progreso = ahora
+		local d = plano(u.raiz.Position - reina.raiz.Position)
+		d = if d.Magnitude > 0.1 then d.Unit else Vector3.xAxis
+		u.hum:MoveTo(reina.raiz.Position + CFrame.Angles(0, u.lado * 0.6, 0) * d * 17)
+		return
+	end
 	local d = plano(ruta[u.punto] - u.raiz.Position)
-	if d.Magnitude < 5 and u.punto < #ruta then
-		u.punto += 1
+	if d.Magnitude < 5 and (vuelve or u.punto < #ruta) then
+		-- frente al nido enemigo se junta con otras antes de entrar
+		if not vuelve and u.punto == #ruta - 3 and companeras(u, 40) < B.grupo then
+			u.esperaHasta = u.esperaHasta or ahora + B.espera
+			if ahora < u.esperaHasta then
+				u.progreso = ahora
+				return
+			end
+		end
+		u.punto += if vuelve then -1 else 1
 		u.mejorD = nil
+		if u.punto < 1 then return end
 		d = plano(ruta[u.punto] - u.raiz.Position)
 	end
 	if not u.mejorD or d.Magnitude < u.mejorD - 1.5 then
@@ -766,7 +874,8 @@ local function nuevaRonda()
 	if Config.COMIDA_ACTIVA then for _ = 1, Config.COMIDAS do crearComida() end end
 	poblar()
 	for c = 1, 2 do
-		for i = 1, Config.BOTS_POR_COLONIA do
+		cupos[c] = botsQueTocan(c)
+		for i = 1, cupos[c] do
 			task.delay(i * 1.5, crearBot, c, ronda)
 		end
 	end
@@ -842,6 +951,7 @@ while true do
 	if jugando then
 		local queda = math.max(0, math.ceil(fin - os.clock()))
 		RS:SetAttribute("Tiempo", queda)
+		ajustarBots()
 		for c = 1, 2 do RS:SetAttribute("Reina" .. c, reinas[c].hum.Health / Config.VIDA_REINA) end
 		-- curarse dentro de tu propio nido
 		for _, u in unidades do
@@ -849,7 +959,7 @@ while true do
 				u.avisoEstrecho = os.clock() + 6
 				Aviso:FireClient(u.jugador, "Muy estrecho para una Supermajor", Color3.fromRGB(255, 180, 120))
 			end
-			if u.tipo == "jugador" and u.hum.Health > 0 and enNido(u.raiz.Position, u.colonia) then
+			if u.forma and u.hum.Health > 0 and enNido(u.raiz.Position, u.colonia) then
 				u.hum.Health = math.min(u.hum.MaxHealth, u.hum.Health + u.hum.MaxHealth * 0.06)
 			end
 		end

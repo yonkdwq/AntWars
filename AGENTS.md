@@ -69,6 +69,7 @@ Atributos que el cliente puede leer. Solo el servidor los escribe:
 - `Config.subida` no trepa muros altos: antes, al rozar la pared de la cueva, la hormiga subía hasta el techo.
 - `Cielo` reaplica la luz seguido porque `Horizonte` también la cambia al entrar.
 - Los hongos se vuelven sólidos al final, con `Mundo.endurecerHongos`, y pasan a `workspace.Mundo`.
+- Cada colonia tiene `Config.HORMIGAS_POR_COLONIA` hormigas entre personas y bots; `ajustarBots` empareja si alguien entra o se va. El criterio de los bots está en `Config.BOT` y `pensarBot`: recorren `u.ruta` al derecho para atacar y al revés para curarse o defender.
 - Los escarabajos atacan a la jugadora que se acerca (`Config.ZONA_ALERTA`); a los bots no.
 - La capa 1 es la superficie y el número crece hacia abajo.
 - El plano se escribe para la colonia 1. La colonia 2 es el mismo girado 180 grados.

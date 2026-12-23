@@ -10,7 +10,15 @@ Config.CIELO = {
 	adentro = Color3.fromRGB(158, 148, 138), -- luz pareja de nidos y cuevas; no cambia de noche
 	focos = 0.45, -- cuánto alumbran los hongos: más alto hace manchas
 }
-Config.BOTS_POR_COLONIA = 5
+Config.HORMIGAS_POR_COLONIA = 7 -- personas y bots juntos: los bots rellenan lo que falte
+-- cómo piensan los bots
+Config.BOT = {
+	vista = 28, ayuda = 38, -- studs a los que nota a una enemiga, y a una que ya está peleando
+	herida = 0.35, sana = 0.85, -- con menos de esta vida se regresa a curarse; con esta otra vuelve a salir
+	defensoras = 4, -- cuántas regresan si muerden a su reina
+	grupo = 2, espera = 5, -- compañeras que espera antes de entrar al nido enemigo, y segundos máximos
+	cansancio = 7, -- segundos persiguiendo a alguien sin morderla antes de dejarla ir
+}
 -- presas. Cada una vive en su zona: si te alejas, deja de seguirte y regresa
 Config.BICHOS = {
 	pulgon = { nombre = "pulgón", vida = 20, valor = 1, velocidad = 9, escala = 0.9, color = Color3.fromRGB(125, 170, 70) },
@@ -163,7 +171,7 @@ Config.ARANAS = { solo(P(0, 0, 5)) } -- cueva
 -- Tierra que se rompe a mordidas (ver Tierra.lua). "vida" se gasta con el número "cava" de cada forma
 Config.TIERRA_FLOJA = {
 	-- "largo": studs de relleno a lo largo; "medio", "abajo" y "arriba": hasta dónde se busca hueco; "maximo": a los tantos segundos se abre sola
-	salida = { donde = 0.62, largo = 35, lado = 5, medio = 20, abajo = 24, arriba = 36, loma = true, vida = 170, porJugadora = 75, maximo = 60 },
+	salida = { donde = 0.62, largo = 35, lado = 5, medio = 20, abajo = 24, arriba = 36, loma = true, vida = 238, porJugadora = 41, maximo = 60 },
 	tunel = { camino = { P(-6.4, 5.7), P(-14, 9.5), P(-24, 10), P(-28.4, 8.9) }, lado = 6, medio = 12, abajo = 12, arriba = 14, vida = 200, estrecho = P(-25.5, 9.9), sale = P(-29.5, 8.6) },
 }
 Config.LUCES_NEUTRALES = { P(-4.5, 3, 5), P(2, 5.5, 5), P(-7, 17, 0) }Config.RADIO_PASTO = 15 -- studs desde el centro de cada mata donde una hormiga queda escondida
