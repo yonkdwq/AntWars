@@ -1,8 +1,4 @@
 -- Hormiga tortuga: la soldado tapa la entrada del nido con el plato de la cabeza. Aquí, la puerta camina.
-local NEGRO, CARBON, PARDO, AMBAR = 0x1D1816, 0x2E2623, 0x4B2F20, 0xB9803A
-local PLATO, PLATO2, CREMA, PATA = 0x5E3420, 0x74432A, 0xD9B476, 0x8A5428
-local ORILLA, ORILLA2 = 0x9A6630, 0x8E5C2B
-
 -- ¿"otra" está del lado de la cara de u?
 local function deFrente(A, u, otra)
 	local d = A.plano(A.pos(otra) - A.pos(u))
@@ -13,75 +9,123 @@ local DURA, ESPERA = { 3, 4, 5 }, 8 -- segundos cerrada, y de espera desde que s
 local FRENO = 0.75 -- velocidad que pierde con la puerta cerrada
 local DESTAPADA = 1.25 -- daño que recibe por atrás y por los lados mientras tanto
 
+local modelo = {
+	{ "Torax", "caja", 1.22, 0.62, 1.64, 0, 1.35, 0, 0x18191C },
+	{ "Torax", "caja", 1.94, 0.38, 0.78, 0, 1.49, -0.47, 0x27282C },
+	{ "Torax", "caja", 1.46, 0.12, 0.56, 0, 1.68, -0.47, 0x39393A },
+	{ "Torax", "caja", 1.57, 0.33, 0.71, 0, 1.48, 0.38, 0x27282C },
+	{ "Torax", "caja", 0.83, 0.48, 0.69, 0, 1.42, -1.03, 0x18191C },
+	{ "Torax", "caja", 0.63, 0.36, 0.37, 0, 1.4, 0.97, 0x18191C },
+	{ "Torax", "caja", 0.79, 0.39, 0.4, 0, 1.41, 1.33, 0x27282C },
+	{ "Torax", "linea", 0.82, 1.57, -0.61, 1.15, 1.57, -0.78, 0.13, 0x594333, esp = true },
+	{ "Torax", "linea", 0.7, 1.54, 0.51, 1, 1.55, 0.85, 0.17, 0x27282C, esp = true },
+	{ "Cabeza", "caja", 1.65, 0.72, 1.35, 0, 1.45, -1.91, 0x18191C },
+	{ "Cabeza", "caja", 1.32, 0.52, 0.61, 0, 1.42, -2.47, 0x27282C },
+	{ "Cabeza", "caja", 1.39, 0.58, 0.48, 0, 1.52, -1.31, 0x27282C },
+	{ "Cabeza", "caja", 0.23, 0.315, 0.37, 0.83, 1.54, -1.91, 0x040303, esp = true },
+	{ "Cabeza", "caja", 0.045, 0.076, 0.078, 0.937, 1.61, -2, 0x696055, esp = true },
+	{ "Disco", "caja", 1.53, 0.31, 2.04, 0, 1.86, -2.02, 0x27282C, rx = -22 },
+	{ "Disco", "caja", 2, 0.31, 1.44, 0, 1.8489, -2.0155, 0x27282C, rx = -22 },
+	{ "Disco", "caja", 1.13, 0.29, 2.31, 0, 1.8776, -2.0271, 0x18191C, rx = -22 },
+	{ "Disco", "caja", 1.44, 0.042, 1.91, 0, 2.0176, -2.0837, 0x39393A, rx = -22 },
+	{ "Disco", "caja", 0.29, 0.045, 1.3, 0.848, 2.0111, -2.0811, 0x39393A, esp = true, rx = -22 },
+	{ "Disco", "caja", 1.16, 0.147, 0.163, 0, 1.6638, -3.1088, 0x594333, rx = -22 },
+	{ "Disco", "caja", 0.27, 0.158, 0.197, 0.65, 1.71, -2.9678, 0x705039, esp = true, rx = -22 },
+	{ "Disco", "caja", 0.19, 0.178, 0.239, 0.845, 1.7716, -2.7835, 0x594333, esp = true, rx = -22 },
+	{ "Disco", "caja", 1.16, 0.147, 0.163, 0, 2.4752, -1.1005, 0x594333, rx = -22 },
+	{ "Disco", "caja", 0.27, 0.158, 0.197, 0.65, 2.4105, -1.234, 0x705039, esp = true, rx = -22 },
+	{ "Disco", "caja", 0.19, 0.178, 0.239, 0.845, 2.3267, -1.4094, 0x594333, esp = true, rx = -22 },
+	{ "Disco", "caja", 0.15, 0.19, 1.31, 0.956, 2.0427, -2.0938, 0x634937, esp = true, rx = -22 },
+	{ "Disco", "caja", 0.18, 0.024, 0.1584, 0.27, 2.3087, -1.4247, 0x303032, esp = true, rx = -22 },
+	{ "Disco", "caja", 0.139, 0.024, 0.1223, 0.53, 2.1963, -1.7029, 0x303032, esp = true, rx = -22 },
+	{ "Disco", "caja", 0.16, 0.024, 0.1408, 0.22, 2.1139, -1.9069, 0x303032, esp = true, rx = -22 },
+	{ "Disco", "caja", 0.2, 0.024, 0.176, 0.51, 1.979, -2.2406, 0x303032, esp = true, rx = -22 },
+	{ "Disco", "caja", 0.14, 0.024, 0.1232, 0.25, 1.8217, -2.6301, 0x303032, esp = true, rx = -22 },
+	{ "Disco", "caja", 0.119, 0.024, 0.1047, 0.82, 2.0876, -1.9718, 0x303032, esp = true, rx = -22 },
+	{ "MandibulaD", "linea", 0.32, 1.28, -2.61, 0.45, 1.19, -2.97, 0.19, 0x594333, esp = true },
+	{ "MandibulaD", "linea", 0.45, 1.19, -2.97, 0.09, 1.17, -3.15, 0.15, 0x100F12, esp = true },
+	{ "AntenaD", "linea", 0.69, 1.46, -2.29, 1.35, 1.57, -2.71, 0.125, 0x594333, esp = true },
+	{ "AntenaD", "linea", 1.35, 1.57, -2.71, 1.58, 1.39, -3.54, 0.108, 0x18191C, esp = true },
+	{ "AntenaD", "linea", 1.58, 1.39, -3.54, 1.61, 1.31, -3.82, 0.14, 0xAA7845, esp = true },
+	{ "Gaster", "caja", 1.85, 0.79, 1.47, 0, 1.43, 2.34, 0x18191C },
+	{ "Gaster", "caja", 2.09, 0.55, 1.02, 0, 1.47, 2.43, 0x27282C },
+	{ "Gaster", "caja", 1.5, 0.18, 1.21, 0, 1.84, 2.36, 0x27282C },
+	{ "Gaster", "caja", 1.34, 0.58, 0.38, 0, 1.43, 1.63, 0x27282C },
+	{ "Gaster", "caja", 0.226, 0.14, 0.66, 0.938, 1.62, 2.25, 0x594333, esp = true },
+	{ "Gaster", "caja", 0.195, 0.069, 0.258, 0.764, 1.82, 1.97, 0xAA7845, esp = true },
+	{ "Cola", "caja", 1.54, 0.62, 0.48, 0, 1.43, 3.18, 0x18191C },
+	{ "Cola", "caja", 1.04, 0.45, 0.29, 0, 1.43, 3.48, 0x27282C },
+	{ "PataD1", "linea", 0.52, 1.26, -0.52, 1.49, 1.5, -1.15, 0.26, 0x27282C, esp = true },
+	{ "PataD1", "linea", 1.49, 1.5, -1.15, 2, 0.117, -1.92, 0.185, 0x18191C, esp = true },
+	{ "PataD1", "linea", 2, 0.117, -1.92, 2.27, 0.077, -2.26, 0.128, 0x594333, esp = true },
+	{ "PataD2", "linea", 0.52, 1.26, 0, 1.67, 1.54, 0.02, 0.26, 0x27282C, esp = true },
+	{ "PataD2", "linea", 1.67, 1.54, 0.02, 2.36, 0.117, 0.08, 0.185, 0x18191C, esp = true },
+	{ "PataD2", "linea", 2.36, 0.117, 0.08, 2.63, 0.077, 0.08, 0.128, 0x594333, esp = true },
+	{ "PataD3", "linea", 0.52, 1.26, 0.57, 1.51, 1.49, 1.34, 0.26, 0x27282C, esp = true },
+	{ "PataD3", "linea", 1.51, 1.49, 1.34, 2, 0.117, 2.17, 0.185, 0x18191C, esp = true },
+	{ "PataD3", "linea", 2, 0.117, 2.17, 2.27, 0.077, 2.51, 0.128, 0x594333, esp = true },
+}
+
+-- Se construyen una vez al cargar el módulo. El tamaño general lo da el laboratorio.
+local function variante(obrera, hombros, abdomen, disco, apoyo, grosor)
+	local partes = {}
+	for _, original in modelo do
+		local g = original[1]
+		if obrera and g == "Disco" then continue end
+		local p = table.clone(original)
+		if g == "Torax" then
+			if p[2] == "linea" then
+				p[3] *= hombros
+				p[6] *= hombros
+			elseif p[7] > -0.9 and p[7] < 0.9 then
+				p[3] *= hombros
+			end
+		elseif g == "Gaster" or g == "Cola" then
+			p[3] *= abdomen
+			p[6] *= abdomen
+		elseif g == "Disco" then
+			-- Ensanchar juntos el borde y los hoyuelos sin separarlos de la frente.
+			p[3] *= disco
+			p[6] *= disco
+		elseif g:match("^Pata") then
+			if p[3] > 1 then p[3] *= apoyo end
+			p[6] *= apoyo
+			if p[4] > 0.2 then p[9] *= grosor end
+		end
+		table.insert(partes, p)
+	end
+	if obrera then
+		-- Frente baja y lisa en lugar del disco de la soldado.
+		table.insert(partes, { "Cabeza", "caja", 1.28, 0.19, 1.02, 0, 1.84, -1.9, 0x303035 })
+		table.insert(partes, { "Cabeza", "caja", 0.96, 0.12, 0.38, 0, 1.74, -2.48, 0x39393A })
+	else
+		-- Apoyo ancho del pronoto y un segundo escalón en las mayores.
+		table.insert(partes, { "Torax", "caja", 1.24*hombros, 0.19, 0.54, 0, 1.68, 0.31, 0x303034 })
+		if grosor > 1.25 then
+			table.insert(partes, { "Torax", "caja", 1.54, 0.14, 0.49, 0, 1.76, -0.45, 0x39393A })
+			table.insert(partes, { "Torax", "caja", 0.94, 0.47, 0.48, 0, 1.43, -1.04, 0x222224 })
+		end
+	end
+	return partes
+end
+
 return {
 	nombre = "Hormiga tortuga", cientifico = "Cephalotes varians", rol = "Tanque",
 	lema = "Su cabeza es la puerta del nido, y camina hacia ti.",
 	real = "La soldado tiene la cabeza en forma de plato y con ella tapa la entrada del nido, como una puerta viva que se abre solo para sus hermanas. Vive en ramas huecas. Si se cae del árbol, planea y dirige la caída, con el abdomen por delante, para regresar al tronco.",
 	stats = { vida = 1.25, dano = 0.78, velocidad = 0.92 },
-	crece = { Cabeza = { 0.85, 0.95, 1.05, 1.12 }, Disco = { 1, 0.95, 1.1, 1.25 } },
+	crece = { Cabeza = { 0.85, 1, 1.05, 1.10 } },
 	padres = { Disco = "Cabeza" },
 	articulaciones = {
-		Cabeza = { 0, 1.4, -1.1 }, Disco = { 0, 1.7, -2.1 }, Gaster = { 0, 1.38, 1.5 }, Cola = { 0, 1.4, 2.9 },
-		MandibulaD = { 0.2, 1.12, -2.45 }, AntenaD = { 0.62, 1.3, -1.95 },
+		Cabeza = { 0, 1.45, -1.91 }, Disco = { 0, 1.86, -2.02 }, Gaster = { 0, 1.38, 1.5 }, Cola = { 0, 1.4, 2.9 },
+		MandibulaD = { 0.32, 1.28, -2.61 }, AntenaD = { 0.69, 1.46, -2.29 },
 	},
-	modelo = {
-		-- tórax bajito y aplanado, con placas que salen a los lados como caparazón
-		{ "Torax", "caja", 1.3, 0.56, 1.7, 0, 1.35, 0, NEGRO },
-		{ "Torax", "caja", 2.0, 0.24, 0.8, 0, 1.55, -0.5, CARBON },
-		{ "Torax", "caja", 2.24, 0.12, 0.62, 0, 1.52, -0.5, AMBAR },
-		{ "Torax", "caja", 1.6, 0.26, 0.42, 0, 1.56, 0.1, NEGRO },
-		{ "Torax", "caja", 1.76, 0.22, 0.5, 0, 1.53, 0.56, CARBON },
-		{ "Torax", "caja", 1.94, 0.1, 0.36, 0, 1.51, 0.56, AMBAR },
-		{ "Torax", "caja", 1.1, 0.1, 1.2, 0, 1.69, -0.08, 0x3B322E },
-		{ "Torax", "linea", 0.95, 1.52, -0.72, 1.62, 1.6, -1.05, 0.18, CREMA, esp = true },
-		{ "Torax", "linea", 0.95, 1.52, -0.2, 1.55, 1.6, 0.02, 0.17, CREMA, esp = true },
-		{ "Torax", "linea", 0.8, 1.54, 0.7, 1.42, 1.72, 1.2, 0.18, CREMA, esp = true },
-		-- cintura de dos nudos, cada uno con su espina
-		{ "Torax", "caja", 0.9, 0.36, 0.28, 0, 1.4, 1.0, CARBON },
-		{ "Torax", "caja", 1.06, 0.34, 0.28, 0, 1.38, 1.33, NEGRO },
-		{ "Torax", "linea", 0.45, 1.44, 1.0, 0.95, 1.55, 1.2, 0.15, AMBAR, esp = true },
-		{ "Torax", "linea", 0.52, 1.42, 1.33, 0.88, 1.48, 1.5, 0.13, AMBAR, esp = true },
-		{ "Torax", "caja", 0.6, 0.4, 0.5, 0, 1.38, -1.05, NEGRO },
-		-- cabeza ancha detrás del plato
-		{ "Cabeza", "caja", 1.36, 0.6, 0.95, 0, 1.4, -1.65, CARBON },
-		{ "Cabeza", "caja", 1.1, 0.42, 0.5, 0, 1.24, -2.2, NEGRO },
-		{ "Cabeza", "caja", 0.14, 0.24, 0.3, 0.72, 1.36, -1.55, 0x0A0808, esp = true },
-		-- el plato: octágono hundido, con la orilla levantada
-		{ "Disco", "caja", 1.88, 0.78, 0.2, 0, 1.8, -2.2, PLATO, rx = 36 },
-		{ "Disco", "caja", 1.88, 0.78, 0.23, 0, 1.8, -2.2, PLATO, rx = 36, rz = 45 },
-		{ "Disco", "caja", 1.88, 0.78, 0.26, 0, 1.8, -2.2, PLATO, rx = 36, rz = 90 },
-		{ "Disco", "caja", 1.88, 0.78, 0.29, 0, 1.8, -2.2, PLATO, rx = 36, rz = 135 },
-		{ "Disco", "caja", 1.04, 1.04, 0.1, 0, 1.872, -2.299, PLATO2, rx = 36 },
-		{ "Disco", "caja", 1.04, 1.04, 0.13, 0, 1.872, -2.299, PLATO2, rx = 36, rz = 45 },
-		{ "Disco", "caja", 0.84, 0.24, 0.42, 0, 2.64, -1.689, ORILLA, rx = 36 },
-		{ "Disco", "caja", 0.86, 0.23, 0.4, -0.693, 2.408, -1.857, ORILLA2, rx = 36, rz = 45, esp = true },
-		{ "Disco", "caja", 0.84, 0.24, 0.42, -0.98, 1.847, -2.265, ORILLA, rx = 36, rz = 90, esp = true },
-		{ "Disco", "caja", 0.86, 0.23, 0.4, -0.693, 1.286, -2.672, ORILLA2, rx = 36, rz = 135, esp = true },
-		{ "Disco", "caja", 0.84, 0.24, 0.42, 0, 1.054, -2.841, ORILLA, rx = 36, rz = 180 },
-		{ "Disco", "caja", 0.16, 0.16, 0.08, 0.45, 2.252, -2.057, NEGRO, rx = 36, esp = true },
-		{ "Disco", "caja", 0.16, 0.16, 0.08, 0.5, 1.605, -2.527, NEGRO, rx = 36, esp = true },
-		-- mandíbulas chiquitas, casi escondidas bajo el plato
-		{ "MandibulaD", "linea", 0.2, 1.1, -2.45, 0.34, 1.0, -2.85, 0.18, PARDO, esp = true },
-		{ "MandibulaD", "linea", 0.34, 1.0, -2.85, 0.08, 0.96, -3.02, 0.14, NEGRO, esp = true },
-		{ "AntenaD", "linea", 0.62, 1.3, -1.95, 1.3, 1.5, -2.2, 0.13, PATA, esp = true },
-		{ "AntenaD", "linea", 1.3, 1.5, -2.2, 1.5, 1.3, -2.95, 0.15, AMBAR, esp = true },
-		-- abdomen plano, en forma de escudo, con orilla clara y manchas
-		{ "Gaster", "caja", 1.9, 0.72, 0.6, 0, 1.4, 1.85, NEGRO },
-		{ "Gaster", "caja", 2.24, 0.66, 1.0, 0, 1.42, 2.45, CARBON },
-		{ "Gaster", "caja", 2.42, 0.14, 0.86, 0, 1.5, 2.2, AMBAR },
-		{ "Gaster", "caja", 1.6, 0.14, 1.1, 0, 1.8, 2.36, 0x3B322E },
-		{ "Gaster", "caja", 0.4, 0.08, 0.46, 0.6, 1.87, 2.05, CREMA, esp = true },
-		{ "Cola", "caja", 1.84, 0.58, 0.5, 0, 1.4, 3.1, NEGRO },
-		{ "Cola", "caja", 1.96, 0.1, 0.36, 0, 1.46, 3.06, PARDO },
-		{ "Cola", "caja", 1.16, 0.44, 0.4, 0, 1.38, 3.5, CARBON },
-		{ "Cola", "caja", 0.5, 0.28, 0.24, 0, 1.36, 3.78, PARDO },
-		-- patas cortas y anchas, pegadas al piso
-		{ "PataD1", "linea", 0.55, 1.2, -0.55, 1.5, 1.34, -1.05, 0.32, PARDO, esp = true },
-		{ "PataD1", "linea", 1.5, 1.34, -1.05, 2.0, 0.1, -1.6, 0.2, PATA, esp = true },
-		{ "PataD2", "linea", 0.55, 1.2, 0.05, 1.7, 1.34, 0.08, 0.32, PARDO, esp = true },
-		{ "PataD2", "linea", 1.7, 1.34, 0.08, 2.3, 0.1, 0.12, 0.2, PATA, esp = true },
-		{ "PataD3", "linea", 0.55, 1.2, 0.55, 1.5, 1.34, 1.2, 0.32, PARDO, esp = true },
-		{ "PataD3", "linea", 1.5, 1.34, 1.2, 2.05, 0.1, 1.95, 0.2, PATA, esp = true },
+	modelo = modelo,
+	modelosPorForma = {
+		variante(true, 0.81, 0.76, 1, 0.91, 0.81),
+		modelo,
+		variante(false, 1.11, 1.05, 1.09, 1.05, 1.16),
+		variante(false, 1.24, 1.12, 1.18, 1.11, 1.32),
 	},
 	pasiva = { nombre = "Da la cara", texto = "Las mordidas resbalan en el plato: de frente te hacen 25 % menos daño (obrera, sin plato: 10 %). Nunca les des la espalda." },
 	-- la obrera de verdad no tiene plato: le sale a la soldado
@@ -98,10 +142,25 @@ return {
 		A.fxPropio(u, "toc", { modelo = u.modelo, desde = A.pos(atacante) })
 	end,
 	poses = {
-		-- se agacha, mete las patas y baja la cabeza hasta que el plato queda derecho
-		cerrar = { { 0 }, { 0.12, Cuerpo = { 0, 0.3, 0.7, 14, 0, 0 }, Cabeza = { 22, 0, 0 }, Antenas = { 0, -30, 0 } }, { 0.3, Cuerpo = { 0, 0.15, -0.3, 6, 0, 0 }, Cabeza = { -46, 0, 0 }, Gaster = { 14, 0, 0 }, Antenas = { 0, -60, 0 }, Patas1 = { 0, -18, 0 }, Patas3 = { 0, -22, 0 } }, { 0.8, Cuerpo = { 0, 0.15, -0.3, 6, 0, 0 }, Cabeza = { -46, 0, 0 }, Gaster = { 14, 0, 0 }, Antenas = { 0, -60, 0 } }, { 1 } },
-		puerta = { mantiene = true, { 0, Cuerpo = { 0, 0.15, -0.3, 6, 0, 0 }, Cabeza = { -46, 0, 0 }, Gaster = { 14, 0, 0 }, Antenas = { 0, -60, 0 }, Patas1 = { 0, -18, 0 }, Patas3 = { 0, -22, 0 } }, { 0.12, Cuerpo = { 0, 0.05, -0.1, 6, 0, 0 }, Cabeza = { -46, 0, 0 }, Gaster = { 14, 0, 0 }, Antenas = { 0, -60, 0 }, Patas1 = { 0, -18, 0 }, Patas3 = { 0, -22, 0 } } },
-		abrir = { { 0, Cuerpo = { 0, 0.05, -0.1, 6, 0, 0 }, Cabeza = { -46, 0, 0 }, Gaster = { 14, 0, 0 } }, { 0.3, Cabeza = { 10, 0, 0 } }, { 0.5 } },
+		-- El disco sigue la cabeza. Las antenas se recogen antes de cerrar.
+		cerrar = {
+			{ 0, Cabeza = { 0, 0, 0, 0, 0, 0 }, Antenas = { 0, 0, 0 }, Patas1 = { 0, 0, 0 }, Patas3 = { 0, 0, 0 }, Gaster = { 0, 0, 0 } },
+			{ 0.09, Cabeza = { 0, 0, 0, 7, 0, 0 }, Antenas = { 0, -12, 0 }, Patas1 = { 0, 5, 0 }, Patas3 = { 0, -5, 0 }, Gaster = { 1, 0, 0 } },
+			{ 0.25, Cabeza = { 0, 0.1, 0, -59, 0, 0 }, Antenas = { 0, -65, 0 }, Patas1 = { 0, -14, 0 }, Patas3 = { 0, 14, 0 }, Gaster = { -5, 0, 0 } },
+			{ 0.3, Cabeza = { 0, 0.12, 0, -64, 0, 0 }, Antenas = { 0, -72, 0 }, Patas1 = { 0, -16, 0 }, Patas3 = { 0, 17, 0 }, Gaster = { -6, 0, 0 } },
+		},
+		puerta = {
+			mantiene = true,
+			{ 0, Cabeza = { 0, 0.12, 0, -64, 0, 0 }, Antenas = { 0, -72, 0 }, Patas1 = { 0, -16, 0 }, Patas3 = { 0, 17, 0 }, Gaster = { -6, 0, 0 } },
+			{ 0.08, Cabeza = { 0, 0.12, 0, -61, 0, 0 }, Antenas = { 0, -72, 0 }, Patas1 = { 0, -16, 0 }, Patas3 = { 0, 17, 0 }, Gaster = { -6, 0, 0 } },
+			{ 0.19, Cabeza = { 0, 0.12, 0, -64, 0, 0 }, Antenas = { 0, -72, 0 }, Patas1 = { 0, -16, 0 }, Patas3 = { 0, 17, 0 }, Gaster = { -6, 0, 0 } },
+		},
+		abrir = {
+			{ 0, Cabeza = { 0, 0.12, 0, -64, 0, 0 }, Antenas = { 0, -72, 0 }, Patas1 = { 0, -16, 0 }, Patas3 = { 0, 17, 0 }, Gaster = { -6, 0, 0 } },
+			{ 0.105, Cabeza = { 0, 0.12, 0, -53, 0, 0 }, Antenas = { 0, -57, 0 }, Patas1 = { 0, -13, 0 }, Patas3 = { 0, 13, 0 }, Gaster = { -5, 0, 0 } },
+			{ 0.29, Cabeza = { 0, 0, 0, 5, 0, 0 }, Antenas = { 0, -8, 0 }, Patas1 = { 0, 0, 0 }, Patas3 = { 0, 0, 0 }, Gaster = { 0, 0, 0 } },
+			{ 0.46, Cabeza = { 0, 0, 0, 0, 0, 0 }, Antenas = { 0, 0, 0 }, Patas1 = { 0, 0, 0 }, Patas3 = { 0, 0, 0 }, Gaster = { 0, 0, 0 } },
+		},
 	},
 	fx = {
 		-- astillas y un aro que salen del plato cuando algo choca con él
