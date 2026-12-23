@@ -58,6 +58,11 @@ end
 L.ShadowSoftness = 0.65
 local n
 local bajoTierra = false
+-- Atenuar la luz de relleno, sin apagar las luces de hongos y pasillos.
+local penumbra = Color3.fromRGB(116, 104, 96)
+local calidez = Color3.fromRGB(255, 244, 232)
+local interior
+local dt = 0
 while true do
 	local meta = oscuridad()
 	n = if n then n + (meta - n) * 0.03 else meta
@@ -67,7 +72,11 @@ while true do
 	bajoTierra = y < (if bajoTierra then -5 else -7)
 	L.ClockTime = entre("hora") % 24
 	L.Brightness = entre("sol")
-	L.Ambient, L.OutdoorAmbient = C.adentro, D.afuera:Lerp(N.afuera, n)
+	-- El cambio abarca la rampa completa, independiente del umbral de la niebla.
+	local profundidad = 1 - pasar(y, -20, -1)
+	interior = if interior then interior + (profundidad - interior) * (1 - math.exp(-dt / 0.32)) else profundidad
+	L.Ambient = C.adentro:Lerp(penumbra, interior)
+	L.OutdoorAmbient = D.afuera:Lerp(N.afuera, n)
 	aire.Density, aire.Haze, aire.Offset, aire.Glare = entre("niebla"), entre("bruma"), 0, 0
 	aire.Color, aire.Decay = D.aire:Lerp(N.aire, n), D.fondo:Lerp(N.fondo, n)
 	aire.Parent = if bajoTierra then nil else L
@@ -81,6 +90,6 @@ while true do
 	end
 	if bajoTierra then cerca.Transparency = 0 end
 	-- el tinte de noche se quita al bajar al nido
-	tinte.Saturation, tinte.Contrast, tinte.TintColor = -0.12, 0.035, D.tinte:Lerp(N.tinte, n * pasar(y, -14, 0))
-	task.wait(0.1)
+	tinte.Saturation, tinte.Contrast, tinte.TintColor = -0.12, 0.035, D.tinte:Lerp(N.tinte, n):Lerp(calidez, interior)
+	dt = task.wait(0.1)
 end
