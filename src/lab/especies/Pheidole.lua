@@ -27,6 +27,31 @@ local function cuadro(c, t, baja, nuca, y, z, o)
 	k.lado, k.tuerce, k.sacude = nil, nil, nil
 	return k
 end
+-- dobla las antenas hacia atrás lo necesario para que ninguna punta toque el piso en ese cuadro.
+-- Medidas desde el cuello (adelante, arriba): dónde nacen, y de ahí el codo y la punta
+local NACE, CODO, PUNTA = { 1.45, 0.32 }, { 0.34, 0.52 }, { 1.09, 0.16 }
+local DOBLEZ = 112 -- más que esto y se encajan en la nuca
+local function libra(c, k, holgura) -- holgura: por el ladeo del cuerpo y el paso de una pose a otra
+	if not k.Cuerpo then return end
+	local baja, nuca = -k.Cuerpo[4], -k.Cabeza[1]
+	-- de cabeza, la cara se apoya en el piso: si se hunde, se lleva la base de las antenas
+	if baja > 80 then k.Cuerpo[2] = math.max(k.Cuerpo[2], alza(c, baja, nuca) + 0.08) end
+	local a, b = math.rad(baja), math.rad(baja + nuca)
+	local cuello = 1.45 + k.Cuerpo[2] - 0.95 * math.sin(a) + 0.15 * math.cos(a)
+	local v = k.Antenas or { 0, 0, 0 }
+	local dobla = v[1]
+	while dobla < DOBLEZ do
+		local g, menor = math.rad(dobla), math.huge
+		for _, q in { CODO, PUNTA } do
+			local frente = NACE[1] + q[1] * math.cos(g) - q[2] * math.sin(g)
+			local arriba = NACE[2] + q[2] * math.cos(g) + q[1] * math.sin(g)
+			menor = math.min(menor, cuello + c * (arriba * math.cos(b) - frente * math.sin(b)))
+		end
+		if menor >= holgura then break end
+		dobla += 2
+	end
+	k.Antenas = { dobla, v[2], v[3] }
+end
 -- Hay tres animaciones guardadas para el mismo modelo. Para cambiarla basta esta línea:
 -- "nuestra", "chat" (la del PR 25) o "mezcla" (los movimientos de la nuestra con las antenas de Chat)
 local ANIMACION = "mezcla"
@@ -132,6 +157,7 @@ ANIMACIONES.mezcla = function(n, c)
 			if type(k) ~= "table" then continue end -- suave y entra
 			k.Antenas = b[parte][i].Antenas
 			if k.Mandibulas then k.Mandibulas = math.max(0, k.Mandibulas) end
+			libra(c, k, if parte == "cabezazo" and k[1] >= 0.4 then 1.1 else 0.45)
 		end
 	end
 	a.antenas = b.antenas
@@ -161,7 +187,9 @@ for n = 1, 3 do
 				k["Pata" .. (if l == 1 then "D" else "I") .. p] = { 24 * cansa * math.sin(q * 15 + fase), l * 26 * cansa * math.cos(q * 15 + fase) * (1 - golpe), l * (24 + 24 * golpe + 9 * math.sin(q * 15 + fase + 1)) }
 			end
 		end
-		table.insert(clavada, cuadro(c, t, baja, 0, -0.05 - 0.22 * golpe, -1.6, k))
+		k = cuadro(c, t, baja, 0, -0.05 - 0.22 * golpe, -1.6, k)
+		if ANIMACION == "mezcla" then libra(c, k, 0.62) end
+		table.insert(clavada, k)
 	end
 	poses["clavada" .. n] = clavada
 end
