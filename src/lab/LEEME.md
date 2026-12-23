@@ -6,7 +6,7 @@ Todo lo de aquí vive en `src/lab` y solo existe en la zona de pruebas. Para bor
 | Archivo | Qué hace |
 |---|---|
 | `Laboratorio.lua` | Servidor: arena, muñecos, estados, daño, saltos, tiros, charcos, crías y cerebro de las rivales |
-| `Vestidor.lua` | Servidor: arma el cuerpo con la lista de piezas de la especie |
+| `Vestidor.lua` | Servidor: arma el cuerpo con la lista de piezas de la especie y le pone la placa de su colonia (`MARCA = false` la quita de todas) |
 | `LabCliente.lua` | Menú, botones, poses y efectos |
 | `especies/<Id>.lua` | Una especie: modelo, números y habilidad. `Polyrhachis.lua` es un buen ejemplo del formato de una sola habilidad |
 
