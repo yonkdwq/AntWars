@@ -408,45 +408,73 @@ function ESTILOS.madera()
 	return { capullos = { { -4.4, -2.4 }, { 3.8, 0.8 } }, telas = { 80, 170 } }
 end
 
--- Desierto: arenisca con cristales y los huesos de una lagartija
+-- Desierto: arenisca con cristales y los huesos de una lagartija. Es la cueva más ligera: menos de 350 piezas y 6 luces
 function ESTILOS.cristales()
-	local HUESO, HUESO2 = hex(0xE4D8BC), hex(0xC8B896)
-	local LILA, LILA2, MENTA = hex(0xB58CF0), hex(0xD9C2FA), hex(0x8FE6CF)
-	local ARENA, ARENA2 = hex(0xD9B880), hex(0xC9A468)
-	local function cristal(color, claro)
+	local HUESO, HUESO2, CUENCA = hex(0xE4D8BC), hex(0xC8B896), hex(0x4A3428)
+	local LILA, LILA2, LILA3 = hex(0xB48CF0), hex(0x9C76DC), hex(0xDCC8FB)
+	local MENTA, MENTA2, MENTA3 = hex(0x7DDCC2), hex(0x5DBCA4), hex(0xC9F5E8)
+	local ARENA, ARENA2, ROCA = hex(0xE3C48D), hex(0xCFAA6C), hex(0x9C6C40)
+	-- racimo: uno alto en medio y los demás abiertos alrededor, cada vez más chicos. Cada cristal es un prisma con punta en filo
+	local function racimo(lila, cuantos, alto, luz)
+		local tonos = if lila then { LILA, LILA2, LILA3 } else { MENTA, MENTA2, MENTA3 }
 		return function(pon, r)
-			for i = 1, 5 do
-				local a, l = i * 1.26, if i == 1 then 6.5 else r:NextNumber(2.4, 4.6)
-				local g = l * 0.24
-				local cf = A(0, a, 0) * A(if i == 1 then 0.1 else r:NextNumber(0.35, 0.7), 0, 0)
-				pon(V(g, l, g), cf * C(0, l / 2 - 0.4, 0) * A(0, 0.6, 0), color, { brilla = i % 2 == 1, luz = if i == 1 then color else nil, alcance = 28 })
-				pon(V(g * 0.6, g * 0.9, g * 0.6), cf * C(0, l, 0) * A(0, 0.6, 0), claro)
+			for i = 1, cuantos do
+				local l = if i == 1 then alto else alto * (0.82 - i * 0.075) * r:NextNumber(0.9, 1.1)
+				local g = 0.5 + l * 0.17
+				local cf = A(0, i * 2.4, 0) * A(if i == 1 then 0.06 else 0.24 + i * 0.075, 0, 0) * C(0, 0, if i == 1 then 0 else alto * 0.09) * A(0, i * 0.7, 0)
+				pon(V(g, l + 1, g), cf * C(0, l / 2 - 0.5, 0), tonos[i % 2 + 1])
+				pon(V(g * 0.94, g * 0.68, g * 0.68), cf * C(0, l, 0) * A(math.pi / 4, 0, 0), tonos[3], { brilla = true, luz = if luz and i == 1 then tonos[1] else nil, alcance = 34 })
 			end
+			pon(V(alto * 0.62, 4.4, alto * 0.54), C(0, -1.45, 0) * A(0, 0.5, 0), ROCA) -- la piedra de donde salen: honda, para que no quede volada en un escalón
 		end
 	end
-	for n, q in { { -9.6, -2.8 }, { -7, -5.6 }, { -8.8, 1.8 }, { 1.4, -6 }, { -4.6, -3.6 } } do enPiso("Cristal", q[1], q[2], cristal(if n % 2 == 0 then MENTA else LILA, LILA2), n) end
-	for n, g in { 10, 40, 176, 200, 222 } do
-		enPared("Cristal", g, 13, function(pon, r)
-			local dibujo = cristal(if n % 2 == 0 then LILA else MENTA, LILA2)
-			dibujo(function(tam, cf, color, op) pon(tam * 0.7, A(-math.pi / 2, 0, 0) * (cf.Rotation + cf.Position * 0.7), color, op) end, r)
+	-- { u, v, lila, cristales, alto, luz }
+	for n, q in { { -6.7, -4, true, 6, 11, true }, { -6.9, 3, false, 6, 9.5, true }, { 1.8, -6, false, 4, 6.5 }, { -10.2, -3, true, 4, 6.5 }, { -5.3, -3.9, false, 3, 4 } } do
+		enPiso("Cristal", q[1], q[2], racimo(q[3], q[4], q[5], q[6]), n)
+	end
+	-- en la pared crecen de lado. Grados que no se repitan al sumar 180, para que no salgan dos encimados
+	for n, q in { { 110, true }, { 14, false, true } } do
+		enPared("Cristal", q[1], 11, function(pon, r)
+			racimo(q[2], 3, 6.5, q[3])(function(tam, cf, color, op) pon(tam, A(-math.pi / 2, 0, 0) * cf, color, op) end, r)
 		end, n)
 	end
-	-- costillar medio enterrado: se pasa por dentro
-	enPiso("Costillar", -6.8, -1.2, function(pon)
-		for z = -2, 2 do
-			for l = -1, 1, 2 do
-				pon(V(0.8, 4.6, 0.8), C(l * 4.3, 1.8, z * 3) * A(0, 0, l * 0.12), HUESO)
-				pon(V(0.75, 3.8, 0.75), C(l * 3.5, 5.4, z * 3) * A(0, 0, l * 0.62), HUESO2)
-				pon(V(2.2, 0.7, 0.7), C(l * 1.5, 6.9, z * 3) * A(0, 0, l * -0.12), HUESO)
-			end
-			pon(V(1.3, 1.2, 2.3), C(0, 7.1, z * 3), HUESO2)
+	-- costillar medio enterrado: una fila de arcos anchos, y se pasa por dentro
+	enPiso("Costillar", -7, -1.1, function(pon)
+		local function hueso(a, b, z, grosor, color) -- de un punto { x, y } a otro
+			local x, y = b[1] - a[1], b[2] - a[2]
+			pon(V(grosor, math.sqrt(x * x + y * y) + 0.6, grosor), C((a[1] + b[1]) / 2, (a[2] + b[2]) / 2, z) * A(0, 0, math.atan2(-x, y)), color)
 		end
+		for n, t in { 0.86, 1, 0.97, 0.8 } do
+			local z = n * 4 - 10
+			for l = -1, 1, 2 do
+				local p = { { l * 7.4 * t, -1 }, { l * 8.8 * t, 5 * t }, { l * 6.4 * t, 10.4 * t }, { l * 0.6, 12.6 * t } }
+				hueso(p[1], p[2], z, 0.95, HUESO2)
+				hueso(p[2], p[3], z, 1.1, HUESO)
+				hueso(p[3], p[4], z, 1.25, HUESO)
+			end
+			pon(V(1.9, 1.9, 2.6), C(0, 12.7 * t, z), HUESO2) -- vértebra
+			pon(V(0.7, 1.8, 1.1), C(0, 12.7 * t + 1.4, z + 0.4) * A(0.4, 0, 0), HUESO)
+		end
+		-- el cráneo se rodó a un lado de la entrada
+		local c = C(-12, 0, -7.5) * A(0, -0.9, 0.08)
+		pon(V(5, 4.6, 4.6), c * C(0, 2.1, 0), HUESO)
+		pon(V(3.6, 2.2, 4), c * C(0, 1.5, -3.8), HUESO2)
+		pon(V(3.2, 0.7, 6.6), c * C(0, 0.1, -2.4), HUESO)
+		for l = -1, 1, 2 do pon(V(1.4, 1.3, 1.4), c * C(l * 2, 3.3, -1.8), CUENCA) end
 	end)
-	for n, q in { { -10.2, -0.6 }, { -5.6, -4.8 }, { 3.6, -3.6 }, { -3.2, -5.6 } } do -- arena que se cuela del techo
-		enPiso("Arena", q[1], q[2], function(pon) for i = 0, 3 do pon(V(6 - i * 1.6, 0.8, 5.4 - i * 1.4), C(0, 0.15 + i * 0.65, 0) * A(0, i * 0.5 + n, 0), if i % 2 == 0 then ARENA else ARENA2) end end)
-		enTecho("Chorrito", q[1], q[2], function(pon) pon(V(0.5, 15, 0.5), C(0, -7.4, 0), ARENA, { alfa = 0.35 }) end)
+	-- arena que se cuela por una grieta: el hilo se abre al caer y hace un montoncito
+	for n, q in { { -9.6, -1.2 }, { 2.9, -5.2 } } do
+		enPiso("Arena", q[1], q[2], function(pon)
+			local piso, techo = buscar(q[1], q[2], V(0, -30, 0)), buscar(q[1], q[2], V(0, 30, 0))
+			for i = 0, 2 do pon(V(6.4 - i * 2.1, if i == 0 then 3.4 else 0.9, 5.8 - i * 1.9), C(0, if i == 0 then -1.2 else 0.15 + i * 0.7, 0) * A(0, i * 0.5 + n, 0), if i % 2 == 0 then ARENA2 else ARENA) end
+			if not (piso and techo) then return end
+			local alto = techo.Y - piso.Y
+			pon(V(2.6, 0.7, 1.9), C(0, alto - 0.1, 0) * A(0, 0.4, 0), CUENCA) -- la grieta
+			for i = 0, 1 do pon(V(0.45 + i * 0.25, alto / 2 + 0.2, 0.45 + i * 0.25), C(0, alto * (3 - i * 2) / 4, 0) * A(0, i * 0.5, 0), ARENA, { alfa = 0.1 + i * 0.2 }) end
+			for i = 1, 3 do pon(Vector3.one * (0.4 + i * 0.12), C(math.cos(i * 2.4) * (0.2 + i * 0.1), alto * (1 - i * 0.23), math.sin(i * 2.4) * (0.2 + i * 0.1)) * A(i, i, 0), if i % 2 == 0 then ARENA else ARENA2) end -- granos sueltos
+		end)
 	end
-	return { capullos = { { -8.4, -4 }, { 3.6, 0.6 } }, telas = { 25, 188, 212 } }
+	return { capullos = { { -8.4, -4 }, { 3.6, 0.6 } }, telas = { 34, 163 } }
 end
 
 -- Picnic: lo que se cayó del mantel y quedó enterrado
