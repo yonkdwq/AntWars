@@ -1,0 +1,56 @@
+# Mapas
+
+`Config.MAPA` dice cuál se juega. `"clasico"` es el de siempre y vive en `Config.lua` y `Mundo.lua`; no necesita archivo aquí.
+Cualquier otro nombre es un archivo de esta carpeta (`Nombre.lua`). En Studio: un ModuleScript con ese nombre
+dentro de una carpeta `Mapas` en ReplicatedStorage.
+
+## Escoger mapa en Studio, sin tocar código
+En Explorer: ReplicatedStorage > `ElegirMapa`. En Properties, abajo, en Attributes, palomea `TresClaros`, `RioSeco` o
+`TroncoCaido` y dale Play. Sin palomitas se juega el de siempre. Solo funciona en Studio: el juego publicado ignora las casillas.
+`ElegirMapa` es un Configuration con un atributo boolean por mapa, con el mismo nombre que su ModuleScript.
+Los mapas nuevos necesitan además `Bosque.lua` (ModuleScript en ServerScriptService).
+
+Plantilla que ya se arma: `herramientas/prueba-mapa/Ejemplo.lua`. El archivo devuelve
+`function(Config, P) return { ... } end` y lo que devuelve se copia encima de `Config`.
+
+## Medidas
+- 1 bloque = 6 studs. El clásico mide 74 bloques por lado.
+- `u` va de un nido al otro (negativo = colonia 1) y `v` hacia los lados, en bloques desde el centro.
+- `P(u, v)` lo convierte a `{ i, k }`, y `P(u, v, capa)` agrega la capa: 0 = sobre el suelo, 5 = piso de cueva o nido.
+- Lo de la colonia 1 se repite girado 180 grados. Lo que existe una sola vez lleva `solo = true`.
+
+## Obligatorio
+- `ANCHO`: bloques por lado del cuadro que contiene todo. Número par.
+- `NIDO = { i, k }`: bloques **enteros** que se recorre el hormiguero. `{ 0, 0 }` lo deja en la esquina, como en el clásico.
+  Por dentro no cambia. Su boca queda en i 22.4, k 21.9 más ese corrimiento y siempre mira hacia +i y un poco +k. Debe caber completo en la mitad de su colonia.
+- `CONTORNO`: orilla de medio mapa, lista de `{ u, v }` en orden; la otra mitad sale girada. Ahí van las paredes invisibles, y suben lomas.
+- `altura(i, k)`: altura del suelo en bloques. Negativa = zanja (hasta -3). Debe dar lo mismo en el punto girado. Las lomas de nidos y cueva se agregan solas.
+- `CAMINOS`: `{ { puntos = { { u, v }, ... }, medio = } }`. Pinta el camino y reparte su pasto.
+- `FRENTE_NIDO`: `P(u, v)` frente a la boca, donde se juntan los bots.
+- `PASOS`: rutas de los bots de un frente al otro, con `peso`. Se camina en línea recta entre puntos.
+- `RAMPA_CUEVA`: `{ a = P(u, v, 6), b = P(u, v, 0), medio, alto, hondo, loma }`. La cueva de la araña siempre va en el centro.
+- `TUNELES_MAPA`: túneles propios, con el formato de `Config.TUNELES`. **El primero va de la cueva de la araña a la despensa** (i 19.6, k 7.6 más el corrimiento).
+- `TIERRA_TUNEL`: `{ camino, estrecho, sale }`: por dónde va la tierra floja de ese túnel, dónde se angosta y dónde sale a la despensa.
+  Es requisito de yona en todo mapa: las dos colonias iguales, y que la Cephalotes pueda taparlo. Se revisa con `REVISAR=1` (abajo).
+- `ENTRADAS`, `VEREDAS`, `PLANOS`, `PIEZAS`, `PULGONES`, `PULGON_TRONCO`, `ESCARABAJOS`, `ACORAZADOS`, `LUCES_NEUTRALES`: como en `Config.lua`.
+  Si falta alguno se queda el del clásico, que casi seguro cae en mal lugar.
+
+## Opcional
+- `dentro(u, v)`: distancia a la orilla en bloques, si el contorno no basta para dar forma a las lomas.
+- `enCamino(u, v)`: qué tan adentro del camino está un punto, en lugar de calcularlo con `CAMINOS`.
+- `tonoSuelo(u, v)`: `Color3` para pintar una zona (arena, hojarasca), o `nil`.
+- `LIBRES`: `{ { u, v, radio } }`, donde no se ponen plantas.
+- `colorDesvio(pos, cueva)`: color de los hongos de cada desvío.
+- `alturaCompleta = true`: `altura` ya trae los planos y las lomas de la orilla; el juego no agrega los suyos.
+- `libre(u, v)`: `false` donde no se ponen plantas.
+- `BOSQUE`: `{ { pieza, u, v, giro en grados, tamaño, semilla, solo = } }`, con piezas de `Bosque.lua`.
+- `HONGOS`: `{ { u, v, tamaño, tono } }`, hongos grandes que van una sola vez.
+- `AGUA`: `{ { u, v, ru, rv, nivel } }`, óvalos de agua poco honda que no choca. El hoyo lo hace `altura`.
+- `macizos()`: cubos propios, `{ tamaño, CFrame, color, choca }`, en studs desde el centro. Aquí van los dos lados.
+- `tam` en una pieza de `PIEZAS`: número o `Vector3`.
+
+## Comprobar sin Studio
+`python3 herramientas/prueba-mapa/correr.py src salida.txt TuMapa` lo arma y escribe todas sus piezas.
+Con `REVISAR=1` por delante comprueba además el túnel de la araña: que con la tierra puesta no se pase, que sin ella se llegue y que los dos lados midan lo mismo. También camina las rutas de los bots.
+Para ver que el clásico no cambió, correrlo sin nombre con el `src` de antes y el de ahora, y comparar las dos salidas.
+No es Roblox: no prueba cómo se camina, cómo se ve ni qué tan pesado es.

@@ -231,7 +231,7 @@ local function camara(c, mundo, detalles, azar)
 	end
 	-- luz suave donde se juntan los caminos, para que las columnas no se vean negras
 	for _, q in { { 13, 14.6 }, { 18.2, 12.6 }, { 10.2, 19.4 } } do
-		local foco = bloque(detalles, "Luz", F(Config.punto(c, q[1], q[2], 3.6)), Vector3.one, "FFFFFF")
+		local foco = bloque(detalles, "Luz", F(Config.punto(c, Config.NIDO.i + q[1], Config.NIDO.k + q[2], 3.6)), Vector3.one, "FFFFFF")
 		foco.Transparency = 1
 		luz(foco, Color3.fromRGB(255, 205, 155), 34, 0.55)
 	end
@@ -276,14 +276,14 @@ end
 local function ambientar(mapa, mundo, detalles)
 	-- Colores de tierra que cambian suave: húmeda y oscura arriba, pisada y clara abajo, con manchas
 	-- grandes de barro. Las medidas salen de Config, así siguen al mapa.
-	local boca, sala = Config.punto(1, Config.BOCA.i, Config.BOCA.k, 0), Config.punto(1, 11, 12, 0)
+	local boca, sala = Config.punto(1, Config.BOCA.i, Config.BOCA.k, 0), Config.punto(1, Config.NIDO.i + 11, Config.NIDO.k + 12, 0)
 	local cama = Config.punto(1, Config.REINA.i, Config.REINA.k, 0)
 	local hex = Color3.fromHex
 	local HUMEDA, PARED, PISO, BARRO, FINA, SECA = hex("38281F"), hex("6F4C35"), hex("7D5A3F"), hex("9C6C47"), hex("A17C56"), hex("A98159")
 	local function color(p, sendero)
 		local v = p.Position
-		if v.X * v.Z <= 0 then return end
-		local x, z = -math.abs(v.X), -math.abs(v.Z)
+		local signo = if v.X > 0 then -1 else 1 -- el nido 2 es el 1 girado
+		local x, z = v.X * signo, v.Z * signo
 		local grano = math.noise(x / 4.1, v.Y / 4.1, z / 4.1) * 0.13
 		local mancha = math.clamp(math.noise(x / 24, v.Y / 15, z / 24 + 3) * 1.7 + 0.25, 0, 1)
 		local dBoca = math.sqrt((x - boca.X) ^ 2 + (z - boca.Z) ^ 2)
@@ -317,7 +317,9 @@ local function ambientar(mapa, mundo, detalles)
 		elseif p.Name == "Copa" then
 			local l = p:FindFirstChildOfClass("PointLight")
 			if l then
-				if v.Y < -15 and v.X*v.Z > 0 and math.abs(v.X) > 52 and math.abs(v.Z) > 52 then l.Brightness *= 0.6 end
+				local s = if v.X > 0 then -1 else 1
+				local m = Config.CORRIMIENTO
+				if v.Y < -15 and v.X * s < m.X - 52 and v.Z * s < m.Z - 52 then l.Brightness *= 0.6 end
 			end
 		end
 	end
