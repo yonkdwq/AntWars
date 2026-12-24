@@ -1169,7 +1169,6 @@ local function pedir(jugador, que, v)
 		if ahora() < (u.proximoClic or 0) then return end
 		u.proximoClic = math.max(ahora() - 0.1, u.proximoClic or 0) + 1 / AJUSTES.clicsPorSegundo
 		zafar(u, 1)
-	elseif que == "arranque" then jugador:SetAttribute("LabGradual", not jugador:GetAttribute("LabGradual"))
 	elseif que == "especie" and type(v) == "string" then Lab.elegir(jugador, v)
 	elseif que == "forma" and forma and A.viva(u) then
 		if turnoCambio(u) then Lab.vestirJugador(jugador, u, v) end

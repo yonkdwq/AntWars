@@ -831,8 +831,6 @@ end
 local bando = boton({ Name = "Bando", Text = "", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO) }, caja, function() viajar("bando") end)
 local sinEsperas = boton({ Name = "SinEsperas", Text = "", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO) }, caja, function() Pide:FireServer("sinEsperas") end)
 boton({ Name = "Curar", Text = "Curarme", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO) }, caja, function() Pide:FireServer("curar") end)
--- solo sale con la espinosa: para comparar los dos arranques de la rodada
-local arranque = boton({ Name = "Arranque", Text = "", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO), Visible = false }, caja, function() Pide:FireServer("arranque") end)
 local rivalTexto = letra({ LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, 18), Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = Color3.fromRGB(255, 205, 110) }, caja)
 filaFormas("rivalForma")
 local pelea = boton({ Name = "Rival", LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, ALTO) }, caja, function() Pide:FireServer("rival") end)
@@ -1022,8 +1020,6 @@ task.spawn(function()
 		local s = yo:GetAttribute("LabSinEsperas")
 		sinEsperas.Text = if s then "Sin esperas: SÍ" else "Sin esperas: no"
 		sinEsperas.BackgroundColor3 = if s then Color3.fromRGB(80, 150, 75) else CAFE
-		arranque.Visible = e ~= nil and e.dosArranques == true
-		arranque.Text = if yo:GetAttribute("LabGradual") then "Arranque: gradual" else "Arranque: rápido"
 		local z = yo:GetAttribute("LabZafar")
 		zafar.Visible = z ~= nil
 		if z then
