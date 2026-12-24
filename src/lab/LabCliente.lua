@@ -949,7 +949,7 @@ local function detalle(id)
 	end
 	if e.pasiva then parrafo("PASIVA  ·  " .. e.pasiva.nombre .. "\n" .. e.pasiva.texto, { TextSize = 14 }) end
 	for i, h in e.habilidades or {} do
-		parrafo(("%s  ·  %s   (%s, desde %s)\n%s"):format(teclas[i], h.nombre:upper(), if (h.espera or 6) > 900 then "una vez por vida" else `{h.espera or 6} s`, BASE[h.desde or i + 1].nombre, h.texto), { TextSize = 14, TextColor3 = if i == 1 then Color3.fromRGB(215, 235, 255) else Color3.fromRGB(255, 215, 190) })
+		parrafo(("%s  ·  %s   (%s, desde %s)\n%s"):format(teclas[i], h.nombre:upper(), if h.gasta then `gasta {h.gasta}` elseif (h.espera or 6) > 900 then "se recarga mordiendo" else `{h.espera or 6} s`, BASE[h.desde or i + 1].nombre, h.texto), { TextSize = 14, TextColor3 = if i == 1 then Color3.fromRGB(215, 235, 255) else Color3.fromRGB(255, 215, 190) })
 	end
 	if e.real then parrafo("EN LA VIDA REAL\n" .. e.real, { TextSize = 13, TextColor3 = Color3.fromRGB(190, 215, 175) }) end
 	parrafo("TUS VOTOS (tócalo y copia con Ctrl+A, Ctrl+C)", { TextSize = 12, TextColor3 = Color3.fromRGB(170, 160, 150) })
@@ -998,8 +998,11 @@ task.spawn(function()
 			if h then
 				local desde = h.desde or n + 1
 				local falta = (yo:GetAttribute("LabEspera" .. n) or 0) - workspace:GetServerTimeNow()
-				local lista = forma >= desde and falta <= 0
-				x.t.Text = if forma < desde then h.nombre .. "\n🔒 " .. BASE[desde].nombre elseif falta > 900 then "UNA VEZ\nPOR VIDA" elseif falta > 0 then ("%.0f"):format(math.ceil(falta)) else h.nombre .. (if tactil then "" else "\n[" .. teclas[n] .. "]")
+				local otra = h.repite and yo.Character and table.find((yo.Character:GetAttribute("Estados") or ""):split(","), h.repite.estado) ~= nil -- en uso: el botón hace otra cosa
+				if otra then falta = 0 end
+				local queda = h.gasta and tonumber((yo:GetAttribute("LabRecurso") or ""):match("|(.-)|"))
+				local lista = forma >= desde and falta <= 0 and not (queda and queda < h.gasta) -- sin hojas se ve apagado
+				x.t.Text = if otra then h.repite.texto .. (if tactil then "" else "\n[" .. teclas[n] .. "]") elseif forma < desde then h.nombre .. "\n🔒 " .. BASE[desde].nombre elseif falta > 900 then "MUERDE PARA\nRECARGAR" elseif falta > 0 then ("%.0f"):format(math.ceil(falta)) else h.nombre .. (if tactil then "" else "\n[" .. teclas[n] .. "]")
 				x.t.TextSize = if falta > 0 and falta <= 900 and forma >= desde then 26 else 12
 				x.b.BackgroundColor3 = colorRol(e.rol)
 				x.b.BackgroundTransparency = if lista then 0.1 else 0.6

@@ -2,7 +2,8 @@
 local CAOBA, VINO, NEGRO, BRILLO, PATA, OSCURO = 0x6A2B17, 0x4A1C10, 0x24100B, 0x8A4024, 0x7A3A20, 0x1A0C09
 local MIEL, MIELC, MIELO = 0xE39A3C, 0xF0B45A, 0xA8621E
 local C_CHICA, C_TIERRA = Color3.fromRGB(227, 154, 60), Color3.fromRGB(112, 82, 54)
-local CUPO = { 0, 3, 4, 6 } -- cuántas lleva montadas cada forma
+-- AJUSTE: cuántas obreras la acompañan en total (montadas + abajo) por forma: obrera, soldado, major, supermajor. De 0 a 6, que son las del modelo
+local CUPO = { 0, 1, 2, 3 }
 
 local function afuera(A, u)
 	local r = {}
@@ -15,7 +16,7 @@ local function acomodar(A, u)
 	A.recurso(u, "Montadas", u.mem.arriba, CUPO[u.forma], C_CHICA)
 end
 local function bajar(A, u, pos)
-	return A.invocar(u, { pos = pos, escala = 0.52, vida = 26, dano = 5, velocidad = 27, dura = 15, max = 6 })
+	return A.invocar(u, { pos = pos, escala = 0.52, vida = 26, dano = 5, velocidad = 27, dura = 15, max = CUPO[u.forma] })
 end
 
 return {
@@ -102,7 +103,7 @@ return {
 		{ "Montada6", "caja", 0.32, 0.28, 0.38, -0.26, 2.55, 3.52, MIELO, ry = -60 },
 		{ "Montada6", "caja", 0.8, 0.07, 0.08, 0.04, 2.43, 3.36, MIELO, ry = -34 },
 	},
-	pasiva = { nombre = "Vigías del lomo", texto = "Llevas 3 / 4 / 6 hermanitas montadas. Si alguien te pega por atrás, una se le avienta: ese golpe te duele 35 % menos y la atacante sangra y va lenta 3 s. Cada 4 s se sube otra." },
+	pasiva = { nombre = "Vigías del lomo", texto = `Te acompañan {CUPO[2]} / {CUPO[3]} / {CUPO[4]} hermanitas. Si alguien te pega por atrás, una se le avienta: ese golpe te duele 35 % menos y la atacante sangra y va lenta 3 s. Si te falta alguna, cada 4 s se sube otra.` },
 	alNacer = function(A, u)
 		u.mem.arriba = if u.cria then 0 else CUPO[u.forma]
 		u.mem.sube = 0
@@ -119,6 +120,11 @@ return {
 		if u.mem.arriba > 0 then A.recurso(u, "Montadas", u.mem.arriba, u.mem.arriba, C_CHICA) end
 	end,
 	alPulso = function(A, u)
+		if u.cria and u.amo and not A.viva(u.amo) then -- se van con ella: si no, al renacer se juntaban con las nuevas
+			u.retirado, u.muerta = true, true
+			u.modelo:Destroy()
+			return
+		end
 		if u.cria or CUPO[u.forma] == 0 then return end
 		if u.mem.arriba + #afuera(A, u) >= CUPO[u.forma] then u.mem.sube = 0 return end
 		u.mem.sube += 0.5
@@ -149,7 +155,7 @@ return {
 		{ nombre = "¡Abajo todas!", texto = "Da un reparo y avienta a las montadas a donde miras: cada una muerde al caer (7 / 8 / 9), hace lenta y se queda peleando. Si ya andan abajo, las llama: brincan de regreso al lomo y cada una te da 14 / 18 / 22 de escudo.",
 			espera = 6, carga = 0.38, pose = "sacudida", rango = 20,
 			cuando = function(A, u)
-				return u.mem.arriba >= 2 or (u.mem.arriba == 0 and #afuera(A, u) > 0 and u.hum.Health < u.hum.MaxHealth * 0.6)
+				return u.mem.arriba >= math.clamp(CUPO[u.forma], 1, 2) or (u.mem.arriba == 0 and #afuera(A, u) > 0 and u.hum.Health < u.hum.MaxHealth * 0.6)
 			end,
 			aviso = function(A, u) A.sonido("alerta", u, if u.mem.arriba > 0 then 1.7 else 2.1) end,
 			usar = function(A, u, n)
