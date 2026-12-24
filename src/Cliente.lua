@@ -9,6 +9,7 @@ local StarterGui = game:GetService("StarterGui")
 
 local Config = require(RS:WaitForChild("Config"))
 local Sonidos = require(RS:WaitForChild("Sonidos"))
+local Dibujitos = require(RS:WaitForChild("Dibujitos"))
 local R = RS:WaitForChild("Remotos")
 local yo = Players.LocalPlayer
 while not yo:GetAttribute("Colonia") do yo:GetAttributeChangedSignal("Colonia"):Wait() end
@@ -487,15 +488,7 @@ end
 local function ponerCorona(m, raiz)
 	local mia = m:GetAttribute("Colonia") == yo:GetAttribute("Colonia")
 	local b = crear("BillboardGui", { Name = "Letrero", Size = UDim2.fromOffset(110, 54), AlwaysOnTop = true, Adornee = raiz, LightInfluence = 0, StudsOffsetWorldSpace = Vector3.new(0, 13, 0) }, m)
-	for y, fila in { "Y..Y..Y", "YY.Y.YY", "YYYYYYY", "YRYAYRY", "DDDDDDD" } do -- corona de cuadritos
-		for x = 1, 7 do
-			local c = fila:sub(x, x)
-			if c ~= "." then
-				crear("Frame", { BorderSizePixel = 0, Position = UDim2.fromOffset(41 + x * 4 - 4, 6 + y * 4), Size = UDim2.fromOffset(4, 4),
-					BackgroundColor3 = Color3.fromHex(({ Y = "F7CF4F", R = "E0483C", A = "9AD8F0", D = "C8923A" })[c]) }, b)
-			end
-		end
-	end
+	Dibujitos.pintar("corona", b, 3, 37, 0)
 	texto({ Position = UDim2.fromOffset(0, 32), Size = UDim2.new(1, 0, 0, 20), Text = if mia then "DEFIENDE" else "ATACA", TextSize = 16, TextStrokeTransparency = 0.3,
 		TextColor3 = if mia then Color3.fromRGB(110, 230, 120) else Color3.fromRGB(255, 85, 70) }, b)
 end

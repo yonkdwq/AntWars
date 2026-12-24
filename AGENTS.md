@@ -21,6 +21,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Tierra.lua` | ModuleScript, ServerScriptService | Tierra floja: tapón de cada salida, túneles de la cueva a las despensas, telaraña y paso estrecho |
 | `Tutorial.lua` | ModuleScript, ReplicatedStorage | Misiones, luces guía y tarjeta de ayuda |
 | `Servidor.lua` | Script, ServerScriptService | Rondas, combate, ADN, jugadores, bots, reinas |
+| `Dibujitos.lua` | ModuleScript, ReplicatedStorage | Dibujitos de 12 x 12: estados sobre la cabeza y corona de la reina (`Cliente.lua`, `LabCliente.lua`), estrellas del mareo (`Pheidole.lua`) |
 | `Sonidos.lua` | ModuleScript, ReplicatedStorage | Efectos de sonido; los toca `Cliente.lua` |
 | `PruebasMundo.lua` | ModuleScript, ServerScriptService | Pruebas de `Mundo` en modo Edit |
 | `Cliente.lua` | LocalScript, StarterPlayerScripts | Controles, interfaz, sonido y animación |

@@ -8,6 +8,7 @@ local TweenService = game:GetService("TweenService")
 local CollectionService = game:GetService("CollectionService")
 local Config = require(RS:WaitForChild("Config"))
 local Sonidos = require(RS:WaitForChild("Sonidos"))
+local Dibujitos = require(RS:WaitForChild("Dibujitos"))
 local yo = Players.LocalPlayer
 while not yo:GetAttribute("Colonia") do yo:GetAttributeChangedSignal("Colonia"):Wait() end
 local enPruebas = yo:GetAttribute("Pruebas") == true -- en la partida normal solo se usan los botones de habilidad, las poses y los efectos
@@ -737,53 +738,15 @@ RunService:BindToRenderStep("LabTemblor", Enum.RenderPriority.Camera.Value + 5, 
 end)
 
 ---------------------------------------------------------------- estados sobre la cabeza
--- dibujitos de 7 x 7 cuadritos, como todo lo demás del juego. Cada letra es un color; el punto es vacío
-local PINTURA = { W = 0xF5F0E4, K = 0x2A1F1A, G = 0xA8AAB0, R = 0xE0483C, O = 0xE5883A, Y = 0xF7CF4F, V = 0x7CC24A, L = 0xD8E85A, A = 0x9AD8F0, B = 0x9A6A42, C = 0xE8D2A4, M = 0xC98AE6 }
-local ICONOS = {
-	paralizada = "...YY..,..YY...,.YYYYY.,...YY..,..YY...,.YY....,.Y.....",
-	aturdida = "...Y...,...Y...,..YYY..,YYYYYYY,..YYY..,...Y...,...Y...",
-	enredada = "WWWWWWW,W.W.W.W,WWWWWWW,W.W.W.W,WWWWWWW,W.W.W.W,WWWWWWW",
-	lenta = ".......,..BBB..,.BCCCB.,.BCBCBV,.BCCCBV,VVVVVVV,.VVVVV.",
-	veneno = "...V...,...V...,..VVV..,.VVVVV.,.VWVVV.,.VVVVV.,..VVV..",
-	acido = "..GGG..,..G.G..,..G.G..,.G...G.,.LLLLL.,GLLWLLG,GGGGGGG",
-	sangrado = "...R...,...R...,..RRR..,.RRRRR.,.RWRRR.,.RRRRR.,..RRR..",
-	marcada = "..RRR..,.R...R.,R..R..R,R.RRR.R,R..R..R,.R...R.,..RRR..",
-	debil = "..MMM..,..MMM..,..MMM..,MMMMMMM,.MMMMM.,..MMM..,...M...",
-	silenciada = "RR...RR,RRR.RRR,.RRRRR.,..RRR..,.RRRRR.,RRR.RRR,RR...RR",
-	rapida = "A..A...,AA.AA..,.AA.AA.,..AA.AA,.AA.AA.,AA.AA..,A..A...",
-	cazando = "O..O...,OO.OO..,.OO.OO.,..OO.OO,.OO.OO.,OO.OO..,O..O...",
-	furia = "...O...,..OO...,..OOO.O,.OOYOOO,.OYYYOO,.OYWYO.,..OOO..",
-	ardor = "...R...,..RR...,..RRR.R,.RROROR,.ROOORR,.ROYOR.,..RRR..",
-	armadura = "GGGGGGG,GWWGGGG,GWGGGGG,GGGGGGG,.GGGGG.,..GGG..,...G...",
-	escudo = "AAAAAAA,AWWAAAA,AWAAAAA,AAAAAAA,.AAAAA.,..AAA..,...A...",
-	inmune = "YYYYYYY,YWWYYYY,YWYYYYY,YYYYYYY,.YYYYY.,..YYY..,...Y...",
-	regenera = "..VVV..,..VVV..,VVVVVVV,VVVVVVV,VVVVVVV,..VVV..,..VVV..",
-	invisible = ".......,..WWW..,.WKKKW.,WWKWKWW,.WKKKW.,..WWW..,.......",
-	firme = "...G...,..GWG..,..GGG..,.GGGGG.,.GGGGG.,GGGGGGG,GGGGGGG",
-	agarrada = "BB...BB,B.....B,B.....B,BB...BB,.BB.BB.,..B.B..,.......",
-	puerta = "BBBBBBB,BCCCCCB,BCBBBCB,BCBCBYB,BCBBBCB,BCCCCCB,BBBBBBB",
-	rastreada = "..MMM..,.M...M.,M..M..M,M.MMM.M,M..M..M,.M...M.,..MMM..",
-}
-local PUNTO = 3 -- pixeles por cuadrito
+-- los dibujitos de 12 x 12 están en src/Dibujitos.lua
+local PUNTO = 2 -- pixeles por cuadrito
+local LADO = PUNTO * (Dibujitos.LADO + 2) -- con un cuadrito de margen por lado
 local moldes = {}
 local function icono(nombre)
 	if not moldes[nombre] then
 		local f = Instance.new("Frame")
-		f.Name, f.Size, f.BackgroundColor3, f.BackgroundTransparency, f.BorderSizePixel = nombre, UDim2.fromOffset(PUNTO * 9, PUNTO * 9), Color3.fromRGB(28, 23, 20), 0.3, 0
-		for y, fila in ICONOS[nombre]:split(",") do
-			local x = 1
-			while x <= 7 do
-				local c, n = fila:sub(x, x), 1
-				while x + n <= 7 and fila:sub(x + n, x + n) == c do n += 1 end
-				if c ~= "." then -- los seguidos del mismo color van en un solo cuadro
-					local q = Instance.new("Frame")
-					q.BorderSizePixel, q.BackgroundColor3 = 0, hex(PINTURA[c])
-					q.Position, q.Size = UDim2.fromOffset(x * PUNTO, y * PUNTO), UDim2.fromOffset(n * PUNTO, PUNTO)
-					q.Parent = f
-				end
-				x += n
-			end
-		end
+		f.Name, f.Size, f.BackgroundColor3, f.BackgroundTransparency, f.BorderSizePixel = nombre, UDim2.fromOffset(LADO, LADO), Color3.fromRGB(28, 23, 20), 0.3, 0
+		Dibujitos.pintar(nombre, f, PUNTO, PUNTO, PUNTO)
 		moldes[nombre] = f
 	end
 	return moldes[nombre]:Clone()
@@ -799,7 +762,7 @@ task.spawn(function()
 			if not e or not r or not m:IsDescendantOf(workspace) then continue end
 			local t = ""
 			for n in e:gmatch("[^,]+") do
-				if ICONOS[n] then t ..= n .. "," end
+				if Dibujitos.existe(n) then t ..= n .. "," end
 				if TINTES[n] and azar:NextNumber() < 0.5 and piezas < 350 then
 					local s = m:GetAttribute("Escala") or 1
 					local q = C.pieza({ Size = Vector3.one * 0.35 * math.sqrt(s), Color = TINTES[n], Position = r.Position + Vector3.new(azar:NextNumber(-1.3, 1.3), azar:NextNumber(0, 1), azar:NextNumber(-1.5, 2)) * s, Material = Enum.Material.Neon })
@@ -814,7 +777,7 @@ task.spawn(function()
 			end
 			if not b or not b.Parent then
 				b = Instance.new("BillboardGui")
-				b.Name, b.Size, b.AlwaysOnTop, b.LightInfluence, b.MaxDistance = "Estados", UDim2.fromOffset(180, PUNTO * 9), true, 0, 110
+				b.Name, b.Size, b.AlwaysOnTop, b.LightInfluence, b.MaxDistance = "Estados", UDim2.fromOffset(180, LADO), true, 0, 110
 				local l = Instance.new("UIListLayout")
 				l.FillDirection, l.HorizontalAlignment, l.Padding, l.SortOrder = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center, UDim.new(0, 3), Enum.SortOrder.Name
 				l.Parent = b
