@@ -9,7 +9,7 @@ return {
 	nombre = "Hormiga legionaria", cientifico = "Eciton burchellii", rol = "Apoyo",
 	lema = "¡Todas juntas, ya!",
 	real = "No construye nido: miles de obreras se enganchan de las patas y forman un vivaque vivo que protege a la reina. También hacen puentes con sus cuerpos para que las demás pasen. Cazan en un frente enorme con forma de abanico, y las soldado tienen mandíbulas como garfios.",
-	stats = { vida = 0.85, dano = 0.84, velocidad = 1.1, alcance = 1.15 },
+	stats = { vida = 0.98, dano = 0.98, velocidad = 1.1, alcance = 1.15 },
 	crece = { Cabeza = { 0.68, 1.05, 1.2, 1.36 }, Mandibula = { 0.42, 1, 1.05, 1.1 } },
 	articulaciones = {
 		Cabeza = { 0, 1.8, -1.2 }, Gaster = { 0, 1.55, 1.75 }, Cola = { 0, 1.65, 3.05 },

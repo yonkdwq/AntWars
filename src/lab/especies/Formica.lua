@@ -4,7 +4,8 @@ local HUMO, PLATA, PATA, PELO = 0x2C2725, 0x4A4341, 0x4F241A, 0xC9B58A
 local ACIDO = { Color3.fromRGB(232, 240, 150), Color3.fromRGB(205, 222, 90) }
 -- el chorro, por forma: Soldado, Major, Supermajor. El alcance no crece: solo el daño y el grosor
 local ALCANCE, VELOCIDAD = 42, 95
-local DANO, GROSOR = { 24, 28, 33 }, { 1.1, 1.5, 2 }
+local DANO, GROSOR = { 36, 48, 62 }, { 1.1, 1.5, 2 }
+local ESPERA, FRENO = 3.5, 0.35 -- segundos entre chorros, y velocidad que pierde al disparar
 local QUEMA, QUEMA_DURA = 3, 2 -- vida por segundo y segundos
 
 -- punta del abdomen cuando está de pie: abajo, entre las patas
@@ -17,7 +18,7 @@ return {
 	nombre = "Hormiga roja de los bosques", cientifico = "Formica rufa", rol = "Tiradora",
 	lema = "Apunta bien y no dejes que se te acerquen.",
 	real = "Hace montículos enormes de agujas de pino. Las obreras se asolean arriba y meten ese calor al nido. No tiene aguijón: si algo amenaza el montículo, muchas se paran, pasan el abdomen entre las patas y lanzan ácido fórmico al aire.",
-	stats = { vida = 0.72, dano = 0.65, velocidad = 1.05 },
+	stats = { vida = 0.92, dano = 0.65, velocidad = 1.05 },
 	lejos = 32,
 	crece = { Cabeza = { 0.94, 1, 1.05, 1.1 }, Gaster = { 0.95, 1, 1.05, 1.1 } },
 	articulaciones = {
@@ -89,10 +90,10 @@ return {
 		},
 	},
 	habilidades = {
-		{ nombre = "Chorro de ácido", texto = "Se para y tira un chorro recto hacia donde mira, hasta 42 pasos: 24 / 28 / 33 a la primera que toque, y quema 2 s. No pasa muros. Al crecer sale más grueso, no más lejos. Muerde flojo y aguanta poco: que no se te acerquen.",
-			espera = 5, carga = 0.45, pose = "chorro", rango = 34,
+		{ nombre = "Chorro de ácido", texto = "Se para y tira un chorro recto hacia donde mira, hasta 42 pasos: 36 / 48 / 62 a la primera que toque, y quema 2 s. No pasa muros. Al crecer sale más grueso, no más lejos. Muerde flojo y aguanta poco: que no se te acerquen.",
+			espera = ESPERA, carga = 0.45, pose = "chorro", rango = 34,
 			aviso = function(A, u)
-				A.estado(u, "pesada", 0.7, 0.7, u) -- casi quieta, pero todavía puedes girar para apuntar
+				A.estado(u, "pesada", 0.7, FRENO, u) -- más lenta, pero puede seguir caminando y girar para apuntar
 				A.sonido("siseo", u, 1.9)
 			end,
 			usar = function(A, u, n)

@@ -6,6 +6,7 @@ local SEDA = Color3.fromRGB(245, 243, 230)
 -- por forma: Soldado, Major, Supermajor
 local DANO, LENTA = { 14, 20, 28 }, { 2, 2.5, 3 } -- y segundos que la deja lenta
 local FRENO = 0.5 -- cuánto le baja la velocidad (0.5 = camina a la mitad)
+local REPITE, FRENO_REPITE = 4, 0.25 -- si otra seda le cae antes de que pasen estos segundos libre, solo la frena esto
 local ALCANCE, VELOCIDAD, GROSOR = 28, 85, 1.4
 
 -- guarda la larva, si no la volvió a sacar mientras tanto
@@ -23,7 +24,7 @@ return {
 	nombre = "Hormiga tejedora", cientifico = "Oecophylla smaragdina", rol = "Control",
 	lema = "Un hilo de seda en las patas y caminas a la mitad.",
 	real = "Vive en los árboles, dentro de hojas vivas. Las obreras se agarran de la cintura unas a otras y hacen cadenas para doblar la hoja. Luego la cosen moviendo a sus larvas de un lado a otro, porque solo ellas sueltan seda.",
-	stats = { vida = 0.92, dano = 0.94, velocidad = 1.15, alcance = 1.1, escala = 0.98 },
+	stats = { vida = 0.96, dano = 1.04, velocidad = 1.15, alcance = 1.1, escala = 0.98 },
 	salto = 1.3,
 	crece = { Cabeza = { 0.94, 1, 1.07, 1.14 }, MandibulaD = { 0.95, 1, 1.08, 1.15 } },
 	articulaciones = {
@@ -108,7 +109,9 @@ return {
 						A.sonido("alas", v, 1.9)
 						A.danar(u, v, DANO[n], "SEDA", { empuje = 0 })
 						-- a la reina y a los pulgones, que no caminan, no hay qué frenarles
-						if v.fija or not A.estado(v, "lenta", LENTA[n], FRENO, u) then return end
+						local repetida = os.clock() < (v.mem.seda or 0)
+						if v.fija or not A.estado(v, "lenta", LENTA[n], if repetida then FRENO_REPITE else FRENO, u) then return end
+						v.mem.seda = os.clock() + LENTA[n] + REPITE
 						A.fxPropio(u, "madeja", { modelo = v.modelo, dura = LENTA[n] })
 					end })
 			end },

@@ -110,7 +110,7 @@ return {
 	nombre = "Hormiga de mandíbula trampa", cientifico = "Odontomachus bauri", rol = "Cazadora",
 	lema = "Brinca, chasquea y te manda a volar.",
 	real = "Abre las mandíbulas 180 grados y las deja trabadas; unos pelitos largos son el gatillo. Se cierran a más de 100 km/h, en menos de un milisegundo. Si las cierra contra el piso o contra una intrusa, sale disparada por los aires y así escapa.",
-	stats = { vida = 0.95, dano = 1.08, velocidad = 1.15, alcance = 1.1 },
+	stats = { vida = 0.92, dano = 1, velocidad = 1.15, alcance = 1.1 },
 	padres = { Gatillo = "Cabeza" },
 	articulaciones = {
 		Cabeza = { 0, 1.75, -1.2 }, Gaster = { 0, 1.55, 1.75 }, Cola = { 0, 1.62, 3.1 },

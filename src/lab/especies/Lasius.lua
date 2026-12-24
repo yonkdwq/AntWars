@@ -44,7 +44,7 @@ return {
 	nombre = "Hormiga negra de jardín", cientifico = "Lasius niger", rol = "Apoyo",
 	lema = "Cuida a su pulgón y su pulgón las cuida a todas.",
 	real = "Pastorea pulgones: los toca con las antenas para que suelten melaza, un jugo dulce que la colonia bebe, y los defiende de las catarinas. En verano, muchos hormigueros sueltan a sus reinas y machos con alas el mismo día. Después del vuelo, la reina se arranca las alas y funda su colonia.",
-	stats = { vida = 0.68, dano = 0.68, velocidad = 1.1, espera = 0.9, escala = 0.9 },
+	stats = { vida = 0.95, dano = 0.8, velocidad = 1.1, espera = 0.9, escala = 0.9 },
 	articulaciones = {
 		Cabeza = { 0, 1.7, -1.05 }, Gaster = { 0, 1.5, 1.35 }, Cola = { 0, 1.7, 2.95 },
 		MandibulaD = { 0.3, 1.45, -2.3 }, AntenaD = { 0.26, 2.05, -2.1 },
@@ -149,8 +149,9 @@ return {
 		if m.lleva ~= lleva then cargar(A, u, lleva) end
 	end,
 	-- al pulgón se le cuentan mordidas, no vida: quien sea que lo muerda le quita una
-	alRecibir = function(A, u, _, n)
-		return if u.mem.pulgon then 1 else n
+	alRecibir = function(A, u, _, n, opc)
+		if not u.mem.pulgon then return n end
+		return if opc.deLado then 0 else 1 -- la mordida ancha de la Supermajor no lo mata de pasada: hay que ir por él
 	end,
 	alMorir = function(A, u)
 		local m = u.mem

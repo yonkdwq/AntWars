@@ -69,7 +69,7 @@ return {
 	nombre = "Hormiga mielera", cientifico = "Myrmecocystus mexicanus", rol = "Apoyo",
 	lema = "Tiene miel en la boca. Pícale.",
 	real = "Vive en zonas secas de México y Estados Unidos. Algunas obreras, las repletas, cuelgan del techo del nido con el abdomen hinchado de líquido dulce y lo devuelven boca a boca cuando falta comida. En México se comen desde hace siglos.",
-	stats = { vida = 1.02, dano = 0.7, velocidad = 1.05, espera = 0.95, escala = 0.95 },
+	stats = { vida = 1.04, dano = 0.84, velocidad = 1.05, espera = 0.95, escala = 0.95 },
 	crece = { Cabeza = { 0.95, 1, 1.05, 1.08 } },
 	padres = { Reserva = "Gaster", Bolita = "Cabeza" },
 	ocultos = { "Bolita" },

@@ -164,11 +164,11 @@ local function paralizar(u)
 	end)
 end
 
-local function danar(atacante, victima, cantidad, aguijon)
+local function danar(atacante, victima, cantidad, aguijon, deLado)
 	if victima.lab ~= atacante.lab then return end -- LAB: la zona de pruebas y la partida no se tocan, aunque alguien haga trampa para llegar de una a la otra
 	if victima.lab then -- LAB
 		if aguijon and Lab.alPicar(atacante, victima) then return end
-		Lab.danar(atacante, victima, cantidad, if aguijon then "AGUIJÓN" else nil, { mordida = not aguijon })
+		Lab.danar(atacante, victima, cantidad, if aguijon then "AGUIJÓN" else nil, { mordida = not aguijon, deLado = deLado })
 		if aguijon and atacante.forma >= 4 then paralizar(victima) end
 		return
 	end
@@ -302,7 +302,7 @@ Morder.OnServerEvent:Connect(function(jugador)
 	table.sort(blancos, function(a, b) return a.d < b.d end)
 	for i, b in blancos do
 		if i > 1 and not f.area then break end
-		danar(u, b.u, f.dano * (if i > 1 then Config.DANO_AREA else 1))
+		danar(u, b.u, f.dano * (if i > 1 then Config.DANO_AREA else 1), nil, i > 1) -- deLado: no era su blanco
 	end
 end)
 
