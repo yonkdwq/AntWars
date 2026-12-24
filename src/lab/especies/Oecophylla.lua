@@ -7,7 +7,7 @@ local SEDA = Color3.fromRGB(245, 243, 230)
 local DANO, LENTA = { 14, 20, 28 }, { 2, 2.5, 3 } -- y segundos que la deja lenta
 local FRENO = 0.5 -- cuánto le baja la velocidad (0.5 = camina a la mitad)
 local REPITE, FRENO_REPITE = 4, 0.25 -- si otra seda le cae antes de que pasen estos segundos libre, solo la frena esto
-local ALCANCE, VELOCIDAD, GROSOR = 28, 85, 1.4
+local ALCANCE, VELOCIDAD, GROSOR = 38, 85, 1.4
 
 -- guarda la larva, si no la volvió a sacar mientras tanto
 local function sacarLarva(A, u)
@@ -94,7 +94,7 @@ return {
 	},
 	habilidades = {
 		{ nombre = "Seda", texto = "Saca una larva y dispara un hilo recto, de alcance medio: 14 / 20 / 28, y deja a la primera que toque caminando a la mitad de velocidad por 2 / 2.5 / 3 s. No la paraliza: puede moverse, morder y usar su habilidad.",
-			espera = 8, carga = 0.45, pose = "tejer", rango = 24,
+			espera = 8, carga = 0.45, pose = "tejer", rango = 33,
 			aviso = function(A, u)
 				sacarLarva(A, u)
 				A.sonido("alas", u, 1.4)
