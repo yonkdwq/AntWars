@@ -118,5 +118,10 @@ Tentativo nuestro: 55 % de transparencia, hoja 30 % más grande, alcance 20 % ma
 ## Puntería de tejedora y Formica (24 dic)
 Pedido por yona: en la tejedora no se podía apuntar durante la animación y era muy difícil darle a algo en movimiento; en la Formica, poder corregir tantito mientras dispara.
 Hecho: mientras preparan el tiro, el cuerpo gira hacia donde ve la cámara (`A.apuntar`; lo gira LabCliente). Solo personas: las bots disparan como antes.
-Tentativo nuestro: tejedora prepara 0.3 s (antes 0.45), hilo a 110 (antes 85) y grosor 1.8 (antes 1.4). Formica suelta 4 partes en 0.4 s que suman lo mismo (36 / 48 / 62) y puede girar 80 grados por segundo; la quemadura se renueva, no se suma.
+Tentativo nuestro: tejedora prepara 0.3 s (antes 0.45), hilo a 110 (antes 85) y grosor 1.8 (antes 1.4). Formica suelta 4 partes en 0.4 s que suman lo mismo (36 / 48 / 62) y puede girar 110 grados por segundo; la quemadura se renueva, no se suma.
 Simulado: tejedora de 48 a 62 % en duelos y 50 a 56 % en equipo. Formica, si la puntería mejora 20 %, 66 a 76 % en duelos a campo abierto y 34 a 36 % en equipo: vigilar los duelos; si molesta, bajar DANO.
+Corregido tras probar en Studio: el tiro salía desviado porque el servidor ve el cuerpo con retraso. Ahora el aparato manda hacia dónde ve la cámara (`LabPide` "mira") y el tiro sale hacia ahí (`A.punteria`).
+
+## Dibujitos y detalles (24 dic)
+Aprobados por yona: los 25 dibujitos de 12 x 12 (`src/Dibujitos.lua`). El letrero mide 230 pixeles: caben 7.
+Corregido: la casa de la araña quedaba 34 studs corrida en los mapas nuevos (se medía con el ancho del clásico); semillas de la despensa que se metían en la pared o flotaban; pinzas de la legionaria que tocaban el piso al atacar.

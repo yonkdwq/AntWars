@@ -5,14 +5,14 @@ local ACIDO = { Color3.fromRGB(233, 240, 106), Color3.fromRGB(243, 247, 160) }
 -- el chorro, por forma: Soldado, Major, Supermajor. El alcance no crece: solo el daño y el grosor
 local ALCANCE, VELOCIDAD = 54, 95
 local DANO, GROSOR = { 36, 48, 62 }, { 1.1, 1.5, 2 }
-local PULSOS, ENTRE, CORRIGE = 4, 0.13, 80 -- quien la juega: el chorro sale en partes que suman DANO, y mientras puede girar estos grados por segundo
+local PULSOS, ENTRE, CORRIGE = 4, 0.13, 110 -- quien la juega: el chorro sale en partes que suman DANO, y mientras puede girar estos grados por segundo
 local ESPERA, FRENO = 3.5, 0.35 -- segundos entre chorros, y velocidad que pierde al disparar
 local QUEMA, QUEMA_DURA = 3, { 2, 2.5, 3 } -- vida por segundo, y segundos según la forma
 
 -- punta del abdomen cuando está de pie: abajo, entre las patas
-local function boca(A, u)
+local function boca(A, u, dir)
 	local s = A.escala(u)
-	return A.pos(u) + A.mira(u) * 1.9 * s + Vector3.new(0, 0.2 * s, 0)
+	return A.pos(u) + dir * 1.9 * s + Vector3.new(0, 0.2 * s, 0)
 end
 
 local base = {
@@ -178,9 +178,11 @@ return {
 				A.apuntar(u, (pulsos - 1) * ENTRE + 0.1, CORRIGE)
 				if u.jugador then A.pose(u, "riega") end
 				A.sonido("siseo", u, 1.2)
+				local dir = A.punteria(u)
 				for k = 1, pulsos do
 					if k > 1 and not A.esperar(u, ENTRE) then return end
-					A.tirar(u, { desde = boca(A, u), dir = A.mira(u), vel = VELOCIDAD, g = 0, radio = g, dura = ALCANCE / VELOCIDAD, color = ACIDO[1], tam = Vector3.new(g * 0.84, g * 0.84, g * (if pulsos > 1 then 3 else 1.58)), rastro = true, neon = false,
+					if k > 1 then dir = A.corregir(dir, A.punteria(u), CORRIGE * ENTRE) end
+					A.tirar(u, { desde = boca(A, u, dir), dir = dir, vel = VELOCIDAD, g = 0, radio = g, dura = ALCANCE / VELOCIDAD, color = ACIDO[1], tam = Vector3.new(g * 0.84, g * 0.84, g * (if pulsos > 1 then 3 else 1.58)), rastro = true, neon = false,
 						alPegar = function(v, pos)
 							A.fx("estallido", { pos = pos, color = ACIDO, n = if pulsos > 1 then 4 else 8, fuerza = 14, tam = 0.37 })
 							if not ya[v] then A.sonido("herida", pos, 1.6) end

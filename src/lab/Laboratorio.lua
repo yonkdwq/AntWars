@@ -611,6 +611,16 @@ function A.apuntar(u, segs, giro)
 	u.modelo:SetAttribute("ApuntaGiro", giro)
 	u.modelo:SetAttribute("Apunta", workspace:GetServerTimeNow() + segs)
 end
+-- hacia dónde ve la cámara de quien la juega, según lo último que mandó su aparato. El cuerpo le llega al servidor
+-- con retraso, así que los tiros que se apuntan salen hacia aquí. Las bots, y quien no ha mandado nada, usan A.mira
+function A.punteria(u)
+	return if u.jugador and u.camara and ahora() < u.camara.hasta then u.camara.dir else A.mira(u)
+end
+-- "dir" girada hacia "meta", cuando mucho "grados"
+function A.corregir(dir, meta, grados)
+	local angulo, tope = math.atan2(dir:Cross(meta).Y, dir:Dot(meta)), math.rad(grados)
+	return CFrame.Angles(0, math.clamp(angulo, -tope, tope), 0):VectorToWorldSpace(dir)
+end
 function A.ocupar(u, segs) u.proxima = math.max(u.proxima, ahora() + segs) end -- no puede morder mientras
 
 ---------------------------------------------------------------- proyectiles, charcos, bloques, crías
@@ -1258,8 +1268,14 @@ local function cambiarBando(jugador, u)
 	Lab.vestirJugador(jugador, u, u.forma)
 	alInicio(jugador)
 end
-local function pedir(jugador, que, v)
+local function pedir(jugador, que, v, rumbo)
 	local u = jugador.Character and P.unidades[jugador.Character]
+	-- "mira": hacia dónde ve su cámara mientras apunta, en radianes. También llega junto con la habilidad
+	if que == "mira" then rumbo = v end
+	if u and (que == "mira" or que == "habilidad") and type(rumbo) == "number" and math.abs(rumbo) < 7 then
+		u.camara = { dir = Vector3.new(math.sin(rumbo), 0, math.cos(rumbo)), hasta = ahora() + 0.6 }
+	end
+	if que == "mira" then return end
 	if not u or not P.jugando() or not (u.prueba or que == "habilidad" or que == "soltar" or que == "zafar") then return end
 	local forma = type(v) == "number" and table.find({ 1, 2, 3, 4 }, v) ~= nil
 	if que == "habilidad" and (v == 1 or v == 2) then Lab.usar(u, v)

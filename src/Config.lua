@@ -362,6 +362,7 @@ if Config.MAPA ~= "clasico" then
 		table.insert(Config.TIPOS, { nombre = "Piso de cueva", dureza = 9, color = M.CUEVA.piso })
 	end
 	for _, n in { "camino", "estrecho", "sale" } do Config.TIERRA_FLOJA.tunel[n] = M.TIERRA_TUNEL[n] end
+	Config.ARANAS = { { (Config.ANCHO - 1) / 2, (Config.ANCHO - 1) / 2, 5, solo = true } } -- en medio de su cueva: la de arriba se midió con el ancho del clásico
 	local f = M.FRENTE_NIDO
 	for n = 1, 3 do mover(Config.RUTA_SALIDA[n]) mover(Config.RUTA_ATAQUE[n + 1]) end
 	Config.RUTA_SALIDA[4], Config.RUTA_ATAQUE[1] = { f[1], f[2], -1 }, { f[1], f[2] }
