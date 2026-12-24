@@ -1,6 +1,6 @@
 -- Hormiga bala: mantienes el botón para cargar la mandíbula; a carga máxima además pica, y el dolor regresa en punzadas.
-local TINTO, RUBI, NEGRO, CARBON, CAFE = 0x4A1E16, 0x6B2C1E, 0x1E1211, 0x2F1A17, 0x5A3024
-local PELO, UNA, OJO, BRILLO = 0xC9A06A, 0x8E5A38, 0x0C0909, 0x7E7470
+local TINTO, RUBI, NEGRO, CARBON, CAFE = 0x252327, 0x39363B, 0x101015, 0x1C1C23, 0x27232A
+local PELO, UNA, OJO, BRILLO = 0xC9A06A, 0x8E5A38, 0x080709, 0x7E7470
 
 local DOLOR = Color3.fromRGB(235, 70, 45)
 -- por forma: Soldado, Major, Supermajor
@@ -31,85 +31,104 @@ local function clavar(A, u, v, n)
 	end)
 end
 
+-- Caparazón oscuro, hombros rojizos y un solo nudo alto en la cintura.
+local function variante(i)
+	local lista={}
+	local function caja(g,x,y,z,u,v,w,c,par)
+		table.insert(lista,{g,"caja",x,y,z,u,v,w,c,esp=par})
+	end
+	local function par(g,x,y,z,u,v,w,d,c)
+		table.insert(lista,{g,"linea",x,y,z,u,v,w,d,c,esp=true})
+	end
+	local ancho=({0.85,1.04,1.21,1.4})[i]
+	local h=({0.84,1.05,1.23,1.43})[i]
+	local grosor=({0.18,0.25,0.31,0.37})[i]
+	local g=({0.87,1,1.09,1.19})[i]
+	local T,H="Torax","Cabeza"
+	caja(T,1.06*ancho,0.88,1.79,0,1.75,-0.13,CARBON)
+	caja(T,1.47*ancho,0.84*ancho,0.86,0,1.96,-0.63,TINTO)
+	caja(T,1.1*ancho,0.34,1.11,0,2.11+0.26*ancho,-0.32,RUBI)
+	caja(T,0.6*ancho,0.55,0.6,0,1.74,-1.17,NEGRO)
+	if i>1 then
+		par(T,0.49*ancho,2.12,-0.74,0.95*ancho,2.12+0.48*ancho,-0.99,0.22*ancho,CARBON)
+	end
+	caja("Nudo",0.48*ancho,0.48,1.15,0,1.75,1.15,NEGRO)
+	caja("Nudo",0.77*ancho,0.77,0.51,0,1.93,1.15,TINTO)
+	caja(H,1.48*h,1.08*ancho,1.37,0,1.67,-1.93,CARBON)
+	caja(H,1.12*h,0.23,1.01,0,1.67+0.54*ancho,-1.87,0x303038)
+	caja(H,1.09*h,0.59*ancho,0.37,0,1.48,-2.61,TINTO)
+	caja(H,0.19,0.34,0.49,0.74*h,1.82,-2.22,OJO,true)
+	caja(H,0.083,0.17,0.34,0.74*h+0.103,1.84,-2.21,0xFF6A25,true)
+	lista[#lista].rx=-23
+	local m=0.43*h
+	local z=-3.06-0.125*i
+	par("MandibulaD",m,1.45,-2.59,0.69*h,1.29,z,grosor*1.27,0x332528)
+	par("MandibulaD",0.69*h,1.29,z,0.49*h,1.28,z-0.48,grosor,NEGRO)
+	par("MandibulaD",0.49*h,1.28,z-0.48,0.14,1.57,z-0.49,grosor*0.57,0x784036)
+	par("AntenaD",0.36*h,2.1,-2.46,1.04*h,2.81,-3.06,0.128*ancho,CAFE)
+	par("AntenaD",1.04*h,2.81,-3.06,1.24*h,2.12,-4.05,0.115*ancho,0x553239)
+	caja("Gaster",1.46*g,1.22*g,0.96,0,1.75,2.12,NEGRO)
+	caja("Gaster",1.29*g,0.2,0.73,0,1.75+0.61*g,2.12,CARBON)
+	caja("Gaster",1.17*g,1.03*g,0.31,0,1.75,2.65,0x372329)
+	caja("Gaster",1.55*g,1.28*g,0.57,0,1.75,2.98,CARBON)
+	caja("Cola",1.39*g,1.15*g,0.69,0,1.75,3.54,NEGRO)
+	caja("Cola",0.95*g,0.81*g,0.54,0,1.75,4.06,TINTO)
+	caja("Cola",0.54*g,0.48*g,0.38,0,1.75,4.41,NEGRO)
+	if i>1 then
+		caja("Aguja",0.24*g,0.24*g,0.81,0,1.75,3.34,UNA)
+		caja("Aguja",0.125*g,0.125*g,1.15,0,1.75,4.29,0xEAC289)
+	end
+	for j,p in {{-0.69,1.84,2.83,-1.59,2.68,-2.79},{0,1.94,2.68,0.12,3.06,0.31},{0.51,1.61,2.8,1.62,2.72,3.25}} do
+		local k=0.79+0.3*ancho
+		local grupo="PataD"..j
+		par(grupo,0.4*ancho,1.68,p[1],p[2]*k,p[3],p[4],grosor,CAFE)
+		par(grupo,p[2]*k,p[3],p[4],p[5]*k,0.26*grosor,p[6],grosor*0.71,CARBON)
+	end
+	return lista
+end
+local formas={variante(1),variante(2),variante(3),variante(4)}
+
+-- El aguijón se desliza dentro de la cola. Solo sale por completo al soltar la carga.
+local function cuadro(t,y,z,torax,cabeza,pinzas,nudo,abdomen,cola,aguja,salida)
+	local a=math.rad(aguja)
+	return {t,Cuerpo={0,y,z,torax,0,0}, Cabeza={cabeza,0,0}, Mandibulas=pinzas,
+		Nudo={nudo,0,0}, Gaster={abdomen,0,0}, Cola={cola,0,0},
+		Aguja={0,-math.sin(a)*salida,math.cos(a)*salida,aguja,0,0},
+		Antenas={pinzas*0.48,-pinzas*0.52,0}, Patas1={y*11,0,0},
+		Patas2={0,0,-y*12}, Patas3={y*9,0,-y*5}}
+end
+local function lista(t)
+	return cuadro(t,0.58,0.62,10,5,50,2,7,8,0,0)
+end
+
 return {
 	nombre = "Hormiga bala", cientifico = "Paraponera clavata", rol = "Cazadora",
 	lema = "Aprieta, aguanta… y clávale la bala.",
 	real = "Vive en las selvas de Centro y Sudamérica. Su piquete es de los más dolorosos que se conocen: el dolor llega en oleadas y puede durar un día. Cuando la molestan frota partes de su cuerpo y chilla, y ese aviso se alcanza a oír.",
 	stats = { vida = 1.05, dano = 1.05, velocidad = 0.92, espera = 1.2, escala = 1.08 },
-	crece = { Cabeza = { 0.96, 1, 1.04, 1.08 }, Gaster = { 1, 1, 1.02, 1.05 } }, -- las obreras cambian de tamaño, casi no de forma
+	modelo = formas[2],
+	modelosPorForma = formas,
+	padres = { Gaster="Nudo", Cola="Gaster", Aguja="Cola" },
 	articulaciones = {
-		Cabeza = { 0, 1.8, -1.2 }, Gaster = { 0, 1.6, 1.85 }, Cola = { 0, 1.75, 3.1 },
-		MandibulaD = { 0.42, 1.5, -2.5 }, AntenaD = { 0.34, 2.12, -2.3 },
+		Cabeza={0,1.8,-1.2}, Nudo={0,1.75,0.7}, Gaster={0,1.75,1.68},
+		Cola={0,1.75,3.13}, Aguja={0,1.75,4.48},
 	},
-	modelo = {
-		-- tórax macizo con dos cuernitos en los hombros (rasgo de Paraponera)
-		{ "Torax", "caja", 1.06, 0.86, 1.7, 0, 1.68, 0, TINTO },
-		{ "Torax", "caja", 1.2, 0.84, 0.86, 0, 1.86, -0.58, RUBI, rx = 6 },
-		{ "Torax", "caja", 0.86, 0.36, 0.8, 0, 2.18, 0.1, TINTO },
-		{ "Torax", "caja", 0.92, 0.74, 0.62, 0, 1.78, 0.7, RUBI, rx = 14 },
-		{ "Torax", "caja", 0.54, 0.5, 0.46, 0, 1.8, -1.08, NEGRO },
-		{ "Torax", "linea", 0.44, 2.2, -0.75, 0.66, 2.56, -0.95, 0.22, CARBON, esp = true },
-		-- un solo nudo, alto y grueso
-		{ "Torax", "caja", 0.36, 0.34, 0.5, 0, 1.5, 1.12, NEGRO },
-		{ "Torax", "caja", 0.72, 0.98, 0.5, 0, 1.82, 1.46, RUBI, rx = -8 },
-		{ "Torax", "caja", 0.44, 0.4, 0.34, 0, 1.56, 1.78, NEGRO },
-		-- cabeza cuadrada de frente dura
-		{ "Cabeza", "caja", 1.32, 1.0, 1.16, 0, 1.82, -1.82, TINTO },
-		{ "Cabeza", "caja", 1.42, 0.7, 0.62, 0, 1.92, -1.6, CARBON },
-		{ "Cabeza", "caja", 0.42, 0.26, 1.0, 0, 2.34, -1.8, RUBI },
-		{ "Cabeza", "caja", 0.24, 0.22, 0.9, 0.44, 2.32, -1.82, RUBI, esp = true },
-		{ "Cabeza", "caja", 0.86, 0.46, 0.3, 0, 1.58, -2.44, CAFE },
-		{ "Cabeza", "caja", 0.24, 0.36, 0.36, 0.66, 2.0, -2.02, OJO, esp = true },
-		{ "Cabeza", "caja", 0.06, 0.12, 0.12, 0.78, 2.1, -2.1, BRILLO, esp = true },
-		-- mandíbulas gruesas y triangulares
-		{ "MandibulaD", "linea", 0.42, 1.5, -2.5, 0.62, 1.44, -3.05, 0.36, UNA, esp = true },
-		{ "MandibulaD", "linea", 0.62, 1.44, -3.05, 0.12, 1.4, -3.5, 0.26, NEGRO, esp = true },
-		{ "MandibulaD", "caja", 0.26, 0.16, 0.16, 0.34, 1.44, -3.0, NEGRO, esp = true },
-		{ "AntenaD", "linea", 0.34, 2.12, -2.3, 1.2, 2.75, -2.6, 0.15, TINTO, esp = true },
-		{ "AntenaD", "linea", 1.2, 2.75, -2.6, 1.5, 2.2, -3.7, 0.13, CAFE, esp = true },
-		-- abdomen de tonel con cintura después del primer anillo
-		{ "Gaster", "caja", 1.16, 1.08, 0.72, 0, 1.72, 2.26, TINTO },
-		{ "Gaster", "caja", 1.0, 0.92, 0.2, 0, 1.72, 2.68, CAFE },
-		{ "Gaster", "caja", 1.5, 1.36, 0.62, 0, 1.78, 3.0, NEGRO },
-		{ "Gaster", "caja", 1.1, 0.2, 0.5, 0, 2.48, 3.0, CARBON },
-		{ "Cola", "caja", 1.36, 1.24, 0.62, 0, 1.76, 3.52, TINTO },
-		{ "Cola", "caja", 1.4, 1.28, 0.1, 0, 1.76, 3.36, CAFE },
-		{ "Cola", "caja", 0.94, 0.86, 0.5, 0, 1.68, 4.02, NEGRO },
-		{ "Cola", "caja", 0.46, 0.42, 0.34, 0, 1.6, 4.4, CAFE },
-		{ "Cola", "linea", 0, 1.56, 4.5, 0, 1.3, 5.3, 0.14, PELO },
-		-- pelos dorados parados
-		{ "Torax", "linea", 0.3, 2.3, -0.3, 0.42, 2.72, -0.36, 0.05, PELO, esp = true },
-		{ "Torax", "linea", 0.24, 2.3, 0.3, 0.34, 2.68, 0.36, 0.05, PELO, esp = true },
-		{ "Torax", "linea", 0.2, 2.25, 1.46, 0.3, 2.66, 1.54, 0.05, PELO, esp = true },
-		{ "Cabeza", "linea", 0.24, 2.4, -1.5, 0.34, 2.8, -1.42, 0.05, PELO, esp = true },
-		{ "Cabeza", "linea", 0.24, 2.4, -2.1, 0.32, 2.76, -2.22, 0.05, PELO, esp = true },
-		{ "Gaster", "linea", 0.45, 2.5, 2.9, 0.58, 2.92, 2.96, 0.05, PELO, esp = true },
-		{ "Gaster", "linea", 0.74, 2.0, 3.1, 1.12, 2.24, 3.2, 0.05, PELO, esp = true },
-		{ "Cola", "linea", 0.4, 2.34, 3.6, 0.5, 2.74, 3.76, 0.05, PELO, esp = true },
-		{ "Cola", "linea", 0.66, 1.9, 3.7, 1.0, 2.1, 3.9, 0.05, PELO, esp = true },
-		{ "Cola", "linea", 0.26, 2.06, 4.1, 0.36, 2.42, 4.34, 0.05, PELO, esp = true },
-		-- patas gruesas
-		{ "PataD1", "linea", 0.48, 1.5, -0.6, 1.6, 2.45, -1.25, 0.32, TINTO, esp = true },
-		{ "PataD1", "linea", 1.6, 2.45, -1.25, 2.45, 0.1, -2.3, 0.21, CAFE, esp = true },
-		{ "PataD2", "linea", 0.48, 1.5, 0.05, 1.75, 2.5, 0.08, 0.32, TINTO, esp = true },
-		{ "PataD2", "linea", 1.75, 2.5, 0.08, 2.85, 0.1, 0.2, 0.21, CAFE, esp = true },
-		{ "PataD3", "linea", 0.48, 1.5, 0.62, 1.6, 2.6, 1.5, 0.32, TINTO, esp = true },
-		{ "PataD3", "linea", 1.6, 2.6, 1.5, 2.55, 0.1, 2.95, 0.21, CAFE, esp = true },
-	},
-
 	poses = {
-		-- se abraza a la presa, sube el cuerpo y mete el abdomen por debajo como lanza
-		bala = {
-			{ 0, Cuerpo = { 0, 0.7, 0.9, 16, 0, 0 }, Mandibulas = 60, Gaster = { 60, 0, 0 }, Cola = { 30, 0, 0 } },
-			{ 0.06, Cuerpo = { 0, 1.2, 0.8, 26, 0, 0 }, Cabeza = { -18, 0, 0 }, Mandibulas = 40, Patas1 = { 35, 0, 0 }, Antenas = { 35, 0, 0 }, Gaster = { 28, 0, 0 }, Cola = { -20, 0, 0 } },
-			{ 0.14, Cuerpo = { 0, 1.3, -1.3, 42, 0, 0 }, Cabeza = { -34, 0, 0 }, Mandibulas = 0, Patas1 = { 20, 0, 0 }, Antenas = { 35, 0, 0 }, Gaster = { 92, 0, 0 }, Cola = { 55, 0, 0 } },
-			{ 0.5, Cuerpo = { 0, 1.2, -1.1, 40, 0, 0 }, Cabeza = { -32, 0, 0 }, Mandibulas = 0, Patas1 = { 20, 0, 0 }, Antenas = { 35, 0, 0 }, Gaster = { 98, 0, 0 }, Cola = { 60, 0, 0 } },
-			{ 0.85 },
-		},
-		-- abre las mandíbulas cada vez más y tiembla; se queda así hasta soltar
-		cargando = { mantiene = true, { 0 }, { 0.75, Cuerpo = { 0, 0.3, 0.5, 8, 0, 0 }, Mandibulas = 30, Cabeza = { 6, 0, 0 }, Gaster = { 20, 0, 0 } }, { 1.5, Cuerpo = { 0, 0.7, 0.9, 16, 0, 0 }, Mandibulas = 60, Cabeza = { 10, 0, 0 }, Patas1 = { 20, 0, 0 }, Gaster = { 55, 0, 0 }, Cola = { 25, 0, 0 } }, { 2, Cuerpo = { 0.08, 0.7, 0.9, 16, 0, 2 }, Mandibulas = 64, Cabeza = { 10, 0, 0 }, Patas1 = { 20, 0, 0 }, Gaster = { 60, 0, 0 }, Cola = { 30, 0, 0 } }, { 2.5, Cuerpo = { -0.08, 0.7, 0.9, 16, 0, -2 }, Mandibulas = 60, Cabeza = { 10, 0, 0 }, Patas1 = { 20, 0, 0 }, Gaster = { 55, 0, 0 }, Cola = { 25, 0, 0 } }, { 3.5, Cuerpo = { 0.08, 0.7, 0.9, 16, 0, 2 }, Mandibulas = 64, Cabeza = { 10, 0, 0 }, Patas1 = { 20, 0, 0 }, Gaster = { 60, 0, 0 }, Cola = { 30, 0, 0 } } },
+		cargando = {suave=true, mantiene=true, {0},
+			cuadro(0.38,-0.12,0.19,-3,5,16,-4,-5,0,0,0),
+			cuadro(1.18,0.29,0.45,6,4,39,0,4,6,0,0),
+			lista(1.5), cuadro(1.79,0.64,0.56,11,6,53,2,7,9,0,0),
+			lista(2.15),cuadro(2.67,0.64,0.56,11,6,53,2,7,9,0,0),lista(3.5)},
+		bala = {suave=true, entra=0.025, lista(0),
+			cuadro(0.058,2.15,0.11,18,-10,34,48,39,48,0,0),
+			cuadro(0.12,1.38,-1.08,18,-32,0,84,54,31,24,1.5),
+			cuadro(0.19,1.31,-1.02,17,-30,0,85,54,31,24,1.5),
+			cuadro(0.32,1.58,-0.58,19,-24,7,78,57,32,12,0.24),
+			cuadro(0.45,2.18,-0.2,16,-11,13,51,41,44,0,0),
+			cuadro(0.61,0.59,0.16,6,-3,9,7,6,6,0,0),
+			cuadro(0.72,-0.14,0,-4,2,4,-2,-4,0,0,0),{0.87}},
 		-- soltó antes: puro mordisco
-		tarascada = { { 0, Cuerpo = { 0, 0.3, 0.5, 8, 0, 0 }, Mandibulas = 40 }, { 0.08, Cuerpo = { 0, 0, -1.2, -8, 0, 0 }, Mandibulas = -4, Cabeza = { -8, 0, 0 } }, { 0.4 } },
+		tarascada = { entra=0.05, { 0, Cuerpo = { 0, 0.3, 0.5, 8, 0, 0 }, Mandibulas = 40 }, { 0.08, Cuerpo = { 0, 0, -1.2, -8, 0, 0 }, Mandibulas = -4, Cabeza = { -8, 0, 0 } }, { 0.4 } },
 	},
 
 	fx = {
@@ -143,23 +162,6 @@ return {
 				local f = (1 - k) * (0.14 + p.k * 0.05)
 				union.Transform = CFrame.new(0, C.azar:NextNumber(-f, f) * s, 0) * CFrame.Angles(C.azar:NextNumber(-f, f), C.azar:NextNumber(-f, f) * 1.4, C.azar:NextNumber(-f, f) * 1.4)
 			end, function() union.Transform = CFrame.identity end)
-		end,
-		-- el aguijón: una lanza clara que sale por debajo y se clava en la presa
-		lanza = function(C, p)
-			local a, b = C.raiz(p.modelo), C.raiz(p.victima)
-			if not a or not b then return end
-			local s = p.modelo:GetAttribute("Escala") or 1
-			local q = C.pieza({ Size = Vector3.one * 0.1, Color = Color3.fromRGB(255, 225, 170), Material = Enum.Material.Neon })
-			C.cuadros(0.4, function(k)
-				local de, hasta = a.CFrame * Vector3.new(0, -0.6 * s, -1.2 * s), b.Position
-				local d = hasta - de
-				if d.Magnitude < 0.1 then return end
-				local largo = d.Magnitude * math.min(1, k * 6)
-				local g = 0.34 * s * (1 - k * 0.8)
-				q.Size = Vector3.new(g, g, largo)
-				q.CFrame = CFrame.lookAt(de + d.Unit * largo / 2, hasta)
-				q.Transparency = math.max(0, k - 0.6) * 2.5
-			end, function() q:Destroy() end)
 		end,
 	},
 
@@ -216,7 +218,6 @@ return {
 					return ESPERA
 				end
 				A.sonido("aguijon", u, 0.6)
-				A.fxPropio(u, "lanza", { modelo = u.modelo, victima = v.modelo })
 				A.fx("estallido", { pos = A.pos(v), color = { DOLOR, Color3.fromRGB(240, 225, 190) }, n = 14, tam = 0.45 * A.escala(u), fuerza = 22, dura = 0.45 })
 				A.danar(u, v, PIQUETE[n], "¡BALA!", { empuje = 0 })
 				if A.viva(v) then clavar(A, u, v, n) end
