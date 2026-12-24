@@ -330,7 +330,8 @@ return {
 					local a = k * math.pi * 2 + i * math.pi * 2/3
 					local tam = s * (0.88+0.09*math.sin(2*a)) * math.clamp(math.min(k*9,(1-k)*7),0.01,1)
 					gui.Size = UDim2.fromScale(tam,tam)
-					gui.StudsOffsetWorldSpace = Vector3.new(radio*math.cos(a), arriba+0.2*s*math.sin(2*a), radio*math.sin(a))
+					-- medido en Studio: aunque se llame WorldSpace, gira junto con la pieza
+					gui.StudsOffsetWorldSpace = cf:VectorToObjectSpace(Vector3.new(radio*math.cos(a), arriba+0.2*s*math.sin(2*a), radio*math.sin(a)))
 				end
 			end, function() for _, gui in estrellas do gui:Destroy() end end)
 		end,
@@ -393,7 +394,7 @@ return {
 				task.wait(CAE - 0.07) -- el aviso tarda un poco en llegar a las pantallas
 				if not A.viva(u) or u.serie ~= serie then return end
 				local pos = A.frente(u, 2.6 * s)
-				A.fxPropio(u, "mareo", { modelo = u.modelo, dura = ATURDE - CAE - 0.25 })
+				A.fxPropio(u, "mareo", { modelo = u.modelo, dura = ATURDE - CAE })
 				A.fx("temblor", { fuerza = 0.2 + 0.15 * n, pos = pos })
 				A.fxPropio(u, "rajada", { pos = pos, radio = 1.6 * s })
 				A.fx("polvo", { pos = pos, n = 12, fuerza = 16 })
