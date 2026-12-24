@@ -1179,10 +1179,10 @@ local function adornos(padre)
 			local s0, s1 = if sale(previo, a, b) then -4 else 0, l + (if sale(a, b, luego) then 4 else 0)
 			local function en(s)
 				local u, v = a[1] + x * s + z * 2 * vuelta, a[2] + z * s - x * 2 * vuelta
-				return Vector3.new((u + v) / math.sqrt(2) * B, 40, (u - v) / math.sqrt(2) * B)
+				return Vector3.new((u + v) / math.sqrt(2) * B, 77, (u - v) / math.sqrt(2) * B) -- empieza en y = -6: más abajo partiría los hormigueros, que se salen de la orilla
 			end
 			local p, q = en(s0), en(s1)
-			parte(padre, { Name = "Borde", Transparency = 1, CanCollide = true, Size = Vector3.new(4, 240, (q - p).Magnitude), CFrame = CFrame.lookAt(p:Lerp(q, 0.5), q) })
+			parte(padre, { Name = "Borde", Transparency = 1, CanCollide = true, Size = Vector3.new(4, 166, (q - p).Magnitude), CFrame = CFrame.lookAt(p:Lerp(q, 0.5), q) })
 		end
 	end
 	for _, s in if contorno then {} else { -1, 1 } do -- paredes invisibles a los lados
