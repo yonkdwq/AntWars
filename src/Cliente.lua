@@ -564,7 +564,7 @@ task.spawn(function()
 						n.mordida = m:GetAttribute("Mordida")
 						n.piquetes = m:GetAttribute("Aguijon")
 						if d then n.vida, n.vidaGui, n.nombreGui, n.nombreForma, n.contorno = d.vida, d.vidaGui, d.nombreGui, d.nombreForma, d.contorno else ponerVida(m, n) end
-						n.colonia = m:GetAttribute("Colonia")
+						n.colonia = if d then d.colonia else m:GetAttribute("Colonia") -- la de sus letreros: si cambió, abajo se repinta
 						cuerpos[m] = n
 						d = n
 					end
