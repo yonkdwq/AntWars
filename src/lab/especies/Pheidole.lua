@@ -179,6 +179,8 @@ for n = 1, 3 do
 		cuadro(c, 0.27, -8, 18, -0.24, 0.95, { Mandibulas = 26, Antenas = { 50, 0, 0 }, Gaster = { -14, 0, 0 }, PataD1 = { 0, -24, 2 }, PataI1 = { 0, -14, 0 }, Patas2 = { 0, 18, 0 }, Patas3 = { 0, 16, 0 } }),
 		cuadro(c, TOMA, -8, 20, -0.26, 1.05, { Mandibulas = 20, Antenas = { 54, 0, 0 }, Gaster = { -16, 0, 0 }, PataD1 = { 0, 20, 8 }, PataI1 = { 0, -16, 0 }, Patas2 = { 0, 20, 0 }, Patas3 = { 0, 18, 0 } }),
 	}
+	-- cuanto más pesa la cabeza, menos la agacha: si no, el cuerpo sube para que quepa y corre sin tocar el piso
+	local agacha = ({ 20, 14, 9 })[n]
 	for i = 1, 26 do
 		local q = i * 0.06
 		local paso = q * 19
@@ -189,7 +191,7 @@ for n = 1, 3 do
 				k["Pata" .. (if l == 1 then "D" else "I") .. p] = { 0, l * 30 * math.sin(fase), l * 18 * math.max(0, math.cos(fase)) }
 			end
 		end
-		table.insert(embiste, cuadro(c, TOMA + q, 7, 20, 0.08 + 0.1 * math.abs(math.sin(paso)), -0.6, k))
+		table.insert(embiste, cuadro(c, TOMA + q, 4, agacha, 0.05 * math.abs(math.sin(paso)), -0.6, k))
 	end
 	for _, k in embiste do
 		if type(k) ~= "table" then continue end -- suave y entra
@@ -401,7 +403,7 @@ return {
 				A.embestir(u, AVANCE, TARDA, TARDA + 0.35)
 				local salida, rumbo = u.fijo, A.mira(u)
 				local presa
-				local antes, trabada, polvo = A.pos(u), 0, 0
+				local antes, trabada, parada, polvo = A.pos(u), 0, 0, 0
 				-- espera un poco más de lo que dura: el servidor ve llegar a la jugadora con retraso
 				A.durante(u, TARDA + 0.35, 0.03, function(t)
 					if u.fijo ~= salida or A.presa(u) then return true end -- la aventaron o la atraparon a media carrera
@@ -415,7 +417,9 @@ return {
 					local paso = A.plano(A.pos(u) - antes).Magnitude
 					antes = A.pos(u)
 					trabada = if t > 0.3 and paso < 0.3 and A.muro(u, rumbo, 3 * s) then trabada + 1 else 0
-					return trabada >= 5
+					-- ya acabó y no va a llegar más lejos: que se clave de una vez, sin quedarse moviendo las patas
+					parada = if t >= TARDA and paso < 0.1 then parada + 1 else 0
+					return trabada >= 5 or parada >= 3 or (not u.jugador and t >= TARDA)
 				end)
 				if not A.viva(u) or u.serie ~= serie then return end
 				if u.fijo ~= salida or A.presa(u) then

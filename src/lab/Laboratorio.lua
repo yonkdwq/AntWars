@@ -507,7 +507,21 @@ function A.mover(u, vel, dur, salto, recto, caida)
 	if u.jugador then Mover:FireClient(u.jugador, vel, dur, salto == true, recto, dir, caida) else moverNPC(u, vel, dur, salto, caida) end
 end
 -- embestida hacia donde mira. No se puede torcer; "recto" (segundos) la deja derecha un rato más
-function A.embestir(u, distancia, dur, recto) A.mover(u, A.mira(u) * distancia / dur, dur, false, recto or dur) end
+function A.embestir(u, distancia, dur, recto)
+	local dir, antes = A.mira(u), u.vezMover
+	A.mover(u, dir * distancia / dur, dur, false, recto or dur)
+	if u.jugador or u.vezMover == antes then return end
+	-- la bot también "camina" hacia allá y a esa velocidad, como la jugadora: su propio paso la frenaba y se quedaba corta
+	local vez, fin = u.vezMover, ahora() + dur
+	u.hum.WalkSpeed = distancia / dur
+	u.hum:MoveTo(u.raiz.Position + dir * (distancia + 20))
+	task.spawn(function()
+		while u.vezMover == vez and ahora() < fin and u.raiz.Parent and not u.muerta do task.wait() end
+		if not u.raiz.Parent or u.muerta then return end
+		aplicarPaso(u)
+		u.hum:MoveTo(u.raiz.Position)
+	end)
+end
 -- salta en arco hasta "destino" y tarda "t", sin poder girar en el aire; al caer llama a fn si sigue viva.
 -- alto: studs que sube a la mitad. Sin él manda la gravedad, y un brinco que tarda mucho sube muchísimo
 function A.saltar(u, destino, t, fn, alto)

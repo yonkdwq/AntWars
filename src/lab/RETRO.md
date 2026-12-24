@@ -174,5 +174,6 @@ Cabezona aturdida (yona: las estrellitas quedaban atrás de ella): giraban a una
 Pedido por yona: que se aviente como toro, sin poder girar, tan lejos como la Aplanadora; que se detenga en la primera que tope y la aturda 0.8 s si es de su tamaño o menor. Daño 28 / 38 / 49 (antes 32 / 45 / 60).
 Tentativo nuestro: 45 studs en 1.2 s, 0.4 s agachada como aviso antes de salir, espera 10 s (antes 6), la bot la usa desde 30 studs. Conserva lo de antes: avienta, corre 20 % más por 1 s si atina, y si no le da a nadie se clava 1.5 s. A la reina le pega, pero no la mueve ni la aturde.
 La que ya quedó aturdida, aventada o atrapada no se puede volver a controlar por 4 s (regla de todas).
+Tras verla en Studio: agacha menos la cabeza mientras más grande es (la Supermajor corría sin pisar), se clava en cuanto se detiene y la bot corre lo mismo que una jugadora.
 Simulado: duelos 51 a 55 % (antes 51 a 56) y equipo 46 a 50 % (antes 48 a 50).
 Sin probar en Studio.
