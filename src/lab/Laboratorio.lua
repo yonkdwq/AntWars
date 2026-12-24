@@ -48,6 +48,8 @@ table.sort(orden, function(a, b) -- primero las que sí están en el juego; en c
 	if (EN_JUEGO[a] or false) ~= (EN_JUEGO[b] or false) then return EN_JUEGO[a] == true end
 	return if x.rol == y.rol then a < b else x.rol < y.rol
 end)
+local deJuego = {} -- solo las que sí están, para la batalla al azar
+for _, id in orden do if EN_JUEGO[id] then table.insert(deJuego, id) end end
 
 -- números de una especie en una forma: los del juego multiplicados por sus "stats"
 local function ficha(e, forma)
@@ -982,8 +984,7 @@ local function armarArena()
 	museo = Instance.new("Folder")
 	museo.Name = "Museo"
 	museo.Parent = zona
-	local si = 0
-	for _, id in orden do if EN_JUEGO[id] then si += 1 end end
+	local si = #deJuego
 	local grupos = {
 		{ desde = 0, n = si, z = 95, titulo = "YA ESTÁN EN EL JUEGO", sub = "las que sí se juegan" },
 		{ desde = si, n = #orden - si, z = 187, titulo = "TODAVÍA NO ESTÁN", sub = "ideas guardadas para después" },
@@ -1095,7 +1096,7 @@ function Lab.preparar(colonia)
 	return if colonia == 2 then zona.AparicionPruebas2 else zona.AparicionPruebas
 end
 
--- 6 contra 6, especies al azar
+-- 6 contra 6, al azar entre las que sí están en el juego
 local function hacerBatalla(jugador)
 	batalla += 1
 	local esta = batalla
@@ -1103,7 +1104,7 @@ local function hacerBatalla(jugador)
 	local bandos = { {}, {} }
 	for c = 1, 2 do
 		for i = 1, 6 do
-			local e = Especies[orden[rng:NextInteger(1, #orden)]]
+			local e = Especies[deJuego[rng:NextInteger(1, #deJuego)]]
 			local pos = C + Vector3.new(-160 + i * 13, 0, if c == 1 then -90 else -160)
 			local u = crear({ colonia = c, ia = "pelea", guerra = true, vista = 400 }, pos, e, rng:NextInteger(2, 4), if c == 1 then -Vector3.zAxis else Vector3.zAxis)
 			table.insert(bandos[c], u)
