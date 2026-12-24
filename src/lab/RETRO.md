@@ -125,3 +125,20 @@ Corregido tras probar en Studio: el tiro salía desviado porque el servidor ve e
 ## Dibujitos y detalles (24 dic)
 Aprobados por yona: los 25 dibujitos de 12 x 12 (`src/Dibujitos.lua`). El letrero mide 230 pixeles: caben 7.
 Corregido: la casa de la araña quedaba 34 studs corrida en los mapas nuevos (se medía con el ancho del clásico); semillas de la despensa que se metían en la pared o flotaban; pinzas de la legionaria que tocaban el piso al atacar.
+
+## Retro en celular y PC (24 dic): curarse y crecer más rápido
+Pedido por yona: curarse aburría por lento, costaba juntar ADN y crecer, y las enemigas aguantaban muchas mordidas. Decidió: Supermajor sigue en 16 ADN, matar una Obrera da 0.75 y al morir regresa 25 %.
+Tentativo nuestro:
+
+| | Antes | Ahora |
+|---|---|---|
+| Curarse en el nido | 6 % por segundo, tras 5 s sin golpes | 13 %, tras 3 s (de 35 % a llena: 16 a 8 s) |
+| Curarse afuera (personas) | 1 % por segundo | 2 % |
+| Vida base por forma | 90 / 140 / 250 / 430 | 70 / 105 / 190 / 320 |
+| Mordidas entre iguales | 7 / 7 / 9 / 10 | 6 / 6 / 7 / 7 |
+| ADN por matar | 0.5 / 0.75 / 1 / 2 | 0.75 / 1.1 / 1.5 / 3 |
+| ADN por mordida | 0.04 | 0.05 (ahora caben menos por pelea) |
+| Daño de escarabajo, acorazado, araña y reina | 14 / 18 / 24 / 22 | 11 / 14 / 18 / 17 (igual de peligrosos con menos vida) |
+
+Se bajó la vida y no se subió la mordida: así las habilidades valen más, no menos, y la reina, la araña y los bichos aguantan las mismas mordidas de siempre. La explosiva sigue en 10 mordidas.
+Simulado: el orden de las especies casi no cambia. Sube la Formica Soldado (60 a 71 % en duelos) y baja la Explosiva Soldado (41 a 24 %): vigilarlas.

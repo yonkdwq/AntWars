@@ -37,23 +37,25 @@ Config.BOT = {
 -- presas. Cada una vive en su zona: si te alejas, deja de seguirte y regresa
 Config.BICHOS = {
 	pulgon = { nombre = "pulgón", vida = 20, valor = 0.2, velocidad = 9, escala = 0.9, color = Color3.fromRGB(125, 170, 70) },
-	escarabajo = { nombre = "escarabajo", vida = 110, valor = 0.75, velocidad = 15, escala = 1.7, dano = 14, color = Color3.fromRGB(190, 135, 40) },
+	escarabajo = { nombre = "escarabajo", vida = 110, valor = 0.75, velocidad = 15, escala = 1.7, dano = 11, color = Color3.fromRGB(190, 135, 40) },
 	-- vive en el tronco: más grande, oscuro y difícil de matar
-	acorazado = { nombre = "escarabajo acorazado", vida = 200, valor = 1, velocidad = 14, escala = 2.1, dano = 18, molde = "Escarabajo", tinte = Color3.fromRGB(74, 76, 40), color = Color3.fromRGB(74, 76, 40) },
+	acorazado = { nombre = "escarabajo acorazado", vida = 200, valor = 1, velocidad = 14, escala = 2.1, dano = 14, molde = "Escarabajo", tinte = Color3.fromRGB(74, 76, 40), color = Color3.fromRGB(74, 76, 40) },
 	-- cuida la cueva: hasta que muere, la tierra floja de los túneles no se puede romper. No vuelve en esa ronda
-	arana = { nombre = "la araña", vida = 420, valor = 2, velocidad = 17, escala = 3.2, dano = 24, espera = 1.3, alcance = 11, alerta = 28, persigue = 40, molde = "Arana", unica = true, color = Color3.fromRGB(74, 58, 54) },
+	arana = { nombre = "la araña", vida = 420, valor = 2, velocidad = 17, escala = 3.2, dano = 18, espera = 1.3, alcance = 11, alerta = 28, persigue = 40, molde = "Arana", unica = true, color = Color3.fromRGB(74, 58, 54) },
 }Config.ZONA_ALERTA = 22 -- los que muerden atacan a la jugadora que se acerque a estos studs
 Config.ZONA_PASEO = 9 -- studs que pasea alrededor de su casa
 Config.ZONA_PERSIGUE = 40 -- studs de su casa hasta donde te sigue
 Config.COMIDA_ACTIVA = false -- apagada; se guarda para la especie que la use
 Config.COMIDAS = 22
 Config.VIDA_REINA = 1500
+Config.DANO_REINA = 17 -- cada mordida de la reina
 Config.REINA_FINAL = { segundos = 300, dano = 2 } -- en el último tramo de la partida las dos reinas reciben este tanto más de daño (1 = igual que siempre)
 Config.REINA_VISTA = 45 -- studs en los que nota enemigas y voltea hacia donde hay más
 Config.REINA_GIRO = 75 -- grados por segundo
 Config.MODELOS_NUEVOS = true -- false regresa las hormigas de piezas simples
 
-Config.CURA, Config.CURA_ESPERA = 0.06, 5 -- en tu nido: parte de tu vida por segundo, y segundos sin que te peguen para que empiece
+Config.CURA, Config.CURA_ESPERA = 0.13, 3 -- en tu nido: parte de tu vida por segundo, y segundos sin que te peguen para que empiece
+Config.CURA_AFUERA = 0.02 -- lo mismo, pero fuera de tu nido. Solo personas
 Config.CUERPO = 5.5 -- segundos que el cuerpo se queda en el piso
 Config.EMPUJE = 40 -- qué tanto avienta una mordida
 Config.MARGEN_MORDIDA = 2 -- studs extra de hitbox para las mordidas de jugadores
@@ -62,8 +64,8 @@ Config.CONO_MORDIDA = 0.35 -- qué tan de frente hay que estar: 0 = media vuelta
 -- El ADN cuesta: Soldado sale con 2 o 3 muertes, y una Supermajor debe imponer respeto
 Config.ADN_COMIDA = 0.25
 Config.ADN_TOPE = 16 -- lo más que se puede guardar: justo lo que cuesta una Supermajor desde Obrera
-Config.ADN_MORDIDA = 0.04 -- cada mordida que le entra a una hormiga o a la reina
-Config.ADN_MATAR = { 0.5, 0.75, 1, 2 } -- según la forma de la víctima
+Config.ADN_MORDIDA = 0.05 -- cada mordida que le entra a una hormiga o a la reina
+Config.ADN_MATAR = { 0.75, 1.1, 1.5, 3 } -- según la forma de la víctima
 Config.ADN_REINA = 2
 Config.ADN_ASISTENCIA = 0.25
 Config.ADN_DEFENSA = 0.25 -- extra por matar cerca de tu reina
@@ -79,10 +81,10 @@ Config.DANO_AREA = 0.5 -- daño de la Supermajor a los que no son su blanco prin
 
 -- costo = ADN para llegar a esa forma desde la anterior. cava = fuerza contra bloques
 Config.FORMAS = {
-	{ nombre = "Obrera", costo = 0, vida = 90, dano = 13, velocidad = 29, espera = 0.55, escala = 1.0, alcance = 6, cava = 2 },
-	{ nombre = "Soldado", costo = 2, vida = 140, dano = 20, velocidad = 27, espera = 0.6, escala = 1.4, alcance = 8, cava = 1.5 },
-	{ nombre = "Major", costo = 4, vida = 250, dano = 30, velocidad = 25, espera = 0.75, escala = 1.7, alcance = 10, cava = 1 },
-	{ nombre = "Supermajor", costo = 10, vida = 430, dano = 46, velocidad = 24, espera = 1.05, escala = 2.2, alcance = 13, area = true, cava = 1 },
+	{ nombre = "Obrera", costo = 0, vida = 70, dano = 13, velocidad = 29, espera = 0.55, escala = 1.0, alcance = 6, cava = 2 },
+	{ nombre = "Soldado", costo = 2, vida = 105, dano = 20, velocidad = 27, espera = 0.6, escala = 1.4, alcance = 8, cava = 1.5 },
+	{ nombre = "Major", costo = 4, vida = 190, dano = 30, velocidad = 25, espera = 0.75, escala = 1.7, alcance = 10, cava = 1 },
+	{ nombre = "Supermajor", costo = 10, vida = 320, dano = 46, velocidad = 24, espera = 1.05, escala = 2.2, alcance = 13, area = true, cava = 1 },
 }
 
 -- aguijón de la Solenopsis: botón aparte, desde Soldado. dano y alcance van por forma

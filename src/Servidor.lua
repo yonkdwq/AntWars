@@ -1209,7 +1209,7 @@ local function pensarReina(u)
 		local dist = a.dist - radio(a.u)
 		if dist < 14 and (not menor or dist < menor) and Config.deFrente(u.raiz, a.dir * a.dist, 3, radio(a.u), false) then blanco, menor = a.u, dist end
 	end
-	if blanco then morderNPC(u, blanco, 1.8, 14, 22) end
+	if blanco then morderNPC(u, blanco, 1.8, 14, Config.DANO_REINA) end
 end
 ---------------------------------------------------------------- comida
 local function crearComida()
@@ -1435,7 +1435,7 @@ while true do
 				if vida < (u.vidaAntes or vida) - 0.01 then u.golpeada = os.clock() end -- venga de donde venga el golpe
 				local calma = vida > 0 and vida < u.hum.MaxHealth and os.clock() - (u.golpeada or -99) > Config.CURA_ESPERA
 				local cura = calma and enNido(u.raiz.Position, u.colonia)
-				if cura or (calma and u.jugador) then u.hum.Health = math.min(u.hum.MaxHealth, vida + u.hum.MaxHealth * (if cura then Config.CURA else 0.01)) end -- afuera apenas
+				if cura or (calma and u.jugador) then u.hum.Health = math.min(u.hum.MaxHealth, vida + u.hum.MaxHealth * (if cura then Config.CURA else Config.CURA_AFUERA)) end -- afuera apenas
 				u.vidaAntes = u.hum.Health
 				if u.modelo:GetAttribute("Curando") ~= (cura or nil) then u.modelo:SetAttribute("Curando", cura or nil) end
 			end
