@@ -53,7 +53,7 @@ Config.DANO_REINA = 17 -- cada mordida de la reina
 Config.REINA_FINAL = { segundos = 300, dano = 2 } -- en el último tramo de la partida las dos reinas reciben este tanto más de daño (1 = igual que siempre)
 -- cuando cae una reina, antes de los premios (CineReina.lua). Segundos desde la última mordida
 Config.CINE_REINA = {
-	golpes = { 0.35, 0.95, 1.55 }, -- ta, ta, TA: en cada uno la cámara salta más cerca
+	entra = 0.35, llega = 1.55, -- la cámara va a la reina y se acerca sin cortes hasta aquí. El piano suena una vez, al empezar
 	pelicula = { { 0, 0 }, { 0.35, 0 }, { 1.55, 0.5 }, { 3.45, 1.36 }, { 4.9, 2.4 } }, -- { segundo de verdad, segundo de la animación }: congelada, lenta, y en 1.36 toca el piso
 	velo = 0.5, tapa = 1, -- qué tan transparentes se ven las demás hormigas, y las que quedan justo entre la cámara y la reina (1 = no se ven)
 	abre = 1.5, -- lo que tarda la cámara en abrirse para ver caer el cuerpo

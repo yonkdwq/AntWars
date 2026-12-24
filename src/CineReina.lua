@@ -1,5 +1,5 @@
--- ModuleScript en ReplicatedStorage. La muerte de una reina vista por todos: se congela, tres golpes con la cámara cada vez
--- más cerca, y cae en cámara lenta. Los tiempos están en Config.CINE_REINA. Lo llama Final; Cliente mueve el cuerpo con "reloj".
+-- ModuleScript en ReplicatedStorage. La muerte de una reina vista por todos: se congela, suena el piano, la cámara se acerca
+-- de corrido y cae en cámara lenta. Los tiempos están en Config.CINE_REINA. Lo llama Final; Cliente mueve el cuerpo con "reloj".
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -71,6 +71,7 @@ function Cine.ver(colonia, vivo)
 	if not reina then return end
 	Cine.activa, segundo = true, 0
 	Sonidos.cortarMusica()
+	Sonidos.tocar("piano")
 	local raiz = reina.HumanoidRootPart
 	local s = (reina:GetAttribute("Escala") or 3) / 3
 	local base = raiz.CFrame * CFrame.new(0, -4.5 * s, 0)
@@ -118,17 +119,13 @@ function Cine.ver(colonia, vivo)
 		end
 	end
 
-	local inicio, golpe, tiembla, cayo, crujio = os.clock(), 0, 0, false, false
-	local G = C.golpes
+	local inicio, entro, tiembla, cayo, crujio = os.clock(), false, 0, false, false
 	local vuelta = RunService.RenderStepped:Connect(function(dt)
 		local t = os.clock() - inicio
 		segundo = pelicula(t)
-		while golpe < #G and t >= G[golpe + 1] do
-			golpe += 1
-			Sonidos.tocar(if golpe == #G then "rematefin" else "remate")
-			tiembla = if golpe == #G then 0.8 else 0.4
-			velar(tomas[math.min(golpe, 3)])
-			if golpe == #G then velar(tomas[4]) end
+		if not entro and t >= C.entra then
+			entro = true
+			for _, q in tomas do velar(q) end
 		end
 		if not crujio and segundo >= PISO then
 			crujio = true
@@ -143,17 +140,17 @@ function Cine.ver(colonia, vivo)
 		for _, v in veladas do for _, p in v.partes do p.LocalTransparencyModifier = v.alfa end end
 		tiembla *= math.exp(-dt * 8)
 		camara.CameraType = Enum.CameraType.Scriptable
-		if golpe == 0 then -- congelada: cada quien ve lo que estaba viendo
+		if not entro then -- congelada: cada quien ve lo que estaba viendo
 			camara.CFrame, camara.FieldOfView = quieta, fovAntes
 			return
 		end
-		local a = tomas[math.min(golpe, 3)]
-		local ojo, mira = a.ojo, a.mira
-		ojo = ojo:Lerp(mira, 0.05 * math.min(1, (t - G[golpe]) / 0.6)) -- empuja tantito hacia ella
-		if golpe == #G then -- tras el último golpe se abre para ver caer el cuerpo completo
-			local k = suave((t - G[golpe] - 0.25) / C.abre)
-			ojo, mira = ojo:Lerp(tomas[4].ojo, k), mira:Lerp(tomas[4].mira, k)
+		-- un solo acercamiento que pasa por las tres primeras tomas, y luego se abre para ver caer el cuerpo completo
+		local cerca, abre = suave((t - C.entra) / (C.llega - C.entra)), suave((t - C.llega - 0.1) / C.abre)
+		local function por(que)
+			local a, b, c = tomas[1][que], tomas[2][que], tomas[3][que]
+			return a:Lerp(b, cerca):Lerp(b:Lerp(c, cerca), cerca):Lerp(tomas[4][que], abre)
 		end
+		local ojo, mira = por("ojo"), por("mira")
 		local brinco = Vector3.new(azar:NextNumber(-1, 1), azar:NextNumber(-1, 1), azar:NextNumber(-1, 1)) * tiembla
 		camara.FieldOfView = FOV
 		camara.CFrame = CFrame.lookAt(ojo + brinco, mira + brinco)

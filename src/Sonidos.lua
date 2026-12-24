@@ -27,9 +27,8 @@ local efectos = {
 	desplome = { ids = { 9114658416 }, volumen = 0.7, tono = 0.85 }, -- derrumbe de grava
 	poner = { archivo = "action_jump_land.mp3", volumen = 0.75, tono = 1.36 },
 	evolucionar = { archivo = "volume_slider.ogg", volumen = 0.4, notas = { 1.2, 1.5, 1.9 } },
-	-- muere una reina: ta, ta, TA. "Piano Keys Impact 7", lo escogió yona. Dura 15 s: "corta" apaga la cola a los tantos segundos
-	remate = { ids = { 9117315051 }, volumen = 1, tono = 1, exacto = true, corta = 0.45 },
-	rematefin = { ids = { 9117315051 }, volumen = 1.5, tono = 0.75, exacto = true, corta = 3 },
+	-- muere una reina: "Piano Keys Impact 7", lo escogió yona. Una sola vez y completo: dura 15 s
+	piano = { ids = { 9117315051 }, volumen = 1.3, tono = 1, exacto = true, dura = 20 },
 	inicio = { ids = TAMBORES, volumen = 0.45, tono = 1 },
 	alerta = { ids = TAMBORES, volumen = 0.55, tono = 1.25 },
 	aviso = { archivo = "volume_slider.ogg", volumen = 0.45, tono = 0.76 },
@@ -82,11 +81,8 @@ function Sonidos.tocar(nombre, donde, tono)
 		if i then table.remove(lista, i) end
 	end)
 	sonido.Ended:Once(function() objeto:Destroy() end)
-	Debris:AddItem(objeto, if efecto.exacto then 14 else 5) -- Respaldo si el audio no carga o no emite Ended.
+	Debris:AddItem(objeto, efecto.dura or if efecto.exacto then 14 else 5) -- Respaldo si el audio no carga o no emite Ended.
 	sonido:Play()
-	if efecto.corta then
-		game:GetService("TweenService"):Create(sonido, TweenInfo.new(0.25, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, efecto.corta), { Volume = 0 }):Play()
-	end
 end
 
 ---------------------------------------------------------------- ambiente: selva arriba, viento abajo, y tus pasos
