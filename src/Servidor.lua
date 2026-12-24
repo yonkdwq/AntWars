@@ -137,7 +137,7 @@ local terminar
 
 -- el cuerpo cae donde murió: ni sale volando ni estorba el paso
 local function tumbar(u)
-	if u.tipo == "reina" or u.tipo == "estatua" or not u.raiz.Parent then return end
+	if u.reina or u.tipo == "reina" or u.tipo == "estatua" or not u.raiz.Parent then return end
 	local s = u.modelo:GetAttribute("Escala") or 1
 	local t = workspace:Raycast(u.raiz.Position, Vector3.new(0, -40, 0), rayoSuelo)
 	u.raiz.Anchored = true
@@ -183,7 +183,7 @@ local function alMorir(u)
 		Tierra.limpiarTelarana()
 		avisarTodos("¡Cayó la araña! Ya se puede romper la tierra floja de la cueva", Color3.fromRGB(255, 215, 120))
 	end
-	if u.tipo == "reina" then terminar(3 - u.colonia, "¡La reina enemiga murió!") end
+	if u.tipo == "reina" then terminar(3 - u.colonia, "¡La reina enemiga murió!", u.colonia) end
 end
 
 -- todo golpe pasa por Laboratorio, que sabe de escudos, armaduras y especies; lo de la partida se agrega aquí
@@ -1267,9 +1267,16 @@ end
 ---------------------------------------------------------------- ronda
 local fin, pagado = 0, nil
 
-function terminar(ganadora, motivo)
+-- caida: colonia de la reina que murió, o nil si se acabó el tiempo
+function terminar(ganadora, motivo, caida)
 	if not jugando then return end
 	jugando = false
+	if caida then -- todas quietas mientras se ve caer. nuevaRonda vuelve a crear a todas
+		for _, u in unidades do
+			if u.lab == "partida" and not u.prueba and u.raiz.Parent then u.raiz.Anchored = true end
+		end
+	end
+	RS:SetAttribute("ReinaCaida", caida) -- antes que Fase: el cliente lo lee cuando cambia
 	RS:SetAttribute("Premios", premios())
 	RS:SetAttribute("Fase", "fin")
 	local c = Config.COLONIAS[ganadora]
@@ -1321,6 +1328,7 @@ local function nuevaRonda()
 	jugando = true
 	RS:SetAttribute("Tiempo", Config.DURACION_PARTIDA)
 	RS:SetAttribute("Ganadora", nil)
+	RS:SetAttribute("ReinaCaida", nil)
 	RS:SetAttribute("Fase", "jugando")
 	for _, j in Players:GetPlayers() do
 		j.leaderstats.ADN.Value, j.leaderstats.Bajas.Value = 0, 0
@@ -1448,6 +1456,7 @@ while true do
 		end
 	else
 		for c = 1, 2 do RS:SetAttribute("Reina" .. c, math.max(0, reinas[c].hum.Health) / Config.VIDA_REINA) end
+		if RS:GetAttribute("ReinaCaida") then task.wait(Config.CINE_REINA.dura) end
 		for n = Config.ENTRE_PARTIDAS, 1, -1 do
 			RS:SetAttribute("Siguiente", n)
 			task.wait(1)

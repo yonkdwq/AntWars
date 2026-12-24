@@ -9,6 +9,7 @@ local HttpService = game:GetService("HttpService")
 local Config = require(RS:WaitForChild("Config"))
 local ElegirHormiga = require(RS:WaitForChild("ElegirHormiga"))
 local Sonidos = require(RS:WaitForChild("Sonidos"))
+local Cine = require(RS:WaitForChild("CineReina"))
 local Renacer = RS:WaitForChild("Remotos"):WaitForChild("Renacer")
 local yo = Players.LocalPlayer
 
@@ -213,17 +214,25 @@ RS:GetAttributeChangedSignal("Siguiente"):Connect(function()
 	hormigas.pintar(yo:GetAttribute("Colonia"))
 end)
 
--- la pantalla se llena de cubos de tierra y luego se destapa: tapa(true) y tapa(false)
+-- la pantalla se llena de cubos de tierra y luego se destapa: tapar(true) y tapar(false). Con "orillas" se cierra de afuera hacia el centro
 local cubos = {}
-local function tapar(si)
+local function tapar(si, orillas)
 	if #cubos == 0 then
 		for i = 0, 15 do
 			for k = 0, 8 do
-				table.insert(cubos, crear("Frame", { BorderSizePixel = 0, Visible = false, BackgroundColor3 = uno(BARRO):Lerp(TIERRA, 0.6), Position = UDim2.fromScale(i / 16, k / 9), Size = UDim2.new(1 / 16, 1, 1 / 9, 1) }, telon))
+				table.insert(cubos, crear("Frame", { BorderSizePixel = 0, Visible = false, ZIndex = 0, BackgroundColor3 = uno(BARRO):Lerp(TIERRA, 0.6), Position = UDim2.fromScale(i / 16, k / 9), Size = UDim2.new(1 / 16, 1, 1 / 9, 1) }, telon))
 			end
 		end
 	end
 	azar:Shuffle(cubos)
+	if orillas then
+		local lejos = {}
+		for _, c in cubos do
+			local p = c.Position
+			lejos[c] = math.max(math.abs(p.X.Scale + 1 / 32 - 0.5), math.abs(p.Y.Scale + 1 / 18 - 0.5)) + azar:NextNumber(0, 0.09)
+		end
+		table.sort(cubos, function(a, b) return lejos[a] > lejos[b] end)
+	end
 	for n, c in cubos do
 		c.Visible = si
 		if n % 9 == 0 then task.wait() end
@@ -245,7 +254,8 @@ local function funcion()
 	end
 	local tapadas = {}
 	for _, g in yo.PlayerGui:GetChildren() do
-		if g:IsA("ScreenGui") and g.Enabled and g ~= pantalla and g ~= telon then
+		if g:IsA("ScreenGui") and g.Enabled and g ~= pantalla and g ~= telon then -- el de renacer se apaga solo, pero puede ir un instante después
+			if g.Name == "Renacer" then continue end
 			g.Enabled = false
 			table.insert(tapadas, g)
 		end
@@ -256,6 +266,7 @@ local function funcion()
 	function limpiar()
 		vez += 1
 		limpiar = nil
+		Cine.soltar()
 		toca:Disconnect()
 		if vuelta then vuelta:Disconnect() end
 		if escena then escena:Destroy() end
@@ -270,7 +281,19 @@ local function funcion()
 	hormigas.pintar(yo:GetAttribute("Colonia"))
 	pantalla.Enabled, telon.Enabled, saltar.Visible = true, true, true
 
+	-- murió una reina: primero se le ve caer, se cierra la pantalla y el resultado sale sobre la tierra
+	local caida = RS:GetAttribute("ReinaCaida")
+	if caida then
+		Cine.ver(caida, function() return sigue() and not salto end)
+		if not sigue() then return end
+		tapar(true, true)
+		if not sigue() then return end
+		Cine.soltar()
+		salto, saltar.Visible = false, true -- "Saltar" se brinca una parte a la vez
+	end
+
 	local g = RS:GetAttribute("Ganadora")
+	if caida then Sonidos.tocar(if g == yo:GetAttribute("Colonia") then "victoria" else "derrota") end
 	if g == 0 then resultado = letrero(telon, "EMPATE", CREMA, Color3.fromRGB(170, 160, 145))
 	elseif g == yo:GetAttribute("Colonia") then resultado = letrero(telon, "VICTORIA!", Color3.fromRGB(255, 226, 130), Color3.fromRGB(236, 140, 48))
 	else resultado = letrero(telon, "DERROTA", Color3.fromRGB(240, 120, 92), Color3.fromRGB(150, 44, 36)) end
@@ -278,7 +301,7 @@ local function funcion()
 
 	local ok, ganan = pcall(HttpService.JSONDecode, HttpService, RS:GetAttribute("Premios") or "{}")
 	if not ok or type(ganan) ~= "table" then ganan = {} end
-	tapar(true)
+	if not caida then tapar(true) end -- si cayó una reina ya está tapada
 	if not sigue() then return end
 	resultado:Destroy()
 
@@ -447,6 +470,6 @@ end
 RS:GetAttributeChangedSignal("Fase"):Connect(function()
 	if limpiar then limpiar() end
 	if RS:GetAttribute("Fase") ~= "fin" or yo:GetAttribute("Pruebas") or not yo:GetAttribute("Colonia") then return end
-	task.wait(0.3) -- a que lleguen la ganadora y los premios
+	if not RS:GetAttribute("ReinaCaida") then task.wait(0.3) end -- a que lleguen la ganadora y los premios. Con la reina hay tiempo de sobra
 	if RS:GetAttribute("Fase") == "fin" then funcion() end
 end)

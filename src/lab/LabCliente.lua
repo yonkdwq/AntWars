@@ -584,6 +584,7 @@ local function leer(m)
 		if x:IsA("Motor6D") then
 			local n = x.Name
 			local claves
+			if n == "Reina_Torax" then d.testigo = x end -- las reinas traen sus propias poses (Cliente)
 			if n:sub(1, 4) == "Lab_" then
 				local g = n:sub(5)
 				claves = { g, (g:gsub("[DI]%d*$", "s")) } -- AntenaD responde a AntenaD y a Antenas

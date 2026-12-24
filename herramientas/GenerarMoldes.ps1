@@ -7,7 +7,7 @@ $sb = New-Object Text.StringBuilder
 [void]$sb.Append("-- Generado por herramientas/GenerarMoldes.ps1 desde modelos/*.rbxmx. No editar a mano.`n")
 [void]$sb.Append("-- Cada pieza: { grupo, nombre, tamano, posicion y giro (12 numeros), color, forma }`nreturn {`n")
 function Format-Num($s) { ([math]::Round([double]::Parse($s, $inv), 4)).ToString('0.####', $inv) }
-foreach ($n in 'Obrera', 'Soldado', 'Major', 'Supermajor', 'Reina', 'Pulgon', 'Escarabajo', 'Arana') {
+foreach ($n in 'Obrera', 'Soldado', 'Major', 'Supermajor', 'ReinaRoja', 'ReinaAzul', 'Pulgon', 'Escarabajo', 'Arana') {
   [xml]$x = [IO.File]::ReadAllText("$base\modelos\$n.rbxmx")
   [void]$sb.Append("`t$n = {`n")
   foreach ($p in $x.SelectNodes("//Item[@class='Part']")) {

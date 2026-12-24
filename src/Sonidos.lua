@@ -27,6 +27,9 @@ local efectos = {
 	desplome = { ids = { 9114658416 }, volumen = 0.7, tono = 0.85 }, -- derrumbe de grava
 	poner = { archivo = "action_jump_land.mp3", volumen = 0.75, tono = 1.36 },
 	evolucionar = { archivo = "volume_slider.ogg", volumen = 0.4, notas = { 1.2, 1.5, 1.9 } },
+	-- muere una reina: ta, ta, TA. "Piano Keys Impact 7", lo escogió yona. Dura 15 s: "corta" apaga la cola a los tantos segundos
+	remate = { ids = { 9117315051 }, volumen = 1, tono = 1, exacto = true, corta = 0.45 },
+	rematefin = { ids = { 9117315051 }, volumen = 1.5, tono = 0.75, exacto = true, corta = 3 },
 	inicio = { ids = TAMBORES, volumen = 0.45, tono = 1 },
 	alerta = { ids = TAMBORES, volumen = 0.55, tono = 1.25 },
 	aviso = { archivo = "volume_slider.ogg", volumen = 0.45, tono = 0.76 },
@@ -81,6 +84,9 @@ function Sonidos.tocar(nombre, donde, tono)
 	sonido.Ended:Once(function() objeto:Destroy() end)
 	Debris:AddItem(objeto, if efecto.exacto then 14 else 5) -- Respaldo si el audio no carga o no emite Ended.
 	sonido:Play()
+	if efecto.corta then
+		game:GetService("TweenService"):Create(sonido, TweenInfo.new(0.25, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, efecto.corta), { Volume = 0 }):Play()
+	end
 end
 
 ---------------------------------------------------------------- ambiente: selva arriba, viento abajo, y tus pasos
@@ -118,6 +124,9 @@ local function musicalizar(k)
 	local meta = if game.ReplicatedStorage:GetAttribute("Fase") == "fin" then 0 else VOLUMEN_MUSICA * GENERAL
 	musica.Volume += (meta - musica.Volume) * k
 end
+
+-- de golpe, sin irse apagando: cuando muere una reina
+function Sonidos.cortarMusica() if musica then musica.Volume = 0 end end
 
 -- canción del menú, en ciclo. "quitar" la baja poco a poco mientras entra la de la partida
 function Sonidos.menu()

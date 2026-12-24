@@ -1110,7 +1110,7 @@ local function puesto(o)
 		if o.herida then u.hum.Health = u.hum.MaxHealth * 0.3 end
 		u.hum.Died:Once(function()
 			P.alMorir(u)
-			task.wait(2)
+			task.wait(if o.reina then 3 else 2) -- la reina tarda más en caer
 			if u.modelo.Parent then u.modelo:Destroy() end
 			if s.u == u and table.find(puestos, s) then s.poner() end -- si en eso empezó otra partida, ya hay uno nuevo en su lugar
 		end)

@@ -9,6 +9,8 @@ local StarterGui = game:GetService("StarterGui")
 
 local Config = require(RS:WaitForChild("Config"))
 local Sonidos = require(RS:WaitForChild("Sonidos"))
+local AnimacionesReina = require(RS:WaitForChild("AnimacionesReina"))
+local CineReina = require(RS:WaitForChild("CineReina"))
 local Dibujitos = require(RS:WaitForChild("Dibujitos"))
 local R = RS:WaitForChild("Remotos")
 local yo = Players.LocalPlayer
@@ -28,6 +30,7 @@ yo:GetAttributeChangedSignal("Forma"):Connect(function()
 end)
 RS:GetAttributeChangedSignal("Ganadora"):Connect(function()
 	local g = RS:GetAttribute("Ganadora") -- nil al empezar otra ronda, 0 si hay empate
+	if g and RS:GetAttribute("ReinaCaida") and yo:GetAttribute("Colonia") and not yo:GetAttribute("Pruebas") then return end -- primero se ve caer a la reina; la toca Final
 	if g then Sonidos.tocar(if g == yo:GetAttribute("Colonia") then "victoria" else "derrota") end
 end)
 -- mensajes del servidor que además suenan: principio del texto y sonido
@@ -475,13 +478,36 @@ local function leer(m)
 		if x:IsA("Motor6D") then
 			if x.Name == "Pata" then table.insert(d.patas, x)
 			elseif x.Name == "Cuerpo" then d.cuerpo = x
+			elseif x.Name == "Reina_Torax" then d.cuerpo = x
 			elseif x.Name == "Gaster" then d.gaster = x
 			elseif x.Name == "Cola" then d.cola = x
 			elseif x.Name == "MandibulaI" then d.mi = x
 			elseif x.Name == "MandibulaD" then d.md = x end
 		end
 	end
-	return if d.raiz and d.hum and d.cuerpo and #d.patas >= 6 then d else nil
+	if d.cuerpo and d.cuerpo.Name == "Reina_Torax" then d.reina = AnimacionesReina.preparar(m, m:GetAttribute("Escala") or 3) end
+	return if d.raiz and d.hum and d.cuerpo and (d.reina or #d.patas >= 6) then d else nil
+end
+
+-- la reina trae sus propias poses: aquí solo se le dice hace cuánto mordió, le dolió o murió
+local CLAC_REINA = 0.35 -- segundo en que cierra las pinzas en su animación; se ajusta a Config.CIERRE, que es cuando entra el daño
+local function moverReina(m, d, camara)
+	local ahora = os.clock()
+	local vida = d.hum.Health / math.max(1, d.hum.MaxHealth)
+	if vida < (d.vidaAntes or vida) and ahora - (d.dolio or -99) > 0.43 then d.dolio = ahora end -- completo antes de repetirse: con muchas mordidas temblaba
+	d.vidaAntes = vida
+	local n = m:GetAttribute("Mordida")
+	if n ~= d.mordida then
+		d.mordida, impulsos[m] = n, ahora
+	end
+	local C = Config.CIERRE
+	local t = ahora - (impulsos[m] or -99)
+	if vida > 0 and t >= C and impulsos[m] and d.clac ~= impulsos[m] then
+		d.clac = impulsos[m]
+		if t < C + 0.2 and (d.raiz.Position - camara).Magnitude < 90 then Sonidos.tocar("morderOtra", d.raiz) end
+	end
+	if vida <= 0 then d.murio = d.murio or ahora end
+	d.reina(ahora, vida, if t < C then t * CLAC_REINA / C else t - C + CLAC_REINA, ahora - (d.dolio or -99), if d.murio then CineReina.reloj(m) or ahora - d.murio else nil)
 end
 
 -- corona sobre cada reina: se ve a través de todo y dice qué te toca hacer
@@ -614,7 +640,7 @@ end)
 RunService:BindToRenderStep("Suavizar", Enum.RenderPriority.Camera.Value - 10, function(dt)
 	local camara = workspace.CurrentCamera.CFrame.Position
 	for m, d in cuerpos do
-		if d.raiz.Parent and d.cuerpo.Parent and (d.raiz.Position - camara).Magnitude < 180 then
+		if not d.reina and d.raiz.Parent and d.cuerpo.Parent and (d.raiz.Position - camara).Magnitude < 180 then
 			local s = m:GetAttribute("Escala") or 1
 			local y = d.raiz.Position.Y
 			d.y = math.clamp((d.y or y) + (y - (d.y or y)) * (1 - math.exp(-dt * 10)), y - 0.8 * s, y + 0.8 * s)
@@ -691,7 +717,9 @@ end)
 RunService.Stepped:Connect(function(_, dt)
 	local camara = workspace.CurrentCamera.CFrame.Position
 	for m, d in cuerpos do
-		if d.raiz.Parent and d.cuerpo.Parent and (d.raiz.Position - camara).Magnitude < 180 then
+		if d.reina then
+			if d.raiz.Parent and (d.raiz.Position - camara).Magnitude < 180 then moverReina(m, d, camara) end
+		elseif d.raiz.Parent and d.cuerpo.Parent and (d.raiz.Position - camara).Magnitude < 180 then
 			local s = m:GetAttribute("Escala") or 1
 			local vel = d.raiz.AssemblyLinearVelocity
 			local rapidez = vel.Magnitude

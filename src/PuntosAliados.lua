@@ -2,6 +2,7 @@
 local Coleccion = game:GetService("CollectionService")
 local yo = game:GetService("Players").LocalPlayer
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Config"))
+local Cine = require(game:GetService("ReplicatedStorage"):WaitForChild("CineReina"))
 local marcas = {}
 local APARECE, DESAPARECE = 75, 65 -- studs desde tu cámara; la diferencia evita que parpadee en la orilla
 
@@ -39,7 +40,7 @@ local function actualizar()
 	local camara = workspace.CurrentCamera.CFrame.Position
 	for _, m in Coleccion:GetTagged("Hormiga") do
 		local tipo = m:GetAttribute("Tipo")
-		if not colonia or colonia == 0 or m == yo.Character or m:GetAttribute("Colonia") ~= colonia then continue end
+		if Cine.activa or not colonia or colonia == 0 or m == yo.Character or m:GetAttribute("Colonia") ~= colonia then continue end
 		if (tipo ~= "jugador" and tipo ~= "bot" and tipo ~= "maniqui") or m:GetAttribute("SinMarca") or m.Name == "Cria" then continue end
 		if not m:IsDescendantOf(workspace) then continue end
 		local raiz = m:FindFirstChild("HumanoidRootPart")
