@@ -77,7 +77,7 @@ return {
 	lema = "¡PUM! Y a morder para volver a explotar.",
 	real = "Vive en las copas de los árboles del sureste de Asia. Ante una intrusa, las obreras chicas aprietan el abdomen hasta que se rompe: mueren, pero la bañan de pegamento amarillo tóxico. Las grandes no explotan: su cabeza chata es el tapón que cierra la entrada del nido.",
 	stats = { vida = 0.95, dano = 0.86, velocidad = 1.02, espera = 0.95 },
-	formas = { [2] = { vida = 190, dano = 21 } }, -- la Soldado todavía no tiene cabeza de tapón: aguanta con vida
+	formas = { [2] = { vida = 142, dano = 21 } }, -- la Soldado todavía no tiene cabeza de tapón: aguanta con vida
 	crece = { Cabeza = { 0.9, 0.96, 1.2, 1.34 }, Tapon = { 0.02, 0.02, 0.89, 0.99 }, Gaster = { 0.84, 1, 1.1, 1.21 } },
 	articulaciones = {
 		Cabeza = { 0, 1.7, -1.15 }, Tapon = { 0, 1.72, -1.95 }, Gaster = { 0, 1.55, 1.35 }, Cola = { 0, 1.68, 2.85 },
@@ -212,13 +212,30 @@ return {
 		end,
 		-- el reventón: goterones que vuelan en arco, caen y se quedan embarrados
 		reventon = function(C, p)
-			C.temblar(1.6 * math.min(1.4, p.s), p.pos)
+			-- a quien le toca se le mueve fuerte la cámara; a las demás, menos mientras más lejos
+			local yo = C.raiz(game:GetService("Players").LocalPlayer.Character)
+			if yo and (yo.Position - p.pos).Magnitude < p.radio + 2 * p.s then C.temblar(3) else C.temblar(1.6 * math.min(1.4, p.s), p.pos) end
 			C.sonido("romper", p.pos, 0.7)
 			C.sonido("muerte", p.pos, 0.6)
 			local piso = p.pos.Y - 1.2 * p.s
-			C.efectos.estallido({ pos = p.pos, color = { Color3.fromRGB(84, 50, 30), Color3.fromRGB(42, 26, 18) }, n = 12, fuerza = 30, tam = 0.5 * p.s, dura = 0.8 })
-			for i = 1, 34 do
-				local a, d = i / 34 * math.pi * 2 * 5, p.radio * math.sqrt(C.azar:NextNumber(0.03, 1))
+			-- destello: un solo cubo crema que crece y se borra. Sin neón ni pantalla blanca, para que no lastime
+			local luz = C.pieza({ Size = Vector3.one * p.radio * 0.3, Color = Color3.fromRGB(255, 238, 170), Transparency = 0.25, Position = p.pos, Orientation = Vector3.new(0, 45, 0) }, 0.3)
+			C.tween(luz, 0.2, { Size = Vector3.one * p.radio * 1.1, Transparency = 1 })
+			-- onda en el piso hasta donde pega
+			C.efectos.anillo({ pos = Vector3.new(p.pos.X, piso, p.pos.Z), radio = p.radio, color = AMARILLO[3], tam = math.clamp(p.radio / 9, 1, 1.6), alto = 2.5, dura = 0.45, neon = false, fuerte = true })
+			-- goterones que suben derecho: se ven por arriba de las demás aunque esté rodeada
+			for i = 1, 6 do
+				local a, sube, g = i / 6 * math.pi * 2, (8 + i % 3 * 2.5) * math.sqrt(p.s), 1.1 * math.sqrt(p.s)
+				local q = C.pieza({ Size = Vector3.one * g, Color = AMARILLO[i % 3 + 1], Position = p.pos })
+				C.cuadros(0.75, function(k)
+					q.CFrame = CFrame.new(p.pos + Vector3.new(math.cos(a) * 2.5 * p.s * k, 4 * sube * k * (1 - k), math.sin(a) * 2.5 * p.s * k)) * CFrame.Angles(k * 6, a, 0)
+					q.Size = Vector3.one * g * (1 - 0.5 * k)
+				end, function() q:Destroy() end)
+			end
+			C.efectos.estallido({ fuerte = true, pos = p.pos, color = { Color3.fromRGB(84, 50, 30), Color3.fromRGB(42, 26, 18) }, n = 12, fuerza = 30, tam = 0.5 * p.s, dura = 0.8 })
+			local gotas = math.max(14, C.pocos(34, p.pos))
+			for i = 1, gotas do
+				local a, d = i / gotas * math.pi * 2 * 5, p.radio * math.sqrt(C.azar:NextNumber(0.03, 1))
 				local meta = Vector3.new(p.pos.X + math.cos(a) * d, piso + 0.12 + i * 0.004, p.pos.Z + math.sin(a) * d)
 				local g = C.azar:NextNumber(0.5, 1.15) * math.sqrt(p.s)
 				local q = C.pieza({ Size = Vector3.one * g, Color = AMARILLO[i % 3 + 1], Position = p.pos })

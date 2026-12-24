@@ -551,13 +551,19 @@ local function ponerVida(m, d)
 	end
 end
 
--- nombre y forma, solo de personas. No atraviesa paredes, y el de una enemiga se lee solo de cerca
+-- arriba de la barra. Aliada: nombre y qué hormiga es, solo personas. Rival: primero qué hormiga es, también las bots,
+-- y solo las más cercanas (abajo se escogen). No atraviesa paredes
+local CORTOS = {}
+for _, x in Config.JUGABLES do CORTOS[x.id] = x.corto end
+local LETREROS, LETRERO_CERCA = if UIS.TouchEnabled then 3 else 5, 45 -- cuántas rivales a la vez, y a cuántos studs de ti
 local function ponerNombre(m, d)
 	local j = Players:GetPlayerFromCharacter(m)
-	if not j or j == yo then return end
+	if j == yo or m.Name == "Cria" or not llevaMarca(m) then return end
 	local enemigo = m:GetAttribute("Colonia") ~= yo:GetAttribute("Colonia")
-	d.nombreGui = crear("BillboardGui", { Name = "Nombre", Size = UDim2.fromOffset(200, 34), Adornee = d.raiz, LightInfluence = 0, SizeOffset = Vector2.new(0, 0.68), MaxDistance = if enemigo then 45 else 110 }, m)
-	texto({ Size = UDim2.new(1, 0, 0, 18), Text = j.DisplayName, TextSize = 16, TextStrokeTransparency = 0.3, TextColor3 = if enemigo then Config.MARCAS.rival:Lerp(Color3.new(1, 1, 1), 0.3) else Config.MARCAS.aliada:Lerp(Color3.new(1, 1, 1), 0.4) }, d.nombreGui)
+	if not j and not enemigo then return end
+	d.persona, d.rival = j and j.DisplayName, enemigo
+	d.nombreGui = crear("BillboardGui", { Name = "Nombre", Enabled = false, Size = UDim2.fromOffset(200, 34), Adornee = d.raiz, LightInfluence = 0, SizeOffset = Vector2.new(0, 0.68), MaxDistance = 110 }, m)
+	d.nombreArriba = texto({ Size = UDim2.new(1, 0, 0, 18), Text = d.persona or "", TextSize = 16, TextStrokeTransparency = 0.3, TextColor3 = if enemigo then Config.MARCAS.rival:Lerp(Color3.new(1, 1, 1), 0.3) else Config.MARCAS.aliada:Lerp(Color3.new(1, 1, 1), 0.4) }, d.nombreGui)
 	d.nombreForma = texto({ Position = UDim2.fromOffset(0, 18), Size = UDim2.new(1, 0, 0, 14), TextSize = 12, TextStrokeTransparency = 0.4 }, d.nombreGui)
 end
 
@@ -567,7 +573,7 @@ local function repintar(m, d)
 		local g = m:FindFirstChild(n)
 		if g then g:Destroy() end
 	end
-	d.vida, d.vidaGui, d.nombreGui, d.nombreForma, d.contorno = nil, nil, nil, nil, nil
+	d.vida, d.vidaGui, d.nombreGui, d.nombreArriba, d.nombreForma, d.contorno = nil, nil, nil, nil, nil, nil
 	d.colonia = m:GetAttribute("Colonia")
 	ponerVida(m, d)
 end
@@ -586,7 +592,7 @@ task.spawn(function()
 						n.forma = m:GetAttribute("Forma")
 						n.mordida = m:GetAttribute("Mordida")
 						n.piquetes = m:GetAttribute("Aguijon")
-						if d then n.vida, n.vidaGui, n.nombreGui, n.nombreForma, n.contorno = d.vida, d.vidaGui, d.nombreGui, d.nombreForma, d.contorno else ponerVida(m, n) end
+						if d then n.vida, n.vidaGui, n.nombreGui, n.nombreForma, n.contorno, n.nombreArriba, n.persona, n.rival, n.deCerca = d.vida, d.vidaGui, d.nombreGui, d.nombreForma, d.contorno, d.nombreArriba, d.persona, d.rival, d.deCerca else ponerVida(m, n) end
 						n.colonia = if d then d.colonia else m:GetAttribute("Colonia") -- la de sus letreros: si cambió, abajo se repinta
 						cuerpos[m] = n
 						d = n
@@ -601,11 +607,27 @@ task.spawn(function()
 					if d.nombreGui then
 						d.nombreGui.StudsOffsetWorldSpace = Vector3.new(0, alto, 0)
 						local f = Config.FORMAS[m:GetAttribute("Forma")]
-						d.nombreForma.Text = if f then f.nombre else ""
+						local forma, corto = if f then f.nombre else "", CORTOS[m:GetAttribute("Especie") or ""]
+						if d.rival then
+							d.nombreArriba.Text = corto or forma
+							d.nombreForma.Text = (if corto then forma else "") .. (if d.persona then "  ·  " .. d.persona else "")
+						else
+							d.nombreForma.Text = forma .. (if corto then "  ·  " .. corto else "")
+						end
 					end
 				end
 			end
 		end
+		-- de las rivales solo se lee qué son las que tienes más cerca: con todas a la vez no se distinguía ninguna
+		local mia, cerca = yo.Character and yo.Character:FindFirstChild("HumanoidRootPart"), {}
+		for m, d in cuerpos do
+			if not d.rival or not d.nombreGui then continue end
+			d.deCerca = false
+			local lejos = if mia and d.raiz.Parent and d.hum.Health > 0 and not m:GetAttribute("Escondida") then (d.raiz.Position - mia.Position).Magnitude else math.huge
+			if lejos < LETRERO_CERCA then table.insert(cerca, { d = d, lejos = lejos }) end
+		end
+		table.sort(cerca, function(a, b) return a.lejos < b.lejos end)
+		for i = 1, math.min(LETREROS, #cerca) do cerca[i].d.deCerca = true end
 		for m in cuerpos do
 			if not m:IsDescendantOf(workspace) then cuerpos[m] = nil impulsos[m] = nil destellos[m] = nil end
 		end
@@ -826,7 +848,7 @@ RunService.Stepped:Connect(function(_, dt)
 			end
 		end
 		if d.vidaGui then d.vidaGui.Enabled = d.hum.Health > 0 and (not m:GetAttribute("Escondida") or m:GetAttribute("Colonia") == yo:GetAttribute("Colonia")) end
-		if d.nombreGui then d.nombreGui.Enabled = d.vidaGui.Enabled end
+		if d.nombreGui then d.nombreGui.Enabled = d.vidaGui.Enabled and (not d.rival or d.deCerca == true) end
 		if d.contorno then
 			-- escondida en el pasto o invisible no se delata, salvo que ya la tengas al alcance
 			d.contorno.Enabled = m == marcada or (d.vidaGui.Enabled and (d.raiz.Position - camara).Magnitude < 180)

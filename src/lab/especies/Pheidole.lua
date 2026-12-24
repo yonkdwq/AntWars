@@ -255,7 +255,7 @@ return {
 	lema = "Todo cabeza. Y la cabeza pega.",
 	real = "Tiene dos castas muy distintas: obreras chicas y soldados con una cabeza enorme, llena de músculo para cerrar las mandíbulas. Cuando una obrera chica se topa con una hormiga de fuego, deja un rastro de olor hasta el nido y las soldados llegan a cortar en pedazos a la invasora. Muchas de sus parientes muelen semillas con esa cabeza.",
 	stats = { vida = 1.04, dano = 0.92, velocidad = 0.86, espera = 1.12 },
-	formas = { { vida = 75, dano = 11, velocidad = 33, escala = 0.85, espera = 0.5 } }, -- la obrera chica es otra cosa: ligera y rápida
+	formas = { { vida = 58, dano = 11, velocidad = 33, escala = 0.85, espera = 0.5 } }, -- la obrera chica es otra cosa: ligera y rápida
 	crece = { Cabeza = CABEZA, Gaster = { 0.95, 1, 1, 1 } },
 	articulaciones = {
 		Cabeza = { 0, 1.6, -0.95 }, Gaster = { 0, 1.5, 1.6 }, Cola = { 0, 1.52, 2.75 },

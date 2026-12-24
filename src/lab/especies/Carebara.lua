@@ -154,7 +154,7 @@ return {
 	lema = "Un tanque con tripulación.",
 	real = "Es de las hormigas con mayor diferencia de tamaño entre hermanas: la gigante carga en el lomo a obreras diminutas que viajan montadas. Las chiquitas detienen a la presa entre muchas y las grandes la rematan. Las gigantes también limpian y aplanan los caminos por donde pasa la colonia.",
 	stats = { vida = 1.12, dano = 0.88, velocidad = 0.8, espera = 1.25, alcance = 1.25 },
-	formas = { { escala = 0.72, vida = 70, velocidad = 29 }, { escala = 1.35 }, { escala = 1.85 }, { escala = 2.6 } },
+	formas = { { escala = 0.72, vida = 54, velocidad = 29 }, { escala = 1.35 }, { escala = 1.85 }, { escala = 2.6 } },
 	crece = {
 		Cabeza = { 0.72, 1.05, 1.22, 1.42 }, Gaster = { 1, 1, 1.03, 1.06 },
 		Montada1 = { 1, 0.95, 0.82, 0.7 }, Montada2 = { 1, 0.95, 0.82, 0.7 },
@@ -199,11 +199,13 @@ return {
 			acomodar(A, u)
 		end
 	end,
-	alRecibir = function(A, u, atacante, n)
+	alRecibir = function(A, u, atacante, n, opc)
+		-- un chorro llega en partes: la vigía que ya brincó protege de todas
+		if opc and opc.sigue and u.mem.deQuien == atacante and os.clock() < (u.mem.vigia or 0) then return n * 0.65 end
 		if u.cria or (u.mem.arriba or 0) <= 0 or atacante == u or os.clock() < (u.mem.vigia or 0) then return n end
 		local d = A.plano(A.pos(atacante) - A.pos(u))
 		if d.Magnitude < 0.1 or d.Magnitude > 26 or d.Unit:Dot(A.mira(u)) > -0.25 then return n end
-		u.mem.vigia = os.clock() + 1.2
+		u.mem.vigia, u.mem.deQuien = os.clock() + 1.2, atacante
 		u.mem.arriba -= 1
 		acomodar(A, u)
 		A.fxPropio(u, "brinca", { de = A.pos(u) + Vector3.new(0, 1.2 * A.escala(u), 0), a = atacante.modelo })

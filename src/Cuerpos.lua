@@ -36,7 +36,7 @@ local function pieza(modelo, nombre, tam, cf, color, esfera)
 	p.Size = tam
 	p.CFrame = cf
 	p.Color = color
-	p.Material = Enum.Material.SmoothPlastic
+	p.Material, p.Reflectance = Enum.Material.SmoothPlastic, Config.CIELO.brillo
 	p.CanCollide = false
 	p.CanQuery = false
 	p.CanTouch = false
