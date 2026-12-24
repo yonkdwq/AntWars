@@ -39,7 +39,7 @@ return function(Config)
 	-- el camino de en medio serpentea al revés que el río, para que no haya una recta de nido a nido
 	local function central(u) return math.sign(u) * 2.6 * math.sin(math.pi * math.min(math.abs(u), 25) / 25) end
 	-- orilla del mapa por el lado de v positiva; la otra es la misma girada
-	local BORDE = { { -42, 11 }, { -32, 15 }, { -22, 20.5 }, { -12, 24 }, { 0, 25 }, { 7, 27.5 }, { 14, 29 }, { 20, 26.5 }, { 29, 17.5 }, { 42, 11 } }
+	local BORDE = { { -42, 9 }, { -32, 12.5 }, { -22, 20 }, { -12, 24 }, { 1, 24.4 }, { 6, 22.4 }, { 10, 27 }, { 14, 28.5 }, { 20, 26.5 }, { 29, 15 }, { 42, 9 } }
 	local function borde(u)
 		for n = 2, #BORDE do
 			local a, b = BORDE[n - 1], BORDE[n]
@@ -47,7 +47,7 @@ return function(Config)
 		end
 		return BORDE[#BORDE][2]
 	end
-	local LARGO = 37.5 -- atrás de cada nido se cierra el mapa
+	local LARGO = 32.5 -- atrás de cada nido se cierra el mapa
 	-- cuánto falta para salirse, en bloques. Negativo = afuera
 	local function dentro(u, v)
 		return math.min(borde(u) - v, borde(-u) + v, LARGO - math.abs(u))
@@ -86,7 +86,7 @@ return function(Config)
 		end
 		-- lomas del bosque que cierran el mapa
 		local fuera = dentro(u, v) + ruidoJusto(i, k, 0.2, 6.2) * 0.8
-		return math.max(h, 7 * (1 - suave(fuera, -3.5, 1.2)))
+		return math.max(h, 7 * (1 - suave(fuera, -1.8, 0.9)))
 	end
 	-- qué tan adentro del camino está un punto, en bloques. Negativo = afuera
 	function Rio.enCamino(i, k)
@@ -128,7 +128,7 @@ return function(Config)
 	for s = -1, 1, 2 do
 		local antes
 		for u = -40, 40, 4 do
-			local p = P(u * s, (borde(u) + 1.6) * s)
+			local p = P(u * s, (borde(u) + 0.8) * s)
 			if antes then table.insert(Rio.PAREDES, { antes, p }) end
 			antes = p
 		end
