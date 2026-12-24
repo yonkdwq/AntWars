@@ -38,6 +38,9 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 También debe existir un LocalScript vacío llamado `Animate` en StarterCharacterScripts. Evita que
 Roblox cargue la animación humana. En StarterPlayerScripts hay otro vacío, `RbxCharacterSounds`.
 
+En celular y tablet el juego va solo en horizontal: `StarterGui.ScreenOrientation = LandscapeSensor`. Es una
+propiedad del lugar, no de un script, así que hay que ponerla a mano si se arma el lugar desde cero.
+
 ### Comunicación
 
 RemoteEvents en `ReplicatedStorage.Remotos`, creados por `Servidor.lua`:
