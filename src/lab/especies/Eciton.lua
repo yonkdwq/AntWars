@@ -38,10 +38,10 @@ local molde = {
 	{ "Cabeza", "caja", 0.115, 0.17, 0.17, 0.76, 2.1, -2.02, 0x120A08, esp = true }, -- el ojo es apenas un punto
 	-- garfios larguísimos: salen, bajan y regresan
 	{ "MandibulaD", "linea", 0.5, 1.55, -2.5, 1.06, 1.6, -3.1, 0.3, GARFIO, esp = true },
-	{ "MandibulaD", "linea", 1.06, 1.6, -3.1, 1.2, 1.5, -3.95, 0.26, GARFIO, esp = true },
-	{ "MandibulaD", "linea", 1.2, 1.5, -3.95, 0.86, 1.32, -4.7, 0.22, 0x35130A, esp = true },
-	{ "MandibulaD", "linea", 0.86, 1.32, -4.7, 0.3, 1.28, -4.98, 0.18, 0x35130A, esp = true },
-	{ "MandibulaD", "linea", 0.3, 1.28, -4.98, 0.08, 1.36, -4.66, 0.13, 0x1E0A06, esp = true },
+	{ "MandibulaD", "linea", 1.06, 1.6, -3.1, 1.13, 1.51, -3.94, 0.26, GARFIO, esp = true },
+	{ "MandibulaD", "linea", 1.13, 1.51, -3.94, 0.96, 1.32, -4.58, 0.22, 0x35130A, esp = true },
+	{ "MandibulaD", "linea", 0.96, 1.32, -4.58, 0.56, 1.23, -4.86, 0.18, 0x35130A, esp = true },
+	{ "MandibulaD", "linea", 0.56, 1.23, -4.86, 0.30, 1.31, -4.62, 0.13, 0x1E0A06, esp = true },
 	{ "AntenaD", "linea", 0.3, 2.15, -2.35, 1.0, 2.75, -2.55, 0.15, NARANJA, esp = true },
 	{ "AntenaD", "linea", 1.0, 2.75, -2.55, 1.35, 2.35, -3.55, 0.12, NARANJA, esp = true },
 	-- abdomen angosto, naranja oscuro

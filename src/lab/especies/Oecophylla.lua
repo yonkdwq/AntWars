@@ -85,14 +85,22 @@ for forma, ancho in {0.76,0.94,1.12,1.30} do
 		local p = table.clone(original)
 		if p[1]=="Gaster" or p[1]=="Cola" then p[3] *= ancho end
 		if p[1]:match("^Pata") then
-			local paso = ({0.77,0.94,1.08,1.18})[forma]
+			local paso = ({0.77,0.94,1.055,1.14})[forma]
 			local rodilla = ({3.03,3.51,3.97,4.41})[forma]
 			-- Se abren los arcos sin mover la cadera ni los pies en vertical.
 			for j=3,6,3 do
 				if p[j]>0.4 then
 					p[j] *= paso
 					p[j+2] *= paso
-					if p[j+1]>3 then p[j+1] = rodilla end
+					if p[j+1]>3 then
+						p[j+1] = rodilla + (if p[1]=="PataD1" then 0.17 elseif p[1]=="PataD2" then -0.24 else 0.02)
+						p[j] *= 1.08
+					elseif p[j+1]>0.5 then
+						p[j] *= 1.055
+						p[j+1] = 0.86
+					else
+						p[j+2] *= 0.945
+					end
 				end
 			end
 			p[9] *= ancho
