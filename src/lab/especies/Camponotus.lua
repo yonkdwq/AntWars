@@ -32,15 +32,16 @@ local function variante(i)
 	-- Mejillas compactas y una barbilla visible al levantar la cabeza.
 	local z=-1.09-fondo
 	-- Las mejillas se estrechan hacia las pinzas y hacia la nuca.
-	caja(H,ancho*0.76,0.76*alto,fondo,0,1.73,z+fondo*0.5,NEGRO)
-	caja(H,ancho*0.95,0.83*alto,fondo*0.71,0,1.78,z+fondo*0.52,NEGRO)
-	caja(H,ancho*0.77,0.24*alto,fondo*0.60,0,1.78+alto*0.40,z+fondo*0.55,BORDE)
-	caja(H,ancho*0.49,0.12*alto,fondo*0.37,0,1.78+alto*0.54,z+fondo*0.57,BORDE)
-	caja(H,ancho*0.63,0.49*alto,0.38,0,1.65,z-0.04,CAOBA)
-	caja(H,ancho*0.58,0.17*alto,fondo*0.57,0,1.75-0.43*alto,z+fondo*0.44,SOMBRA)
-	caja(H,ancho*0.19,0.55*alto,fondo*0.45,ancho*0.419,1.77,z+fondo*0.58,NEGRO,true)
-	caja(H,0.15,0.29,0.28,ancho*0.475,1.91,z+fondo*0.29,OJO,true)
-	caja(H,0.06,0.07,0.085,ancho*0.475+0.074,1.97,z+fondo*0.29-0.065,0x988170,true)
+	caja(H,ancho*0.65,0.64*alto,fondo,0,1.73,z+fondo*0.5,NEGRO)
+	caja(H,ancho*0.93,0.72*alto,fondo*0.65,0,1.78,z+fondo*0.52,NEGRO)
+	caja(H,ancho*0.73,0.25*alto,fondo*0.53,0,1.78+alto*0.40,z+fondo*0.55,BORDE)
+	caja(H,ancho*0.44,0.105*alto,fondo*0.37,0,1.78+alto*0.54,z+fondo*0.57,BORDE)
+	caja(H,ancho*0.56,0.42*alto,0.35,0,1.65,z-0.04,CAOBA)
+	caja(H,ancho*0.54,0.21*alto,fondo*0.57,0,1.75-0.39*alto,z+fondo*0.44,SOMBRA)
+	caja(H,ancho*0.17,0.47*alto,fondo*0.37,ancho*0.423,1.77,z+fondo*0.58,NEGRO,true)
+	caja(H,ancho*0.81,0.49*alto,fondo*0.34,0,1.69,z+fondo*0.25,NEGRO)
+	caja(H,0.15,0.29,0.28,ancho*0.465,1.91,z+fondo*0.32,OJO,true)
+	caja(H,0.06,0.07,0.085,ancho*0.465+0.074,1.97,z+fondo*0.32-0.065,0x988170,true)
 	-- La segunda rama regresa hacia dentro para sostener a la presa.
 	local base=({0.33,0.385,0.435,0.49})[i]
 	local codo=({0.49,0.65,0.76,0.85})[i]

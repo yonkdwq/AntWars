@@ -99,7 +99,7 @@ return {
 		{ "Cabeza", "caja", 1.06, 0.86, 1.14, 0, 1.72, -1.72, CANELA },
 		{ "Cabeza", "caja", 0.87, 0.19, 0.85, 0, 2.18, -1.69, TAPA },
 		{ "Cabeza", "caja", 0.7, 0.44, 0.24, 0, 1.56, -2.3, CAFE },
-		{ "Cabeza", "caja", 0.15, 0.29, 0.27, 0.55, 1.91, -1.56, 0x0C0807, esp = true },
+		{ "Cabeza", "caja", 0.15, 0.29, 0.27, 0.545, 1.88, -1.63, 0x0C0807, esp = true },
 
 		-- cara de tapón: solo se nota en Major y Supermajor (en las chicas queda escondida dentro de la cabeza)
 		-- Frente truncada, lisa y sin manchas que parezcan ojos.
@@ -107,8 +107,8 @@ return {
 		{ "Tapon", "caja", 1.19, 1.06, 0.84, 0, 1.79, -2.1, TAPA },
 		{ "Tapon", "caja", 0.9, 1.21, 0.75, 0, 1.79, -2.13, TAPA },
 		{ "Tapon", "caja", 0.62, 0.73, 0.16, 0, 1.73, -2.48, CANELA },
-		{ "MandibulaD", "linea", 0.26, 1.36, -2.4, 0.36, 1.3, -2.74, 0.2, OSCURO, esp = true },
-		{ "MandibulaD", "linea", 0.36, 1.3, -2.74, 0.08, 1.28, -2.94, 0.15, OSCURO, esp = true },
+		{ "MandibulaD", "linea", 0.26, 1.36, -2.35, 0.42, 1.18, -2.76, 0.215, OSCURO, esp = true },
+		{ "MandibulaD", "linea", 0.42, 1.18, -2.76, 0.145, 1.21, -3.04, 0.175, OSCURO, esp = true },
 		{ "AntenaD", "linea", 0.42, 2.05, -1.95, 1.0, 2.6, -2.35, 0.12, CAFE, esp = true },
 		{ "AntenaD", "linea", 1.0, 2.6, -2.35, 1.08, 2.2, -3.2, 0.11, CANELA, esp = true },
 		-- abdomen: placas café estiradas y, entre ellas, la bolsa amarilla a punto de reventar
