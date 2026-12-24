@@ -134,7 +134,7 @@ do
 	vidaBarra.ZIndex = 2 -- el rastro va detrás
 	local antes, tope, dueno, claro, piquete, susto, ultimo = 0, 0, nil, 0, 0, 0, -9
 	-- vida de 0 a 1. Regresa cuánto se enciende la orilla por el golpe
-	function sentirVida(h, vida, dtCuadro)
+	function sentirVida(h, vida, dt)
 		if not h or h ~= dueno or h.MaxHealth ~= tope then -- naciste o creciste: no es un golpe
 			dueno, tope, antes, claro, piquete, susto = h, h and h.MaxHealth or 0, vida, vida, 0, 0
 		end

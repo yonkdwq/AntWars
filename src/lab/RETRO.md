@@ -162,5 +162,5 @@ Sin probar en Studio.
 
 ## Sentir el daño (24 dic)
 Pedido por yona: la orilla roja un poquito más visible al recibir daño y con poca vida, y que la barra de vida no baje de golpe, que se sienta punzante.
-Tentativo nuestro: la orilla empieza a 65 % de vida (antes 60) y es algo más fuerte (a 35 %, de 0.16 a 0.27), se enciende un momento con cada mordida y late despacio debajo de 30 %. En la barra, lo que perdiste se queda claro 0.35 s y luego se vacía, con un piquete y un temblorcito. Las quemaduras casi no la mueven.
+Tentativo nuestro: la orilla empieza a 65 % de vida (antes 60) y es algo más fuerte (a 35 %, de 0.16 a 0.23), se enciende un momento con cada mordida y late despacio debajo de 30 %. En la barra, lo que perdiste se queda claro 0.35 s y luego se vacía, con un piquete y un temblorcito. Las quemaduras casi no la mueven.
 Sin probar en Studio.
