@@ -120,7 +120,7 @@ end
 
 ---------------------------------------------------------------- hormigas
 -- celebra: se alza, abre las pinzas y las cierra. En grados, como las poses de las especies
-local ALZADA = { Cuerpo = { 0.75, 0.5, 21 }, Cabeza = 13, Patas1 = 34, Patas2 = -18, Patas3 = -22, Antenas = 24 }
+local ALZADA = { Cuerpo = { 0.35, 0.5, 21 }, Cabeza = 13, Patas1 = 34, Patas2 = -18, Patas3 = -22, Antenas = 24 }
 local function hormiga(padre, especie, x, alto)
 	local figuras = RS:FindFirstChild("Figuras")
 	local f = figuras and figuras:FindFirstChild(especie)
@@ -330,10 +330,12 @@ local function funcion()
 	local function toma(x, y, z, mx, my) return { ojo = Vector3.new(x, y, z), mira = Vector3.new(mx, my, 0) } end
 	local angosta = math.max(1, 1.5 / (camara.ViewportSize.X / math.max(1, camara.ViewportSize.Y)))
 	local lejos = 22.5 * angosta
-	local lejosCierre = math.max(lejos, 13 / (1 - tapa) / 2 / math.tan(math.rad(FOV / 2)) * 1.15)
-	local mitad = lejosCierre * math.tan(math.rad(FOV / 2)) * (1 - 2 * tapa)
+	-- entre el borde de arriba y las tarjetas deben caber desde la placa más baja (queda 4.25 más cerca) hasta la hormiga de en medio alzada
+	local T, libre = math.tan(math.rad(FOV / 2)), 1 - 2 * tapa
+	local lejosCierre = math.max(lejos, (14.8 + T * (1 + 4.25 * libre)) / (T * (1 + libre)))
+	local mitad = (lejosCierre - 4.25) * T * libre - 0.5
 	local general = toma(0, 8.5, lejos, 0, 6.4)
-	local cierre = toma(0, mitad + 2.6, lejosCierre, 0, mitad - 0.6)
+	local cierre = toma(0, mitad + 2.5, lejosCierre, 0, mitad + 2.5 - 2.5 * lejosCierre / (lejosCierre - 4.25))
 	local va = general
 	local ojo, mira = Vector3.new(0, 14, lejos + 5), Vector3.new(0, 5, 0)
 	local confeti, colorGana = 0, if g and g > 0 then Config.COLONIAS[g].brillo else CREMA
@@ -426,7 +428,7 @@ local function funcion()
 		end
 		-- la cifra va contando
 		if not curva(if grande then 0.7 else 0.45, function(k)
-			s.cifra.Text = ("%s %s"):format(tostring(math.floor(s.quien.cuanto * k + 0.5)):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", ""), p.unidad)
+			s.cifra.Text = ("%s %s"):format(tostring(math.floor(s.quien.cuanto * k + 0.5)):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", ""), if s.quien.cuanto == 1 and p.unidad == "kills" then "kill" else p.unidad)
 		end) then return end
 		if not salto then Sonidos.tocar("evolucionar") end
 		if grande then confeti = os.clock() + 9 end
