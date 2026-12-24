@@ -151,6 +151,8 @@ return {
 		return if d.Magnitude > 0.1 and d.Unit:Dot(A.mira(u)) > 0.6 then n * 0.75 else n
 	end,
 	alMorder = rehacer,
+	-- en la partida, crecer no le regresa el abdomen
+	alEvolucionar = function(A, u, antes) if antes.lleva then abdomen(A, u, antes.lleva) end end,
 	alMatar = function(A, u, _, opc) if opc.mordida then rehacer(A, u) end end, -- la mordida que mata también cuenta
 	poses = {
 		-- se encoge y tiembla cada vez más rápido hasta que truena

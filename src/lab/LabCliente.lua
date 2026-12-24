@@ -1,5 +1,5 @@
 -- LABORATORIO (se puede borrar entero). LocalScript en StarterPlayerScripts.
--- Menú de especies, botones de habilidades, poses y efectos de la zona de pruebas.
+-- Botones de habilidades, poses y efectos de las especies, y el menú de la zona de pruebas.
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local UIS = game:GetService("UserInputService")
@@ -10,7 +10,7 @@ local Config = require(RS:WaitForChild("Config"))
 local Sonidos = require(RS:WaitForChild("Sonidos"))
 local yo = Players.LocalPlayer
 while not yo:GetAttribute("Colonia") do yo:GetAttributeChangedSignal("Colonia"):Wait() end
-if not yo:GetAttribute("Pruebas") then return end
+local enPruebas = yo:GetAttribute("Pruebas") == true -- en la partida normal solo se usan los botones de habilidad, las poses y los efectos
 local R = RS:WaitForChild("Remotos")
 local Pide, Fx, Mover = R:WaitForChild("LabPide"), R:WaitForChild("LabFx"), R:WaitForChild("LabMover")
 
@@ -809,6 +809,7 @@ end
 local function redondo(o, r) crear("UICorner", { CornerRadius = UDim.new(0, r or 8) }, o) return o end
 local OSCURO, CAFE = Color3.fromRGB(28, 23, 20), Color3.fromRGB(70, 58, 50)
 local gui = crear("ScreenGui", { Name = "Laboratorio", ResetOnSpawn = false, DisplayOrder = 5 }, yo:WaitForChild("PlayerGui"))
+local soloPruebas = if enPruebas then gui else crear("ScreenGui", { Name = "LaboratorioMenu", ResetOnSpawn = false, Enabled = false }, yo.PlayerGui) -- los paneles de la zona
 local tactil = UIS.PreferredInput == Enum.PreferredInput.Touch
 local function boton(props, padre, alTocar)
 	local base = { BackgroundColor3 = CAFE, BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = BLANCO }
@@ -852,7 +853,8 @@ for n = 1, 2 do
 	end)
 	botones[n] = { b = b, t = t, borde = borde }
 end
-local recurso = redondo(crear("Frame", { Name = "Recurso", AnchorPoint = Vector2.new(1, if tactil then 0 else 1), Position = if tactil then UDim2.new(1, -16, 0, 8) else UDim2.new(1, -20, 1, -128), Size = UDim2.fromOffset(190, 22), BackgroundColor3 = OSCURO, BackgroundTransparency = 0.2, BorderSizePixel = 0, Visible = false }, gui))
+local abajo = tactil and not enPruebas -- en la partida, arriba a la derecha están los demás botones
+local recurso = redondo(crear("Frame", { Name = "Recurso", AnchorPoint = if abajo then Vector2.new(0.5, 1) else Vector2.new(1, if tactil then 0 else 1), Position = if abajo then UDim2.new(0.5, 0, 1, -104) elseif tactil then UDim2.new(1, -16, 0, 8) else UDim2.new(1, -20, 1, -128), Size = UDim2.fromOffset(190, 22), BackgroundColor3 = OSCURO, BackgroundTransparency = 0.2, BorderSizePixel = 0, Visible = false }, gui))
 local recursoBarra = redondo(crear("Frame", { Size = UDim2.fromScale(0, 1), BorderSizePixel = 0 }, recurso))
 local recursoTexto = letra({ Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 13, ZIndex = 3 }, recurso)
 
@@ -861,7 +863,7 @@ local zafarBarra = redondo(crear("Frame", { Size = UDim2.fromScale(0, 1), Backgr
 local zafarTexto = letra({ Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 16, ZIndex = 3 }, zafar)
 
 -- panel chico de la izquierda
-local caja = redondo(crear("ScrollingFrame", { Name = "Caja", Position = UDim2.fromOffset(14, 50), Size = UDim2.fromOffset(212, 100), CanvasSize = UDim2.new(), ScrollBarThickness = 4, ScrollingDirection = Enum.ScrollingDirection.Y, BackgroundColor3 = OSCURO, BackgroundTransparency = 0.15, BorderSizePixel = 0 }, gui), 10)
+local caja = redondo(crear("ScrollingFrame", { Name = "Caja", Position = UDim2.fromOffset(14, 50), Size = UDim2.fromOffset(212, 100), CanvasSize = UDim2.new(), ScrollBarThickness = 4, ScrollingDirection = Enum.ScrollingDirection.Y, BackgroundColor3 = OSCURO, BackgroundTransparency = 0.15, BorderSizePixel = 0 }, soloPruebas), 10)
 crear("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 10), PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }, caja)
 local listaCaja = crear("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, caja)
 local ALTO = if tactil then 36 else 28 -- para el dedo, más altos
@@ -900,7 +902,7 @@ end
 local dano = letra({ LayoutOrder = sigue(), Size = UDim2.new(1, 0, 0, 18), TextSize = 13, TextColor3 = Color3.fromRGB(255, 160, 130), Text = "" }, caja)
 -- en pantallas chicas el panel empieza cerrado, para no tapar el juego, y se recorre con el dedo
 local chico, abierta = false, true
-local atajos = crear("Frame", { Name = "Atajos", Position = UDim2.fromOffset(14, 6), Size = UDim2.fromOffset(230, 38), BackgroundTransparency = 1, Visible = false }, gui)
+local atajos = crear("Frame", { Name = "Atajos", Position = UDim2.fromOffset(14, 6), Size = UDim2.fromOffset(230, 38), BackgroundTransparency = 1, Visible = false }, soloPruebas)
 local function acomodar()
 	local alto = gui.AbsoluteSize.Y
 	local cabe = listaCaja.AbsoluteContentSize.Y + 20
@@ -927,7 +929,7 @@ gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajustar)
 listaCaja:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(acomodar)
 
 ---------------------------------------------------------------- menú grande de especies
-menu = redondo(crear("Frame", { Name = "MenuEspecies", Visible = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0.94, 0, 0.9, 0), BackgroundColor3 = OSCURO, BackgroundTransparency = 0, BorderSizePixel = 0, ZIndex = 20, Active = true }, gui), 14)
+menu = redondo(crear("Frame", { Name = "MenuEspecies", Visible = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0.94, 0, 0.9, 0), BackgroundColor3 = OSCURO, BackgroundTransparency = 0, BorderSizePixel = 0, ZIndex = 20, Active = true }, soloPruebas), 14)
 crear("UISizeConstraint", { MaxSize = Vector2.new(1120, 680) }, menu)
 letra({ Position = UDim2.fromOffset(18, 12), Size = UDim2.new(0.6, 0, 0, 28), Text = "ESPECIES  ·  " .. #orden, Font = Enum.Font.GothamBold, TextSize = 21, ZIndex = 21 }, menu)
 boton({ Name = "Cerrar", Text = "X", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 10), Size = UDim2.fromOffset(38, 32), ZIndex = 22, TextSize = 17 }, menu, function() menu.Visible = false end)
@@ -1051,7 +1053,7 @@ UIS.InputBegan:Connect(function(i, procesado)
 	if procesado then return end
 	if i.KeyCode == Enum.KeyCode.E or i.KeyCode == Enum.KeyCode.ButtonL2 then apretar(1, i)
 	elseif i.KeyCode == Enum.KeyCode.F or i.KeyCode == Enum.KeyCode.ButtonL1 then apretar(2, i)
-	elseif i.KeyCode == Enum.KeyCode.M then menu.Visible = not menu.Visible end
+	elseif enPruebas and i.KeyCode == Enum.KeyCode.M then menu.Visible = not menu.Visible end
 end)
 
 -- refresco
@@ -1066,7 +1068,8 @@ task.spawn(function()
 		end
 		for n, x in botones do
 			local h = e and e.habilidades and e.habilidades[n]
-			x.b.Visible = h ~= nil and not menu.Visible
+			if h and h.soloPartida and (enPruebas or forma < h.desde) then h = nil end
+			x.b.Visible = h ~= nil and not menu.Visible and (enPruebas or (yo.Character ~= nil and RS:GetAttribute("Fase") ~= "fin"))
 			if h then
 				local desde = h.desde or n + 1
 				local falta = (yo:GetAttribute("LabEspera" .. n) or 0) - workspace:GetServerTimeNow()

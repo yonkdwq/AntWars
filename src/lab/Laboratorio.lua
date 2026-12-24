@@ -1,6 +1,6 @@
 -- LABORATORIO (se puede borrar entero). ModuleScript en ServerScriptService.
--- Zona de pruebas: arena, muñecos, especies y sus habilidades. Nada de esto toca la partida normal:
--- todo lo que hace revisa que la hormiga sea del laboratorio (u.lab).
+-- Zona de pruebas: arena, muñecos, especies y sus habilidades. También mueve las especies de la
+-- partida normal. u.lab dice de cuál es cada una: true = zona de pruebas, "partida" = la partida. Nunca se tocan entre sí.
 -- Las especies viven en src/lab/especies y usan la tabla A de aquí. Guía: src/lab/LEEME.md
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
@@ -79,10 +79,16 @@ function A.mira(u)
 end
 function A.plano(v) return v * PLANO end
 function A.suelo(p)
-	local t = workspace:Raycast(p + Vector3.new(0, 25, 0), Vector3.new(0, -80, 0), P.rayoSuelo)
-	return if t then t.Position else Vector3.new(p.X, C.Y, p.Z)
+	-- bajo tierra hay techo: se busca el piso desde abajo de él, no desde la superficie
+	local techo = workspace:Raycast(p + Vector3.new(0, 0.5, 0), Vector3.new(0, 25, 0), P.rayoSuelo)
+	local desde = if techo then techo.Position - Vector3.new(0, 0.2, 0) else p + Vector3.new(0, 25, 0)
+	local t = workspace:Raycast(desde, Vector3.new(0, -80, 0), P.rayoSuelo)
+	return if t then t.Position else p
 end
-function A.pies(u) return A.suelo(u.raiz.Position - Vector3.new(0, 24, 0)) end
+function A.pies(u)
+	local t = workspace:Raycast(u.raiz.Position, Vector3.new(0, -40, 0), P.rayoSuelo)
+	return if t then t.Position else u.raiz.Position - Vector3.new(0, 2 * A.escala(u), 0)
+end
 function A.frente(u, dist, lado)
 	local m = A.mira(u)
 	return A.suelo(u.raiz.Position + m * dist + Vector3.new(-m.Z, 0, m.X) * (lado or 0))
@@ -92,10 +98,12 @@ A.azar = rng
 local function buscar(u, pos, radio, mismas, yo)
 	local lista = {}
 	for _, v in P.unidades do
-		if v.lab and (v.colonia == u.colonia) == mismas and (yo or v ~= u) and A.viva(v) and not v.adorno then
+		if v.lab == u.lab and (v.colonia == u.colonia) == mismas and (yo or v ~= u) and A.viva(v) and not v.adorno then
 			local d = (v.raiz.Position - pos) * Vector3.new(1, 0.6, 1)
 			local dist = d.Magnitude - A.radio(v) * 0.8
-			if dist < radio then table.insert(lista, { v, dist }) end
+			-- en la partida hay paredes y pisos: nada los atraviesa
+			local libre = dist < radio and (u.lab == true or v == u or d.Magnitude < 4 or not workspace:Raycast(pos + Vector3.new(0, 1.5, 0), v.raiz.Position - pos - Vector3.new(0, 1.5, 0), P.rayoSuelo))
+			if libre then table.insert(lista, { v, dist }) end
 		end
 	end
 	table.sort(lista, function(a, b) return a[2] < b[2] end)
@@ -191,6 +199,7 @@ function A.presa(u) return valor(u, "paralizada") or valor(u, "aturdida") or val
 
 local function aplicarPaso(u)
 	if not u.raiz.Parent then return end
+	if u.reina then return end
 	local v = u.f.velocidad * (u.paso or 1) * (1 + math.max(valor(u, "rapida") or 0, valor(u, "cazando") or 0)) * (1 - math.min(0.9, valor(u, "lenta") or 0)) * (1 - (valor(u, "pesada") or 0))
 	v = valor(u, "rodando") or v
 	if A.presa(u) or valor(u, "plantada") then v = 0 end
@@ -198,6 +207,7 @@ local function aplicarPaso(u)
 	-- con 0, Roblox esconde el botón de saltar en celular. Cargada lo necesita para zafarse, y PlatformStand no la deja brincar
 	u.hum.JumpHeight = if v == 0 and not valor(u, "agarrada") then 0 else 9 * (u.especie.salto or 1)
 end
+Lab.paso = aplicarPaso
 local function anunciar(u)
 	local t = {}
 	for n in u.estados do table.insert(t, n) end
@@ -227,6 +237,7 @@ function A.estado(u, n, segs, cuanto, de)
 	if not u.lab or not A.viva(u) then return false end
 	if MALOS[n] and u.fija and not u.reina then return false end -- a los pulgones solo los matan los golpes
 	if MALOS[n] and de ~= u then
+		if u.modelo:FindFirstChildOfClass("ForceField") then return false end -- acaba de nacer
 		if valor(u, "inmune") or (DUROS[n] and quieta(u)) or (de and de.raiz and tapada(u, de.raiz.Position)) then return false end
 		if DUROS[n] then -- lo que una se hace sola (aturdirse al fallar) ni se evita ni da inmunidad
 			if ahora() < (u.duroHasta or 0) then return false end
@@ -255,7 +266,7 @@ local function rastrear(u)
 	local va, mejor = u.raiz.AssemblyLinearVelocity * PLANO, 0
 	if va.Magnitude < 2 then return end
 	for _, v in P.unidades do
-		local marca = v.lab and v.colonia ~= u.colonia and A.viva(v) and valor(v, "rastreada")
+		local marca = v.lab == u.lab and v.colonia ~= u.colonia and A.viva(v) and valor(v, "rastreada")
 		if marca and marca > mejor then
 			local d = (v.raiz.Position - u.raiz.Position) * PLANO
 			-- para empezar tiene que ir más derecha que para seguir: así no se prende y apaga en las curvas
@@ -316,7 +327,7 @@ end
 -- la otra hormiga con la que está encimada, o nil
 local function encimada(u)
 	for _, v in P.unidades do
-		if v ~= u and v.lab and not v.muerta and v.raiz.Parent then
+		if v ~= u and v.lab == u.lab and not v.muerta and v.raiz.Parent then
 			local d = v.raiz.Position - u.raiz.Position
 			if math.abs(d.Y) < 3 * (A.escala(u) + A.escala(v)) and (d * PLANO).Magnitude < 1.5 * (A.radio(u) + A.radio(v)) then return v end
 		end
@@ -373,7 +384,7 @@ local function medir(j, n)
 end
 
 function A.curar(de, v, n, etiqueta)
-	if not A.viva(v) then return 0 end
+	if not A.viva(v) or (v.lab ~= true and v.reina) or v.tipo == "estatua" then return 0 end -- en la partida, a la reina no la curan las habilidades
 	local antes = v.hum.Health
 	v.hum.Health = math.min(v.hum.MaxHealth, antes + n)
 	local r = v.hum.Health - antes
@@ -392,7 +403,7 @@ end
 -- opc: mordida, tic (daño por segundo), perfora (ignora armadura y escudo), empuje (0 = no empuja), fijo (no llama a alRecibir)
 function Lab.danar(a, v, n, etiqueta, opc)
 	opc = opc or {}
-	if not v.lab or not A.viva(v) or v.adorno or not P.jugando() then return 0 end
+	if not v.lab or v.lab ~= a.lab or not A.viva(v) or v.adorno or not P.jugando() then return 0 end
 	if v.modelo:FindFirstChildOfClass("ForceField") or valor(v, "inmune") then return 0 end
 	if opc.mordida and a.forma and v.forma then
 		n *= 1 + Config.BONO_CHICA * math.max(0, v.forma - a.forma)
@@ -410,6 +421,7 @@ function Lab.danar(a, v, n, etiqueta, opc)
 	end
 	n *= 1 + (valor(v, "marcada") or 0)
 	if v.reina and not opc.mordida then n *= AJUSTES.danoReina end
+	if v.lab == "partida" then n = P.ajustarDano(a, v, n, opc) end
 	if opc.mordida then n = gancho(a, "antesDeMorder", v, n, opc) or n end
 	if not opc.perfora then n *= 1 - math.min(0.85, valor(v, "armadura") or 0) end
 	if not opc.fijo and not opc.tic then n = gancho(v, "alRecibir", a, n, opc) or n end
@@ -427,13 +439,14 @@ function Lab.danar(a, v, n, etiqueta, opc)
 	local quien = a.amo or a
 	local total = n + bloqueado
 	if quien.jugador then
-		medir(quien.jugador, total)
+		if quien.lab == true then medir(quien.jugador, total) end
 		if v.guerra then quien.enGuerra = ahora() + 15 end
 	end
 	if a.estados and not opc.tic then A.quitar(a, "invisible") end -- atacar te descubre
 	if n > 0 then v.hum.Health -= n end
-	local clavada = quieta(v) or v.agarre ~= nil or valor(v, "rodando") ~= nil -- el golpe no la mueve
+	local clavada = quieta(v) or v.tipo == "bicho" or v.agarre ~= nil or valor(v, "rodando") ~= nil -- el golpe no la mueve
 	P.Golpe:FireAllClients(v.modelo, math.max(1, math.floor(total)), quien.jugador, if opc.tic or opc.empuje == 0 or clavada or not a.raiz.Parent then nil else a.raiz.Position, if bloqueado >= total then "ESCUDO" else etiqueta or false)
+	if v.lab == "partida" then P.alDanar(a, v, n, opc) end
 	if v.hum.Health <= 0 then
 		Lab.soltarTodo(v) -- antes de que el cuerpo se ancle, o deja clavada a quien la cargaba
 		P.alMorir(v)
@@ -669,7 +682,7 @@ function A.bloque(o)
 	p.Size, p.CFrame, p.Color = o.tam, o.cf, o.color or Color3.fromRGB(120, 85, 55)
 	p.Material, p.Transparency = o.material or Enum.Material.SmoothPlastic, o.alfa or 0
 	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
-	p.Parent = zona
+	p.Parent = zona or workspace.Mundo
 	game.Debris:AddItem(p, o.dura or 6)
 	return p
 end
@@ -696,12 +709,25 @@ local function vestir(u, forma)
 	u.modelo:SetAttribute("Pose", nil)
 	u.modelo:SetAttribute("Escondida", nil) -- si cambió de especie estando invisible
 	Cuerpos.agrupar(u.modelo, u.colonia, forma)
-	u.estados, u.mem, u.esperas, u.zafe, u.duroHasta = {}, {}, {}, nil, nil
+	local antes = u.mem
+	u.estados, u.mem, u.zafe, u.duroHasta = {}, {}, nil, nil
+	if u.lab == true or not u.esperas then u.esperas = {} end -- en la partida, evolucionar no regresa la habilidad
 	if u.jugador then u.jugador:SetAttribute("LabZafar", nil) end
 	u.hum.MaxHealth = u.f.vida
 	u.hum.Health = u.f.vida
 	anunciar(u)
 	gancho(u, "alNacer")
+	if antes and u.lab == "partida" then gancho(u, "alEvolucionar", antes) end
+end
+-- bot de la partida normal
+function Lab.vestirBot(u, id, forma)
+	u.especie = Especies[id]
+	vestir(u, forma)
+end
+-- lo mínimo para que las habilidades la puedan tocar. "registrar" lo pone en todas las de la partida
+function Lab.alistar(u)
+	u.lab, u.estados, u.mem, u.serie = "partida", {}, {}, 0
+	u.especie, u.f = {}, { velocidad = 16, alcance = 8, espera = 1, dano = 10 }
 end
 
 local function crear(datos, pos, especie, forma, mira)
@@ -780,7 +806,7 @@ function A.recargar(u, n, segs)
 end
 -- la aguijoneada en curva ya encontró a quién. true si la especie decide qué pasa
 function Lab.alPicar(u, v)
-	if not u.lab or not u.especie.alPicar then return false end
+	if not u.lab or not u.especie or not u.especie.alPicar then return false end
 	gancho(u, "alPicar", v)
 	return true
 end
@@ -801,6 +827,7 @@ end
 function Lab.usar(u, n)
 	local h = u.especie.habilidades and u.especie.habilidades[n]
 	if not h or not A.viva(u) or not P.jugando() or u.forma < (h.desde or n + 1) then return false end
+	if h.soloPartida and u.lab ~= "partida" then return false end
 	if h.repite and valor(u, h.repite.estado) then u.repetida = true return true end -- segundo toque: la habilidad decide qué hace
 	if ahora() < (u.esperas[n] or 0) or valor(u, "aturdida") or valor(u, "silenciada") or valor(u, "agarrada") or ahora() < (u.usando or 0) then return false end
 	if h.mueve and A.presa(u) then return false end -- atrapada no se escapa con su habilidad: tiene que zafarse
@@ -836,7 +863,7 @@ local function blancoDe(u)
 	local mejor, menor
 	local guerra = u.guerra or (u.amo and u.amo.guerra)
 	for _, v in P.unidades do
-		if v.lab and v.colonia ~= u.colonia and A.viva(v) and not v.adorno and (v.jugador or v.cria or v.ia == "pelea" or (u.amo and v.ia)) then
+		if v.lab == true and v.colonia ~= u.colonia and A.viva(v) and not v.adorno and (v.jugador or v.cria or v.ia == "pelea" or (u.amo and v.ia)) then
 			local d = (v.raiz.Position - u.raiz.Position).Magnitude
 			if valor(v, "invisible") and d > 10 then continue end
 			if guerra and v.jugador and ahora() > (v.enGuerra or 0) then continue end -- a quien solo mira la batalla no la tocan
@@ -855,6 +882,26 @@ local function morderNPC(u, v)
 	end)
 end
 
+-- usa la habilidad que le sirva contra u.blanco, que está a "libre" studs. true si usó alguna
+local function intentar(u, libre)
+	for n, h in u.especie.habilidades or {} do
+		local cerca = h.rango or u.f.alcance
+		if not h.soloPartida and u.forma >= (h.desde or n + 1) and libre < cerca and ahora() > (u.pausaHab or 0) and (not h.cuando or h.cuando(A, u)) and Lab.usar(u, n) then
+			u.pausaHab = ahora() + rng:NextNumber(1.2, 2.5)
+			return true
+		end
+	end
+	return false
+end
+-- bot de la partida normal
+function Lab.intentar(u, libre)
+	local ok, r = pcall(intentar, u, libre)
+	if not ok then warn("LAB bot: " .. tostring(r)) end
+	return ok and r
+end
+-- true si ahorita no manda en su cuerpo: aturdida, o va por el aire
+function Lab.fuera(u) return valor(u, "aturdida") ~= nil or ahora() < (u.movidaHasta or 0) end
+
 local function pelear(u)
 	local v, dist = blancoDe(u)
 	u.blanco = v
@@ -867,15 +914,7 @@ local function pelear(u)
 		return
 	end
 	local libre = dist - A.radio(v)
-	if not u.cria or u.usa then
-		for n, h in u.especie.habilidades or {} do
-			local cerca = h.rango or u.f.alcance
-			if u.forma >= (h.desde or n + 1) and libre < cerca and ahora() > (u.pausaHab or 0) and (not h.cuando or h.cuando(A, u)) and Lab.usar(u, n) then
-				u.pausaHab = ahora() + rng:NextNumber(1.2, 2.5)
-				return
-			end
-		end
-	end
+	if (not u.cria or u.usa) and intentar(u, libre) then return end
 	local d = (v.raiz.Position - u.raiz.Position) * PLANO
 	if u.especie.lejos and libre < u.especie.lejos * 0.6 and d.Magnitude > 0.1 and not u.cria and (u.esperas[1] or 0) < ahora() + 3 then
 		u.hum:MoveTo(u.raiz.Position - d.Unit * 10) -- las que atacan de lejos guardan distancia
@@ -1144,13 +1183,13 @@ function Lab.vestirJugador(jugador, u, forma)
 	-- Roblox mete un script que cura sola a la jugadora: aquí estorba para medir peleas (para eso está "Curarme")
 	local cura = u.modelo:FindFirstChild("Health")
 	if cura and cura:IsA("Script") then cura:Destroy() end
-	u.lab = true
+	if u.prueba then u.lab = true end
 	u.especie = Especies[jugador:GetAttribute("Especie") or "Solenopsis"] or Especies[orden[1]]
 	jugador:SetAttribute("Forma", forma)
 	jugador:SetAttribute("Especie", u.especie.id)
 	jugador:SetAttribute("LabRecurso", nil)
 	jugador:SetAttribute("LabCuenta", nil)
-	for n = 1, 2 do jugador:SetAttribute("LabEspera" .. n, 0) end
+	for n = 1, 2 do if u.prueba or not u.esperas then jugador:SetAttribute("LabEspera" .. n, 0) end end
 	for _, x in u.crias or {} do if A.viva(x) then x.muerta = true x.modelo:Destroy() end end
 	u.crias = nil
 	vestir(u, forma)
@@ -1202,7 +1241,7 @@ local function cambiarBando(jugador, u)
 end
 local function pedir(jugador, que, v)
 	local u = jugador.Character and P.unidades[jugador.Character]
-	if not u or not u.prueba or not P.jugando() then return end
+	if not u or not P.jugando() or not (u.prueba or que == "habilidad" or que == "soltar" or que == "zafar") then return end
 	local forma = type(v) == "number" and table.find({ 1, 2, 3, 4 }, v) ~= nil
 	if que == "habilidad" and (v == 1 or v == 2) then Lab.usar(u, v)
 	elseif que == "soltar" then Lab.soltar(u)
@@ -1278,7 +1317,7 @@ local function latido()
 		if cambio then anunciar(u) end
 		if u.zafe and not u.jugador then zafar(u, AJUSTES.clicsBot * 0.1) end
 		-- las bots heridas también saben picar la gota que les ofrecen
-		if not u.jugador and not u.fija and ahora() > (u.sorbo or 0) and u.hum.Health < u.hum.MaxHealth * 0.9 then
+		if u.lab == true and not u.jugador and not u.fija and ahora() > (u.sorbo or 0) and u.hum.Health < u.hum.MaxHealth * 0.9 then
 			u.sorbo = ahora() + 0.6
 			for _, v in A.aliadas(u, u.raiz.Position, u.f.alcance + 8) do
 				if v.mem.bolita then
@@ -1295,7 +1334,7 @@ local function latido()
 		end
 		if u.costal and ahora() - (u.golpes[u.ultimo or 0] or 0) > 4 then u.hum.Health = u.hum.MaxHealth end
 		if u.ia == "vuelve" and not u.costal and not u.herida and u.ultimo and ahora() - (u.golpes[u.ultimo] or 0) > 6 then u.hum.Health = u.hum.MaxHealth end
-		if u.herida and u.hum.Health >= u.hum.MaxHealth * 0.98 and not u.volverHerir then
+		if u.lab == true and u.herida and u.hum.Health >= u.hum.MaxHealth * 0.98 and not u.volverHerir then
 			u.volverHerir = true
 			task.delay(5, function()
 				u.volverHerir = nil
@@ -1318,24 +1357,35 @@ function Lab.iniciar(puente)
 	P = puente
 	local efectos
 	Pide, efectos, Mover = P.remoto("LabPide"), P.remoto("LabFx"), P.remoto("LabMover")
-	-- los efectos solo le llegan a quien está en la zona: quien juega la partida normal ni se entera
-	Fx = { FireAllClients = function(_, ...)
+	-- los efectos solo le llegan a quien está cerca
+	Fx = { FireAllClients = function(_, nombre, p)
+		local q = if nombre == "propio" then p.p else p
+		local m = q.modelo or q.a or q.sigue
+		local r = typeof(m) == "Instance" and m:FindFirstChild("HumanoidRootPart")
+		local pos = if r then r.Position else q.pos or q.desde
 		for _, j in Players:GetPlayers() do
-			if j:GetAttribute("Pruebas") then efectos:FireClient(j, ...) end
+			local suya = j.Character and j.Character:FindFirstChild("HumanoidRootPart")
+			if typeof(pos) ~= "Vector3" or (suya and (suya.Position - pos).Magnitude < 260) then efectos:FireClient(j, nombre, p) end
 		end
 	end }
+	-- una figura de cada una, para que la pantalla de escoger las enseñe
+	local figuras = Instance.new("Folder")
+	figuras.Name = "Figuras"
+	for _, x in Config.JUGABLES do
+		local ok, m = pcall(Vestidor.figura, Especies[x.id], 3, 1, CFrame.new(), figuras, Config.COLONIAS[1].color)
+		if ok then m.Name = x.id else warn("LAB figura " .. x.id .. ": " .. tostring(m)) end
+	end
+	figuras.Parent = RS
 	Pide.OnServerEvent:Connect(pedir)
 	RS.Remotos.Morder.OnServerEvent:Connect(function(jugador)
 		local u = jugador.Character and P.unidades[jugador.Character]
-		if u and u.prueba and P.jugando() and despierta(u) then task.delay(Config.CIERRE, probar, u) end
+		if u and u.lab and P.jugando() and despierta(u) then task.delay(Config.CIERRE, probar, u) end
 	end)
 	task.spawn(function()
 		while true do
 			task.wait(0.1)
-			if zona then
-				local ok, e = pcall(latido)
-				if not ok then warn("LAB latido: " .. tostring(e)) end
-			end
+			local ok, e = pcall(latido)
+			if not ok then warn("LAB latido: " .. tostring(e)) end
 		end
 	end)
 end

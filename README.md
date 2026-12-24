@@ -52,7 +52,7 @@ explicable en una frase corta.
 | ADN por dañar a la reina, victoria y reinicio de ronda | Probado |
 | Morir baja una forma y reapareces a los 3 s | Probado |
 | Bots, bichos neutrales y reina que se defiende | Funcionan; falta balance |
-| Fin por tiempo (30 min, oscurece y aclara poco a poco cada 5 min) | Probado con una partida corta; el desempate por bajas falta |
+| Fin por tiempo (18 min, oscurece y aclara poco a poco cada 3 min) | Probado con una partida corta; el desempate por bajas falta |
 | Botones de celular y control | Programados, sin probar |
 | Partida con 2 o más jugadores reales | Sin probar |
 

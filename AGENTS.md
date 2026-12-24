@@ -32,6 +32,8 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Nidos.lua` | Script, ServerScriptService | Adorno de los hormigueros: entrada, rampa, raíces, cama de la reina. Nada choca |
 | `Crias.lua` | Script, ServerScriptService | Montones de huevos, larvas y capullos en la cría y junto a la reina (lista `MONTONES`) |
 | `mapas/` | ModuleScripts, ReplicatedStorage.Mapas | Un archivo por mapa distinto al clásico. Se escoge en Studio con las casillas de `ReplicatedStorage.ElegirMapa`; en el juego, con el botón MAPA; los servidores normales usan `Config.MAPA`. Ver [src/mapas/LEEME.md](src/mapas/LEEME.md) |
+| `ElegirHormiga.lua` | ModuleScript, ReplicatedStorage | Tarjetas para escoger especie; las usan `Equipo` y `Renacer` |
+| `Sacrificio.lua` | ModuleScript, ServerScriptService | Cephalotes Supermajor: se hace piedra y tapa el túnel de la araña de su nido |
 | `CambioMapa.lua` | Script, ServerScriptService | Botón MAPA: revisa que lo pida quien creó el juego y manda a todos a un servidor nuevo con ese mapa |
 | `SelectorMapa.lua` | LocalScript, StarterPlayerScripts | El botón MAPA, su menú y el letrero de cambio |
 | `lab/` | Ver [src/lab/LEEME.md](src/lab/LEEME.md) | Zona de pruebas de especies. Provisional. `Config.PRUEBAS.paraTodos`: `true` le sale a todos, `false` solo a quien creó el juego (o en Studio) |
@@ -52,10 +54,10 @@ RemoteEvents en `ReplicatedStorage.Remotos`, creados por `Servidor.lua`:
 | `Morder` | cliente a servidor | ninguno |
 | `Evolucionar` | cliente a servidor | ninguno |
 | `Cavar`, `Poner` | cliente a servidor | `Vector3`, centro del cubo. El servidor los ignora con `Config.EXCAVAR = false` |
-| `Elegir` | cliente a servidor | 1 o 2, la colonia. Solo cuenta la primera vez y si hay lugar |
+| `Elegir` | cliente a servidor | 1 o 2, la colonia, y la especie (`Config.JUGABLES`) o `true` para la zona de pruebas. Solo cuenta la primera vez y si hay lugar |
 | `CambiarMapa` | cliente a servidor | nombre del mapa (`Config.MAPAS`). Solo cuenta si lo pide quien creó el juego |
-| `Murio` | servidor a cliente | nombre de quien mató (o nil), ADN que regresa, segundos de espera |
-| `Renacer` | cliente a servidor | forma de 1 a 4. Solo cuenta mientras espera y si le alcanza. Sin elegir no renace |
+| `Murio` | servidor a cliente | nombre de quien mató (o nil), ADN que regresa, segundos de espera, si fue sacrificio |
+| `Renacer` | cliente a servidor | forma de 1 a 4 (o nil) y especie. Solo cuenta mientras espera y si le alcanza. Sin elegir no renace |
 | `Aviso` | servidor a cliente | texto, `Color3` |
 | `LabPide`, `LabFx`, `LabMover` | zona de pruebas | menú (cliente a servidor), efectos y empujones (servidor a cliente) |
 | `Golpe` | servidor a cliente | modelo, cantidad, jugador que pegó (o nil), `Vector3` de quien pegó, si fue por la espalda |

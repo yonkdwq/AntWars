@@ -5,7 +5,8 @@ local Config = require(RS.Config)
 local Cuerpos = require(script.Parent.Cuerpos)
 local Mundo = require(script.Parent.Mundo)
 local Tierra = require(script.Parent.Tierra)
-local Lab = require(script.Parent.Laboratorio) -- LAB: la zona de pruebas. Para quitarla, borra src/lab y lo que diga LAB
+local Lab = require(script.Parent.Laboratorio) -- especies y habilidades, de la partida y de la zona de pruebas
+local Sacrificio = require(script.Parent.Sacrificio)
 
 Players.CharacterAutoLoads = false
 
@@ -89,6 +90,7 @@ local function registrar(modelo, datos)
 	datos.raiz = modelo.HumanoidRootPart
 	datos.golpes = {}
 	datos.proxima = 0
+	if not datos.lab and not datos.prueba then Lab.alistar(datos) end
 	unidades[modelo] = datos
 	modelo:SetAttribute("Colonia", datos.colonia)
 	modelo:SetAttribute("Tipo", datos.tipo)
@@ -102,7 +104,7 @@ local terminar
 
 -- el cuerpo cae donde murió: ni sale volando ni estorba el paso
 local function tumbar(u)
-	if u.tipo == "reina" or not u.raiz.Parent then return end
+	if u.tipo == "reina" or u.tipo == "estatua" or not u.raiz.Parent then return end
 	local s = u.modelo:GetAttribute("Escala") or 1
 	local t = workspace:Raycast(u.raiz.Position, Vector3.new(0, -40, 0), rayoSuelo)
 	u.raiz.Anchored = true
@@ -124,9 +126,9 @@ local function alMorir(u)
 	Lab.alMorir(u) -- LAB
 	if u.forma and not u.prueba and u.tipo ~= "maniqui" and u.ultimo and bajas[u.ultimo.colonia] then bajas[u.ultimo.colonia] += 1 end
 	local asesino = u.ultimo and u.ultimo.jugador
-	local valor = if u.tipo == "bicho" then u.valor elseif u.forma then Config.ADN_MATAR[u.forma] else Config.ADN_REINA
+	local valor = if u.valor then u.valor elseif u.forma then Config.ADN_MATAR[u.forma] else Config.ADN_REINA
 	local reina = reinas[3 - u.colonia]
-	if asesino and u.tipo ~= "bicho" and u.tipo ~= "reina" and reina and (reina.raiz.Position - u.raiz.Position).Magnitude < 60 then valor += Config.ADN_DEFENSA end
+	if asesino and u.forma and reina and (reina.raiz.Position - u.raiz.Position).Magnitude < 60 then valor += Config.ADN_DEFENSA end
 	if asesino and asesino.Parent and (u.tipo == "bot" or u.tipo == "jugador") and not u.prueba then asesino.leaderstats.Bajas.Value += 1 end
 	for quien, cuando in u.golpes do
 		if quien.jugador and quien.jugador.Parent and os.clock() - cuando < 15 then
@@ -148,36 +150,18 @@ local function alMorir(u)
 	if u.tipo == "reina" then terminar(3 - u.colonia, "¡La reina enemiga murió!") end
 end
 
--- se queda clavada un instante, pero puede morder. Luego nadie la paraliza durante un rato
-local function paralizar(u)
-	if u.lab then Lab.paralizar(u, Config.AGUIJON.paraliza) return end -- LAB
-	local A, ahora = Config.AGUIJON, os.clock()
-	if u.tipo == "reina" or u.muerta or u.hum.Health <= 0 or ahora < (u.inmuneHasta or 0) then return end
-	u.inmuneHasta = ahora + A.paraliza + A.inmune
-	local antes, salto = u.hum.WalkSpeed, u.hum.JumpHeight
-	u.hum.WalkSpeed, u.hum.JumpHeight = 0, 0
-	u.modelo:SetAttribute("Paralizada", true)
-	if u.jugador then Aviso:FireClient(u.jugador, "¡Te paralizaron!", Color3.fromRGB(200, 160, 255)) end
-	task.delay(A.paraliza, function()
-		if not u.modelo.Parent then return end
-		if u.hum.WalkSpeed == 0 then u.hum.WalkSpeed = antes end -- si evolucionó mientras tanto, ya trae la suya
-		u.hum.JumpHeight = salto
-		u.modelo:SetAttribute("Paralizada", nil)
-	end)
-end
-
+-- todo golpe pasa por Laboratorio, que sabe de escudos, armaduras y especies; lo de la partida se agrega aquí
 local function danar(atacante, victima, cantidad, aguijon, deLado)
-	if victima.lab ~= atacante.lab then return end -- LAB: la zona de pruebas y la partida no se tocan, aunque alguien haga trampa para llegar de una a la otra
-	if victima.lab then -- LAB
-		if aguijon and Lab.alPicar(atacante, victima) then return end
-		Lab.danar(atacante, victima, cantidad, if aguijon then "AGUIJÓN" else nil, { mordida = not aguijon, deLado = deLado })
-		if aguijon and atacante.forma >= 4 then paralizar(victima) end
-		return
-	end
-	if victima.muerta or victima.hum.Health <= 0 or not jugando then return end
-	if victima.modelo:FindFirstChildOfClass("ForceField") then return end
-	if aguijon and victima.tipo == "reina" then cantidad = Config.FORMAS[atacante.forma].dano end -- a la reina, lo mismo que una mordida
-	if victima.tipo == "reina" and atacante.tipo == "bot" then
+	if victima.lab ~= atacante.lab then return end -- la zona de pruebas y la partida no se tocan, aunque alguien haga trampa para llegar de una a la otra
+	if aguijon and Lab.alPicar(atacante, victima) then return end
+	Lab.danar(atacante, victima, cantidad, if aguijon then "AGUIJÓN" else nil, { mordida = not aguijon, deLado = deLado })
+	if aguijon and atacante.forma >= 4 then Lab.paralizar(victima, Config.AGUIJON.paraliza) end
+end
+-- antes de que entre: cuánto cambia el daño por ser de la partida
+local function ajustarDano(atacante, victima, cantidad, opc)
+	if atacante.tipo ~= "bot" then return cantidad end
+	if not opc.mordida then cantidad *= Config.BOT.habilidad end
+	if victima.tipo == "reina" then
 		-- solas la van desgastando; con una persona de su lado empujan de verdad
 		local apoyo = false
 		for _, j in Players:GetPlayers() do
@@ -186,42 +170,22 @@ local function danar(atacante, victima, cantidad, aguijon, deLado)
 		end
 		cantidad *= if apoyo then Config.BOT.apoyo else Config.BOT.reina
 	end
-	-- las chicas muerden donde duele, y atacar por atrás premia moverse
-	local espalda = false
-	if victima.forma and atacante.forma then
-		cantidad *= 1 + Config.BONO_CHICA * math.max(0, victima.forma - atacante.forma)
-		if atacante.jugador and not aguijon then
-			local d = (victima.raiz.Position - atacante.raiz.Position) * Vector3.new(1, 0, 1)
-			espalda = d.Magnitude > 0.1 and d.Unit:Dot(victima.raiz.CFrame.LookVector) > 0.5
-			if espalda then cantidad *= Config.ESPALDA end
-		end
-	end
-	atacante.vistaHasta, victima.vistaHasta = os.clock() + 2, os.clock() + 2 -- pelear te descubre en el pasto
-	victima.golpes[atacante] = os.clock()
-	victima.ultimo, victima.herida = atacante, os.clock()
-	local vidaAntes = victima.hum.Health
-	victima.hum:TakeDamage(cantidad)
-	-- pelear siempre suma, aunque otro remate o te maten antes
-	if atacante.jugador and victima.tipo ~= "bicho" and victima.hum.Health < vidaAntes then darADN(atacante.jugador, Config.ADN_MORDIDA) end
-	Golpe:FireAllClients(victima.modelo, math.max(1, math.floor(cantidad)), atacante.jugador, atacante.raiz.Position, if aguijon then "AGUIJÓN" elseif espalda then "ESPALDA" else false)
-	if aguijon and atacante.forma >= 4 then paralizar(victima) end
-	-- empujón: a los NPC aquí; el de los jugadores lo aplica su propio cliente
-	if victima.tipo == "bot" and victima.hum.Health > 0 then
-		local d = victima.raiz.Position - atacante.raiz.Position
-		d = Vector3.new(d.X, 0, d.Z)
-		if d.Magnitude > 0.1 then
-			victima.raiz.AssemblyLinearVelocity = d.Unit * Config.EMPUJE / victima.modelo:GetAttribute("Escala") + Vector3.new(0, 12, 0)
-		end
+	return cantidad
+end
+-- después de que entró
+local function alDanar(atacante, victima, cantidad, opc)
+	victima.golpeada = os.clock()
+	if not opc.tic then
+		atacante.vistaHasta, victima.vistaHasta = os.clock() + 2, os.clock() + 2 -- pelear te descubre en el pasto
+		-- pelear siempre suma, aunque otro remate o te maten antes
+		if atacante.jugador and victima.tipo ~= "bicho" and victima.tipo ~= "estatua" and cantidad > 0 then darADN(atacante.jugador, Config.ADN_MORDIDA) end
 	end
 	if victima.tipo == "reina" and os.clock() - (victima.alerta or 0) > 12 then
 		victima.alerta = os.clock()
 		for _, j in Players:GetPlayers() do
-			if j:GetAttribute("Colonia") == victima.colonia then
-				Aviso:FireClient(j, "¡ATACAN A TU REINA!", Color3.fromRGB(255, 80, 70))
-			end
+			if coloniaDe(j) == victima.colonia then Aviso:FireClient(j, "¡ATACAN A TU REINA!", Color3.fromRGB(255, 80, 70)) end
 		end
 	end
-	if victima.hum.Health <= 0 then alMorir(victima) end
 end
 
 local function radio(u) return 1.6 * (u.modelo:GetAttribute("Escala") or 1) end
@@ -280,8 +244,8 @@ end
 
 Morder.OnServerEvent:Connect(function(jugador)
 	local u = jugador.Character and unidades[jugador.Character]
-	if not u or u.muerta or not jugando or os.clock() < u.proxima or (u.lab and not Lab.puedeMorder(u)) then return end
-	local f = u.f or Config.FORMAS[u.forma] -- LAB: u.f son los números de su especie
+	if not u or u.muerta or not jugando or os.clock() < u.proxima or not Lab.puedeMorder(u) then return end
+	local f = u.f -- los números de su especie
 	u.proxima = os.clock() + f.espera * 0.9
 	senalMordida(u)
 	-- el daño entra cuando se cierran las pinzas; se descuenta lo que tardó en llegar el clic
@@ -289,7 +253,7 @@ Morder.OnServerEvent:Connect(function(jugador)
 	if u.muerta or not jugando or u.hum.Health <= 0 or not u.raiz.Parent then return end
 	local blancos = {}
 	for _, otra in unidades do
-		if otra.colonia ~= u.colonia and not otra.muerta then
+		if otra.colonia ~= u.colonia and otra.lab == u.lab and not otra.muerta then
 			local desde, d = separacion(u, otra)
 			local dist = d.Magnitude - radio(otra)
 			if dist < f.alcance + Config.MARGEN_MORDIDA and Config.deFrente(u.raiz, d, f.escala, radio(otra), otra.tipo == "bicho") and despejado(desde, d) then
@@ -298,7 +262,7 @@ Morder.OnServerEvent:Connect(function(jugador)
 		end
 	end
 	if #blancos == 0 then -- primero las enemigas; la tierra solo si no hay nadie
-		if not u.lab then morderTierra(u) end -- LAB: desde la zona de pruebas no se abren las salidas de la partida
+		if not u.prueba then morderTierra(u) end -- LAB: desde la zona de pruebas no se abren las salidas de la partida
 		return
 	end
 	table.sort(blancos, function(a, b) return a.d < b.d end)
@@ -319,7 +283,7 @@ local function picar(u, descuento)
 	if u.muerta or not jugando or u.hum.Health <= 0 or not u.raiz.Parent then return end
 	local f, blanco, menor = Config.FORMAS[u.forma], nil, nil
 	for _, otra in unidades do
-		if otra.colonia ~= u.colonia and not otra.muerta and otra.raiz.Parent then
+		if otra.colonia ~= u.colonia and otra.lab == u.lab and not otra.muerta and otra.raiz.Parent then
 			local desde, d = separacion(u, otra)
 			local dist = d.Magnitude - radio(otra)
 			if dist < A.alcance[u.forma] + (if u.jugador then Config.MARGEN_MORDIDA else 0) and (not menor or dist < menor) and Config.deFrente(u.raiz, d, f.escala, radio(otra), otra.tipo == "bicho") and despejado(desde, d) then
@@ -331,7 +295,7 @@ local function picar(u, descuento)
 end
 Aguijon.OnServerEvent:Connect(function(jugador)
 	local u = jugador.Character and unidades[jugador.Character]
-	if not u or u.prueba or not Config.AGUIJON.enPartida then return end -- en la zona de pruebas se pide como habilidad
+	if not u or u.prueba or not Config.AGUIJON.enPartida then return end -- hoy el aguijón es la habilidad de la hormiga de fuego
 	picar(u, jugador:GetNetworkPing())
 end)
 
@@ -382,19 +346,32 @@ end)
 
 ---------------------------------------------------------------- jugadores
 local function aplicarForma(jugador, u, forma)
-	if u.prueba then Lab.vestirJugador(jugador, u, forma) return end -- LAB
-	local f = Config.FORMAS[forma]
-	u.forma = forma
-	jugador:SetAttribute("Forma", forma)
-	Cuerpos.vestir(u.modelo, "hormiga", forma, f.escala, Config.COLONIAS[u.colonia].color)
-	Cuerpos.agrupar(u.modelo, u.colonia, forma)
-	u.hum.WalkSpeed = f.velocidad
-	u.hum.MaxHealth = f.vida
-	u.hum.Health = f.vida
+	Lab.vestirJugador(jugador, u, forma)
+end
+
+-- cuántas personas de esa colonia traen esa especie. Cuenta también a las muertas: su lugar queda apartado
+local function cuantasTraen(c, id, menos)
+	local n = 0
+	for _, j in Players:GetPlayers() do
+		if j ~= menos and coloniaDe(j) == c and j:GetAttribute("Especie") == id then n += 1 end
+	end
+	return n
+end
+-- le pone esa especie si existe y queda lugar. Regresa si se pudo
+local function escoger(jugador, c, id)
+	for _, x in Config.JUGABLES do
+		if x.id == id and cuantasTraen(c, id, jugador) < Config.IGUALES then
+			jugador:SetAttribute("Especie", id)
+			return true
+		end
+	end
+	return false
 end
 
 local eleccion = setmetatable({}, { __mode = "k" }) -- [jugador] = forma con la que quiere renacer, o false si no ha elegido; solo existe mientras espera
-Renacer.OnServerEvent:Connect(function(jugador, forma)
+Renacer.OnServerEvent:Connect(function(jugador, forma, especie)
+	if eleccion[jugador] == nil and (jugando or not coloniaDe(jugador)) then return end -- entre partidas también se puede cambiar
+	if especie ~= nil and especie ~= jugador:GetAttribute("Especie") then escoger(jugador, coloniaDe(jugador), especie) end
 	if eleccion[jugador] == nil or not table.find({ 1, 2, 3, 4 }, forma) then return end
 	if jugador:GetAttribute("ADN") >= Config.precio(forma) then eleccion[jugador] = forma end
 end)
@@ -440,11 +417,11 @@ function aparecer(jugador)
 			return
 		end
 		-- pierde la forma, conserva su ADN y recupera parte de lo que gastó en ella
-		local r, regreso = ronda, Config.precio(u.forma) * Config.REGRESO
+		local r, regreso = ronda, Config.precio(u.forma) * (if u.sacrificio then Config.SACRIFICIO.regreso else Config.REGRESO)
 		jugador:SetAttribute("Forma", 1)
 		jugador:SetAttribute("ADN", math.min(Config.ADN_TOPE, jugador:GetAttribute("ADN") + regreso))
 		eleccion[jugador] = false
-		Murio:FireClient(jugador, u.ultimo and u.ultimo.nombre, regreso, Config.ESPERA_MUERTE)
+		Murio:FireClient(jugador, u.ultimo and u.ultimo.nombre, regreso, Config.ESPERA_MUERTE, u.sacrificio)
 		task.wait(Config.ESPERA_MUERTE)
 		-- nadie renace solo: se queda esperando hasta que elija. Si acaba la partida, nuevaRonda lo regresa
 		while not eleccion[jugador] and r == ronda and jugando and jugador.Parent do task.wait(0.1) end
@@ -507,7 +484,7 @@ local function entrar(jugador)
 	jugador:SetAttribute("PuedeProbar", Config.PRUEBAS.paraTodos or game:GetService("RunService"):IsStudio() or (game.CreatorType == Enum.CreatorType.User and jugador.UserId == game.CreatorId))
 end -- sin Colonia no aparece: la elige en la pantalla de Equipo
 
--- elige una sola vez, y solo si queda lugar
+-- elige una sola vez, y solo si queda lugar. "pruebas" es true para la zona de pruebas, o la especie con la que entra
 Elegir.OnServerEvent:Connect(function(jugador, c, pruebas)
 	if (c ~= 1 and c ~= 2) or jugador:GetAttribute("Colonia") or not jugador:GetAttribute("Forma") then return end
 	if pruebas == true then
@@ -529,6 +506,10 @@ Elegir.OnServerEvent:Connect(function(jugador, c, pruebas)
 		if coloniaDe(j) == c then n += 1 end
 	end
 	if n >= Config.HORMIGAS_POR_COLONIA then return end
+	if not escoger(jugador, c, pruebas) then
+		if pruebas ~= nil then return end -- alguien le ganó el lugar: que escoja otra
+		for _, x in Config.JUGABLES do if escoger(jugador, c, x.id) then break end end
+	end
 	jugador:SetAttribute("Colonia", c)
 	if jugando then aparecer(jugador) end
 end)
@@ -545,11 +526,14 @@ local function crearNPC(nombre, tipo, forma, escala, color, pos, datos)
 	return registrar(m, datos)
 end
 
--- LAB: lo que le presta el servidor a la zona de pruebas
+-- lo que le presta el servidor a las especies
 Lab.iniciar({
 	unidades = unidades, vivos = vivos, rayoSuelo = rayoSuelo, registrar = registrar, alMorir = alMorir, senalMordida = senalMordida,
 	picar = function(u) picar(u, 0) end, jugando = function() return jugando end, Golpe = Golpe, Aviso = Aviso, remoto = remoto,
+	ajustarDano = ajustarDano, alDanar = alDanar,
 })
+Lab.A.sacrificio = Sacrificio
+Sacrificio.iniciar({ unidades = unidades, vivos = vivos, registrar = registrar, alMorir = alMorir, Aviso = Aviso, Rompio = Rompio, A = Lab.A, coloniaDe = coloniaDe })
 -- true si hay alguien y todos están en la zona de pruebas: el mapa se queda sin bots y la partida se congela
 local function soloPruebas()
 	local hay = false
@@ -565,6 +549,7 @@ end
 local function crearReina(c)
 	local pos = Mundo.piso(c, Config.REINA.i, Config.REINA.k, Config.REINA.capa - 1) + Vector3.new(0, 4.5, 0)
 	local u = crearNPC("Reina", "reina", 2, 3, Config.COLONIAS[c].color, pos, { tipo = "reina", colonia = c, nombre = "la reina" })
+	u.reina, u.fija = true, true -- nada la mueve y las habilidades le hacen poco
 	u.raiz.CFrame = CFrame.lookAt(pos, pos + Vector3.new(0.3, 0, 1) * (if c == 1 then 1 else -1))
 	u.raiz.Anchored = true
 	u.frente = u.raiz.CFrame.LookVector
@@ -609,16 +594,24 @@ local function crearBot(c, r)
 	local avance = 1 - math.clamp((RS:GetAttribute("Tiempo") or Config.DURACION_PARTIDA) / Config.DURACION_PARTIDA, 0, 1)
 	local suerte = rng:NextNumber()
 	local forma = if suerte < 0.05 + avance * 0.3 then 3 elseif suerte < 0.4 + avance * 0.35 then 2 else 1
-	local f = Config.FORMAS[forma]
 	local a = Config.APARICIONES[dondeNacer(c)]
+	-- la especie que menos se ha visto en su colonia, contando personas y bots
+	local especie, menos = nil, math.huge
+	for _, x in Config.JUGABLES do
+		local n = cuantasTraen(c, x.id) + rng:NextNumber() * 0.9
+		for _, u in unidades do if u.tipo == "bot" and u.colonia == c and u.especie.id == x.id then n += 1 end end
+		if n < menos then especie, menos = x, n end
+	end
 	local pos = Mundo.piso(c, a.i + rng:NextNumber(-1, 1), a.k + rng:NextNumber(-1, 1), a.capa - 1) + Vector3.new(0, 3, 0)
-	local u = crearNPC("Bot", "hormiga", forma, f.escala, Config.COLONIAS[c].color, pos,
-		{ tipo = "bot", colonia = c, nombre = "una " .. f.nombre:lower(), forma = forma })
+	local u = crearNPC("Bot", "hormiga", forma, Config.FORMAS[forma].escala, Config.COLONIAS[c].color, pos,
+		{ tipo = "bot", colonia = c, nombre = "una " .. Config.FORMAS[forma].nombre:lower() .. " " .. (especie.de or especie.corto:lower()), forma = forma })
 	u.raiz:SetNetworkOwner(nil)
-	u.hum.WalkSpeed = f.velocidad - Config.BOT.lenta
-	u.hum.MaxHealth = f.vida * Config.BOT.vida
+	Lab.vestirBot(u, especie.id, forma)
+	u.f.velocidad -= Config.BOT.lenta
+	Lab.paso(u)
+	u.hum.MaxHealth = u.f.vida * Config.BOT.vida
 	u.hum.Health = u.hum.MaxHealth
-	u.dano = f.dano * Config.BOT.dano
+	u.dano = u.f.dano * Config.BOT.dano
 	u.lado = if rng:NextNumber() < 0.5 then -1 else 1 -- por dónde rodea
 	u.asalto = rng:NextNumber() < Config.BOT.asalto
 	u.ruta = elegirRuta(c)
@@ -671,6 +664,7 @@ local function crearBicho(r, clase, casa, otraCasa)
 	u.raiz:SetNetworkOwner(nil)
 	u.casa = casa
 	u.dano = b.dano
+	u.f.velocidad = b.velocidad
 	u.hum.WalkSpeed = b.velocidad
 	u.hum.MaxHealth = b.vida
 	u.hum.Health = b.vida
@@ -709,7 +703,7 @@ local function plano(v) return Vector3.new(v.X, 0, v.Z) end
 
 -- igual que las jugadoras: abre las pinzas y pega al cerrarlas, si el blanco sigue ahí
 local function morderNPC(u, blanco, espera, alcance, dano)
-	if os.clock() < u.proxima then return end
+	if os.clock() < u.proxima or not Lab.puedeMorder(u) then return end
 	u.proxima = os.clock() + espera
 	senalMordida(u)
 	task.delay(Config.CIERRE, function()
@@ -725,7 +719,7 @@ local function elegirBlanco(u)
 	local B, ahora = Config.BOT, os.clock()
 	local mejor, mejorD, mejorP
 	for _, otra in unidades do
-		if otra.colonia == u.colonia or otra.tipo == "bicho" or otra.lab or otra.muerta or otra.hum.Health <= 0 or not otra.raiz.Parent then continue end
+		if otra.colonia == u.colonia or otra.tipo == "bicho" or otra.tipo == "estatua" or otra.lab ~= u.lab or otra.muerta or otra.hum.Health <= 0 or not otra.raiz.Parent then continue end
 		if otra == u.ignora and ahora < u.ignoraHasta then continue end
 		if (otra.raiz.Position - u.raiz.Position).Magnitude > B.ayuda + 20 then continue end
 		local desde, d = separacion(u, otra)
@@ -814,12 +808,16 @@ end
 
 local function pensarBot(u)
 	local B, ahora = Config.BOT, os.clock()
-	local alcance = Config.FORMAS[u.forma].alcance
+	local alcance = u.f.alcance
 	local vida = u.hum.Health / u.hum.MaxHealth
 	-- ya dentro del nido enemigo no hay regreso: pelea hasta el final
-	if u.herida then u.herida = vida < B.sana else u.herida = vida < B.herida and u.punto < #u.ruta - 1 and not (u.asalto and u.punto > 4) end
+	if u.huye then u.huye = vida < B.sana else u.huye = vida < B.herida and u.punto < #u.ruta - 1 and not (u.asalto and u.punto > 4) end
 	local blanco, dist = elegirBlanco(u)
 	if blanco ~= u.blanco then u.blanco, u.blancoDesde = blanco, ahora end
+	if blanco and Lab.intentar(u, dist) then
+		u.progreso, u.blancoDesde = ahora, ahora
+		return
+	end
 	if blanco and dist < alcance * 0.8 then
 		-- la tiene a tiro: muerde, aunque vaya de regreso
 		u.progreso, u.blancoDesde = ahora, ahora
@@ -831,11 +829,11 @@ local function pensarBot(u)
 			u.hum:MoveTo(blanco.raiz.Position - CFrame.Angles(0, u.lado * 0.8, 0) * d.Unit * cerca)
 		else
 			u.hum:MoveTo(u.raiz.Position + d.Unit * 0.1)
-			morderNPC(u, blanco, 0.9, alcance)
+			morderNPC(u, blanco, math.max(0.9, u.f.espera), alcance)
 		end
 		return
 	end
-	if blanco and not u.herida then
+	if blanco and not u.huye then
 		if ahora - u.blancoDesde > B.cansancio then
 			u.ignora, u.ignoraHasta = blanco, ahora + 5 -- no la alcanza: sigue su camino
 		else
@@ -873,7 +871,7 @@ local function pensarBot(u)
 		return
 	end
 	-- "punto" es el lugar de la ruta al que va. De regreso la recorre al revés, hasta su reina
-	local vuelve = u.herida or (not u.asalto and tocaDefender(u, reina))
+	local vuelve = u.huye or (not u.asalto and tocaDefender(u, reina))
 	if vuelve ~= (u.vuelve or false) then
 		u.punto = math.clamp(u.punto + (if vuelve then -1 else 1), if vuelve then 0 else 1, #ruta)
 		u.vuelve, u.mejorD, u.progreso = vuelve, nil, ahora
@@ -1118,7 +1116,7 @@ Players.PlayerRemoving:Connect(function(jugador)
 			u.muerta = true
 			unidades[modelo] = nil
 			modelo:Destroy() -- antes de soltar: así ya no le toca nada a quien se va
-			if u.lab then Lab.soltarTodo(u) end -- LAB
+			Lab.soltarTodo(u)
 		end
 	end
 end)
@@ -1137,7 +1135,7 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
 				u.raiz.CFrame *= CFrame.Angles(0, math.clamp(falta, -tope, tope), 0)
 			end
 		end
-		if (u.tipo == "bot" or u.tipo == "bicho") and u.raiz.Parent and u.hum.Health > 0 and u.hum.WalkSpeed > 0 then
+		if (u.tipo == "bot" or u.tipo == "bicho") and u.raiz.Parent and u.hum.Health > 0 and u.hum.WalkSpeed > 0 and not Lab.fuera(u) then
 			local dir = plano(u.hum.WalkToPoint - u.raiz.Position) -- con MoveTo, MoveDirection queda en cero
 			if dir.Magnitude > 1 then
 				local s = u.modelo:GetAttribute("Escala")
@@ -1165,6 +1163,7 @@ task.spawn(function()
 							u.modelo:SetAttribute("Escondida", si)
 						end
 					end
+					if u.lab == "partida" and not u.jugador and Lab.fuera(u) then continue end
 					if u.tipo == "bot" then pensarBot(u)
 					elseif u.tipo == "maniqui" then -- LAB: si una especie falla, que no deje sin cerebro a las bots de la partida
 						local ok, e = pcall(Lab.pensar, u)
@@ -1199,11 +1198,12 @@ while true do
 				u.avisoEstrecho = os.clock() + 6
 				Aviso:FireClient(u.jugador, "Muy estrecho para una Supermajor", Color3.fromRGB(255, 180, 120))
 			end
-			if u.forma and u.tipo ~= "maniqui" then
+			if u.forma and u.lab == "partida" then
 				local vida = u.hum.Health
-				if vida < (u.vidaAntes or vida) - 0.01 then u.herida = os.clock() end -- venga de donde venga el golpe
-				local cura = vida > 0 and vida < u.hum.MaxHealth and enNido(u.raiz.Position, u.colonia) and os.clock() - (u.herida or -99) > Config.CURA_ESPERA
-				if cura then u.hum.Health = math.min(u.hum.MaxHealth, vida + u.hum.MaxHealth * Config.CURA) end
+				if vida < (u.vidaAntes or vida) - 0.01 then u.golpeada = os.clock() end -- venga de donde venga el golpe
+				local calma = vida > 0 and vida < u.hum.MaxHealth and os.clock() - (u.golpeada or -99) > Config.CURA_ESPERA
+				local cura = calma and enNido(u.raiz.Position, u.colonia)
+				if cura or (calma and u.jugador) then u.hum.Health = math.min(u.hum.MaxHealth, vida + u.hum.MaxHealth * (if cura then Config.CURA else 0.01)) end -- afuera apenas
 				u.vidaAntes = u.hum.Health
 				if u.modelo:GetAttribute("Curando") ~= (cura or nil) then u.modelo:SetAttribute("Curando", cura or nil) end
 			end
@@ -1215,7 +1215,11 @@ while true do
 		end
 	else
 		for c = 1, 2 do RS:SetAttribute("Reina" .. c, math.max(0, reinas[c].hum.Health) / Config.VIDA_REINA) end
-		task.wait(8)
+		for n = Config.ENTRE_PARTIDAS, 1, -1 do
+			RS:SetAttribute("Siguiente", n)
+			task.wait(1)
+		end
+		RS:SetAttribute("Siguiente", nil)
 		nuevaRonda()
 	end
 end

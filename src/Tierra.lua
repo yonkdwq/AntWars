@@ -12,6 +12,7 @@ local LOMA, HONDA = Color3.fromHex("9A6E4A"), Color3.fromHex("7E5839") -- rellen
 
 local Tierra = {}
 local grupos = {}
+local pasos = {} -- [colonia] = marco del paso estrecho: en el piso, viendo hacia la despensa
 local estrechos = {} -- centros de los pasos donde no cabe una Supermajor
 
 local op = OverlapParams.new()
@@ -200,6 +201,7 @@ function Tierra.armar(jugadoras)
 		local e, luego = en(T.tunel.estrecho), en(T.tunel.sale)
 		local suelo = piso(e)
 		local m = CFrame.lookAt(suelo, suelo + plano(luego - e))
+		pasos[c] = m
 		for _, q in huecos(m, 3, 2, 18, 3, 24) do
 			if math.abs(q.X) > 5 or q.Y > 7.5 then
 				local tono = Color3.fromRGB(104, 92, 82):Lerp(Color3.fromRGB(70, 58, 50), azar:NextNumber())
@@ -281,6 +283,7 @@ function Tierra.limpiarTelarana()
 	end
 end
 
+function Tierra.paso(c) return pasos[c] end
 function Tierra.enEstrecho(pos)
 	for _, e in estrechos do
 		if (e - pos).Magnitude < 12 then return true end

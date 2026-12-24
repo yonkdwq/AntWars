@@ -1,10 +1,11 @@
 -- Todos los números de balance viven aquí. Cambia esto para probar.
 local Config = {}
 
-Config.DURACION_PARTIDA = 1800 -- segundos (30 minutos: tres ciclos completos de día y noche)
+Config.DURACION_PARTIDA = 1080 -- segundos (18 minutos: tres ciclos completos de día y noche)
+Config.ENTRE_PARTIDAS = 20 -- segundos con el resultado y la cuenta regresiva, antes de que empiece la otra
 -- Cielo.lua: cada "dia" segundos anochece, y la noche dura "noche". Todo lo que cambia entre los dos va aquí
 Config.CIELO = {
-	ciclo = 600, -- segundos de un mediodía al siguiente: oscurece durante la mitad y aclara la otra mitad, sin saltos
+	ciclo = 360, -- segundos de un mediodía al siguiente: oscurece durante la mitad y aclara la otra mitad, sin saltos
 	deDia = { lejos = Color3.fromRGB(104, 128, 150), hora = 14.2, sol = 2, afuera = Color3.fromRGB(150, 148, 144), niebla = 0.5, bruma = 3, aire = Color3.fromRGB(212, 206, 192), fondo = Color3.fromRGB(178, 170, 152), tinte = Color3.fromRGB(255, 251, 244) },
 	deNoche = { lejos = Color3.fromRGB(26, 40, 84), hora = 24, sol = 1.3, afuera = Color3.fromRGB(112, 126, 170), niebla = 0.42, bruma = 2.3, aire = Color3.fromRGB(98, 108, 138), fondo = Color3.fromRGB(70, 80, 112), tinte = Color3.fromRGB(240, 243, 255) },
 	adentro = Color3.fromRGB(158, 148, 138), -- luz pareja de nidos y cuevas; no cambia de noche
@@ -22,6 +23,7 @@ Config.BOT = {
 	vida = 0.85, dano = 0.8, lenta = 4, -- contra una jugadora de su forma: parte de la vida y del daño, y studs por segundo de menos
 	reina = 0.25, apoyo = 0.6, -- parte de su daño que le hacen a la reina: solas, y con una persona de su colonia cerca
 	renace = 6, -- segundos extra que tarda en volver: da tiempo a que un ataque sirva de algo
+	habilidad = 0.7, -- parte del daño de sus habilidades
 	cansancio = 7, -- segundos persiguiendo a alguien sin morderla antes de dejarla ir
 }
 -- presas. Cada una vive en su zona: si te alejas, deja de seguirte y regresa
@@ -89,6 +91,21 @@ Config.PRUEBAS = { centro = Vector3.new(2500, 200, 2500), lado = 480, paraTodos 
 for _, id in { "Solenopsis", "Pheidole", "Cephalotes", "Odontomachus", "Colobopsis", "Myrmecocystus", "Camponotus", "Polyrhachis", "Paraponera", "Eciton", "Formica", "Oecophylla", "Atta", "Lasius", "Carebara" } do
 	Config.PRUEBAS.enJuego[id] = true
 end
+
+-- las que se pueden escoger en la partida normal, en el orden en que salen, y qué hace cada una en pocas palabras
+Config.JUGABLES = {
+	{ id = "Solenopsis", corto = "Fuego", de = "de fuego", hace = "Pica con su aguijón. Si picas tres veces a la misma, cada piquete quema más." },
+	{ id = "Pheidole", corto = "Cabezona", hace = "Se lanza de cabeza y avienta a quien tope. Si falla, se queda clavada." },
+	{ id = "Colobopsis", corto = "Explosiva", hace = "Se infla y truena. Luego hay que morder para volver a llenar el abdomen." },
+	{ id = "Atta", corto = "Cortadora", hace = "Se tapa con una hoja y, desde Major, pone un huerto que cura a su equipo." },
+	{ id = "Oecophylla", corto = "Tejedora", hace = "Lanza seda de lejos y frena a la que atrape." },
+	{ id = "Paraponera", corto = "Bala", hace = "Deja presionado para cargar un aguijonazo durísimo." },
+	{ id = "Polyrhachis", corto = "Espinosa", hace = "Se hace bola y rueda contra las demás." },
+	{ id = "Cephalotes", corto = "Tortuga", hace = "Tapa el paso con la cabeza. La Supermajor puede sacrificarse y cerrar el túnel de la araña." },
+}
+Config.IGUALES = 3 -- cuántas de la misma especie caben por colonia. Las bots se quitan para dejarle lugar a una persona
+-- sacrificio de la Cephalotes: queda hecha piedra tapando el túnel de la araña de su nido
+Config.SACRIFICIO = { tarda = 2.5, vida = 170, regreso = 0.5, cerca = 26, crece = 2.6 }
 
 -- ADN que cuesta llegar a una forma desde obrera
 function Config.precio(forma)

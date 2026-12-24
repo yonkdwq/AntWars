@@ -8,6 +8,7 @@ local CollectionService = game:GetService("CollectionService")
 local StarterGui = game:GetService("StarterGui")
 
 local Config = require(RS:WaitForChild("Config"))
+local ElegirHormiga = require(RS:WaitForChild("ElegirHormiga"))
 local Sonidos = require(RS:WaitForChild("Sonidos"))
 local R = RS:WaitForChild("Remotos")
 local yo = Players.LocalPlayer
@@ -126,6 +127,10 @@ do
 	end
 end
 local formaTexto = texto({ Position = UDim2.new(0.5, 0, 1, -76), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(300, 24), TextSize = 20 })
+local function especieCorta()
+	for _, x in Config.JUGABLES do if x.id == yo:GetAttribute("Especie") then return x.corto:upper() .. "  ·  " end end
+	return nil
+end
 local tierraTexto = texto({ Position = UDim2.new(0.5, 162, 1, -16), AnchorPoint = Vector2.new(0, 1), Size = UDim2.fromOffset(120, 22), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(225, 180, 130) })
 tierraTexto.Visible = Config.EXCAVAR
 local botonEvo = redondo(crear("TextButton", { Name = "Evolucionar", Position = UDim2.new(0.5, 0, 1, -106), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(260, 40),
@@ -138,6 +143,7 @@ crear("UIListLayout", { HorizontalAlignment = Enum.HorizontalAlignment.Center, P
 
 local motivo = texto({ Name = "Motivo", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(0, -8, 0, 0), Size = UDim2.fromOffset(170, 20), Text = "", TextSize = 12, Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = Color3.fromRGB(215, 190, 245), TextTransparency = 1 }, adnFondo)
 local motivoVez = 0
+local adnMotivo, adnMotivoHasta = "", 0
 R.Aviso.OnClientEvent:Connect(function(t, color)
 	if yo:GetAttribute("Pruebas") and not t:find("^¡Te ") then return end -- en la zona de pruebas no importa la partida
 	for _, s in SUENAN do
@@ -146,6 +152,10 @@ R.Aviso.OnClientEvent:Connect(function(t, color)
 	if t:sub(1, 1) == "+" then -- de dónde salió tu ADN: chiquito, junto a su barra, uno a la vez
 		motivoVez += 1
 		local vez = motivoVez
+		if soloTactil then -- a los lados están el joystick y MORDER: va adentro de la barra
+			adnMotivo, adnMotivoHasta = t, os.clock() + 1.6
+			return
+		end
 		motivo.Text, motivo.TextTransparency, motivo.TextStrokeTransparency = t, 0.1, 0.6
 		task.wait(1.6)
 		if vez == motivoVez then TweenService:Create(motivo, TweenInfo.new(0.4), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play() end
@@ -176,10 +186,21 @@ for c, col in Config.COLONIAS do
 end
 
 -- resultado al terminar la partida
-local final = redondo(crear("Frame", { Name = "Final", Visible = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.new(0.9, 0, 0, 190), BackgroundColor3 = Color3.fromRGB(28, 23, 20), BackgroundTransparency = 0.1, BorderSizePixel = 0, ZIndex = 30 }), 12)
-crear("UISizeConstraint", { MaxSize = Vector2.new(400, 190) }, final)
-local finalTitulo = texto({ Size = UDim2.new(1, 0, 0, 56), TextSize = 32, ZIndex = 31 }, final)
-local finalLista = texto({ Position = UDim2.fromOffset(0, 58), Size = UDim2.new(1, 0, 0, 120), TextSize = 16, Font = Enum.Font.GothamMedium, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 31 }, final)
+local final = redondo(crear("Frame", { Name = "Final", Visible = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0.94, 0, 0, 296), BackgroundColor3 = Color3.fromRGB(28, 23, 20), BackgroundTransparency = 0.1, BorderSizePixel = 0, ZIndex = 30 }), 12)
+crear("UISizeConstraint", { MaxSize = Vector2.new(620, 296) }, final)
+local finalTitulo = texto({ Position = UDim2.fromOffset(0, 6), Size = UDim2.new(1, 0, 0, 38), TextSize = 30, ZIndex = 31 }, final)
+local finalLista = texto({ Position = UDim2.fromOffset(0, 48), Size = UDim2.new(1, 0, 0, 78), TextSize = 15, Font = Enum.Font.GothamMedium, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 31 }, final)
+texto({ Text = "¿Cambias de hormiga para la que sigue?", Position = UDim2.fromOffset(0, 132), Size = UDim2.new(1, 0, 0, 18), TextSize = 13, Font = Enum.Font.GothamMedium, ZIndex = 31 }, final)
+local finalHormigas
+finalHormigas = ElegirHormiga.crear(final, { Position = UDim2.fromOffset(14, 154), Size = UDim2.new(1, -22, 0, 92) }, { columnas = 8, z = 31, alTocar = function(id) R.Renacer:FireServer(nil, id) end })
+local finalCuenta = texto({ Position = UDim2.fromOffset(0, 254), Size = UDim2.new(1, 0, 0, 34), TextSize = 20, TextColor3 = Color3.fromRGB(255, 215, 90), ZIndex = 31 }, final)
+RS:GetAttributeChangedSignal("Siguiente"):Connect(function()
+	local n = RS:GetAttribute("Siguiente")
+	finalCuenta.Text = if n then "La siguiente partida empieza en " .. n else ""
+	finalCuenta.TextSize = if n and n <= 5 then 26 else 20
+	if n and n <= 5 and final.Visible then Sonidos.tocar("aviso") end
+	if final.Visible then finalHormigas.pintar(yo:GetAttribute("Colonia")) end
+end)
 RS:GetAttributeChangedSignal("Fase"):Connect(function()
 	if RS:GetAttribute("Fase") ~= "fin" or yo:GetAttribute("Pruebas") then final.Visible = false return end
 	task.wait(0.3) -- a que lleguen la ganadora y el marcador
@@ -195,8 +216,9 @@ RS:GetAttributeChangedSignal("Fase"):Connect(function()
 	table.sort(lista, function(a, b) return a.bajas > b.bajas or (a.bajas == b.bajas and a.adn > b.adn) end)
 	local filas = { "Las más OP de la partida" }
 	for n = 1, math.min(3, #lista) do table.insert(filas, ("%d.  %s   ·   %d bajas   ·   %d ADN"):format(n, lista[n].nombre, lista[n].bajas, lista[n].adn)) end
-	table.insert(filas, "Otra partida en unos segundos…")
 	finalLista.Text = table.concat(filas, "\n")
+	finalHormigas.elegida = yo:GetAttribute("Especie")
+	finalHormigas.pintar(yo:GetAttribute("Colonia"))
 	final.Visible = true
 end)
 
@@ -386,8 +408,8 @@ end)
 
 if soloTactil then
 	ayuda.Visible = false
-	-- arriba de MORDER, para no tapar a tu hormiga en pantallas chicas
-	botonEvo.AnchorPoint, botonEvo.Position, botonEvo.Size, botonEvo.TextSize = Vector2.new(1, 1), UDim2.new(1, -10, 1, -124), UDim2.fromOffset(200, 38), 13
+	-- arriba de las habilidades, para no tapar a tu hormiga en pantallas chicas
+	botonEvo.AnchorPoint, botonEvo.Position, botonEvo.Size, botonEvo.TextSize = Vector2.new(1, 1), UDim2.new(1, -10, 1, -208), UDim2.fromOffset(200, 38), 13
 	local function boton(t, pos, tam, alBajar, alSubir)
 		local b = redondo(crear("TextButton", { Text = t, Position = pos, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(tam, tam), BackgroundColor3 = Color3.fromRGB(30, 26, 24), BackgroundTransparency = 0.35, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 14 }), 99)
 		b.InputBegan:Connect(alBajar)
@@ -408,7 +430,7 @@ if soloTactil then
 		local corre = if math.min(gui.AbsoluteSize.X, gui.AbsoluteSize.Y) > 500 then 80 else 0
 		morderBoton.Position = UDim2.new(1, -100 - corre, 1, -30)
 		aguijon.boton.Position = UDim2.new(1, -194 - corre, 1, -30)
-		botonEvo.Position = UDim2.new(1, if corre > 0 then -180 else -10, 1, -124)
+		botonEvo.Position = UDim2.new(1, if corre > 0 then -180 else -10, 1, -208)
 		if ponerBoton then ponerBoton.Position = UDim2.new(1, -196 - corre, 1, -30) end
 		-- con la pantalla parada no caben al centro: las barras se recorren a la izquierda de MORDER
 		local ancho = gui.AbsoluteSize.X
@@ -641,7 +663,7 @@ function arana.pata(d, lado, i)
 	local k = math.clamp((t - CAE + 0.15 - (orden * 3 % 8) * 0.13) / 0.5, 0, 1)
 	k = k * k * (3 - 2 * k)
 	local tic = if t < 3.6 then math.max(0, math.sin(t * 9 + orden * 2.3) - 0.75) * (3.6 - t) * 0.35 else 0 -- últimos espasmos
-	return CFrame.Angles(0, -lado * (i - 2.5) * 0.35 * k, lado * (0.45 * (1 - k) - (1.15 - tic) * k))
+	return CFrame.Angles(0, -lado * (i - 2.5) * 0.35 * k, lado * (0.45 * (1 - k) - (1.5 - tic) * k))
 end
 function arana.giro(d, m)
 	local t = os.clock() - d.murio
@@ -666,7 +688,7 @@ function arana.alto(d, s)
 	if t < VOLTEA then return 0.35 * s * math.sin(t / VOLTEA * math.pi / 2) end
 	local k = math.clamp((t - VOLTEA) / (CAE - VOLTEA), 0, 1)
 	local bote = if t > CAE and t < CAE + 0.3 then math.sin((t - CAE) / 0.3 * math.pi) * 0.25 * s else 0
-	return 0.35 * s + 1.0 * s * k + 1.3 * s * math.sin(k * math.pi) + bote -- boca arriba queda más alta: descansa en el lomo
+	return 0.35 * s + 1.25 * s * k + 1.3 * s * math.sin(k * math.pi) + bote -- boca arriba queda más alta: descansa en el lomo
 end
 
 -- crucecitas verdes sobre quien se está curando en su nido
@@ -876,7 +898,7 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	tierraTexto.Text = "Tierra " .. (yo:GetAttribute("Tierra") or 0) .. "/" .. Config.TIERRA_MAXIMA
 	local forma, adn = yo:GetAttribute("Forma") or 1, yo:GetAttribute("ADN") or 0
 	local f, sig = Config.FORMAS[forma], Config.FORMAS[forma + 1]
-	formaTexto.Text = f.nombre:upper() .. (if yo.Character and yo.Character:GetAttribute("Escondida") then "  ·  ESCONDIDA" else "")
+	formaTexto.Text = (especieCorta() or "") .. f.nombre:upper() .. (if yo.Character and yo.Character:GetAttribute("Escondida") then "  ·  ESCONDIDA" else "")
 	formaTexto.TextColor3 = miColor()
 	if sig then
 		adnBarra.Size = UDim2.fromScale(math.min(1, adn / sig.costo), 1)
@@ -887,6 +909,7 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 		adnTexto.Text = ("ADN %d  ·  FORMA MÁXIMA"):format(math.floor(adn))
 	end
 	if adn >= Config.ADN_TOPE then adnTexto.Text = ("ADN %d  ·  LLENO"):format(Config.ADN_TOPE) end
+	if os.clock() < adnMotivoHasta then adnTexto.Text = adnMotivo end
 	local _, h = miCuerpo()
 	botonEvo.Visible = sig ~= nil and adn >= sig.costo and h ~= nil and not (soloTactil and yo:GetAttribute("Pruebas")) -- LAB: en celular quedaba encimado con la habilidad; ahí la forma se cambia en el panel
 	if botonEvo.Visible then brilloEvo.Transparency = 0.45 + 0.45 * math.sin(os.clock() * 5) end -- moverlo escondido redibujaba toda la interfaz
