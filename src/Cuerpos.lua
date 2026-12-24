@@ -10,10 +10,13 @@ local Cuerpos = {}
 local GRUPO = "Hormigas"
 PhysicsService:RegisterCollisionGroup(GRUPO)
 PhysicsService:CollisionGroupSetCollidable(GRUPO, GRUPO, false)
+PhysicsService:RegisterCollisionGroup("Muerta") -- ver Cuerpos.soltar
+for _, g in { "Muerta", "Default", GRUPO } do PhysicsService:CollisionGroupSetCollidable("Muerta", g, false) end
 -- pasos estrechos: solo detienen a Supermajors (grupos "Grande")
 PhysicsService:RegisterCollisionGroup("Estrecho")
 PhysicsService:CollisionGroupSetCollidable("Estrecho", GRUPO, false)
 PhysicsService:CollisionGroupSetCollidable("Estrecho", "Default", false)
+PhysicsService:CollisionGroupSetCollidable("Estrecho", "Muerta", false)
 -- Insectos sólidos: cada quien choca con el casco de los demás, menos con el de su propia colonia (se taparían los túneles).
 -- Cuerpo = lo que camina y toca el mapa; Casco = caja invisible del tamaño del modelo, que no toca el mapa.
 -- El número es la colonia; 0 son los bichos.
@@ -26,6 +29,7 @@ for i, a in PROPIOS do
 		PhysicsService:CollisionGroupSetCollidable(a, b, choca)
 	end
 	PhysicsService:CollisionGroupSetCollidable(a, GRUPO, false)
+	PhysicsService:CollisionGroupSetCollidable(a, "Muerta", false)
 	PhysicsService:CollisionGroupSetCollidable(a, "Estrecho", a:sub(1, 6) == "Grande")
 	if a:sub(1, 5) == "Casco" then PhysicsService:CollisionGroupSetCollidable(a, "Default", false) end
 end
@@ -133,7 +137,17 @@ local function ponerCasco(modelo, raiz, piezas, s)
 end
 
 -- a quién le choca este cuerpo. colonia 0 = bicho. Hay que llamarla cada vez que se viste
+-- una muerta no estorba a nadie: su grupo no choca con nada, ni con el piso (el servidor la deja anclada).
+-- Quitarle CanCollide no basta: Humanoid lo vuelve a prender al morir
+function Cuerpos.soltar(modelo)
+	modelo:SetAttribute("SinChoque", true)
+	for _, p in modelo:GetDescendants() do
+		if p:IsA("BasePart") then p.CollisionGroup, p.CanCollide, p.CanQuery, p.CanTouch = "Muerta", false, false, false end
+	end
+end
+
 function Cuerpos.agrupar(modelo, colonia, forma)
+	if modelo:GetAttribute("SinChoque") then return end
 	local cuerpo = (if colonia > 0 and (forma or 1) >= 4 then "Grande" else "Cuerpo") .. colonia
 	for _, n in { "HumanoidRootPart", "UpperTorso" } do modelo[n].CollisionGroup = cuerpo end
 	local c = modelo:FindFirstChild("Casco")

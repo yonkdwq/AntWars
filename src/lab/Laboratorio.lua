@@ -317,6 +317,7 @@ local function controlar(u, v, segs)
 end
 -- mientras atraviesa a las demás hormigas solo la paran los muros
 function A.colar(u, si)
+	if u.muerta then return end -- murió a medio brinco: su cuerpo ya no choca y así se queda
 	if si then
 		for _, n in { "HumanoidRootPart", "UpperTorso" } do u.modelo[n].CollisionGroup = "Cuerpo0" end
 	else

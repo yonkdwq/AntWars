@@ -141,10 +141,7 @@ local function tumbar(u)
 	local s = u.modelo:GetAttribute("Escala") or 1
 	local t = workspace:Raycast(u.raiz.Position, Vector3.new(0, -40, 0), rayoSuelo)
 	u.raiz.Anchored = true
-	for _, n in { "HumanoidRootPart", "UpperTorso", "Casco" } do
-		local p = u.modelo:FindFirstChild(n)
-		if p then p.CanCollide = false end
-	end
+	Cuerpos.soltar(u.modelo)
 	if t then
 		local baja = u.raiz.Position.Y - t.Position.Y - s
 		game:GetService("TweenService"):Create(u.raiz, TweenInfo.new(math.clamp(baja / 40, 0.15, 0.6), Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = u.raiz.CFrame - Vector3.new(0, baja, 0) }):Play()
