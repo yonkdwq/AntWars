@@ -79,13 +79,15 @@ function Cine.ver(colonia, vivo)
 	local quieta, fovAntes = camara.CFrame, camara.FieldOfView
 
 	-- letreros flotantes fuera: tamaño cero, porque Cliente los prende y apaga a cada rato
-	local letreros = {}
-	for _, g in workspace:GetDescendants() do
-		if g:IsA("BillboardGui") then
-			table.insert(letreros, { g, g.Size })
+	local letreros = {} -- [letrero] = su tamaño
+	local function callar(g)
+		if g:IsA("BillboardGui") and not letreros[g] then
+			letreros[g] = g.Size
 			g.Size = UDim2.new()
 		end
 	end
+	for _, g in workspace:GetDescendants() do callar(g) end
+	local nuevos = workspace.DescendantAdded:Connect(function(g) if g:IsA("BillboardGui") then task.defer(callar, g) end end)
 
 	-- cada toma se acerca si hay una pared en medio
 	local paredes = RaycastParams.new()
@@ -119,12 +121,13 @@ function Cine.ver(colonia, vivo)
 		end
 	end
 
+	local repaso = 0 -- alguna puede nacer a media escena
 	local inicio, entro, tiembla, cayo, crujio = os.clock(), false, 0, false, false
 	local vuelta = RunService.RenderStepped:Connect(function(dt)
 		local t = os.clock() - inicio
 		segundo = pelicula(t)
-		if not entro and t >= C.entra then
-			entro = true
+		if t >= C.entra and t >= repaso then
+			entro, repaso = true, t + 0.2
 			for _, q in tomas do velar(q) end
 		end
 		if not crujio and segundo >= PISO then
@@ -159,7 +162,8 @@ function Cine.ver(colonia, vivo)
 		Cine.soltar = function() end
 		vuelta:Disconnect()
 		Cine.activa, segundo = false, C.pelicula[#C.pelicula][2] -- el cuerpo se queda como cayó
-		for _, l in letreros do l[1].Size = l[2] end
+		nuevos:Disconnect()
+		for g, tam in letreros do g.Size = tam end
 		for m, v in veladas do
 			for _, p in v.partes do p.LocalTransparencyModifier = 0 end
 			if v.contorno and m.Parent then v.contorno.Parent = m end

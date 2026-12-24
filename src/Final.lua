@@ -284,6 +284,10 @@ local function funcion()
 	-- murió una reina: primero se le ve caer, se cierra la pantalla y el resultado sale sobre la tierra
 	local caida = RS:GetAttribute("ReinaCaida")
 	if caida then
+		local g, alEmpezar = RS:GetAttribute("Ganadora"), vez
+		task.delay(Config.CINE_REINA.musica, function()
+			if vez == alEmpezar then Sonidos.tocar(if g == yo:GetAttribute("Colonia") then "victoria" else "derrota", nil, nil, 3) end
+		end)
 		Cine.ver(caida, function() return sigue() and not salto end)
 		if not sigue() then return end
 		tapar(true, true)
@@ -293,7 +297,6 @@ local function funcion()
 	end
 
 	local g = RS:GetAttribute("Ganadora")
-	if caida then Sonidos.tocar(if g == yo:GetAttribute("Colonia") then "victoria" else "derrota") end
 	if g == 0 then resultado = letrero(telon, "EMPATE", CREMA, Color3.fromRGB(170, 160, 145))
 	elseif g == yo:GetAttribute("Colonia") then resultado = letrero(telon, "VICTORIA!", Color3.fromRGB(255, 226, 130), Color3.fromRGB(236, 140, 48))
 	else resultado = letrero(telon, "DERROTA", Color3.fromRGB(240, 120, 92), Color3.fromRGB(150, 44, 36)) end

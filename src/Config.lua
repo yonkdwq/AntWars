@@ -57,6 +57,7 @@ Config.CINE_REINA = {
 	pelicula = { { 0, 0 }, { 0.35, 0 }, { 1.55, 0.5 }, { 3.45, 1.36 }, { 4.9, 2.4 } }, -- { segundo de verdad, segundo de la animación }: congelada, lenta, y en 1.36 toca el piso
 	velo = 0.5, tapa = 1, -- qué tan transparentes se ven las demás hormigas, y las que quedan justo entre la cámara y la reina (1 = no se ven)
 	abre = 1.5, -- lo que tarda la cámara en abrirse para ver caer el cuerpo
+	musica = 9, -- a los tantos segundos entra la música de victoria o derrota, subiendo poco a poco: antes tapaba el piano
 	cierra = 5.2, -- cuándo se empieza a cerrar la pantalla
 	dura = 6, -- lo que se suma a la espera entre partidas para que alcance el tiempo de escoger
 }
@@ -230,7 +231,7 @@ Config.ESPERA_CAVAR = 0.25
 
 -- textura ligera de Roblox en los cubos del piso y las paredes, por número de tipo. "otro" es para los tonos del camino y el pasto.
 -- Las piezas chicas y las hormigas siguen lisas. Para quitarla toda: Config.TEXTURA = {}
-Config.TEXTURA = { otro = "Sand", "Sand", "Ground", "Ground", "Rock", "Ground", "Rock", "Sand", "Rock", "Ground" }
+Config.TEXTURA = { otro = "Sand", "Sand", "Concrete", "Concrete", "Concrete", "Concrete", "Concrete", "Sand", "Concrete", "Concrete" } -- Ground y Rock se veían sucios de cerca
 Config.TIPOS = {
 	{ nombre = "Pasto", dureza = 3, color = Color3.fromRGB(96, 150, 62) },
 	{ nombre = "Tierra", dureza = 4, color = Color3.fromRGB(134, 94, 60) },
@@ -241,6 +242,10 @@ Config.TIPOS = {
 	{ nombre = "Camino", dureza = 4, color = Color3.fromRGB(152, 112, 72) },
 }
 
+-- :lower() no cambia las letras con acento: "Ácida" se quedaba con mayúscula a media frase
+function Config.minusculas(t)
+	return (t:lower():gsub("\195([\128-\158])", function(c) return "\195" .. string.char(c:byte() + 32) end))
+end
 function Config.alcanceBloque(escala) return 15 + 3 * escala end
 
 -- Plano del hormiguero en bloques: { i, k, capa }. Capa 1 = superficie, crece hacia abajo.

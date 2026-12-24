@@ -41,7 +41,8 @@ local activos = {}
 
 -- Sin destino se oye en todo el cliente. Para audio 3D se acepta una
 -- BasePart, un Attachment o la posición Vector3 de un cubo ya destruido.
-function Sonidos.tocar(nombre, donde, tono)
+-- sube: segundos que tarda en llegar a su volumen
+function Sonidos.tocar(nombre, donde, tono, sube)
 	local efecto = efectos[nombre]
 	if not efecto then return end
 	if efecto.notas and not tono then
@@ -83,6 +84,10 @@ function Sonidos.tocar(nombre, donde, tono)
 	sonido.Ended:Once(function() objeto:Destroy() end)
 	Debris:AddItem(objeto, efecto.dura or if efecto.exacto then 14 else 5) -- Respaldo si el audio no carga o no emite Ended.
 	sonido:Play()
+	if sube then
+		sonido.Volume = 0
+		game:GetService("TweenService"):Create(sonido, TweenInfo.new(sube, Enum.EasingStyle.Linear), { Volume = efecto.volumen * GENERAL }):Play()
+	end
 end
 
 ---------------------------------------------------------------- ambiente: selva arriba, viento abajo, y tus pasos

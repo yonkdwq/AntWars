@@ -645,7 +645,7 @@ local function crearBot(c, r)
 	end
 	local pos = Mundo.piso(c, a.i + rng:NextNumber(-1, 1), a.k + rng:NextNumber(-1, 1), a.capa - 1) + Vector3.new(0, 3, 0)
 	local u = crearNPC("Bot", "hormiga", forma, Config.FORMAS[forma].escala, Config.COLONIAS[c].color, pos,
-		{ tipo = "bot", colonia = c, nombre = "una " .. Config.FORMAS[forma].nombre:lower() .. " " .. (especie.de or especie.corto:lower()), forma = forma })
+		{ tipo = "bot", colonia = c, nombre = "una " .. Config.FORMAS[forma].nombre:lower() .. " " .. (especie.de or Config.minusculas(especie.corto)), forma = forma })
 	u.raiz:SetNetworkOwner(nil)
 	Lab.vestirBot(u, especie.id, forma)
 	u.f.velocidad -= Config.BOT.lenta
@@ -904,7 +904,7 @@ local function crecer(u)
 	u.hum.MaxHealth = u.f.vida * Config.BOT.vida
 	u.hum.Health = u.hum.MaxHealth * math.max(parte, 0.6)
 	u.dano = u.f.dano * Config.BOT.dano
-	for _, x in Config.JUGABLES do if x.id == u.especie.id then u.nombre = "una " .. sigue.nombre:lower() .. " " .. (x.de or x.corto:lower()) end end
+	for _, x in Config.JUGABLES do if x.id == u.especie.id then u.nombre = "una " .. sigue.nombre:lower() .. " " .. (x.de or Config.minusculas(x.corto)) end end
 end
 -- bicho que le queda a la mano
 local function presaCerca(u)

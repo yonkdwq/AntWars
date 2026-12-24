@@ -72,7 +72,7 @@ while true do
 	if aire.Parent ~= L then aire.Parent = L end
 	for _, r in rayos do for _, b in r:GetChildren() do if b:IsA("Beam") then b.Brightness = 1 - n end end end -- de noche no hay rayo de sol
 	-- el tinte de noche se quita al bajar al nido
-	tinte.Saturation, tinte.Contrast, tinte.TintColor = C.color, C.contraste, D.tinte:Lerp(N.tinte, n * pasar(y, -14, 0))
+	tinte.Saturation, tinte.Contrast, tinte.TintColor = C.color, C.contraste * (1 - 0.8 * n), D.tinte:Lerp(N.tinte, n * pasar(y, -14, 0))
 	-- cada cuadro solo al cruzar la boca; lo demás cambia tan lento que basta con diez veces por segundo
 	dt = task.wait(if sale ~= fuera or (y > C.hondo - 2 and y < C.alto + 2) then 0 else 0.1)
 end

@@ -66,6 +66,23 @@ local function horizonte(padre)
 				pieza("Penon", b * R(0, entre(-0.08, 0.08), 0) * F(0, h * (k + 0.5) / 5, 0), V(w * (1 - k * 0.07), h / 5 + 0.5, w * 0.8), tono(if k % 2 == 0 then "B0704E" else "C28662"):Lerp(tono("D8B898"), 0.25))
 			end
 		end
+		-- lo que se alcanza a ver desde el fondo de cada rampa: sin esto la salida era un cuadro azul liso
+		for c = 1, 2 do
+			for _, r in Config.RAMPAS do
+				local a, b = Config.punto(c, r.a[1], r.a[2], r.a[3]), Config.punto(c, r.b[1], r.b[2], 0)
+				local dir = ((b - a) * V(1, 0, 1)).Unit
+				local base = CFrame.lookAt(V(b.X, 0, b.Z), V(b.X, 0, b.Z) + dir)
+				for k = 0, 6 do -- aguja de piedra a un lado, en capas
+					pieza("Penon", base * F(-95 + entre(-4, 4), 20 + k * 40, -390) * R(0, entre(-0.1, 0.1), 0), V(92 - k * 7, 41, 78 - k * 6), tono(if k % 2 == 0 then "B0704E" else "C28662"):Lerp(tono("D8B898"), 0.2))
+				end
+				for _, q in { { 30, 235, 1.15 }, { 130, 300, 0.85 }, { -60, 345, 0.7 } } do -- nubes tendidas
+					local n = base * F(q[1], q[2], -430)
+					for _, x in { { 0, 0, 120, 11, 0 }, { -24, 9, 74, 11, 0.35 }, { 30, 8, 46, 9, 0.5 }, { -14, 18, 38, 9, 0.8 } } do
+						pieza("Nube", n * F(x[1] * q[3], x[2] * q[3], 0), V(x[3], x[4], 44) * q[3], tono("E3CDB4"):Lerp(tono("FFF4E2"), x[5]))
+					end
+				end
+			end
+		end
 		fondo.Parent = padre
 		return
 	end
