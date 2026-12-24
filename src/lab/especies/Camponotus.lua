@@ -10,9 +10,9 @@ local function variante(i)
 		table.insert(lista,{g,"linea",x,y,z,u,v,w,d,c,esp=true})
 	end
 	local T,H="Torax","Cabeza"
-	local hombro=({0.97,1.17,1.37,1.55})[i]
-	local alto=({1,1.14,1.27,1.39})[i]
-	local ancho=({1.29,1.62,1.94,2.26})[i]
+	local hombro=({0.9,1.14,1.36,1.62})[i]
+	local alto=({0.89,1.12,1.33,1.56})[i]
+	local ancho=({1.29,1.57,1.81,2.02})[i]
 	local fondo=({1.19,1.27,1.38,1.48})[i]
 	local pata=({0.18,0.224,0.266,0.31})[i]
 	local g=({0.97,1.08,1.19,1.28})[i]
@@ -20,17 +20,28 @@ local function variante(i)
 	caja(T,0.92*hombro,0.74*alto,1.57,0,1.6,0,CAOBA)
 	caja(T,1.07*hombro,0.74*alto,0.82,0,1.78,-0.51,COBRE)
 	caja(T,0.83*hombro,0.56*alto,1.15,0,1.67+0.35*alto,0.03,COBRE)
+	caja(T,0.13,0.39*alto,0.54,0.52*hombro,1.81,-0.54,CAOBA,true)
+	if i>=3 then
+		-- Dos escalones continúan la curva de los hombros hacia la cintura.
+		caja(T,0.72*hombro,0.38*alto,0.71,0,1.72+0.55*alto,0.13,CAOBA)
+		caja(T,0.63*hombro,0.36*alto,0.46,0,1.72+0.28*alto,0.63,CAOBA)
+	end
 	caja(T,0.58*hombro,0.51*alto,0.68,0,1.69,-1.01,SOMBRA)
 	caja(T,0.34*hombro,0.31,0.89,0,1.51,1.07,SOMBRA)
 	caja(T,0.49*hombro,0.64,0.26,0,1.72,1.09,CAOBA)
 	-- Mejillas compactas y una barbilla visible al levantar la cabeza.
 	local z=-1.09-fondo
-	caja(H,ancho,0.98*alto,fondo,0,1.77,z+fondo/2,NEGRO)
-	caja(H,ancho*0.82,0.23*alto,fondo*0.78,0,1.77+alto*0.5,z+fondo*0.56,BORDE)
-	caja(H,ancho*0.76,0.57*alto,0.36,0,1.65,z-0.07,CAOBA)
-	caja(H,ancho*0.64,0.24*alto,0.8,0,1.77-0.48*alto,z+0.29,SOMBRA)
-	if i>=3 then caja(H,ancho*1.07,0.72*alto,fondo*0.52,0,1.79,z+fondo*0.68,NEGRO) end
-	caja(H,0.15,0.32,0.32,ancho*0.5,1.94,z+0.31,OJO,true)
+	-- Las mejillas se estrechan hacia las pinzas y hacia la nuca.
+	caja(H,ancho*0.65,0.64*alto,fondo,0,1.73,z+fondo*0.5,NEGRO)
+	caja(H,ancho*0.93,0.72*alto,fondo*0.65,0,1.78,z+fondo*0.52,NEGRO)
+	caja(H,ancho*0.73,0.25*alto,fondo*0.53,0,1.78+alto*0.40,z+fondo*0.55,BORDE)
+	caja(H,ancho*0.44,0.105*alto,fondo*0.37,0,1.78+alto*0.54,z+fondo*0.57,BORDE)
+	caja(H,ancho*0.56,0.42*alto,0.35,0,1.65,z-0.04,CAOBA)
+	caja(H,ancho*0.54,0.21*alto,fondo*0.57,0,1.75-0.39*alto,z+fondo*0.44,SOMBRA)
+	caja(H,ancho*0.17,0.47*alto,fondo*0.37,ancho*0.423,1.77,z+fondo*0.58,NEGRO,true)
+	caja(H,ancho*0.81,0.49*alto,fondo*0.34,0,1.69,z+fondo*0.25,NEGRO)
+	caja(H,0.15,0.29,0.28,ancho*0.465,1.91,z+fondo*0.32,OJO,true)
+	caja(H,0.06,0.07,0.085,ancho*0.465+0.074,1.97,z+fondo*0.32-0.065,0x988170,true)
 	-- La segunda rama regresa hacia dentro para sostener a la presa.
 	local base=({0.33,0.385,0.435,0.49})[i]
 	local codo=({0.49,0.65,0.76,0.85})[i]
