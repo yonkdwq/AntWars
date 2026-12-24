@@ -168,4 +168,11 @@ Sin probar en Studio.
 ## Aguijón de la Solenopsis (24 dic)
 Pedido por yona: parecía que traía una vela atrás. Era una barra clara, recta y con punta negra. Ahora es café oscuro, se afina y se curva hacia abajo. En reposo sigue asomando en Soldado, Major y Supermajor; al picar sale igual que antes.
 Misma pasada, también pedido por yona: la bala traía la misma "vela" (mismo arreglo) y la Formica una corona clara en cruz en la boquilla del ácido; ahora la boquilla es del color del abdomen. Revisadas las demás con punta atrás: la legionaria ya la tiene oscura y la explosiva conserva su punta amarilla, que es del diseño.
-Cabezona aturdida (yona: las estrellitas quedaban atrás de ella): giraban a una altura fija sobre el centro del cuerpo, y al clavarse ahí queda el abdomen. Ahora siguen la pieza de la cabeza. La habilidad no cambió; eso se está discutiendo.
+Cabezona aturdida (yona: las estrellitas quedaban atrás de ella): giraban a una altura fija sobre el centro del cuerpo, y al clavarse ahí queda el abdomen. Ahora siguen la pieza de la cabeza.
+
+## Embestida de la Cabezona (24 dic)
+Pedido por yona: que se aviente como toro, sin poder girar, tan lejos como la Aplanadora; que se detenga en la primera que tope y la aturda 0.8 s si es de su tamaño o menor. Daño 28 / 38 / 49 (antes 32 / 45 / 60).
+Tentativo nuestro: 45 studs en 1.2 s, 0.4 s agachada como aviso antes de salir, espera 10 s (antes 6), la bot la usa desde 30 studs. Conserva lo de antes: avienta, corre 20 % más por 1 s si atina, y si no le da a nadie se clava 1.5 s. A la reina le pega, pero no la mueve ni la aturde.
+La que ya quedó aturdida, aventada o atrapada no se puede volver a controlar por 4 s (regla de todas).
+Simulado: duelos 51 a 55 % (antes 51 a 56) y equipo 46 a 50 % (antes 48 a 50).
+Sin probar en Studio.

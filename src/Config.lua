@@ -118,7 +118,7 @@ end
 -- las que se pueden escoger en la partida normal, en el orden en que salen, y qué hace cada una en pocas palabras
 Config.JUGABLES = {
 	{ id = "Solenopsis", corto = "Fuego", de = "de fuego", hace = "Pica con su aguijón. Si picas tres veces a la misma, cada piquete quema más." },
-	{ id = "Pheidole", corto = "Cabezona", hace = "Se lanza de cabeza y avienta a quien tope. Si falla, se queda clavada." },
+	{ id = "Pheidole", corto = "Cabezona", hace = "Embiste derecho y aturde a la primera que tope. Si falla, se queda clavada." },
 	{ id = "Colobopsis", corto = "Explosiva", hace = "Se infla y truena. Luego hay que morder para volver a llenar el abdomen." },
 	{ id = "Atta", corto = "Cortadora", hace = "Se tapa con una hoja y, desde Major, pone un huerto que cura a su equipo." },
 	{ id = "Oecophylla", corto = "Tejedora", hace = "Lanza seda de lejos y frena a la que atrape." },
