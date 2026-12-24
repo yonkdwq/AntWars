@@ -180,7 +180,8 @@ local function letrero(padre, palabra, arriba, abajo)
 				crear("Frame", { BorderSizePixel = 0, BackgroundColor3 = arriba:Lerp(abajo, (y - 1) / 6), Position = pos, Size = tam, ZIndex = 2 }, letra)
 			end
 		end
-		task.delay(n * 0.06, function() if letra.Parent then tween(letra, 0.55, { Position = UDim2.fromOffset(x * cubo, 0) }, "Bounce") end end)
+		local lugar = UDim2.fromOffset(x * cubo, 0) -- aparte: x sigue avanzando antes de que caiga
+		task.delay(n * 0.06, function() if letra.Parent then tween(letra, 0.55, { Position = lugar }, "Bounce") end end)
 		x += #filas[1] + 1
 		n += 1
 	end
