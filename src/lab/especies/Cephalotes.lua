@@ -18,7 +18,7 @@ local EMPUJA, PASO, EN = 2.5, 1.5, 0.2 -- por escala: studs que recorre a la riv
 local function pintarBarra(A, u)
 	local tope = AGUANTA[u.forma - 1]
 	local queda = u.mem.plato / tope
-	A.recurso(u, "Escudo", u.mem.plato, tope, Color3.fromRGB(215, 65, 45):Lerp(Color3.fromRGB(230, 170, 80), queda))
+	A.recurso(u, "Escudo", math.ceil(u.mem.plato), tope, Color3.fromRGB(215, 65, 45):Lerp(Color3.fromRGB(230, 170, 80), queda))
 end
 
 -- enseña las grietas que tocan según lo que le queda al plato (de 1 a 0)

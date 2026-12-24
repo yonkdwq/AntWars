@@ -428,7 +428,8 @@ if soloTactil then
 		local corre = if math.min(gui.AbsoluteSize.X, gui.AbsoluteSize.Y) > 500 then 80 else 0
 		morderBoton.Position = UDim2.new(1, -100 - corre, 1, -30)
 		aguijon.boton.Position = UDim2.new(1, -194 - corre, 1, -30)
-		botonEvo.Position = UDim2.new(1, if corre > 0 then -180 else -10, 1, -208)
+		-- en pantallas bajitas chocaría con MAPA y "?", que cuelgan de arriba: se recorre a su izquierda
+		botonEvo.Position = UDim2.new(1, if corre > 0 then -180 elseif gui.AbsoluteSize.Y < 345 then -134 else -10, 1, -208)
 		if ponerBoton then ponerBoton.Position = UDim2.new(1, -196 - corre, 1, -30) end
 		-- con la pantalla parada no caben al centro: las barras se recorren a la izquierda de MORDER
 		local ancho = gui.AbsoluteSize.X
