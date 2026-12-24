@@ -3,7 +3,7 @@ local NEGRO, CARBON, PARDO, HUESO = 0x18161A, 0x2A2629, 0x40281F, 0xCDB07A
 local ORO, ORO2, ORO3, MIEL = 0xC58D2B, 0xE8BC4E, 0x8F601B, 0xF6DA86
 -- la rodada, por forma: Soldado, Major, Supermajor
 local DURA = 3 -- segundos
-local VEL, GIRO = { 46, 44, 42 }, { 230, 195, 160 } -- studs por segundo, y grados por segundo que alcanza a girar (agarra y suelta la vuelta poco a poco)
+local VEL, GIRO = { 46, 44, 42 }, { 230, 195, 160 } -- studs por segundo, y grados por segundo que alcanza a girar a toda velocidad (más lenta gira más cerrado; lo lleva LabCliente)
 local DANO, EMPUJE = { 16, 22, 30 }, { 36, 42, 54 }
 local GRADUAL = 1.2 -- lo que tarda en agarrar vuelo con el arranque gradual (se cambia en el panel)
 
@@ -13,12 +13,11 @@ local function lado(A, u, otra)
 	return if d.Magnitude < 0.1 then 1 else d.Unit:Dot(A.mira(u))
 end
 
--- cuadro clave de la bola: cabeza y abdomen metidos bajo el pecho, espinas paradas, y el giro que lleva
-local function bola(t, giro, alto)
-	return { t, Cuerpo = { 0, alto or -0.15, 0, giro, 0, 0 }, Cabeza = { 0, -0.1, 0.75, -84, 0, 0 }, Gaster = { 0, 0.35, -1, 104, 0, 0 }, Cola = { 44, 0, 0 }, Antenas = { -60, 0, 0 }, PuaD1 = { 24, 0, 0 }, PuaI1 = { 24, 0, 0 }, PuaD2 = { 22, 0, 0 }, PuaI2 = { 22, 0, 0 }, PuaD3 = { -58, 0, 0 }, PuaI3 = { -58, 0, 0 }, Patas1 = { 0, -30, 55 }, Patas2 = { 0, 0, 62 }, Patas3 = { 0, 30, 55 } }
+-- cuadro clave de la bola, apoyada en el piso: cabeza y abdomen metidos bajo el pecho y espinas paradas
+local function bola(t)
+	return { t, Cuerpo = { 0, 0.44, -0.1, 0, 0, 0 }, Cabeza = { 0, -0.1, 0.75, -84, 0, 0 }, Gaster = { 0, 0.35, -1, 104, 0, 0 }, Cola = { 44, 0, 0 }, Antenas = { -60, 0, 0 }, PuaD1 = { 24, 0, 0 }, PuaI1 = { 24, 0, 0 }, PuaD2 = { 22, 0, 0 }, PuaI2 = { 22, 0, 0 }, PuaD3 = { -58, 0, 0 }, PuaI3 = { -58, 0, 0 }, Patas1 = { 0, -30, 55 }, Patas2 = { 0, 0, 62 }, Patas3 = { 0, 30, 55 } }
 end
-local rodar = { mantiene = true }
-for i = 0, 36 do table.insert(rodar, bola(i * 0.1, -i * 100, if i % 2 == 0 then -0.15 else 0.1)) end
+local rodar = { mantiene = true, bola(0) } -- el giro lo pone LabCliente (rodarBola), según lo que avanza
 
 return {
 	nombre = "Hormiga espinosa dorada", cientifico = "Polyrhachis ammon", rol = "Tanque",
@@ -98,9 +97,9 @@ return {
 	end,
 	poses = {
 		rodar = rodar,
-		hacerseBola = { { 0 }, { 0.14, Cuerpo = { 0, 0.35, 0.6, 16, 0, 0 }, Cabeza = { 0, 0, 0, 14, 0, 0 } }, bola(0.34, 0, -0.4), bola(0.5, 0, -0.4), { 0.7 } },
+		hacerseBola = { { 0 }, { 0.14, Cuerpo = { 0, 0.35, 0.6, 16, 0, 0 }, Cabeza = { 0, 0, 0, 14, 0, 0 } }, bola(0.34), bola(0.5), { 0.7 } },
 		-- se abre de golpe y frena con las espinas y las patas clavadas
-		desenrollar = { bola(0, 0, 0), { 0.16, Cuerpo = { 0, -0.6, -0.5, 10, 0, 0 }, Cabeza = { 0, 0, 0, 14, 0, 0 }, Gaster = { 0, 0, 0, -22, 0, 0 }, Mandibulas = 35, Puas = { -26, 0, -16 }, Patas = { 0, 0, 16 } }, { 0.32, Cuerpo = { 0, -0.35, 0, 4, 0, 0 }, Puas = { -10, 0, -8 } }, { 0.6 } },
+		desenrollar = { entra = 0.12, bola(0), { 0.16, Cuerpo = { 0, -0.6, -0.5, 10, 0, 0 }, Cabeza = { 0, 0, 0, 14, 0, 0 }, Gaster = { 0, 0, 0, -22, 0, 0 }, Mandibulas = 35, Puas = { -26, 0, -16 }, Patas = { 0, 0, 16 } }, { 0.32, Cuerpo = { 0, -0.35, 0, 4, 0, 0 }, Puas = { -10, 0, -8 } }, { 0.6 } },
 		erizar = { { 0 }, { 0.07, Cuerpo = { 0, -0.2, 0, 0, 0, 0 }, Puas = { -20, 0, -22 } }, { 0.35 } },
 	},
 	fx = {
