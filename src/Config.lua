@@ -99,6 +99,7 @@ Config.COLONIAS = {
 Config.MARCAS = { rival = Color3.fromRGB(255, 154, 31), aliada = Color3.fromRGB(63, 169, 255) }
 
 ---------------------------------------------------------------- bloques
+Config.MAPA = "clasico" -- "clasico" = el de siempre, "rio" = río seco (MapaRio.lua)
 Config.BLOQUE = 6 -- studs por lado
 Config.ANCHO = 74 -- bloques por lado del mapa
 Config.ORILLA = 27 -- hasta dónde se puede ir hacia los lados del camino, en bloques; después hay lomas
@@ -235,6 +236,8 @@ Config.COLUMNAS = { -- tierra que se deja entre la sala y los cuartos: { extremo
 	{ { 8.2, 16.9 }, { 10.2, 17 }, 1.15 },
 }
 Config.TAZON = { fondo = 4.2, orilla = 7.1 } -- radios en bloques, desde el centro de la sala
+
+if Config.MAPA == "rio" then require(script.Parent.MapaRio)(Config) end
 
 function Config.punto(colonia, i, k, capa)
 	if colonia == 2 then i, k = Config.ANCHO - 1 - i, Config.ANCHO - 1 - k end

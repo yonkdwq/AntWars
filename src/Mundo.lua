@@ -5,6 +5,8 @@ local Config = require(game.ReplicatedStorage.Config)
 local Piezas = require(game.ServerScriptService.Piezas)
 local Hongos = require(game.ServerScriptService.Hongos)
 local B, W, ALTO = Config.BLOQUE, Config.ANCHO, Config.ALTO
+local FORMA = Config.FORMA -- nil en el mapa clásico; en los demás da la altura, el camino y las orillas
+local Bosque = FORMA and require(game.ServerScriptService.Bosque)
 local CAPAS = ALTO + Config.PROFUNDO
 local AIRE, PASTO, TIERRA, HONDA, PIEDRA, REAL, MADRE, CAMINO = 0, 1, 2, 3, 4, 5, 6, 7
 
@@ -94,6 +96,7 @@ local function diagonal(i, k) return (i + k - (W - 1)) / math.sqrt(2), (i - k) /
 local FRENTE = -diagonal(Config.BOCA.i, Config.BOCA.k) -- qué tan lejos del centro queda la boca de cada nido
 -- qué tan adentro del camino o de una vereda está un punto, en bloques. Negativo = afuera
 local function enCamino(i, k)
+	if FORMA then return FORMA.enCamino(i, k) end
 	local u, v = diagonal(i, k)
 	local orilla = math.noise(i * 0.31, k * 0.31, 9.3) * 2.2 + math.noise(i * 0.8, k * 0.8, 2.1) * 1.2
 	local m = if math.abs(u) < FRENTE + 1 then Config.CAMINO - math.abs(v) - orilla else -9
@@ -105,6 +108,7 @@ local function enCamino(i, k)
 end
 local function esCamino(i, k) return enCamino(i, k) > 0 end
 local function altura(i, k)
+	if FORMA then return FORMA.altura(i, k) end
 	local h = math.clamp(0.2 + ruidoJusto(i, k, 0.085, 3.3) * 1.5, 0, 1.6)
 	-- la cresta separa los dos nidos: se cruza por el camino, por el túnel o por el tronco
 	local u, lado = diagonal(i, k)
@@ -135,7 +139,7 @@ local function generar()
 		for i = 0, W - 1 do
 			local h = altura(i, k)
 			-- montículo de tierra sacada: rodea la boca y deja libre el frente
-			local monte = 0
+			local monte, loma = 0, false -- loma = es la de la cueva, no la del nido
 			for c = 1, 2 do
 				local ii, kk = if c == 1 then i else W - 1 - i, if c == 1 then k else W - 1 - k
 				local x, z = ii - Config.BOCA.i, kk - Config.BOCA.k
@@ -148,7 +152,9 @@ local function generar()
 				-- la loma baja redonda hacia la boca y se abre en dos brazos a los lados
 				local centro, brazos = 1 - suave(u, -4.5, 0), 1 - suave(u, -1, 4.5)
 				local frente = centro + (brazos - centro) * suave(v, 1.6, 4.2)
+				if perfil * frente > monte then loma = false end
 				monte = math.max(monte, perfil * frente)
+				local deNido = monte
 				-- lomita con boca sobre la bajada a la cueva: sin ella era un hoyo plano que no se veía de lejos
 				local r = Config.RAMPAS[2]
 				local dx, dz = r.b[1] - r.a[1], r.b[2] - r.a[2]
@@ -157,7 +163,8 @@ local function generar()
 				local s, t = (px * dx + pz * dz) / l, math.abs(px * dz - pz * dx) / l
 				local e = math.sqrt((s + 4.4) ^ 2 + t * t) + ruido(ii, kk, 2) * 0.9
 				local tapa, orillas = 1 - suave(s, -3.4, -0.6), 1 - suave(s, -1.5, 2.5)
-				monte = math.max(monte, 3.7 * math.exp(-(e / 4.6) ^ 2) * (tapa + (orillas - tapa) * suave(t, 1.8, 3.6)))
+				monte = math.max(monte, (if FORMA then FORMA.LOMA else 3.7) * math.exp(-(e / 4.6) ^ 2) * (tapa + (orillas - tapa) * suave(t, 1.8, 3.6)))
+				if monte > deNido then loma = true end
 			end
 			h = math.max(h, monte)
 			local camino = monte < 0.4 and esCamino(i, k)			alturas[i + k * W] = h
@@ -167,7 +174,7 @@ local function generar()
 				local t = AIRE
 				if lleno >= 0.5 then
 					local arriba = h + capa - 1 < 0.5
-					t = if arriba then (if camino then CAMINO elseif monte > 0.55 + ruido(math.min(i, W - 1 - i), math.min(k, W - 1 - k), 3) * 1.1 then TIERRA else PASTO) elseif capa <= 4 then TIERRA else HONDA
+					t = if arriba then (if camino then CAMINO elseif not (FORMA and loma) and monte > 0.55 + ruido(math.min(i, W - 1 - i), math.min(k, W - 1 - k), 3) * 1.1 then TIERRA else PASTO) elseif capa <= 4 then TIERRA else HONDA
 					if capa == Config.PROFUNDO then t = MADRE
 					elseif capa > 1 and rng:NextNumber() < capa * 0.008 then t = PIEDRA end
 				end
@@ -486,7 +493,10 @@ end
 -- la orilla oscura y luego tierra con pasto, para que el camino no termine en un corte
 local PISADA, ORILLA, MEZCLA = 101, 102, 103
 local TONOS = { [PISADA] = Color3.fromRGB(170, 130, 88), [ORILLA] = Color3.fromRGB(128, 95, 59), [MEZCLA] = Color3.fromRGB(113, 120, 60) }
+if FORMA then for n, c in FORMA.TONOS do TONOS[n] = c end end
 local function tonoSuelo(x, z)
+	local otro = FORMA and FORMA.tono(x / B + W / 2 - 0.5, z / B + W / 2 - 0.5)
+	if otro then return otro end
 	local m = enCamino(x / B + W / 2 - 0.5, z / B + W / 2 - 0.5)
 	if m < -1.4 then return PASTO end
 	m += math.noise(x / 5.3, z / 5.3, 2.2) * 0.9
@@ -613,7 +623,7 @@ local function apilar()
 	local function vestir(pos, tam, tipo)
 		local techo = pos.Y + tam.Y / 2
 		if (tipo == TIERRA or tipo == PIEDRA) and pielDeLoma(pos.X, techo, pos.Z) then tipo = PASTO end
-		if tipo ~= PASTO and tipo ~= CAMINO or techo < -0.5 then bloque(pos, tam, tipo) return end
+		if tipo ~= PASTO and tipo ~= CAMINO or techo < (if FORMA then -10 else -0.5) then bloque(pos, tam, tipo) return end
 		if tam.X <= L then bloque(pos, tam, tonoSuelo(pos.X, pos.Z)) return end
 		local t = {}
 		for x = -1, 1, 2 do for z = -1, 1, 2 do table.insert(t, { x * L / 2, z * L / 2, tonoSuelo(pos.X + x * L / 2, pos.Z + z * L / 2) }) end end
@@ -668,7 +678,7 @@ local function apilar()
 	local G = 4
 	for k = -FUERA, W + FUERA - 1, G do
 		for i = -FUERA, W + FUERA - 1, G do
-			if i < 0 or k < 0 or i >= W or k >= W then
+			if i < 0 or k < 0 or i >= W or k >= W or FORMA and (i + G > W or k + G > W) then -- lo último cierra la rendija cuando W no es múltiplo de 4
 				local x, z = (i + G / 2) * B - medio, (k + G / 2) * B - medio
 				local y = 0
 				while y < ALTO * B - L and muestra(x, y + L / 2, z) >= 0.5 do y += L end
@@ -779,12 +789,13 @@ local function plantas(padre)
 			local u, v = diagonal(i, k)
 			-- nada tapa la vista de un nido al otro, ni las bocas de los desvíos
 			local libre = (math.abs(v) > 10 or math.abs(u) > FRENTE + 10) and math.abs(v) < Config.ORILLA - 2
+			if FORMA then libre = FORMA.libre(i, k) and FORMA.libre(W - 1 - i, W - 1 - k) end
 			for c = 1, 2 do
 				local ii, kk = if c == 1 then i else W - 1 - i, if c == 1 then k else W - 1 - k
 				if ((a - Config.punto(c, Config.BOCA.i, Config.BOCA.k, 0)) * Vector3.new(1, 0, 1)).Magnitude < lejosNido then libre = false end
 				for _, e in Config.ENTRADAS do if math.sqrt((ii - e[1]) ^ 2 + (kk - e[2]) ^ 2) < 8 then libre = false end end
 				for _, t in Config.VEREDAS do if alTramo(ii, kk, t[1], t[2]) < 3.6 then libre = false end end
-				for n = 1, 3 do if alTramo(ii, kk, Config.PASOS[3][n], Config.PASOS[3][n + 1]) < 5 then libre = false end end -- el tronco
+				for n = 1, #Config.PASOS[3] - 1 do if alTramo(ii, kk, Config.PASOS[3][n], Config.PASOS[3][n + 1]) < 5 then libre = false end end -- el tronco
 			end			if libre and a.Y > -4 and b.Y > -4 then return { CFrame.new(a), CFrame.new(b) * CFrame.Angles(0, math.pi, 0) }, i, k end
 		end
 	end	local function giro() return CFrame.Angles(0, rng:NextNumber(0, 2 * math.pi), 0) end
@@ -859,7 +870,7 @@ local function plantas(padre)
 		end
 	end
 	for _, e in Config.ENTRADAS do
-		for c = 1, if e.solo then 1 else 2 do entrada(c, e[1], e[2], e[3], e[4], 25, e.cueva) end
+		for c = 1, if e.solo then 1 else 2 do entrada(c, e[1], e[2], e[3], e[4], e.ancho or 25, e.cueva) end
 	end
 	-- honguitos que brillan a la orilla de cada vereda, del color del desvío al que llevan
 	for _, t in Config.VEREDAS do
@@ -971,6 +982,27 @@ local function plantas(padre)
 	end
 end
 
+-- árboles gigantes alrededor del mapa (nunca adentro). Troncos de bloques, raíces y copa muy arriba
+local function arboles(padre)
+	local rng = Random.new(63)
+	local corteza, hojas = Color3.fromRGB(92, 68, 48), { Color3.fromRGB(58, 98, 46), Color3.fromRGB(74, 118, 52), Color3.fromRGB(94, 138, 60) }
+	for _, a in FORMA.ARBOLES do
+		local pie, g, alto = Config.punto(1, a[1], a[2], 0) + Vector3.new(0, 26, 0), a[3], a[4]
+		local base = CFrame.new(pie) * CFrame.Angles(0, a[5] * 1.1, 0)
+		local function trozo(tam, marco, color) parte(padre, { Name = "Arbol", Size = tam, CFrame = base * marco, Color = color:Lerp(Color3.new(), rng:NextNumber(0, 0.18)), CastShadow = false }) end
+		trozo(Vector3.new(g, alto, g * 0.72), CFrame.new(0, alto / 2 - 20, 0), corteza)
+		trozo(Vector3.new(g * 0.72, alto, g), CFrame.new(0, alto / 2 - 20.2, 0), corteza)
+		for n = 1, 5 do -- raíces que bajan por la loma
+			trozo(Vector3.new(g * 0.3, g * 0.45, g * 1.5), CFrame.Angles(0, n * 1.257, 0) * CFrame.new(0, -1, -g * 0.8) * CFrame.Angles(-0.45, 0, 0), corteza)
+		end
+		for n = 1, 6 do -- copa
+			local r = if n == 1 then 0 else g * 1.1
+			local t = rng:NextNumber(1.7, 2.5) * g
+			trozo(Vector3.new(t, t * 0.5, t), CFrame.new(math.cos(n * 1.257) * r, alto - 16 + (n % 3) * g * 0.35, math.sin(n * 1.257) * r), hojas[n % 3 + 1])
+		end
+	end
+end
+
 local function adornos(padre)
 	for c, col in Config.COLONIAS do
 		local function hongo(i, k, capa, brillo)
@@ -1020,10 +1052,21 @@ local function adornos(padre)
 		colocar(p[1], p[2], p[3], math.rad(p[4]), if solido then 1.2 else 0.5, Enum.Material.SmoothPlastic, if solido then carpeta else padre, p.solo)
 	end
 	local lado = W * B
-	for _, s in { -1, 1 } do -- paredes invisibles a los lados
+	if FORMA then
+		for _, p in FORMA.PAREDES do -- siguen la orilla del mapa
+			local a, b = Config.punto(1, p[1][1], p[1][2], 0), Config.punto(1, p[2][1], p[2][2], 0)
+			parte(padre, { Name = "Borde", Transparency = 1, CanCollide = true, Size = Vector3.new(4, 240, (b - a).Magnitude + 3), CFrame = CFrame.lookAt((a + b) / 2 + Vector3.new(0, 40, 0), b + Vector3.new(0, 40, 0)) })
+		end
+		arboles(padre)
+		FORMA.sembrar(function(c, i, k) return Mundo.piso(c, i, k, 1 - ALTO) end, function(nombre, pos, giro, tam, semilla)
+			pos -= asentar(pos, Bosque.CATALOGO[nombre].radio * tam * 0.5, 3)
+			Bosque.poner(padre, carpeta, nombre, CFrame.new(pos) * CFrame.Angles(0, giro, 0), { tam = tam, semilla = semilla })
+		end)
+	else for _, s in { -1, 1 } do -- paredes invisibles a los lados
 		local v = s * (Config.ORILLA + 2) * B / math.sqrt(2)
 		parte(padre, { Name = "Borde", Transparency = 1, CanCollide = true, Size = Vector3.new(4, 240, lado * 1.5), CFrame = CFrame.new(v, 40, -v) * CFrame.Angles(0, math.pi / 4, 0) })
-	end	for _, d in { Vector3.new(1, 0, 0), Vector3.new(-1, 0, 0), Vector3.new(0, 0, 1), Vector3.new(0, 0, -1) } do
+	end end
+	for _, d in { Vector3.new(1, 0, 0), Vector3.new(-1, 0, 0), Vector3.new(0, 0, 1), Vector3.new(0, 0, -1) } do
 		parte(padre, { Name = "Borde", Transparency = 1, CanCollide = true, Size = Vector3.new(math.abs(d.Z) * lado + 4, 240, math.abs(d.X) * lado + 4), Position = d * (lado / 2 + 2) + Vector3.new(0, 40, 0) })
 	end
 end
