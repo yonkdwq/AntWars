@@ -30,7 +30,7 @@ Lo que dijo la persona dueña al probarlas. Lo de **Trece aprobadas** ya está p
 | Camponotus | Agarra alzando la cabeza, máximo por casta, se puede mover | 3 s o 12 clics (antes 2 s u 8; 23 dic yona la sintió corta), aprieta 2, 3 o 4 de vida por segundo y camina 20 % más lento |
 | Tejedora (Oecophylla) | Seda que pega al piso y se rompe con clics | 1, 1.5 o 2 s. Alcance 28 studs (antes 20: 23 dic, yona lo sintió corto) |
 | Legionaria (Eciton) | Apoyo sin mejora grande | 20 % de velocidad 3 s a 2, 3 o 4 aliadas |
-| Lasius | Un pulgón que las enemigas pueden matar, no en la sala de la reina | Aguanta 2, 3 o 4 mordidas; guarda 1, 2 o 3 gotas |
+| Lasius | Un pulgón que las enemigas pueden matar, no en la sala de la reina. 23 dic: con el pulgón en la boca no muerde hasta dejarlo, sin mensaje | Aguanta 2, 3 o 4 mordidas; guarda 1, 2 o 3 gotas |
 | Mielera (Myrmecocystus) | Se achica el gáster y saca la bolita; otra la pica para curarse | Guarda 1, 2 o 3 gotas |
 
 De la de lodo y la plateada del Sahara le gustan los diseños, no las habilidades: quiere aprovecharlos después.

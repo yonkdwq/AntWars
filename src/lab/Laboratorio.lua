@@ -658,6 +658,7 @@ local function vestir(u, forma)
 	else Vestidor.vestir(u.modelo, u.especie, forma, u.f.escala, Config.COLONIAS[u.colonia].color) end
 	u.modelo:SetAttribute("Especie", u.especie.id)
 	u.modelo:SetAttribute("Rodando", nil)
+	u.modelo:SetAttribute("BocaLlena", nil)
 	u.modelo:SetAttribute("Pose", nil)
 	u.modelo:SetAttribute("Escondida", nil) -- si cambió de especie estando invisible
 	Cuerpos.agrupar(u.modelo, u.colonia, forma)
@@ -730,7 +731,8 @@ function A.picar(u)
 end
 
 ---------------------------------------------------------------- usar habilidades
-function Lab.puedeMorder(u) return not valor(u, "aturdida") and not valor(u, "inofensiva") end
+local function despierta(u) return not valor(u, "aturdida") and not valor(u, "inofensiva") end
+function Lab.puedeMorder(u) return despierta(u) and not u.mem.bocaLlena end -- bocaLlena: Lasius con su pulgón
 function Lab.paralizar(u, segs) A.estado(u, "paralizada", segs) end
 
 -- la jugadora soltó el botón (solo le importa a las habilidades con "mantener")
@@ -1280,7 +1282,7 @@ function Lab.iniciar(puente)
 	Pide.OnServerEvent:Connect(pedir)
 	RS.Remotos.Morder.OnServerEvent:Connect(function(jugador)
 		local u = jugador.Character and P.unidades[jugador.Character]
-		if u and u.prueba and P.jugando() and Lab.puedeMorder(u) then task.delay(Config.CIERRE, probar, u) end
+		if u and u.prueba and P.jugando() and despierta(u) then task.delay(Config.CIERRE, probar, u) end
 	end)
 	task.spawn(function()
 		while true do
