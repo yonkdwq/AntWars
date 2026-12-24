@@ -181,7 +181,7 @@ for n = 1, 3 do
 	}
 	-- cuanto más pesa la cabeza, menos la agacha: si no, el cuerpo sube para que quepa y corre sin tocar el piso
 	local agacha = ({ 20, 14, 9 })[n]
-	for i = 1, 26 do
+	for i = 1, 21 do
 		local q = i * 0.06
 		local paso = q * 19
 		local k = { Mandibulas = 4, Antenas = { 40, 0, 0 }, Gaster = { -10 + 5 * math.sin(paso * 2), 0, 0 }, tuerce = 3 * math.sin(paso) }
@@ -193,10 +193,14 @@ for n = 1, 3 do
 		end
 		table.insert(embiste, cuadro(c, TOMA + q, 4, agacha, 0.05 * math.abs(math.sin(paso)), -0.6, k))
 	end
+	-- se acabó la carrera y no topó: se va de boca desde aquí, mientras llega el aviso del servidor de que quedó clavada
+	for _, q in { { 0.12, 9, 4 }, { 0.26, 18, 10 }, { 0.42, 28, 16 } } do
+		table.insert(embiste, cuadro(c, TOMA + 1.26 + q[1], q[2], agacha, 0, -0.6 - q[2] / 45, { Mandibulas = 4, Antenas = { 40, 0, 0 }, Gaster = { -10, 0, 0 }, Patas1 = { 0, 10, q[3] }, Patas2 = { 0, 0, q[3] }, Patas3 = { 0, -10, q[3] } }))
+	end
 	for _, k in embiste do
 		if type(k) ~= "table" then continue end -- suave y entra
 		libra(c, k, 0.45)
-		for p = 2, 3 do -- pata por pata, igual que al correr: así no brincan al salir
+		for p = 1, 3 do -- pata por pata, igual que al correr: así no brincan al salir
 			local v = k["Patas" .. p]
 			if v then k["PataD" .. p], k["PataI" .. p], k["Patas" .. p] = v, { v[1], -v[2], -v[3] }, nil end
 		end
