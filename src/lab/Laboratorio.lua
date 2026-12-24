@@ -1366,7 +1366,7 @@ local function latido()
 		end
 		if not A.viva(u) then continue end
 		rastrear(u)
-		if Config.AGUA then mojar(u) end
+		if Config.AGUA and u.tipo ~= "bicho" then mojar(u) end -- a la araña no la frena la poza de su propia cueva
 		if cambio then anunciar(u) end
 		if u.zafe and not u.jugador then zafar(u, AJUSTES.clicsBot * 0.1) end
 		-- las bots heridas también saben picar la gota que les ofrecen

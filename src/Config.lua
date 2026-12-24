@@ -6,10 +6,14 @@ Config.ENTRE_PARTIDAS = 32 -- segundos entre una partida y otra: los premios dur
 -- Cielo.lua: cada "dia" segundos anochece, y la noche dura "noche". Todo lo que cambia entre los dos va aquí
 Config.CIELO = {
 	ciclo = 360, -- segundos de un mediodía al siguiente: oscurece durante la mitad y aclara la otra mitad, sin saltos
-	deDia = { lejos = Color3.fromRGB(104, 128, 150), hora = 14.2, sol = 2, afuera = Color3.fromRGB(150, 148, 144), niebla = 0.5, bruma = 3, aire = Color3.fromRGB(212, 206, 192), fondo = Color3.fromRGB(178, 170, 152), tinte = Color3.fromRGB(255, 251, 244) },
-	deNoche = { lejos = Color3.fromRGB(26, 40, 84), hora = 24, sol = 1.3, afuera = Color3.fromRGB(112, 126, 170), niebla = 0.42, bruma = 2.3, aire = Color3.fromRGB(98, 108, 138), fondo = Color3.fromRGB(70, 80, 112), tinte = Color3.fromRGB(240, 243, 255) },
-	adentro = Color3.fromRGB(158, 148, 138), -- luz pareja de nidos y cuevas; no cambia de noche
-	limpio = 75, tapado = 215, -- bajo tierra: a cuántos studs empieza la niebla y a cuántos ya no se ve nada
+	deDia = { lejos = Color3.fromRGB(104, 128, 150), hora = 14.2, sol = 2, afuera = Color3.fromRGB(134, 133, 134), sombra = Color3.fromRGB(116, 114, 114), niebla = 0.5, bruma = 3, aire = Color3.fromRGB(212, 206, 192), fondo = Color3.fromRGB(178, 170, 152), tinte = Color3.fromRGB(255, 251, 244) },
+	deNoche = { lejos = Color3.fromRGB(26, 40, 84), hora = 24, sol = 1.3, afuera = Color3.fromRGB(106, 120, 164), sombra = Color3.fromRGB(96, 108, 148), niebla = 0.42, bruma = 2.3, aire = Color3.fromRGB(98, 108, 138), fondo = Color3.fromRGB(70, 80, 112), tinte = Color3.fromRGB(240, 243, 255) },
+	-- "afuera" es la luz de la sombra al aire libre y "sombra" la de lo tapado. Entre más bajas, más volumen; nunca más bajas de noche que lo que deja ver
+	adentro = Color3.fromRGB(134, 124, 114), -- luz pareja de nidos y cuevas; no cambia de noche
+	color = 0.14, contraste = 0.07, -- qué tan vivos salen los colores y qué tanto se separan claros y oscuros
+	brillo = 0.05, -- reflejo del cuerpo de hormigas y bichos: poquito, para que no se vean de cartón
+	abajo = 0.3, -- bajo tierra queda esta parte de la niebla: el nido se ve limpio y por la boca se alcanza a ver el cielo y las siluetas
+	hondo = -16, alto = 3, -- entre estas alturas de la cámara la luz y la niebla cambian poco a poco, conforme subes la rampa
 	bosque = 0.6, -- en los mapas de bosque hay esta parte de la niebla: son más grandes y hay que ver quién viene
 	focos = 0.45, -- cuánto alumbran los hongos: más alto hace manchas
 }
@@ -41,7 +45,8 @@ Config.BICHOS = {
 	arana = { nombre = "la araña", vida = 420, valor = 2, velocidad = 17, escala = 3.2, dano = 24, espera = 1.3, alcance = 11, alerta = 28, persigue = 40, molde = "Arana", unica = true, color = Color3.fromRGB(74, 58, 54) },
 }Config.ZONA_ALERTA = 22 -- los que muerden atacan a la jugadora que se acerque a estos studs
 Config.ZONA_PASEO = 9 -- studs que pasea alrededor de su casa
-Config.ZONA_PERSIGUE = 40 -- studs de su casa hasta donde te sigueConfig.COMIDA_ACTIVA = false -- apagada; se guarda para la especie que la use
+Config.ZONA_PERSIGUE = 40 -- studs de su casa hasta donde te sigue
+Config.COMIDA_ACTIVA = false -- apagada; se guarda para la especie que la use
 Config.COMIDAS = 22
 Config.VIDA_REINA = 1500
 Config.REINA_FINAL = { segundos = 300, dano = 2 } -- en el último tramo de la partida las dos reinas reciben este tanto más de daño (1 = igual que siempre)
@@ -212,6 +217,9 @@ Config.EXCAVAR = false -- decidido: no se cava ni se pone tierra
 Config.TIERRA_MAXIMA = 30
 Config.ESPERA_CAVAR = 0.25
 
+-- textura ligera de Roblox en los cubos del piso y las paredes, por número de tipo. "otro" es para los tonos del camino y el pasto.
+-- Las piezas chicas y las hormigas siguen lisas. Para quitarla toda: Config.TEXTURA = {}
+Config.TEXTURA = { otro = "Sand", "Sand", "Ground", "Ground", "Rock", "Ground", "Rock", "Sand", "Rock", "Ground" }
 Config.TIPOS = {
 	{ nombre = "Pasto", dureza = 3, color = Color3.fromRGB(96, 150, 62) },
 	{ nombre = "Tierra", dureza = 4, color = Color3.fromRGB(134, 94, 60) },

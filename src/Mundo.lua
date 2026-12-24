@@ -676,7 +676,8 @@ local function apilar()
 		p.Name = "B"
 		p.Anchored, p.CanTouch = true, false
 		p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
-		p.Material = Enum.Material.SmoothPlastic
+		local textura = Config.TEXTURA[tipo] or (typeof(tipo) == "Color3" or not Config.TIPOS[tipo]) and Config.TEXTURA.otro
+		p.Material = if textura then Enum.Material[textura] else Enum.Material.SmoothPlastic
 		p.Size, p.Position = tam, centroB
 		local tono = 0.92 + (math.floor(centroB.X * 7.3 + centroB.Y * 13.7 + centroB.Z * 29.1) % 97) / 97 * 0.12
 		local col = if typeof(tipo) == "Color3" then tipo else TONOS[tipo] or Config.TIPOS[tipo].color
