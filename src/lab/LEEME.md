@@ -49,7 +49,7 @@ Piso en y = 0, el frente es **-Z**, la derecha **+X**. Tamaño de obrera: tórax
 
 `A` es la caja de herramientas y `u` la hormiga. `u.mem` es una tabla libre que se vacía al cambiar de forma o renacer.
 
-- `alNacer(A, u)`, `alPulso(A, u)` (cada medio segundo), `alMorir(A, u, asesina)`, `alMatar(A, u, victima)`
+- `alNacer(A, u)`, `alPulso(A, u)` (cada medio segundo), `alMorir(A, u, asesina)`, `alMatar(A, u, victima, opc)`
 - `antesDeMorder(A, u, v, n, opc)` y `alRecibir(A, u, atacante, n, opc)`: regresan el daño nuevo. `opc.mordida` dice si fue mordida; `opc.porAtras` si fue por la espalda.
 - `alMorder(A, u, v, n)`: después de una mordida que sí pegó.
 - `alPicar(A, u, v)`: picó con el aguijón normal; si regresa true, reemplaza el piquete de siempre.

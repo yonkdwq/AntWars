@@ -1,25 +1,65 @@
--- La hormiga que explota: una bolsa de pegamento con patas. Puede reventar una vez por vida.
+-- La hormiga que explota: una bolsa de pegamento con patas. Después de reventar, el abdomen se rehace a mordidas.
 local CANELA, CLARO, CAFE, OSCURO = 0x9B4627, 0xBF6734, 0x602E21, 0x2E1B1A
 local GOMA, MIEL, TAPA, PLACA = 0xF2C51D, 0xD99A12, 0x803825, 0x843A22
 local AMARILLO = { Color3.fromRGB(250, 208, 40), Color3.fromRGB(228, 168, 20), Color3.fromRGB(255, 228, 110) }
 -- por forma: Soldado, Major, Supermajor
-local INFLA = 1.5 -- segundos inflándose; si la matan antes, no explota
+local INFLA, IMPULSO = 1.5, 0.2 -- segundos inflándose (si la matan antes, no explota) y cuánto más rápido corre mientras
+local MORDIDAS, BROTE = 10, 0.35 -- mordidas atinadas para volver a explotar, y de qué tamaño empieza a salir el abdomen
 local RADIO, DANO = { 9, 11.5, 14 }, { 45, 60, 80 } -- el daño es para la que está pegada; mientras más lejos, menos (hasta la mitad)
 local QUEDA, LENTA, FRENO = 0.2, 2, 0.45 -- vida que le queda, y cuánto tiempo y qué tan lenta anda después
 local CHARCO, CHARCO_RADIO = { 3, 4, 5 }, { 7, 9.5, 12 }
 local CHARCO_FRENO, CHARCO_DANO = 0.35, 4 -- fracción de velocidad y vida por segundo; no se suma con otro charco
 
--- con o sin la bolsa de pegamento
-local function reventada(A, u, si)
-	u.mem.exploto = si
-	A.mostrar(u, "Gaster", not si)
-	A.mostrar(u, "Cola", not si)
-	A.mostrar(u, "Jiron", si)
+-- achica o agranda el abdomen desde donde se une al tórax. k = 1 es su tamaño normal
+local function escalarAbdomen(u, k)
+	local piezas = u.mem.abdomen
+	if not piezas then -- medidas originales; al cambiar de forma o renacer, el cuerpo y u.mem son nuevos
+		piezas = {}
+		for _, p in u.modelo:GetChildren() do
+			local g = p:GetAttribute("Grupo")
+			local union = (g == "Gaster" or g == "Cola") and p:FindFirstChildWhichIsA("JointInstance")
+			if union then table.insert(piezas, { p = p, tam = p.Size, union = union, c0 = union.C0, c1 = union.C1 }) end
+		end
+		u.mem.abdomen = piezas
+	end
+	for _, x in piezas do
+		x.p.Size = x.tam * k
+		local c0 = if x.union.Name == "Lab_Gaster" then x.c0 else x.c0.Rotation + x.c0.Position * k -- el tórax no cambia de tamaño
+		local c1 = x.c1.Rotation + x.c1.Position * k
+		if x.union.Name == "Lab_Cola" then -- LabCliente guarda el C0 de cada articulación para las poses: solo lo vuelve a leer si llega una nueva
+			local nueva = x.union:Clone()
+			nueva.C0, nueva.C1 = c0, c1
+			x.union:Destroy()
+			nueva.Parent = x.p
+			x.union = nueva
+		else
+			x.union.C0, x.union.C1 = c0, c1
+		end
+	end
+end
+
+-- cuántas mordidas lleva de abdomen: 0 = recién reventada, MORDIDAS = entero (u.mem.lleva vuelve a nil)
+local function abdomen(A, u, lleva)
+	local k = BROTE + (1 - BROTE) * lleva / MORDIDAS
+	u.mem.lleva = if lleva < MORDIDAS then lleva else nil
+	escalarAbdomen(u, k)
+	A.mostrar(u, "Gaster", lleva > 0)
+	A.mostrar(u, "Cola", lleva > 0)
+	A.mostrar(u, "Jiron", k < 0.7) -- la herida se ve hasta que el abdomen nuevo la tapa
+end
+
+-- una mordida que sí pegó. Aunque alcance a varias, cuenta una vez
+local function rehacer(A, u)
+	local vez = u.modelo:GetAttribute("Mordida")
+	if not u.mem.lleva or u.mem.vez == vez then return end
+	u.mem.vez = vez
+	abdomen(A, u, u.mem.lleva + 1)
+	if not u.mem.lleva then A.recargar(u, 1, 0) end
 end
 
 return {
 	nombre = "Hormiga explosiva", cientifico = "Colobopsis explodens", rol = "Control",
-	lema = "Una vez por vida: ¡PUM!",
+	lema = "¡PUM! Y a morder para volver a explotar.",
 	real = "Vive en las copas de los árboles del sureste de Asia. Ante una intrusa, las obreras chicas aprietan el abdomen hasta que se rompe: mueren, pero la bañan de pegamento amarillo tóxico. Las grandes no explotan: su cabeza chata es el tapón que cierra la entrada del nido.",
 	stats = { vida = 1.22, dano = 1, velocidad = 1.02, espera = 0.95 },
 	crece = { Cabeza = { 0.9, 0.96, 1.2, 1.34 }, Tapon = { 0.02, 0.02, 0.89, 0.99 }, Gaster = { 0.84, 1, 1.1, 1.21 } },
@@ -94,6 +134,8 @@ return {
 		local d = A.plano(A.pos(atacante) - A.pos(u))
 		return if d.Magnitude > 0.1 and d.Unit:Dot(A.mira(u)) > 0.6 then n * 0.75 else n
 	end,
+	alMorder = rehacer,
+	alMatar = function(A, u, _, opc) if opc.mordida then rehacer(A, u) end end, -- la mordida que mata también cuenta
 	poses = {
 		-- se encoge y tiembla cada vez más rápido hasta que truena
 		apretar = {
@@ -154,26 +196,28 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "¡Reventar!", texto = "Una vez por vida. Se infla 1.5 s (puedes caminar; si te matan antes, no explota) y truena: 45 / 60 / 80 a la que está pegada y menos a las que están lejos. Deja un charco que frena y quema poquito a las enemigas 3 / 4 / 5 s. Mientras más grande, más radio y más charco. No te mueres: quedas con 20 % de vida, lenta 2 s y sin abdomen.",
-			espera = 9999, cortada = 2, carga = INFLA, rango = 6,
+		{ nombre = "¡Reventar!", texto = "Se infla 1.5 s (corres 20 % más; si te matan antes, no explota) y truena: 45 / 60 / 80 a la que está pegada y menos a las que están lejos. Deja un charco que frena y quema poquito a las enemigas 3 / 4 / 5 s. Mientras más grande, más radio y más charco. No te mueres: quedas con 20 % de vida, lenta 2 s y sin abdomen. Cada mordida que atinas a una enemiga lo rehace un poco: con 10 vuelves a explotar.",
+			espera = 9999, -- no se recarga con tiempo: la regresa rehacer()
+			cortada = 2, carga = INFLA, rango = 6,
 			puede = function(A, u)
 				if u.forma == 1 then return false end
-				if not u.mem.exploto then return true end
+				if not u.mem.lleva then return true end
 				if u.jugador and u.jugador:GetAttribute("LabSinEsperas") then -- solo para probar
-					reventada(A, u, false)
+					abdomen(A, u, MORDIDAS)
 					return true
 				end
-				A.texto(u, "¡YA NO TENGO ABDOMEN!", AMARILLO[1])
+				A.texto(u, "¡ME FALTA ABDOMEN!", AMARILLO[1])
 				return false
 			end,
 			cuando = function(A, u)
-				if u.mem.exploto then return false end
+				if u.mem.lleva then return false end
 				return #A.enemigos(u, A.pos(u), 9) >= 2 or u.hum.Health < u.hum.MaxHealth * 0.5
 			end,
 			aviso = function(A, u, n)
 				A.pose(u, "apretar", 1 / INFLA)
 				A.fxPropio(u, "hinchar", { modelo = u.modelo, dura = INFLA })
 				A.charco(u, { pos = A.pies(u), radio = RADIO[n], dura = INFLA, sigue = u, tipo = "anillo", color = AMARILLO[1], alfa = 0.1 })
+				A.estado(u, "rapida", INFLA, IMPULSO, u)
 				local serie = u.serie
 				task.spawn(function()
 					for i = 1, 8 do
@@ -185,7 +229,7 @@ return {
 			end,
 			usar = function(A, u, n)
 				local r, pos, pies = RADIO[n], A.pos(u), A.pies(u)
-				reventada(A, u, true)
+				abdomen(A, u, 0)
 				A.fxPropio(u, "reventon", { pos = pies + Vector3.new(0, 1.2 * A.escala(u), 0), radio = r, s = A.escala(u) })
 				u.hum.Health = math.min(u.hum.Health, u.hum.MaxHealth * QUEDA)
 				A.estado(u, "lenta", LENTA, FRENO, u)
