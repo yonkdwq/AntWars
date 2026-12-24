@@ -8,7 +8,8 @@ local Bosque = Config.MAPA ~= "clasico" and require(game.ServerScriptService.Bos
 local B, W, ALTO = Config.BLOQUE, Config.ANCHO, Config.ALTO
 local CAPAS = ALTO + Config.PROFUNDO
 local NI, NK = Config.NIDO.i, Config.NIDO.k -- cuánto se recorre el hormiguero respecto al mapa clásico
-local AIRE, PASTO, TIERRA, HONDA, PIEDRA, REAL, MADRE, CAMINO = 0, 1, 2, 3, 4, 5, 6, 7
+local Cuevas = Config.CUEVA and require(game.ServerScriptService.Cuevas) -- adornos de la cueva de la araña en cada mapa
+local AIRE, PASTO, TIERRA, HONDA, PIEDRA, REAL, MADRE, CAMINO, CUEVA, CUEVA_PISO = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
 
 local Mundo = {}
 local tipos = buffer.create(W * W * CAPAS)
@@ -232,6 +233,13 @@ local function generar()
 	local function pared(cam, i, k, capa, extra)
 		if capa > math.floor(cam.capa + 1.4) + extra then return 1 end
 		local x, z, y = (i - cam.i) / (cam.ri + extra), (k - cam.k) / (cam.rk + extra), (capa - cam.capa) / (cam.rc + extra)
+		-- la cueva de cada mapa se estira hacia unos lados: { grados desde u, cuánto crece en bloques, qué tan ancho en grados }
+		if cam == Config.CAMARAS.cueva and Config.CUEVA then
+			local u, v = diagonal(i, k)
+			local radio, rumbo = cam.ri, math.deg(math.atan2(v, u))
+			for _, s in Config.CUEVA.salientes do radio += s[2] * math.exp(-(((rumbo - s[1] + 90) % 180 - 90) / s[3]) ^ 2) end -- cada 180 grados: igual para los dos nidos
+			x, z = x * (cam.ri + extra) / (radio + extra), z * (cam.rk + extra) / (radio + extra)
+		end
 		local d = math.sqrt(math.max(0, x * x + y * y + z * z + ruido(i, k, capa) * 0.45))
 		return (d - 1) * cam.rc + 0.5
 	end
@@ -245,8 +253,10 @@ local function generar()
 			end
 		end end end		-- cámaras
 		for _, cam in Config.CAMARAS do
-			for i = math.floor(cam.i - cam.ri) - 2, math.ceil(cam.i + cam.ri) + 2 do
-				for k = math.floor(cam.k - cam.rk) - 2, math.ceil(cam.k + cam.rk) + 2 do
+			local mas = 2
+			if cam == Config.CAMARAS.cueva and Config.CUEVA then for _, s in Config.CUEVA.salientes do mas += math.max(0, math.ceil(s[2])) end end
+			for i = math.floor(cam.i - cam.ri) - mas, math.ceil(cam.i + cam.ri) + mas do
+				for k = math.floor(cam.k - cam.rk) - mas, math.ceil(cam.k + cam.rk) + mas do
 					for capa = 2, Config.PROFUNDO - 1 do vaciar(lugar(c, i, k, capa), pared(cam, i, k, capa, 0)) end
 				end
 			end
@@ -313,6 +323,32 @@ local function generar()
 							if v >= 0.5 then buffer.writeu8(tipos, idx, TIERRA) end
 						end
 					end
+				end
+			end
+		end
+	end
+	if not Config.CUEVA then return end
+	-- pilares de la cueva, poza en medio, y al final el color de sus paredes y su piso
+	local cam, q = Config.CAMARAS.cueva, Config.CUEVA
+	local fondo, r = math.floor(cam.capa + 1.4), 16
+	for i = math.floor(cam.i) - r, math.ceil(cam.i) + r do
+		for k = math.floor(cam.k) - r, math.ceil(cam.k) + r do
+			local u, v = diagonal(i, k)
+			for capa = 2, fondo + 2 do
+				local idx = indice(i, k, capa)
+				for _, p in q.pilares or {} do
+					for s = -1, 1, 2 do
+						local lleno = math.clamp(p[3] + 0.14 * (capa - 4.5) ^ 2 - math.sqrt((u * s - p[1]) ^ 2 + (v * s - p[2]) ^ 2) + 0.5, 0, 1)
+						if capa <= fondo and lleno * 255 > buffer.readu8(densidad, idx) then
+							buffer.writeu8(densidad, idx, math.round(lleno * 255))
+							if lleno >= 0.5 then buffer.writeu8(tipos, idx, CUEVA) end
+						end
+					end
+				end
+				if q.poza and capa == fondo + 1 then vaciar(idx, suave(math.sqrt((u / q.poza[1]) ^ 2 + (v / q.poza[2]) ^ 2), 0.7, 1.1)) end
+				local t = buffer.readu8(tipos, idx)
+				if t ~= AIRE and t ~= REAL and t ~= MADRE and pared(cam, i, k, capa, 1.9) < 0.5 then
+					buffer.writeu8(tipos, idx, if capa > fondo then CUEVA_PISO else CUEVA)
 				end
 			end
 		end
@@ -1142,7 +1178,7 @@ local function bosque(padre)
 		parte(if m[4] then carpeta else padre, { Name = "Macizo", Size = m[1], CFrame = m[2], Color = m[3], CanCollide = m[4], CanQuery = m[4] })
 	end
 	for _, d in Config.BOSQUE or {} do sembrar(padre, d[1], d[2], d[3], d[4], d[5], d[6], d.solo) end
-	for _, a in Config.AGUA or {} do charco(padre, a) end
+	for _, a in Config.AGUA or {} do if not a.cueva then charco(padre, a) end end
 	if not TEMA then fondo(padre) end
 	-- la orilla: troncos gigantes afuera de la pared invisible, helechos y hongos altos al pie
 	local rng, puestos = Random.new(63), table.clone(Config.APARTADOS or {})
@@ -1188,6 +1224,7 @@ local function bosque(padre)
 				if alTramo(if c == 1 then i else W - 1 - i, if c == 1 then k else W - 1 - k, r.a, r.b) < 5 then libre = false end
 			end
 			for _, a in Config.AGUA or {} do
+				if a.cueva then continue end
 				for s = -1, 1, 2 do if ((u * s - a.u) / a.ru) ^ 2 + ((v * s - a.v) / a.rv) ^ 2 < 1.4 then libre = false end end
 			end
 			-- tampoco encima de troncos y piedras
@@ -1314,6 +1351,7 @@ function Mundo.construir()
 	rampas(mapa)
 	adornos(mapa)
 	apoyar(mapa)
+	if Cuevas then Cuevas.vestir(mapa, carpeta) end
 	return n
 end
 -- deja el mapa como al inicio, tocando solo lo que cambió

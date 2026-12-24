@@ -893,6 +893,7 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	end
 	local t = RS:GetAttribute("Tiempo") or 0
 	reloj.Text = if RS:GetAttribute("Fase") == "fin" then "FIN" else ("%d:%02d"):format(t // 60, t % 60)
+	reloj.TextColor3 = if t <= Config.REINA_FINAL.segundos and RS:GetAttribute("Fase") ~= "fin" then Color3.fromRGB(255, 150, 150) else Color3.new(1, 1, 1) -- las reinas ya reciben más daño
 	if formaCamara ~= forma then
 		formaCamara = forma
 		yo.CameraMaxZoomDistance = 30 + forma * 8

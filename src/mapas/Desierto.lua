@@ -50,6 +50,7 @@ return function(Config, P)
 			{ puntos = { { -23, 5 }, { -14, 12 }, { 0, 14.5 }, { 14, 14 } }, medio = 1.6 },
 		},
 		FRENTE_NIDO = P(-20.5, 0),
+		CUEVA = { estilo = "cristales", salientes = { { 196, 4, 34 } }, pilares = { { -8, -4.4, 0.9 } }, pared = Color3.fromRGB(185, 132, 80), piso = Color3.fromRGB(208, 164, 104) }, -- la cueva de la araña: ver Cuevas.lua
 		RAMPA_CUEVA = { a = P(-2, -6.9, 6), b = P(-12.6, -8, 0), medio = 2, alto = 3.8, hondo = 3, loma = 1.6 },
 		TUNELES_MAPA = { { P(-5, 5, 4.8), P(-14, 9.5, 4.8), P(-29.7, 10, 4.8), P(-35.2, 8.6, 4.8), radio = 1.5 } },
 		TIERRA_TUNEL = { camino = { P(-6.4, 5.7), P(-14, 9.5), P(-29.7, 10), P(-34.1, 8.9) }, estrecho = P(-31.2, 9.9), sale = P(-35.2, 8.6) },

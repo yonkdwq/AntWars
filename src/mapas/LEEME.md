@@ -10,7 +10,7 @@ En Explorer: ReplicatedStorage > `ElegirMapa`. En Properties, abajo, en Attribut
 En el juego publicado, quien lo creó tiene un botón MAPA: abre un servidor nuevo con ese mapa y se lleva a todos. Un mapa nuevo
 se agrega también a `Config.MAPAS`.
 `ElegirMapa` es un Configuration con un atributo boolean por mapa, con el mismo nombre que su ModuleScript.
-Los mapas nuevos necesitan además `Bosque.lua` (ModuleScript en ServerScriptService).
+Los mapas nuevos necesitan además `Bosque.lua` y `Cuevas.lua` (ModuleScript en ServerScriptService).
 
 Plantilla que ya se arma: `herramientas/prueba-mapa/Ejemplo.lua`. El archivo devuelve
 `function(Config, P) return { ... } end` y lo que devuelve se copia encima de `Config`.
@@ -46,6 +46,7 @@ Plantilla que ya se arma: `herramientas/prueba-mapa/Ejemplo.lua`. El archivo dev
 - `alturaCompleta = true`: `altura` ya trae los planos y las lomas de la orilla; el juego no agrega los suyos.
 - `libre(u, v)`: `false` donde no se ponen plantas.
 - `BOSQUE`: `{ { pieza, u, v, giro en grados, tamaño, semilla, solo = } }`, con piezas de `Bosque.lua`.
+- `CUEVA`: `{ estilo, salientes = { { grados, bloques que crece, ancho en grados } }, pilares = { { u, v, radio } }, poza = { ru, rv }, pared, piso }`. Forma y colores de la cueva de la araña; el `estilo` es una función de `Cuevas.lua`. Todo se repite girado. Sin `CUEVA`, queda la de siempre.
 - `HONGOS`: `{ { u, v, tamaño, tono } }`, hongos grandes que van una sola vez.
 - `AGUA`: `{ { u, v, ru, rv, nivel } }`, óvalos de agua poco honda que no choca. El hoyo lo hace `altura`.
 - `macizos()`: cubos propios, `{ tamaño, CFrame, color, choca }`, en studs desde el centro. Aquí van los dos lados.

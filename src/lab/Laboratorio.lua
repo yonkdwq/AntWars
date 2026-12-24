@@ -1312,16 +1312,16 @@ local function mojar(u)
 	local p, en = u.raiz.Position / Config.BLOQUE, false
 	local a, b = (p.X + p.Z) / math.sqrt(2), (p.X - p.Z) / math.sqrt(2)
 	for _, w in Config.AGUA do
-		if ((a - w.u) / w.ru) ^ 2 + ((b - w.v) / w.rv) ^ 2 < 1 and p.Y > w.nivel - 1.5 and p.Y < w.nivel + 0.9 * (u.f.escala or 1) then en = true end
+		if ((a - w.u) / w.ru) ^ 2 + ((b - w.v) / w.rv) ^ 2 < 1 and p.Y > w.nivel - 1.5 and p.Y < w.nivel + 0.9 * (u.f.escala or 1) then en = w end
 	end
-	if en ~= (u.mojada or false) then
-		u.mojada = en
+	if (en ~= false) ~= (u.mojada or false) then
+		u.mojada = en ~= false
 		aplicarPaso(u)
 	end
 	local v = u.raiz.AssemblyLinearVelocity
 	if en and Vector2.new(v.X, v.Z).Magnitude > 6 and ahora() > (u.salpica or 0) then
 		u.salpica = ahora() + 0.35
-		Fx:FireAllClients("estallido", { pos = Vector3.new(u.raiz.Position.X, Config.AGUA[1].nivel * Config.BLOQUE + 0.6, u.raiz.Position.Z), n = 4, color = Color3.fromRGB(168, 208, 198), fuerza = 9, tam = 0.6, dura = 0.45 })
+		Fx:FireAllClients("estallido", { pos = Vector3.new(u.raiz.Position.X, en.nivel * Config.BLOQUE + 0.6, u.raiz.Position.Z), n = 4, color = Color3.fromRGB(168, 208, 198), fuerza = 9, tam = 0.6, dura = 0.45 })
 	end
 end
 local function latido()

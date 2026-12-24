@@ -195,6 +195,7 @@ local function danar(atacante, victima, cantidad, aguijon, deLado)
 end
 -- antes de que entre: cuánto cambia el daño por ser de la partida
 local function ajustarDano(atacante, victima, cantidad, opc)
+	if victima.tipo == "reina" and (RS:GetAttribute("Tiempo") or Config.DURACION_PARTIDA) <= Config.REINA_FINAL.segundos then cantidad *= Config.REINA_FINAL.dano end
 	if atacante.tipo ~= "bot" then return cantidad end
 	if not opc.mordida then cantidad *= Config.BOT.habilidad end
 	if victima.tipo == "reina" then
@@ -1317,6 +1318,7 @@ local function nuevaRonda()
 	end
 	fin = os.clock() + Config.DURACION_PARTIDA
 	jugando = true
+	RS:SetAttribute("Tiempo", Config.DURACION_PARTIDA)
 	RS:SetAttribute("Ganadora", nil)
 	RS:SetAttribute("Fase", "jugando")
 	for _, j in Players:GetPlayers() do
@@ -1408,7 +1410,11 @@ while true do
 	if jugando then
 		if soloPruebas() then fin += 1 end -- LAB: el reloj no corre
 		local queda = math.max(0, math.ceil(fin - os.clock()))
+		local antes = RS:GetAttribute("Tiempo") or 0
 		RS:SetAttribute("Tiempo", queda)
+		if antes > Config.REINA_FINAL.segundos and queda <= Config.REINA_FINAL.segundos then
+			Aviso:FireAllClients("Últimos minutos: morder a la reina hace más daño", Color3.fromRGB(255, 170, 170))
+		end
 		ajustarBots()
 		-- ADN por seguir jugando: quien se queda atrás siempre puede remontar
 		if queda % Config.ADN_CADA == 0 and queda ~= pagado then

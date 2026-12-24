@@ -14,6 +14,7 @@ partes = [(aqui / "roblox.luau").read_text("utf8")]
 archivos = [(n, src / f"{n}.lua") for n in "Config Piezas Hongos Mundo Tierra Nidos Crias".split()]
 if mapa:
     archivos.append(("Bosque", src / "Bosque.lua"))
+    archivos.append(("Cuevas", src / "Cuevas.lua"))
     archivos.append((mapa, pathlib.Path(sys.argv[4]) if len(sys.argv) > 4 else src / "mapas" / f"{mapa}.lua"))
 for nombre, ruta in archivos:
     codigo = ruta.read_text("utf8").removeprefix("--!native")

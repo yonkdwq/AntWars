@@ -105,6 +105,7 @@ return function(Config, P)
 		FRENTE_NIDO = P(-20.5, 0),
 
 		-- la cueva de hoy, sin cambios; solo se alarga el túnel secreto porque los nidos quedan más lejos
+		CUEVA = { estilo = "raices", salientes = { { 196, 3.2, 26 } }, pilares = { { -6.6, -1.8, 0.75 } }, pared = Color3.fromRGB(107, 74, 52), piso = Color3.fromRGB(90, 74, 52) }, -- la cueva de la araña: ver Cuevas.lua
 		RAMPA_CUEVA = { a = P(-2, -6.9, 6), b = P(-12.6, -8, 0), medio = 2, alto = 3.8, hondo = 3, loma = 1.9 }, -- loma baja: no tapa el centro
 		TUNELES_MAPA = { { P(-5, 5, 4.8), P(-14, 9.5, 4.8), P(-29.7, 10, 4.8), P(-35.2, 8.6, 4.8), radio = 1.5 } },
 		TIERRA_TUNEL = { camino = { P(-6.4, 5.7), P(-14, 9.5), P(-29.7, 10), P(-34.1, 8.9) }, estrecho = P(-31.2, 9.9), sale = P(-35.2, 8.6) },

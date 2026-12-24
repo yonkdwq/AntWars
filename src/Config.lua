@@ -44,6 +44,7 @@ Config.ZONA_PASEO = 9 -- studs que pasea alrededor de su casa
 Config.ZONA_PERSIGUE = 40 -- studs de su casa hasta donde te sigueConfig.COMIDA_ACTIVA = false -- apagada; se guarda para la especie que la use
 Config.COMIDAS = 22
 Config.VIDA_REINA = 1500
+Config.REINA_FINAL = { segundos = 300, dano = 2 } -- en el último tramo de la partida las dos reinas reciben este tanto más de daño (1 = igual que siempre)
 Config.REINA_VISTA = 45 -- studs en los que nota enemigas y voltea hacia donde hay más
 Config.REINA_GIRO = 75 -- grados por segundo
 Config.MODELOS_NUEVOS = true -- false regresa las hormigas de piezas simples
@@ -355,6 +356,11 @@ if Config.MAPA ~= "clasico" then
 	for n = 1, 2 do for _, p in ipairs(T[n]) do mover(p) end end
 	Config.TUNELES = { T[1], T[2] }
 	for _, t in M.TUNELES_MAPA do table.insert(Config.TUNELES, t) end
+	-- cueva de la araña propia del mapa: el color de sus paredes y de su piso (ver Cuevas.lua)
+	if M.CUEVA then
+		table.insert(Config.TIPOS, { nombre = "Pared de cueva", dureza = 9, color = M.CUEVA.pared })
+		table.insert(Config.TIPOS, { nombre = "Piso de cueva", dureza = 9, color = M.CUEVA.piso })
+	end
 	for _, n in { "camino", "estrecho", "sale" } do Config.TIERRA_FLOJA.tunel[n] = M.TIERRA_TUNEL[n] end
 	local f = M.FRENTE_NIDO
 	for n = 1, 3 do mover(Config.RUTA_SALIDA[n]) mover(Config.RUTA_ATAQUE[n + 1]) end

@@ -223,6 +223,7 @@ return function(Config, P)
 			{ puntos = { { -26, 0.35 }, TRONCO.a, TRONCO.b, { 0, 0 } }, medio = 3.2 },
 			{ puntos = { { -7, -12 }, { 0, 0 } }, medio = 1.4 }, { puntos = { { -7, 11.9 }, { 0, 0 } }, medio = 1.4 },
 		},
+		CUEVA = { estilo = "madera", salientes = { { 196, 5.2, 17 } }, pilares = { { -8, -2.4, 0.5 } }, pared = Color3.fromRGB(106, 74, 49), piso = Color3.fromRGB(123, 90, 60) }, -- la cueva de la araña: ver Cuevas.lua
 		RAMPA_CUEVA = { a = P(-3, -5.8, 6), b = P(-12.8, -7.6, 0), medio = 2, alto = 3.8, hondo = 3, loma = 1.9 }, -- loma baja: no tapa el centro
 		TUNELES_MAPA = { { P(-5, 5, 4.8), P(-14, 9.5, 4.8), P(-29.7, 10, 4.8), P(-35.2, 8.6, 4.8), radio = 1.5 } }, -- el secreto de la araña a la despensa
 		TIERRA_TUNEL = { camino = { P(-6.4, 5.7), P(-14, 9.5), P(-29.7, 10), P(-34.1, 8.9) }, estrecho = P(-31.2, 9.9), sale = P(-35.2, 8.6) },

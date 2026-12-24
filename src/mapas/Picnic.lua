@@ -44,6 +44,7 @@ return function(Config, P)
 		},
 		CAMINOS = { { puntos = { { -28, 0 }, { -20, 0 } }, medio = 3 }, { puntos = { { -24, 5 }, { -19.5, 9 } }, medio = 1.6 } },
 		FRENTE_NIDO = P(-20.5, 0),
+		CUEVA = { estilo = "sobras", salientes = { { 196, 2.6, 34 } }, pared = Color3.fromRGB(96, 69, 52), piso = Color3.fromRGB(110, 81, 56) }, -- la cueva de la araña: ver Cuevas.lua
 		RAMPA_CUEVA = { a = P(-2, -6.9, 6), b = P(-12.6, -8, 0), medio = 2, alto = 3.8, hondo = 3, loma = 1.6 },
 		TUNELES_MAPA = { { P(-5, 5, 4.8), P(-14, 9.5, 4.8), P(-29.7, 10, 4.8), P(-35.2, 8.6, 4.8), radio = 1.5 } },
 		TIERRA_TUNEL = { camino = { P(-6.4, 5.7), P(-14, 9.5), P(-29.7, 10), P(-34.1, 8.9) }, estrecho = P(-31.2, 9.9), sale = P(-35.2, 8.6) },
