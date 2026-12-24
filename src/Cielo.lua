@@ -61,7 +61,7 @@ for c = 1, 2 do
 	end
 end
 
-L.ShadowSoftness = 0.65
+L.ShadowSoftness = 0.4
 local n
 local bajoTierra = false
 local sale -- 0 = adentro, 1 = afuera. Cambia en segundo y medio, para que al cruzar la boca nada brinque
@@ -83,7 +83,8 @@ while true do
 	local suave = pasar(sale, 0, 1)
 	L.ClockTime = entre("hora") % 24
 	L.Brightness = entre("sol")
-	L.Ambient, L.OutdoorAmbient = C.adentro, D.afuera:Lerp(N.afuera, n)
+	-- Roblox nunca deja la luz de afuera más baja que Ambient: al salir del nido hay que bajarlo también
+	L.Ambient, L.OutdoorAmbient = C.adentro:Lerp(D.sombra:Lerp(N.sombra, n), suave), D.afuera:Lerp(N.afuera, n)
 	aire.Density, aire.Haze, aire.Offset, aire.Glare = entre("niebla") * ralo * (0.7 + 0.3 * suave), entre("bruma") * ralo * (0.5 + 0.5 * suave), 0, 0
 	aire.Color, aire.Decay = D.aire:Lerp(N.aire, n), D.fondo:Lerp(N.fondo, n)
 	aire.Parent = if bajoTierra then nil else L
@@ -98,7 +99,7 @@ while true do
 	end
 	cerca.Transparency = suave -- el telón se desvanece en vez de desaparecer
 	-- el tinte de noche se quita al bajar al nido
-	tinte.Saturation, tinte.Contrast, tinte.TintColor = -0.12, 0.035, D.tinte:Lerp(N.tinte, n * pasar(y, -14, 0))
+	tinte.Saturation, tinte.Contrast, tinte.TintColor = C.color, C.contraste, D.tinte:Lerp(N.tinte, n * pasar(y, -14, 0))
 	-- cada cuadro solo al cruzar la boca; lo demás cambia tan lento que basta con diez veces por segundo
 	dt = task.wait(if sale ~= fuera or (y > -30 and y < 2) then 0 else 0.1)
 end

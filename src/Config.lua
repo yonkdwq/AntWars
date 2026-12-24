@@ -6,9 +6,12 @@ Config.ENTRE_PARTIDAS = 32 -- segundos entre una partida y otra: los premios dur
 -- Cielo.lua: cada "dia" segundos anochece, y la noche dura "noche". Todo lo que cambia entre los dos va aquí
 Config.CIELO = {
 	ciclo = 360, -- segundos de un mediodía al siguiente: oscurece durante la mitad y aclara la otra mitad, sin saltos
-	deDia = { lejos = Color3.fromRGB(104, 128, 150), hora = 14.2, sol = 2, afuera = Color3.fromRGB(150, 148, 144), niebla = 0.5, bruma = 3, aire = Color3.fromRGB(212, 206, 192), fondo = Color3.fromRGB(178, 170, 152), tinte = Color3.fromRGB(255, 251, 244) },
-	deNoche = { lejos = Color3.fromRGB(26, 40, 84), hora = 24, sol = 1.3, afuera = Color3.fromRGB(112, 126, 170), niebla = 0.42, bruma = 2.3, aire = Color3.fromRGB(98, 108, 138), fondo = Color3.fromRGB(70, 80, 112), tinte = Color3.fromRGB(240, 243, 255) },
-	adentro = Color3.fromRGB(158, 148, 138), -- luz pareja de nidos y cuevas; no cambia de noche
+	deDia = { lejos = Color3.fromRGB(104, 128, 150), hora = 15.2, sol = 3, afuera = Color3.fromRGB(116, 118, 128), sombra = Color3.fromRGB(88, 88, 98), niebla = 0.5, bruma = 3, aire = Color3.fromRGB(212, 206, 192), fondo = Color3.fromRGB(178, 170, 152), tinte = Color3.fromRGB(255, 251, 244) },
+	deNoche = { lejos = Color3.fromRGB(26, 40, 84), hora = 24, sol = 1.7, afuera = Color3.fromRGB(98, 112, 160), sombra = Color3.fromRGB(80, 92, 134), niebla = 0.42, bruma = 2.3, aire = Color3.fromRGB(98, 108, 138), fondo = Color3.fromRGB(70, 80, 112), tinte = Color3.fromRGB(240, 243, 255) },
+	-- "afuera" es la luz de la sombra al aire libre y "sombra" la de lo tapado. Entre más bajas, más volumen; nunca más bajas de noche que lo que deja ver
+	adentro = Color3.fromRGB(140, 130, 120), -- luz pareja de nidos y cuevas; no cambia de noche
+	color = 0.12, contraste = 0.1, -- qué tan vivos salen los colores y qué tanto se separan claros y oscuros
+	brillo = 0.05, -- reflejo del cuerpo de hormigas y bichos: poquito, para que no se vean de cartón
 	limpio = 75, tapado = 215, -- bajo tierra: a cuántos studs empieza la niebla y a cuántos ya no se ve nada
 	bosque = 0.6, -- en los mapas de bosque hay esta parte de la niebla: son más grandes y hay que ver quién viene
 	focos = 0.45, -- cuánto alumbran los hongos: más alto hace manchas
