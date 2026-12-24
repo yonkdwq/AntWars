@@ -1,9 +1,12 @@
 -- Cabezona: la soldado es casi pura cabeza. Muele semillas y enemigas, y pega con la cabezota.
 local MIEL, CANELA, ROJIZO, OSCURO = 0xB16A33, 0x7C3B20, 0xAC4D22, 0x452319
 local BRILLO, NOCHE = 0xAD5127, 0x1E1211
--- el cabezazo, por forma: Soldado, Major, Supermajor
-local DANO, EMPUJE = { 32, 45, 60 }, { 30, 36, 42 }
-local AVANCE, TARDA = 7, 0.26 -- lo que se lanza (por escala: 7 = casi 2 cuerpos) y en cuántos segundos
+-- la embestida, por forma: Soldado, Major, Supermajor
+local DANO, EMPUJE = { 28, 38, 49 }, { 30, 36, 42 }
+local AVANCE, TARDA = 45, 1.2 -- studs que corre derecho (lo mismo que la Aplanadora) y en cuántos segundos
+local TOMA = 0.4 -- lo que se agacha antes de salir: es el aviso para quitarse
+local MAREA = 0.8 -- segundos que aturde a las de su tamaño o menores
+local ESPERA = 10
 local IMPULSO, RAPIDEZ = 1, 0.2 -- si atina: segundos y cuánto más rápido corre
 local ATURDE = 1.5 -- segundos clavada de cabeza si no le da a nadie
 local CAE, LEVANTA = 0.14, 0.42 -- de esos: lo que tarda en irse de boca, y en volver a caer de patas
@@ -168,6 +171,36 @@ end
 local poses = {}
 for n = 1, 3 do
 	local c = CABEZA[n + 1]
+	-- se echa para atrás rascando la tierra y sale corriendo con la cabeza agachada hasta que tope o se le acabe
+	local embiste = {
+		suave = true, entra = 0.08,
+		{ 0 },
+		cuadro(c, 0.14, -6, 14, -0.2, 0.7, { Mandibulas = 20, Antenas = { 40, 0, 0 }, Gaster = { -10, 0, 0 }, PataD1 = { 0, 26, 14 }, PataI1 = { 0, -10, 0 }, Patas2 = { 0, 14, 0 }, Patas3 = { 0, 12, 0 } }),
+		cuadro(c, 0.27, -8, 18, -0.24, 0.95, { Mandibulas = 26, Antenas = { 50, 0, 0 }, Gaster = { -14, 0, 0 }, PataD1 = { 0, -24, 2 }, PataI1 = { 0, -14, 0 }, Patas2 = { 0, 18, 0 }, Patas3 = { 0, 16, 0 } }),
+		cuadro(c, TOMA, -8, 20, -0.26, 1.05, { Mandibulas = 20, Antenas = { 54, 0, 0 }, Gaster = { -16, 0, 0 }, PataD1 = { 0, 20, 8 }, PataI1 = { 0, -16, 0 }, Patas2 = { 0, 20, 0 }, Patas3 = { 0, 18, 0 } }),
+	}
+	for i = 1, 26 do
+		local q = i * 0.06
+		local paso = q * 19
+		local k = { Mandibulas = 4, Antenas = { 40, 0, 0 }, Gaster = { -10 + 5 * math.sin(paso * 2), 0, 0 }, tuerce = 3 * math.sin(paso) }
+		for p = 1, 3 do
+			for l = -1, 1, 2 do
+				local fase = paso + (if (p % 2 == 0) == (l == 1) then 0 else math.pi) -- tres patas en el piso y tres en el aire
+				k["Pata" .. (if l == 1 then "D" else "I") .. p] = { 0, l * 30 * math.sin(fase), l * 18 * math.max(0, math.cos(fase)) }
+			end
+		end
+		table.insert(embiste, cuadro(c, TOMA + q, 7, 20, 0.08 + 0.1 * math.abs(math.sin(paso)), -0.6, k))
+	end
+	for _, k in embiste do
+		if type(k) ~= "table" then continue end -- suave y entra
+		libra(c, k, 0.45)
+		for p = 2, 3 do -- pata por pata, igual que al correr: así no brincan al salir
+			local v = k["Patas" .. p]
+			if v then k["PataD" .. p], k["PataI" .. p], k["Patas" .. p] = v, { v[1], -v[2], -v[3] }, nil end
+		end
+	end
+	table.insert(embiste, { TOMA + 1.8 }) -- por si la interrumpen a medio camino: vuelve sola a sus patas
+	poses["embiste" .. n] = embiste
 	local a = ANIMACIONES[ANIMACION](n, c)
 	poses["cabezazo" .. n], poses["impacto" .. n], poses["levanta" .. n] = a.cabezazo, a.impacto, a.levanta
 	-- no le dio: termina de caer cada vez más rápido, se entierra, rebota y se queda pataleando de cabeza
@@ -355,38 +388,61 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "Cabeza ariete", texto = "Se lanza al frente con la cabeza: 32 / 45 / 60 a la primera que tope, y la avienta; si atinas, corres 20 % más por 1 s. Si no le da a nadie, se queda clavada de cabeza y aturdida 1.5 s.",
-			espera = 6, carga = 0.22, ocupa = 1.6, mueve = true, rango = 13, -- más que su mordida: si no, la rival grande se paraba a morder y nunca se lanzaba
+		{ nombre = "Cabeza ariete", texto = "Embiste derecho como toro, sin poder girar: 28 / 38 / 49 a la primera que tope, y la avienta. Si es de tu tamaño o menor, la aturde 0.8 s. Si no le da a nadie, se queda clavada de cabeza y aturdida 1.5 s.",
+			espera = ESPERA, carga = TOMA, ocupa = TARDA + 0.35 + ATURDE, mueve = true, rango = 30, -- la bot sale desde lejos, pero no tanto que se quede corta
 			aviso = function(A, u, n)
-				A.pose(u, "cabezazo" .. n)
+				A.pose(u, "embiste" .. n)
 				A.sonido("cavar", u, 0.6)
+				A.fx("polvo", { pos = A.pies(u), n = 5, fuerza = 9 }) -- rasca la tierra
 			end,
 			usar = function(A, u, n)
-				local s = A.escala(u)
+				local s, serie = A.escala(u), u.serie
 				A.ocupar(u, TARDA + 0.45)
-				A.embestir(u, AVANCE * s, TARDA, TARDA + 0.35)
-				A.fx("polvo", { pos = A.frente(u, -1.4 * s), n = 7, fuerza = 12 }) -- el empujón de las patas
+				A.embestir(u, AVANCE, TARDA, TARDA + 0.35)
+				local salida, rumbo = u.fijo, A.mira(u)
 				local presa
+				local antes, trabada, polvo = A.pos(u), 0, 0
 				-- espera un poco más de lo que dura: el servidor ve llegar a la jugadora con retraso
-				A.durante(u, TARDA + 0.35, 0.03, function()
+				A.durante(u, TARDA + 0.35, 0.03, function(t)
+					if u.fijo ~= salida or A.presa(u) then return true end -- la aventaron o la atraparon a media carrera
 					presa = A.topa(u, 1.5 * s)[1]
-					return presa ~= nil
+					if presa then return true end
+					if t >= polvo and t < TARDA then
+						polvo = t + 0.18
+						A.fx("polvo", { pos = A.frente(u, -1.4 * s), n = 5, fuerza = 12 })
+					end
+					-- un muro: enfrente y ya sin avanzar
+					local paso = A.plano(A.pos(u) - antes).Magnitude
+					antes = A.pos(u)
+					trabada = if t > 0.3 and paso < 0.3 and A.muro(u, rumbo, 3 * s) then trabada + 1 else 0
+					return trabada >= 5
 				end)
-				if not A.viva(u) or A.presa(u) then return end
+				if not A.viva(u) or u.serie ~= serie then return end
+				if u.fijo ~= salida or A.presa(u) then
+					if u.fijo == salida then A.mover(u, Vector3.zero, 0.06) end -- si no la empujó nadie más, aquí se acaba la carrera
+					A.pose(u, nil)
+					u.proxima = os.clock() + 0.3
+					return
+				end
 				if presa then
 					A.pose(u, "impacto" .. n)
 					A.mover(u, Vector3.zero, 0.06)
+					u.proxima = os.clock() + 0.3
 					local dir = A.plano(A.pos(presa) - A.pos(u))
-					dir = if dir.Magnitude > 0.2 then dir.Unit else A.mira(u)
+					dir = if dir.Magnitude > 0.2 then dir.Unit else rumbo
 					A.fx("estallido", { pos = A.pos(presa), color = { Color3.fromRGB(230, 205, 160), Color3.fromRGB(95, 62, 40) }, n = 12, fuerza = 24, tam = 0.5 })
 					A.fx("temblor", { fuerza = 0.5 + 0.3 * n, pos = A.pos(u) })
 					A.sonido("golpe", u, 0.5)
 					A.danar(u, presa, DANO[n], "CABEZAZO", { empuje = 0 })
-					A.aventar(u, presa, dir, EMPUJE[n], 14)
+					-- aturdir y aventar gastan el mismo turno de control: a la que aturde se le empuja aparte
+					if presa.forma and presa.forma <= u.forma and A.estado(presa, "aturdida", MAREA, nil, u) then
+						A.empujar(presa, A.pos(presa) - dir, EMPUJE[n], 14)
+					else
+						A.aventar(u, presa, dir, EMPUJE[n], 14)
+					end
 					A.estado(u, "rapida", IMPULSO, RAPIDEZ, u)
 					return
 				end
-				local serie = u.serie
 				A.mover(u, Vector3.zero, 0.06, false, ATURDE) -- clavada tampoco gira
 				A.estado(u, "aturdida", ATURDE, nil, u)
 				A.pose(u, "clavada" .. n)
