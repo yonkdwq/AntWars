@@ -1,6 +1,6 @@
 -- Carebara diversa: la gigante con sus hermanitas montadas. Las lanza, las llama de regreso y aplana el camino.
 local CAOBA, VINO, NEGRO, BRILLO, PATA, OSCURO = 0x6A2B17, 0x4A1C10, 0x24100B, 0x8A4024, 0x7A3A20, 0x1A0C09
-local MIEL, MIELC, MIELO = 0xBB8349, 0xDFC482, 0xA8621E
+local MIEL, MIELC, MIELO = 0xCA9958, 0xE5C58B, 0x925C32
 local C_CHICA, C_TIERRA = Color3.fromRGB(227, 154, 60), Color3.fromRGB(112, 82, 54)
 -- AJUSTE: cuántas obreras la acompañan en total (montadas + abajo) por forma: obrera, soldado, major, supermajor. De 0 a 6, que son las del modelo
 local CUPO = { 0, 1, 2, 3 }
@@ -120,6 +120,12 @@ for i = 1, 4 do
 				end
 			end
 		end
+		if i==1 and not g:match("^Montada") then
+			local color = if p[2]=="linea" then 10 else 9
+			if p[color]~=0x080504 then
+				p[color] = if g=="Cabeza" then MIELC elseif g=="Torax" then MIEL else MIELO
+			end
+		end
 		table.insert(lista, p)
 	end
 	-- Antenas de las hermanas más visibles. Viajan dentro del mismo grupo.
@@ -128,6 +134,9 @@ for i = 1, 4 do
 		z += if j==1 then -0.18 elseif j==2 then 0.55 else 0
 		y += if j<3 then 0.80*(alto-1)-0.09 else 0.88*(lomo-1)-0.035
 		for _,lado in {-1,1} do
+			local ojoX = if j==2 then x-0.05 else x+lado*0.14
+			local ojoZ = if j==2 then z+lado*0.14 else z-0.05
+			table.insert(lista,{"Montada"..j,"caja",0.072,0.07,0.072,ojoX,y+0.03,ojoZ,OSCURO})
 			local dx = if j==2 then -0.26 else 0.2*lado
 			local dz = if j==2 then 0.2*lado else -0.26
 			table.insert(lista,{"Montada"..j,"linea",x,y+0.06,z,x+dx,y+0.22,z+dz,0.062,MIELO})
