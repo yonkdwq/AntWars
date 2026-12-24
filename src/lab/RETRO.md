@@ -26,7 +26,7 @@ Lo que dijo la persona dueña al probarlas. Lo de **Trece aprobadas** ya está p
 | Odontomachus | Saltito a donde miras; avienta a una; si falla recarga antes | Brinco de 34 / 38 / 42 studs en 0.7 s (antes 17 / 19 / 21; 23 dic yona lo pidió mucho más largo); 6 s o 4 s; daño extra contra muro en Supermajor |
 | Formica | Chorro recto, buen alcance, muerde flojo y poca vida | 42 studs (antes 30: 23 dic, yona lo sintió corto); balance por casta pendiente |
 | Bala (Paraponera) | Cargar la mandíbula y a carga llena picar 1, 2 o 3 veces | 1.5 s de carga, aguanta 2 s |
-| Cephalotes | Le gustó la puerta, dudó de la embestida | Solo puerta de 3, 4 o 5 s, sin embestida |
+| Cephalotes | Le gustó la puerta, dudó de la embestida. 23 dic: puerta más larga, que se abra cuando quieras y que se rompa con 400 de daño en Supermajor | Solo puerta, sin embestida. Hasta 6, 8 o 10 s (antes 3, 4 o 5); se abre con el mismo botón; aguanta 180, 290 o 400 de daño de frente (Soldado y Major los propuso Claude) y se le ven grietas al 75, 50 y 25 % |
 | Camponotus | Agarra alzando la cabeza, máximo por casta, se puede mover | 3 s o 12 clics (antes 2 s u 8; 23 dic yona la sintió corta), aprieta 2, 3 o 4 de vida por segundo y camina 20 % más lento |
 | Tejedora (Oecophylla) | Seda que pega al piso y se rompe con clics | 1, 1.5 o 2 s. Alcance 28 studs (antes 20: 23 dic, yona lo sintió corto) |
 | Legionaria (Eciton) | Apoyo sin mejora grande | 20 % de velocidad 3 s a 2, 3 o 4 aliadas |
