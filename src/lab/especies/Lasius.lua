@@ -1,11 +1,11 @@
 -- Pastora: cuida un solo pulgón que da gotas de melaza. Las enemigas se lo pueden matar.
--- El pulgón es una cría de esta misma especie: el modelo trae escondidos los grupos Pulgon y Gota1 a Gota3.
+-- El pulgón es una cría de esta misma especie: el modelo trae escondidos los grupos Pulgon y Gota1. Junta una sola gota: con cada casta es más grande y cura más.
 local OSCURO, CAFE, SEDA, SEDA_CLARA = 0x211B18, 0x382C25, 0x51463D, 0x6B5E52
 local PATA, PATA_CLARA, AMBAR, MANDIBULA = 0x5C3E29, 0x7A573A, 0xC98B33, 0x3B2519
 local MIEL = Color3.fromRGB(240, 172, 52)
 -- por forma: Soldado, Major, Supermajor
-local CADA, CURA = 5, { 16, 20, 26 } -- segundos que tarda cada gota, y vida que da
-local AGUANTA, GUARDA = { 2, 3, 4 }, { 1, 2, 3 } -- mordidas que aguanta el pulgón y gotas que junta
+local CADA, CURA = 5, { 24, 32, 42 } -- segundos que tarda cada gota, y vida que da
+local AGUANTA, GOTA = { 2, 3, 4 }, { 1, 1.3, 1.6 } -- mordidas que aguanta el pulgón y tamaño de su gota
 local MUDAR, MUERTO = 3, 15 -- espera después de ponerlo o recogerlo, y si te lo matan
 local CALMA, SANA = 20, 5 -- segundos puesto en el suelo sin que lo ataquen para empezar a curarse, y lo que tarda en recuperar cada mordida
 local VERDE = Color3.fromRGB(147, 197, 73)
@@ -22,7 +22,7 @@ local function disfrazar(A, r, quedan)
 	end
 	for g in esconder do A.mostrar(r, g, false) end
 end
-local PULGON = { Pulgon = true, Gota1 = true, Gota2 = true, Gota3 = true }
+local PULGON = { Pulgon = true, Gota1 = true }
 
 local function pulgon(A, u)
 	local x = u.mem.mio
@@ -41,7 +41,7 @@ local function contarCalma(x)
 	if x.hum.Health < m.sangre then m.calma = 0 else m.calma += os.clock() - m.visto end
 	m.sangre, m.visto = x.hum.Health, os.clock()
 end
--- quita el pulgón del piso sin matarlo. Regresa sus gotas, las mordidas que ya le dieron y su tiempo en paz: ni mudarlo ni recogerlo lo cura
+-- quita el pulgón del piso sin matarlo. Regresa su gota, las mordidas que ya le dieron y su tiempo en paz: ni mudarlo ni recogerlo lo cura
 local function levantar(x)
 	contarCalma(x)
 	local g = { gotas = x.mem.gotas, mordidas = x.hum.MaxHealth - x.hum.Health, calma = x.mem.calma }
@@ -54,7 +54,7 @@ local function cerca(A, u, x, margen)
 end
 local function ponerGotas(A, x, n)
 	x.mem.gotas = n
-	for i = 1, 3 do A.mostrar(x, "Gota" .. i, i <= n) end
+	A.mostrar(x, "Gota1", n > 0)
 	local duena = x.mem.duena
 	if duena and duena.mem.mio == x then A.recurso(duena, "Melaza", n, x.mem.tope, MIEL) end
 end
@@ -247,7 +247,7 @@ return {
 		},
 	},
 	habilidades = {
-		{ nombre = "Pulgón lechero", texto = "Pone su único pulgón, y si estás junto a él lo recoges de vuelta, con sus gotas y sus mordidas. Mientras lo trae en la boca no puede morder. Si está lejos, lo muda a donde estás. Junta una gota cada 5 s (guarda 1 / 2 / 3) y cura 16 / 20 / 26 a la aliada herida que se acerque. Las enemigas lo matan con 2 / 3 / 4 mordidas, y entonces tardas 15 s en traer otro. Si pasa 20 s en el suelo sin que lo ataquen, se cura una mordida cada 5 s. Cerca de una reina no se puede poner.",
+		{ nombre = "Pulgón lechero", texto = "Pone su único pulgón, y si estás junto a él lo recoges de vuelta, con su gota y sus mordidas. Mientras lo trae en la boca no puede morder. Si está lejos, lo muda a donde estás. Cada 5 s junta una gota de miel, una sola a la vez, que cura 24 / 32 / 42 a la aliada herida que se acerque. Las enemigas lo matan con 2 / 3 / 4 mordidas, y entonces tardas 15 s en traer otro. Si pasa 20 s en el suelo sin que lo ataquen, se cura una mordida cada 5 s. Cerca de una reina no se puede poner.",
 			espera = MUDAR, cortada = 1, carga = 0.32, rango = 70,
 			cuando = function(A, u) -- las bots lo ponen al empezar la pelea, y si se quedó muy atrás lo mudan
 				local x = pulgon(A, u)
@@ -286,9 +286,10 @@ return {
 				x.modelo:SetAttribute("SinMarca", true) -- es pulgón, no hormiga
 				x.hum.Health = math.max(0.5, x.hum.MaxHealth - g.mordidas)
 				local m = x.mem
-				m.pulgon, m.duena, m.tope, m.cura, m.lista = true, u, GUARDA[n], CURA[n], os.clock() + CADA
+				m.pulgon, m.duena, m.tope, m.cura, m.lista = true, u, 1, CURA[n], os.clock() + CADA
 				m.calma, m.visto, m.sangre = g.calma, os.clock(), x.hum.Health
 				disfrazar(A, x, PULGON)
+				for _, p in x.modelo:GetChildren() do if p:GetAttribute("Grupo") == "Gota1" then p.Size *= GOTA[n] end end
 				A.mostrar(x, "Pulgon", true)
 				u.mem.mio = x
 				ponerGotas(A, x, g.gotas)
