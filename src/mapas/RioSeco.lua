@@ -131,8 +131,8 @@ return function(Config, P)
 		{ "RaizTunel", 5.9, 9.7, 1, 1.2, 1, 4 }, -- costillas de raíz en medio del cauce: medio túnel que no tapa
 		{ "RaizArco", 18.6, 1.1, 1, -0.2, 1.15, 2 }, -- puerta del camino de en medio
 		{ "PiedraMusgo", 17.6, 18.5, 1, 0, 1, 3 }, { "PiedraMusgo", 13, 10.2, 0, 1, 0.8, 6 }, { "PiedraMusgo", 6, 1.4, 1, 1, 1, 9 }, -- cobertura del cauce y del vado
-		{ "Pina", 4.4, 5.6, 1, -1, 1, 1 }, { "Bellota", 22.6, -10.2, 1, 1, 1, 2 }, { "Ramita", 15, -14.5, 1, 1, 1, 5 }, { "Bellota", 8.5, -2.4, 1, 0, 1, 7 },
-		{ "RaizSuelo", 9.5, 7.2, 1, 0.6, 1, 2 }, { "RaizSuelo", 21, 5.6, 1, -1, 1, 3 }, { "RaizSuelo", 14, -5.6, 1, -0.3, 1, 8 },
+		{ "Pina", 9.5, -12.2, 1, 0.3, 1, 1 }, { "Bellota", 22.6, -10.2, 1, 1, 1, 2 }, { "Ramita", 15, -14.5, 1, 1, 1, 5 }, { "Bellota", 8.5, -2.4, 1, 0, 1, 7 },
+		{ "RaizSuelo", 21, 5.6, 1, -1, 1, 3 }, { "RaizSuelo", 14, -5.6, 1, -0.3, 1, 8 },
 		-- atrás de los troncos y junto a los nidos: refugio, no terreno vacío
 		{ "HojaEnrollada", 7.5, -21.2, 1, 0.15, 1.1, 3 }, { "HojaEnrollada", 28.5, 11.6, 1, -0.6, 1.1, 5 }, { "PiedraMusgo", -2, 21.8, 1, 1, 1, 7 }, { "Pina", 17.5, -18.6, 1, 0.5, 1, 4 },
 		{ "HojaSeca", 11, 0, 1, 2, 1.2, 1 }, { "HojaSeca", 16, 9, 1, 0, 1, 2 }, { "HojaSeca", 3, -9, 1, 1, 1.2, 3 }, { "HojaSeca", 19, -5, 0, 1, 1.1, 5 }, { "HojaSeca", 13, 17.5, 2, 1, 1, 6 },
@@ -173,7 +173,7 @@ return function(Config, P)
 	end
 	local ENTRADAS = {
 		entrada(-12.3, 8, 10, -1, { cueva = true, ancho = 25 }),
-		entrada(-6, 16.5, 1, 0, { ancho = 20 }), entrada(6, 16.5, -1, 0, { ancho = 20 }), -- tronco
+		entrada(-5.4, 16.5, 1, 0, { ancho = 18 }), entrada(5.4, 16.5, -1, 0, { ancho = 18 }), -- tronco: pegados a sus paredes, para que nadie quede entre el hongo y el tronco
 		entrada(22.5, 18.4, -4.8, 6.4, { ancho = 19 }), -- galería
 	}
 	local function colorDesvio(pos, cueva)
@@ -200,9 +200,9 @@ return function(Config, P)
 	local TIERRA_TUNEL = { camino = { P(-7.6, 1.1), P(-17, 4.5), P(-29.7, 10), P(-34, 8.9) }, estrecho = P(-31.2, 9.7), sale = P(-35.1, 8.6) }
 	local LUCES_NEUTRALES = { P(-4.5, -3, 5), P(2, 5.5, 5), P(12, 25.5, 0) }
 	local PASOS = {
-		{ P(-12.5, -3.6), P(-6, -4), P(0, 0), P(6, 4), P(12.5, 3.6), peso = 6 },
-		{ P(-17, 12.3), P(-8, 16.5), P(7, 16.5), P(14, 14.8), P(20.5, 9), peso = 1 }, -- vereda, tronco y cauce
-		{ P(-20.5, -9), P(-14, -14.8), P(-7, -16.5), P(8, -16.5), P(17, -12.3), peso = 1 }, -- al revés
+		{ P(-12.5, -3.6), P(-6, -4), P(0, 0), P(6, 4), P(12.5, 3.6), peso = 4 },
+		{ P(-17, 12.3), P(-8, 16.5), P(7, 16.5), P(14, 14.8), P(20.5, 9), peso = 2 }, -- vereda, tronco y cauce
+		{ P(-20.5, -9), P(-14, -14.8), P(-7, -16.5), P(8, -16.5), P(17, -12.3), peso = 2 }, -- al revés
 	}
 	-- el camino de en medio, por tramos: solo para repartir su pasto
 	local medio = {}
