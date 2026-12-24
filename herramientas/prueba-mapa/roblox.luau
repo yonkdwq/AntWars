@@ -248,10 +248,12 @@ end
 MODULOS, CARGADOS = {}, {}
 local function lugar(nombre) return sm({ modulo = nombre }, { __index = function(_, k)
 	if k == "WaitForChild" then return function(_, n) return lugar(n) end end
+	if k == "SetAttribute" then return function() end end
+	if k == "FindFirstChild" then return function() return nil end end
 	return lugar(k)
 end }) end
-game = { ReplicatedStorage = lugar("RS"), ServerScriptService = lugar("SSS"), GetService = function(_, n)
-	return if n == "RunService" then { IsStudio = function() return false end } elseif n == "ReplicatedStorage" then lugar("RS") else lugar(n)
+game = { PrivateServerId = "", PrivateServerOwnerId = 0, ReplicatedStorage = lugar("RS"), ServerScriptService = lugar("SSS"), GetService = function(_, n)
+	return if n == "RunService" then { IsStudio = function() return false end, IsServer = function() return true end } elseif n == "ReplicatedStorage" then lugar("RS") else lugar(n)
 end }
 require = function(m)
 	local n = m.modulo

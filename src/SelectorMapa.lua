@@ -1,0 +1,79 @@
+-- LocalScript en StarterPlayerScripts. Botón MAPA, solo para quien creó el juego, y el letrero que ven todos al
+-- cambiar. Aquí solo se pide: CambioMapa.lua revisa en el servidor quién lo pidió.
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local Config = require(RS:WaitForChild("Config"))
+local yo = Players.LocalPlayer
+local Cambiar = RS:WaitForChild("Remotos"):WaitForChild("CambiarMapa")
+local FONDO, BLANCO = Color3.fromRGB(28, 23, 20), Color3.new(1, 1, 1)
+
+local function crear(clase, props, padre)
+	local o = Instance.new(clase)
+	for k, v in props do o[k] = v end
+	o.Parent = padre
+	return o
+end
+local function redondo(o, r) crear("UICorner", { CornerRadius = UDim.new(0, r) }, o) return o end
+
+local gui = crear("ScreenGui", { Name = "SelectorMapa", ResetOnSpawn = false, DisplayOrder = 12 }, yo:WaitForChild("PlayerGui"))
+local letrero = redondo(crear("TextLabel", { Name = "Cambiando", Visible = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.4), Size = UDim2.new(0.8, 0, 0, 64), BackgroundColor3 = FONDO, BackgroundTransparency = 0.1, Font = Enum.Font.GothamBold, TextSize = 20, TextWrapped = true, TextColor3 = BLANCO, ZIndex = 5 }, gui), 12)
+crear("UISizeConstraint", { MaxSize = Vector2.new(420, 64) }, letrero)
+
+local menu, boton
+local function cambiando()
+	local n = RS:GetAttribute("CambiandoMapa")
+	letrero.Visible = n ~= nil
+	letrero.Text = "Cambiando a: " .. tostring(n)
+	if menu and n then menu.Visible = false end
+end
+RS:GetAttributeChangedSignal("CambiandoMapa"):Connect(cambiando)
+cambiando()
+
+-- junto al "?" de ayuda. Mientras se elige colonia va en la esquina, para no tapar esa pantalla
+local function acomodar()
+	local jugando = yo:GetAttribute("Colonia") ~= nil
+	boton.Position = if jugando then UDim2.new(1, -62, 0, 50) else UDim2.new(1, -8, 0, 4)
+	boton.Size = if jugando then UDim2.fromOffset(56, 40) else UDim2.fromOffset(56, 32)
+end
+local function poner()
+	if boton or not yo:GetAttribute("EligeMapa") then return end
+	boton = redondo(crear("TextButton", { Name = "Mapa", Text = "MAPA", AnchorPoint = Vector2.new(1, 0), BackgroundColor3 = FONDO, BackgroundTransparency = 0.25, BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = 14, TextColor3 = BLANCO }, gui), 10)
+	acomodar()
+	yo:GetAttributeChangedSignal("Colonia"):Connect(acomodar)
+
+	menu = redondo(crear("Frame", { Name = "Menu", Visible = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0.9, 0, 0, 262), BackgroundColor3 = FONDO, BackgroundTransparency = 0.05, BorderSizePixel = 0, Active = true, ZIndex = 2 }, gui), 12)
+	crear("UISizeConstraint", { MaxSize = Vector2.new(340, 262) }, menu)
+	crear("TextLabel", { Text = "Cambiar de mapa", Position = UDim2.fromOffset(16, 8), Size = UDim2.new(1, -70, 0, 26), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 18, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = BLANCO, ZIndex = 3 }, menu)
+	local nota = crear("TextLabel", { Text = "", Position = UDim2.fromOffset(16, 34), Size = UDim2.new(1, -32, 0, 18), BackgroundTransparency = 1, Font = Enum.Font.GothamMedium, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(255, 205, 110), ZIndex = 3 }, menu)
+	local cerrar = redondo(crear("TextButton", { Name = "Cerrar", Text = "X", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 6), Size = UDim2.fromOffset(40, 32), BackgroundColor3 = Color3.fromRGB(70, 58, 50), BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = 16, TextColor3 = BLANCO, ZIndex = 3 }, menu), 8)
+
+	local botones, elegido = {}, nil
+	local function pintar(cual)
+		elegido = cual
+		nota.Text = if cual then "Empieza otra partida para todos. ¿Seguro?" else "Toca uno. Empieza otra partida para todos"
+		for id, b in botones do
+			local aqui = id == Config.MAPA
+			b.boton.Text = b.nombre .. (if aqui then "  (aquí estás)" elseif id == cual then "  ·  toca otra vez" else "")
+			b.boton.BackgroundColor3 = if aqui then Color3.fromRGB(52, 44, 38) elseif id == cual then Color3.fromRGB(70, 125, 60) else Color3.fromRGB(92, 74, 58)
+			b.boton.AutoButtonColor = not aqui
+		end
+	end
+	for n, m in Config.MAPAS do
+		local b = redondo(crear("TextButton", { Name = m[1], Position = UDim2.fromOffset(14, 58 + (n - 1) * 50), Size = UDim2.new(1, -28, 0, 42), BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = 16, TextColor3 = BLANCO, ZIndex = 3 }, menu), 8)
+		botones[m[1]] = { boton = b, nombre = m[2] }
+		b.Activated:Connect(function()
+			if m[1] == Config.MAPA then return end
+			-- dos toques: uno solo, sin querer, cortaría la partida de todos
+			if elegido ~= m[1] then pintar(m[1]) return end
+			menu.Visible = false
+			Cambiar:FireServer(m[1])
+		end)
+	end
+	boton.Activated:Connect(function()
+		pintar(nil)
+		menu.Visible = not menu.Visible
+	end)
+	cerrar.Activated:Connect(function() menu.Visible = false end)
+end
+yo:GetAttributeChangedSignal("EligeMapa"):Connect(poner)
+poner()

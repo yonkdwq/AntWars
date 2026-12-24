@@ -31,7 +31,9 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Horizonte.lua` | LocalScript, StarterPlayerScripts | Paisaje lejano, solo visual (de Codex, PR 15). En los mapas con orilla propia recorre sus setos hacia afuera |
 | `Nidos.lua` | Script, ServerScriptService | Adorno de los hormigueros: entrada, rampa, raíces, cama de la reina. Nada choca |
 | `Crias.lua` | Script, ServerScriptService | Montones de huevos, larvas y capullos en la cría y junto a la reina (lista `MONTONES`) |
-| `mapas/` | ModuleScripts, ReplicatedStorage.Mapas | Un archivo por mapa distinto al clásico. Se escoge en Studio con las casillas de `ReplicatedStorage.ElegirMapa`; publicado manda `Config.MAPA`. Ver [src/mapas/LEEME.md](src/mapas/LEEME.md) |
+| `mapas/` | ModuleScripts, ReplicatedStorage.Mapas | Un archivo por mapa distinto al clásico. Se escoge en Studio con las casillas de `ReplicatedStorage.ElegirMapa`; en el juego, con el botón MAPA; los servidores normales usan `Config.MAPA`. Ver [src/mapas/LEEME.md](src/mapas/LEEME.md) |
+| `CambioMapa.lua` | Script, ServerScriptService | Botón MAPA: revisa que lo pida quien creó el juego y manda a todos a un servidor nuevo con ese mapa |
+| `SelectorMapa.lua` | LocalScript, StarterPlayerScripts | El botón MAPA, su menú y el letrero de cambio |
 | `lab/` | Ver [src/lab/LEEME.md](src/lab/LEEME.md) | Zona de pruebas de especies. Provisional. `Config.PRUEBAS.paraTodos`: `true` le sale a todos, `false` solo a quien creó el juego (o en Studio) |
 | `ConstruirMapa.lua` | No va en el juego | Se ejecuta una vez en modo Edit: iluminación y vista previa |
 
@@ -51,6 +53,7 @@ RemoteEvents en `ReplicatedStorage.Remotos`, creados por `Servidor.lua`:
 | `Evolucionar` | cliente a servidor | ninguno |
 | `Cavar`, `Poner` | cliente a servidor | `Vector3`, centro del cubo. El servidor los ignora con `Config.EXCAVAR = false` |
 | `Elegir` | cliente a servidor | 1 o 2, la colonia. Solo cuenta la primera vez y si hay lugar |
+| `CambiarMapa` | cliente a servidor | nombre del mapa (`Config.MAPAS`). Solo cuenta si lo pide quien creó el juego |
 | `Murio` | servidor a cliente | nombre de quien mató (o nil), ADN que regresa, segundos de espera |
 | `Renacer` | cliente a servidor | forma de 1 a 4. Solo cuenta mientras espera y si le alcanza. Sin elegir no renace |
 | `Aviso` | servidor a cliente | texto, `Color3` |
@@ -61,7 +64,7 @@ RemoteEvents en `ReplicatedStorage.Remotos`, creados por `Servidor.lua`:
 Atributos que el cliente puede leer. Solo el servidor los escribe:
 
 - **Player:** `ADN`, `Juntado` (total de la partida), `Forma` (1 a 4), `Colonia` (1 o 2), `Tierra`, `Carga`
-- **ReplicatedStorage:** `Fase` ("jugando" o "fin"), `Tiempo`, `Ganadora`, `Reina1` y `Reina2` (de 0 a 1)
+- **ReplicatedStorage:** `Fase` ("jugando" o "fin"), `Tiempo`, `Ganadora`, `Reina1` y `Reina2` (de 0 a 1), `Mapa` (el cliente espera a tenerlo para cargar `Config`), `CambiandoMapa`
 - **Modelos con la etiqueta `Hormiga`:** `Colonia` (0 = bicho), `Tipo`, `Forma`, `Escala`, `Mordida` (contador), `Escondida`, `SinMarca` (sin naranja ni azul)
 
 ### Cosas que ya nos mordieron

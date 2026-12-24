@@ -106,19 +106,56 @@ Config.MARCAS = { rival = Color3.fromRGB(255, 138, 0), aliada = Color3.fromRGB(6
 -- Qué mapa se juega. "clasico" es el que está escrito en este archivo. Cualquier otro nombre es un ModuleScript
 -- de ReplicatedStorage.Mapas (en GitHub, src/mapas/) que cambia solo lo suyo. Ver src/mapas/LEEME.md
 Config.MAPA = "clasico"
--- Solo en Studio: se escoge palomeando una casilla de ReplicatedStorage.ElegirMapa, sin tocar este archivo.
--- Sin palomitas se juega el de arriba. En el juego publicado las casillas no hacen nada
+Config.MAPAS = { { "clasico", "El de siempre" }, { "TresClaros", "Tres claros" }, { "RioSeco", "Río seco" }, { "TroncoCaido", "Tronco caído" } }
+-- El mapa se decide una sola vez, al arrancar el servidor. Quien creó el juego lo cambia con el botón MAPA
+-- (CambioMapa.lua), que manda a todos a un servidor nuevo: ese servidor lee aquí cuál le toca.
+-- En Studio también se escoge palomeando una casilla de ReplicatedStorage.ElegirMapa
 do
-	local Correr, RS = game:GetService("RunService"), game:GetService("ReplicatedStorage")
-	if Correr:IsStudio() then
-		local casillas = RS:FindFirstChild("ElegirMapa") or Correr:IsClient() and Correr:IsRunning() and RS:WaitForChild("ElegirMapa", 5)
+	local Correr, RS, Players = game:GetService("RunService"), game:GetService("ReplicatedStorage"), game:GetService("Players")
+	local estudio = Correr:IsStudio()
+	local editando = estudio and not Correr:IsRunning()
+	local function valido(m)
+		for _, q in Config.MAPAS do if q[1] == m then return m end end
+		return nil
+	end
+	local function encargado()
+		local reservado = game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0
+		if not reservado and not estudio then return nil end
+		if not estudio then
+			for n = 1, 3 do
+				local ok, m = pcall(function() return game:GetService("MemoryStoreService"):GetHashMap("MapaDelServidor"):GetAsync(game.PrivateServerId) end)
+				if ok then
+					if valido(m) then return m end
+					break
+				end
+				task.wait(n)
+			end
+		end
+		-- si no se pudo leer, lo trae la primera persona que llega. En Studio es la única forma
+		local antes = os.clock()
+		while #Players:GetPlayers() == 0 and os.clock() - antes < (if estudio then 5 else 20) do task.wait(0.1) end
+		local j = Players:GetPlayers()[1]
+		local ok, datos = pcall(function() return j:GetJoinData().TeleportData end)
+		return if ok and type(datos) == "table" then valido(datos.mapa) else nil
+	end
+	local function casilla()
+		local casillas = RS:FindFirstChild("ElegirMapa")
 		local elegidos = {}
-		for nombre, si in if casillas then casillas:GetAttributes() else {} do
+		for nombre, si in if estudio and casillas then casillas:GetAttributes() else {} do
 			if si == true then table.insert(elegidos, nombre) end
 		end
 		table.sort(elegidos)
 		if #elegidos > 1 then warn("ElegirMapa: hay varias casillas palomeadas; se usa " .. elegidos[1]) end
-		Config.MAPA = elegidos[1] or Config.MAPA
+		return elegidos[1]
+	end
+	if editando then
+		Config.MAPA = casilla() or Config.MAPA
+	elseif Correr:IsServer() then
+		Config.MAPA = encargado() or casilla() or Config.MAPA
+		RS:SetAttribute("Mapa", Config.MAPA)
+	else -- el cliente siempre usa el que diga el servidor
+		while not RS:GetAttribute("Mapa") do RS:GetAttributeChangedSignal("Mapa"):Wait() end
+		Config.MAPA = RS:GetAttribute("Mapa")
 	end
 end
 Config.NIDO = { i = 0, k = 0 } -- bloques enteros que se recorren los hormigueros respecto a la esquina del mapa
