@@ -110,3 +110,7 @@ Hormigueros (pedido por yona: "afínalo tantito", mismo modelo): cama de hojas p
 
 ## Castas nuevas de Chat (24 dic)
 Aprobadas por yona: diez especies con cuerpo distinto por casta (codex/castas-1, 2 y 3). Mielera y explosiva, como las hizo Chat. Legionaria: cuerpo de Chat con las mandíbulas largas de antes.
+
+## Atta (24 dic)
+Pedido por yona: sus hojas de la espalda le tapaban la vista (ahora solo ella las ve transparentes) y el hojazo se veía chico (la hoja crece al azotar y pega más lejos).
+Tentativo nuestro: 55 % de transparencia, hoja 30 % más grande, alcance 20 % mayor. El daño es el mismo: 18 / 26 / 38.

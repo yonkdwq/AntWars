@@ -8,6 +8,8 @@ local RETONO = 12 -- segundos en salirle una hoja nueva
 local CUESTA = { sombrilla = 1, jardin = 2 } -- hojas que gasta cada habilidad. La Soldado carga 1 y solo tiene la sombrilla
 local DURA = 3.5 -- segundos con la sombrilla arriba
 local TAPA, DESTAPADA = 3.5, 6.5 -- una aliada solo puede estar cubierta esto, y luego espera esto, aunque haya otra Atta
+local GRANDE = 1.3 -- cuánto crece la hoja en la boca al azotarla
+local function alcance(s) return (7 + 3 * s) * 1.2 end -- studs que alcanza el hojazo, según su tamaño
 local ENTRE = 4 -- segundos entre que acaba una sombrilla y puede alzar otra
 
 -- hojas de la espalda. La que va alzando ya no se le ve atrás. La obrera no trae: no tiene en qué gastarlas
@@ -37,6 +39,7 @@ local function aliadaHerida(A, u)
 	return false
 end
 
+local ESPALDA = 0.55 -- qué tan transparentes ve sus propias hojas de la espalda quien la controla (las aplica LabCliente)
 local vistas = {} -- en cada cliente: bolitas del jardín por número
 local vezBola = 0
 local base = {
@@ -138,6 +141,7 @@ return {
 	crece = { Cabeza = escalaCabeza, Hoja = escalaHoja },
 	padres = { Hoja = "Cabeza" },
 	ocultos = { "Hoja" },
+	claroPropio = { grupo = "Lomo", alfa = ESPALDA },
 	articulaciones = {
 		Cabeza = { 0, 1.95, -1.05 }, Gaster = { 0, 1.75, 1.75 }, Cola = { 0, 1.75, 2.75 },
 		MandibulaD = { 0.36, 1.55, -2.4 }, AntenaD = { 0.28, 2.1, -2.35 }, Hoja = { 0, 1.51, -3.09 },
@@ -208,6 +212,7 @@ return {
 		traslado = function(C, p)
 			if not p.a or not p.a.Parent then return end
 			local torax, cabeza
+			local suyas = if p.brote and p.a == game:GetService("Players").LocalPlayer.Character then ESPALDA else 0
 			local ocultas, piezas = {}, {}
 			for _, parte in p.a:GetChildren() do
 				local g = parte:GetAttribute("Grupo")
@@ -261,7 +266,7 @@ return {
 					local q = piezas[i]
 					q.Size = Vector3.new(d[1],d[2],d[3])*escala
 					q.CFrame = cf*CFrame.new(0,d[5]*escala,0)
-					q.Transparency = 0
+					q.Transparency = suyas
 				end
 			end
 			cuadro(0)
@@ -270,6 +275,31 @@ return {
 				for _, parte in ocultas do if parte.Parent then parte.LocalTransparencyModifier=0 end end
 				for _, q in piezas do
 					if p.jardin then C.tween(q,0.18,{Transparency=1}) else q:Destroy() end
+				end
+			end)
+		end,
+		-- al azotar, la hoja crece en la boca: una copia más grande encima de la de verdad, que se esconde mientras
+		crece = function(C, p)
+			local suyas, copias = {}, {}
+			for _, parte in if p.a then p.a:GetChildren() else {} do
+				if parte:GetAttribute("Grupo") == "Hoja" then table.insert(suyas, parte) end
+			end
+			if #suyas ~= #recorte then return end
+			for i, parte in suyas do
+				copias[i] = C.pieza({ Size = parte.Size, CFrame = parte.CFrame, Color = parte.Color }, 0.6)
+				parte.LocalTransparencyModifier = 1
+			end
+			C.cuadros(0.24, function(t)
+				local f = 1 + (GRANDE - 1) * math.min(1, t * 1.4)
+				for i, parte in suyas do
+					if not parte.Parent then continue end
+					copias[i].Size = parte.Size * f
+					copias[i].CFrame = parte.CFrame * CFrame.new(0, recorte[i][5] * abierta * p.s * (f - 1), 0) -- crece desde el tallo
+				end
+			end, function()
+				for i, parte in suyas do
+					if parte.Parent then parte.LocalTransparencyModifier = 0 end
+					copias[i]:Destroy()
 				end
 			end)
 		end,
@@ -283,6 +313,7 @@ return {
 				C.tween(q, 1.4, { Transparency = 1 }, "Quint", "In")
 			end
 			C.efectos.estallido({ pos = cf.Position + Vector3.new(0, 1, 0), color = HOJAS, n = 14, fuerza = 20, tam = 0.5 * s })
+			C.efectos.cono({ pos = p.desde + Vector3.new(0, 0.5, 0), dir = cf.LookVector, largo = p.largo, grados = 95, color = HOJAS, n = 18, tam = 0.4 * s }) -- pedacitos hasta donde pega
 			C.efectos.polvo({ pos = cf.Position, n = 10, fuerza = 18 })
 			C.temblar(0.7, cf.Position)
 		end,
@@ -389,13 +420,15 @@ return {
 				end
 				A.pose(u, "hojazo")
 				A.ocupar(u, 0.45)
+				A.fxPropio(u, "crece", { a = u.modelo, s = A.escala(u) })
 				local sigue = A.esperar(u, 0.22)
 				if u.mem ~= m or not A.viva(u) then return end
 				guardarHoja(A, u)
 				if not sigue then return ENTRE end
-				local s, largo = A.escala(u), 7 + 3 * A.escala(u)
-				local pos = A.frente(u, 4.6 * s)
-				A.fxPropio(u, "aplasta", { cf = CFrame.lookAt(pos, pos + A.mira(u)), s = s })
+				local s = A.escala(u)
+				local largo = alcance(s)
+				local pos = A.frente(u, largo - 1.31 * abierta * s * GRANDE) -- la punta de la hoja cae donde termina el golpe
+				A.fxPropio(u, "aplasta", { cf = CFrame.lookAt(pos, pos + A.mira(u)), s = s * GRANDE, desde = A.pos(u), largo = largo })
 				A.sonido("caida", u, 0.9)
 				for _, v in A.enCono(u, largo, 95) do
 					A.danar(u, v, ({ 18, 26, 38 })[n], "HOJAZO")

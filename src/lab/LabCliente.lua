@@ -354,6 +354,21 @@ local function correr(nombre, p)
 end
 Fx.OnClientEvent:Connect(correr)
 
+-- lo que le taparía la vista a quien la controla (las hojas de Atta) solo en su pantalla se ve transparente
+task.spawn(function()
+	while task.wait() do
+		local m = yo.Character
+		local e = m and Especies[m:GetAttribute("Especie") or ""]
+		local claro = e and e.claroPropio
+		if not claro then continue end
+		for _, p in m:GetChildren() do
+			local g = p:GetAttribute("Grupo")
+			-- en 1 está escondida por una animación que dibuja su copia
+			if g and g:sub(1, #claro.grupo) == claro.grupo and p.LocalTransparencyModifier < 1 then p.LocalTransparencyModifier = claro.alfa end
+		end
+	end
+end)
+
 -- saltos, embestidas y empujones de tu propia hormiga
 local vezMover = 0
 local embiste -- embestida propia en curso: { dir, hasta, h, paso, antes }
