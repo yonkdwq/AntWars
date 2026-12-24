@@ -76,6 +76,7 @@ local molde = {
 	{ "Torax", "caja", 0.4, 0.7, 0.2, 0, 1.82, 1.08, CLARO },
 	{ "Torax", "caja", 0.24, 0.24, 0.5, 0, 1.56, 1.2, CAFE },
 	-- cabeza ovalada, ojos grandes y negros (es nocturna)
+	{ "Torax", "caja", 0.36, 0.10, 0.34, 0, 2.237, -0.46, 0xEBD090, rx = -6 },
 	{ "Cabeza", "caja", 0.98, 0.78, 1.1, 0, 1.78, -1.72, CLARO },
 	{ "Cabeza", "caja", 0.76, 0.92, 0.8, 0, 1.82, -1.6, PALIDO },
 	{ "Cabeza", "caja", 0.7, 0.44, 0.3, 0, 1.62, -2.34, CAFE },
@@ -117,26 +118,13 @@ local molde = {
 local modelos = {}
 for i = 1, 4 do
 	local lista = {}
-	local radio = ({0.72,0.84,0.91,0.96})[i]
-	local largo = ({0.79,0.90,0.98,1.03})[i]
-	local cuerpo = ({0.84,0.97,1.08,1.14})[i]
+	-- El abdomen mantiene el molde original en todos los estados de carga.
+	local grosor = ({0.90,1,1.06,1.12})[i]
 	for _, pieza in molde do
 		local p = table.clone(pieza)
 		local g = p[1]
-		if g=="Reserva" then
-			-- El primer anillo conserva su anclaje. El llenado sigue a cargo de ajustar.
-			p[3] *= radio
-			p[4] *= radio
-			p[7] = 1.75+(p[7]-1.75)*radio
-			p[5] *= largo
-			p[8] = 1.54+(p[8]-1.54)*largo
-		elseif g=="Torax" or g=="Cabeza" then
-			p[3] *= cuerpo
-			p[6] *= cuerpo
-			p[4] *= cuerpo
-			p[7] = 1.7+(p[7]-1.7)*cuerpo
-		elseif g:match("^Pata") or g=="MandibulaD" then
-			p[9] *= cuerpo
+		if g:match("^Pata") or g=="MandibulaD" then
+			p[9] *= grosor
 		end
 		table.insert(lista, p)
 	end
