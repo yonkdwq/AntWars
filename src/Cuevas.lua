@@ -479,43 +479,102 @@ end
 
 -- Picnic: lo que se cayó del mantel y quedó enterrado
 function ESTILOS.sobras()
-	local AZUCAR, AZUCAR2, METAL, METAL2 = hex(0xF1EEE6), hex(0xDCD8CE), hex(0xB9BEC2), hex(0x8E959B)
-	local VERDE, ROSA, CREMA = hex(0x6FA552), hex(0xD9718C), hex(0xEFE3C4)
-	for n, q in { { -8.4, -2.6 }, { -6, -5.2 }, { -8, 1.6 }, { 1.4, -5.4 } } do -- terrones de azúcar: se trepan
-		enPiso("Azucar", q[1], q[2], function(pon, r)
-			pon(V(4.4, 4.4, 4.4), C(0, 2, 0) * A(0, 0.3 * n, 0), AZUCAR, { choca = true })
-			pon(V(4, 4, 4), C(4.4, 1.7, 1) * A(0, 0.9, 0), AZUCAR2, { choca = true })
-			if n % 2 == 1 then pon(V(3.8, 3.8, 3.8), C(1.6, 6, 0.4) * A(0, 1.2, 0), AZUCAR) end
-			for i = 1, 5 do pon(V(0.7, 0.7, 0.7), C(r:NextNumber(-4, 5), 0.3, r:NextNumber(-4, 4)) * A(0, i, 0), AZUCAR2) end
-		end, n)
-	end
-	enPiso("Corcholata", -4.6, -3.2, function(pon) -- tapa de refresco boca arriba
-		for i = 0, 15 do
-			local a = i / 16 * math.pi * 2
-			pon(V(1.5, 1.7, 0.6), A(0, a, 0) * C(0, 0.8, 3.6) * A(0.25, 0, 0), if i % 2 == 0 then METAL else METAL2)
+	local AZUCAR, AZUCAR2, BRILLO = hex(0xF3F0E9), hex(0xE2DED5), hex(0xFFFFFF)
+	local METAL, METAL2, METAL3 = hex(0xC3C8CB), hex(0x969DA2), hex(0xDDE1E2)
+	local ROJO, ROJO2, CREMA, CREMA2 = hex(0xA8323C), hex(0x84242E), hex(0xF0E6CC), hex(0xDACDAE)
+	local VERDE, ROSA, LIMA = hex(0x5F9E50), hex(0xDB6F92), hex(0x9CCB5C)
+	local GALLETA, GALLETA2, CHOCO, PAN = hex(0xC9975A), hex(0xB07F47), hex(0x43291E), hex(0xE0C08A)
+	-- dulce envuelto, acostado de lado: cuerpo redondo con rayas y la envoltura torcida en las puntas
+	local function dulce(pon, color, op)
+		pon(V(5, 3.6, 4.6), C(), color, op)
+		pon(V(4.8, 4.6, 3.6), C(), color)
+		pon(V(5.8, 3, 3), C(), color:Lerp(CREMA, 0.25))
+		for l = -1, 1, 2 do
+			local claro = color:Lerp(CREMA, 0.8)
+			pon(V(0.8, 3.8, 4.8), C(l * 1.3, 0, 0), claro, { brilla = true, luz = if l == 1 then color:Lerp(CREMA, 0.4) else nil, alcance = 28, fuerza = 0.8 })
+			pon(V(0.8, 4.8, 3.8), C(l * 1.3, 0, 0), claro, { brilla = true })
+			pon(V(1, 1.3, 1.3), C(l * 3.2, 0, 0), color:Lerp(CREMA, 0.5))
+			for i = -1, 1 do pon(V(2.6, 1.5, 0.5), C(l * 3.4, 0, i * 0.12) * A(0, 0, l * i * 0.62) * C(l * 1.4, 0, 0) * A(i * 0.4, 0, 0), if i == 0 then color else color:Lerp(CREMA, 0.55)) end
 		end
-		for i = 0, 2 do pon(V(6.6, 0.3, 2.9), C(0, 0.12 + i * 0.03, 0) * A(0, i * math.pi / 3, 0), CREMA) end
-	end)
-	enPared("Cuchara", 196, 6, function(pon) -- cuchara clavada en la tierra
-		for i = 0, 3 do pon(V(1.5, 0.6, 4.2), C(0, 1.5 - i * 1.55, -i * 3.7) * A(-0.4, 0, 0), if i % 2 == 0 then METAL else METAL2) end
-		pon(V(4.4, 0.6, 5.4), C(0, -5, -15.4), METAL)
-		pon(V(3, 0.5, 3.8), C(0, -4.7, -15.4), METAL2)
-	end)
-	for n, q in { { -7, -0.4 }, { 3.2, -3.4 } } do -- popotes que atravesaron el techo
-		enTecho("Popote", q[1], q[2], function(pon) for i = 0, 6 do pon(V(1.5, 1.5, 1.5), C(0, 0.4 - i * 1.45, 0), if i % 2 == 0 then VERDE else CREMA) end end, n)
 	end
-	for n, g in { 12, 40, 170, 216 } do -- dulces enterrados que brillan tantito
-		enPared("Dulce", g, 6 + n % 2 * 5, function(pon)
-			local color = if n % 2 == 0 then ROSA else hex(0x9BD96B)
-			pon(V(3.4, 3, 2.4), C(0, 0, -0.4), color, { brilla = true, luz = color, alcance = 26, fuerza = 0.7 })
-			for l = -1, 1, 2 do pon(V(1.6, 2.4, 0.5), C(l * 2.4, 0, -0.5) * A(0, 0, l * 0.3), color:Lerp(CREMA, 0.45)) end
+	-- terrón de azúcar: cubo macizo con granitos que se asoman por el frente y por arriba
+	local function terron(pon, t, cf, r, color, tapado)
+		pon(V(t, t, t), cf, color, { choca = true })
+		for i = -1, 1, 2 do
+			pon(V(0.9, 0.9, 0.3), cf * C(i * t * 0.27, r:NextNumber(-0.3, 0.3) * t, -t / 2), BRILLO)
+			if not tapado then pon(V(0.9, 0.3, 0.9), cf * C(i * t * 0.25, t / 2, r:NextNumber(-0.3, 0.3) * t), BRILLO) end
+		end
+	end
+	-- lo que se recarga en la pared va primero: los terrones chocan y le estorbarían al rayo
+	for n, q in { { 166, 14 }, { 287, 11 } } do
+		enPared("Dulce", q[1], q[2], function(pon)
+			dulce(function(tam, cf, color, op) pon(tam, C(0, 0, -1) * A(0.2, 0, 0.35) * cf, color, op) end, if n == 1 then LIMA else ROSA)
 		end, n)
 	end
-	for n = 1, 9 do -- migajas
-		local a, d = n * 2.4, 3.6 + n % 4 * 1.3
-		enPiso("Migaja", math.cos(a) * d, math.sin(a) * d, function(pon, r) for i = 1, 3 do pon(Vector3.one * r:NextNumber(0.6, 1.5), C(i * 1.5 - 3, 0.35, r:NextNumber(-1, 1)) * A(0, i, 0), if i == 2 then hex(0xC79B62) else hex(0xDDBB84)) end end, n)
+	-- corcholata parada contra la pared, con una hormiga pintada
+	enPiso("Corcholata", -8, 0.3, function(pon)
+		local cf = C(0, 5.2, 0.3) * A(0.28, 0, 0.12)
+		for i = -3, 3 do pon(V(1.62, 2 * math.sqrt(31 - (i * 1.6) ^ 2), 0.9), cf * C(i * 1.6, 0, 0), ROJO) end
+		for i = 1, 18 do pon(V(1.5, 1.1, 2), cf * A(0, 0, i * math.pi / 9) * C(0, 5.7, 0.7) * A(-0.3, 0, 0), if i % 2 == 0 then METAL else ROJO2) end
+		for i, t in { 1.9, 1.4, 2.4 } do pon(V(t, t, 0.3), cf * C(0, 4.4 - i * 2.1, -0.5), CREMA) end
+		for i = -1, 1 do pon(V(6, 0.5, 0.26), cf * C(0, 0.2 + i * 0.2, -0.46) * A(0, 0, i * 0.5), CREMA) end
+	end)
+	-- media galleta con chispas
+	enPiso("Galleta", -7.2, 2.5, function(pon, r)
+		local cf = C(0, 1.6, 0.6) * A(0.35, 0, -0.1)
+		for i = -3, 3 do pon(V(1.72, 2 * math.sqrt(33 - (i * 1.7) ^ 2), 1.7 - math.abs(i) * 0.12), cf * C(i * 1.7, 0, 0), if i % 2 == 0 then GALLETA else GALLETA2) end
+		for i, p in { { -3, 1.4 }, { -1.4, 3.6 }, { 0.6, 1.6 }, { 2, 4 }, { 3.6, 1.6 }, { -0.9, 0 } } do pon(V(1.1, 1.1, 0.6), cf * C(p[1], p[2], -0.8) * A(0, 0, i), CHOCO) end
+	end)
+	-- cuchara recargada en la pared: la pala en el piso, todavía con azúcar
+	enPiso("Cuchara", -5.8, -2.6, function(pon)
+		pon(V(6.8, 0.5, 6.2), C(0, 0.6, 0), METAL2)
+		pon(V(4.6, 0.46, 9), C(0, 0.6, 0), METAL2)
+		for i = 1, 12 do
+			local a = i * math.pi / 6
+			pon(V(2.6, 1.3, 0.7), C(math.sin(a) * 3.8, 1.2, math.cos(a) * 4.9) * A(0, math.atan2(math.sin(a) * 4.9, math.cos(a) * 3.8), 0), if i % 2 == 0 then METAL else METAL3)
+		end
+		for i, a in { 1.5, 1.7, 2.2, 3, 2 } do pon(V(a, 0.9, if i == 5 then 0.9 else 3.8), C(0, 1.4, 4.7) * A(-0.95, 0, 0) * C(0, 0, if i == 5 then 15.1 else i * 3.7 - 2), if i % 2 == 0 then METAL3 else METAL) end
+		pon(V(4.2, 0.9, 5.4), C(0, 1.2, -0.2) * A(0, 0.2, 0), AZUCAR2)
+		pon(V(2.5, 0.9, 3.2), C(0.2, 2, 0) * A(0, 0.6, 0), AZUCAR)
+	end)
+	-- popote doblado que baja del techo, y otro recargado en la pared
+	local function popote(pon, largo, dobla)
+		for i = 1, largo do pon(V(1.7, 1.9, 1.7), C(0, i * 1.9 - 1.5, 0), if i % 2 == 0 then VERDE else CREMA) end
+		local alto = largo * 1.9 - 0.5
+		for i = 1, 3 do pon(V(2, 0.6, 2), C(i * 0.25, alto + i * 0.65 - 0.3, 0) * A(0, 0, -i * 0.25), if i % 2 == 0 then CREMA else VERDE) end -- el fuelle
+		for i = 1, dobla do pon(V(1.7, 1.9, 1.7), C(0.9, alto + 1.7, 0) * A(0, 0, -1) * C(0, i * 1.9 - 0.9, 0), if i % 2 == 0 then VERDE else CREMA) end
+		pon(V(1.1, 0.1, 1.1), C(0.9, alto + 1.7, 0) * A(0, 0, -1) * C(0, dobla * 1.9 + 0.08, 0), CHOCO)
 	end
-	return { capullos = { { -7.4, -4 }, { 3.6, 0.8 } }, telas = { 28, 184, 206 } }
+	enTecho("Popote", 3, -4.2, function(pon) popote(function(tam, cf, color, op) pon(tam, A(math.pi, 0, 0.1) * cf, color, op) end, 3, 2) end)
+	enPiso("Popote", -8.2, -1, function(pon) popote(function(tam, cf, color, op) pon(tam, C(0, -0.8, 0) * A(0.12, 0, -0.35) * cf, color, op) end, 7, 2) end)
+	-- la punta del mantel, que se coló por el techo
+	enTecho("Mantel", -5.6, 0.2, function(pon)
+		for i = 0, 4 do
+			for j = 0, 4 - i do -- cuadros de lado, con la esquina hacia abajo y un doblez a la mitad
+				pon(V(2.66, 2.66, 0.25), C(0, -7.2, 0) * A(0, if i == j then 0 elseif i > j then 0.3 else -0.3, math.pi / 4) * C(i * 2.6, j * 2.6, (i + j) * 0.03), if (i + j) % 2 == 0 then ROJO else CREMA)
+			end
+		end
+	end)
+	-- terrones: el montón del fondo y uno suelto para cubrirse
+	enPiso("Azucar", -9, -2.3, function(pon, r)
+		terron(pon, 5.2, C(-2.65, -0.8, 0), r, AZUCAR) -- de este lado el piso está un escalón más abajo
+		terron(pon, 5.2, C(2.65, 2.3, 0), r, AZUCAR2, true)
+		terron(pon, 4.8, C(2.5, 7.25, 0.3) * A(0, 0.3, 0), r, AZUCAR)
+	end, 3)
+	enPiso("Azucar", -4.1, -3.6, function(pon, r)
+		terron(pon, 5, C(0, 2.3, 0) * A(0, 0.4, 0), r, AZUCAR)
+		for i = 1, 4 do pon(Vector3.one * 0.8, C(r:NextNumber(3, 4.5) * (if i % 2 == 0 then 1 else -1), 0.3, r:NextNumber(-3, 3)) * A(0, i, 0), AZUCAR2) end
+	end, 5)
+	enPiso("Dulce", -5.3, 1.8, function(pon) dulce(function(tam, cf, color, op) pon(tam, C(0, 1.9, 0) * A(0, 0.5, 0.08) * cf, color, op) end, ROSA, { choca = true }) end)
+	for n, q in { { -3.4, -1.6 }, { -2.6, 3.4 }, { 2.6, -4 } } do -- migajas de pan con su costra
+		enPiso("Migaja", q[1], q[2], function(pon, r)
+			for i = 1, 3 do
+				local t = r:NextNumber(0.9, 1.9)
+				pon(V(t * 1.2, t, t), A(0, i * 2.1 + n, 0) * C(0, t * 0.4, r:NextNumber(1.2, 3)), if i == 2 then GALLETA2 else PAN)
+			end
+		end, n)
+	end
+	return { capullos = { { -4.2, -3 }, { 3.2, -1.8 } }, telas = { 205, 178 } }
 end
 
 function Cuevas.vestir(padre, solidas)
