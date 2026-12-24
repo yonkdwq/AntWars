@@ -211,7 +211,7 @@ local function morder()
 	local f = Config.FORMAS[yo:GetAttribute("Forma")]
 	if os.clock() - ultimaMordida < f.espera then return end
 	ultimaMordida = os.clock()
-	impulsos[m] = os.clock()
+	if not m:GetAttribute("BocaLlena") then impulsos[m] = os.clock() end -- LAB: con el pulgón en la boca no se lanza a morder
 	R.Morder:FireServer()
 end
 
@@ -367,6 +367,13 @@ if soloTactil then
 		return b
 	end
 	local morderBoton = boton("MORDER", UDim2.new(1, -100, 1, -30), 84, function() mordiendo = true end, function() mordiendo = false end)
+	task.spawn(function() -- LAB: apagado mientras trae el pulgón en la boca, como una habilidad que no está lista
+		while task.wait(0.1) do
+			local llena = yo.Character ~= nil and yo.Character:GetAttribute("BocaLlena") == true
+			morderBoton.BackgroundTransparency = if llena then 0.7 else 0.35
+			morderBoton.TextTransparency = if llena then 0.6 else 0
+		end
+	end)
 	local ponerBoton = if Config.EXCAVAR then boton("PONER", UDim2.new(1, -196, 1, -30), 66, poner) else nil
 	-- en tablet el botón de saltar de Roblox es más grande: MORDER y EVOLUCIONAR se recorren a su izquierda
 	local function acomodar()

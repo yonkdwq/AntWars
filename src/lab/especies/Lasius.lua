@@ -26,6 +26,13 @@ local function pulgon(A, u)
 	local x = u.mem.mio
 	return if x and A.viva(x) then x else nil
 end
+-- trae la cría en la boca, o la suelta. Con la boca llena no muerde: bloqueo y pieza van siempre juntos
+local function cargar(A, u, si)
+	u.mem.lleva = si
+	u.mem.bocaLlena = si or nil
+	u.modelo:SetAttribute("BocaLlena", si or nil)
+	A.mostrar(u, "Bebe", si)
+end
 local function ponerGotas(A, x, n)
 	x.mem.gotas = n
 	for i = 1, 3 do A.mostrar(x, "Gota" .. i, i <= n) end
@@ -136,12 +143,10 @@ return {
 			end
 			return
 		end
-		-- trae al pulgón en la boca cuando no tiene uno puesto y ya puede ponerlo
-		local lleva = u.forma > 1 and not pulgon(A, u) and os.clock() >= (u.esperas[1] or 0)
-		if m.lleva ~= lleva then
-			m.lleva = lleva
-			A.mostrar(u, "Bebe", lleva)
-		end
+		-- trae al pulgón en la boca cuando no tiene uno puesto y ya puede ponerlo. No lo suelta hasta ponerlo,
+		-- y no saca otro en la sala de una reina: ahí no se puede poner y se quedaría sin morder
+		local lleva = u.forma > 1 and not pulgon(A, u) and (m.lleva or (os.clock() >= (u.esperas[1] or 0) and not A.zonaReina(A.pos(u))))
+		if m.lleva ~= lleva then cargar(A, u, lleva) end
 	end,
 	-- al pulgón se le cuentan mordidas, no vida: quien sea que lo muerda le quita una
 	alRecibir = function(A, u, _, n)
@@ -173,8 +178,8 @@ return {
 		},
 	},
 	habilidades = {
-		{ nombre = "Pulgón", texto = "Pone su único pulgón; si ya tenía uno, lo muda con todo y gotas. Junta una gota cada 5 s (guarda 1 / 2 / 3) y cura 16 / 20 / 26 a la aliada herida que se acerque. Las enemigas lo matan con 2 / 3 / 4 mordidas, y entonces tardas 15 s en traer otro. Cerca de una reina no se puede poner.",
-			espera = MUDAR, carga = 0.32, pose = "posar", rango = 70,
+		{ nombre = "Pulgón", texto = "Pone su único pulgón; mientras lo trae en la boca no puede morder. Si ya tenía uno, lo muda con todo y gotas. Junta una gota cada 5 s (guarda 1 / 2 / 3) y cura 16 / 20 / 26 a la aliada herida que se acerque. Las enemigas lo matan con 2 / 3 / 4 mordidas, y entonces tardas 15 s en traer otro. Cerca de una reina no se puede poner.",
+			espera = MUDAR, cortada = 1, carga = 0.32, pose = "posar", rango = 70,
 			cuando = function(A, u) return pulgon(A, u) == nil end,
 			usar = function(A, u, n)
 				local lugar = A.frente(u, 4.2 * A.escala(u))
@@ -199,8 +204,7 @@ return {
 				A.mostrar(x, "Pulgon", true)
 				u.mem.mio = x
 				ponerGotas(A, x, gotas)
-				u.mem.lleva = false
-				A.mostrar(u, "Bebe", false)
+				cargar(A, u, false)
 				A.fx("polvo", { pos = lugar, n = 6, fuerza = 9 })
 				A.sonido("poner", lugar, 1.4)
 			end },
