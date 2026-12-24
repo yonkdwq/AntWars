@@ -1,6 +1,6 @@
 -- Carebara diversa: la gigante con sus hermanitas montadas. Las lanza, las llama de regreso y aplana el camino.
 local CAOBA, VINO, NEGRO, BRILLO, PATA, OSCURO = 0x6A2B17, 0x4A1C10, 0x24100B, 0x8A4024, 0x7A3A20, 0x1A0C09
-local MIEL, MIELC, MIELO = 0xE39A3C, 0xF0B45A, 0xA8621E
+local MIEL, MIELC, MIELO = 0xCA9958, 0xE5C58B, 0x925C32
 local C_CHICA, C_TIERRA = Color3.fromRGB(227, 154, 60), Color3.fromRGB(112, 82, 54)
 -- AJUSTE: cuántas obreras la acompañan en total (montadas + abajo) por forma: obrera, soldado, major, supermajor. De 0 a 6, que son las del modelo
 local CUPO = { 0, 1, 2, 3 }
@@ -17,6 +17,136 @@ local function acomodar(A, u)
 end
 local function bajar(A, u, pos)
 	return A.invocar(u, { pos = pos, escala = 0.52, vida = 26, dano = 5, velocidad = 27, dura = 15, max = CUPO[u.forma] })
+end
+
+local molde = {
+	-- tórax jorobado con dos espinitas atrás
+	{ "Torax", "caja", 1.06, 0.82, 1.7, 0, 1.58, 0, VINO },
+	{ "Torax", "caja", 1.26, 0.86, 0.92, 0, 1.86, -0.5, CAOBA, rx = -8 },
+	{ "Torax", "caja", 0.8, 0.2, 0.7, 0, 2.3, -0.48, BRILLO },
+	{ "Torax", "caja", 0.84, 0.6, 0.66, 0, 1.62, 0.66, VINO, rx = 16 },
+	{ "Torax", "linea", 0.24, 1.86, 0.8, 0.34, 2.2, 1.12, 0.12, NEGRO, esp = true },
+	{ "Torax", "caja", 0.5, 0.5, 0.5, 0, 1.72, -1.12, NEGRO },
+	{ "Torax", "caja", 0.5, 0.74, 0.28, 0, 1.62, 1.14, CAOBA },
+	{ "Torax", "caja", 0.56, 0.5, 0.3, 0, 1.5, 1.44, NEGRO },
+	-- cabezota cuadrada partida por un surco
+	{ "Cabeza", "caja", 1.9, 1.12, 1.32, 0, 1.76, -1.95, CAOBA },
+	{ "Cabeza", "caja", 0.92, 1.1, 0.72, 0.52, 1.92, -1.42, CAOBA, rx = 8, esp = true },
+	{ "Cabeza", "caja", 0.74, 0.2, 1.24, 0.5, 2.4, -1.9, BRILLO, esp = true },
+	{ "Cabeza", "caja", 0.2, 0.1, 1.4, 0, 2.38, -1.9, NEGRO },
+	{ "Cabeza", "caja", 1.52, 0.72, 0.42, 0, 1.54, -2.63, VINO },
+	{ "Cabeza", "caja", 0.13, 0.205, 0.215, 0.95, 1.9, -2.3, 0x080504, esp = true }, -- ojito
+	-- pinzas cortas y gruesas, romas
+	{ "MandibulaD", "linea", 0.42, 1.3, -2.75, 0.76, 1.24, -3.2, 0.44, OSCURO, esp = true },
+	{ "MandibulaD", "linea", 0.76, 1.24, -3.2, 0.24, 1.2, -3.55, 0.34, OSCURO, esp = true },
+	{ "AntenaD", "linea", 0.42, 2.0, -2.75, 1.3, 2.3, -3.0, 0.14, PATA, esp = true },
+	{ "AntenaD", "linea", 1.3, 2.3, -3.0, 1.45, 1.6, -3.9, 0.15, PATA, esp = true },
+	-- abdomen grande y brilloso
+	{ "Gaster", "caja", 1.5, 1.2, 0.7, 0, 1.62, 1.86, VINO },
+	{ "Gaster", "caja", 1.96, 1.52, 1.05, 0, 1.72, 2.56, NEGRO },
+	{ "Gaster", "caja", 2.0, 1.56, 0.12, 0, 1.72, 2.2, CAOBA },
+	{ "Cola", "caja", 1.66, 1.3, 0.66, 0, 1.7, 3.36, NEGRO },
+	{ "Cola", "caja", 1.7, 1.34, 0.1, 0, 1.7, 3.1, CAOBA },
+	{ "Cola", "caja", 1.0, 0.8, 0.42, 0, 1.66, 3.84, VINO },
+	-- patas gruesas de cargadora
+	{ "PataD1", "linea", 0.48, 1.5, -0.55, 1.6, 2.15, -1.2, 0.34, PATA, esp = true },
+	{ "PataD1", "linea", 1.6, 2.15, -1.2, 2.3, 0.12, -2.0, 0.24, VINO, esp = true },
+	{ "PataD2", "linea", 0.48, 1.5, 0.05, 1.75, 2.15, 0.05, 0.34, PATA, esp = true },
+	{ "PataD2", "linea", 1.75, 2.15, 0.05, 2.6, 0.12, 0.15, 0.24, VINO, esp = true },
+	{ "PataD3", "linea", 0.48, 1.5, 0.6, 1.6, 2.2, 1.35, 0.34, PATA, esp = true },
+	{ "PataD3", "linea", 1.6, 2.2, 1.35, 2.4, 0.12, 2.55, 0.24, VINO, esp = true },
+	-- hermanitas montadas: cabeza, tórax, panza y dos cruces de patas
+	{ "Montada1", "caja", 0.3, 0.26, 0.3, 0.5, 2.74, -2.14, MIELC, ry = 15 },
+	{ "Montada1", "caja", 0.2, 0.2, 0.34, 0.42, 2.72, -1.84, MIEL, ry = 15 },
+	{ "Montada1", "caja", 0.32, 0.28, 0.38, 0.34, 2.74, -1.5, MIELO, ry = 15 },
+	{ "Montada1", "caja", 0.78, 0.07, 0.08, 0.42, 2.63, -1.84, MIELO, ry = 40 },
+	{ "Montada1", "caja", 0.78, 0.06, 0.08, 0.42, 2.64, -1.84, MIELO, ry = -12 },
+	{ "Montada2", "caja", 0.3, 0.26, 0.3, -0.82, 2.74, -2.08, MIELC, ry = 75 },
+	{ "Montada2", "caja", 0.2, 0.2, 0.34, -0.53, 2.72, -2.02, MIEL, ry = 75 },
+	{ "Montada2", "caja", 0.32, 0.28, 0.38, -0.2, 2.74, -1.94, MIELO, ry = 75 },
+	{ "Montada2", "caja", 0.78, 0.07, 0.08, -0.53, 2.63, -2.02, MIELO, ry = 100 },
+	{ "Montada2", "caja", 0.78, 0.06, 0.08, -0.53, 2.64, -2.02, MIELO, ry = 48 },
+	{ "Montada3", "caja", 0.3, 0.26, 0.3, 0, 2.6, -0.72, MIELC },
+	{ "Montada3", "caja", 0.2, 0.2, 0.34, 0, 2.56, -0.42, MIEL },
+	{ "Montada3", "caja", 0.32, 0.28, 0.38, 0, 2.58, -0.06, MIELO },
+	{ "Montada3", "caja", 0.8, 0.07, 0.08, 0, 2.46, -0.42, MIELO, ry = 26 },
+	{ "Montada3", "caja", 0.8, 0.06, 0.08, 0, 2.47, -0.42, MIELO, ry = -26 },
+	{ "Montada4", "caja", 0.3, 0.26, 0.3, 0.6, 2.68, 2.04, MIELC, ry = -20 },
+	{ "Montada4", "caja", 0.2, 0.2, 0.34, 0.48, 2.65, 2.34, MIEL, ry = -20 },
+	{ "Montada4", "caja", 0.32, 0.28, 0.38, 0.36, 2.67, 2.68, MIELO, ry = -20 },
+	{ "Montada4", "caja", 0.8, 0.07, 0.08, 0.48, 2.55, 2.34, MIELO, ry = 6 },
+	{ "Montada4", "caja", 0.8, 0.06, 0.08, 0.48, 2.56, 2.34, MIELO, ry = -46 },
+	{ "Montada5", "caja", 0.3, 0.26, 0.3, -0.78, 2.68, 2.5, MIELC, ry = 50 },
+	{ "Montada5", "caja", 0.2, 0.2, 0.34, -0.55, 2.65, 2.7, MIEL, ry = 50 },
+	{ "Montada5", "caja", 0.32, 0.28, 0.38, -0.28, 2.67, 2.92, MIELO, ry = 50 },
+	{ "Montada5", "caja", 0.8, 0.07, 0.08, -0.55, 2.55, 2.7, MIELO, ry = 76 },
+	{ "Montada5", "caja", 0.8, 0.06, 0.08, -0.55, 2.56, 2.7, MIELO, ry = 24 },
+	{ "Montada6", "caja", 0.3, 0.26, 0.3, 0.3, 2.56, 3.2, MIELC, ry = -60 },
+	{ "Montada6", "caja", 0.2, 0.2, 0.34, 0.04, 2.53, 3.36, MIEL, ry = -60 },
+	{ "Montada6", "caja", 0.32, 0.28, 0.38, -0.26, 2.55, 3.52, MIELO, ry = -60 },
+	{ "Montada6", "caja", 0.8, 0.07, 0.08, 0.04, 2.43, 3.36, MIELO, ry = -34 },
+}
+
+local modelos = {}
+for i = 1, 4 do
+	local lista = {}
+	local ancho = ({0.76,0.90,0.99,1.05})[i]
+	local alto = ({0.80,0.95,1.04,1.12})[i]
+	local lomo = ({0.72,0.87,0.98,1.09})[i]
+	local grosor = ({0.69,0.90,1.06,1.24})[i]
+	for _, pieza in molde do
+		local p = table.clone(pieza)
+		local g = p[1]
+		if p[2]=="linea" and g=="Torax" then
+			p[9] *= grosor
+		elseif g=="Cabeza" or g=="Torax" or g=="Gaster" or g=="Cola" then
+			local cabeza = g=="Cabeza"
+			local piso = if cabeza then 1.75 else 1.58
+			local factor = if cabeza then alto else lomo
+			p[3] *= ancho
+			p[6] *= ancho
+			p[4] *= factor
+			p[7] = piso+(p[7]-piso)*factor
+		elseif g:match("^Montada") then
+			-- Desplazar la pasajera completa, sin deformarla ni mover el pivote.
+			local j = tonumber(g:sub(-1))
+			p[8] += if j==1 then -0.18 elseif j==2 then 0.55 else 0
+			p[7] += if j<=2 then 0.80*(alto-1)-0.09 else 0.88*(lomo-1)-0.035
+		elseif g:match("^Pata") or g=="MandibulaD" then
+			p[9] *= grosor
+			if g:match('^Pata') then
+				for j=3,6,3 do
+					if p[j]>1 then p[j] *= 0.7+0.3*ancho end
+				end
+			end
+		end
+		if i==1 and not g:match("^Montada") then
+			local color = if p[2]=="linea" then 10 else 9
+			if p[color]~=0x080504 then
+				p[color] = if g=="Cabeza" then MIELC elseif g=="Torax" then MIEL else MIELO
+			end
+		end
+		table.insert(lista, p)
+	end
+	-- Antenas de las hermanas más visibles. Viajan dentro del mismo grupo.
+	for j, centro in {{0.5,2.74,-2.14},{-0.82,2.74,-2.08},{0,2.60,-0.72}} do
+		local x,y,z = table.unpack(centro)
+		z += if j==1 then -0.18 elseif j==2 then 0.55 else 0
+		y += if j<3 then 0.80*(alto-1)-0.09 else 0.88*(lomo-1)-0.035
+		for _,lado in {-1,1} do
+			local ojoX = if j==2 then x-0.05 else x+lado*0.14
+			local ojoZ = if j==2 then z+lado*0.14 else z-0.05
+			table.insert(lista,{"Montada"..j,"caja",0.072,0.07,0.072,ojoX,y+0.03,ojoZ,OSCURO})
+			local dx = if j==2 then -0.26 else 0.2*lado
+			local dz = if j==2 then 0.2*lado else -0.26
+			table.insert(lista,{"Montada"..j,"linea",x,y+0.06,z,x+dx,y+0.22,z+dz,0.062,MIELO})
+		end
+	end
+	if i>=3 then
+		table.insert(lista,{"Torax","caja",1.18*ancho,0.46*lomo,0.97,0,1.52+0.41*lomo,0.28,CAOBA})
+		table.insert(lista,{"Cabeza","caja",0.34*ancho,0.63*alto,0.71,0.84*ancho,1.86,-1.54,VINO,esp=true})
+	end
+	modelos[i] = lista
 end
 
 return {
@@ -36,73 +166,8 @@ return {
 		Montada4 = { 0.5, 2.7, 2.2 }, Montada5 = { -0.55, 2.7, 2.6 }, Montada6 = { 0.1, 2.5, 3.3 },
 	},
 	padres = { Montada1 = "Cabeza", Montada2 = "Cabeza", Montada4 = "Gaster", Montada5 = "Gaster", Montada6 = "Cola" },
-	modelo = {
-		-- tórax jorobado con dos espinitas atrás
-		{ "Torax", "caja", 1.06, 0.82, 1.7, 0, 1.58, 0, VINO },
-		{ "Torax", "caja", 1.26, 0.86, 0.92, 0, 1.86, -0.5, CAOBA, rx = -8 },
-		{ "Torax", "caja", 0.8, 0.2, 0.7, 0, 2.3, -0.48, BRILLO },
-		{ "Torax", "caja", 0.84, 0.6, 0.66, 0, 1.62, 0.66, VINO, rx = 16 },
-		{ "Torax", "linea", 0.24, 1.86, 0.8, 0.34, 2.2, 1.12, 0.12, NEGRO, esp = true },
-		{ "Torax", "caja", 0.5, 0.5, 0.5, 0, 1.72, -1.12, NEGRO },
-		{ "Torax", "caja", 0.5, 0.74, 0.28, 0, 1.62, 1.14, CAOBA },
-		{ "Torax", "caja", 0.56, 0.5, 0.3, 0, 1.5, 1.44, NEGRO },
-		-- cabezota cuadrada partida por un surco
-		{ "Cabeza", "caja", 1.9, 1.2, 1.5, 0, 1.76, -1.95, CAOBA },
-		{ "Cabeza", "caja", 0.92, 1.1, 0.72, 0.52, 1.92, -1.42, CAOBA, rx = 8, esp = true },
-		{ "Cabeza", "caja", 0.78, 0.2, 1.3, 0.5, 2.4, -1.9, BRILLO, esp = true },
-		{ "Cabeza", "caja", 0.2, 0.1, 1.4, 0, 2.38, -1.9, NEGRO },
-		{ "Cabeza", "caja", 1.5, 0.6, 0.3, 0, 1.46, -2.72, VINO },
-		{ "Cabeza", "caja", 0.1, 0.18, 0.2, 0.95, 1.9, -2.3, 0x080504, esp = true }, -- ojito
-		-- pinzas cortas y gruesas, romas
-		{ "MandibulaD", "linea", 0.42, 1.3, -2.75, 0.76, 1.24, -3.2, 0.44, OSCURO, esp = true },
-		{ "MandibulaD", "linea", 0.76, 1.24, -3.2, 0.24, 1.2, -3.55, 0.34, OSCURO, esp = true },
-		{ "AntenaD", "linea", 0.42, 2.0, -2.75, 1.3, 2.3, -3.0, 0.14, PATA, esp = true },
-		{ "AntenaD", "linea", 1.3, 2.3, -3.0, 1.45, 1.6, -3.9, 0.15, PATA, esp = true },
-		-- abdomen grande y brilloso
-		{ "Gaster", "caja", 1.5, 1.2, 0.7, 0, 1.62, 1.86, VINO },
-		{ "Gaster", "caja", 1.96, 1.52, 1.05, 0, 1.72, 2.56, NEGRO },
-		{ "Gaster", "caja", 2.0, 1.56, 0.12, 0, 1.72, 2.2, CAOBA },
-		{ "Cola", "caja", 1.66, 1.3, 0.66, 0, 1.7, 3.36, NEGRO },
-		{ "Cola", "caja", 1.7, 1.34, 0.1, 0, 1.7, 3.1, CAOBA },
-		{ "Cola", "caja", 1.0, 0.8, 0.42, 0, 1.66, 3.84, VINO },
-		-- patas gruesas de cargadora
-		{ "PataD1", "linea", 0.48, 1.5, -0.55, 1.6, 2.15, -1.2, 0.34, PATA, esp = true },
-		{ "PataD1", "linea", 1.6, 2.15, -1.2, 2.3, 0.12, -2.0, 0.24, VINO, esp = true },
-		{ "PataD2", "linea", 0.48, 1.5, 0.05, 1.75, 2.15, 0.05, 0.34, PATA, esp = true },
-		{ "PataD2", "linea", 1.75, 2.15, 0.05, 2.6, 0.12, 0.15, 0.24, VINO, esp = true },
-		{ "PataD3", "linea", 0.48, 1.5, 0.6, 1.6, 2.2, 1.35, 0.34, PATA, esp = true },
-		{ "PataD3", "linea", 1.6, 2.2, 1.35, 2.4, 0.12, 2.55, 0.24, VINO, esp = true },
-		-- hermanitas montadas: cabeza, tórax, panza y dos cruces de patas
-		{ "Montada1", "caja", 0.3, 0.26, 0.3, 0.5, 2.74, -2.14, MIELC, ry = 15 },
-		{ "Montada1", "caja", 0.2, 0.2, 0.34, 0.42, 2.72, -1.84, MIEL, ry = 15 },
-		{ "Montada1", "caja", 0.32, 0.28, 0.38, 0.34, 2.74, -1.5, MIELO, ry = 15 },
-		{ "Montada1", "caja", 0.78, 0.07, 0.08, 0.42, 2.63, -1.84, MIELO, ry = 40 },
-		{ "Montada1", "caja", 0.78, 0.06, 0.08, 0.42, 2.64, -1.84, MIELO, ry = -12 },
-		{ "Montada2", "caja", 0.3, 0.26, 0.3, -0.82, 2.74, -2.08, MIELC, ry = 75 },
-		{ "Montada2", "caja", 0.2, 0.2, 0.34, -0.53, 2.72, -2.02, MIEL, ry = 75 },
-		{ "Montada2", "caja", 0.32, 0.28, 0.38, -0.2, 2.74, -1.94, MIELO, ry = 75 },
-		{ "Montada2", "caja", 0.78, 0.07, 0.08, -0.53, 2.63, -2.02, MIELO, ry = 100 },
-		{ "Montada2", "caja", 0.78, 0.06, 0.08, -0.53, 2.64, -2.02, MIELO, ry = 48 },
-		{ "Montada3", "caja", 0.3, 0.26, 0.3, 0, 2.6, -0.72, MIELC },
-		{ "Montada3", "caja", 0.2, 0.2, 0.34, 0, 2.56, -0.42, MIEL },
-		{ "Montada3", "caja", 0.32, 0.28, 0.38, 0, 2.58, -0.06, MIELO },
-		{ "Montada3", "caja", 0.8, 0.07, 0.08, 0, 2.46, -0.42, MIELO, ry = 26 },
-		{ "Montada3", "caja", 0.8, 0.06, 0.08, 0, 2.47, -0.42, MIELO, ry = -26 },
-		{ "Montada4", "caja", 0.3, 0.26, 0.3, 0.6, 2.68, 2.04, MIELC, ry = -20 },
-		{ "Montada4", "caja", 0.2, 0.2, 0.34, 0.48, 2.65, 2.34, MIEL, ry = -20 },
-		{ "Montada4", "caja", 0.32, 0.28, 0.38, 0.36, 2.67, 2.68, MIELO, ry = -20 },
-		{ "Montada4", "caja", 0.8, 0.07, 0.08, 0.48, 2.55, 2.34, MIELO, ry = 6 },
-		{ "Montada4", "caja", 0.8, 0.06, 0.08, 0.48, 2.56, 2.34, MIELO, ry = -46 },
-		{ "Montada5", "caja", 0.3, 0.26, 0.3, -0.78, 2.68, 2.5, MIELC, ry = 50 },
-		{ "Montada5", "caja", 0.2, 0.2, 0.34, -0.55, 2.65, 2.7, MIEL, ry = 50 },
-		{ "Montada5", "caja", 0.32, 0.28, 0.38, -0.28, 2.67, 2.92, MIELO, ry = 50 },
-		{ "Montada5", "caja", 0.8, 0.07, 0.08, -0.55, 2.55, 2.7, MIELO, ry = 76 },
-		{ "Montada5", "caja", 0.8, 0.06, 0.08, -0.55, 2.56, 2.7, MIELO, ry = 24 },
-		{ "Montada6", "caja", 0.3, 0.26, 0.3, 0.3, 2.56, 3.2, MIELC, ry = -60 },
-		{ "Montada6", "caja", 0.2, 0.2, 0.34, 0.04, 2.53, 3.36, MIEL, ry = -60 },
-		{ "Montada6", "caja", 0.32, 0.28, 0.38, -0.26, 2.55, 3.52, MIELO, ry = -60 },
-		{ "Montada6", "caja", 0.8, 0.07, 0.08, 0.04, 2.43, 3.36, MIELO, ry = -34 },
-	},
+	modelo = modelos[2],
+	modelosPorForma = modelos,
 	pasiva = { nombre = "Vigías del lomo", texto = `Te acompañan {CUPO[2]} / {CUPO[3]} / {CUPO[4]} hermanitas. Si alguien te pega por atrás, una se le avienta: ese golpe te duele 35 % menos y la atacante sangra y va lenta 3 s. Si te falta alguna, cada 4 s se sube otra.` },
 	alNacer = function(A, u)
 		u.mem.arriba = if u.cria then 0 else CUPO[u.forma]
