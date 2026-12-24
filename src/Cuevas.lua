@@ -322,35 +322,90 @@ end
 
 -- Tronco caído: un pedazo de tronco enterrado y podrido por dentro
 function ESTILOS.madera()
-	local TABLA, TABLA2, TABLA3, CORAZON = hex(0x6E4E34), hex(0x82603F), hex(0x553A28), hex(0xA9835A)
-	local LUZ = hex(0xC6E86A)
-	-- costillas de madera: cada una sube por la pared y se dobla al techo
-	for n, g in { 2, 14, 26, 38, 50, 96, 160, 172, 184, 196, 208, 220 } do
-		enPared("Costilla", g, 10, function(pon, r)
-			for i = 0, 3 do pon(V(2.4, 4.3, 1.4), C(0, -8 + i * 4.2, 0.2 - (if i == 3 then 1.6 else 0)) * A(if i == 3 then -0.5 else 0, 0, r:NextNumber(-0.04, 0.04)), if (n + i) % 3 == 0 then TABLA3 elseif i % 2 == 0 then TABLA else TABLA2) end
-			if n % 3 == 0 then -- hoyos de carcoma
-				for i = 1, 3 do pon(V(0.9, 0.9, 0.3), C(r:NextNumber(-0.6, 0.6), -7 + i * 3, -0.62), hex(0x2A1C14)) end
+	local TABLA, TABLA2, TABLA3, CORAZON, CREMA = hex(0x7A5638), hex(0x94693F), hex(0x553A28), hex(0xB58D5E), hex(0xD9CBA0)
+	local LUZ, HOYO = hex(0xC6E070), hex(0x24180F)
+	local GRADOS = Config.CUEVA.salientes[1][1] -- hacia dónde se alarga el tronco
+	local r = Random.new(7)
+	-- medidas en studs: x = a lo largo del tronco, q = de lado; s = -1 es el lado repetido
+	local largo, ancho = mundo(math.cos(math.rad(GRADOS)), math.sin(math.rad(GRADOS)), 0).Unit, mundo(math.cos(math.rad(GRADOS + 90)), math.sin(math.rad(GRADOS + 90)), 0).Unit
+	local function punto(x, q, y) return largo * x + ancho * q + V(0, y, 0) end
+	-- vetas: tiras largas que siguen la madera. Avanza mientras la pared vaya derecha; donde hay un hueco (túnel, bajada) se corta
+	local function vetas(q, y, hacia, grueso, saca)
+		local n, x = r:NextInteger(0, 3), -72 + r:NextNumber(0, 6)
+		local function toca(x2)
+			local de = punto(x2, q, y)
+			local t = workspace:Raycast(de, hacia * 70, rayo)
+			local d = if t then (t.Position - de).Magnitude else 0
+			if t and t.Instance.Transparency >= 1 then return nil end -- el piso invisible de la bajada no es pared
+			if hacia.Y == 0 and x2 > 34 and d > 20 then return nil end -- el pasillo de la bajada se deja limpio
+			return if d > 4 then d else nil
+		end
+		while x < 72 do
+			local a, fin, lista = toca(x), nil, {}
+			local tope = x + r:NextNumber(22, 44)
+			local x2 = x + 4
+			while a and x2 <= math.min(tope, 74) do
+				local b = toca(x2)
+				if not b or math.abs(b - (lista[#lista] or a)) > 5 then break end
+				table.insert(lista, b)
+				local bien = true
+				for i, d in lista do if math.abs(a + (b - a) * i / #lista - d) > 1.7 then bien = false end end
+				if not bien then break end
+				fin, x2 = b, x2 + 4
 			end
-		end, n)
+			local hasta = x2 - 4
+			if fin and hasta - x >= 8 then
+				n += 1
+				local color = ({ TABLA, TABLA2, TABLA3, TABLA, CORAZON:Lerp(TABLA2, 0.6) })[n % 5 + 1]
+				local sale = saca + r:NextNumber(0, 0.5)
+				for s = 1, -1, -2 do
+					local giro = A(0, if s < 0 then math.pi else 0, 0)
+					local p1, p2 = punto(x + 0.2, q, y) + hacia * (a - sale), punto(hasta - 0.2, q, y) + hacia * (fin - sale)
+					grupo("Veta", giro * CFrame.lookAt((p1 + p2) / 2, p2), function(pon)
+						local l = (p2 - p1).Magnitude
+						if hacia.Y == 0 then pon(V(5, grueso, l), C(-2.5, 0, 0), color) else pon(V(grueso, 4, l), C(0, 2, 0), color) end
+					end)
+				end
+			end
+			x = math.max(hasta, x + 4)
+		end
 	end
-	-- repisas de hongo que alumbran
-	for n, g in { 8, 32, 166, 190, 214 } do
-		enPared("Repisa", g, 8 + n % 2 * 4, function(pon, r)
+	for n, y in { -31, -28.4, -25.6, -23, -20, -17.4, -14.6 } do vetas(0, y, ancho, if n % 2 == 0 then 1.5 else 2.3, if n % 2 == 0 then 0.6 else 1.5) end
+	for n = 0, 5 do vetas(4 + n * 7, -21, V(0, 1, 0), 2.6 + n % 2 * 1.6, 0.7) end
+	-- las dos puntas: el tronco cortado, con sus anillos y el corazón podrido
+	for s = 1, -1, -2 do
+		local t = workspace:Raycast(punto(0, 0, -23) * V(0, 1, 0), largo * s * 100, rayo)
+		if t then
+			grupo("Anillos", CFrame.lookAt(t.Position, t.Position - largo * s) * C(0, 0.6, -2.5), function(pon)
+				local colores = { TABLA3, CORAZON, TABLA3, CREMA:Lerp(CORAZON, 0.5), TABLA, CORAZON, TABLA3, HOYO }
+				for i, color in colores do
+					local d = ({ 30, 27.5, 21.5, 19.5, 14, 12, 7.5, 5.5 })[i]
+					for g = 0, 3 do pon(V(d, d * 0.414, 5), C(0, 0, 2 - i * 0.3 - g * 0.04) * A(0, 0, g * math.pi / 4), color) end -- cuatro tablas cruzadas hacen un anillo de ocho lados
+				end
+				for g = 1, 3 do pon(V(0.6, 6, 0.4), A(0, 0, g * 2.1 + 0.3) * C(0, 6, -2.85), HOYO) end -- rajadas
+			end)
+		end
+	end
+	-- repisas de hongo que alumbran por debajo
+	for n, q in { { 181, 9 }, { 203, 8 }, { 265, 9 }, { 106, 9 }, { 160, 8 } } do
+		enPared("Repisa", q[1], q[2], function(pon, az)
 			for i = 0, 2 do
-				local t = 4.4 - i * 1.1
-				pon(V(t, 0.7, t * 0.62), C(r:NextNumber(-0.6, 0.6), i * 1.9, -t * 0.25), hex(0xD9CBA0))
-				pon(V(t * 0.86, 0.3, t * 0.52), C(0, i * 1.9 - 0.45, -t * 0.25), LUZ, { brilla = true, luz = if i == 0 then LUZ else nil, alcance = 26 })
+				local t = 8 - i * 1.7
+				local cf = C(az:NextNumber(-1.6, 1.6), i * 2.7, -1.2)
+				pon(V(t, 0.8, t * 0.7 + 3), cf * C(0, 0, 1.5 - t * 0.1), CREMA:Lerp(TABLA2, i * 0.18))
+				pon(V(t * 0.62, 0.7, t * 0.7), cf * C(0, 0.12, -t * 0.26), CREMA)
+				pon(V(t * 0.8, 0.45, t * 0.66 + 3), cf * C(0, -0.55, 1.5 - t * 0.14), LUZ, { brilla = true, luz = if i == 0 and n ~= 3 and n < 5 then LUZ else nil, alcance = 40, fuerza = 1.1 })
 			end
 		end, n)
 	end
 	-- montones de aserrín y astillas
-	for n, q in { { -9.8, -2.2 }, { -7.4, -4.2 }, { -11, -4 }, { -5, -1.4 }, { 1.2, -5 }, { -8.6, 0.4 } } do
-		enPiso("Aserrin", q[1], q[2], function(pon, r)
-			for i = 0, 2 do pon(V(5.4 - i * 1.7, 0.7, 4.6 - i * 1.5), C(0, 0.2 + i * 0.6, 0) * A(0, i * 0.6, 0), CORAZON:Lerp(TABLA2, i * 0.18)) end
-			for i = 1, 4 do pon(V(0.4, 0.35, r:NextNumber(2, 4)), C(r:NextNumber(-3, 3), 0.4, r:NextNumber(-3, 3)) * A(r:NextNumber(-0.3, 0.3), i * 1.4, 0), TABLA2) end
+	for n, q in { { -9.4, -1.6 }, { -6.4, 0.6 }, { -7.4, -3.4 }, { 1.2, -5 }, { -2.4, 3.6 } } do
+		enPiso("Aserrin", q[1], q[2], function(pon, az)
+			for i = 0, 2 do pon(V(8 - i * 2.5, 0.9, 7 - i * 2.2), C(0, 0.2 + i * 0.75, 0) * A(0, i * 0.6, 0), CORAZON:Lerp(CREMA, i * 0.2)) end
+			for i = 1, 3 do pon(V(0.6, 0.5, az:NextNumber(3, 5)), C(az:NextNumber(-3.5, 3.5), 0.6, az:NextNumber(-3.5, 3.5)) * A(0, i * 1.4, 0), if i == 2 then TABLA3 else TABLA2) end
 		end, n)
 	end
-	return { capullos = { { -8.6, -3.6 }, { -4.4, -2.4 }, { 3.8, 0.8 } }, telas = { 20, 178, 202 } }
+	return { capullos = { { -4.4, -2.4 }, { 3.8, 0.8 } }, telas = { 80, 170 } }
 end
 
 -- Desierto: arenisca con cristales y los huesos de una lagartija
