@@ -101,8 +101,43 @@ local modelo = {
 	{ "PataD3", "linea", 2, 0.117, 2.17, 2.27, 0.077, 2.51, 0.128, 0x292021, esp = true },
 }
 
+-- El cuello ya gira 64° al cerrar. El plato aporta los 26° restantes.
+-- Escalar en el plano del disco mantiene las grietas sobre la superficie.
+local function escudo(originales, ancho, largo, centroZ)
+	local partes = {}
+	local a, b = math.rad(22), math.rad(26)
+	local k = ancho / 2.062 -- incluye el labio exterior
+	local function punto(x, y, z)
+		local dy, dz = y - 1.86, z + 2.02
+		local normal = dy * math.cos(a) - dz * math.sin(a)
+		local eje = (dy * math.sin(a) + dz * math.cos(a)) * largo
+		return x*k, 2.39 + normal*math.cos(b) + eje*math.sin(b),
+			centroZ - normal*math.sin(b) + eje*math.cos(b)
+	end
+	for i, original in originales do
+		local p = table.clone(original)
+		if p[1] == "Disco" then
+			p[3] *= k
+			p[5] *= largo
+			p[6], p[7], p[8] = punto(p[6], p[7], p[8])
+			p.rx = -26
+		elseif p[1]:match("^Grieta") then
+			p[3], p[4], p[5] = punto(p[3], p[4], p[5])
+			p[6], p[7], p[8] = punto(p[6], p[7], p[8])
+		end
+		partes[i] = p
+	end
+	-- Frente maciza bajo el disco, sin mover la base de las antenas.
+	table.insert(partes, {"Cabeza", "caja", 1.46, 0.56, 1.04, 0, 1.97, -2.03, 0x18191C})
+	table.insert(partes, {"Cabeza", "caja", 1.25, 0.43, 0.75, 0, 2.23, centroZ + 0.43, 0x27282C, rx = -26})
+	return partes
+end
+
+-- Adelantar el centro en las chicas baja el borde al cerrar sobre las pinzas.
+local soldado = escudo(modelo, 2.59, 1.01, -2.62)
+
 -- Se construyen una vez al cargar el módulo. El tamaño general lo da el laboratorio.
-local function variante(obrera, hombros, abdomen, disco, apoyo, grosor)
+local function variante(obrera, hombros, abdomen, apoyo, grosor)
 	local partes = {}
 	for _, original in modelo do
 		local g = original[1]
@@ -119,10 +154,6 @@ local function variante(obrera, hombros, abdomen, disco, apoyo, grosor)
 		elseif g == "Gaster" or g == "Cola" then
 			p[3] *= abdomen
 			p[6] *= abdomen
-		elseif plato then
-			-- Ensanchar juntos el borde y los hoyuelos sin separarlos de la frente.
-			p[3] *= disco
-			p[6] *= disco
 		elseif g:match("^Pata") then
 			if p[3] > 1 then p[3] *= apoyo end
 			p[6] *= apoyo
@@ -157,12 +188,12 @@ return {
 		Cabeza = { 0, 1.45, -1.91 }, Disco = { 0, 1.86, -2.02 }, Gaster = { 0, 1.38, 1.5 }, Cola = { 0, 1.4, 2.9 },
 		MandibulaD = { 0.32, 1.28, -2.61 }, AntenaD = { 0.69, 1.46, -2.29 },
 	},
-	modelo = modelo,
+	modelo = soldado,
 	modelosPorForma = {
-		variante(true, 0.81, 0.76, 1, 0.91, 0.81),
-		modelo,
-		variante(false, 1.11, 1.05, 1.09, 1.05, 1.16),
-		variante(false, 1.24, 1.12, 1.18, 1.11, 1.32),
+		variante(true, 0.81, 0.76, 0.91, 0.81),
+		soldado,
+		escudo(variante(false, 1.11, 1.05, 1.05, 1.16), 2.95/1.05, 1.075, -2.48),
+		escudo(variante(false, 1.24, 1.12, 1.11, 1.32), 3.3/1.10, 1.135, -2.37),
 	},
 	pasiva = { nombre = "Da la cara", texto = "Las mordidas resbalan en el plato: de frente te hacen 25 % menos daño (obrera, sin plato: 10 %). Nunca les des la espalda." },
 	-- la obrera de verdad no tiene plato: le sale a la soldado
