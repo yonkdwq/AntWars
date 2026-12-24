@@ -960,9 +960,11 @@ task.spawn(function()
 			if h then
 				local desde = h.desde or n + 1
 				local falta = (yo:GetAttribute("LabEspera" .. n) or 0) - workspace:GetServerTimeNow()
+				local otra = h.repite and yo.Character and table.find((yo.Character:GetAttribute("Estados") or ""):split(","), h.repite.estado) ~= nil -- en uso: el botón hace otra cosa
+				if otra then falta = 0 end
 				local queda = h.gasta and tonumber((yo:GetAttribute("LabRecurso") or ""):match("|(.-)|"))
 				local lista = forma >= desde and falta <= 0 and not (queda and queda < h.gasta) -- sin hojas se ve apagado
-				x.t.Text = if forma < desde then h.nombre .. "\n🔒 " .. BASE[desde].nombre elseif falta > 900 then "UNA VEZ\nPOR VIDA" elseif falta > 0 then ("%.0f"):format(math.ceil(falta)) else h.nombre .. (if tactil then "" else "\n[" .. teclas[n] .. "]")
+				x.t.Text = if otra then h.repite.texto .. (if tactil then "" else "\n[" .. teclas[n] .. "]") elseif forma < desde then h.nombre .. "\n🔒 " .. BASE[desde].nombre elseif falta > 900 then "UNA VEZ\nPOR VIDA" elseif falta > 0 then ("%.0f"):format(math.ceil(falta)) else h.nombre .. (if tactil then "" else "\n[" .. teclas[n] .. "]")
 				x.t.TextSize = if falta > 0 and falta <= 900 and forma >= desde then 26 else 12
 				x.b.BackgroundColor3 = colorRol(e.rol)
 				x.b.BackgroundTransparency = if lista then 0.1 else 0.6

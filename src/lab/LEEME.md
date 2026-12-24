@@ -53,7 +53,7 @@ Piso en y = 0, el frente es **-Z**, la derecha **+X**. Tamaño de obrera: tórax
 - `antesDeMorder(A, u, v, n, opc)` y `alRecibir(A, u, atacante, n, opc)`: regresan el daño nuevo. `opc.mordida` dice si fue mordida; `opc.porAtras` si fue por la espalda.
 - `alMorder(A, u, v, n)`: después de una mordida que sí pegó.
 - `alPicar(A, u, v)`: picó con el aguijón normal; si regresa true, reemplaza el piquete de siempre.
-- `alTapar(A, u, atacante)`: su puerta paró un golpe. `alProbar(A, u, aliada)`: una aliada la mordió (así se cobra la miel).
+- `alTapar(A, u, atacante, n)`: su puerta paró un golpe de `n` de daño. `alProbar(A, u, aliada)`: una aliada la mordió (así se cobra la miel).
 - `pasiva = { nombre, texto }` la describe para el menú.
 
 ### `habilidades` (una, en Q desde Soldado; las especies viejas tienen otra en F desde Major)
@@ -75,6 +75,7 @@ Campos extra, todos opcionales:
 - `gasta = 2`: cuánto gasta de su barra (`A.recurso`): el botón se apaga si no le alcanza. El cobro lo hace la especie, con `puede` y `usar`.
 - `cortada = 2`: espera que le queda si la interrumpen durante la carga.
 - `mantener = true`: se deja apretado; `u.soltada` dice cuándo soltó el botón.
+- `repite = { estado = "puerta", texto = "ABRIR" }`: mientras tenga ese estado, el botón dice ese texto y picarlo otra vez pone `u.repetida = true` (sin gastar ni esperar); `usar` decide qué hacer.
 - Si `usar` regresa un número, esa es la espera (por ejemplo, menos si falló).
 
 ## Caja `A` (servidor)

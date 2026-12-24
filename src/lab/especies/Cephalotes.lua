@@ -5,9 +5,21 @@ local function deFrente(A, u, otra)
 	return d.Magnitude < 0.1 or d.Unit:Dot(A.mira(u)) > 0.3
 end
 -- por forma: Soldado, Major, Supermajor
-local DURA, ESPERA = { 3, 4, 5 }, 8 -- segundos cerrada, y de espera desde que se abre
+local DURA, ESPERA = { 6, 8, 10 }, 8 -- lo más que dura cerrada, y segundos de espera desde que se abre
+local AGUANTA = { 180, 290, 400 } -- daño de frente que para el plato antes de romperse: unas 11 mordidas de una rival de su tamaño. Cada puerta empieza entera
+local GRIETAS = { 0.75, 0.5, 0.25 } -- a qué parte de lo que aguanta sale cada tanda de grietas
+local SEGURO = 0.4 -- recién cerrada no hace caso al botón: si no, picarlo dos veces seguidas la abría
 local FRENO = 0.75 -- velocidad que pierde con la puerta cerrada
 local DESTAPADA = 1.25 -- daño que recibe por atrás y por los lados mientras tanto
+
+-- enseña las grietas que tocan según lo que le queda al plato (de 1 a 0)
+local function agrietar(A, u, queda)
+	local van = 0
+	for i, k in GRIETAS do if queda <= k then van = i end end
+	if van == u.mem.grietas then return end
+	u.mem.grietas = van
+	for i = 1, #GRIETAS do A.mostrar(u, "Grieta" .. i, i <= van) end
+end
 
 local modelo = {
 	{ "Torax", "caja", 1.22, 0.62, 1.64, 0, 1.35, 0, 0x18191C },
@@ -46,6 +58,23 @@ local modelo = {
 	{ "Disco", "caja", 1.15, 0.107, 0.165, 0, 2.1269, -0.9803, 0x845332, rx = -22 },
 	{ "Disco", "caja", 0.26, 0.095, 0.189, 0.648, 2.0661, -1.1067, 0x735036, esp = true, rx = -22 },
 	{ "Disco", "caja", 0.202, 0.09, 0.205, 0.865, 1.9206, -1.4243, 0xA4703E, esp = true, rx = -22 },
+	-- Grietas del plato: empiezan escondidas y salen según lo que le queda a la puerta.
+	{ "Grieta1", "linea", 0.12, 2.0155, -2.1691, -0.12, 2.1353, -1.8724, 0.07, 0xF0D9A8 },
+	{ "Grieta1", "linea", -0.12, 2.1353, -1.8724, 0.02, 2.2402, -1.6128, 0.07, 0xF0D9A8 },
+	{ "Grieta1", "linea", 0.02, 2.2402, -1.6128, -0.26, 2.3938, -1.2326, 0.07, 0xF0D9A8 },
+	{ "Grieta1", "linea", 0.12, 2.0155, -2.1691, 0.42, 1.9331, -2.3731, 0.07, 0xF0D9A8 },
+	{ "Grieta1", "linea", 0.42, 1.9331, -2.3731, 0.6, 1.9555, -2.3174, 0.07, 0xF0D9A8 },
+	{ "Grieta2", "linea", 0.12, 2.0155, -2.1691, -0.18, 1.9106, -2.4287, 0.07, 0xF0D9A8 },
+	{ "Grieta2", "linea", -0.18, 1.9106, -2.4287, -0.1, 1.7982, -2.7069, 0.07, 0xF0D9A8 },
+	{ "Grieta2", "linea", -0.1, 1.7982, -2.7069, -0.36, 1.6896, -2.9757, 0.07, 0xF0D9A8 },
+	{ "Grieta2", "linea", -0.12, 2.1353, -1.8724, -0.5, 2.1054, -1.9466, 0.07, 0xF0D9A8 },
+	{ "Grieta2", "linea", -0.5, 2.1054, -1.9466, -0.86, 2.1803, -1.7611, 0.07, 0xF0D9A8 },
+	{ "Grieta3", "linea", 0.42, 1.9331, -2.3731, 0.36, 1.8132, -2.6698, 0.07, 0xF0D9A8 },
+	{ "Grieta3", "linea", 0.36, 1.8132, -2.6698, 0.56, 1.7158, -2.9108, 0.07, 0xF0D9A8 },
+	{ "Grieta3", "linea", 0.02, 2.2402, -1.6128, 0.4, 2.2702, -1.5386, 0.07, 0xF0D9A8 },
+	{ "Grieta3", "linea", 0.4, 2.2702, -1.5386, 0.62, 2.3676, -1.2975, 0.07, 0xF0D9A8 },
+	{ "Grieta3", "linea", -0.18, 1.9106, -2.4287, -0.56, 1.9331, -2.3731, 0.07, 0xF0D9A8 },
+	{ "Grieta3", "linea", -0.56, 1.9331, -2.3731, -0.86, 1.8581, -2.5585, 0.07, 0xF0D9A8 },
 	{ "MandibulaD", "linea", 0.32, 1.28, -2.61, 0.45, 1.19, -2.97, 0.19, 0x594333, esp = true },
 	{ "MandibulaD", "linea", 0.45, 1.19, -2.97, 0.09, 1.17, -3.15, 0.15, 0x100F12, esp = true },
 	{ "AntenaD", "linea", 0.69, 1.46, -2.29, 1.35, 1.57, -2.71, 0.125, 0x594333, esp = true },
@@ -75,7 +104,8 @@ local function variante(obrera, hombros, abdomen, disco, apoyo, grosor)
 	local partes = {}
 	for _, original in modelo do
 		local g = original[1]
-		if obrera and g == "Disco" then continue end
+		local plato = g == "Disco" or g:match("^Grieta") ~= nil
+		if obrera and plato then continue end
 		local p = table.clone(original)
 		if g == "Torax" then
 			if p[2] == "linea" then
@@ -87,7 +117,7 @@ local function variante(obrera, hombros, abdomen, disco, apoyo, grosor)
 		elseif g == "Gaster" or g == "Cola" then
 			p[3] *= abdomen
 			p[6] *= abdomen
-		elseif g == "Disco" then
+		elseif plato then
 			-- Ensanchar juntos el borde y los hoyuelos sin separarlos de la frente.
 			p[3] *= disco
 			p[6] *= disco
@@ -119,7 +149,8 @@ return {
 	real = "La soldado tiene la cabeza en forma de plato y con ella tapa la entrada del nido, como una puerta viva que se abre solo para sus hermanas. Vive en ramas huecas. Si se cae del árbol, planea y dirige la caída, con el abdomen por delante, para regresar al tronco.",
 	stats = { vida = 1.25, dano = 0.78, velocidad = 0.92 },
 	crece = { Cabeza = { 0.85, 1, 1.05, 1.10 } },
-	padres = { Disco = "Cabeza" },
+	padres = { Disco = "Cabeza", Grieta1 = "Disco", Grieta2 = "Disco", Grieta3 = "Disco" },
+	ocultos = { "Grieta1", "Grieta2", "Grieta3" },
 	articulaciones = {
 		Cabeza = { 0, 1.45, -1.91 }, Disco = { 0, 1.86, -2.02 }, Gaster = { 0, 1.38, 1.5 }, Cola = { 0, 1.4, 2.9 },
 		MandibulaD = { 0.32, 1.28, -2.61 }, AntenaD = { 0.69, 1.46, -2.29 },
@@ -140,7 +171,16 @@ return {
 		if opc.mordida and deFrente(A, u, atacante) then return n * (if u.forma > 1 then 0.75 else 0.9) end
 		return n
 	end,
-	alTapar = function(A, u, atacante)
+	alTapar = function(A, u, atacante, n)
+		local tope = AGUANTA[u.forma - 1]
+		u.mem.plato = math.max(0, (u.mem.plato or tope) - n)
+		agrietar(A, u, u.mem.plato / tope)
+		if u.mem.plato <= 0 then
+			A.quitar(u, "puerta") -- desde este instante ya le entra todo; "usar" termina de abrirla
+			A.fxPropio(u, "rota", { modelo = u.modelo })
+			A.texto(u, "¡SE ROMPIÓ!", Color3.fromRGB(255, 120, 80))
+			return
+		end
 		if os.clock() < (u.mem.toc or 0) then return end
 		u.mem.toc = os.clock() + 0.15
 		A.fxPropio(u, "toc", { modelo = u.modelo, desde = A.pos(atacante) })
@@ -185,14 +225,28 @@ return {
 				C.tween(q, 0.28, { CFrame = mira * CFrame.Angles(0, 0, a) * CFrame.new(0, 1.7 * s, 0), Transparency = 1 })
 			end
 		end,
+		-- el plato truena: salen pedazos hacia el frente
+		rota = function(C, p)
+			local r = C.raiz(p.modelo)
+			if not r then return end
+			local s = p.modelo:GetAttribute("Escala") or 1
+			local pos = r.Position + r.CFrame.LookVector * 2.9 * s
+			C.sonido("romper", pos, 0.7)
+			C.sonido("muerte", pos, 0.6)
+			C.temblar(0.5, pos)
+			C.efectos.estallido({ pos = pos, n = 14, tam = 0.7 * s, fuerza = 26, dura = 0.8, color = { Color3.fromRGB(39, 40, 44), Color3.fromRGB(89, 67, 51) } })
+			C.efectos.estallido({ pos = pos, n = 10, tam = 0.35 * s, fuerza = 32, dura = 0.6, color = { Color3.fromRGB(240, 217, 168) } })
+		end,
 	},
 	habilidades = {
-		{ nombre = "Puerta viva", texto = "Cierra el paso con el plato de la cabeza 3 / 4 / 5 s y avanza muy lento. De frente no le entra nada: ni mordidas, ni ácido, ni embestidas. Por atrás y por los lados le duele 25 % más. No muerde mientras tapa.",
-			espera = ESPERA, carga = 0.3, ocupa = 5.4, pose = "cerrar", rango = 10,
-			cuando = function(A, u) return u.blanco ~= nil and (u.blanco.jugador ~= nil or u.blanco.blanco == u) end,
+		{ nombre = "Puerta viva", texto = "Cierra el paso con el plato de la cabeza hasta 6 / 8 / 10 s y avanza muy lento. Pica otra vez para abrir antes. De frente no le entra nada, pero el plato se agrieta y se rompe al parar 180 / 290 / 400 de daño. Por atrás y por los lados le duele 25 % más. No muerde mientras tapa.",
+			espera = ESPERA, carga = 0.3, ocupa = 10.5, repite = { estado = "puerta", texto = "ABRIR" }, pose = "cerrar", rango = 10,
+			cuando = function(A, u) return not A.tiene(u, "puerta") and u.blanco ~= nil and (u.blanco.jugador ~= nil or u.blanco.blanco == u) end,
 			aviso = function(A, u) A.sonido("cavar", u, 0.7) end,
 			usar = function(A, u, n)
 				local dura, serie = DURA[n], u.serie
+				u.mem.plato = AGUANTA[n]
+				agrietar(A, u, 1)
 				A.ocupar(u, dura)
 				A.estado(u, "puerta", dura, 1, u)
 				A.estado(u, "pesada", dura, FRENO, u)
@@ -200,14 +254,17 @@ return {
 				A.sonido("caida", u, 0.6)
 				A.fx("polvo", { pos = A.frente(u, 2.5 * A.escala(u)), n = 8 })
 				A.durante(u, dura, 0.1, function(t)
-					A.recurso(u, "Puerta", dura - t, dura, Color3.fromRGB(230, 170, 80))
-					return A.presa(u) -- la abrieron por atrás
+					if t < SEGURO then u.repetida = false end
+					local queda = u.mem.plato / AGUANTA[n]
+					A.recurso(u, ("Plato %d %%"):format(math.ceil(queda * 100)), dura - t, dura, Color3.fromRGB(215, 65, 45):Lerp(Color3.fromRGB(230, 170, 80), queda))
+					return queda <= 0 or u.repetida or A.presa(u) -- se rompió, la abrió ella o la abrieron por atrás
 				end)
 				if u.serie ~= serie then return end
 				A.recurso(u, nil)
 				A.quitar(u, "puerta")
 				A.quitar(u, "pesada")
 				if not A.viva(u) then return end
+				if u.mem.plato > 0 then agrietar(A, u, 1) end -- rota se queda agrietada hasta que vuelva a cerrar
 				A.pose(u, "abrir")
 				u.proxima = os.clock() + 0.3
 			end },

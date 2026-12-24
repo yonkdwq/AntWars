@@ -360,10 +360,6 @@ function Lab.danar(a, v, n, etiqueta, opc)
 	opc = opc or {}
 	if not v.lab or not A.viva(v) or v.adorno or not P.jugando() then return 0 end
 	if v.modelo:FindFirstChildOfClass("ForceField") or valor(v, "inmune") then return 0 end
-	if not opc.tic and a ~= v and tapada(v, a.raiz.Position) then
-		gancho(v, "alTapar", a)
-		return 0
-	end
 	if opc.mordida and a.forma and v.forma then
 		n *= 1 + Config.BONO_CHICA * math.max(0, v.forma - a.forma)
 		local d = (v.raiz.Position - a.raiz.Position) * PLANO
@@ -374,6 +370,10 @@ function Lab.danar(a, v, n, etiqueta, opc)
 		end
 	end
 	if a.estados then n *= (1 + (valor(a, "furia") or 0)) * (1 - math.min(0.9, valor(a, "debil") or 0)) end
+	if not opc.tic and a ~= v and tapada(v, a.raiz.Position) then
+		gancho(v, "alTapar", a, n)
+		return 0
+	end
 	n *= 1 + (valor(v, "marcada") or 0)
 	if v.reina and not opc.mordida then n *= AJUSTES.danoReina end
 	if opc.mordida then n = gancho(a, "antesDeMorder", v, n, opc) or n end
@@ -766,6 +766,7 @@ end
 function Lab.usar(u, n)
 	local h = u.especie.habilidades and u.especie.habilidades[n]
 	if not h or not A.viva(u) or not P.jugando() or u.forma < (h.desde or n + 1) then return false end
+	if h.repite and valor(u, h.repite.estado) then u.repetida = true return true end -- segundo toque: la habilidad decide qué hace
 	if ahora() < (u.esperas[n] or 0) or valor(u, "aturdida") or valor(u, "silenciada") or valor(u, "agarrada") or ahora() < (u.usando or 0) then return false end
 	if h.mueve and A.presa(u) then return false end -- atrapada no se escapa con su habilidad: tiene que zafarse
 	if h.puede and not h.puede(A, u) then return false end
@@ -774,7 +775,7 @@ function Lab.usar(u, n)
 	A.recargar(u, n, h.ocupa or espera)
 	local carga = h.carga or 0
 	u.usando = ahora() + carga + (h.ocupa or 0) + 0.1
-	u.soltada = false
+	u.soltada, u.repetida = false, false
 	A.ocupar(u, carga + 0.25)
 	if u.blanco and A.viva(u.blanco) then A.mirar(u, u.blanco.raiz.Position) end
 	if h.pose then A.pose(u, h.pose) end
