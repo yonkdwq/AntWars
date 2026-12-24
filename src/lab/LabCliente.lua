@@ -700,8 +700,8 @@ RunService:BindToRenderStep("LabTemblor", Enum.RenderPriority.Camera.Value + 5, 
 end)
 
 ---------------------------------------------------------------- estados sobre la cabeza
-local ICONOS = { paralizada = "⚡", aturdida = "💫", enredada = "🕸", lenta = "🐌", veneno = "☠", acido = "🧪", sangrado = "🩸", marcada = "🎯", debil = "🥀", silenciada = "🤐", rapida = "💨", furia = "🔥", armadura = "🛡", escudo = "🔰", regenera = "💚", invisible = "👁", inmune = "✨", firme = "⛰", ardor = "♨", agarrada = "✊", puerta = "🚪" }
-local TINTES = { ardor = Color3.fromRGB(255, 95, 45), veneno = Color3.fromRGB(140, 220, 70), acido = Color3.fromRGB(230, 220, 70), sangrado = Color3.fromRGB(200, 30, 35), furia = Color3.fromRGB(255, 120, 40), regenera = Color3.fromRGB(110, 240, 120), rapida = Color3.fromRGB(190, 235, 255) }
+local ICONOS = { paralizada = "⚡", aturdida = "💫", enredada = "🕸", lenta = "🐌", veneno = "☠", acido = "🧪", sangrado = "🩸", marcada = "🎯", debil = "🥀", silenciada = "🤐", rapida = "💨", furia = "🔥", armadura = "🛡", escudo = "🔰", regenera = "💚", invisible = "👁", inmune = "✨", firme = "⛰", ardor = "♨", agarrada = "✊", puerta = "🚪", rastreada = "👃", cazando = "💨" }
+local TINTES = { ardor = Color3.fromRGB(255, 95, 45), veneno = Color3.fromRGB(140, 220, 70), acido = Color3.fromRGB(230, 220, 70), sangrado = Color3.fromRGB(200, 30, 35), furia = Color3.fromRGB(255, 120, 40), regenera = Color3.fromRGB(110, 240, 120), rapida = Color3.fromRGB(190, 235, 255), cazando = Color3.fromRGB(226, 190, 130) }
 local letras = {}
 task.spawn(function()
 	while true do
@@ -736,6 +736,7 @@ task.spawn(function()
 			end
 			b.Adornee = r
 			b.StudsOffsetWorldSpace = Vector3.new(0, 2 * (m:GetAttribute("Escala") or 1) + 2.4, 0)
+			b.MaxDistance = if e:find("rastreada") then 400 else 110 -- a la presa la tienen que encontrar las que vienen de lejos
 			b.L.Text = t
 		end
 		for m in letras do if not m.Parent then letras[m] = nil end end
