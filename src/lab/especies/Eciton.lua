@@ -142,7 +142,7 @@ return {
 			usar = function(A, u, n)
 				A.sonido("morder", u, 0.7)
 				local v = A.objetivo(u, u.f.alcance + 1, 90)
-				if v then A.danar(u, v, u.f.dano * GARFIOS[n], nil, { mordida = true }) end
+				if v then A.danar(u, v, u.f.dano * GARFIOS[n], nil, { mordida = true, habilidad = true }) end
 				A.ocupar(u, 0.5)
 				local entro = false
 				if v and A.viva(v) and not v.fija then

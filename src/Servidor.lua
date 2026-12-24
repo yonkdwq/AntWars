@@ -464,7 +464,8 @@ function aparecer(jugador)
 		jugador:SetAttribute("Forma", 1)
 		jugador:SetAttribute("ADN", math.min(Config.ADN_TOPE, jugador:GetAttribute("ADN") + regreso))
 		eleccion[jugador] = false
-		Murio:FireClient(jugador, u.ultimo and u.ultimo.nombre, regreso, Config.ESPERA_MUERTE, u.sacrificio)
+		local x = u.ultimo -- las bots ya traen su especie y forma en el nombre
+		Murio:FireClient(jugador, x and x.nombre, regreso, Config.ESPERA_MUERTE, u.sacrificio, x and { especie = if x.jugador then x.especie.id else nil, forma = x.forma, con = u.ultimoCon })
 		task.wait(Config.ESPERA_MUERTE)
 		-- nadie renace solo: se queda esperando hasta que elija. Si acaba la partida, nuevaRonda lo regresa
 		while not eleccion[jugador] and r == ronda and jugando and jugador.Parent do task.wait(0.1) end

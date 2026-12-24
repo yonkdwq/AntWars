@@ -142,3 +142,9 @@ Tentativo nuestro:
 
 Se bajó la vida y no se subió la mordida: así las habilidades valen más, no menos, y la reina, la araña y los bichos aguantan las mismas mordidas de siempre. La explosiva sigue en 10 mordidas.
 Simulado: el orden de las especies casi no cambia. Sube la Formica Soldado (60 a 71 % en duelos) y baja la Explosiva Soldado (41 a 24 %): vigilarlas.
+
+## Que se entienda la pelea (24 dic)
+Pedido por yona: no sabía contra qué hormiga peleaba, con muchas juntas no se veía la explosión y pasaban cosas sin enterarse.
+Hecho: letrero con especie y forma sobre las rivales más cercanas, también las bots (antes solo salía en personas); al morir dice qué hormiga te mató y con qué; la explosiva truena con destello, onda hasta donde pega y goterones que suben, y le mueve más la cámara a quien le toca.
+Tentativo nuestro: letreros de las 5 rivales más cercanas (3 en celular) a menos de 45 studs; desde 6 hormigas cerca los efectos chicos bajan poco a poco hasta un tercio de los cubitos, menos los que pasan pegados a ti. Tope de 300 cubitos en celular.
+Sin probar en Studio.

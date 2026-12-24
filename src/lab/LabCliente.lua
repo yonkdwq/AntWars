@@ -59,6 +59,26 @@ cosas.Parent = workspace
 local azar = Random.new()
 local C = { azar = azar, carpeta = cosas }
 local piezas = 0
+-- con muchas hormigas juntas se tapaba lo importante: los efectos chicos de las demás salen con menos cubitos
+local TOPE = if UIS.TouchEnabled then 300 else 500 -- cubitos a la vez; pasando de ahí ya no salen efectos chicos
+local calma, yoEstoy = 1, nil -- parte de los cubitos que sale, y dónde ando
+task.spawn(function()
+	while task.wait(0.4) do
+		local r = yo.Character and yo.Character:FindFirstChild("HumanoidRootPart")
+		yoEstoy = r and r.Position
+		local centro, n = yoEstoy or workspace.CurrentCamera.CFrame.Position, 0
+		for _, m in CollectionService:GetTagged("Hormiga") do
+			local q = m:FindFirstChild("HumanoidRootPart")
+			if q and m:IsDescendantOf(workspace) and (q.Position - centro).Magnitude < 70 then n += 1 end
+		end
+		calma = math.clamp(1 - (n - 5) * 0.07, 0.35, 1) -- 5 o menos: completos; desde 15: un tercio
+	end
+end)
+-- cuántos cubitos de "n" salen. Lo que pasa pegado a ti sale completo
+function C.pocos(n, pos)
+	if pos and yoEstoy and (pos - yoEstoy).Magnitude < 10 then return n end
+	return math.max(1, math.round(n * calma))
+end
 -- caja de adorno sin choque. props como en Instance; dura en segundos
 function C.pieza(props, dura)
 	local p = Instance.new("Part")
@@ -102,10 +122,10 @@ function C.raiz(modelo) return modelo and modelo:FindFirstChild("HumanoidRootPar
 local BLANCO = Color3.new(1, 1, 1)
 local efectos = {}
 C.efectos = efectos
--- cubitos que salen volando. pos, color, n, fuerza, tam, dura, neon
+-- cubitos que salen volando. pos, color, n, fuerza, tam, dura, neon. fuerte = es importante: sale aunque haya muchos
 function efectos.estallido(p)
-	if piezas > 500 then return end
-	for _ = 1, p.n or 12 do
+	if piezas > TOPE and not p.fuerte then return end
+	for _ = 1, if p.fuerte then p.n or 12 else C.pocos(p.n or 12, p.pos) do
 		local t = (p.tam or 0.7) * azar:NextNumber(0.6, 1.4)
 		local col = if type(p.color) == "table" then p.color[azar:NextInteger(1, #p.color)] else p.color or BLANCO
 		local q = C.pieza({ Size = Vector3.one * t, Color = col, Position = p.pos, Orientation = Vector3.new(azar:NextNumber(0, 90), azar:NextNumber(0, 90), 0), Material = if p.neon then Enum.Material.Neon else Enum.Material.SmoothPlastic })
@@ -123,7 +143,7 @@ end
 function efectos.polvo(p) efectos.estallido({ pos = p.pos, n = p.n or 8, color = p.color or Color3.fromRGB(150, 125, 95), fuerza = p.fuerza or 13, tam = p.tam or 0.9, dura = 0.7 }) end
 -- aro de cubos que crece por el piso. pos, radio, color, dura
 function efectos.anillo(p)
-	if piezas > 500 then return end
+	if piezas > TOPE and not p.fuerte then return end
 	local n = math.clamp(math.floor(p.radio * 2.2), 10, 40)
 	local tam = p.tam or math.clamp(p.radio / 12, 0.5, 1.6)
 	local qs = {}
@@ -145,9 +165,9 @@ function efectos.aviso(p)
 end
 -- abanico de cubos hacia el frente. pos, dir, largo, grados, color, dura, n
 function efectos.cono(p)
-	if piezas > 500 then return end
+	if piezas > TOPE then return end
 	local base = CFrame.lookAt(p.pos, p.pos + p.dir)
-	for _ = 1, p.n or 26 do
+	for _ = 1, C.pocos(p.n or 26, p.pos) do
 		local a = math.rad(azar:NextNumber(-0.5, 0.5) * (p.grados or 60))
 		local d = (base * CFrame.Angles(0, a, 0)).LookVector
 		local lejos, t = p.largo * azar:NextNumber(0.5, 1), (p.tam or 0.8) * azar:NextNumber(0.6, 1.5)
@@ -197,8 +217,10 @@ end
 -- cubitos que suben alrededor de una hormiga (cura, furia, armadura). modelo, color, n, dura
 function efectos.aura(p)
 	local s = p.modelo and p.modelo:GetAttribute("Escala") or 1
-	for i = 1, p.n or 10 do
-		task.delay(i * (p.dura or 0.7) / (p.n or 10) * 0.6, function()
+	local suya = C.raiz(p.modelo)
+	local n = C.pocos(p.n or 10, suya and suya.Position)
+	for i = 1, n do
+		task.delay(i * (p.dura or 0.7) / n * 0.6, function()
 			local r = C.raiz(p.modelo)
 			if not r then return end
 			local a, d = azar:NextNumber(0, 6.28), azar:NextNumber(1, 2.4) * s
@@ -258,7 +280,7 @@ function efectos.tiro(p)
 		local pos = p.desde + p.v * s - Vector3.new(0, p.g * s * s / 2, 0)
 		local v = p.v - Vector3.new(0, p.g * s, 0)
 		q.CFrame = CFrame.lookAt(pos, pos + v)
-		if p.rastro and os.clock() - ultimo > 0.035 then
+		if p.rastro and piezas < TOPE and os.clock() - ultimo > 0.035 / calma then
 			ultimo = os.clock()
 			local g = C.pieza({ Size = q.Size * 0.6, CFrame = q.CFrame, Color = q.Color, Transparency = 0.4, Material = q.Material })
 			C.tween(g, 0.3, { Size = Vector3.one * 0.05, Transparency = 1 })

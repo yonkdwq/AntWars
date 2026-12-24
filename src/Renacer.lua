@@ -26,7 +26,8 @@ local gui = crear("ScreenGui", { Name = "Renacer", ResetOnSpawn = false, Display
 local caja = crear("Frame", { Name = "Caja", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0.96, 0, 0.94, 0), BackgroundColor3 = Color3.fromRGB(28, 23, 20), BackgroundTransparency = 0.12, BorderSizePixel = 0 }, gui)
 crear("UISizeConstraint", { MaxSize = Vector2.new(700, 336) }, caja)
 crear("UICorner", { CornerRadius = UDim.new(0, 12) }, caja)
-local titulo = texto({ Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, 0, 0, 26), Font = Enum.Font.GothamBold, TextSize = 21 }, caja)
+local titulo = texto({ Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, 0, 0, 26), Font = Enum.Font.GothamBold, TextSize = 21, TextScaled = true }, caja)
+crear("UITextSizeConstraint", { MaxTextSize = 21 }, titulo)
 local cuenta = texto({ Position = UDim2.fromOffset(0, 33), Size = UDim2.new(1, 0, 0, 18), TextSize = 14, TextColor3 = DORADO }, caja)
 local hace = texto({ Position = UDim2.new(0, 14, 0.62, -12), Size = UDim2.new(1, -28, 0, 30), TextSize = 13, TextWrapped = true, TextColor3 = Color3.fromRGB(235, 225, 210) }, caja)
 local fila = crear("Frame", { Name = "Fila", Position = UDim2.new(0, 12, 0.62, 22), Size = UDim2.new(1, -24, 0.38, -60), BackgroundTransparency = 1 }, caja)
@@ -82,9 +83,17 @@ yo:GetAttributeChangedSignal("ADN"):Connect(function() if gui.Enabled then pinta
 yo.CharacterAdded:Connect(function() gui.Enabled = false end)
 RS:GetAttributeChangedSignal("Fase"):Connect(function() if RS:GetAttribute("Fase") == "fin" then gui.Enabled = false end end)
 
-Murio.OnClientEvent:Connect(function(asesino, regreso, segundos, sacrificio)
+-- "Te mató yona (Fuego, Soldado) con Piquete ardiente"
+local function quien(asesino, x)
+	local t = "Te mató " .. asesino
+	if not x then return t end
+	local e = x.especie and ElegirHormiga.datos(x.especie)
+	if e then t ..= (" (%s, %s)"):format(e.corto, Config.FORMAS[x.forma].nombre) end
+	return if x.con then t .. " con " .. x.con else t
+end
+Murio.OnClientEvent:Connect(function(asesino, regreso, segundos, sacrificio, arma)
 	if RS:GetAttribute("Fase") == "fin" then return end
-	titulo.Text = if sacrificio then "Te hiciste piedra por tu colonia" elseif asesino then "Te mató " .. asesino else "Moriste"
+	titulo.Text = if sacrificio then "Te hiciste piedra por tu colonia" elseif asesino then quien(asesino, arma) else "Moriste"
 	extra = if regreso > 0 then ("  ·  te regresaron %g de lo que gastaste"):format(regreso) else ""
 	elegida, sale = nil, os.clock() + segundos
 	hormigas.elegida = yo:GetAttribute("Especie")

@@ -402,7 +402,15 @@ local function gancho(u, nombre, ...)
 	return r
 end
 
--- opc: sigue (es el mismo ataque que ya le había pegado: no vuelve a dar ADN), mordida, tic (daño por segundo), perfora (ignora armadura y escudo), empuje (0 = no empuja), fijo (no llama a alRecibir)
+-- con qué le pegó, para decírselo a la que muere. nil si solo hay una forma (bichos y reina)
+local function conQue(a, etiqueta, opc)
+	if a.cria or etiqueta == TICS.sangrado then return "sus hermanitas" end
+	if etiqueta == "ESPINAS" then return "sus espinas" end
+	local h = a.especie and a.especie.habilidades and a.especie.habilidades[a.ultimaHab or 1]
+	if opc.mordida and not opc.habilidad then return if h then "una mordida" else nil end
+	return h and h.nombre
+end
+-- opc: habilidad (es mordida, pero de su habilidad), sigue (es el mismo ataque que ya le había pegado: no vuelve a dar ADN), mordida, tic (daño por segundo), perfora (ignora armadura y escudo), empuje (0 = no empuja), fijo (no llama a alRecibir)
 function Lab.danar(a, v, n, etiqueta, opc)
 	opc = opc or {}
 	if not v.lab or v.lab ~= a.lab or not A.viva(v) or v.adorno or not P.jugando() then return 0 end
@@ -443,6 +451,7 @@ function Lab.danar(a, v, n, etiqueta, opc)
 		v.golpes[quien] = ahora()
 		v.ultimo = quien
 	end
+	v.ultimoCon = conQue(a, etiqueta, opc)
 	local total = n + bloqueado
 	if quien.jugador then
 		if quien.lab == true then medir(quien.jugador, total) end
@@ -859,6 +868,7 @@ function Lab.usar(u, n)
 	if ahora() < (u.esperas[n] or 0) or valor(u, "aturdida") or valor(u, "silenciada") or valor(u, "agarrada") or ahora() < (u.usando or 0) then return false end
 	if h.mueve and A.presa(u) then return false end -- atrapada no se escapa con su habilidad: tiene que zafarse
 	if h.puede and not h.puede(A, u) then return false end
+	u.ultimaHab = n
 	local espera, serie = h.espera or 6, u.serie
 	-- "ocupa": lo más que puede durar. La espera de verdad empieza cuando termina
 	A.recargar(u, n, h.ocupa or espera)
