@@ -37,11 +37,11 @@ local molde = {
 	{ "Cabeza", "caja", 0.44, 0.46, 0.32, 0.5, 1.56, -2.52, 0x7A3A1C, esp = true },
 	{ "Cabeza", "caja", 0.115, 0.17, 0.17, 0.76, 2.1, -2.02, 0x120A08, esp = true }, -- el ojo es apenas un punto
 	-- garfios larguísimos: salen, bajan y regresan
-	{ "MandibulaD", "linea", 0.5, 1.55, -2.5, 0.91, 1.6, -3.1, 0.3, GARFIO, esp = true },
-	{ "MandibulaD", "linea", 0.91, 1.6, -3.1, 1.06, 1.5, -3.95, 0.26, GARFIO, esp = true },
-	{ "MandibulaD", "linea", 1.06, 1.5, -3.95, 0.78, 1.47, -4.52, 0.22, 0x35130A, esp = true },
-	{ "MandibulaD", "linea", 0.78, 1.47, -4.52, 0.36, 1.37, -4.87, 0.18, 0x35130A, esp = true },
-	{ "MandibulaD", "linea", 0.36, 1.37, -4.87, 0.22, 1.60, -4.52, 0.13, 0x1E0A06, esp = true },
+	{ "MandibulaD", "linea", 0.5, 1.55, -2.5, 1.06, 1.6, -3.1, 0.3, GARFIO, esp = true },
+	{ "MandibulaD", "linea", 1.06, 1.6, -3.1, 1.2, 1.5, -3.95, 0.26, GARFIO, esp = true },
+	{ "MandibulaD", "linea", 1.2, 1.5, -3.95, 0.86, 1.32, -4.7, 0.22, 0x35130A, esp = true },
+	{ "MandibulaD", "linea", 0.86, 1.32, -4.7, 0.3, 1.28, -4.98, 0.18, 0x35130A, esp = true },
+	{ "MandibulaD", "linea", 0.3, 1.28, -4.98, 0.08, 1.36, -4.66, 0.13, 0x1E0A06, esp = true },
 	{ "AntenaD", "linea", 0.3, 2.15, -2.35, 1.0, 2.75, -2.55, 0.15, NARANJA, esp = true },
 	{ "AntenaD", "linea", 1.0, 2.75, -2.55, 1.35, 2.35, -3.55, 0.12, NARANJA, esp = true },
 	-- abdomen angosto, naranja oscuro
@@ -62,29 +62,17 @@ local molde = {
 	{ "PataD3", "linea", 1.6, 2.75, 1.7, 2.7, 0.1, 3.2, 0.14, NARANJA, esp = true },
 }
 
+-- cuerpo de Chat por casta; las mandíbulas son las de antes, largas y curvas (así las quiere yona)
 local modelos = {}
 for i = 1, 4 do
 	local lista = {}
-	-- La curva se cierra hacia arriba en la raíz y cae como una hoz en la punta.
-	local largo = ({0.80,0.45,0.53,0.59})[i]
 	local apertura = ({0.92,0.96,1.02,1.06})[i]
 	local alto = ({0.88,0.97,1.03,1.09})[i]
 	local fuerza = ({0.80,0.94,1.06,1.16})[i]
-	local curvatura = ({0,0.04,0.08,0.13})[i]
 	for _, pieza in molde do
 		local p = table.clone(pieza)
 		local g = p[1]
-		if g == "MandibulaD" then
-			local function arco(j)
-				local t = math.clamp((-p[j+2]-2.5)/2.48,0,1)
-				p[j] = 0.5+(p[j]-0.5)*(if p[j]>0.5 then 0.72 else 1.12)
-				p[j+1] += curvatura * math.sin(t*math.pi*1.45)
-				p[j+2] = -2.5 + (p[j+2]+2.5)*largo
-			end
-			arco(3)
-			arco(6)
-			p[9] *= fuerza*0.80
-		elseif g:match("^Pata") then
+		if g:match("^Pata") then
 			p[9] *= fuerza
 		elseif g=="Cabeza" and p[2]=="caja" then
 			p[3] *= apertura
