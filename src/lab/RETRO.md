@@ -148,3 +148,7 @@ Pedido por yona: no sabía contra qué hormiga peleaba, con muchas juntas no se 
 Hecho: letrero con especie y forma sobre las rivales más cercanas, también las bots (antes solo salía en personas); al morir dice qué hormiga te mató y con qué; la explosiva truena con destello, onda hasta donde pega y goterones que suben, y le mueve más la cámara a quien le toca.
 Tentativo nuestro: letreros de las 5 rivales más cercanas (3 en celular) a menos de 45 studs; desde 6 hormigas cerca los efectos chicos bajan poco a poco hasta un tercio de los cubitos, menos los que pasan pegados a ti. Tope de 300 cubitos en celular.
 Sin probar en Studio.
+
+## Luz, textura y salida del nido (24 dic)
+Pedido por yona: cuevas un poquito más apagadas, colores más vivos, tantita textura sin que explote todo, y que la salida vista desde adentro no parezca una pantalla lisa ni que al salir cargue todo de golpe. El sol más marcado NO le gusta: se queda como estaba.
+Hecho: la sombra de afuera baja un poco (antes Ambient la tapaba), una sola niebla que se adelgaza bajo tierra y cambia con la altura de la cámara, sin telón. Números en `Config.CIELO`; materiales en `Config.TEXTURA`.
