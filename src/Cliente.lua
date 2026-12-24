@@ -102,6 +102,7 @@ end
 local VERDE, AMARILLO, ROJO = Color3.fromRGB(85, 175, 75), Color3.fromRGB(220, 170, 45), Color3.fromRGB(215, 60, 50)
 local vidaBarra, vidaTexto, vidaFondo = barra(UDim2.new(0.5, 0, 1, -14), UDim2.new(0.34, 0, 0, 26), Vector2.new(0.5, 1), VERDE)
 vidaTexto.TextSize = 16
+crear("Frame", { Name = "MisEstados", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0, -6, 0.5, 0), Size = UDim2.fromOffset(100, 28), BackgroundTransparency = 1 }, vidaFondo) -- aquí LabCliente pone tus estados
 local vidaCura = crear("UIStroke", { Color = Color3.fromRGB(130, 255, 120), Thickness = 3, Transparency = 1 }, vidaFondo)
 local adnBarra, adnTexto, adnFondo = barra(UDim2.new(0.5, 0, 1, -44), UDim2.new(0.34, 0, 0, 15), Vector2.new(0.5, 1), Color3.fromRGB(150, 95, 210))
 for _, f in { vidaFondo, adnFondo } do crear("UISizeConstraint", { MinSize = Vector2.new(190, 0), MaxSize = Vector2.new(300, math.huge) }, f) end
@@ -127,6 +128,36 @@ do
 		local f = crear("Frame", { Position = UDim2.fromScale(o[1], o[2]), Size = UDim2.fromScale(o[3], o[4]), BackgroundColor3 = Color3.fromRGB(200, 20, 15), BackgroundTransparency = 1, BorderSizePixel = 0 }, g)
 		crear("UIGradient", { Rotation = o[5], Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.35, 0.55), NumberSequenceKeypoint.new(0.7, 0.9), NumberSequenceKeypoint.new(1, 1) }) }, f) -- se apaga suave: con una caída recta se veía el borde de la franja
 		table.insert(orillas, f)
+	end
+end
+-- lo que se siente al perder vida: un tramo claro que se queda tantito y luego se vacía, la barra da un piquete, y la orilla se enciende un momento
+local sentirVida
+do
+	local rastro = redondo(crear("Frame", { Name = "Rastro", Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(255, 226, 190), BorderSizePixel = 0 }, vidaFondo), 4)
+	vidaBarra.ZIndex = 2 -- el rastro va detrás
+	local antes, tope, dueno, claro, piquete, susto, ultimo = 0, 0, nil, 0, 0, 0, -9
+	-- vida de 0 a 1. Regresa cuánto se enciende la orilla por el golpe
+	function sentirVida(h, vida, dt)
+		if not h or h ~= dueno or h.MaxHealth ~= tope then -- naciste o creciste: no es un golpe
+			dueno, tope, antes, claro, piquete, susto = h, h and h.MaxHealth or 0, vida, vida, 0, 0
+		end
+		local perdio = antes - vida
+		antes = vida
+		if perdio > 0.0005 then
+			ultimo = os.clock()
+			local fuerte = perdio > 0.03 -- una mordida; lo que quema poquito casi no se nota, para que no esté temblando
+			piquete = math.max(piquete, if fuerte then 1 else 0.25)
+			susto = math.max(susto, if fuerte then math.min(0.32, 0.12 + perdio) else 0.05)
+		end
+		if os.clock() - ultimo > 0.35 then claro += (vida - claro) * (1 - math.exp(-dt * 7)) end
+		claro = math.max(claro, vida)
+		piquete *= math.exp(-dt * 11)
+		susto *= math.exp(-dt * 3.5)
+		rastro.Size = UDim2.fromScale(claro, 1)
+		rastro.Visible = claro - vida > 0.004
+		vidaBarra.Size = UDim2.fromScale(math.max(0, vida - 0.05 * piquete), 1)
+		vidaFondo.Rotation = if piquete > 0.05 then math.sin(os.clock() * 55) * 1.3 * piquete else 0
+		return if susto > 0.01 then susto else 0
 	end
 end
 local formaTexto = texto({ Position = UDim2.new(0.5, 0, 1, -62), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(300, 18), TextSize = 14 })
@@ -429,8 +460,9 @@ local function mostrarDano(modelo, r, cantidad, mio, espalda)
 	local l, vez = d.letra, d.vez
 	l.Text = if d.espalda then d.total .. " ¡" .. d.espalda .. "!" else tostring(d.total)
 	l.TextColor3 = if d.espalda then Color3.fromRGB(255, 195, 50) elseif mio then Color3.new(1, 1, 1) else Color3.fromRGB(255, 80, 70)
-	l.TextSize = 40
-	TweenService:Create(l, TweenInfo.new(0.18), { TextSize = 30 }):Play()
+	local tam = if UIS.TouchEnabled then 18 else 25 -- en celular tapaban la pelea
+	l.TextSize = tam * 1.25
+	TweenService:Create(l, TweenInfo.new(0.18), { TextSize = tam }):Play()
 	task.delay(1.2, function()
 		if d.vez ~= vez then return end -- hubo otra mordida: sigue sumando
 		sumas[modelo] = nil
@@ -695,18 +727,18 @@ function arana.alto(d, s)
 	return 0.35 * s + 1.25 * s * k + 1.3 * s * math.sin(k * math.pi) + bote -- boca arriba queda más alta: descansa en el lomo
 end
 
--- crucecitas verdes sobre quien se está curando en su nido
+-- crucecitas verdes sobre quien se está curando en su nido: la tuya y las que tengas cerca, pocas y chicas
 task.spawn(function()
 	local VERDE_CURA = Color3.fromRGB(120, 235, 110)
 	while true do
-		task.wait(0.45)
+		task.wait(if UIS.TouchEnabled then 1.1 else 0.8)
 		local camara = workspace.CurrentCamera.CFrame
 		for m, d in cuerpos do
-			if not m:GetAttribute("Curando") or not d.raiz.Parent or d.hum.Health <= 0 or (d.raiz.Position - camara.Position).Magnitude > 90 then continue end
+			if not m:GetAttribute("Curando") or not d.raiz.Parent or d.hum.Health <= 0 or (d.raiz.Position - camara.Position).Magnitude > (if m == yo.Character then 90 else 45) then continue end
 			local s = m:GetAttribute("Escala") or 1
 			local cf = CFrame.new(d.raiz.Position + Vector3.new((math.random() - 0.5) * 3 * s, 0.6 * s, (math.random() - 0.5) * 3 * s)) * camara.Rotation
 			for _, t in { Vector3.new(0.9, 0.3, 0.25), Vector3.new(0.3, 0.9, 0.26) } do
-				local q = crear("Part", { Name = "Cruz", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Material = Enum.Material.Neon, Color = VERDE_CURA, Size = t * (0.6 + 0.25 * s), CFrame = cf }, workspace)
+				local q = crear("Part", { Name = "Cruz", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Material = Enum.Material.SmoothPlastic, Color = VERDE_CURA, Size = t * (0.45 + 0.15 * s), CFrame = cf }, workspace)
 				TweenService:Create(q, TweenInfo.new(0.95, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = cf + Vector3.new(0, 2.6 + s, 0), Transparency = 1 }):Play()
 				game.Debris:AddItem(q, 1)
 			end
@@ -920,9 +952,11 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	botonEvo.Visible = sig ~= nil and adn >= sig.costo and h ~= nil and not (soloTactil and yo:GetAttribute("Pruebas")) -- LAB: en celular quedaba encimado con la habilidad; ahí la forma se cambia en el panel
 	if botonEvo.Visible then brilloEvo.Transparency = 0.45 + 0.45 * math.sin(os.clock() * 5) end -- moverlo escondido redibujaba toda la interfaz
 	local vida = if h then math.clamp(h.Health / h.MaxHealth, 0, 1) else 0
-	vidaBarra.Size = UDim2.fromScale(vida, 1)
+	local susto = sentirVida(h, vida, dtCuadro)
 	vidaBarra.BackgroundColor3 = if vida > 0.5 then AMARILLO:Lerp(VERDE, vida * 2 - 1) else ROJO:Lerp(AMARILLO, math.max(0, vida - 0.25) * 4)
-	local peligro = if h and vida < 0.6 then (1 - vida / 0.6) ^ 1.3 * 0.5 + (if vida < 0.25 then 0.05 * math.sin(os.clock() * 5) else 0) else 0
+	-- con poca vida late despacio, más o menos una vez por segundo
+	local peligro = if h and vida < 0.65 then (1 - vida / 0.65) ^ 1.1 * 0.55 + (if vida < 0.3 then 0.08 * math.max(0, math.sin(os.clock() * 6.5)) else 0) else 0
+	peligro = math.min(0.65, peligro + susto)
 	orillaGui.Enabled = peligro > 0
 	if peligro > 0 then for _, o in orillas do o.BackgroundTransparency = 1 - peligro end end
 	local cura = yo.Character and yo.Character:GetAttribute("Curando")

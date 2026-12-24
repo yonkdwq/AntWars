@@ -105,6 +105,7 @@ return {
 	lema = "Apunta bien y no dejes que se te acerquen.",
 	real = "Hace montículos enormes de agujas de pino. Las obreras se asolean arriba y meten ese calor al nido. No tiene aguijón: si algo amenaza el montículo, muchas se paran, pasan el abdomen entre las patas y lanzan ácido fórmico al aire.",
 	stats = { vida = 0.92, dano = 0.65, velocidad = 1.05 },
+	formas = { [2] = { vida = 82 } }, -- la Soldado aguanta menos: con peleas más cortas ganaba de más
 	lejos = 41,
 	crece = { Cabeza = { 0.88, 1, 1.12, 1.24 } },
 	articulaciones = {
