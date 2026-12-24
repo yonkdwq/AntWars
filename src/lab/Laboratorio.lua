@@ -229,6 +229,7 @@ function A.quitar(u, n)
 	end
 	if n == "invisible" then
 		Vestidor.velar(u.modelo, 0)
+		u.escondida = false -- si quedó en el pasto, Servidor la vuelve a esconder
 		u.modelo:SetAttribute("Escondida", nil)
 	end
 	anunciar(u)
@@ -251,6 +252,7 @@ function A.estado(u, n, segs, cuanto, de)
 	u.estados[n] = { hasta = ahora() + segs, valor = cuanto, de = de, tic = (e and e.tic) or ahora() + 0.5 }
 	if n == "invisible" then
 		Vestidor.velar(u.modelo, 0.85)
+		u.escondida = true
 		u.modelo:SetAttribute("Escondida", true)
 	end
 	anunciar(u)
@@ -650,7 +652,7 @@ function A.ocupar(u, segs) u.proxima = math.max(u.proxima, ahora() + segs) end -
 ---------------------------------------------------------------- proyectiles, charcos, bloques, crías
 local vezTiro = 0
 -- o: hacia (Vector3 destino) o dir; vel, g (gravedad, 0 = recto), radio, dura, color, tam, forma ("bola"/"caja"), rastro, atraviesa,
---    alPegar(v, pos), alCaer(pos)
+--    alPegar(v, pos), alCaer(pos), alPaso(pos): en cada tramo; si regresa true, ahí se acaba el tiro
 function A.tirar(u, o)
 	local desde = o.desde or (u.raiz.Position + A.mira(u) * 1.8 * A.escala(u) + Vector3.new(0, 0.6 * A.escala(u), 0))
 	local vel, g = o.vel or 70, o.g or 0
@@ -676,6 +678,11 @@ function A.tirar(u, o)
 			local q = p + v * dt - Vector3.new(0, g * dt * dt / 2, 0)
 			v -= Vector3.new(0, g * dt, 0)
 			local pared = workspace:Raycast(p, q - p, P.rayoSuelo)
+			if o.alPaso then
+				local ok, m = pcall(o.alPaso, q)
+				if not ok then warn("LAB tiro: " .. tostring(m)) end
+				if ok and m then Fx:FireAllClients("finTiro", { id = id }) return end
+			end
 			for _, e in A.enemigos(u, q, o.radio or 1.5) do
 				if not ya[e] then
 					ya[e] = true
@@ -861,20 +868,6 @@ function Lab.alPicar(u, v)
 	gancho(u, "alPicar", v)
 	return true
 end
--- una aliada muerde la gota que otra ofrece en la boca
-local function probar(u)
-	if not u.lab or not A.viva(u) or u.hum.Health >= u.hum.MaxHealth - 1 then return end
-	for _, v in A.aliadas(u, u.raiz.Position, 24) do
-		if v.especie.alProbar and v.mem.bolita then
-			local d = v.raiz.Position + A.mira(v) * 3 * A.escala(v) - u.raiz.Position
-			if (d * PLANO).Magnitude < u.f.alcance + 2 and Config.deFrente(u.raiz, d, A.escala(u), 1.5, true) then
-				gancho(v, "alProbar", u)
-				return
-			end
-		end
-	end
-end
-
 function Lab.usar(u, n)
 	local h = u.especie.habilidades and u.especie.habilidades[n]
 	if not h or not A.viva(u) or not P.jugando() or u.forma < (h.desde or n + 1) then return false end
@@ -1395,17 +1388,6 @@ local function latido()
 		if cambio then anunciar(u) end
 		if u.zafe and not u.jugador then zafar(u, AJUSTES.clicsBot * 0.1) end
 		-- las bots heridas también saben picar la gota que les ofrecen
-		if (u.lab == true or u.tipo == "bot") and not u.jugador and not u.fija and ahora() > (u.sorbo or 0) and u.hum.Health < u.hum.MaxHealth * 0.9 then
-			u.sorbo = ahora() + 0.6
-			for _, v in A.aliadas(u, u.raiz.Position, u.f.alcance + 8) do
-				if v.mem.bolita then
-					A.mirar(u, v.raiz.Position)
-					P.senalMordida(u)
-					task.delay(Config.CIERRE, probar, u)
-					break
-				end
-			end
-		end
 		if ahora() >= (u.pulso or 0) then
 			u.pulso = ahora() + 0.5
 			gancho(u, "alPulso")
@@ -1483,10 +1465,6 @@ function Lab.iniciar(puente)
 		if pie then m:PivotTo(m:GetPivot() + pie.Position - Vector3.new(centro.X, bajo + 0.3, centro.Z)) else m:Destroy() end
 	end
 	Pide.OnServerEvent:Connect(pedir)
-	RS.Remotos.Morder.OnServerEvent:Connect(function(jugador)
-		local u = jugador.Character and P.unidades[jugador.Character]
-		if u and u.lab and P.jugando() and despierta(u) then task.delay(Config.CIERRE, probar, u) end
-	end)
 	task.spawn(function()
 		while true do
 			task.wait(0.1)

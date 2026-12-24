@@ -1,4 +1,4 @@
--- Mielera mexicana: su barriga es la despensa. Saca una gota en la boca y otra aliada la pica para curarse.
+-- Mielera mexicana: su barriga es la despensa. Escupe gotas de miel: curan a las aliadas y embarran a las rivales.
 local PALIDO, CLARO, CAFE, OSCURO, NEGRO = 0xBE7838, 0xE2A85C, 0x854222, 0x45251B, 0x120C08
 local MIEL, MIEL2, PLACA = 0xC79A2B, 0xF0D26A, 0x59301D
 local AMBAR = Color3.fromRGB(230, 190, 70)
@@ -8,7 +8,9 @@ local TONOS = { DORADO, DORADO2, Color3.fromRGB(148, 112, 28) }
 local GUARDA = { 0, 1, 2, 3 } -- gotas que caben en la barriga
 local CURA = { 0, 38, 46, 58 } -- vida que da cada gota
 local RELLENA = 9 -- segundos en volver a hacer una gota
-local OFRECE = 6 -- segundos que sostiene la gota en la boca; si nadie la pica, se la vuelve a tragar
+local ALCANCE, VELOCIDAD, CAIDA = 30, 60, 40 -- studs que llega la gota, qué tan rápido va y cuánto pesa
+local PEGA, FRENO = 1.5, 0.4 -- a la rival: segundos pegajosa y velocidad que pierde
+local CHARCO = 10 -- segundos que se queda en el piso la que no le dio a nadie
 
 -- Cada placa conserva su largo. El tejido entre placas se distiende.
 local tweens = game:GetService("TweenService")
@@ -59,11 +61,29 @@ local function ponerMiel(A, u, n)
 	if u.forma > 1 then A.recurso(u, "Miel", m.miel, tope, AMBAR) end
 	ajustar(u, m.miel)
 end
-local function guardarBolita(A, u, regresa)
-	u.mem.bolita = nil
-	A.mostrar(u, "Bolita", false)
-	A.pose(u, nil)
-	if regresa then ponerMiel(A, u, u.mem.miel + 1) end
+-- la gota que no le dio a nadie se queda en el piso: cura a la primera aliada herida que la pise, o ella la recoge
+local function enElPiso(A, u, pos, cura)
+	local tomada, z = false, nil
+	z = A.charco(u, { pos = pos, radio = 2.2, dura = CHARCO, cada = 0.2, color = AMBAR, alfa = 0.1,
+		aliada = function(v)
+			if tomada or not z or v.fija then return end
+			if v == u then
+				if u.mem.miel >= GUARDA[u.forma] then return end
+				ponerMiel(A, u, u.mem.miel + 1)
+			elseif v.hum.Health < v.hum.MaxHealth - 1 then
+				A.curar(u, v, cura, "MIEL")
+			else return end
+			tomada = true
+			A.sonido("poner", v, 1.7)
+			z.fin()
+		end })
+end
+-- aliada herida a la que una bot le puede atinar
+local function heridaCerca(A, u)
+	for _, v in A.aliadas(u, A.pos(u), ALCANCE - 6) do
+		if not v.fija and not v.cria and v.hum.Health < v.hum.MaxHealth * 0.8 then return v end
+	end
+	return nil
 end
 
 local molde = {
@@ -152,100 +172,55 @@ return {
 	end,
 	alPulso = function(A, u)
 		local m = u.mem
-		local caben = GUARDA[u.forma] - (if m.bolita then 1 else 0)
-		if m.miel >= caben then m.lista = os.clock() + RELLENA
+		if m.miel >= GUARDA[u.forma] then m.lista = os.clock() + RELLENA
 		elseif os.clock() >= m.lista then
 			m.lista = os.clock() + RELLENA
 			ponerMiel(A, u, m.miel + 1)
 		end
-		if m.bolita and os.clock() > m.bolita then guardarBolita(A, u, true) end
-	end,
-	-- una aliada picó la gota
-	alProbar = function(A, u, v)
-		if not u.mem.bolita then return end
-		guardarBolita(A, u, false)
-		A.fxPropio(u, "gota", { a = u.modelo, b = v.modelo, n = 3 })
-		A.fx("aura", { modelo = v.modelo, color = AMBAR, n = 8, dura = 0.5 })
-		A.sonido("poner", v, 1.7)
-		A.curar(u, v, CURA[u.forma], "MIEL")
 	end,
 	poses = {
 		buche = { { 0 }, { 0.14, Cuerpo = { 0, 0.1, 0.3, 8, 0, 0 }, Gaster = { -18, 0, 0 }, Cabeza = { 16, 0, 0 } }, { 0.26, Cuerpo = { 0, 0, -0.3, -6, 0, 0 }, Gaster = { 14, 0, 0 }, Cabeza = { 8, 0, 0 }, Mandibulas = 30 }, { 0.5 } },
-		-- cabeza en alto con la gota entre las mandíbulas
-		ofrece = { mantiene = true, { 0 }, { 0.1, Gaster = { 9, 0, 0 }, Mandibulas = 24 }, { 0.25, Cuerpo = { 0, 0.3, -0.2, 10, 0, 0 }, Cabeza = { 8, 0, 0 }, Mandibulas = 34, Antenas = { 20, 0, 0 } } },
-	},
-	fx = {
-		-- La gota nace en las pinzas y se afina al pasar a la otra boca.
-		gota = function(C, p)
-			local a, b = C.raiz(p.a), C.raiz(p.b)
-			if not a or not b then return end
-			local function boca(modelo, raiz)
-				local motor = modelo:FindFirstChild("Lab_Cabeza", true)
-				local cabeza = motor and motor.Part1
-				local s = modelo:GetAttribute("Escala") or 1
-				return function()
-					if cabeza and cabeza.Parent then
-						local d = cabeza.Size.Z
-						return cabeza.CFrame:PointToWorldSpace(Vector3.new(0,-0.24*d,-0.99*d))
-					end
-					return raiz.Position + raiz.CFrame.LookVector * (2.3*s)
-				end
-			end
-			local desde, hasta = boca(p.a, a), boca(p.b, b)
-			local s = (p.a:GetAttribute("Escala") or 1) * (0.64)
-			local perfil = {
-				{0,0,0,0.78,0.57,0.78,1},
-				{0,0.01,0,0.61,0.79,0.61,2},
-				{0,-0.33,0,0.45,0.24,0.45,3},
-				{0,0.19,0,0.81,0.15,0.21,4},
-			}
-			local piezas = {}
-			for i, l in perfil do
-				piezas[i] = C.pieza({Size=Vector3.one*0.05, Color=TONOS[l[7]] or Color3.fromRGB(255,233,159), Position=desde()}, 0.65)
-			end
-			C.cuadros(0.24, function(k)
-				if not a.Parent or not b.Parent then error("fin") end
-				local f = math.clamp((k-0.34)/0.66,0,1)
-				local t = f*f*(3-2*f)
-				local g = s * math.max(0.06, math.min(1, (1-k)*5))
-				local origen, destino = desde(), hasta()
-				if a == b then destino = a.Position end
-				local centro = origen:Lerp(destino,t) + Vector3.new(0, -0.24*g + math.sin(t*math.pi)*0.38*s, 0)
-				for i, l in perfil do
-					local q = piezas[i]
-					q.Size = Vector3.new(l[4],l[5],l[6])*g
-					q.CFrame = CFrame.new(centro) * a.CFrame.Rotation * CFrame.new(l[1]*g,l[2]*g,l[3]*g)
-				end
-			end, function() for _, q in piezas do q:Destroy() end end)
-		end,
 	},
 	habilidades = {
-		{ nombre = "Gota dorada", texto = "Se le encoge la barriga y saca una gota de miel en la boca. Otra aliada tiene que picarla (morder junto a ella) para curarse 38 / 46 / 58. Guarda 1 / 2 / 3 gotas y hace una cada 9 s. Si nadie la pica en 6 s, o si vuelves a usarla, se la traga y no la pierde.",
-			espera = 1, carga = 0.3, pose = "buche", rango = 30,
+		{ nombre = "Gota dorada", texto = "Escupe una gota de miel hacia donde ve tu cámara, hasta 30 pasos. A una aliada herida la cura 38 / 46 / 58; a una rival la deja pegajosa: 40 % más lenta por 1.5 s. Si no le da a nadie se queda 10 s en el piso, y ahí cura a la primera aliada herida que la pise o la recoges tú. Guarda 1 / 2 / 3 gotas y hace una cada 9 s.",
+			espera = 1, carga = 0.3, apunta = true, pose = "buche", rango = 26,
 			puede = function(A, u)
-				if u.mem.miel >= 1 or u.mem.bolita then return true end
+				if u.mem.miel >= 1 then return true end
 				A.texto(u, "SIN MIEL", AMBAR)
 				return false
 			end,
-			cuando = function(A, u)
-				if u.mem.miel < 1 or u.mem.bolita then return false end
-				for _, v in A.aliadas(u, A.pos(u), 16) do
-					if not v.fija and v.hum.Health < v.hum.MaxHealth * 0.8 then return true end
-				end
-				return false
+			cuando = function(A, u) -- la bot primero cura; solo le tira a una rival si trae la barriga llena
+				u.mem.para = heridaCerca(A, u)
+				return u.mem.miel >= 1 and (u.mem.para ~= nil or u.mem.miel >= GUARDA[u.forma])
 			end,
-			usar = function(A, u)
+			aviso = function(A, u) A.apuntar(u, 0.4, 720) end,
+			usar = function(A, u, n)
 				local m = u.mem
-				if m.bolita then
-					guardarBolita(A, u, true)
-					return
-				end
 				if m.miel < 1 then return false end
+				local para = m.para
+				if para and A.viva(para) then A.mirar(u, A.pos(para)) end -- solo gira a las bots
 				ponerMiel(A, u, m.miel - 1)
-				m.bolita = os.clock() + OFRECE
-				A.mostrar(u, "Bolita", true)
-				A.pose(u, "ofrece")
+				local s, dir, cura = A.escala(u), A.punteria(u), CURA[u.forma]
+				local desde = A.pos(u) + dir * 2.4 * s + Vector3.new(0, 0.3 * s, 0)
 				A.sonido("poner", u, 1.4)
+				A.tirar(u, { desde = desde, hacia = A.pos(u) + dir * ALCANCE - Vector3.new(0, 1.5 * s, 0), vel = VELOCIDAD, g = CAIDA, radio = 1.6, dura = 3, color = AMBAR, tam = 0.55 + 0.2 * n, forma = "bola",
+					alPaso = function(pos)
+						for _, v in A.aliadas(u, pos, 2) do
+							if not v.fija and v.hum.Health < v.hum.MaxHealth - 1 then
+								A.fx("aura", { modelo = v.modelo, color = AMBAR, n = 8, dura = 0.5 })
+								A.sonido("poner", v, 1.7)
+								A.curar(u, v, cura, "MIEL")
+								return true
+							end
+						end
+						return false
+					end,
+					alPegar = function(v, pos)
+						A.fx("estallido", { pos = pos, color = TONOS, n = 10, tam = 0.45, fuerza = 14, dura = 0.45 })
+						A.sonido("adn", v, 0.7)
+						if not v.fija then A.estado(v, "lenta", PEGA, FRENO, u) end
+					end,
+					alCaer = function(pos) enElPiso(A, u, A.suelo(pos + Vector3.new(0, 1, 0)), cura) end })
 			end },
 	},
 }

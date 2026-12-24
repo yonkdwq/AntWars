@@ -1387,7 +1387,7 @@ task.spawn(function()
 			for _, u in table.clone(unidades) do
 				if not u.muerta and u.raiz.Parent and u.hum.Health > 0 then
 					if u.forma then
-						local si = os.clock() > (u.vistaHasta or 0) and Config.enPasto(u.raiz.Position)
+						local si = Lab.A.tiene(u, "invisible") ~= nil or (os.clock() > (u.vistaHasta or 0) and Config.enPasto(u.raiz.Position))
 						if si ~= u.escondida then
 							u.escondida = si
 							u.modelo:SetAttribute("Escondida", si)

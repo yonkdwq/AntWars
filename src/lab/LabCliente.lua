@@ -383,6 +383,31 @@ local function correr(nombre, p)
 end
 Fx.OnClientEvent:Connect(correr)
 
+-- la que se borra (Lasius): mientras está invisible las rivales no ven ni su sombra; ella y sus aliadas la ven transparente
+local borradas = {}
+task.spawn(function()
+	while task.wait() do
+		for _, m in CollectionService:GetTagged("Hormiga") do
+			local e = Especies[m:GetAttribute("Especie") or ""]
+			local si = e ~= nil and e.seBorra == true and m:GetAttribute("Colonia") ~= yo:GetAttribute("Colonia") and table.find((m:GetAttribute("Estados") or ""):split(","), "invisible") ~= nil
+			if si == (borradas[m] ~= nil) then continue end
+			if si then
+				borradas[m] = {}
+				for _, p in m:GetDescendants() do
+					if p:IsA("BasePart") and p.LocalTransparencyModifier < 1 then
+						borradas[m][p] = p.LocalTransparencyModifier
+						p.LocalTransparencyModifier = 1
+					end
+				end
+			else
+				for p, antes in borradas[m] do p.LocalTransparencyModifier = antes end
+				borradas[m] = nil
+			end
+		end
+		for m in borradas do if not m.Parent then borradas[m] = nil end end
+	end
+end)
+
 -- lo que le taparía la vista a quien la controla (las hojas de Atta) solo en su pantalla se ve transparente
 task.spawn(function()
 	while task.wait() do
@@ -849,7 +874,7 @@ task.spawn(function()
 			for n in e:gmatch("[^,]+") do
 				vistos[m] = vistos[m] or {}
 				vistos[m][n] = ahora
-				if TINTES[n] and azar:NextNumber() < 0.2 * calma and piezas < 200 then -- cubitos sueltos del color del estado
+				if TINTES[n] and not borradas[m] and azar:NextNumber() < 0.2 * calma and piezas < 200 then -- cubitos sueltos del color del estado
 					local q = C.pieza({ Size = Vector3.one * 0.35 * math.sqrt(s), Color = TINTES[n], Position = r.Position + Vector3.new(azar:NextNumber(-1.3, 1.3), azar:NextNumber(0, 1), azar:NextNumber(-1.5, 2)) * s })
 					C.tween(q, 0.6, { Position = q.Position + Vector3.new(0, 2 * s, 0), Transparency = 1 })
 					game.Debris:AddItem(q, 0.6)

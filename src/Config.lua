@@ -126,11 +126,11 @@ Config.JUGABLES = {
 	{ id = "Polyrhachis", corto = "Espinosa", hace = "Se hace bola y rueda contra las demás." },
 	{ id = "Cephalotes", corto = "Tortuga", hace = "Tapa el paso con la cabeza. La Supermajor puede sacrificarse y cerrar el túnel de la araña." },
 	{ id = "Odontomachus", corto = "Trampa", de = "de quijada trampa", hace = "Brinca con las quijadas abiertas y las cierra en la primera que encuentre." },
-	{ id = "Myrmecocystus", corto = "Mielera", hace = "Saca una gota de miel. La aliada que la muerda se cura." },
+	{ id = "Myrmecocystus", corto = "Mielera", hace = "Escupe gotas de miel: curan a tus aliadas y embarran a las rivales." },
 	{ id = "Camponotus", corto = "Gigante", hace = "Muerde, carga a la enemiga y se la lleva a donde quiera." },
 	{ id = "Eciton", corto = "Legionaria", hace = "Marca a una enemiga con su olor: tu equipo corre más rápido hacia ella." },
 	{ id = "Formica", corto = "Ácida", hace = "Tira un chorro de ácido recto y de muy lejos. De cerca es débil." },
-	{ id = "Lasius", corto = "Pastora", hace = "Pone un pulgón que da gotas y cura a su equipo. Cuídalo: se lo pueden matar." },
+	{ id = "Lasius", corto = "Pastora", hace = "Se escurre sin que la vean. Su pulgón da gotas que curan: cuídalo, se lo pueden matar." },
 	{ id = "Carebara", corto = "Cargadora", hace = "Trae hermanitas en el lomo y las avienta a pelear. Desde Major, también aplana todo." },
 }
 Config.IGUALES = 3 -- cuántas de la misma especie caben por colonia. Las bots se quitan para dejarle lugar a una persona

@@ -222,3 +222,25 @@ Todo tentativo nuestro. No se tocó lo que dictó yona ni la Carebara. En las ha
 
 Simulado (promedio de duelos y equipo, tres castas): antes de 34 a 61 %, ahora de 40 a 60 %. Abajo queda la Formica (duelos 48 a 60 %, equipo 22 a 32 %) y arriba la Carebara (55 a 60 %), que yona pidió no mover. En el simulador la Formica huye en equipo, y ahí sale peor de lo que probablemente es.
 Sin probar en Studio.
+
+## Legionaria, tortuga, mielera y Lasius (24 dic)
+Pedido por yona: aprobó las cuatro propuestas; que la legionaria no recupere la habilidad si se muere la marcada; que la Lasius se vuelva invisible y corra más un momento, y que en ese tiempo alcance a moverse lo que salta la Odontomachus.
+
+- Legionaria: marca sin morder a la rival de enfrente, a 16 studs de centro a centro y 45 grados a cada lado, por 3 / 4 / 5 s. Recarga 10 s siempre. Si no hay nadie enfrente cobra 1 s.
+- Tortuga: el tiempo y los golpes gastan la misma barra. Si la abre antes puede cerrar a los 2.5 s con lo que lleve; si llega a 0, 12 s.
+- Mielera: escupe la gota hacia la cámara. Aliada herida: 38 / 46 / 58 de vida. Rival: pegajosa. Si falla se queda en el piso.
+- Lasius: invisible 34 / 38 / 42 studs; las rivales no la ven nada, ella y sus aliadas la ven transparente. El pulgón pasa al segundo botón: solo lo pone si lo trae en la boca, lo recoge estando junto, y si se lo matan espera 30 s.
+
+Nuestro, tentativo: acelerón de 45 % por 1.2 s; barra que se llena sola en 12 s; gota de 30 studs, 40 % más lenta por 1.5 s, 10 s en el piso; Lasius invisible 0.9 / 1 / 1.1 s con recarga de 10 s, y morder o usar el pulgón la descubre. Ojo: ya corre 26 a 30 studs por segundo, así que con esa distancia no puede durar más de 1 s y a la vez correr más.
+Balance: Legionaria vida 0.98 a 1.03 (perdió la mordida que marcaba). Lasius vida 0.95 a 0.93 y mordida 0.82 a 0.78.
+
+Simulado, duelos / equipo en % (antes, y ahora):
+
+| Hormiga | Soldado | Major | Supermajor |
+|---|---|---|---|
+| Legionaria | 53/53, 52/51 | 48/53, 52/55 | 46/65, 43/61 |
+| Tortuga | 61/56, 58/54 | 55/52, 55/53 | 50/49, 55/46 |
+| Mielera | 44/56, 42/49 | 32/60, 30/56 | 34/58, 28/57 |
+| Lasius | 44/48, 53/59 | 43/51, 52/57 | 52/47, 52/55 |
+
+Sin probar en Studio.

@@ -1,4 +1,4 @@
--- Pastora: cuida un solo pulgón que da gotas de melaza. Las enemigas se lo pueden matar.
+-- Pastora: se escurre invisible un momento, y cuida un solo pulgón que da gotas de melaza. Las enemigas se lo pueden matar.
 -- El pulgón es una cría de esta misma especie: el modelo trae escondidos los grupos Pulgon y Gota1. Junta una sola gota: con cada casta es más grande y cura más.
 local OSCURO, CAFE, SEDA, SEDA_CLARA = 0x211B18, 0x382C25, 0x51463D, 0x6B5E52
 local PATA, PATA_CLARA, AMBAR, MANDIBULA = 0x5C3E29, 0x7A573A, 0xC98B33, 0x3B2519
@@ -6,9 +6,12 @@ local MIEL = Color3.fromRGB(240, 172, 52)
 -- por forma: Soldado, Major, Supermajor
 local CADA, CURA = 5, { 24, 32, 42 } -- segundos que tarda cada gota, y vida que da
 local AGUANTA, GOTA = { 2, 3, 4 }, { 1, 1.3, 1.6 } -- mordidas que aguanta el pulgón y tamaño de su gota
-local MUDAR, MUERTO = 3, 15 -- espera después de ponerlo o recogerlo, y si te lo matan
+-- escurrirse: lo que dura y lo que alcanza a recorrer (lo mismo que salta la Odontomachus)
+local OCULTA, RECORRE = { 0.9, 1, 1.1 }, { 34, 38, 42 }
+local PULGONES = 2 -- número de la habilidad del pulgón
+local MUDAR, MUERTO = 3, 30 -- espera después de ponerlo o recogerlo, y si te lo matan
 local CALMA, SANA = 20, 5 -- segundos puesto en el suelo sin que lo ataquen para empezar a curarse, y lo que tarda en recuperar cada mordida
-local VERDE = Color3.fromRGB(147, 197, 73)
+local VERDE, SEDA_GRIS = Color3.fromRGB(147, 197, 73), Color3.fromRGB(81, 70, 61)
 local RECOGE = 5.5 -- studs por escala: más cerca que eso, el botón lo recoge
 
 -- deja solo el grupo que se pide y quita las demás piezas (guarda las que llevan una articulación, que ocupa la animación)
@@ -187,7 +190,8 @@ return {
 	nombre = "Hormiga negra de jardín", cientifico = "Lasius niger", rol = "Apoyo",
 	lema = "Cuida a su pulgón y su pulgón las cuida a todas.",
 	real = "Pastorea pulgones: los toca con las antenas para que suelten melaza, un jugo dulce que la colonia bebe, y los defiende de las catarinas. En verano, muchos hormigueros sueltan a sus reinas y machos con alas el mismo día. Después del vuelo, la reina se arranca las alas y funda su colonia.",
-	stats = { vida = 0.95, dano = 0.82, velocidad = 1.1, espera = 0.9, escala = 0.9 },
+	seBorra = true, -- invisible, las rivales no la ven nada (LabCliente)
+	stats = { vida = 0.93, dano = 0.78, velocidad = 1.1, espera = 0.9, escala = 0.9 },
 	articulaciones = {
 		Cabeza = { 0, 1.7, -1.05 }, Gaster = { 0, 1.5, 1.35 }, Cola = { 0, 1.7, 2.95 },
 		MandibulaD = { 0.3, 1.45, -2.3 }, AntenaD = { 0.26, 2.05, -2.1 },
@@ -234,10 +238,10 @@ return {
 			return
 		end
 		-- si la aturdieron justo cuando se lo mataban, la espera corta no perdona la larga
-		if m.luto and (u.esperas[1] or 0) < m.luto and os.clock() < m.luto then A.recargar(u, 1, m.luto - os.clock()) end
+		if m.luto and (u.esperas[PULGONES] or 0) < m.luto and os.clock() < m.luto then A.recargar(u, PULGONES, m.luto - os.clock()) end
 		-- trae al pulgón en la boca cuando no tiene uno puesto y ya puede ponerlo. No lo suelta hasta ponerlo,
 		-- y no saca otro en la sala de una reina: ahí no se puede poner y se quedaría sin morder
-		local lleva = u.forma > 1 and not pulgon(A, u) and (m.lleva or (os.clock() >= (u.esperas[1] or 0) and not A.zonaReina(A.pos(u))))
+		local lleva = u.forma > 1 and not pulgon(A, u) and (m.lleva or (os.clock() >= (u.esperas[PULGONES] or 0) and not A.zonaReina(A.pos(u))))
 		if m.lleva ~= lleva then cargar(A, u, lleva) end
 	end,
 	-- al pulgón se le cuentan mordidas, no vida: quien sea que lo muerda le quita una
@@ -253,8 +257,8 @@ return {
 		if d.mem.mio == u and A.viva(d) then
 			d.mem.mio = nil
 			A.recurso(d, nil)
-			A.recargar(d, 1, MUERTO)
-			d.mem.luto = d.esperas[1]
+			A.recargar(d, PULGONES, MUERTO)
+			d.mem.luto = d.esperas[PULGONES]
 			A.texto(d, "¡MATARON A TU PULGÓN!", Color3.fromRGB(255, 120, 90))
 		end
 	end,
@@ -282,21 +286,37 @@ return {
 		},
 	},
 	habilidades = {
-		{ nombre = "Pulgón lechero", texto = "Pone su único pulgón, y si estás junto a él lo recoges de vuelta, con su gota y sus mordidas. Mientras lo trae en la boca no puede morder. Si está lejos, lo muda a donde estás. Cada 5 s junta una gota de miel, una sola a la vez, que cura 24 / 32 / 42 a la aliada herida que se acerque. Las enemigas lo matan con 2 / 3 / 4 mordidas, y entonces tardas 15 s en traer otro. Si pasa 20 s en el suelo sin que lo ataquen, se cura una mordida cada 5 s. Cerca de una reina no se puede poner.",
-			espera = MUDAR, cortada = 1, carga = 0.32, rango = 70,
-			cuando = function(A, u) -- las bots lo ponen al empezar la pelea, y si se quedó muy atrás lo mudan
-				local x = pulgon(A, u)
-				return x == nil or (A.pos(x) - A.pos(u)).Magnitude > 60
+		{ nombre = "Escurrirse", texto = "Las rivales dejan de verte y corres más rápido por un momento: alcanzas a moverte 34 / 38 / 42 pasos, lo que salta la Odontomachus. Tú y tus aliadas te ven transparente. Si muerdes o usas el pulgón te descubres.",
+			espera = 10, mueve = true, rango = 30,
+			cuando = function(A, u) -- la bot se acerca sin que la vean, o se escapa si va perdiendo
+				local d = if u.blanco then (A.pos(u.blanco) - A.pos(u)).Magnitude else 0
+				return u.blanco ~= nil and (d > 16 or u.hum.Health < u.hum.MaxHealth * 0.4)
 			end,
+			usar = function(A, u, n)
+				A.fx("estallido", { pos = A.pos(u), color = { SEDA_GRIS, VERDE }, n = 10, tam = 0.4, fuerza = 12, dura = 0.4 })
+				A.sonido("alas", u, 1.6)
+				A.estado(u, "invisible", OCULTA[n], 1, u)
+				A.estado(u, "rapida", OCULTA[n], RECORRE[n] / OCULTA[n] / u.f.velocidad - 1, u)
+			end },
+		{ nombre = "Pulgón lechero", texto = "Pone el pulgón que trae en la boca; para recogerlo tienes que estar junto a él, y vuelve con su gota y sus mordidas. Mientras lo trae en la boca no puede morder. Cada 5 s junta una gota de miel, una sola a la vez, que cura 24 / 32 / 42 a la aliada herida que se acerque. Las enemigas lo matan con 2 / 3 / 4 mordidas, y entonces tardas 30 s en traer otro. Si pasa 20 s en el suelo sin que lo ataquen, se cura una mordida cada 5 s. Cerca de una reina no se puede poner.",
+			desde = 2, espera = MUDAR, cortada = 1, carga = 0.32, rango = 70,
+			puede = function(A, u)
+				local x = pulgon(A, u)
+				if if x then cerca(A, u, x) else u.mem.lleva then return true end
+				A.texto(u, if x then "Tu pulgón está lejos" else "Todavía no traes otro", MIEL)
+				return false
+			end,
+			cuando = function(A, u) return pulgon(A, u) == nil end, -- las bots lo ponen al empezar la pelea y ahí lo dejan
 			-- lo que va a hacer se decide al picar el botón: así la animación siempre es la que toca
 			aviso = function(A, u)
 				local x = pulgon(A, u)
-				u.mem.puesto, u.mem.recoge = x, x ~= nil and cerca(A, u, x)
+				A.quitar(u, "invisible")
+				u.mem.puesto, u.mem.recoge = x, x ~= nil
 				A.pose(u, if u.mem.recoge then "recoger" else "posar")
 			end,
 			usar = function(A, u, n)
 				local mem = u.mem
-				local viejo = mem.puesto
+				local viejo = mem.puesto -- el que va a recoger
 				if viejo and not A.viva(viejo) then return end -- se lo mataron mientras se agachaba: corre la espera larga
 				if mem.recoge then
 					if not cerca(A, u, viejo, 5) then return false end
@@ -312,10 +332,6 @@ return {
 				end
 				local g = mem.guardado or { gotas = 0, mordidas = 0, calma = 0 }
 				mem.guardado = nil
-				if viejo then
-					A.fx("polvo", { pos = A.pos(viejo), n = 5 })
-					g = levantar(viejo)
-				end
 				local x = A.invocar(u, { forma = 1, pos = lugar, escala = 1 + 0.12 * n, vida = AGUANTA[n], dano = 0, dura = 3600, max = 1, ia = "pasta" })
 				x.fija = true
 				x.modelo:SetAttribute("SinMarca", true) -- es pulgón, no hormiga

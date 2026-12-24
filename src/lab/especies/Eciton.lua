@@ -5,8 +5,22 @@ local OLOR = Color3.fromRGB(206, 122, 232) -- lila: ni el naranja de las rivales
 local MARCA = { 3, 4, 5 } -- segundos que dura el olor en la presa
 local RAPIDEZ = 0.2 -- lo que corren de más ella y sus aliadas, solo hacia la presa. No se acumula
 local RASTRO = 6 -- segundos que se queda en el piso cada pedacito de olor
-local GARFIOS = { 1.25, 1.25, 1.25 } -- daño de la mordida que marca, en mordidas normales (25 / 37 / 54). Tentativo
-local ATINA, FALLA = 10, 5 -- segundos de recarga
+local ACELERON, ARRANQUE = 0.45, 1.2 -- recién marcada corren esto de más, y cuántos segundos
+local LEJOS = 16 -- studs, de centro a centro, a los que la alcanza a marcar
+local ESPERA = 10 -- segundos de recarga, muera o no la marcada
+
+-- la rival más cercana de las que tiene enfrente (45 grados a cada lado). Prefiere a una sin marcar
+local function alFrente(A, u)
+	local mira, ya = A.mira(u), nil
+	for _, v in A.enemigos(u, A.pos(u), LEJOS) do
+		local d = A.plano(A.pos(v) - A.pos(u))
+		if v.forma and not v.fija and not v.reina and d.Magnitude <= LEJOS and (d.Magnitude < 1 or d.Unit:Dot(mira) > 0.7) then
+			if not A.tiene(v, "rastreada") then return v end
+			ya = ya or v
+		end
+	end
+	return nil, ya
+end
 
 -- sigue el rastro: cabeza al ras del piso y las antenas tanteando a un lado y al otro mientras dure la marca
 local function rastreo()
@@ -95,7 +109,7 @@ return {
 	nombre = "Hormiga legionaria", cientifico = "Eciton burchellii", rol = "Apoyo",
 	lema = "Una la encuentra y todas llegan.",
 	real = "No construye nido: miles de obreras se enganchan de las patas y forman un vivaque vivo que protege a la reina. También hacen puentes con sus cuerpos para que las demás pasen. Cazan en un frente enorme con forma de abanico, y las soldado tienen mandíbulas como garfios.",
-	stats = { vida = 0.98, dano = 0.98, velocidad = 1.1, alcance = 1.15 },
+	stats = { vida = 1.03, dano = 0.98, velocidad = 1.1, alcance = 1.15 },
 	formas = { [4] = { area = true, dano = 43 } }, -- los garfios de la Supermajor agarran a varias: completo a la primera y Config.DANO_AREA a las demás
 	crece = { Cabeza = { 0.68, 1.05, 1.2, 1.36 }, Mandibula = { 0.42, 1, 1.05, 1.1 } },
 	articulaciones = {
@@ -105,12 +119,8 @@ return {
 	modelo = modelos[2],
 	modelosPorForma = modelos,
 	poses = {
-		-- se alza abriendo los garfios (el aviso) y a los 0.4 s ya los cerró al frente
-		garfios = { { 0 }, { 0.2, Cuerpo = { 0, 0.7, 0.5, 24, 0, 0 }, Cabeza = { 16, 0, 0 }, Mandibulas = 50, Patas1 = { 32, 0, 0 }, Patas2 = { -20, 0, 0 }, Patas3 = { -24, 0, 0 }, Gaster = { -22, 0, 0 }, Antenas = { 30, 0, 0 } }, { 0.3, Cuerpo = { 0, 0.8, 0.6, 27, 0, 0 }, Cabeza = { 18, 0, 0 }, Mandibulas = 55, Patas1 = { 35, 0, 0 }, Patas2 = { -23, 0, 0 }, Patas3 = { -27, 0, 0 }, Gaster = { -26, 0, 0 }, Antenas = { 34, 0, 0 } }, { 0.4, Cuerpo = { 0, 0.15, -1, -5, 0, 0 }, Cabeza = { -5, 0, 0 }, Mandibulas = 0, Antenas = { 20, 0, 0 } }, { 0.6, Cuerpo = { 0, 0.15, -0.9, -5, 0, 0 }, Cabeza = { -5, 0, 0 } }, { 0.85 } },
-		-- atinó: dos sacudidas para untarle el olor
+		-- dos sacudidas para soltarle el olor
 		untar = { suave = true, entra = 0.06, { 0, Cuerpo = { 0, 0.15, -1, -5, 0, 0 }, Cabeza = { -5, 0, 0 } }, { 0.09, Cuerpo = { 0, 0.15, -1, -5, 6, 0 }, Cabeza = { -2, 24, 6 } }, { 0.2, Cuerpo = { 0, 0.15, -1, -5, -6, 0 }, Cabeza = { -2, -24, -6 } }, { 0.31, Cuerpo = { 0, 0.15, -0.9, -5, 5, 0 }, Cabeza = { -2, 20, 5 } }, { 0.42, Cuerpo = { 0, 0.15, -0.7, -4, -4, 0 }, Cabeza = { -2, -16, -4 } }, { 0.52, Cuerpo = { 0, 0.15, -0.4, -3, 0, 0 }, Cabeza = { -6, 0, 0 } } },
-		-- falló: los garfios chocan en el aire y se endereza
-		falla = { entra = 0.06, { 0, Cuerpo = { 0, 0.15, -1, -5, 0, 0 }, Cabeza = { -5, 0, 0 } }, { 0.12, Cuerpo = { 0, 0.15, -0.9, -4, 0, 0 }, Cabeza = { -4, 0, 0 }, Mandibulas = 14 }, { 0.28, Cuerpo = { 0, 0.15, 0.1, 5, 0, 0 }, Cabeza = { 8, 0, 0 } }, { 0.5 } },
 		rastrear = rastreo(),
 		dejar = { entra = 0.25, { 0 }, { 0.25 } }, -- se borró el olor: levanta la cabeza
 	},
@@ -136,23 +146,15 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "¡A la caza!", texto = "Muerde con los garfios (25 / 37 / 54) y deja a la enemiga marcada con su olor 3 / 4 / 5 s. Mientras dura, tú y tus aliadas corren 20 % más rápido, pero solo hacia ella. No se acumula con otra legionaria ni hace que las demás mordidas le duelan más. Si fallas, recarga en la mitad del tiempo.",
-			espera = ATINA, carga = 0.4, pose = "garfios",
+		{ nombre = "¡A la caza!", texto = "Marca con tu olor a la rival que tengas enfrente, hasta 16 pasos, sin morderla: 3 / 4 / 5 s. Tú y tus aliadas dan un acelerón hacia ella y luego corren 20 % más rápido, pero solo hacia ella. No se acumula con otra legionaria ni hace que las mordidas le duelan más. Recarga 10 s, aunque la marcada se muera.",
+			espera = ESPERA, carga = 0.25, pose = "untar", rango = 13,
 			cuando = function(A, u) return u.blanco ~= nil and not A.tiene(u.blanco, "rastreada") end,
 			aviso = function(A, u) A.sonido("alerta", u, 1.7) end,
 			usar = function(A, u, n)
-				A.sonido("morder", u, 0.7)
-				local v = A.objetivo(u, u.f.alcance + 1, 90)
-				if v then A.danar(u, v, u.f.dano * GARFIOS[n], nil, { mordida = true, habilidad = true }) end
-				A.ocupar(u, 0.5)
-				local entro = false
-				if v and A.viva(v) and not v.fija then
-					if A.tiene(v, "rastreada") then A.texto(u, "Ya estaba marcada", OLOR)
-					else entro = A.estado(v, "rastreada", MARCA[n], RAPIDEZ, u) end
-				end
-				if not entro then
-					A.pose(u, "falla")
-					return if v and not A.viva(v) then ATINA else FALLA
+				local v, ya = alFrente(A, u)
+				if not v or not A.estado(v, "rastreada", MARCA[n], ACELERON, u) then
+					A.texto(u, if ya then "Ya estaba marcada" else "Nadie enfrente", OLOR)
+					return false
 				end
 				-- una presa a la vez
 				local otra = u.mem.presa
@@ -160,19 +162,19 @@ return {
 				u.mem.presa = v
 				local marca = v.estados.rastreada
 				u.mem.marca = marca
-				A.pose(u, "untar")
+				task.delay(ARRANQUE, function() marca.valor = RAPIDEZ end)
 				A.texto(v, "¡MARCADA!", OLOR)
 				A.fx("estallido", { pos = A.pos(v), color = OLOR, n = 12, fuerza = 16, neon = true })
 				A.fxPropio(u, "olor", { modelo = v.modelo, dura = MARCA[n] })
 				task.spawn(function()
 					local serie = u.serie
 					local function sigue() return A.viva(u) and u.serie == serie and A.viva(v) and v.estados.rastreada == marca and A.tiene(v, "rastreada") end
-					task.wait(0.52)
+					task.wait(0.3)
 					if sigue() then A.pose(u, "rastrear") end
 					while sigue() do task.wait(0.1) end
 					if A.viva(u) and u.serie == serie and u.mem.marca == marca then A.pose(u, "dejar") end
 				end)
-				return ATINA
+				return ESPERA
 			end },
 	},
 }

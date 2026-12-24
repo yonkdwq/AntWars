@@ -5,14 +5,21 @@ local function deFrente(A, u, otra)
 	return d.Magnitude < 0.1 or d.Unit:Dot(A.mira(u)) > 0.3
 end
 -- por forma: Soldado, Major, Supermajor
-local DURA, ESPERA = { 6, 8, 10 }, 12 -- lo más que dura cerrada, y segundos de espera desde que se abre
-local AGUANTA = { 180, 290, 400 } -- daño de frente que para el plato antes de romperse: unas 11 mordidas de una rival de su tamaño. Cada puerta empieza entera
+local DURA, ESPERA = { 6, 8, 10 }, 12 -- lo más que dura cerrada con el escudo entero y sin golpes, y segundos que tarda en volver si se le acaba
+local SUELTA = 2.5 -- si la abre antes de que se acabe: segundos para poder cerrarla otra vez, con lo que lleve recargado
+local AGUANTA = { 180, 290, 400 } -- lo que le cabe al escudo. Lo gastan los golpes de frente y también el tiempo: es una sola barra
 local GRIETAS = { 0.75, 0.5, 0.25 } -- a qué parte de lo que aguanta sale cada tanda de grietas
 local SEGURO = 0.4 -- recién cerrada no hace caso al botón: si no, picarlo dos veces seguidas la abría
 local FRENO = 0.75 -- velocidad que pierde con la puerta cerrada
 local DESTAPADA = 1.25 -- daño que recibe por atrás y por los lados mientras tanto
 local TOPE = 1 / 3 -- parte de su mordida que hace el empujón con la puerta cerrada
 local EMPUJA, PASO, EN = 2.5, 1.5, 0.2 -- por escala: studs que recorre a la rival (5.5 la Supermajor) y los que avanza ella al pegar; y en cuántos segundos
+
+local function pintarBarra(A, u)
+	local tope = AGUANTA[u.forma - 1]
+	local queda = u.mem.plato / tope
+	A.recurso(u, "Escudo", u.mem.plato, tope, Color3.fromRGB(215, 65, 45):Lerp(Color3.fromRGB(230, 170, 80), queda))
+end
 
 -- enseña las grietas que tocan según lo que le queda al plato (de 1 a 0)
 local function agrietar(A, u, queda)
@@ -197,7 +204,22 @@ return {
 	},
 	pasiva = { nombre = "Da la cara", texto = "Las mordidas resbalan en el plato: de frente te hacen 25 % menos daño (obrera, sin plato: 10 %). Nunca les des la espalda." },
 	-- la obrera de verdad no tiene plato: le sale a la soldado
-	alNacer = function(A, u) A.mostrar(u, "Disco", u.forma > 1) end,
+	alNacer = function(A, u)
+		A.mostrar(u, "Disco", u.forma > 1)
+		u.mem.plato, u.mem.visto = AGUANTA[u.forma - 1], os.clock()
+		if u.forma > 1 then pintarBarra(A, u) else A.recurso(u, nil) end
+	end,
+	-- abierta, el escudo se recarga solo
+	alPulso = function(A, u)
+		local m = u.mem
+		if u.forma < 2 or A.tiene(u, "puerta") or not m.plato then return end
+		local tope = AGUANTA[u.forma - 1]
+		if u.jugador and u.jugador:GetAttribute("LabSinEsperas") then m.plato = tope end -- solo para probar
+		m.plato = math.min(tope, m.plato + (os.clock() - m.visto) * tope / ESPERA)
+		m.visto = os.clock()
+		agrietar(A, u, m.plato / tope)
+		pintarBarra(A, u)
+	end,
 	alRecibir = function(A, u, atacante, n, opc)
 		-- lo que llega de frente ni entra aquí: lo detiene el estado "puerta" (Laboratorio)
 		if A.tiene(u, "puerta") then return n * DESTAPADA end
@@ -283,33 +305,35 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "Muro vivo", texto = "Cierra el paso con el plato de la cabeza hasta 6 / 8 / 10 s y avanza muy lento. Pica otra vez para abrir antes. De frente no le entra nada, pero el plato se agrieta y se rompe al parar 180 / 290 / 400 de daño. Por atrás y por los lados le duele 25 % más. Tapada pega con el plato: un tercio de mordida a todas las de enfrente, y las recorre un par de pasos (a las más grandes, la mitad).",
+		{ nombre = "Muro vivo", texto = "Cierra el paso con el plato de la cabeza y avanza muy lento. De frente no le entra nada. Una sola barra dice cuánto le queda: baja con el tiempo (entera dura 6 / 8 / 10 s) y con cada golpe (aguanta 180 / 290 / 400). Pica otra vez para abrir antes: la barra se recarga y puedes volver a cerrar a los 2.5 s. Si llega a 0 tarda 12 s en volver. Por atrás y por los lados le duele 25 % más. Tapada pega con el plato: un tercio de mordida a todas las de enfrente, y las recorre un par de pasos (a las más grandes, la mitad).",
 			espera = ESPERA, carga = 0.3, ocupa = 10.5, repite = { estado = "puerta", texto = "ABRIR" }, pose = "cerrar", rango = 10,
-			cuando = function(A, u) return not A.tiene(u, "puerta") and u.blanco ~= nil and (u.blanco.jugador ~= nil or u.blanco.blanco == u) end,
+			cuando = function(A, u) return not A.tiene(u, "puerta") and u.mem.plato > AGUANTA[u.forma - 1] * 0.4 and u.blanco ~= nil and (u.blanco.jugador ~= nil or u.blanco.blanco == u) end,
 			aviso = function(A, u) A.sonido("cavar", u, 0.7) end,
 			usar = function(A, u, n)
-				local dura, serie = DURA[n], u.serie
-				u.mem.plato = AGUANTA[n]
-				agrietar(A, u, 1)
-				A.estado(u, "puerta", dura, 1, u)
-				A.estado(u, "pesada", dura, FRENO, u)
+				local m, tope, serie = u.mem, AGUANTA[n], u.serie
+				local dura = DURA[n] * m.plato / tope
+				A.estado(u, "puerta", dura + 0.2, 1, u)
+				A.estado(u, "pesada", dura + 0.2, FRENO, u)
 				A.pose(u, "puerta")
 				A.sonido("caida", u, 0.6)
 				A.fx("polvo", { pos = A.frente(u, 2.5 * A.escala(u)), n = 8 })
-				A.durante(u, dura, 0.1, function(t)
+				local antes = os.clock()
+				A.durante(u, dura + 0.2, 0.1, function(t)
 					if t < SEGURO then u.repetida = false end
-					local queda = u.mem.plato / AGUANTA[n]
-					A.recurso(u, ("Plato %d %%"):format(math.ceil(queda * 100)), dura - t, dura, Color3.fromRGB(215, 65, 45):Lerp(Color3.fromRGB(230, 170, 80), queda))
-					return queda <= 0 or u.repetida or A.presa(u) -- se rompió, la abrió ella o la abrieron por atrás
+					m.plato = math.max(0, m.plato - (os.clock() - antes) * tope / DURA[n])
+					antes = os.clock()
+					agrietar(A, u, m.plato / tope)
+					pintarBarra(A, u)
+					return m.plato <= 0 or u.repetida or A.presa(u) -- se le acabó, la abrió ella o la abrieron por atrás
 				end)
+				m.visto = os.clock()
 				if u.serie ~= serie then return end
-				A.recurso(u, nil)
 				A.quitar(u, "puerta")
 				A.quitar(u, "pesada")
 				if not A.viva(u) then return end
-				if u.mem.plato > 0 then agrietar(A, u, 1) end -- rota se queda agrietada hasta que vuelva a cerrar
 				A.pose(u, "abrir")
 				A.ocupar(u, 0.3)
+				return if m.plato > 0 then SUELTA else ESPERA
 			end },
 		-- solo existe en la partida normal: el túnel está allá (ver Sacrificio.lua)
 		{ nombre = "Sacrificio", texto = "Solo Supermajor, dentro de tu hormiguero y junto a la salida del túnel de la araña. En 2.5 s le crece la cabeza hasta tapar el paso y se hace piedra para siempre. La estatua se puede romper. Te regresa la mitad del ADN que gastaste y vuelves a nacer con la hormiga que quieras.",
