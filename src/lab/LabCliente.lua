@@ -224,7 +224,7 @@ function efectos.aura(p)
 			local r = C.raiz(p.modelo)
 			if not r then return end
 			local a, d = azar:NextNumber(0, 6.28), azar:NextNumber(1, 2.4) * s
-			local q = C.pieza({ Size = Vector3.one * 0.4 * math.sqrt(s), Color = p.color or BLANCO, Material = Enum.Material.Neon, Position = r.Position + Vector3.new(math.cos(a) * d, -1 * s, math.sin(a) * d) })
+			local q = C.pieza({ Size = Vector3.one * 0.4 * (p.tam or 1) * math.sqrt(s), Transparency = p.alfa or 0, Color = p.color or BLANCO, Material = Enum.Material.Neon, Position = r.Position + Vector3.new(math.cos(a) * d, -1 * s, math.sin(a) * d) })
 			C.tween(q, 0.7, { Position = q.Position + Vector3.new(0, 3.5 * s, 0), Transparency = 1 })
 			game.Debris:AddItem(q, 0.7)
 		end)
