@@ -60,5 +60,6 @@ Plantilla que ya se arma: `herramientas/prueba-mapa/Ejemplo.lua`. El archivo dev
 ## Comprobar sin Studio
 `python3 herramientas/prueba-mapa/correr.py src salida.txt TuMapa` lo arma y escribe todas sus piezas.
 Con `REVISAR=1` por delante comprueba además el túnel de la araña: que con la tierra puesta no se pase, que sin ella se llegue y que los dos lados midan lo mismo. También camina las rutas de los bots.
+`CAMINAR=0/1 TRAMOS="x,z,x,z"` por delante camina con las reglas del juego de punto en punto y dice qué forma no llega y contra qué choca.
 Para ver que el clásico no cambió, correrlo sin nombre con el `src` de antes y el de ahora, y comparar las dos salidas.
 No es Roblox: no prueba cómo se camina, cómo se ve ni qué tan pesado es.

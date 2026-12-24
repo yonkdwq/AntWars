@@ -833,6 +833,11 @@ local function colocar(nombre, i, k, giro, hundir, material, padre, solo, tam)
 				parte(grupo, { Size = d[1] * tam, CFrame = base * (d[2] - d[2].Position + d[2].Position * tam), Color = Color3.fromHex(string.format("%06X", d[3])), Material = material, CanCollide = molde.solido, CanQuery = molde.solido })
 			end
 		end
+		if nombre == "TroncoHueco" then -- la pared sobresale de su base en las puntas y por fuera: sin este relleno invisible te atoras debajo al trepar
+			for x = -1, 1, 2 do
+				parte(grupo, { Size = Vector3.new(9.5, 7, 58) * tam, CFrame = base * CFrame.new(Vector3.new(15.25 * x, 3.5, 0) * tam), Transparency = 1, CanCollide = true, CanQuery = true, CastShadow = false })
+			end
+		end
 		grupo.Parent = padre
 	end
 end
