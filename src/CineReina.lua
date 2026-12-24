@@ -99,20 +99,22 @@ function Cine.ver(colonia, vivo)
 		tomas[n] = { ojo = ojo, mira = mira }
 	end
 
-	-- las hormigas que quedan entre la cámara y la reina se quitan de la vista
-	local tapan = {}
-	local function despejar(toma)
+	-- las demás hormigas se ven medio transparentes, y casi nada las que quedan entre la cámara y la reina
+	local veladas = {}
+	local function velar(toma)
 		local d = toma.mira - toma.ojo
 		for _, m in Coleccion:GetTagged("Hormiga") do
 			local r = m:FindFirstChild("HumanoidRootPart")
-			if m == reina or not r then continue end
-			local k = math.clamp((r.Position - toma.ojo):Dot(d) / d:Dot(d), 0, 0.8)
-			if (r.Position - toma.ojo - d * k).Magnitude < 4 + 2 * (m:GetAttribute("Escala") or 1) and not tapan[m] then
-				tapan[m] = {}
-				for _, p in m:GetDescendants() do if p:IsA("BasePart") then table.insert(tapan[m], p) end end
-				local contorno = m:FindFirstChild("Rival")
-				if contorno then tapan[m].contorno, contorno.Parent = contorno, nil end
+			if m == reina or not r or not m:IsDescendantOf(workspace) then continue end
+			local v = veladas[m]
+			if not v then
+				v = { partes = {}, alfa = C.velo, contorno = m:FindFirstChild("Rival") }
+				for _, p in m:GetDescendants() do if p:IsA("BasePart") then table.insert(v.partes, p) end end
+				if v.contorno then v.contorno.Parent = nil end
+				veladas[m] = v
 			end
+			local k = math.clamp((r.Position - toma.ojo):Dot(d) / d:Dot(d), 0, 0.8)
+			if (r.Position - toma.ojo - d * k).Magnitude < 4 + 2 * (m:GetAttribute("Escala") or 1) then v.alfa = C.tapa end
 		end
 	end
 
@@ -125,8 +127,8 @@ function Cine.ver(colonia, vivo)
 			golpe += 1
 			Sonidos.tocar(if golpe == #G then "rematefin" else "remate")
 			tiembla = if golpe == #G then 0.8 else 0.4
-			despejar(tomas[math.min(golpe, 3)])
-			if golpe == #G then despejar(tomas[4]) end
+			velar(tomas[math.min(golpe, 3)])
+			if golpe == #G then velar(tomas[4]) end
 		end
 		if not crujio and segundo >= PISO then
 			crujio = true
@@ -138,7 +140,7 @@ function Cine.ver(colonia, vivo)
 			Sonidos.tocar("desplome", nil, 0.7)
 			polvo(base * (Vector3.new(3, 0.5, 2) * s))
 		end
-		for _, partes in tapan do for _, p in ipairs(partes) do p.LocalTransparencyModifier = 1 end end
+		for _, v in veladas do for _, p in v.partes do p.LocalTransparencyModifier = v.alfa end end
 		tiembla *= math.exp(-dt * 8)
 		camara.CameraType = Enum.CameraType.Scriptable
 		if golpe == 0 then -- congelada: cada quien ve lo que estaba viendo
@@ -161,9 +163,9 @@ function Cine.ver(colonia, vivo)
 		vuelta:Disconnect()
 		Cine.activa, segundo = false, C.pelicula[#C.pelicula][2] -- el cuerpo se queda como cayó
 		for _, l in letreros do l[1].Size = l[2] end
-		for m, partes in tapan do
-			for _, p in ipairs(partes) do p.LocalTransparencyModifier = 0 end
-			if partes.contorno and m.Parent then partes.contorno.Parent = m end
+		for m, v in veladas do
+			for _, p in v.partes do p.LocalTransparencyModifier = 0 end
+			if v.contorno and m.Parent then v.contorno.Parent = m end
 		end
 	end
 	while vivo() and os.clock() - inicio < C.cierra do task.wait() end
