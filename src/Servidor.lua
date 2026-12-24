@@ -21,6 +21,7 @@ local Morder, Evolucionar, Aviso, Golpe = remoto("Morder"), remoto("Evolucionar"
 local Cavar, Poner, Rompio = remoto("Cavar"), remoto("Poner"), remoto("Rompio")
 local Elegir, Murio, Renacer = remoto("Elegir"), remoto("Murio"), remoto("Renacer")
 local Aguijon = remoto("Aguijon")
+remoto("CambiarMapa") -- lo atiende CambioMapa.lua
 Mundo.construir()
 remotos.Parent = RS
 
