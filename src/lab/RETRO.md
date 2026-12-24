@@ -39,7 +39,7 @@ De la de lodo y la plateada del Sahara le gustan los diseños, no las habilidade
 
 | Hormiga | Veredicto | Qué dijo |
 |---|---|---|
-| Cortadora de hojas (Atta) | Idea sí, ejecución no | La hoja sale de la nada. Que recoja hojas que estén en el suelo |
+| Cortadora de hojas (Atta) | Idea sí, ejecución no | La hoja sale de la nada. Que recoja hojas que estén en el suelo. 23 dic, después de jugar: fue la que más le gustó. Acordado: trae hasta 3 hojas en la espalda, sale una cada 12 s, la sombrilla gasta 1 y el jardín 2, 4 s entre sombrillas; ya no junta pedacitos al morder |
 | Argentina (Linepithema) | Idea sí, no se entiende | No le queda claro qué hace la carretera de olor. No le gusta que salgan hormiguitas |
 | Matabele (Megaponera) | Idea sí, ejecución no | Cargar aliadas o presas está bien; aventarse sola y tan automático, no |
 | Mielera (Myrmecocystus) | Idea sí, ejecución no | Quiere: picas el botón, se le achica el gáster y saca una bolita de miel en la boca; otra hormiga la pica para curarse |
