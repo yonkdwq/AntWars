@@ -41,7 +41,8 @@ Config.BICHOS = {
 	arana = { nombre = "la araña", vida = 420, valor = 2, velocidad = 17, escala = 3.2, dano = 24, espera = 1.3, alcance = 11, alerta = 28, persigue = 40, molde = "Arana", unica = true, color = Color3.fromRGB(74, 58, 54) },
 }Config.ZONA_ALERTA = 22 -- los que muerden atacan a la jugadora que se acerque a estos studs
 Config.ZONA_PASEO = 9 -- studs que pasea alrededor de su casa
-Config.ZONA_PERSIGUE = 40 -- studs de su casa hasta donde te sigueConfig.COMIDA_ACTIVA = false -- apagada; se guarda para la especie que la use
+Config.ZONA_PERSIGUE = 40 -- studs de su casa hasta donde te sigue
+Config.COMIDA_ACTIVA = false -- apagada; se guarda para la especie que la use
 Config.COMIDAS = 22
 Config.VIDA_REINA = 1500
 Config.REINA_FINAL = { segundos = 300, dano = 2 } -- en el último tramo de la partida las dos reinas reciben este tanto más de daño (1 = igual que siempre)
