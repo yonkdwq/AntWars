@@ -1,8 +1,9 @@
--- LocalScript en StarterPlayerScripts. Punto azul sobre cada aliada; barras, nombres y contornos los pone Cliente.
+-- LocalScript en StarterPlayerScripts. Punto azul sobre las aliadas que están lejos: de cerca estorbaba en las peleas; barras, nombres y contornos los pone Cliente.
 local Coleccion = game:GetService("CollectionService")
 local yo = game:GetService("Players").LocalPlayer
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Config"))
 local marcas = {}
+local APARECE, DESAPARECE = 75, 65 -- studs desde tu cámara; la diferencia evita que parpadee en la orilla
 
 local function crearPunto(raiz)
 	local gui = Instance.new("BillboardGui")
@@ -12,11 +13,11 @@ local function crearPunto(raiz)
 	gui.LightInfluence = 0
 	gui.Size = UDim2.fromOffset(18, 42)
 
-	-- Diez píxeles, un borde blanco y un espacio sobre la barra de vida.
+	-- Ocho píxeles, un borde blanco y un espacio sobre la barra de vida.
 	local punto = Instance.new("Frame")
 	punto.Name = "Punto"
-	punto.Position = UDim2.fromOffset(4, 3)
-	punto.Size = UDim2.fromOffset(10, 10)
+	punto.Position = UDim2.fromOffset(5, 5)
+	punto.Size = UDim2.fromOffset(8, 8)
 	punto.BackgroundColor3 = Config.MARCAS.aliada
 	punto.BorderSizePixel = 0
 	local redondo = Instance.new("UICorner")
@@ -35,6 +36,7 @@ end
 local function actualizar()
 	local colonia = yo:GetAttribute("Colonia")
 	local visibles = {}
+	local camara = workspace.CurrentCamera.CFrame.Position
 	for _, m in Coleccion:GetTagged("Hormiga") do
 		local tipo = m:GetAttribute("Tipo")
 		if not colonia or colonia == 0 or m == yo.Character or m:GetAttribute("Colonia") ~= colonia then continue end
@@ -43,6 +45,7 @@ local function actualizar()
 		local raiz = m:FindFirstChild("HumanoidRootPart")
 		local hum = m:FindFirstChildOfClass("Humanoid")
 		if not raiz or not hum or hum.Health <= 0 then continue end
+		if (raiz.Position - camara).Magnitude < (if marcas[raiz] then DESAPARECE else APARECE) then continue end
 		local gui = marcas[raiz]
 		if not gui or not gui.Parent then gui = crearPunto(raiz) end
 		local altura = 2 * (m:GetAttribute("Escala") or 1) + 1

@@ -75,7 +75,7 @@ end
 
 local function darADN(jugador, cantidad, motivo)
 	-- redondeado a centésimas: sumando 0.08 y 0.1 quedaban 1.9999
-	jugador:SetAttribute("ADN", math.round((jugador:GetAttribute("ADN") + cantidad) * 100) / 100)
+	jugador:SetAttribute("ADN", math.min(Config.ADN_TOPE, math.round((jugador:GetAttribute("ADN") + cantidad) * 100) / 100))
 	-- la tabla de jugadores enseña lo juntado en la partida, solo en enteros
 	local junto = math.round(((jugador:GetAttribute("Juntado") or 0) + cantidad) * 100) / 100
 	jugador:SetAttribute("Juntado", junto)
@@ -198,7 +198,7 @@ local function danar(atacante, victima, cantidad, aguijon, deLado)
 	end
 	atacante.vistaHasta, victima.vistaHasta = os.clock() + 2, os.clock() + 2 -- pelear te descubre en el pasto
 	victima.golpes[atacante] = os.clock()
-	victima.ultimo = atacante
+	victima.ultimo, victima.herida = atacante, os.clock()
 	local vidaAntes = victima.hum.Health
 	victima.hum:TakeDamage(cantidad)
 	-- pelear siempre suma, aunque otro remate o te maten antes
@@ -442,7 +442,7 @@ function aparecer(jugador)
 		-- pierde la forma, conserva su ADN y recupera parte de lo que gastó en ella
 		local r, regreso = ronda, Config.precio(u.forma) * Config.REGRESO
 		jugador:SetAttribute("Forma", 1)
-		jugador:SetAttribute("ADN", jugador:GetAttribute("ADN") + regreso)
+		jugador:SetAttribute("ADN", math.min(Config.ADN_TOPE, jugador:GetAttribute("ADN") + regreso))
 		eleccion[jugador] = false
 		Murio:FireClient(jugador, u.ultimo and u.ultimo.nombre, regreso, Config.ESPERA_MUERTE)
 		task.wait(Config.ESPERA_MUERTE)
@@ -1193,14 +1193,19 @@ while true do
 			end
 		end
 		for c = 1, 2 do RS:SetAttribute("Reina" .. c, reinas[c].hum.Health / Config.VIDA_REINA) end
-		-- curarse dentro de tu propio nido
+		-- curarse dentro de tu propio nido, si nadie te ha pegado hace un rato
 		for _, u in unidades do
 			if u.jugador and u.forma >= 4 and os.clock() > (u.avisoEstrecho or 0) and Tierra.enEstrecho(u.raiz.Position) then
 				u.avisoEstrecho = os.clock() + 6
 				Aviso:FireClient(u.jugador, "Muy estrecho para una Supermajor", Color3.fromRGB(255, 180, 120))
 			end
-			if u.forma and u.hum.Health > 0 and enNido(u.raiz.Position, u.colonia) then
-				u.hum.Health = math.min(u.hum.MaxHealth, u.hum.Health + u.hum.MaxHealth * 0.06)
+			if u.forma and u.tipo ~= "maniqui" then
+				local vida = u.hum.Health
+				if vida < (u.vidaAntes or vida) - 0.01 then u.herida = os.clock() end -- venga de donde venga el golpe
+				local cura = vida > 0 and vida < u.hum.MaxHealth and enNido(u.raiz.Position, u.colonia) and os.clock() - (u.herida or -99) > Config.CURA_ESPERA
+				if cura then u.hum.Health = math.min(u.hum.MaxHealth, vida + u.hum.MaxHealth * Config.CURA) end
+				u.vidaAntes = u.hum.Health
+				if u.modelo:GetAttribute("Curando") ~= (cura or nil) then u.modelo:SetAttribute("Curando", cura or nil) end
 			end
 		end
 		if queda == 0 then

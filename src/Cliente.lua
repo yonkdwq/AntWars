@@ -42,6 +42,7 @@ end
 local function miColor() return Config.COLONIAS[yo:GetAttribute("Colonia")].brillo end
 
 ---------------------------------------------------------------- interfaz
+local soloTactil = UIS.PreferredInput == Enum.PreferredInput.Touch -- MouseEnabled a veces dice que sí en un celular
 local gui = Instance.new("ScreenGui")
 gui.Name = "Interfaz"
 gui.ResetOnSpawn = false
@@ -97,6 +98,7 @@ end
 local VERDE, AMARILLO, ROJO = Color3.fromRGB(85, 175, 75), Color3.fromRGB(220, 170, 45), Color3.fromRGB(215, 60, 50)
 local vidaBarra, vidaTexto, vidaFondo = barra(UDim2.new(0.5, 0, 1, -14), UDim2.new(0.42, 0, 0, 34), Vector2.new(0.5, 1), VERDE)
 vidaTexto.TextSize = 20
+local vidaCura = crear("UIStroke", { Color = Color3.fromRGB(130, 255, 120), Thickness = 3, Transparency = 1 }, vidaFondo)
 local adnBarra, adnTexto, adnFondo = barra(UDim2.new(0.5, 0, 1, -54), UDim2.new(0.42, 0, 0, 20), Vector2.new(0.5, 1), Color3.fromRGB(150, 95, 210))
 for _, f in { vidaFondo, adnFondo } do crear("UISizeConstraint", { MinSize = Vector2.new(190, 0), MaxSize = Vector2.new(360, math.huge) }, f) end
 -- el ADN lleva decimales por dentro, pero en pantalla solo se ven enteros (hacia abajo: si dice 2, ya tienes 2).
@@ -115,11 +117,11 @@ end)
 local orillas = {}
 local orillaGui
 do
-	local g = crear("ScreenGui", { Name = "Orilla", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = -1, Enabled = false }, yo.PlayerGui)
+	local g = crear("ScreenGui", { Name = "Orilla", ResetOnSpawn = false, ScreenInsets = Enum.ScreenInsets.None, DisplayOrder = -1, Enabled = false }, yo.PlayerGui)
 	orillaGui = g
-	for _, o in { { 0, 0, 0.14, 1, 0 }, { 0.86, 0, 0.14, 1, 180 }, { 0, 0, 1, 0.18, 90 }, { 0, 0.82, 1, 0.18, 270 } } do
+	for _, o in { { 0, 0, 0.16, 1, 0 }, { 0.84, 0, 0.16, 1, 180 }, { 0, 0, 1, 0.16, 90 }, { 0, 0.84, 1, 0.16, 270 } } do
 		local f = crear("Frame", { Position = UDim2.fromScale(o[1], o[2]), Size = UDim2.fromScale(o[3], o[4]), BackgroundColor3 = Color3.fromRGB(200, 20, 15), BackgroundTransparency = 1, BorderSizePixel = 0 }, g)
-		crear("UIGradient", { Rotation = o[5], Transparency = NumberSequence.new(0, 1) }, f)
+		crear("UIGradient", { Rotation = o[5], Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.35, 0.55), NumberSequenceKeypoint.new(0.7, 0.9), NumberSequenceKeypoint.new(1, 1) }) }, f) -- se apaga suave: con una caída recta se veía el borde de la franja
 		table.insert(orillas, f)
 	end
 end
@@ -134,15 +136,25 @@ local ayuda = texto({ Position = UDim2.new(0, 14, 1, -14), AnchorPoint = Vector2
 local avisos = crear("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0.5, 0, 0, 70), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(600, 200) })
 crear("UIListLayout", { HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 2) }, avisos)
 
+local motivo = texto({ Name = "Motivo", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(0, -8, 0, 0), Size = UDim2.fromOffset(170, 20), Text = "", TextSize = 12, Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = Color3.fromRGB(215, 190, 245), TextTransparency = 1 }, adnFondo)
+local motivoVez = 0
 R.Aviso.OnClientEvent:Connect(function(t, color)
 	if yo:GetAttribute("Pruebas") and not t:find("^¡Te ") then return end -- en la zona de pruebas no importa la partida
 	for _, s in SUENAN do
 		if t:sub(1, #s[1]) == s[1] then Sonidos.tocar(s[2]) break end
 	end
-	local l = texto({ Size = UDim2.new(1, 0, 0, 24), Text = t, TextColor3 = color, TextSize = 18 }, avisos)
+	if t:sub(1, 1) == "+" then -- de dónde salió tu ADN: chiquito, junto a su barra, uno a la vez
+		motivoVez += 1
+		local vez = motivoVez
+		motivo.Text, motivo.TextTransparency, motivo.TextStrokeTransparency = t, 0.1, 0.6
+		task.wait(1.6)
+		if vez == motivoVez then TweenService:Create(motivo, TweenInfo.new(0.4), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play() end
+		return
+	end
+	local l = texto({ Size = UDim2.new(1, 0, 0, if soloTactil then 18 else 24), Text = t, TextColor3 = color, TextSize = if soloTactil then 13 else 18 }, avisos)
 	local filas = {}
 	for _, h in avisos:GetChildren() do if h:IsA("TextLabel") then table.insert(filas, h) end end
-	if #filas > 6 then filas[1]:Destroy() end
+	if #filas > (if soloTactil then 2 else 5) then filas[1]:Destroy() end
 	task.wait(3)
 	TweenService:Create(l, TweenInfo.new(0.6), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
 	task.wait(0.6)
@@ -190,7 +202,6 @@ end)
 
 ---------------------------------------------------------------- acciones
 local ultimaMordida = 0
-local soloTactil = UIS.PreferredInput == Enum.PreferredInput.Touch -- MouseEnabled a veces dice que sí en un celular
 local mordiendo = false
 local peleando = false -- si el clic empezó en pelea, no cava hasta que lo sueltes
 local ultimoEnemigo = 0 -- última vez que hubo un enemigo al alcance
@@ -617,6 +628,66 @@ RunService:BindToRenderStep("Suavizar", Enum.RenderPriority.Camera.Value - 10, f
 	end
 end)
 
+-- muerte de la araña: se retuerce y se levanta, se voltea de golpe y va encogiendo las patas una por una
+local arana = {}
+local VOLTEA, CAE = 0.95, 1.4 -- segundos desde que muere
+function arana.pata(d, lado, i)
+	local t = os.clock() - (d.murio or os.clock())
+	if t < VOLTEA then -- patalea
+		local f = t * 26 + i * 1.7 + lado
+		return CFrame.Angles(0, math.sin(f) * 0.35, lado * (0.3 + 0.35 * math.cos(f * 0.8)))
+	end
+	local orden = (i - 1) * 2 + (if lado == 1 then 1 else 0)
+	local k = math.clamp((t - CAE + 0.15 - (orden * 3 % 8) * 0.13) / 0.5, 0, 1)
+	k = k * k * (3 - 2 * k)
+	local tic = if t < 3.6 then math.max(0, math.sin(t * 9 + orden * 2.3) - 0.75) * (3.6 - t) * 0.35 else 0 -- últimos espasmos
+	return CFrame.Angles(0, -lado * (i - 2.5) * 0.35 * k, lado * (0.45 * (1 - k) - (1.15 - tic) * k))
+end
+function arana.giro(d, m)
+	local t = os.clock() - d.murio
+	if t < VOLTEA then return CFrame.Angles(0.45 * math.sin(t / VOLTEA * math.pi / 2), 0, math.sin(t * 34) * 0.1) end
+	if t >= CAE and not d.polvo then
+		d.polvo = true
+		local s, p = m:GetAttribute("Escala") or 1, d.raiz.Position
+		Sonidos.tocar("desplome", d.raiz)
+		for n = 1, 12 do -- terrones que saltan al caer
+			local a, lado = n / 12 * math.pi * 2, 0.7 + math.random() * 1.1
+			local q = crear("Part", { Name = "Polvo", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = Vector3.one * lado, Material = Enum.Material.SmoothPlastic,
+				Color = Color3.fromRGB(104, 80, 58):Lerp(Color3.fromRGB(70, 54, 42), math.random()), CFrame = CFrame.new(p + Vector3.new(math.cos(a) * 2 * s, -s, math.sin(a) * 2 * s)) }, workspace)
+			TweenService:Create(q, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = CFrame.new(p + Vector3.new(math.cos(a) * 4 * s, -s + math.random() * 2, math.sin(a) * 4 * s)) * CFrame.Angles(a, a, 0), Size = Vector3.one * 0.05 }):Play()
+			game.Debris:AddItem(q, 0.75)
+		end
+	end
+	local k = math.clamp((t - VOLTEA) / (CAE - VOLTEA), 0, 1)
+	return CFrame.Angles(0.45 * (1 - k), 0, math.pi * 0.98 * k * k)
+end
+function arana.alto(d, s)
+	local t = os.clock() - d.murio
+	if t < VOLTEA then return 0.35 * s * math.sin(t / VOLTEA * math.pi / 2) end
+	local k = math.clamp((t - VOLTEA) / (CAE - VOLTEA), 0, 1)
+	local bote = if t > CAE and t < CAE + 0.3 then math.sin((t - CAE) / 0.3 * math.pi) * 0.25 * s else 0
+	return 0.35 * s + 1.0 * s * k + 1.3 * s * math.sin(k * math.pi) + bote -- boca arriba queda más alta: descansa en el lomo
+end
+
+-- crucecitas verdes sobre quien se está curando en su nido
+task.spawn(function()
+	local VERDE_CURA = Color3.fromRGB(120, 235, 110)
+	while true do
+		task.wait(0.45)
+		local camara = workspace.CurrentCamera.CFrame
+		for m, d in cuerpos do
+			if not m:GetAttribute("Curando") or not d.raiz.Parent or d.hum.Health <= 0 or (d.raiz.Position - camara.Position).Magnitude > 90 then continue end
+			local s = m:GetAttribute("Escala") or 1
+			local cf = CFrame.new(d.raiz.Position + Vector3.new((math.random() - 0.5) * 3 * s, 0.6 * s, (math.random() - 0.5) * 3 * s)) * camara.Rotation
+			for _, t in { Vector3.new(0.9, 0.3, 0.25), Vector3.new(0.3, 0.9, 0.26) } do
+				local q = crear("Part", { Name = "Cruz", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Material = Enum.Material.Neon, Color = VERDE_CURA, Size = t * (0.6 + 0.25 * s), CFrame = cf }, workspace)
+				TweenService:Create(q, TweenInfo.new(0.95, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = cf + Vector3.new(0, 2.6 + s, 0), Transparency = 1 }):Play()
+				game.Debris:AddItem(q, 1)
+			end
+		end
+	end
+end)
+
 RunService.Stepped:Connect(function(_, dt)
 	local camara = workspace.CurrentCamera.CFrame.Position
 	for m, d in cuerpos do
@@ -630,7 +701,9 @@ RunService.Stepped:Connect(function(_, dt)
 			for _, p in d.patas do
 				local lado, i = p:GetAttribute("Lado"), p:GetAttribute("Indice")
 				if lado then
-					if muerta then
+					if muerta and #d.patas >= 8 then
+						p.Transform = arana.pata(d, lado, i)
+					elseif muerta then
 						p.Transform = CFrame.Angles(0, 0, lado * 0.9)
 					else
 						-- trípode alterno, como caminan las hormigas de verdad
@@ -665,6 +738,7 @@ RunService.Stepped:Connect(function(_, dt)
 					if eje.Magnitude > 0.02 then giro = CFrame.fromAxisAngle(eje.Unit, math.min(0.8, math.acos(math.clamp(n.Y, -1, 1)))) end
 				end
 			end
+			if muerta and #d.patas >= 8 then giro = arana.giro(d, m) end
 			d.giro = d.giro:Lerp(giro, 1 - math.exp(-dt * (if muerta then 9 else 6)))
 			-- mordida
 			local n = m:GetAttribute("Mordida")
@@ -728,7 +802,9 @@ RunService.Stepped:Connect(function(_, dt)
 			if m:GetAttribute("Paralizada") and not muerta then vuelta += math.sin(os.clock() * 70) * 0.06 end -- tiembla
 			-- al morir da un saltito y rebota un poquito
 			local salto = 0
-			if d.murio then
+			if d.murio and #d.patas >= 8 then
+				salto = arana.alto(d, s)
+			elseif d.murio then
 				local v = os.clock() - d.murio
 				if v < 0.42 then
 					salto = (1.4 + 0.9 * s) * 4 * (v / 0.42) * (1 - v / 0.42)
@@ -810,6 +886,7 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 		adnBarra.Size = UDim2.fromScale(1, 1)
 		adnTexto.Text = ("ADN %d  ·  FORMA MÁXIMA"):format(math.floor(adn))
 	end
+	if adn >= Config.ADN_TOPE then adnTexto.Text = ("ADN %d  ·  LLENO"):format(Config.ADN_TOPE) end
 	local _, h = miCuerpo()
 	botonEvo.Visible = sig ~= nil and adn >= sig.costo and h ~= nil and not (soloTactil and yo:GetAttribute("Pruebas")) -- LAB: en celular quedaba encimado con la habilidad; ahí la forma se cambia en el panel
 	if botonEvo.Visible then brilloEvo.Transparency = 0.45 + 0.45 * math.sin(os.clock() * 5) end -- moverlo escondido redibujaba toda la interfaz
@@ -819,7 +896,9 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	local peligro = if h and vida < 0.6 then (1 - vida / 0.6) ^ 1.3 * 0.5 + (if vida < 0.25 then 0.05 * math.sin(os.clock() * 5) else 0) else 0
 	orillaGui.Enabled = peligro > 0
 	if peligro > 0 then for _, o in orillas do o.BackgroundTransparency = 1 - peligro end end
-	vidaTexto.Text = if h then ("%d / %d"):format(math.ceil(h.Health), h.MaxHealth) else "Sin vida"
+	local cura = yo.Character and yo.Character:GetAttribute("Curando")
+	vidaCura.Transparency = if cura then 0.35 + 0.35 * math.sin(os.clock() * 6) else 1
+	vidaTexto.Text = if h then (if cura then "+  %d / %d" else "%d / %d"):format(math.ceil(h.Health), h.MaxHealth) else "Sin vida"
 	for c = 1, 2 do
 		local v = RS:GetAttribute("Reina" .. c) or 1
 		reinaBarra[c].Size = UDim2.fromScale(v, 1)

@@ -42,7 +42,7 @@ local function ayuda(gui, tactil)
 	linea("Formas de juntar ADN", true)
 	linea("•  Muerde pulgones y escarabajos\n•  Pelea: cada golpe suma, aunque otro remate\n•  Defiende: matar cerca de tu reina da extra\n•  Daña a la reina enemiga")
 	linea("Trucos", true)
-	linea("•  Muerde por la espalda: haces más daño\n•  Siendo chica le pegas más fuerte a las grandes\n•  El pasto alto te esconde hasta que muerdas\n•  Sigue los hongos que brillan: dorado, montaña con escarabajos; verde, tronco con acorazados; azul, cueva de la araña\n•  Mata a la araña y muerde la tierra clara de la cueva: abre un túnel al nido enemigo. La Supermajor no cabe\n•  En tu nido te curas\n•  Si mueres pierdes tu forma, pero no tu ADN, y solo te regresan la cuarta parte de lo gastado")
+	linea("•  Muerde por la espalda: haces más daño\n•  Siendo chica le pegas más fuerte a las grandes\n•  El pasto alto te esconde hasta que muerdas\n•  Sigue los hongos que brillan: dorado, montaña con escarabajos; verde, tronco con acorazados; azul, cueva de la araña\n•  Mata a la araña y muerde la tierra clara de la cueva: abre un túnel al nido enemigo. La Supermajor no cabe\n•  En tu nido te curas, si llevas 5 segundos sin que te peguen\n•  Si mueres pierdes tu forma, pero no tu ADN, y solo te regresan la cuarta parte de lo gastado")
 	linea(if tactil then "Toca ? para cerrar" else "H o ? para cerrar")
 	local boton = crear("TextButton", { Name = "BotonAyuda", Text = "?", Position = UDim2.new(1, -14, 0, 50), AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(40, 40),
 		BackgroundColor3 = FONDO, BackgroundTransparency = 0.25, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 20, ZIndex = 22 }, gui)
@@ -81,10 +81,10 @@ end
 function Tutorial.iniciar(jugador, gui)
 	local tactil = UIS.PreferredInput == Enum.PreferredInput.Touch
 	ayuda(gui, tactil)
-	local mision = panel({ Name = "Mision", Position = UDim2.new(0, 14, 0, 50), Size = UDim2.new(0.27, 0, 0, 0) }, gui)
-	crear("UISizeConstraint", { MinSize = Vector2.new(170, 0), MaxSize = Vector2.new(270, math.huge) }, mision)
-	local titulo = texto({ Size = UDim2.fromScale(1, 0), AutomaticSize = Enum.AutomaticSize.Y, Font = Enum.Font.GothamBold, TextSize = 12, TextColor3 = Color3.fromRGB(255, 205, 110), LayoutOrder = 1 }, mision)
-	local cuerpo = texto({ Size = UDim2.fromScale(1, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 2 }, mision)
+	local mision = panel({ Name = "Mision", Position = UDim2.new(0, 10, 0, 50), Size = UDim2.new(0.2, 0, 0, 0), BackgroundTransparency = 0.45 }, gui)
+	crear("UISizeConstraint", { MinSize = Vector2.new(140, 0), MaxSize = Vector2.new(210, math.huge) }, mision)
+	local titulo = texto({ Size = UDim2.fromScale(1, 0), AutomaticSize = Enum.AutomaticSize.Y, Font = Enum.Font.GothamBold, TextSize = 10, TextColor3 = Color3.fromRGB(255, 205, 110), LayoutOrder = 1 }, mision)
+	local cuerpo = texto({ Size = UDim2.fromScale(1, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 2, TextSize = 12 }, mision)
 
 	local function raiz()
 		local h = jugador.Character and jugador.Character:FindFirstChildOfClass("Humanoid")
@@ -99,11 +99,12 @@ function Tutorial.iniciar(jugador, gui)
 				return "Sal del nido: sigue las luces"
 			end,
 			listo = function() local r = raiz() return r and r.Position.Y > -5 end },
-		{ t = function() return ("Junta ADN: %d de %d\nMuerde bichos o pelea con hormigas enemigas"):format(math.floor(jugador:GetAttribute("ADN") or 0), costo()) end,
+		{ t = function() return ("Junta ADN: %d de %d\nMuerde bichos o enemigas"):format(math.floor(jugador:GetAttribute("ADN") or 0), costo()) end,
 			listo = function() return forma() > 1 or (jugador:GetAttribute("ADN") or 0) >= costo() end },
 		{ t = function() return if tactil then "¡Ya puedes crecer! Toca EVOLUCIONAR" else "¡Ya puedes crecer! Presiona T" end,
 			listo = function() return forma() > 1 end },
-		{ t = function() return "Entra al nido enemigo y muerde a su reina. Ve acompañada: la reina también pega" end,
+		{ t = function() return "Entra al nido enemigo y muerde a su reina" end,
+			dura = 20, -- ya la leíste: no se queda estorbando toda la partida
 			listo = function()
 				local r = raiz()
 				return r and (r.Position - Config.punto(3 - jugador:GetAttribute("Colonia"), Config.REINA.i, Config.REINA.k, Config.REINA.capa)).Magnitude < 45
@@ -113,15 +114,13 @@ function Tutorial.iniciar(jugador, gui)
 		local guia = luces(jugador:GetAttribute("Colonia"))
 		for n, p in pasos do
 			titulo.Text = ("MISIÓN %d DE %d"):format(n, #pasos)
-			while not p.listo() do
+			local desde = os.clock()
+			while not p.listo() and os.clock() - desde < (p.dura or math.huge) do
 				cuerpo.Text = p.t()
 				task.wait(0.2)
 			end
 			if n == 1 then guia:Destroy() end
 		end
-		titulo.Text = "¡LISTO!"
-		cuerpo.Text = if tactil then "Ya sabes jugar. Toca ? si se te olvida algo" else "Ya sabes jugar. Presiona H si se te olvida algo"
-		task.wait(5)
 		mision:Destroy()
 	end)
 end

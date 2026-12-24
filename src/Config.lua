@@ -41,6 +41,7 @@ Config.REINA_VISTA = 45 -- studs en los que nota enemigas y voltea hacia donde h
 Config.REINA_GIRO = 75 -- grados por segundo
 Config.MODELOS_NUEVOS = true -- false regresa las hormigas de piezas simples
 
+Config.CURA, Config.CURA_ESPERA = 0.06, 5 -- en tu nido: parte de tu vida por segundo, y segundos sin que te peguen para que empiece
 Config.CUERPO = 5.5 -- segundos que el cuerpo se queda en el piso
 Config.EMPUJE = 40 -- qué tanto avienta una mordida
 Config.MARGEN_MORDIDA = 2 -- studs extra de hitbox para las mordidas de jugadores
@@ -48,6 +49,7 @@ Config.CONO_MORDIDA = 0.35 -- qué tan de frente hay que estar: 0 = media vuelta
 
 -- El ADN cuesta: Soldado sale con 2 o 3 muertes, y una Supermajor debe imponer respeto
 Config.ADN_COMIDA = 0.25
+Config.ADN_TOPE = 16 -- lo más que se puede guardar: justo lo que cuesta una Supermajor desde Obrera
 Config.ADN_MORDIDA = 0.04 -- cada mordida que le entra a una hormiga o a la reina
 Config.ADN_MATAR = { 0.5, 0.75, 1, 2 } -- según la forma de la víctima
 Config.ADN_REINA = 2
