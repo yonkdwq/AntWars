@@ -101,3 +101,8 @@ Pedido por yona: 8 especies en la partida, máximo 3 iguales, 18 minutos, cuenta
 Tentativo nuestro: bots que acompañan (2 por persona), retroceden, comen y evolucionan; charco 20 % más lento; niebla de los mapas nuevos a 60 %; tierra del túnel 130; habilidades de bots a 70 %.
 Pendiente chico: un bot de vez en cuando va y viene cerca de su nido o se encima con quien acompaña.
 Sin probar: celular real, otra persona conectada, partida completa de 18 minutos.
+
+## Cuevas distintas y reina frágil al final (24 dic)
+Pedido por yona: que la cueva de la araña no sea siempre la misma, y que las reinas reciban más daño en los últimos 5 minutos.
+Tentativo nuestro: clásico igual; Tres claros raíces, Río seco poza (frena 20 %), Tronco caído madera podrida, Desierto cristales y huesos, Picnic sobras. Reinas: el doble de daño (`Config.REINA_FINAL`), con un aviso y el reloj en rojo claro.
+Sin probar en Studio todavía: la araña persiguiendo entre los arcos de raíces y dentro de la poza, y cuadros por segundo.
