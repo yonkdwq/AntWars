@@ -97,7 +97,9 @@ local camino = 0
 
 -- música de fondo: una canción tras otra, del catálogo oficial de APM. Se calla al terminar la partida
 local CANCIONES = { 9043371780, 9042816010 } -- "Race to the Artifact (Perc)" y "Danger Zone": tambores de batalla, sin melodía que canse
-local VOLUMEN_MUSICA = 0.2 -- de fondo: por debajo de mordidas y pasos
+local VOLUMEN_MUSICA = 0.26 -- de fondo: por debajo de mordidas y pasos
+local MENU = 9046485523 -- "Preparing the Burrow" (APM): suena mientras eliges colonia. 0 = sin canción
+local VOLUMEN_MENU = 0.32
 local musica, cual = nil, 0
 local function musicalizar(k)
 	if not musica then
@@ -115,6 +117,21 @@ local function musicalizar(k)
 	end
 	local meta = if game.ReplicatedStorage:GetAttribute("Fase") == "fin" then 0 else VOLUMEN_MUSICA * GENERAL
 	musica.Volume += (meta - musica.Volume) * k
+end
+
+-- canción del menú, en ciclo. "quitar" la baja poco a poco mientras entra la de la partida
+function Sonidos.menu()
+	if MENU == 0 then return function() end end
+	local s = Instance.new("Sound")
+	s.Name, s.SoundId, s.Looped, s.Volume = "MusicaMenu", "rbxassetid://" .. MENU, true, 0
+	s.Parent = SoundService
+	s:Play()
+	local TweenService = game:GetService("TweenService")
+	TweenService:Create(s, TweenInfo.new(1.5), { Volume = VOLUMEN_MENU * GENERAL }):Play()
+	return function()
+		TweenService:Create(s, TweenInfo.new(2), { Volume = 0 }):Play()
+		Debris:AddItem(s, 2.1)
+	end
 end
 
 -- rapidez: 0 si la hormiga está quieta. escala: las grandes pisan más grave

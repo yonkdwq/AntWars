@@ -56,6 +56,7 @@ ponerPruebas()
 -- mientras elige se ve el campo de batalla desde un lado
 local desde = Config.punto(1, (Config.ANCHO - 1) / 2 - 9.9, (Config.ANCHO - 1) / 2 - 11.3, 0) + Vector3.new(0, 22, 0)
 local hacia = Config.punto(1, (Config.ANCHO - 1) / 2 + 6.4, (Config.ANCHO - 1) / 2 + 7.8, 0) + Vector3.new(0, 6, 0)
+local quitarMusica = require(RS:WaitForChild("Sonidos")).menu()
 while not yo:GetAttribute("Colonia") do
 	local n = { 0, 0 }
 	for _, j in Players:GetPlayers() do
@@ -71,5 +72,6 @@ while not yo:GetAttribute("Colonia") do
 	camara.CFrame = CFrame.lookAt(desde, hacia)
 	task.wait(0.1)
 end
+quitarMusica()
 workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
 gui:Destroy()
