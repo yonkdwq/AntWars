@@ -306,9 +306,10 @@ Morder.OnServerEvent:Connect(function(jugador)
 		return
 	end
 	table.sort(blancos, function(a, b) return a.d < b.d end)
+	local tapada = Lab.A.tiene(u, "puerta") -- la Cephalotes con el escudo empuja parejo a todas las de enfrente
 	for i, b in blancos do
-		if i > 1 and not f.area then break end
-		danar(u, b.u, f.dano * (if i > 1 then Config.DANO_AREA else 1), nil, i > 1) -- deLado: no era su blanco
+		if i > 1 and not f.area and not tapada then break end
+		danar(u, b.u, f.dano * (if i > 1 and not tapada then Config.DANO_AREA else 1), nil, i > 1) -- deLado: no era su blanco
 	end
 end)
 

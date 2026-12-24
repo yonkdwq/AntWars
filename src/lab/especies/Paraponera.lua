@@ -6,8 +6,8 @@ local DOLOR = Color3.fromRGB(235, 70, 45)
 -- por forma: Soldado, Major, Supermajor
 local CARGA, AGUANTA = 1.5, 4 -- segundos para llenar la carga, y los que la puede sostener llena
 local FRENO = 0.55 -- velocidad que pierde mientras carga
-local MORDIDA = { { 16, 34 }, { 22, 46 }, { 30, 62 } } -- soltando luego luego, y casi llena
-local PIQUETE, PUNZADA, CADA = { 34, 46, 62 }, { 12, 14, 16 }, 1.1 -- golpe a carga máxima; cada punzada y segundos entre ellas
+local MORDIDA = { { 14, 30 }, { 19, 40 }, { 26, 54 } } -- soltando luego luego, y casi llena
+local PIQUETE, PUNZADA, CADA = { 30, 40, 54 }, { 10, 12, 13 }, 1.1 -- golpe a carga máxima; cada punzada y segundos entre ellas
 local ESPERA = 7
 
 -- n punzadas de dolor después del piquete: 1 / 2 / 3. Se acaban si la limpian ("bala" es un estado malo)
@@ -109,7 +109,7 @@ return {
 	nombre = "Hormiga bala", cientifico = "Paraponera clavata", rol = "Cazadora",
 	lema = "Aprieta, aguanta… y clávale la bala.",
 	real = "Vive en las selvas de Centro y Sudamérica. Su piquete es de los más dolorosos que se conocen: el dolor llega en oleadas y puede durar un día. Cuando la molestan frota partes de su cuerpo y chilla, y ese aviso se alcanza a oír.",
-	stats = { vida = 1.05, dano = 1.05, velocidad = 0.92, espera = 1.2, escala = 1.08 },
+	stats = { vida = 1.08, dano = 1.05, velocidad = 0.92, espera = 1.2, escala = 1.08 },
 	modelo = formas[2],
 	modelosPorForma = formas,
 	padres = { Gaster="Nudo", Cola="Gaster", Aguja="Cola" },
@@ -171,7 +171,7 @@ return {
 	},
 
 	habilidades = {
-		{ nombre = "Tiro de bala", texto = "Mantén el botón: abre la mandíbula mientras caminas lento, y al soltar muerde más fuerte (de 16 / 22 / 30 a 34 / 46 / 62). A carga máxima (1.5 s, brilla más y todas lo ven) también clava el aguijón: 34 / 46 / 62 y 1 / 2 / 3 punzadas de dolor. Aguanta llena 4 s; si no la sueltas, se le pasa.",
+		{ nombre = "Tiro de bala", texto = "Mantén el botón: abre la mandíbula mientras caminas lento, y al soltar muerde más fuerte (de 14 / 19 / 26 a 30 / 40 / 54). A carga máxima (1.5 s, brilla más y todas lo ven) también clava el aguijón: 30 / 40 / 54 y 1 / 2 / 3 punzadas de dolor. Aguanta llena 4 s; si no la sueltas, se le pasa.",
 			espera = ESPERA, carga = 0, ocupa = CARGA + AGUANTA + 0.5, mantener = true, rango = 9,
 			usar = function(A, u, n)
 				local t0, llena, brillo = os.clock(), false, 0

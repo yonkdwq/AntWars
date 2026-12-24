@@ -182,7 +182,7 @@ Sin probar en Studio.
 Pedido por yona: con el escudo puesto se veía el golpe pero no hacía daño. Ahora sí pega, con el mismo empujón hacia adelante y sin mover las mandíbulas.
 Pedido por yona: que empuje poquito, unos 2 o 3 pasos, para que pueda ir avanzando.
 Tentativo nuestro: empuja 3.5 / 4.3 / 5.5 studs (a las más grandes que ella, la mitad; a la reina y a los bichos nada) y ella da un pasito de hasta 2 / 2.6 / 3.3 al pegar. No gasta la inmunidad de control. Media mordida de su forma, con la espera normal de la mordida. No aturde ni excava mientras tapa. Bots, reina y bichos igual.
-Simulado (Major y Supermajor): si las rivales le dan la vuelta (30 % de las mordidas por atrás), duelos de 12 a 48 % y equipo de 40 a 50 %. Si todas le pegan de frente, 95 % de los duelos (antes 58) y 59 a 69 % en equipo. Si se siente muy fuerte, bajar `TOPE` de 0.5 a 0.3.
+Simulado con un tercio: si le dan la vuelta (30 % de las mordidas por atrás), duelos de 12 a 18 % a 31 a 39 %; si todas le pegan de frente, 87 a 93 %.
 Sin probar en Studio.
 
 ## Avisos de la Bala y la Atta (24 dic)
@@ -192,3 +192,33 @@ Sin probar en Studio.
 
 ## Escudo grande de la Cephalotes (24 dic)
 Modelo de Chat (PR 37): plato de 2.59 / 2.95 / 3.3 de ancho, plano, que queda vertical al cerrar. No cambia el casco con el que choca ni los números.
+
+## Quién pega en área (24 dic)
+Pedido por yona: solo Odontomachus, legionaria y la tortuga con el escudo puesto; las demás muerden a una sola, también de Supermajor. El chasquido de la Odontomachus le pega a todas las que queden dentro de la boca. Las habilidades que ya pegaban en área siguen igual, y la Cabezona a una.
+Nuestro: Odontomachus y legionaria muerden en área solo de Supermajor, como antes, y a las demás les toca la mitad. En el chasquido, completo a la primera (la única que avienta) y la mitad a las otras. No se subió vida a nadie.
+Simulado: una Supermajor sola contra 3 Soldados al azar ganaba 0 a 24 %; sin área gana 0 a 6 %, y Odontomachus y legionaria se quedan en 20 a 23 %. Contra 4 Soldados ya perdía antes. En equipo casi todas cambian 6 puntos o menos; suben Odontomachus (53 a 64 %), legionaria (57 a 68 %) y tortuga (42 a 49 %).
+Sin probar en Studio.
+
+## Rebalance de las 15 (24 dic)
+Pedido por yona: volver a balancearlas porque bajamos la vida, sin que ninguna quede inservible. Vio que un chorro de Formica Supermajor mataba a una Obrera.
+Todo tentativo nuestro. No se tocó lo que dictó yona ni la Carebara. En las habilidades va Soldado / Major / Supermajor.
+
+| Hormiga | Qué cambia | Antes | Ahora |
+|---|---|---|---|
+| Formica | Ácido | 36 / 48 / 62 | 30 / 40 / 50 |
+| Formica | Vida y mordida (Soldado: vida 82 a 98) | 0.92 y 0.65 | 1 y 0.8 |
+| Bala | Aguijón | 34 / 46 / 62 | 30 / 40 / 54 |
+| Bala | Cada punzada | 12 / 14 / 16 | 10 / 12 / 13 |
+| Bala | Mordida cargada, casi llena | 34 / 46 / 62 | 30 / 40 / 54 |
+| Bala | Vida | 1.05 | 1.08 |
+| Camponotus | Vida y mordida (Soldado: vida 144) | 1.2 y 0.82 | 1.28 y 0.94 |
+| Atta | Mordida | 0.94 | 1.02 |
+| Explosiva | Vida, y mordida de la Soldado | 0.95 y 25 | 0.96 y 27 |
+| Lasius | Mordida | 0.8 | 0.82 |
+| Espinosa | Vida y mordida | 1.06 y 0.86 | 1.03 y 0.85 |
+| Tortuga | Vida | 1.22 | 1.18 |
+| Legionaria | Mordida de la Supermajor | 45 | 43 |
+| Cabezona | Vida de la Obrera | 58 | 62 |
+
+Simulado (promedio de duelos y equipo, tres castas): antes de 34 a 61 %, ahora de 40 a 60 %. Abajo queda la Formica (duelos 48 a 60 %, equipo 22 a 32 %) y arriba la Carebara (55 a 60 %), que yona pidió no mover. En el simulador la Formica huye en equipo, y ahí sale peor de lo que probablemente es.
+Sin probar en Studio.

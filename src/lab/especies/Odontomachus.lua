@@ -6,6 +6,7 @@ local MARFIL = Color3.fromRGB(240, 225, 195)
 -- el brinco, por forma: Soldado, Major, Supermajor
 local LARGO, ALTO, TARDA = { 34, 38, 42 }, 7, 0.7 -- studs hacia donde miras, studs que sube y segundos en el aire
 local DANO, LANZA = { 28, 38, 50 }, { 44, 48, 52 }
+local PARTE = 0.5 -- del daño, a las demás que queden dentro de la boca
 local ATINA, FALLA = 9, 7 -- segundos de recarga. Altos a propósito: con un brinco tan largo servía para escapar de todo
 local ESTRELLA = 25 -- extra de la Supermajor si la estrella contra un muro
 
@@ -23,6 +24,18 @@ local function enCamino(A, u, antes, dir)
 		end
 	end
 	return mejor
+end
+
+-- las demás que quedaron dentro de la boca abierta cuando se cierra
+local function enBoca(A, u, dir, presa)
+	local s, lista = A.escala(u), {}
+	for _, v in A.enemigos(u, A.pos(u), 6 * s) do
+		local d = A.pos(v) - A.pos(u)
+		local avance = A.plano(d):Dot(dir)
+		local lado = (A.plano(d) - dir * avance).Magnitude
+		if v ~= presa and avance > 0 and avance < 3.6 * s + A.radio(v) and lado < 2.6 * s + A.radio(v) and math.abs(d.Y) < 6 * s then table.insert(lista, v) end
+	end
+	return lista
 end
 
 -- solo la Supermajor: si la que aventó pega contra un muro, le duele otra vez
@@ -115,6 +128,7 @@ return {
 	lema = "Brinca, chasquea y te manda a volar.",
 	real = "Abre las mandíbulas 180 grados y las deja trabadas; unos pelitos largos son el gatillo. Se cierran a más de 100 km/h, en menos de un milisegundo. Si las cierra contra el piso o contra una intrusa, sale disparada por los aires y así escapa.",
 	stats = { vida = 0.92, dano = 1, velocidad = 1.15, alcance = 1.1 },
+	formas = { [4] = { area = true } }, -- con la boca tan abierta, la mordida de la Supermajor agarra a varias
 	padres = { Gatillo = "Cabeza" },
 	articulaciones = {
 		Cabeza = { 0, 1.75, -1.2 }, Gaster = { 0, 1.55, 1.75 }, Cola = { 0, 1.62, 3.1 },
@@ -168,7 +182,7 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "Quijada resorte", texto = "Un brinco hacia donde miras, con las pinzas abiertas. Si encuentra a una enemiga, se cierran: 28 / 38 / 50 y la avienta (solo a una). Recarga 9 s si atina y 7 s si falla. La Supermajor hace 25 más si la estrella contra un muro.",
+		{ nombre = "Quijada resorte", texto = "Un brinco hacia donde miras, con las pinzas abiertas. Si encuentra a una enemiga, se cierran: 28 / 38 / 50 y la avienta. A las demás que queden dentro de la boca, la mitad. Recarga 9 s si atina y 7 s si falla. La Supermajor hace 25 más si la estrella contra un muro.",
 			espera = ATINA, carga = 0.12, ocupa = 1.15, mueve = true, pose = "brinco", rango = 34,
 			aviso = function(A, u) A.sonido("aguijon", u, 0.6) end,
 			usar = function(A, u, n)
@@ -199,7 +213,9 @@ return {
 				A.sonido("morder", u, 0.5)
 				A.sonido("golpe", presa, 0.6)
 				A.fx("estallido", { pos = A.pos(presa), color = MARFIL, n = 10, fuerza = 26, tam = 0.4 })
+				local otras = enBoca(A, u, dir, presa)
 				A.danar(u, presa, DANO[n], "¡CHASQUIDO!", { empuje = 0 })
+				for _, v in otras do A.danar(u, v, DANO[n] * PARTE, "¡CHASQUIDO!", { empuje = 0 }) end
 				if A.aventar(u, presa, dir, LANZA[n], 26, 0.35) and n == 3 then estrellar(A, u, presa, dir) end
 				return ATINA
 			end },

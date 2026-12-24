@@ -76,8 +76,8 @@ return {
 	nombre = "Hormiga explosiva", cientifico = "Colobopsis explodens", rol = "Control",
 	lema = "¡PUM! Y a morder para volver a explotar.",
 	real = "Vive en las copas de los árboles del sureste de Asia. Ante una intrusa, las obreras chicas aprietan el abdomen hasta que se rompe: mueren, pero la bañan de pegamento amarillo tóxico. Las grandes no explotan: su cabeza chata es el tapón que cierra la entrada del nido.",
-	stats = { vida = 0.95, dano = 0.86, velocidad = 1.02, espera = 0.95 },
-	formas = { [2] = { vida = 142, dano = 25 } }, -- la Soldado todavía no tiene cabeza de tapón: aguanta con vida
+	stats = { vida = 0.96, dano = 0.86, velocidad = 1.02, espera = 0.95 },
+	formas = { [2] = { vida = 142, dano = 27 } }, -- la Soldado todavía no tiene cabeza de tapón: aguanta con vida
 	crece = { Cabeza = { 0.9, 0.96, 1.2, 1.34 }, Tapon = { 0.02, 0.02, 0.89, 0.99 }, Gaster = { 0.84, 1, 1.1, 1.21 } },
 	articulaciones = {
 		Cabeza = { 0, 1.7, -1.15 }, Tapon = { 0, 1.72, -1.95 }, Gaster = { 0, 1.55, 1.35 }, Cola = { 0, 1.68, 2.85 },

@@ -11,7 +11,7 @@ local GRIETAS = { 0.75, 0.5, 0.25 } -- a qué parte de lo que aguanta sale cada 
 local SEGURO = 0.4 -- recién cerrada no hace caso al botón: si no, picarlo dos veces seguidas la abría
 local FRENO = 0.75 -- velocidad que pierde con la puerta cerrada
 local DESTAPADA = 1.25 -- daño que recibe por atrás y por los lados mientras tanto
-local TOPE = 0.5 -- parte de su mordida que hace el empujón con la puerta cerrada
+local TOPE = 1 / 3 -- parte de su mordida que hace el empujón con la puerta cerrada
 local EMPUJA, PASO, EN = 2.5, 1.5, 0.2 -- por escala: studs que recorre a la rival (5.5 la Supermajor) y los que avanza ella al pegar; y en cuántos segundos
 
 -- enseña las grietas que tocan según lo que le queda al plato (de 1 a 0)
@@ -180,7 +180,7 @@ return {
 	nombre = "Hormiga tortuga", cientifico = "Cephalotes varians", rol = "Tanque",
 	lema = "Su cabeza es la puerta del nido, y camina hacia ti.",
 	real = "La soldado tiene la cabeza en forma de plato y con ella tapa la entrada del nido, como una puerta viva que se abre solo para sus hermanas. Vive en ramas huecas. Si se cae del árbol, planea y dirige la caída, con el abdomen por delante, para regresar al tronco.",
-	stats = { vida = 1.22, dano = 0.74, velocidad = 0.92 },
+	stats = { vida = 1.18, dano = 0.74, velocidad = 0.92 },
 	crece = { Cabeza = { 0.85, 1, 1.05, 1.10 } },
 	padres = { Disco = "Cabeza", Grieta1 = "Disco", Grieta2 = "Disco", Grieta3 = "Disco" },
 	ocultos = { "Grieta1", "Grieta2", "Grieta3" },
@@ -283,7 +283,7 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "Muro vivo", texto = "Cierra el paso con el plato de la cabeza hasta 6 / 8 / 10 s y avanza muy lento. Pica otra vez para abrir antes. De frente no le entra nada, pero el plato se agrieta y se rompe al parar 180 / 290 / 400 de daño. Por atrás y por los lados le duele 25 % más. Tapada pega con el plato: media mordida y las recorre un par de pasos (a las más grandes, la mitad).",
+		{ nombre = "Muro vivo", texto = "Cierra el paso con el plato de la cabeza hasta 6 / 8 / 10 s y avanza muy lento. Pica otra vez para abrir antes. De frente no le entra nada, pero el plato se agrieta y se rompe al parar 180 / 290 / 400 de daño. Por atrás y por los lados le duele 25 % más. Tapada pega con el plato: un tercio de mordida a todas las de enfrente, y las recorre un par de pasos (a las más grandes, la mitad).",
 			espera = ESPERA, carga = 0.3, ocupa = 10.5, repite = { estado = "puerta", texto = "ABRIR" }, pose = "cerrar", rango = 10,
 			cuando = function(A, u) return not A.tiene(u, "puerta") and u.blanco ~= nil and (u.blanco.jugador ~= nil or u.blanco.blanco == u) end,
 			aviso = function(A, u) A.sonido("cavar", u, 0.7) end,

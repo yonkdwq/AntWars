@@ -94,7 +94,7 @@ return {
 	nombre = "Hormiga espinosa dorada", cientifico = "Polyrhachis ammon", rol = "Tanque",
 	lema = "Se hace bola y arrolla todo lo que se atraviesa.",
 	real = "Es de Australia y su abdomen brilla por un vello dorado. Del tórax y de la cintura le salen espinas largas y curvas que estorban a quien quiera morderla. No tiene aguijón: dobla el abdomen por debajo del cuerpo y rocía ácido fórmico hacia el frente.",
-	stats = { vida = 1.06, dano = 0.86, velocidad = 1.04 },
+	stats = { vida = 1.03, dano = 0.85, velocidad = 1.04 },
 	modelo=formas[2], modelosPorForma=formas,
 	padres={TibiaD1="PataD1",TibiaD2="PataD2",TibiaD3="PataD3",TibiaI1="PataI1",TibiaI2="PataI2",TibiaI3="PataI3"},
 	articulaciones={Cabeza={0,1.95,-1},Gaster={0,1.75,1.5},Cola={0,1.75,2.8}},

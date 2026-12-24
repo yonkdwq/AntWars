@@ -101,7 +101,8 @@ return {
 	nombre = "Hormiga carpintera gigante", cientifico = "Camponotus gigas", rol = "Tanque",
 	lema = "Te muerde, te alza y te lleva a donde quiere.",
 	real = "De las hormigas más grandes del mundo: la soldado pasa de 2.5 cm. No tiene aguijón. Muerde, dobla el abdomen hacia el frente y rocía ácido fórmico en la herida.",
-	stats = { vida = 1.2, dano = 0.82, velocidad = 0.88, espera = 1.1 },
+	stats = { vida = 1.28, dano = 0.94, velocidad = 0.88, espera = 1.1 },
+	formas = { [2] = { vida = 144 } }, -- la Soldado era la que más sufría de las 15
 	modelo = formas[2],
 	modelosPorForma = formas,
 	articulaciones = {

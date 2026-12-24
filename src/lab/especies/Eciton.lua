@@ -5,7 +5,7 @@ local OLOR = Color3.fromRGB(206, 122, 232) -- lila: ni el naranja de las rivales
 local MARCA = { 3, 4, 5 } -- segundos que dura el olor en la presa
 local RAPIDEZ = 0.2 -- lo que corren de más ella y sus aliadas, solo hacia la presa. No se acumula
 local RASTRO = 6 -- segundos que se queda en el piso cada pedacito de olor
-local GARFIOS = { 1.25, 1.25, 1.25 } -- daño de la mordida que marca, en mordidas normales (25 / 37 / 56). Tentativo
+local GARFIOS = { 1.25, 1.25, 1.25 } -- daño de la mordida que marca, en mordidas normales (25 / 37 / 54). Tentativo
 local ATINA, FALLA = 10, 5 -- segundos de recarga
 
 -- sigue el rastro: cabeza al ras del piso y las antenas tanteando a un lado y al otro mientras dure la marca
@@ -96,6 +96,7 @@ return {
 	lema = "Una la encuentra y todas llegan.",
 	real = "No construye nido: miles de obreras se enganchan de las patas y forman un vivaque vivo que protege a la reina. También hacen puentes con sus cuerpos para que las demás pasen. Cazan en un frente enorme con forma de abanico, y las soldado tienen mandíbulas como garfios.",
 	stats = { vida = 0.98, dano = 0.98, velocidad = 1.1, alcance = 1.15 },
+	formas = { [4] = { area = true, dano = 43 } }, -- los garfios de la Supermajor agarran a varias: completo a la primera y Config.DANO_AREA a las demás
 	crece = { Cabeza = { 0.68, 1.05, 1.2, 1.36 }, Mandibula = { 0.42, 1, 1.05, 1.1 } },
 	articulaciones = {
 		Cabeza = { 0, 1.8, -1.2 }, Gaster = { 0, 1.55, 1.75 }, Cola = { 0, 1.65, 3.05 },
@@ -135,7 +136,7 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "¡A la caza!", texto = "Muerde con los garfios (25 / 37 / 56) y deja a la enemiga marcada con su olor 3 / 4 / 5 s. Mientras dura, tú y tus aliadas corren 20 % más rápido, pero solo hacia ella. No se acumula con otra legionaria ni hace que las demás mordidas le duelan más. Si fallas, recarga en la mitad del tiempo.",
+		{ nombre = "¡A la caza!", texto = "Muerde con los garfios (25 / 37 / 54) y deja a la enemiga marcada con su olor 3 / 4 / 5 s. Mientras dura, tú y tus aliadas corren 20 % más rápido, pero solo hacia ella. No se acumula con otra legionaria ni hace que las demás mordidas le duelan más. Si fallas, recarga en la mitad del tiempo.",
 			espera = ATINA, carga = 0.4, pose = "garfios",
 			cuando = function(A, u) return u.blanco ~= nil and not A.tiene(u.blanco, "rastreada") end,
 			aviso = function(A, u) A.sonido("alerta", u, 1.7) end,

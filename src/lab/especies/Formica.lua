@@ -4,7 +4,7 @@ local HUMO, PLATA, PATA = 0x2C2725, 0x4A4341, 0x4F241A
 local ACIDO = { Color3.fromRGB(233, 240, 106), Color3.fromRGB(243, 247, 160) }
 -- el chorro, por forma: Soldado, Major, Supermajor. El alcance no crece: solo el daño y el grosor
 local ALCANCE, VELOCIDAD = 54, 95
-local DANO, GROSOR = { 36, 48, 62 }, { 1.1, 1.5, 2 }
+local DANO, GROSOR = { 30, 40, 50 }, { 1.1, 1.5, 2 }
 local PULSOS, ENTRE, CORRIGE = 4, 0.13, 110 -- quien la juega: el chorro sale en partes que suman DANO, y mientras puede girar estos grados por segundo
 local ESPERA, FRENO = 3.5, 0.35 -- segundos entre chorros, y velocidad que pierde al disparar
 local QUEMA, QUEMA_DURA = 3, { 2, 2.5, 3 } -- vida por segundo, y segundos según la forma
@@ -104,8 +104,8 @@ return {
 	nombre = "Hormiga roja de los bosques", cientifico = "Formica rufa", rol = "Tiradora",
 	lema = "Apunta bien y no dejes que se te acerquen.",
 	real = "Hace montículos enormes de agujas de pino. Las obreras se asolean arriba y meten ese calor al nido. No tiene aguijón: si algo amenaza el montículo, muchas se paran, pasan el abdomen entre las patas y lanzan ácido fórmico al aire.",
-	stats = { vida = 0.92, dano = 0.65, velocidad = 1.05 },
-	formas = { [2] = { vida = 82 } }, -- la Soldado aguanta menos: con peleas más cortas ganaba de más
+	stats = { vida = 1, dano = 0.8, velocidad = 1.05 },
+	formas = { [2] = { vida = 98 } }, -- la Soldado aguanta menos: con peleas más cortas ganaba de más
 	lejos = 41,
 	crece = { Cabeza = { 0.88, 1, 1.12, 1.24 } },
 	articulaciones = {
@@ -163,7 +163,7 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "Rayo ácido", texto = "Se para y tira un chorro hacia donde ve tu cámara, hasta 54 pasos. Mientras sale puedes corregirlo un poco: si le das todo el tiempo hace 36 / 48 / 62 a la primera que toque, y quema 2 / 2.5 / 3 s. No pasa muros. Al crecer pega más, quema más tiempo y sale más grueso, pero no llega más lejos. Muerde flojo y aguanta poco: que no se te acerquen.",
+		{ nombre = "Rayo ácido", texto = "Se para y tira un chorro hacia donde ve tu cámara, hasta 54 pasos. Mientras sale puedes corregirlo un poco: si le das todo el tiempo hace 30 / 40 / 50 a la primera que toque, y quema 2 / 2.5 / 3 s. No pasa muros. Al crecer pega más, quema más tiempo y sale más grueso, pero no llega más lejos. Muerde flojo y aguanta poco: que no se te acerquen.",
 			espera = ESPERA, carga = 0.45, apunta = true, pose = "chorro", rango = 44,
 			aviso = function(A, u)
 				A.apuntar(u, 0.45, 540)

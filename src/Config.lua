@@ -88,14 +88,14 @@ Config.REGRESO = 0.25 -- parte del ADN gastado en tu forma que recuperas al mori
 Config.BONO_CHICA = 0.2 -- daño extra por cada forma que te lleve de ventaja la víctima
 Config.CIERRE = 0.16 -- segundos entre el clic y el clac: ahí suenan las pinzas y ahí entra el daño
 Config.ESPALDA = 1.5 -- morder por atrás
-Config.DANO_AREA = 0.5 -- daño de la Supermajor a los que no son su blanco principal
+Config.DANO_AREA = 0.5 -- parte del daño que les toca a las demás cuando un golpe agarra a varias. Muerden en área solo las especies con "area" en su ficha (Odontomachus y Eciton, de Supermajor)
 
 -- costo = ADN para llegar a esa forma desde la anterior. cava = fuerza contra bloques
 Config.FORMAS = {
 	{ nombre = "Obrera", costo = 0, vida = 70, dano = 13, velocidad = 29, espera = 0.55, escala = 1.0, alcance = 6, cava = 2 },
 	{ nombre = "Soldado", costo = 2, vida = 105, dano = 20, velocidad = 27, espera = 0.6, escala = 1.4, alcance = 8, cava = 1.5 },
 	{ nombre = "Major", costo = 4, vida = 190, dano = 30, velocidad = 25, espera = 0.75, escala = 1.7, alcance = 10, cava = 1 },
-	{ nombre = "Supermajor", costo = 10, vida = 320, dano = 46, velocidad = 24, espera = 1.05, escala = 2.2, alcance = 13, area = true, cava = 1 },
+	{ nombre = "Supermajor", costo = 10, vida = 320, dano = 46, velocidad = 24, espera = 1.05, escala = 2.2, alcance = 13, cava = 1 },
 }
 
 -- aguijón de la Solenopsis: botón aparte, desde Soldado. dano y alcance van por forma
