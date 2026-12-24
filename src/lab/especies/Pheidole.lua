@@ -303,12 +303,19 @@ return {
 			local hum = p.modelo:FindFirstChildOfClass("Humanoid")
 			if not r or not hum then return end
 			local s = p.modelo:GetAttribute("Escala") or 1
+			-- giran alrededor de la cabeza y la siguen: clavada, la cabeza está en el piso y lo que queda arriba es el abdomen
+			local cabeza
+			for _, q in p.modelo:GetChildren() do
+				if q:GetAttribute("Grupo") == "Cabeza" and (not cabeza or q.Size.X * q.Size.Y * q.Size.Z > cabeza.Size.X * cabeza.Size.Y * cabeza.Size.Z) then cabeza = q end
+			end
+			if not cabeza then return end
+			local radio = cabeza.Size.X / 2 + 0.6 * s
 			local estrellas = {}
 			local Dibujitos = require(game:GetService("ReplicatedStorage"):WaitForChild("Dibujitos"))
 			for i = 1, 3 do
 				local gui = Instance.new("BillboardGui")
 				gui.Name = "EstrellaMareo"
-				gui.Adornee, gui.LightInfluence, gui.MaxDistance = r, 0, 160
+				gui.Adornee, gui.LightInfluence, gui.MaxDistance = cabeza, 0, 160
 				gui.Size = UDim2.fromScale(0.01,0.01)
 				Dibujitos.pintar("mareo", gui)
 				gui.Parent = r
@@ -316,12 +323,14 @@ return {
 				estrellas[i] = gui
 			end
 			C.cuadros(p.dura, function(k)
-				if not r.Parent or hum.Health <= 0 then error("fin") end
+				if not r.Parent or not cabeza.Parent or hum.Health <= 0 then error("fin") end
+				local cf, t = cabeza.CFrame, cabeza.Size / 2
+				local arriba = math.abs(cf.XVector.Y) * t.X + math.abs(cf.YVector.Y) * t.Y + math.abs(cf.ZVector.Y) * t.Z + 0.45 * s -- lo que mide de alto, como esté volteada
 				for i, gui in estrellas do
 					local a = k * math.pi * 2 + i * math.pi * 2/3
 					local tam = s * (0.88+0.09*math.sin(2*a)) * math.clamp(math.min(k*9,(1-k)*7),0.01,1)
 					gui.Size = UDim2.fromScale(tam,tam)
-					gui.StudsOffsetWorldSpace = r.CFrame.LookVector * (1.6*s) + Vector3.new(2.24*math.cos(a),2.83+0.31*math.sin(2*a),2.24*math.sin(a))*s
+					gui.StudsOffsetWorldSpace = Vector3.new(radio*math.cos(a), arriba+0.2*s*math.sin(2*a), radio*math.sin(a))
 				end
 			end, function() for _, gui in estrellas do gui:Destroy() end end)
 		end,

@@ -168,3 +168,4 @@ Sin probar en Studio.
 ## Aguijón de la Solenopsis (24 dic)
 Pedido por yona: parecía que traía una vela atrás. Era una barra clara, recta y con punta negra. Ahora es café oscuro, se afina y se curva hacia abajo. En reposo sigue asomando en Soldado, Major y Supermajor; al picar sale igual que antes.
 Misma pasada, también pedido por yona: la bala traía la misma "vela" (mismo arreglo) y la Formica una corona clara en cruz en la boquilla del ácido; ahora la boquilla es del color del abdomen. Revisadas las demás con punta atrás: la legionaria ya la tiene oscura y la explosiva conserva su punta amarilla, que es del diseño.
+Cabezona aturdida (yona: las estrellitas quedaban atrás de ella): giraban a una altura fija sobre el centro del cuerpo, y al clavarse ahí queda el abdomen. Ahora siguen la pieza de la cabeza. La habilidad no cambió; eso se está discutiendo.
