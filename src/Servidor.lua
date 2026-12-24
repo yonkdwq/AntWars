@@ -302,7 +302,7 @@ Morder.OnServerEvent:Connect(function(jugador)
 		end
 	end
 	if #blancos == 0 then -- primero las enemigas; la tierra solo si no hay nadie
-		if not u.prueba then morderTierra(u) end -- LAB: desde la zona de pruebas no se abren las salidas de la partida
+		if not u.prueba and not Lab.A.tiene(u, "puerta") then morderTierra(u) end -- LAB: desde la zona de pruebas no se abren las salidas de la partida, y la Cephalotes tapada no excava
 		return
 	end
 	table.sort(blancos, function(a, b) return a.d < b.d end)

@@ -177,3 +177,10 @@ La que ya quedó aturdida, aventada o atrapada no se puede volver a controlar po
 Tras verla en Studio: agacha menos la cabeza mientras más grande es (la Supermajor corría sin pisar), se clava en cuanto se detiene y la bot corre lo mismo que una jugadora.
 Simulado: duelos 51 a 55 % (antes 51 a 56) y equipo 46 a 50 % (antes 48 a 50).
 Sin probar en Studio.
+
+## Golpe con escudo de la Cephalotes (24 dic)
+Pedido por yona: con el escudo puesto se veía el golpe pero no hacía daño. Ahora sí pega, con el mismo empujón hacia adelante y sin mover las mandíbulas.
+Pedido por yona: que empuje poquito, unos 2 o 3 pasos, para que pueda ir avanzando.
+Tentativo nuestro: empuja 3.5 / 4.3 / 5.5 studs (a las más grandes que ella, la mitad; a la reina y a los bichos nada) y ella da un pasito de hasta 2 / 2.6 / 3.3 al pegar. No gasta la inmunidad de control. Media mordida de su forma, con la espera normal de la mordida. No aturde ni excava mientras tapa. Bots, reina y bichos igual.
+Simulado (Major y Supermajor): si las rivales le dan la vuelta (30 % de las mordidas por atrás), duelos de 12 a 48 % y equipo de 40 a 50 %. Si todas le pegan de frente, 95 % de los duelos (antes 58) y 59 a 69 % en equipo. Si se siente muy fuerte, bajar `TOPE` de 0.5 a 0.3.
+Sin probar en Studio.
