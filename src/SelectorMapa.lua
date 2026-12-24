@@ -50,8 +50,8 @@ local function poner()
 		end
 	end)
 
-	menu = redondo(crear("Frame", { Name = "Menu", Visible = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0.9, 0, 0, 64 + #Config.MAPAS * 46), BackgroundColor3 = FONDO, BackgroundTransparency = 0.05, BorderSizePixel = 0, Active = true, ZIndex = 2 }, gui), 12)
-	crear("UISizeConstraint", { MaxSize = Vector2.new(340, 64 + #Config.MAPAS * 46) }, menu)
+	menu = redondo(crear("Frame", { Name = "Menu", Visible = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0.9, 0, 0, 64 + #Config.MAPAS * 41), BackgroundColor3 = FONDO, BackgroundTransparency = 0.05, BorderSizePixel = 0, Active = true, ZIndex = 2 }, gui), 12)
+	crear("UISizeConstraint", { MaxSize = Vector2.new(340, 64 + #Config.MAPAS * 41) }, menu)
 	crear("TextLabel", { Text = "Cambiar de mapa", Position = UDim2.fromOffset(16, 8), Size = UDim2.new(1, -70, 0, 26), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 18, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = BLANCO, ZIndex = 3 }, menu)
 	local nota = crear("TextLabel", { Text = "", Position = UDim2.fromOffset(16, 34), Size = UDim2.new(1, -32, 0, 18), BackgroundTransparency = 1, Font = Enum.Font.GothamMedium, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(255, 205, 110), ZIndex = 3 }, menu)
 	local cerrar = redondo(crear("TextButton", { Name = "Cerrar", Text = "X", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 6), Size = UDim2.fromOffset(40, 32), BackgroundColor3 = Color3.fromRGB(70, 58, 50), BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = 16, TextColor3 = BLANCO, ZIndex = 3 }, menu), 8)
@@ -68,7 +68,7 @@ local function poner()
 		end
 	end
 	for n, m in Config.MAPAS do
-		local b = redondo(crear("TextButton", { Name = m[1], Position = UDim2.fromOffset(14, 58 + (n - 1) * 46), Size = UDim2.new(1, -28, 0, 42), BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = 16, TextColor3 = BLANCO, ZIndex = 3 }, menu), 8)
+		local b = redondo(crear("TextButton", { Name = m[1], Position = UDim2.fromOffset(14, 58 + (n - 1) * 41), Size = UDim2.new(1, -28, 0, 37), BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = 16, TextColor3 = BLANCO, ZIndex = 3 }, menu), 8)
 		botones[m[1]] = { boton = b, nombre = m[2] }
 		b.Activated:Connect(function()
 			if m[1] == Config.MAPA then return end
