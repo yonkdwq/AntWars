@@ -5,6 +5,7 @@ local ACIDO = { Color3.fromRGB(233, 240, 106), Color3.fromRGB(243, 247, 160) }
 -- el chorro, por forma: Soldado, Major, Supermajor. El alcance no crece: solo el daño y el grosor
 local ALCANCE, VELOCIDAD = 54, 95
 local DANO, GROSOR = { 36, 48, 62 }, { 1.1, 1.5, 2 }
+local PULSOS, ENTRE, CORRIGE = 4, 0.13, 80 -- quien la juega: el chorro sale en partes que suman DANO, y mientras puede girar estos grados por segundo
 local ESPERA, FRENO = 3.5, 0.35 -- segundos entre chorros, y velocidad que pierde al disparar
 local QUEMA, QUEMA_DURA = 3, { 2, 2.5, 3 } -- vida por segundo, y segundos según la forma
 
@@ -126,7 +127,17 @@ return {
 			{ 0.92, Cuerpo = { 0, 1.48, 0.09, 24, 0, 0 }, Gaster = { 18, 0, 0 }, Cola = { 71, 0, 0 }, Cabeza = { -18, 0, 0 }, Mandibulas = 13, Antenas = { -12, 0, 0 }, Patas1 = { 7, 0, 0 }, Patas2 = { -9, 0, 0 }, Patas3 = { 4, 0, 0 } },
 			{ 1.04, Cuerpo = { 0, -0.08, 0, -2, 0, 0 }, Gaster = { 4, 0, 0 }, Cola = { 0, 0, 0 }, Cabeza = { 2, 0, 0 }, Mandibulas = 3, Antenas = { -9, 0, 0 }, Patas1 = { 1, 0, 0 }, Patas2 = { 0, 0, 0 }, Patas3 = { 1, 0, 0 } },
 			{ 1.18 },
+		},		-- quien la juega se queda así mientras le sale el chorro; al final baja igual que en "chorro"
+		riega = {
+			{ 0, Cuerpo = { 0, 1.515, -0.018, 46, 0, 0 }, Gaster = { 130, 0, 0 }, Cola = { 4, 0, 0 }, Cabeza = { -34, 0, 0 }, Mandibulas = 28, Antenas = { -14, 0, 0 }, Patas1 = { 20, 0, 0 }, Patas2 = { -20, 0, 0 }, Patas3 = { -24, 0, 0 } },
+			{ 0.074, Cuerpo = { 0, 1.59, 0.26, 50, 0, 0 }, Gaster = { 123, 0, 0 }, Cola = { 4, 0, 0 }, Cabeza = { -36, 0, 0 }, Mandibulas = 34, Antenas = { -24, 0, 0 }, Patas1 = { 23, 0, 0 }, Patas2 = { -21, 0, 0 }, Patas3 = { -29, 0, 0 } },
+			{ 0.519, Cuerpo = { 0, 1.49, 0, 45, 0, 0 }, Gaster = { 129, 0, 0 }, Cola = { 5, 0, 0 }, Cabeza = { -32, 0, 0 }, Mandibulas = 22, Antenas = { -10, 0, 0 }, Patas1 = { 17, 0, 0 }, Patas2 = { -19, 0, 0 }, Patas3 = { -24, 0, 0 } },
+			{ 0.646, Cuerpo = { 0, 1.99, 0.04, 39, 0, 0 }, Gaster = { 62, 0, 0 }, Cola = { 66, 0, 0 }, Cabeza = { -27, 0, 0 }, Mandibulas = 21, Antenas = { -6, 0, 0 }, Patas1 = { 13, 0, 0 }, Patas2 = { -16, 0, 0 }, Patas3 = { 1, 0, 0 } },
+			{ 0.774, Cuerpo = { 0, 1.48, 0.09, 24, 0, 0 }, Gaster = { 18, 0, 0 }, Cola = { 71, 0, 0 }, Cabeza = { -18, 0, 0 }, Mandibulas = 13, Antenas = { -12, 0, 0 }, Patas1 = { 7, 0, 0 }, Patas2 = { -9, 0, 0 }, Patas3 = { 4, 0, 0 } },
+			{ 0.894, Cuerpo = { 0, -0.08, 0, -2, 0, 0 }, Gaster = { 4, 0, 0 }, Cola = { 0, 0, 0 }, Cabeza = { 2, 0, 0 }, Mandibulas = 3, Antenas = { -9, 0, 0 }, Patas1 = { 1, 0, 0 }, Patas2 = { 0, 0, 0 }, Patas3 = { 1, 0, 0 } },
+			{ 1.034 },
 		},
+
 	},
 	fx = {
 		-- La primera gota se forma sobre el poro mientras se termina de plegar la cola.
@@ -151,25 +162,34 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "Rayo ácido", texto = "Se para y tira un chorro recto hacia donde mira, hasta 54 pasos: 36 / 48 / 62 a la primera que toque, y quema 2 / 2.5 / 3 s. No pasa muros. Al crecer pega más, quema más tiempo y sale más grueso, pero no llega más lejos. Muerde flojo y aguanta poco: que no se te acerquen.",
-			espera = ESPERA, carga = 0.45, pose = "chorro", rango = 44,
+		{ nombre = "Rayo ácido", texto = "Se para y tira un chorro hacia donde ve tu cámara, hasta 54 pasos. Mientras sale puedes corregirlo un poco: si le das todo el tiempo hace 36 / 48 / 62 a la primera que toque, y quema 2 / 2.5 / 3 s. No pasa muros. Al crecer pega más, quema más tiempo y sale más grueso, pero no llega más lejos. Muerde flojo y aguanta poco: que no se te acerquen.",
+			espera = ESPERA, carga = 0.45, apunta = true, pose = "chorro", rango = 44,
 			aviso = function(A, u)
-				A.estado(u, "pesada", 0.7, FRENO, u) -- más lenta, pero puede seguir caminando y girar para apuntar
+				A.apuntar(u, 0.45, 540)
+				A.estado(u, "pesada", if u.jugador then 0.9 else 0.7, FRENO, u) -- más lenta, pero puede seguir caminando y girar para apuntar
 				A.sonido("siseo", u, 1.9)
 				A.fxPropio(u,"cebar",{a=u.modelo,g=GROSOR[u.forma-1]})
 			end,
 			usar = function(A, u, n)
 				local g = GROSOR[n]
-				A.ocupar(u, 0.3)
+				local pulsos = if u.jugador then PULSOS else 1 -- las bots tiran todo de un jalón, como antes
+				local ya = {} -- a quién ya le pegó este chorro
+				A.ocupar(u, 0.3 + (pulsos - 1) * ENTRE)
+				A.apuntar(u, (pulsos - 1) * ENTRE + 0.1, CORRIGE)
+				if u.jugador then A.pose(u, "riega") end
 				A.sonido("siseo", u, 1.2)
-				A.tirar(u, { desde = boca(A, u), dir = A.mira(u), vel = VELOCIDAD, g = 0, radio = g, dura = ALCANCE / VELOCIDAD, color = ACIDO[1], tam = Vector3.new(g * 0.84, g * 0.84, g * 1.58), rastro = true, neon = false,
-					alPegar = function(v, pos)
-						A.fx("estallido", { pos = pos, color = ACIDO, n = 8, fuerza = 14, tam = 0.37 })
-						A.sonido("herida", pos, 1.6)
-						A.danar(u, v, DANO[n], "ÁCIDO", { empuje = 0 })
-						A.estado(v, "acido", QUEMA_DURA[n], QUEMA, u)
-					end,
-					alCaer = function(pos) A.fx("estallido", { pos = pos, color = ACIDO, n = 5, fuerza = 11, tam = 0.3 }) end })
+				for k = 1, pulsos do
+					if k > 1 and not A.esperar(u, ENTRE) then return end
+					A.tirar(u, { desde = boca(A, u), dir = A.mira(u), vel = VELOCIDAD, g = 0, radio = g, dura = ALCANCE / VELOCIDAD, color = ACIDO[1], tam = Vector3.new(g * 0.84, g * 0.84, g * (if pulsos > 1 then 3 else 1.58)), rastro = true, neon = false,
+						alPegar = function(v, pos)
+							A.fx("estallido", { pos = pos, color = ACIDO, n = if pulsos > 1 then 4 else 8, fuerza = 14, tam = 0.37 })
+							if not ya[v] then A.sonido("herida", pos, 1.6) end
+							A.danar(u, v, DANO[n] / pulsos, if ya[v] then nil else "ÁCIDO", { empuje = 0, sigue = ya[v] })
+							ya[v] = true
+							A.estado(v, "acido", QUEMA_DURA[n], QUEMA, u) -- se renueva, no se suma
+						end,
+						alCaer = function(pos) A.fx("estallido", { pos = pos, color = ACIDO, n = if pulsos > 1 then 3 else 5, fuerza = 11, tam = 0.3 }) end })
+				end
 			end },
 	},
 }

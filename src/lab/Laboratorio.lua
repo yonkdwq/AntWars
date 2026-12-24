@@ -402,7 +402,7 @@ local function gancho(u, nombre, ...)
 	return r
 end
 
--- opc: mordida, tic (daño por segundo), perfora (ignora armadura y escudo), empuje (0 = no empuja), fijo (no llama a alRecibir)
+-- opc: sigue (es el mismo ataque que ya le había pegado: no vuelve a dar ADN), mordida, tic (daño por segundo), perfora (ignora armadura y escudo), empuje (0 = no empuja), fijo (no llama a alRecibir)
 function Lab.danar(a, v, n, etiqueta, opc)
 	opc = opc or {}
 	if not v.lab or v.lab ~= a.lab or not A.viva(v) or v.adorno or not P.jugando() then return 0 end
@@ -603,6 +603,13 @@ function A.durante(u, dur, paso, fn)
 		if fn(ahora() - t0) then return end
 		if not A.esperar(u, paso) then return end
 	end
+end
+-- quien la juega apunta con la cámara: durante "segs" su cuerpo gira hacia donde ve, hasta "giro" grados por segundo.
+-- Lo gira LabCliente, que ya manda en su cuerpo; aquí se sigue disparando hacia A.mira. A las bots no les hace nada
+function A.apuntar(u, segs, giro)
+	if not u.jugador then return end
+	u.modelo:SetAttribute("ApuntaGiro", giro)
+	u.modelo:SetAttribute("Apunta", workspace:GetServerTimeNow() + segs)
 end
 function A.ocupar(u, segs) u.proxima = math.max(u.proxima, ahora() + segs) end -- no puede morder mientras
 
@@ -845,7 +852,7 @@ function Lab.usar(u, n)
 	local espera, serie = h.espera or 6, u.serie
 	-- "ocupa": lo más que puede durar. La espera de verdad empieza cuando termina
 	A.recargar(u, n, h.ocupa or espera)
-	local carga = h.carga or 0
+	local carga = if u.jugador then h.carga or 0 else h.cargaBot or h.carga or 0
 	u.usando = ahora() + carga + (h.ocupa or 0) + 0.1
 	u.soltada, u.repetida = false, false
 	A.ocupar(u, carga + 0.25)

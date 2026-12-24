@@ -243,7 +243,7 @@ return {
 	-- al pulgón se le cuentan mordidas, no vida: quien sea que lo muerda le quita una
 	alRecibir = function(A, u, _, n, opc)
 		if not u.mem.pulgon then return n end
-		return if opc.deLado then 0 else 1 -- la mordida ancha de la Supermajor no lo mata de pasada: hay que ir por él
+		return if opc.deLado or opc.sigue then 0 else 1 -- la mordida ancha de la Supermajor no lo mata de pasada: hay que ir por él
 	end,
 	alMorir = function(A, u)
 		local m = u.mem

@@ -114,3 +114,9 @@ Aprobadas por yona: diez especies con cuerpo distinto por casta (codex/castas-1,
 ## Atta (24 dic)
 Pedido por yona: sus hojas de la espalda le tapaban la vista (ahora solo ella las ve transparentes) y el hojazo se veía chico (la hoja crece al azotar y pega más lejos).
 Tentativo nuestro: 55 % de transparencia, hoja 30 % más grande, alcance 20 % mayor. El daño es el mismo: 18 / 26 / 38.
+
+## Puntería de tejedora y Formica (24 dic)
+Pedido por yona: en la tejedora no se podía apuntar durante la animación y era muy difícil darle a algo en movimiento; en la Formica, poder corregir tantito mientras dispara.
+Hecho: mientras preparan el tiro, el cuerpo gira hacia donde ve la cámara (`A.apuntar`; lo gira LabCliente). Solo personas: las bots disparan como antes.
+Tentativo nuestro: tejedora prepara 0.3 s (antes 0.45), hilo a 110 (antes 85) y grosor 1.8 (antes 1.4). Formica suelta 4 partes en 0.4 s que suman lo mismo (36 / 48 / 62) y puede girar 80 grados por segundo; la quemadura se renueva, no se suma.
+Simulado: tejedora de 48 a 62 % en duelos y 50 a 56 % en equipo. Formica, si la puntería mejora 20 %, 66 a 76 % en duelos a campo abierto y 34 a 36 % en equipo: vigilar los duelos; si molesta, bajar DANO.

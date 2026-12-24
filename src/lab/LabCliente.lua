@@ -452,6 +452,25 @@ local function pideMover()
 	end
 	return v
 end
+-- habilidades que se apuntan: mientras dura "Apunta", el cuerpo gira hacia donde ve la cámara
+local apuntaYa, girando = 0, false -- al picar el botón empieza de una vez, sin esperar la respuesta del servidor
+local function apuntar(m, r, h, dt)
+	local falta = (m and m:GetAttribute("Apunta") or 0) - workspace:GetServerTimeNow()
+	local estados = m and m:GetAttribute("Estados") or ""
+	local si = r and h and h.Health > 0 and not fijo and (falta > 0 or os.clock() < apuntaYa) and not estados:find("agarrada") and not estados:find("aturdida")
+	if not si then
+		if girando and h and not fijo then h.AutoRotate = true end
+		girando = false
+		return
+	end
+	local mira, d = workspace.CurrentCamera.CFrame.LookVector * Vector3.new(1, 0, 1), r.CFrame.LookVector * Vector3.new(1, 0, 1)
+	if mira.Magnitude < 0.05 or d.Magnitude < 0.05 then return end
+	girando, h.AutoRotate = true, false
+	mira, d = mira.Unit, d.Unit
+	local angulo = math.atan2(d:Cross(mira).Y, d:Dot(mira))
+	local tope = math.rad(if falta > 0 then m:GetAttribute("ApuntaGiro") or 540 else 540) * dt
+	if math.abs(angulo) > 0.003 then r.CFrame = CFrame.lookAt(r.Position, r.Position + CFrame.Angles(0, math.clamp(angulo, -tope, tope), 0):VectorToWorldSpace(d)) end
+end
 local rumbo
 local vuelta, impulso = 0, 1 -- giro que lleva (radianes por segundo) y qué parte de su velocidad conserva
 RunService:BindToRenderStep("LabRodar", Enum.RenderPriority.Input.Value + 5, function(dt)
@@ -471,6 +490,7 @@ RunService:BindToRenderStep("LabRodar", Enum.RenderPriority.Input.Value + 5, fun
 			encarar(r, fijo.dir)
 		end
 	end
+	apuntar(m, r, h, dt)
 	if not giro or not r or not h or h.Health <= 0 then rumbo, vuelta, impulso = nil, 0, 1 return end
 	if not rumbo then
 		local d = r.CFrame.LookVector * Vector3.new(1, 0, 1)
@@ -842,7 +862,13 @@ end
 -- botones de habilidad: círculos con su espera
 local teclas = { "E", "F" }
 local botones = {}
-local function usar(n) Pide:FireServer("habilidad", n) end
+local function usar(n)
+	local m = yo.Character
+	local e = m and Especies[m:GetAttribute("Especie") or ""]
+	local h = e and e.habilidades and e.habilidades[n]
+	if h and h.apunta and (m:GetAttribute("Forma") or 1) > n and (yo:GetAttribute("LabEspera" .. n) or 0) <= workspace:GetServerTimeNow() then apuntaYa = os.clock() + 0.25 end
+	Pide:FireServer("habilidad", n)
+end
 -- las que se mantienen (hormiga bala) necesitan saber cuándo sueltas, aunque el dedo ya no esté sobre el botón
 local apretando
 local function apretar(n, entrada)

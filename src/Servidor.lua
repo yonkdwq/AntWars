@@ -220,7 +220,7 @@ local function alDanar(atacante, victima, cantidad, opc)
 	if not opc.tic then
 		atacante.vistaHasta, victima.vistaHasta = os.clock() + 2, os.clock() + 2 -- pelear te descubre en el pasto
 		-- pelear siempre suma, aunque otro remate o te maten antes
-		if atacante.jugador and victima.tipo ~= "bicho" and victima.tipo ~= "estatua" and not victima.cria and cantidad > 0 then darADN(atacante.jugador, Config.ADN_MORDIDA) end
+		if atacante.jugador and not opc.sigue and victima.tipo ~= "bicho" and victima.tipo ~= "estatua" and not victima.cria and cantidad > 0 then darADN(atacante.jugador, Config.ADN_MORDIDA) end
 		if atacante.tipo == "bot" and not victima.cria and cantidad > 0 then atacante.adn = (atacante.adn or 0) + Config.ADN_MORDIDA end
 	end
 	if victima.tipo == "reina" and os.clock() - (victima.alerta or 0) > 12 then

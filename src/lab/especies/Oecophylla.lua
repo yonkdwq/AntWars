@@ -7,7 +7,8 @@ local SEDA = Color3.fromRGB(245, 243, 230)
 local DANO, LENTA = { 14, 20, 28 }, { 2, 2.5, 3 } -- y segundos que la deja lenta
 local FRENO = 0.5 -- cuánto le baja la velocidad (0.5 = camina a la mitad)
 local REPITE, FRENO_REPITE = 4, 0.25 -- si otra seda le cae antes de que pasen estos segundos libre, solo la frena esto
-local ALCANCE, VELOCIDAD, GROSOR = 38, 85, 1.4
+local ALCANCE, VELOCIDAD, GROSOR = 38, 110, 1.8
+local BOT = { vel = 85, grosor = 1.4 } -- las bots apuntan solas: se quedan con el hilo de antes
 
 local base = {
 		-- tórax delgado, con cintura de silla de montar
@@ -153,9 +154,11 @@ return {
 		},
 	},
 	habilidades = {
-		{ nombre = "Lazo de seda", texto = "Mueve la larva de lado a lado, se alza y dispara un hilo recto, de alcance medio: 14 / 20 / 28, y deja a la primera que toque caminando a la mitad de velocidad por 2 / 2.5 / 3 s. No la paraliza: puede moverse, morder y usar su habilidad.",
-			espera = 8, carga = 0.45, pose = "tejer", rango = 33,
+		{ nombre = "Lazo de seda", texto = "Mueve la larva de lado a lado, se alza y dispara un hilo recto hacia donde ve tu cámara, de alcance medio: 14 / 20 / 28, y deja a la primera que toque caminando a la mitad de velocidad por 2 / 2.5 / 3 s. No la paraliza: puede moverse, morder y usar su habilidad.",
+			espera = 8, carga = 0.3, cargaBot = 0.45, apunta = true, rango = 33,
 			aviso = function(A, u)
+				A.apuntar(u, 0.4, 720)
+				A.pose(u, "tejer", if u.jugador then 1.5 else 1)
 				A.sonido("alas", u, 1.4)
 			end,
 			usar = function(A, u, n)
@@ -163,8 +166,9 @@ return {
 				local desde = A.pos(u) + A.mira(u) * 3 * e + Vector3.new(0, 0.3 * e, 0)
 				A.sonido("siseo", u, 2.4)
 				local dir = A.mira(u)
-				A.fxPropio(u,"puntada",{a=u.modelo,desde=desde,dir=dir})
-				A.tirar(u, { desde = desde, dir = dir, g = 0, vel = VELOCIDAD, radio = GROSOR, dura = ALCANCE / VELOCIDAD, color = SEDA, tam = 0.06, rastro = false,
+				local vel, grosor = if u.jugador then VELOCIDAD else BOT.vel, if u.jugador then GROSOR else BOT.grosor
+				A.fxPropio(u,"puntada",{a=u.modelo,desde=desde,dir=dir,vel=vel})
+				A.tirar(u, { desde = desde, dir = dir, g = 0, vel = vel, radio = grosor, dura = ALCANCE / vel, color = SEDA, tam = 0.06, rastro = false,
 					alCaer = function(pos) A.fxPropio(u,"cortar",{a=u.modelo, pos=pos}) end,
 					alPegar = function(v)
 						A.fxPropio(u, "hebra", { a = u.modelo, b = v.modelo })
@@ -191,12 +195,12 @@ return {
 			if not boca then return end
 			local vuelo = {}
 			tiros[p.a]=vuelo
-			local q = hilo(C,ALCANCE/VELOCIDAD+0.3)
-			local tiempo = ALCANCE/VELOCIDAD
+			local tiempo = ALCANCE/p.vel
+			local q = hilo(C,tiempo+0.3)
 			local inicio = boca.Position
 			C.cuadros(tiempo+0.2,function(k)
 				local t=k*(tiempo+0.2)
-				local punta=p.desde+p.dir*math.min(t*VELOCIDAD,ALCANCE)
+				local punta=p.desde+p.dir*math.min(t*p.vel,ALCANCE)
 				if vuelo.r and vuelo.r.Parent then
 					punta=vuelo.r.Position-Vector3.yAxis*vuelo.h
 				elseif vuelo.pos then punta=vuelo.pos end
