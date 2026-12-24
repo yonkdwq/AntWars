@@ -27,6 +27,9 @@ local efectos = {
 	desplome = { ids = { 9114658416 }, volumen = 0.7, tono = 0.85 }, -- derrumbe de grava
 	poner = { archivo = "action_jump_land.mp3", volumen = 0.75, tono = 1.36 },
 	evolucionar = { archivo = "volume_slider.ogg", volumen = 0.4, notas = { 1.2, 1.5, 1.9 } },
+	-- muere una reina: ta, ta, TA. Provisional; opciones: 9120917813 (madera hueca), 1837830314 (retumbo grave), 9117315051 (piano grave)
+	remate = { ids = { 9120917813 }, volumen = 1.4, tono = 0.9, exacto = true },
+	rematefin = { ids = { 9120917813 }, volumen = 2.2, tono = 0.6, exacto = true },
 	inicio = { ids = TAMBORES, volumen = 0.45, tono = 1 },
 	alerta = { ids = TAMBORES, volumen = 0.55, tono = 1.25 },
 	aviso = { archivo = "volume_slider.ogg", volumen = 0.45, tono = 0.76 },
@@ -118,6 +121,9 @@ local function musicalizar(k)
 	local meta = if game.ReplicatedStorage:GetAttribute("Fase") == "fin" then 0 else VOLUMEN_MUSICA * GENERAL
 	musica.Volume += (meta - musica.Volume) * k
 end
+
+-- de golpe, sin irse apagando: cuando muere una reina
+function Sonidos.cortarMusica() if musica then musica.Volume = 0 end end
 
 -- canción del menú, en ciclo. "quitar" la baja poco a poco mientras entra la de la partida
 function Sonidos.menu()

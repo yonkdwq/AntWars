@@ -4,6 +4,7 @@ local CollectionService = game:GetService("CollectionService")
 
 local Config = require(game.ReplicatedStorage.Config)
 local Moldes = require(script.Parent.Moldes)
+local AnimacionesReina = require(game.ReplicatedStorage.AnimacionesReina)
 
 local Cuerpos = {}
 local GRUPO = "Hormigas"
@@ -88,7 +89,7 @@ end
 
 -- Moldes hechos a mano (modelos/*.rbxmx)
 local MOLDE_POR_FORMA = { "Obrera", "Soldado", "Major", "Supermajor" }
-local ESCALA_MOLDE = { Obrera = 1, Soldado = 1.4, Major = 2, Supermajor = 2.8, Reina = 3, Pulgon = 0.9, Escarabajo = 1.7, Arana = 3.2 } -- con la que vienen hechos
+local ESCALA_MOLDE = { Obrera = 1, Soldado = 1.4, Major = 2, Supermajor = 2.8, ReinaRoja = 3, ReinaAzul = 3, Pulgon = 0.9, Escarabajo = 1.7, Arana = 3.2 } -- con la que vienen hechos
 
 local function pintar(original, color)
 	if not color or color == Config.COLONIAS[1].color then return original end -- los moldes ya son de la colonia roja
@@ -148,6 +149,10 @@ local function vestirMolde(modelo, molde, s, color)
 		for _, p in grupos[n] or {} do table.insert(macizo, p) end
 	end
 	ponerCasco(modelo, raiz, macizo, s)
+	if molde:match("^Reina") then
+		AnimacionesReina.montar(raiz, grupos, s, motor, soldar)
+		return
+	end
 	local torax = grupos.Torax[1]
 	motor("Cuerpo", raiz, torax, raiz.CFrame:PointToObjectSpace(torax.Position))
 	for nombre, piezas in grupos do
@@ -189,9 +194,9 @@ function Cuerpos.vestir(modelo, tipo, forma, s, color, moldeBicho, tinte)
 		if d:GetAttribute("Visual") then d:Destroy() end
 	end
 	colisiones(modelo, s)
-	local molde = if moldeBicho then moldeBicho elseif tipo == "reina" then "Reina" elseif tipo == "hormiga" then MOLDE_POR_FORMA[forma] elseif s > 1 then "Escarabajo" else "Pulgon"
+	local molde = if moldeBicho then moldeBicho elseif tipo == "reina" then (if color == Config.COLONIAS[2].color then "ReinaAzul" else "ReinaRoja") elseif tipo == "hormiga" then MOLDE_POR_FORMA[forma] elseif s > 1 then "Escarabajo" else "Pulgon"
 	if Config.MODELOS_NUEVOS and molde then
-		vestirMolde(modelo, molde, s, if tipo == "bicho" then tinte else color) -- los bichos traen su propio color
+		vestirMolde(modelo, molde, s, if tipo == "bicho" then tinte elseif tipo == "reina" then nil else color) -- los bichos y las reinas traen su propio color
 		modelo:SetAttribute("Escala", s)
 		modelo:SetAttribute("Forma", forma)
 		return
