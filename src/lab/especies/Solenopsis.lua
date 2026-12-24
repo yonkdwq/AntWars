@@ -59,14 +59,15 @@ local function variante(i)
 	caja("Gaster",1.17*g,0.23,0.82,0,1.63+0.56*g,2.28,0x542124)
 	caja("Cola",1.08*g,0.87*g,0.61,0,1.59,3.02,OSCURO)
 	caja("Cola",0.66*g,0.58*g,0.38,0,1.55,3.42,NEGRO)
-	if i>1 then
-		caja("Pua",0.19,0.19,0.79,0,1.54,2.18,0xC16B2F)
-		caja("Pua",0.1,0.1,1.15,0,1.54,3.1,0xF0B459)
+	if i>1 then -- la punta asoma medio stud también en reposo; al picar sale casi el triple (ASOMA)
+		caja("Pua",0.19,0.19,0.79,0,1.54,2.63,0xC16B2F)
+		caja("Pua",0.1,0.1,1.15,0,1.54,3.55,0xF0B459)
 	end
 	return m
 end
 local formas={variante(1),variante(2),variante(3),variante(4)}
 
+local ASOMA = 0.53 -- cuánto se estira el aguijón al picar (1 = 1.78 studs, como era antes)
 local picadura = { suave = true }
 -- Tiempo, giros sucesivos, extensión, descenso, inclinación de la cabeza, pinzas y giro del tórax.
 for _, f in {
@@ -89,7 +90,7 @@ for _, f in {
 	table.insert(picadura, {
 		f[1], Cuerpo = {1.1*math.sin(giro),0,1.1*(math.cos(giro)-1),0,f[10],0},
 		Cintura = {0,-k*0.32,0,0,f[2],0}, Gaster = {0,-k*0.42,0,0,f[3],0}, Cola = {0,-k*0.26,0,0,f[4],0},
-		Pua = {math.sin(a)*f[6],0,math.cos(a)*f[6],0,f[5],0},
+		Pua = {math.sin(a)*f[6]*ASOMA,0,math.cos(a)*f[6]*ASOMA,0,f[5],0},
 		Cabeza = {f[8],-f[10],0}, Mandibulas = f[9], Antenas = {f[9],-f[9]*0.65,0},
 		PataD3 = {0,-56*k,0}, PataD2 = {0,-91*k,0}, PataD1 = {0,42*k,0},
 	})
