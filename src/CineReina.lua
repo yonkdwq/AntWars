@@ -81,7 +81,7 @@ function Cine.ver(colonia, vivo)
 	-- letreros flotantes fuera: tamaño cero, porque Cliente los prende y apaga a cada rato
 	local letreros = {} -- [letrero] = su tamaño
 	local function callar(g)
-		if g:IsA("BillboardGui") and not letreros[g] then
+		if Cine.activa and g:IsA("BillboardGui") and not letreros[g] then
 			letreros[g] = g.Size
 			g.Size = UDim2.new()
 		end
