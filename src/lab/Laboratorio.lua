@@ -403,7 +403,7 @@ function Lab.danar(a, v, n, etiqueta, opc)
 	if v.hum.Health <= 0 then
 		Lab.soltarTodo(v) -- antes de que el cuerpo se ancle, o deja clavada a quien la cargaba
 		P.alMorir(v)
-		gancho(a, "alMatar", v)
+		gancho(a, "alMatar", v, opc)
 		return total
 	end
 	if not opc.tic and opc.empuje ~= 0 and not v.jugador and not v.raiz.Anchored and not clavada and a.raiz.Parent then
