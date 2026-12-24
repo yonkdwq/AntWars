@@ -1,5 +1,5 @@
--- Hormiga tejedora: arbórea, zancuda y naranja con el abdomen verde. Frena enemigas con la seda de sus larvas.
-local NARANJA, CLARO, QUEMADO, PUNTA = 0xD9782C, 0xEDA552, 0xA8501D, 0x3A170B
+-- Hormiga tejedora: arbórea, zancuda y canela con el abdomen verde. Frena enemigas con la seda de sus larvas.
+local CANELA, CLARO, QUEMADO, PUNTA = 0xA65A34, 0xC98F5E, 0x7C3D20, 0x3A170B
 local VERDE, LIMA, MUSGO, OJO = 0x79B23A, 0xC3DB72, 0x4E8428, 0x140D0A
 local CREMA, HUESO, AMBAR = 0xF3E8C8, 0xE2D2A4, 0xB9803F
 local SEDA = Color3.fromRGB(245, 243, 230)
@@ -11,19 +11,19 @@ local ALCANCE, VELOCIDAD, GROSOR = 38, 85, 1.4
 
 local base = {
 		-- tórax delgado, con cintura de silla de montar
-		{ "Torax", "caja", 0.74, 0.68, 0.86, 0, 2.42, -0.72, NARANJA },
+		{ "Torax", "caja", 0.74, 0.68, 0.86, 0, 2.42, -0.72, CANELA },
 		{ "Torax", "caja", 0.56, 0.22, 0.7, 0, 2.76, -0.7, CLARO },
 		{ "Torax", "caja", 0.34, 0.36, 0.56, 0, 2.46, -1.3, QUEMADO },
 		{ "Torax", "caja", 0.36, 0.36, 0.66, 0, 2.28, -0.05, QUEMADO },
-		{ "Torax", "caja", 0.6, 0.6, 0.78, 0, 2.38, 0.55, NARANJA },
+		{ "Torax", "caja", 0.6, 0.6, 0.78, 0, 2.38, 0.55, CANELA },
 		{ "Torax", "caja", 0.46, 0.2, 0.6, 0, 2.7, 0.52, CLARO, rx = 8 },
 		{ "Torax", "caja", 0.33, 0.10, 0.26, 0, 2.48, 0.18, MUSGO },
 		-- pecíolo larguísimo y bajo
 		{ "Torax", "caja", 0.22, 0.24, 1.1, 0, 2.2, 1.35, QUEMADO },
 		{ "Torax", "caja", 0.34, 0.32, 0.42, 0, 2.28, 1.5, MUSGO },
 		-- cabeza ancha atrás y angosta adelante, ojos grandes
-		{ "Cabeza", "caja", 1.32, 0.8, 0.62, 0, 2.6, -2.0, NARANJA },
-		{ "Cabeza", "caja", 1.1, 0.82, 0.7, 0, 2.58, -2.45, NARANJA },
+		{ "Cabeza", "caja", 1.32, 0.8, 0.62, 0, 2.6, -2.0, CANELA },
+		{ "Cabeza", "caja", 1.1, 0.82, 0.7, 0, 2.58, -2.45, CANELA },
 		{ "Cabeza", "caja", 0.78, 0.66, 0.4, 0, 2.5, -2.88, CLARO },
 		{ "Cabeza", "caja", 0.8, 0.2, 0.86, 0, 3.0, -2.2, CLARO },
 		{ "Cabeza", "caja", 0.42, 0.42, 0.26, 0.42, 2.56, -1.72, QUEMADO, esp = true },
@@ -49,13 +49,13 @@ local base = {
 		{ "Cola", "caja", 0.94, 0.84, 0.1, 0, 2.82, 3.52, LIMA, rx = -14 },
 		{ "Cola", "caja", 0.42, 0.38, 0.3, 0, 2.96, 3.98, LIMA, rx = -14 },
 		-- patas de zancuda: fémur, tibia y tarso
-		{ "PataD1", "linea", 0.32, 2.25, -0.9, 1.6, 3.55, -2.0, 0.22, NARANJA, esp = true },
+		{ "PataD1", "linea", 0.32, 2.25, -0.9, 1.6, 3.55, -2.0, 0.22, CANELA, esp = true },
 		{ "PataD1", "linea", 1.6, 3.55, -2.0, 2.65, 1.2, -3.1, 0.15, CLARO, esp = true },
 		{ "PataD1", "linea", 2.65, 1.2, -3.1, 3.05, 0.1, -3.7, 0.12, QUEMADO, esp = true },
-		{ "PataD2", "linea", 0.32, 2.25, 0.0, 1.85, 3.65, -0.1, 0.22, NARANJA, esp = true },
+		{ "PataD2", "linea", 0.32, 2.25, 0.0, 1.85, 3.65, -0.1, 0.22, CANELA, esp = true },
 		{ "PataD2", "linea", 1.85, 3.65, -0.1, 3.1, 1.2, -0.1, 0.15, CLARO, esp = true },
 		{ "PataD2", "linea", 3.1, 1.2, -0.1, 3.65, 0.1, -0.2, 0.12, QUEMADO, esp = true },
-		{ "PataD3", "linea", 0.32, 2.25, 0.65, 1.65, 3.7, 1.8, 0.22, NARANJA, esp = true },
+		{ "PataD3", "linea", 0.32, 2.25, 0.65, 1.65, 3.7, 1.8, 0.22, CANELA, esp = true },
 		{ "PataD3", "linea", 1.65, 3.7, 1.8, 2.75, 1.2, 3.1, 0.15, CLARO, esp = true },
 		{ "PataD3", "linea", 2.75, 1.2, 3.1, 3.2, 0.1, 3.8, 0.12, QUEMADO, esp = true },
 		}
