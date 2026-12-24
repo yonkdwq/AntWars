@@ -187,11 +187,17 @@ return {
 			{ 0.14, Cabeza = { 44, 0, 0 }, Cuerpo = { 0, 0.16, 0.22, 7, 0, 0 }, Mandibulas = 32, Antenas = { -27, 12, 0 } },
 			{ 0.2, Cabeza = { 31, 0, 0 }, Cuerpo = { 0, 0.12, 0.15, 6, 0, 0 }, Mandibulas = 3, Antenas = { -32, 12, 0 } },
 			{ 0.3, Cabeza = { 4, 0, 0 }, Cuerpo = { 0, 0.04, 0, 2, 0, 0 }, Mandibulas = 0, Antenas = { -30, 12, 0 } },
+			-- mientras corre el conteo la cabeza se va haciendo para atrás, y llega al tope justo cuando va a azotar (0.3 de alzarla + DURA)
+			{ 1, Cabeza = { 14, 0, 0 }, Cuerpo = { 0, 0.07, 0.05, 3, 0, 0 }, Mandibulas = 0, Antenas = { -30, 12, 0 } },
+			{ 1.7, Cabeza = { 23, 0, 0 }, Cuerpo = { 0, 0.1, 0.1, 5, 0, 0 }, Mandibulas = 0, Antenas = { -30, 12, 0 } },
+			{ 2.4, Cabeza = { 32, 0, 0 }, Cuerpo = { 0, 0.13, 0.15, 6.5, 0, 0 }, Mandibulas = 0, Antenas = { -30, 12, 0 } },
+			{ 3.1, Cabeza = { 40, 0, 0 }, Cuerpo = { 0, 0.16, 0.2, 8, 0, 0 }, Mandibulas = 0, Antenas = { -30, 12, 0 } },
+			{ 0.3 + DURA, Cabeza = { 48, 0, 0 }, Cuerpo = { 0, 0.19, 0.26, 10, 0, 0 }, Mandibulas = 0, Antenas = { -30, 12, 0 } },
 		},
-		hojazo = {
-			{ 0, Cabeza = { 4, 0, 0 }, Cuerpo = { 0, 0.04, 0, 2, 0, 0 }, Mandibulas = 0, Antenas = { -30, 12, 0 } },
-			{ 0.09, Cabeza = { 19, 0, 0 }, Cuerpo = { 0, 0.13, 0.21, 6, 0, 0 }, Mandibulas = 0, Antenas = { -34, 12, 0 } },
-			{ 0.16, Cabeza = { -4, 0, 0 }, Cuerpo = { 0, 0.01, -0.12, -2, 0, 0 }, Hoja = { -28, 0, 0 }, Mandibulas = 0, Antenas = { -16, 12, 0 } },
+		hojazo = { entra = 0.06, -- sale de donde vaya la cabeza: también se puede azotar antes de tiempo
+			{ 0, Cabeza = { 48, 0, 0 }, Cuerpo = { 0, 0.19, 0.26, 10, 0, 0 }, Mandibulas = 0, Antenas = { -30, 12, 0 } },
+			{ 0.08, Cabeza = { 50, 0, 0 }, Cuerpo = { 0, 0.2, 0.28, 10, 0, 0 }, Mandibulas = 0, Antenas = { -34, 12, 0 } },
+			{ 0.16, Cabeza = { 2, 0, 0 }, Cuerpo = { 0, 0.01, -0.12, -2, 0, 0 }, Hoja = { -28, 0, 0 }, Mandibulas = 0, Antenas = { -16, 12, 0 } },
 			{ 0.22, Cabeza = { -23, 0, 0 }, Cuerpo = { 0, -0.12, -0.48, -6, 0, 0 }, Hoja = { -66, 0, 0 }, Mandibulas = 23, Antenas = { 8, 12, 0 } },
 			{ 0.32, Cabeza = { -20, 0, 0 }, Cuerpo = { 0, -0.11, -0.42, -5, 0, 0 }, Hoja = { -66, 0, 0 }, Mandibulas = 26, Antenas = { 5, 12, 0 } },
 			{ 0.54 },

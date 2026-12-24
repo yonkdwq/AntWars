@@ -537,11 +537,11 @@ function A.saltar(u, destino, t, fn, alto)
 	end)
 end
 -- avienta a v lejos de "desde" (Vector3). Las grandes se mueven menos
-function A.empujar(v, desde, fuerza, alto)
+function A.empujar(v, desde, fuerza, alto, segs)
 	if quieta(v) or valor(v, "inmune") or tapada(v, desde) then return end
 	local d = (v.raiz.Position - desde) * PLANO
 	d = if d.Magnitude > 0.1 then d.Unit else Vector3.xAxis
-	A.mover(v, d * fuerza / math.sqrt(A.escala(v)) + Vector3.new(0, alto or 14, 0), 0.3, (alto or 14) > 20)
+	A.mover(v, d * fuerza / math.sqrt(A.escala(v)) + Vector3.new(0, alto or 14, 0), segs or 0.3, (alto or 14) > 20)
 end
 -- avienta a v hacia "dir" y le da la inmunidad compartida. Regresa false si no la movió
 function A.aventar(u, v, dir, fuerza, alto, segs)

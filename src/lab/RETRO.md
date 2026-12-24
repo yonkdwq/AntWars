@@ -177,3 +177,15 @@ La que ya quedó aturdida, aventada o atrapada no se puede volver a controlar po
 Tras verla en Studio: agacha menos la cabeza mientras más grande es (la Supermajor corría sin pisar), se clava en cuanto se detiene y la bot corre lo mismo que una jugadora.
 Simulado: duelos 51 a 55 % (antes 51 a 56) y equipo 46 a 50 % (antes 48 a 50).
 Sin probar en Studio.
+
+## Golpe con escudo de la Cephalotes (24 dic)
+Pedido por yona: con el escudo puesto se veía el golpe pero no hacía daño. Ahora sí pega, con el mismo empujón hacia adelante y sin mover las mandíbulas.
+Pedido por yona: que empuje poquito, unos 2 o 3 pasos, para que pueda ir avanzando.
+Tentativo nuestro: empuja 3.5 / 4.3 / 5.5 studs (a las más grandes que ella, la mitad; a la reina y a los bichos nada) y ella da un pasito de hasta 2 / 2.6 / 3.3 al pegar. No gasta la inmunidad de control. Media mordida de su forma, con la espera normal de la mordida. No aturde ni excava mientras tapa. Bots, reina y bichos igual.
+Simulado (Major y Supermajor): si las rivales le dan la vuelta (30 % de las mordidas por atrás), duelos de 12 a 48 % y equipo de 40 a 50 %. Si todas le pegan de frente, 95 % de los duelos (antes 58) y 59 a 69 % en equipo. Si se siente muy fuerte, bajar `TOPE` de 0.5 a 0.3.
+Sin probar en Studio.
+
+## Avisos de la Bala y la Atta (24 dic)
+Pedido por yona: que el amarillo de la Bala sea progresivo, tenue mientras carga y mucho más visible a carga llena, que siga encendido y que lo vean todas; y que la Atta vaya echando la cabeza hacia atrás poco a poco durante todo el conteo de la hoja, hasta llegar a 0 y azotar.
+Bala: antes solo brillaba un segundo al llenarse; ahora salen cubitos chicos y tenues que van aumentando durante la carga, y ya llena salen más, más grandes y opacos hasta que suelta o se cansa (4 s). Atta: la cabeza sube de 4 a 48 grados en los 3.5 s. Tiempos y daño, iguales.
+Sin probar en Studio.

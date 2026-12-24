@@ -171,10 +171,10 @@ return {
 	},
 
 	habilidades = {
-		{ nombre = "Tiro de bala", texto = "Mantén el botón: abre la mandíbula mientras caminas lento, y al soltar muerde más fuerte (de 16 / 22 / 30 a 34 / 46 / 62). A carga máxima (1.5 s, brilla) también clava el aguijón: 34 / 46 / 62 y 1 / 2 / 3 punzadas de dolor. Aguanta llena 4 s; si no la sueltas, se le pasa.",
+		{ nombre = "Tiro de bala", texto = "Mantén el botón: abre la mandíbula mientras caminas lento, y al soltar muerde más fuerte (de 16 / 22 / 30 a 34 / 46 / 62). A carga máxima (1.5 s, brilla más y todas lo ven) también clava el aguijón: 34 / 46 / 62 y 1 / 2 / 3 punzadas de dolor. Aguanta llena 4 s; si no la sueltas, se le pasa.",
 			espera = ESPERA, carga = 0, ocupa = CARGA + AGUANTA + 0.5, mantener = true, rango = 9,
 			usar = function(A, u, n)
-				local t0, llena = os.clock(), false
+				local t0, llena, brillo = os.clock(), false, 0
 				local lista = Color3.fromRGB(255, 215, 90)
 				local serie = u.serie
 				A.ocupar(u, CARGA + AGUANTA + 0.3)
@@ -189,10 +189,20 @@ return {
 					local t = os.clock() - t0
 					A.recurso(u, if llena then "¡SUELTA!" else "Carga", math.min(t, CARGA), CARGA, if llena then lista else DOLOR)
 					if not llena and t >= CARGA then
-						llena = true
-						A.fx("aura", { modelo = u.modelo, color = lista, n = 14, dura = 0.6 })
+						llena, brillo = true, t + 0.4
+						A.fx("aura", { modelo = u.modelo, color = lista, n = 14, dura = 0.6, tam = 1.3 })
 						A.texto(u, "¡LISTA!", lista)
 						A.sonido("aguijon", u, 0.7)
+					end
+					if t >= brillo then -- lo ven todas: tenue y cada vez más mientras carga, y mucho más desde que está lista hasta que suelta
+						if llena then
+							brillo = t + 0.4
+							A.fx("aura", { modelo = u.modelo, color = lista, n = 9, dura = 0.6, tam = 1.3 })
+						else
+							brillo = t + 0.25
+							local k = t / CARGA
+							A.fx("aura", { modelo = u.modelo, color = lista, n = 1 + math.floor(k * 3), dura = 0.3, tam = 0.5 + 0.35 * k, alfa = 0.65 - 0.4 * k })
+						end
 					end
 					if t > CARGA + AGUANTA then -- se cansó
 						terminar()

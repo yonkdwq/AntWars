@@ -11,6 +11,8 @@ local GRIETAS = { 0.75, 0.5, 0.25 } -- a qué parte de lo que aguanta sale cada 
 local SEGURO = 0.4 -- recién cerrada no hace caso al botón: si no, picarlo dos veces seguidas la abría
 local FRENO = 0.75 -- velocidad que pierde con la puerta cerrada
 local DESTAPADA = 1.25 -- daño que recibe por atrás y por los lados mientras tanto
+local TOPE = 0.5 -- parte de su mordida que hace el empujón con la puerta cerrada
+local EMPUJA, PASO, EN = 2.5, 1.5, 0.2 -- por escala: studs que recorre a la rival (5.5 la Supermajor) y los que avanza ella al pegar; y en cuántos segundos
 
 -- enseña las grietas que tocan según lo que le queda al plato (de 1 a 0)
 local function agrietar(A, u, queda)
@@ -171,6 +173,16 @@ return {
 		if opc.mordida and deFrente(A, u, atacante) then return n * (if u.forma > 1 then 0.75 else 0.9) end
 		return n
 	end,
+	-- tapada pega con el plato: el mismo empujón de la mordida, con menos daño
+	antesDeMorder = function(A, u, _, n) return if A.tiene(u, "puerta") then n * TOPE else n end,
+	-- y la recorre un par de pasos para ir ganando terreno. A la que viene a media embestida o rodando no: la cortaría cada mordida
+	alMorder = function(A, u, v, _, opc)
+		if not A.tiene(u, "puerta") then return end
+		if not opc.deLado then A.mover(u, A.mira(u) * PASO * A.escala(u) / EN, EN) end
+		if not A.viva(v) or not v.forma or v.reina or v.agarre or A.tiene(v, "rodando") or (v.fijo and os.clock() < v.fijo.hasta) then return end
+		local lejos = EMPUJA * A.escala(u) * (if v.forma > u.forma then 0.5 else 1)
+		A.empujar(v, A.pos(v) - A.mira(u), lejos / EN * math.sqrt(A.escala(v)), 0, EN) -- empujar divide entre la raíz de su tamaño
+	end,
 	alTapar = function(A, u, atacante, n)
 		local tope = AGUANTA[u.forma - 1]
 		u.mem.plato = math.max(0, (u.mem.plato or tope) - n)
@@ -193,11 +205,12 @@ return {
 			{ 0.25, Cabeza = { 0, 0.1, 0, -59, 0, 0 }, Antenas = { 0, -65, 0 }, Patas1 = { 0, -14, 0 }, Patas3 = { 0, 14, 0 }, Gaster = { -5, 0, 0 } },
 			{ 0.3, Cabeza = { 0, 0.12, 0, -64, 0, 0 }, Antenas = { 0, -72, 0 }, Patas1 = { 0, -16, 0 }, Patas3 = { 0, 17, 0 }, Gaster = { -6, 0, 0 } },
 		},
+		-- las mandíbulas en 0: al pegar con el plato solo se avienta hacia adelante, sin abrir las pinzas
 		puerta = {
 			mantiene = true,
-			{ 0, Cabeza = { 0, 0.12, 0, -64, 0, 0 }, Antenas = { 0, -72, 0 }, Patas1 = { 0, -16, 0 }, Patas3 = { 0, 17, 0 }, Gaster = { -6, 0, 0 } },
-			{ 0.08, Cabeza = { 0, 0.12, 0, -61, 0, 0 }, Antenas = { 0, -72, 0 }, Patas1 = { 0, -16, 0 }, Patas3 = { 0, 17, 0 }, Gaster = { -6, 0, 0 } },
-			{ 0.19, Cabeza = { 0, 0.12, 0, -64, 0, 0 }, Antenas = { 0, -72, 0 }, Patas1 = { 0, -16, 0 }, Patas3 = { 0, 17, 0 }, Gaster = { -6, 0, 0 } },
+			{ 0, Cabeza = { 0, 0.12, 0, -64, 0, 0 }, Mandibulas = 0, Antenas = { 0, -72, 0 }, Patas1 = { 0, -16, 0 }, Patas3 = { 0, 17, 0 }, Gaster = { -6, 0, 0 } },
+			{ 0.08, Cabeza = { 0, 0.12, 0, -61, 0, 0 }, Mandibulas = 0, Antenas = { 0, -72, 0 }, Patas1 = { 0, -16, 0 }, Patas3 = { 0, 17, 0 }, Gaster = { -6, 0, 0 } },
+			{ 0.19, Cabeza = { 0, 0.12, 0, -64, 0, 0 }, Mandibulas = 0, Antenas = { 0, -72, 0 }, Patas1 = { 0, -16, 0 }, Patas3 = { 0, 17, 0 }, Gaster = { -6, 0, 0 } },
 		},
 		abrir = {
 			{ 0, Cabeza = { 0, 0.12, 0, -64, 0, 0 }, Antenas = { 0, -72, 0 }, Patas1 = { 0, -16, 0 }, Patas3 = { 0, 17, 0 }, Gaster = { -6, 0, 0 } },
@@ -239,7 +252,7 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "Muro vivo", texto = "Cierra el paso con el plato de la cabeza hasta 6 / 8 / 10 s y avanza muy lento. Pica otra vez para abrir antes. De frente no le entra nada, pero el plato se agrieta y se rompe al parar 180 / 290 / 400 de daño. Por atrás y por los lados le duele 25 % más. No muerde mientras tapa.",
+		{ nombre = "Muro vivo", texto = "Cierra el paso con el plato de la cabeza hasta 6 / 8 / 10 s y avanza muy lento. Pica otra vez para abrir antes. De frente no le entra nada, pero el plato se agrieta y se rompe al parar 180 / 290 / 400 de daño. Por atrás y por los lados le duele 25 % más. Tapada pega con el plato: media mordida y las recorre un par de pasos (a las más grandes, la mitad).",
 			espera = ESPERA, carga = 0.3, ocupa = 10.5, repite = { estado = "puerta", texto = "ABRIR" }, pose = "cerrar", rango = 10,
 			cuando = function(A, u) return not A.tiene(u, "puerta") and u.blanco ~= nil and (u.blanco.jugador ~= nil or u.blanco.blanco == u) end,
 			aviso = function(A, u) A.sonido("cavar", u, 0.7) end,
@@ -247,7 +260,6 @@ return {
 				local dura, serie = DURA[n], u.serie
 				u.mem.plato = AGUANTA[n]
 				agrietar(A, u, 1)
-				A.ocupar(u, dura)
 				A.estado(u, "puerta", dura, 1, u)
 				A.estado(u, "pesada", dura, FRENO, u)
 				A.pose(u, "puerta")
@@ -266,7 +278,7 @@ return {
 				if not A.viva(u) then return end
 				if u.mem.plato > 0 then agrietar(A, u, 1) end -- rota se queda agrietada hasta que vuelva a cerrar
 				A.pose(u, "abrir")
-				u.proxima = os.clock() + 0.3
+				A.ocupar(u, 0.3)
 			end },
 		-- solo existe en la partida normal: el túnel está allá (ver Sacrificio.lua)
 		{ nombre = "Sacrificio", texto = "Solo Supermajor, dentro de tu hormiguero y junto a la salida del túnel de la araña. En 2.5 s le crece la cabeza hasta tapar el paso y se hace piedra para siempre. La estatua se puede romper. Te regresa la mitad del ADN que gastaste y vuelves a nacer con la hormiga que quieras.",
