@@ -99,6 +99,7 @@ end
 local VERDE, AMARILLO, ROJO = Color3.fromRGB(85, 175, 75), Color3.fromRGB(220, 170, 45), Color3.fromRGB(215, 60, 50)
 local vidaBarra, vidaTexto, vidaFondo = barra(UDim2.new(0.5, 0, 1, -14), UDim2.new(0.34, 0, 0, 26), Vector2.new(0.5, 1), VERDE)
 vidaTexto.TextSize = 16
+crear("Frame", { Name = "MisEstados", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0, -6, 0.5, 0), Size = UDim2.fromOffset(100, 28), BackgroundTransparency = 1 }, vidaFondo) -- aquí LabCliente pone tus estados
 local vidaCura = crear("UIStroke", { Color = Color3.fromRGB(130, 255, 120), Thickness = 3, Transparency = 1 }, vidaFondo)
 local adnBarra, adnTexto, adnFondo = barra(UDim2.new(0.5, 0, 1, -44), UDim2.new(0.34, 0, 0, 15), Vector2.new(0.5, 1), Color3.fromRGB(150, 95, 210))
 for _, f in { vidaFondo, adnFondo } do crear("UISizeConstraint", { MinSize = Vector2.new(190, 0), MaxSize = Vector2.new(300, math.huge) }, f) end
@@ -426,8 +427,9 @@ local function mostrarDano(modelo, r, cantidad, mio, espalda)
 	local l, vez = d.letra, d.vez
 	l.Text = if d.espalda then d.total .. " ¡" .. d.espalda .. "!" else tostring(d.total)
 	l.TextColor3 = if d.espalda then Color3.fromRGB(255, 195, 50) elseif mio then Color3.new(1, 1, 1) else Color3.fromRGB(255, 80, 70)
-	l.TextSize = 40
-	TweenService:Create(l, TweenInfo.new(0.18), { TextSize = 30 }):Play()
+	local tam = if UIS.TouchEnabled then 18 else 25 -- en celular tapaban la pelea
+	l.TextSize = tam * 1.25
+	TweenService:Create(l, TweenInfo.new(0.18), { TextSize = tam }):Play()
 	task.delay(1.2, function()
 		if d.vez ~= vez then return end -- hubo otra mordida: sigue sumando
 		sumas[modelo] = nil
@@ -669,18 +671,18 @@ function arana.alto(d, s)
 	return 0.35 * s + 1.25 * s * k + 1.3 * s * math.sin(k * math.pi) + bote -- boca arriba queda más alta: descansa en el lomo
 end
 
--- crucecitas verdes sobre quien se está curando en su nido
+-- crucecitas verdes sobre quien se está curando en su nido: la tuya y las que tengas cerca, pocas y chicas
 task.spawn(function()
 	local VERDE_CURA = Color3.fromRGB(120, 235, 110)
 	while true do
-		task.wait(0.45)
+		task.wait(if UIS.TouchEnabled then 1.1 else 0.8)
 		local camara = workspace.CurrentCamera.CFrame
 		for m, d in cuerpos do
-			if not m:GetAttribute("Curando") or not d.raiz.Parent or d.hum.Health <= 0 or (d.raiz.Position - camara.Position).Magnitude > 90 then continue end
+			if not m:GetAttribute("Curando") or not d.raiz.Parent or d.hum.Health <= 0 or (d.raiz.Position - camara.Position).Magnitude > (if m == yo.Character then 90 else 45) then continue end
 			local s = m:GetAttribute("Escala") or 1
 			local cf = CFrame.new(d.raiz.Position + Vector3.new((math.random() - 0.5) * 3 * s, 0.6 * s, (math.random() - 0.5) * 3 * s)) * camara.Rotation
 			for _, t in { Vector3.new(0.9, 0.3, 0.25), Vector3.new(0.3, 0.9, 0.26) } do
-				local q = crear("Part", { Name = "Cruz", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Material = Enum.Material.Neon, Color = VERDE_CURA, Size = t * (0.6 + 0.25 * s), CFrame = cf }, workspace)
+				local q = crear("Part", { Name = "Cruz", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Material = Enum.Material.SmoothPlastic, Color = VERDE_CURA, Size = t * (0.45 + 0.15 * s), CFrame = cf }, workspace)
 				TweenService:Create(q, TweenInfo.new(0.95, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = cf + Vector3.new(0, 2.6 + s, 0), Transparency = 1 }):Play()
 				game.Debris:AddItem(q, 1)
 			end

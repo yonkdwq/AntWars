@@ -152,3 +152,10 @@ Sin probar en Studio.
 ## Luz, textura y salida del nido (24 dic)
 Pedido por yona: cuevas un poquito más apagadas, colores más vivos, tantita textura sin que explote todo, y que la salida vista desde adentro no parezca una pantalla lisa ni que al salir cargue todo de golpe. El sol más marcado NO le gusta: se queda como estaba.
 Hecho: la sombra de afuera baja un poco (antes Ambient la tapaba), una sola niebla que se adelgaza bajo tierra y cambia con la altura de la cámara, sin telón. Números en `Config.CIELO`; materiales en `Config.TEXTURA`.
+
+## Símbolos y ajuste de dos Soldados (24 dic)
+Pedido por yona: los símbolos salen mucho y tapan la pantalla, al menos en celular. Los dibujos no cambiaron: ya estaban aprobados.
+Tentativo nuestro: los tuyos van abajo, junto a tu vida (3, o 2 en celular). Sobre las demás sale solo el más importante, a la derecha de su barra y no encima, y solo de cerca (rivales 45 studs, aliadas 25; en celular 35 y 18, y 30 % más chico); la presa marcada se sigue viendo de lejos. Un estado que se renueva ya no parpadea. Menos cruces de curación y más chicas, números de daño más chicos y avisos que no se repiten.
+Para compensar el cambio de vida, solo en Soldado: Formica 82 de vida (le tocaban 97) y Explosiva muerde 25 (antes 21).
+Simulado, duelos y equipo: Formica 73 a 61 % y 29 a 28 %; Explosiva 23 a 41 % y 36 a 41 %.
+Sin probar en Studio.

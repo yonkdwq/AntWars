@@ -248,7 +248,13 @@ function efectos.estela(p)
 end
 function efectos.temblor(p) C.temblar(p.fuerza or 1, p.pos) end
 function efectos.sonido(p) Sonidos.tocar(p.nombre, p.pos, p.tono) end
+local dichos = {} -- [texto] = { cuándo, dónde }: el mismo aviso en el mismo lugar no se repite seguido
 local function flotante(pos, t, color, tam)
+	if yoEstoy and (pos - yoEstoy).Magnitude > 45 then return end
+	local d = dichos[t]
+	if d and t:sub(1, 1) ~= "+" and os.clock() - d[1] < 1.2 and (d[2] - pos).Magnitude < 8 then return end
+	dichos[t] = { os.clock(), pos }
+	if UIS.TouchEnabled then tam = (tam or 20) * 0.75 end
 	local q = C.pieza({ Size = Vector3.one * 0.1, Transparency = 1, Position = pos }, 1.2)
 	local b = Instance.new("BillboardGui")
 	b.Size, b.AlwaysOnTop, b.Adornee = UDim2.fromOffset(260, 34), true, q
@@ -783,47 +789,93 @@ local function icono(nombre)
 	return moldes[nombre]:Clone()
 end
 local TINTES = { ardor = Color3.fromRGB(255, 95, 45), veneno = Color3.fromRGB(140, 220, 70), acido = Color3.fromRGB(230, 220, 70), sangrado = Color3.fromRGB(200, 30, 35), furia = Color3.fromRGB(255, 120, 40), regenera = Color3.fromRGB(110, 240, 120), rapida = Color3.fromRGB(190, 235, 255), cazando = Color3.fromRGB(226, 190, 130) }
-local letras = {}
+-- del más al menos importante. Sobre las demás solo sale uno; los que no están en su lista no les salen
+local EN_MI = { "agarrada", "paralizada", "aturdida", "enredada", "rastreada", "silenciada", "lenta", "sangrado", "veneno", "acido", "ardor", "debil", "marcada", "puerta", "escudo", "inmune", "firme", "furia", "armadura", "rapida", "cazando", "regenera", "invisible" }
+local EN_OTRAS = { "rastreada", "agarrada", "paralizada", "aturdida", "enredada", "puerta", "inmune", "escudo", "silenciada", "lenta", "sangrado", "veneno", "acido", "ardor", "marcada", "debil", "furia", "armadura", "firme" }
+local CELULAR = UIS.TouchEnabled
+local MIOS = if CELULAR then 2 else 3 -- cuántos salen junto a tu vida
+local TAMANO = if CELULAR then 0.7 else 1
+local LEJOS_RIVAL, LEJOS_ALIADA = if CELULAR then 35 else 45, if CELULAR then 18 else 25 -- studs desde ti
+local AGUANTAN = 0.6 -- segundos que se queda uno que ya se quitó: si se renueva enseguida, no parpadea
+local letras, vistos = {}, setmetatable({}, { __mode = "k" }) -- vistos[modelo][estado] = última vez que lo tuvo
+-- los primeros "cuantos" de "orden" que lleva
+local function escoger(m, orden, cuantos)
+	local lista, ahora = {}, os.clock()
+	for _, n in orden do
+		if #lista >= cuantos then break end
+		if vistos[m] and ahora - (vistos[m][n] or -9) < AGUANTAN and Dibujitos.existe(n) then table.insert(lista, n) end
+	end
+	return lista
+end
+-- pone los dibujitos en "b". Solo lo vuelve a armar si cambió algo
+local function pintarEn(b, lista, escala)
+	local t = table.concat(lista, ",")
+	if b:GetAttribute("Lleva") == t then return end
+	b:SetAttribute("Lleva", t)
+	for _, x in b:GetChildren() do if x:IsA("Frame") then x:Destroy() end end
+	for k, n in lista do
+		local f = icono(n)
+		f.LayoutOrder = k
+		if escala then
+			local z = Instance.new("UIScale")
+			z.Scale = escala
+			z.Parent = f
+		end
+		f.Parent = b
+	end
+end
+-- los tuyos van abajo, a la izquierda de tu vida, para no tapar la pelea. El lugar lo pone Cliente
+local function pintarMios(m)
+	local b = yo.PlayerGui:FindFirstChild("MisEstados", true)
+	if not b then return end
+	if not b:FindFirstChildOfClass("UIListLayout") then
+		local l = Instance.new("UIListLayout")
+		l.FillDirection, l.HorizontalAlignment, l.VerticalAlignment, l.Padding, l.SortOrder = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Center, UDim.new(0, 3), Enum.SortOrder.LayoutOrder
+		l.Parent = b
+	end
+	pintarEn(b, if m and m:GetAttribute("Estados") then escoger(m, EN_MI, MIOS) else {})
+end
 task.spawn(function()
 	while true do
 		task.wait(0.15)
+		local mio, ahora = yo.Character, os.clock()
 		for _, m in CollectionService:GetTagged("Hormiga") do
 			local e = m:GetAttribute("Estados")
 			local r = C.raiz(m)
 			if not e or not r or not m:IsDescendantOf(workspace) then continue end
-			local t = ""
+			local s = m:GetAttribute("Escala") or 1
 			for n in e:gmatch("[^,]+") do
-				if Dibujitos.existe(n) then t ..= n .. "," end
-				if TINTES[n] and azar:NextNumber() < 0.5 and piezas < 350 then
-					local s = m:GetAttribute("Escala") or 1
-					local q = C.pieza({ Size = Vector3.one * 0.35 * math.sqrt(s), Color = TINTES[n], Position = r.Position + Vector3.new(azar:NextNumber(-1.3, 1.3), azar:NextNumber(0, 1), azar:NextNumber(-1.5, 2)) * s, Material = Enum.Material.Neon })
+				vistos[m] = vistos[m] or {}
+				vistos[m][n] = ahora
+				if TINTES[n] and azar:NextNumber() < 0.2 * calma and piezas < 200 then -- cubitos sueltos del color del estado
+					local q = C.pieza({ Size = Vector3.one * 0.35 * math.sqrt(s), Color = TINTES[n], Position = r.Position + Vector3.new(azar:NextNumber(-1.3, 1.3), azar:NextNumber(0, 1), azar:NextNumber(-1.5, 2)) * s })
 					C.tween(q, 0.6, { Position = q.Position + Vector3.new(0, 2 * s, 0), Transparency = 1 })
 					game.Debris:AddItem(q, 0.6)
 				end
 			end
-			local b = letras[m]
-			if t == "" then
+			if m == mio then continue end
+			local lista, b = escoger(m, EN_OTRAS, 1), letras[m]
+			local presa = lista[1] == "rastreada" -- a la presa la tienen que encontrar las que vienen de lejos
+			local cerca = if m:GetAttribute("Colonia") == yo:GetAttribute("Colonia") then LEJOS_ALIADA else LEJOS_RIVAL
+			local desde = yoEstoy or workspace.CurrentCamera.CFrame.Position
+			if #lista == 0 or not presa and (r.Position - desde).Magnitude > cerca then
 				if b then b:Destroy() letras[m] = nil end
 				continue
 			end
 			if not b or not b.Parent then
 				b = Instance.new("BillboardGui")
-				b.Name, b.Size, b.AlwaysOnTop, b.LightInfluence, b.MaxDistance = "Estados", UDim2.fromOffset(230, LADO), true, 0, 110
-				local l = Instance.new("UIListLayout")
-				l.FillDirection, l.HorizontalAlignment, l.Padding, l.SortOrder = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center, UDim.new(0, 3), Enum.SortOrder.Name
-				l.Parent = b
+				b.Name, b.LightInfluence, b.Size = "Estados", 0, UDim2.fromOffset(LADO * TAMANO, LADO * TAMANO)
+				-- a la derecha de su barra de vida, a la misma altura: así no se encima con el letrero de arriba ni con el daño
+				b.SizeOffset = Vector2.new((if m:GetAttribute("Tipo") == "reina" then 64 else 31) / (LADO * TAMANO) + 0.5, 0)
 				b.Parent = m
 				letras[m] = b
 			end
 			b.Adornee = r
-			b.StudsOffsetWorldSpace = Vector3.new(0, 2 * (m:GetAttribute("Escala") or 1) + 2.4, 0)
-			b.MaxDistance = if e:find("rastreada") then 400 else 110 -- a la presa la tienen que encontrar las que vienen de lejos
-			if b:GetAttribute("Lleva") ~= t then -- solo se vuelve a armar si cambió algo
-				b:SetAttribute("Lleva", t)
-				for _, x in b:GetChildren() do if x:IsA("Frame") then x:Destroy() end end
-				for n in t:gmatch("[^,]+") do icono(n).Parent = b end
-			end
+			b.StudsOffsetWorldSpace = Vector3.new(0, 2 * s + 1, 0) -- igual que la barra de vida
+			b.AlwaysOnTop, b.MaxDistance = presa, if presa then 400 else 110
+			pintarEn(b, lista, TAMANO)
 		end
+		pintarMios(mio)
 		for m in letras do if not m.Parent then letras[m] = nil end end
 	end
 end)
