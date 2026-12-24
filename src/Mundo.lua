@@ -131,7 +131,7 @@ end
 local function esCamino(i, k) return enCamino(i, k) > 0 end
 local function altura(i, k)
 	if Config.altura then -- la forma la da el mapa; aquí solo se emparejan los PLANOS y se cierran las orillas
-		local h = Config.altura(diagonal(i, k))
+		local h = Config.altura(i, k)
 		for _, p in Config.PLANOS do
 			for c = 1, 2 do
 				local pi, pk = if c == 1 then p[1] else W - 1 - p[1], if c == 1 then p[2] else W - 1 - p[2]

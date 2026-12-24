@@ -21,11 +21,13 @@ for nombre, ruta in archivos:
         codigo = codigo.replace('Config.MAPA = "clasico"', f'Config.MAPA = "{mapa}"')
     partes.append(f"MODULOS.{nombre} = function()\n{codigo}\nend")
 partes.append((aqui / "final.luau").read_text("utf8"))
+if os.environ.get("REVISAR"):
+    partes.append((aqui / "revisar.luau").read_text("utf8"))
 with tempfile.TemporaryDirectory() as t:
     todo = pathlib.Path(t) / "todo.luau"
     todo.write_text("\n".join(partes), "utf8")
     with open(salida, "w", encoding="utf8") as f:
         r = subprocess.run([os.environ.get("LUAU", "luau"), "--codegen", "-O2", str(todo)], stdout=f, stderr=subprocess.PIPE, text=True)
 fin = pathlib.Path(salida).read_text("utf8").splitlines()
-print(r.stderr, fin[-1][:300] if fin else "sin salida")
+print(r.stderr, "\n".join(x[:300] for x in fin if x.startswith("#")) if fin else "sin salida")
 sys.exit(r.returncode)

@@ -242,12 +242,16 @@ Config.TAZON = { fondo = 4.2, orilla = 7.1 } -- radios en bloques, desde el cent
 
 -- Mapa distinto al clásico: se copia encima de lo anterior. Los hormigueros son los mismos, solo cambian de lugar
 if Config.MAPA ~= "clasico" then
-	local M = require(game:GetService("ReplicatedStorage"):WaitForChild("Mapas"):WaitForChild(Config.MAPA))(Config, P)
+	local M = require(game:GetService("ReplicatedStorage"):WaitForChild("Mapas"):WaitForChild(Config.MAPA))
+	-- se llama dos veces: P mide desde el centro y necesita saber antes el ancho
+	Config.ANCHO = M(Config, P).ANCHO
+	M = M(Config, P)
 	assert(Config.ANCHO % 2 == 0, "ANCHO debe ser par")
-	for _, n in { "CONTORNO", "altura", "CAMINOS", "RAMPA_CUEVA", "TIERRA_TUNEL", "FRENTE_NIDO", "PASOS" } do
+	for _, n in { "ANCHO", "NIDO", "CONTORNO", "altura", "CAMINOS", "RAMPA_CUEVA", "TIERRA_TUNEL", "TUNELES_MAPA", "FRENTE_NIDO", "PASOS" } do
 		assert(M[n] ~= nil, "al mapa " .. Config.MAPA .. " le falta " .. n)
 	end
 	for n, v in M do Config[n] = v end
+	Config.NIDO = { i = M.NIDO[1], k = M.NIDO[2] }
 	local di, dk = Config.NIDO.i, Config.NIDO.k
 	local function mover(p) p[1] += di p[2] += dk end
 	for nombre, q in Config.CAMARAS do
@@ -259,11 +263,11 @@ if Config.MAPA ~= "clasico" then
 	local nido = Config.RAMPAS[1]
 	mover(nido.a) mover(nido.b)
 	Config.RAMPAS = { nido, M.RAMPA_CUEVA }
-	-- los dos primeros túneles son del nido; luego el secreto de la cueva a la despensa y los del mapa
+	-- los dos primeros túneles son del nido; luego los del mapa: el primero va de la cueva a la despensa
 	local T = Config.TUNELES
 	for n = 1, 2 do for _, p in ipairs(T[n]) do mover(p) end end
-	Config.TUNELES = { T[1], T[2], M.TIERRA_TUNEL.tunel }
-	for _, t in M.TUNELES_MAPA or {} do table.insert(Config.TUNELES, t) end
+	Config.TUNELES = { T[1], T[2] }
+	for _, t in M.TUNELES_MAPA do table.insert(Config.TUNELES, t) end
 	for _, n in { "camino", "estrecho", "sale" } do Config.TIERRA_FLOJA.tunel[n] = M.TIERRA_TUNEL[n] end
 	local f = M.FRENTE_NIDO
 	for n = 1, 3 do mover(Config.RUTA_SALIDA[n]) mover(Config.RUTA_ATAQUE[n + 1]) end
