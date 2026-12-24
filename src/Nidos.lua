@@ -306,7 +306,16 @@ local function camara(c, mundo, detalles, azar)
 			end
 		else
 			for _, q in { { -1.9, 0.6, 0.5 }, { 0, 0.6, 0 }, { 1.9, 0.6, 0.6 }, { -0.9, 0.6, 1.9 }, { 1, 0.6, 2 }, { -0.9, 1.8, 0.7 }, { 0.9, 1.8, 0.7 }, { 0, 2.9, 0.7 } } do
-				local cf = base * F(q[1], q[2], q[3]) * CFrame.Angles(0, q[1] * 0.4 + q[2], 0)
+				-- la pared y el piso no son parejos: cada semilla se separa de la pared y se apoya en lo que tenga abajo
+				local z, y = q[3], q[2]
+				local pared = workspace:Raycast((base * F(q[1], y + 0.6, -4)).Position, -base.LookVector * (z + 5.4), rayos)
+				if pared then z = math.min(z, pared.Distance - 4 - 1.4) end
+				if y < 1 then
+					local suelo = workspace:Raycast((base * F(q[1], 3, z)).Position, -arriba * 6, rayos)
+					if not suelo then continue end
+					y += suelo.Position.Y - base.Position.Y
+				end
+				local cf = base * F(q[1], y, z) * CFrame.Angles(0, q[1] * 0.4 + q[2], 0)
 				bloque(detalles, "Grano", cf, V(1.7, 1.25, 1.9), if n == 1 then "D09A4E" else "B9794A")
 				bloque(detalles, "Lomo", cf * F(0, 0.66, 0), V(1.1, 0.24, 1.5), if n == 1 then "EBC67C" else "DBA673").CastShadow = false
 			end

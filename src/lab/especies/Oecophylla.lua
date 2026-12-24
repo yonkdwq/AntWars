@@ -163,9 +163,9 @@ return {
 			end,
 			usar = function(A, u, n)
 				local e = A.escala(u)
-				local desde = A.pos(u) + A.mira(u) * 3 * e + Vector3.new(0, 0.3 * e, 0)
+				local dir = A.punteria(u)
+				local desde = A.pos(u) + dir * 3 * e + Vector3.new(0, 0.3 * e, 0)
 				A.sonido("siseo", u, 2.4)
-				local dir = A.mira(u)
 				local vel, grosor = if u.jugador then VELOCIDAD else BOT.vel, if u.jugador then GROSOR else BOT.grosor
 				A.fxPropio(u,"puntada",{a=u.modelo,desde=desde,dir=dir,vel=vel})
 				A.tirar(u, { desde = desde, dir = dir, g = 0, vel = vel, radio = grosor, dura = ALCANCE / vel, color = SEDA, tam = 0.06, rastro = false,
