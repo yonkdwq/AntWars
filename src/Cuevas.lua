@@ -112,45 +112,92 @@ end
 ---------------------------------------------------------------- una función por mapa
 local ESTILOS = {}
 
--- Tres claros: la araña vive entre las raíces de un árbol enorme
+-- Tres claros: la araña vive debajo de un árbol enorme. Sus raíces salen de un nudo en el techo, cruzan la sala y bajan al piso
 function ESTILOS.raices()
-	local RAIZ, RAIZ2, RAIZ3 = hex(0x5E4433), hex(0x77573F), hex(0x4B3529)
+	local RAIZ, RAIZ2, RAIZ3, PUNTA = hex(0xBFA280), hex(0xD0B693), hex(0xA18566), hex(0xDFCCA8)
 	local MUSGO, MUSGO2 = hex(0x4F7038), hex(0x7C9A48)
-	-- raíces que bajan por las paredes y se meten al piso
-	for n, g in { 5, 20, 36, 52, 98, 164, 178, 192, 206, 222 } do
-		enPared("Raiz", g, 11, function(pon, r)
-			local x = 0
-			for i = 0, 5 do
-				local a = 2.6 - i * 0.2
-				pon(V(a, 3.1, a), C(x, 5.5 - i * 2.7, 0.2 - i * 0.55) * A(0.2, 0, x * 0.05 + r:NextNumber(-0.12, 0.12)), if i % 2 == 0 then RAIZ else RAIZ2)
-				x += r:NextNumber(-0.7, 0.7)
+	local LUZ = hex(0xDCE8A4)
+	-- una raíz: cubos que siguen una curva por los puntos { u, v, y }. Sin "y" va pegada al techo
+	local function raiz(puntos, grueso, fin, semilla, op)
+		for s = 1, -1, -2 do
+			local r, q = Random.new(semilla), {}
+			for n, p in puntos do
+				local t = if p[3] then nil else buscar(p[1] * s, p[2] * s, V(0, 30, 0))
+				q[n] = mundo(p[1] * s, p[2] * s, p[3] or (if t then t.Y else -13) - grueso * 0.2)
 			end
-			pon(V(0.9, 0.9, 5), C(x, -9.6, -4.6) * A(0.1, 0.4, 0), RAIZ3)
-			if n % 2 == 0 then pon(V(2, 0.5, 2), C(0, 6.6, -1.6), MUSGO2) end
+			local function curva(x) -- pasa suave por todos los puntos
+				local n = math.clamp(math.floor(x), 1, #q - 1)
+				local t, b, c = x - n, q[n], q[n + 1]
+				local a, d = q[n - 1] or b * 2 - c, q[n + 2] or c * 2 - b
+				return (b * 2 + (c - a) * t + (a * 2 - b * 5 + c * 4 - d) * t ^ 2 + (b * 3 - a - c * 3 + d) * t ^ 3) / 2
+			end
+			local largo = 0
+			for n = 2, #q do largo += (q[n] - q[n - 1]).Magnitude end
+			local total = math.ceil(largo / 5.2)
+			grupo("Raiz", C(), function(pon)
+				local antes = curva(1)
+				for i = 1, total do
+					local va = curva(1 + (#q - 1) * i / total)
+					local g = grueso + (fin - grueso) * i / total + (if i % 2 == 0 then 0.35 else 0)
+					pon(V(g, g * 0.92, (va - antes).Magnitude + g * 0.45), CFrame.lookAt((va + antes) / 2, va) * A(0, 0, r:NextNumber(-0.25, 0.25)), if i % 4 == 0 then RAIZ3 elseif i % 2 == 0 then RAIZ2 else RAIZ, op)
+					antes = va
+				end
+			end)
+		end
+	end
+	-- el nudo de donde salen todas, arriba de la araña
+	enTecho("Nudo", 0, 0.01, function(pon)
+		pon(V(17, 5, 12), C(0, -0.4, 0) * A(0.05, 0, 0.04), RAIZ3)
+		pon(V(11, 6, 9), C(2, -1.4, 1) * A(0.07, 0.5, 0.06), RAIZ)
+	end)
+	-- arcos: se pasa por abajo. Uno frente a la bajada y otro frente al túnel; estos sí chocan
+	local duro = { choca = true }
+	raiz({ { -6.3, -3.5, -39 }, { -5.5, -3.7, -28 }, { -3.8, -4.2, -18 }, { -1.6, -4.7, -15.4 }, { 0.9, -5.1, -18 }, { 2.3, -5.4, -28 }, { 2.7, -5.6, -39 } }, 5, 4.4, 3, duro)
+	raiz({ { -7.4, 1.4, -39 }, { -6.9, 1.7, -29 }, { -5.8, 2.7, -20 }, { -4.6, 3.8, -18 }, { -3.5, 4.8, -21 }, { -2.9, 5.4, -30 }, { -2.7, 5.6, -39 } }, 4.2, 3.6, 4, duro)
+	-- las que cruzan el techo y bajan por la pared
+	raiz({ { 0, 0 }, { -3, -1.4 }, { -6, -2.6 }, { -8.2, -3, -20 }, { -9, -3.1, -27 }, { -9.3, -3.1, -38 } }, 5.4, 3.4, 5)
+	raiz({ { 0, 0 }, { -3.2, 0.9 }, { -6, 0.6 }, { -8, 0.1, -21 }, { -8.5, 0, -37 } }, 4.8, 3, 6)
+	raiz({ { 0, 0 }, { 0.4, -3 }, { 1, -6 }, { 1.2, -7.7, -20 }, { 1.2, -8, -37 } }, 4.6, 3, 7)
+	raiz({ { -1.5, 0.6 }, { -3, 3 }, { -4.4, 5.4 }, { -4.6, 6.9, -22 } }, 3.8, 2.4, 8)
+	-- ramas delgadas que se despegan de las gruesas
+	raiz({ { -3, -1.4 }, { -4.2, -2.6, -15.5 }, { -5, -3.8, -16.5 } }, 2, 1.4, 9)
+	-- dedos al pie de los arcos: van medio enterrados y no chocan
+	raiz({ { -5.9, -3.6, -31.5 }, { -5.1, -3, -35.2 }, { -4, -2.2, -36.4 }, { -3.2, -2, -37.4 } }, 3, 1.4, 10)
+	raiz({ { 2.6, -5.5, -32 }, { 2.3, -4.9, -35.6 }, { 1.7, -4, -36.4 }, { 1.4, -3.3, -37.4 } }, 2.8, 1.4, 11)
+	raiz({ { -7.1, 1.6, -31.5 }, { -6.3, 1.2, -35.2 }, { -5.2, 0.8, -36.4 }, { -4.4, 0.8, -37.4 } }, 2.8, 1.4, 12)
+	-- raicillas que cuelgan del techo, con la punta clara
+	for n = 1, 9 do
+		local a, d = n * 2.4, 2.4 + n % 5 * 1.1
+		enTecho("Raicilla", math.cos(a) * d, math.sin(a) * d * 0.8, function(pon, r)
+			for i = 1, 2 do
+				local l, x, z = r:NextNumber(2.5, 5), i * 2 - 3, r:NextNumber(-1.2, 1.2)
+				pon(V(0.8, l, 0.8), C(x, 0.4 - l / 2, z), if i == 1 then RAIZ3 else RAIZ)
+				pon(V(0.45, 1.6, 0.45), C(x + 0.1, -0.2 - l, z), PUNTA)
+			end
 		end, n)
 	end
-	-- raicillas del techo
-	for n = 1, 13 do
-		local a, d = n * 2.4, 2.2 + n % 5 * 1.3
-		enTecho("Raicilla", math.cos(a) * d, math.sin(a) * d * 0.8, function(pon, r)
+	-- honguitos que alumbran las raíces
+	for n, q in { { -7.6, -3.2 }, { -5.6, 1.2 } } do
+		enPiso("Honguitos", q[1], q[2], function(pon)
 			for i = 1, 3 do
-				local l = r:NextNumber(2.5, 6)
-				pon(V(0.6, l, 0.6), C(i * 1.3 - 2.6, -l / 2 + 0.4, r:NextNumber(-1.2, 1.2)) * A(r:NextNumber(-0.2, 0.2), 0, r:NextNumber(-0.2, 0.2)), if i == 2 then RAIZ3 else RAIZ2)
+				local x, z, h = math.cos(i * 2.1) * 1.3, math.sin(i * 2.1) * 1.3, 1.2 + i * 0.7
+				pon(V(0.5, h + 0.4, 0.5), C(x, h / 2 - 0.2, z), PUNTA)
+				pon(V(1.7, 0.7, 1.7), C(x, h + 0.4, z) * A(0, i, 0), LUZ, { brilla = true, luz = if i == 3 then LUZ else nil, alcance = 34 })
 			end
 		end, n)
 	end
 	-- musgo y tréboles que se colaron
-	for n, q in { { -8, -2.4 }, { -6.2, -5 }, { -9, 0.5 }, { -4.8, -0.6 }, { 0.8, -4.4 }, { -3.4, -3.4 } } do
+	for n, q in { { -8, -2 }, { -5, -1.2 }, { 0.8, -4 }, { -3.6, -3 } } do
 		enPiso("Musgo", q[1], q[2], function(pon, r)
-			for i = 1, 4 do pon(V(r:NextNumber(2.4, 5), 0.35, r:NextNumber(2.4, 5)), C(r:NextNumber(-2.5, 2.5), 0.05 + i * 0.05, r:NextNumber(-2.5, 2.5)) * A(0, i, 0), if i % 2 == 0 then MUSGO else MUSGO2) end
-			for i = 1, 3 do
+			for i = 1, 3 do pon(V(r:NextNumber(2.4, 5), 0.35, r:NextNumber(2.4, 5)), C(r:NextNumber(-2, 2), 0.05 + i * 0.07, r:NextNumber(-2, 2)) * A(0, i, 0), if i % 2 == 0 then MUSGO else MUSGO2) end
+			for i = 1, 2 do
 				local a = i * 2.1 + n
 				pon(V(0.3, 2.2, 0.3), C(math.cos(a) * 1.6, 1, math.sin(a) * 1.6), MUSGO)
 				pon(V(1.7, 0.3, 1.7), C(math.cos(a) * 1.6, 2.2, math.sin(a) * 1.6) * A(0.15, a, 0), MUSGO2)
 			end
 		end, n)
 	end
-	return { capullos = { { -8, -4 }, { -3, -2.6 }, { 3.4, 1.4 } }, telas = { 12, 44, 185, 214 } }
+	return { capullos = { { -7.4, -4 }, { -3, -2.6 }, { 3.4, 1.4 } }, telas = { 12, 44, 185, 214 } }
 end
 
 -- Río seco: a donde se fue el agua. Una poza en medio y piedra que gotea
