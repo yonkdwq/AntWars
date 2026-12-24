@@ -16,8 +16,8 @@ local DESTAPADA = 1.25 -- daño que recibe por atrás y por los lados mientras t
 local function agrietar(A, u, queda)
 	local van = 0
 	for i, k in GRIETAS do if queda <= k then van = i end end
-	if van == u.mem.grietas then return end
-	u.mem.grietas = van
+	if van == u.mem.cuarteada then return end
+	u.mem.cuarteada = van
 	for i = 1, #GRIETAS do A.mostrar(u, "Grieta" .. i, i <= van) end
 end
 
