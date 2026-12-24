@@ -62,9 +62,9 @@ local function texto(props, padre)
 	return crear("TextLabel", base, padre)
 end
 local function barra(pos, tam, ancla, color)
-	local f = redondo(crear("Frame", { Position = pos, Size = tam, AnchorPoint = ancla, BackgroundColor3 = Color3.fromRGB(20, 18, 16), BackgroundTransparency = 0.3, BorderSizePixel = 0 }))
-	local r = redondo(crear("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = color, BorderSizePixel = 0 }, f))
-	local t = texto({ Size = UDim2.fromScale(1, 1), TextSize = 13, ZIndex = 3 }, f)
+	local f = redondo(crear("Frame", { Position = pos, Size = tam, AnchorPoint = ancla, BackgroundColor3 = Color3.fromRGB(20, 18, 16), BackgroundTransparency = 0.45, BorderSizePixel = 0 }), 4)
+	local r = redondo(crear("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = color, BorderSizePixel = 0 }, f), 4)
+	local t = texto({ Size = UDim2.fromScale(1, 1), TextSize = 12, ZIndex = 3 }, f)
 	return r, t, f
 end
 -- 1240 -> "1,240"
@@ -74,9 +74,9 @@ local reinaBarra, reinaTexto, reinaBorde = {}, {}, {}
 for c = 1, 2 do
 	local lado = if c == 1 then -1 else 1
 	local fondo
-	reinaBarra[c], reinaTexto[c], fondo = barra(UDim2.new(0.5, 50 * lado, 0, 8), UDim2.new(0.28, 0, 0, 28), Vector2.new(if c == 1 then 1 else 0, 0), Config.COLONIAS[c].brillo:Lerp(Color3.new(0, 0, 0), 0.35))
+	reinaBarra[c], reinaTexto[c], fondo = barra(UDim2.new(0.5, 50 * lado, 0, 8), UDim2.new(0.22, 0, 0, 20), Vector2.new(if c == 1 then 1 else 0, 0), Config.COLONIAS[c].brillo:Lerp(Color3.new(0, 0, 0), 0.35))
 	reinaTexto[c].TextScaled = true
-	crear("UITextSizeConstraint", { MaxTextSize = 15 }, reinaTexto[c])
+	crear("UITextSizeConstraint", { MaxTextSize = 12 }, reinaTexto[c])
 	reinaBorde[c] = crear("UIStroke", { Color = Color3.fromRGB(255, 70, 55), Thickness = 3, Transparency = 1 }, fondo)
 end
 -- mi reina parpadea un momento cada vez que le bajan la vida
@@ -89,7 +89,7 @@ for c = 1, 2 do
 		reinaAntes[c] = v
 	end)
 end
-local reloj = texto({ Position = UDim2.new(0.5, 0, 0, 8), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(90, 26), TextSize = 20 })
+local reloj = texto({ Position = UDim2.new(0.5, 0, 0, 8), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(90, 20), TextSize = 18 })
 
 if yo:GetAttribute("Pruebas") then -- LAB: ahí no hay partida
 	reloj.Visible = false
@@ -97,11 +97,11 @@ if yo:GetAttribute("Pruebas") then -- LAB: ahí no hay partida
 end
 
 local VERDE, AMARILLO, ROJO = Color3.fromRGB(85, 175, 75), Color3.fromRGB(220, 170, 45), Color3.fromRGB(215, 60, 50)
-local vidaBarra, vidaTexto, vidaFondo = barra(UDim2.new(0.5, 0, 1, -14), UDim2.new(0.42, 0, 0, 34), Vector2.new(0.5, 1), VERDE)
-vidaTexto.TextSize = 20
+local vidaBarra, vidaTexto, vidaFondo = barra(UDim2.new(0.5, 0, 1, -14), UDim2.new(0.34, 0, 0, 26), Vector2.new(0.5, 1), VERDE)
+vidaTexto.TextSize = 16
 local vidaCura = crear("UIStroke", { Color = Color3.fromRGB(130, 255, 120), Thickness = 3, Transparency = 1 }, vidaFondo)
-local adnBarra, adnTexto, adnFondo = barra(UDim2.new(0.5, 0, 1, -54), UDim2.new(0.42, 0, 0, 20), Vector2.new(0.5, 1), Color3.fromRGB(150, 95, 210))
-for _, f in { vidaFondo, adnFondo } do crear("UISizeConstraint", { MinSize = Vector2.new(190, 0), MaxSize = Vector2.new(360, math.huge) }, f) end
+local adnBarra, adnTexto, adnFondo = barra(UDim2.new(0.5, 0, 1, -44), UDim2.new(0.34, 0, 0, 15), Vector2.new(0.5, 1), Color3.fromRGB(150, 95, 210))
+for _, f in { vidaFondo, adnFondo } do crear("UISizeConstraint", { MinSize = Vector2.new(190, 0), MaxSize = Vector2.new(300, math.huge) }, f) end
 -- el ADN lleva decimales por dentro, pero en pantalla solo se ven enteros (hacia abajo: si dice 2, ya tienes 2).
 -- Al completar uno, sube un "+1" chiquito junto a su barra
 local adnAntes = yo:GetAttribute("ADN") or 0
@@ -126,19 +126,20 @@ do
 		table.insert(orillas, f)
 	end
 end
-local formaTexto = texto({ Position = UDim2.new(0.5, 0, 1, -76), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(300, 24), TextSize = 20 })
+local formaTexto = texto({ Position = UDim2.new(0.5, 0, 1, -62), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(300, 18), TextSize = 14 })
 local function especieCorta()
 	for _, x in Config.JUGABLES do if x.id == yo:GetAttribute("Especie") then return x.corto:upper() .. "  ·  " end end
 	return nil
 end
 local tierraTexto = texto({ Position = UDim2.new(0.5, 162, 1, -16), AnchorPoint = Vector2.new(0, 1), Size = UDim2.fromOffset(120, 22), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(225, 180, 130) })
 tierraTexto.Visible = Config.EXCAVAR
-local botonEvo = redondo(crear("TextButton", { Name = "Evolucionar", Position = UDim2.new(0.5, 0, 1, -106), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(260, 40),
+local botonEvo = redondo(crear("TextButton", { Name = "Evolucionar", Position = UDim2.new(0.5, 0, 1, -88), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(260, 40),
 	BackgroundColor3 = Color3.fromRGB(150, 95, 210), TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 18, Visible = false }))
 local brilloEvo = crear("UIStroke", { Color = Color3.fromRGB(255, 225, 130), Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, botonEvo)
 local ayuda = texto({ Position = UDim2.new(0, 14, 1, -14), AnchorPoint = Vector2.new(0, 1), Size = UDim2.fromOffset(300, 90), TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Bottom,
 	Text = (if Config.EXCAVAR then "Clic o Q: morder hacia el frente; si no hay enemigo, cavar\nR: poner tierra" else "Clic o Q: morder hacia el frente") .. "\nT: evolucionar  ·  H: ayuda\nCamina contra un muro para trepar", Font = Enum.Font.GothamMedium })
-local avisos = crear("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0.5, 0, 0, 70), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(600, 200) })
+task.delay(45, function() TweenService:Create(ayuda, TweenInfo.new(1), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play() end) -- luego queda la tarjeta de la tecla H
+local avisos = crear("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0.5, 0, 0, 40), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(600, 200) })
 crear("UIListLayout", { HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 2) }, avisos)
 
 local motivo = texto({ Name = "Motivo", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(0, -8, 0, 0), Size = UDim2.fromOffset(170, 20), Text = "", TextSize = 12, Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = Color3.fromRGB(215, 190, 245), TextTransparency = 1 }, adnFondo)
@@ -161,10 +162,10 @@ R.Aviso.OnClientEvent:Connect(function(t, color)
 		if vez == motivoVez then TweenService:Create(motivo, TweenInfo.new(0.4), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play() end
 		return
 	end
-	local l = texto({ Size = UDim2.new(1, 0, 0, if soloTactil then 18 else 24), Text = t, TextColor3 = color, TextSize = if soloTactil then 13 else 18 }, avisos)
+	local l = texto({ Size = UDim2.new(1, 0, 0, if soloTactil then 18 else 20), Text = t, TextColor3 = color, TextSize = if soloTactil then 13 else 15 }, avisos)
 	local filas = {}
 	for _, h in avisos:GetChildren() do if h:IsA("TextLabel") then table.insert(filas, h) end end
-	if #filas > (if soloTactil then 2 else 5) then filas[1]:Destroy() end
+	if #filas > (if soloTactil then 2 else 3) then filas[1]:Destroy() end
 	task.wait(3)
 	TweenService:Create(l, TweenInfo.new(0.6), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
 	task.wait(0.6)

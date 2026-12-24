@@ -164,7 +164,7 @@ I.__newindex = function(p, k, v)
 		end
 		return
 	end
-	if k == "Position" then
+	if k == "Position" and p.d.CFrame then -- los Attachment no traen CFrame
 		local c = p.d.CFrame
 		k, v = "CFrame", cf(v, c.x, c.y, c.z)
 	end

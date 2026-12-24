@@ -41,6 +41,8 @@ local function ayuda(gui, tactil)
 	linea("Ganas al matar a la reina enemiga", true)
 	linea("Formas de juntar ADN", true)
 	linea("•  Muerde pulgones y escarabajos\n•  Pelea: cada golpe suma, aunque otro remate\n•  Defiende: matar cerca de tu reina da extra\n•  Daña a la reina enemiga")
+	linea("Tu hormiga", true)
+	linea("•  Al evolucionar ganas la habilidad de tu especie\n•  Al morir puedes cambiar de especie\n•  Caben 3 iguales por colonia")
 	linea("Trucos", true)
 	linea("•  Muerde por la espalda: haces más daño\n•  Siendo chica le pegas más fuerte a las grandes\n•  El pasto alto te esconde hasta que muerdas\n•  Sigue los hongos que brillan: dorado, montaña con escarabajos; verde, tronco con acorazados; azul, cueva de la araña\n•  Mata a la araña y muerde la tierra clara de la cueva: abre un túnel al nido enemigo. La Supermajor no cabe\n•  En tu nido te curas, si llevas 5 segundos sin que te peguen\n•  Si mueres pierdes tu forma, pero no tu ADN, y solo te regresan la cuarta parte de lo gastado")
 	linea(if tactil then "Toca ? para cerrar" else "H o ? para cerrar")
@@ -103,6 +105,15 @@ function Tutorial.iniciar(jugador, gui)
 			listo = function() return forma() > 1 or (jugador:GetAttribute("ADN") or 0) >= costo() end },
 		{ t = function() return if tactil then "¡Ya puedes crecer! Toca EVOLUCIONAR" else "¡Ya puedes crecer! Presiona T" end,
 			listo = function() return forma() > 1 end },
+		{ t = function()
+				local quien = Config.JUGABLES[1]
+				for _, j in Config.JUGABLES do if j.id == jugador:GetAttribute("Especie") then quien = j end end
+				return (if tactil then "Toca el botón redondo: tu habilidad\n" else "Presiona E: tu habilidad\n") .. quien.hace
+			end,
+			dura = 40,
+			listo = function() return (jugador:GetAttribute("LabEspera1") or 0) > workspace:GetServerTimeNow() end },
+		{ t = function() return "Cuando mueras puedes escoger otra hormiga: hay " .. #Config.JUGABLES .. " y cada una pelea distinto" end,
+			dura = 9, listo = function() return false end },
 		{ t = function() return "Entra al nido enemigo y muerde a su reina" end,
 			dura = 20, -- ya la leíste: no se queda estorbando toda la partida
 			listo = function()

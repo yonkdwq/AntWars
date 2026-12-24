@@ -5,6 +5,7 @@ local L = game:GetService("Lighting")
 local Config = require(RS:WaitForChild("Config"))
 local C = Config.CIELO
 local D, N = C.deDia, C.deNoche
+local ralo = if Config.CONTORNO then C.bosque else 1
 
 local function pasar(x, a, b)
 	local t = math.clamp((x - a) / (b - a), 0, 1)
@@ -28,10 +29,15 @@ local function suavizar(l)
 	l.Range *= 1.3
 	l.Color = l.Color:Lerp(Color3.fromRGB(255, 238, 214), 0.6)
 end
+local rayos = {}
+local function ver(l)
+	suavizar(l)
+	if l.Name == "RayoDeSol" then table.insert(rayos, l) end
+end
 local function vigilar(mapa)
 	if mapa.Name ~= "Mapa" then return end
-	mapa.DescendantAdded:Connect(suavizar)
-	for _, l in mapa:GetDescendants() do suavizar(l) end
+	mapa.DescendantAdded:Connect(ver)
+	for _, l in mapa:GetDescendants() do ver(l) end
 end
 workspace.ChildAdded:Connect(vigilar)
 if workspace:FindFirstChild("Mapa") then vigilar(workspace.Mapa) end
@@ -78,11 +84,12 @@ while true do
 	L.ClockTime = entre("hora") % 24
 	L.Brightness = entre("sol")
 	L.Ambient, L.OutdoorAmbient = C.adentro, D.afuera:Lerp(N.afuera, n)
-	aire.Density, aire.Haze, aire.Offset, aire.Glare = entre("niebla") * (0.7 + 0.3 * suave), entre("bruma") * (0.5 + 0.5 * suave), 0, 0
+	aire.Density, aire.Haze, aire.Offset, aire.Glare = entre("niebla") * ralo * (0.7 + 0.3 * suave), entre("bruma") * ralo * (0.5 + 0.5 * suave), 0, 0
 	aire.Color, aire.Decay = D.aire:Lerp(N.aire, n), D.fondo:Lerp(N.fondo, n)
 	aire.Parent = if bajoTierra then nil else L
 	-- al ir saliendo la niebla se acerca en la parte alta de la rampa, nunca en las salas; al entrar se aleja poco a poco
 	L.FogColor, L.FogStart, L.FogEnd = D.lejos:Lerp(N.lejos, n), C.limpio * (1 - pasar(y, -17, -5)) * (1 - suave), C.tapado
+	for _, r in rayos do for _, b in r:GetChildren() do if b:IsA("Beam") then b.Brightness = 1 - n end end end -- de noche no hay rayo de sol
 	local cerca, menor
 	for p, boca in telones do
 		p.Color, p.Transparency = L.FogColor, 1

@@ -128,16 +128,14 @@ return function(Config, P)
 	end
 	-- piezas de Bosque.lua: { pieza, u, v, hacia dónde corre (du, dv), tamaño, semilla }. Se repiten giradas
 	local BOSQUE = {
-		{ "RaizTunel", 5.9, 9.7, 1, 1.2, 1, 4 }, -- costillas de raíz en medio del cauce: medio túnel que no tapa
-		{ "RaizArco", 18.6, 1.1, 1, -0.2, 1.15, 2 }, -- puerta del camino de en medio
-		{ "PiedraMusgo", 17.6, 18.5, 1, 0, 1, 3 }, { "PiedraMusgo", 13, 10.2, 0, 1, 0.8, 6 }, { "PiedraMusgo", 6, 1.4, 1, 1, 1, 9 }, -- cobertura del cauce y del vado
-		{ "Pina", 9.5, -12.2, 1, 0.3, 1, 1 }, { "Bellota", 22.6, -10.2, 1, 1, 1, 2 }, { "Ramita", 15, -14.5, 1, 1, 1, 5 }, { "Bellota", 8.5, -2.4, 1, 0, 1, 7 },
-		{ "RaizSuelo", 21, 5.6, 1, -1, 1, 3 }, { "RaizSuelo", 14, -5.6, 1, -0.3, 1, 8 },
+		-- el centro, el cauce y las entradas de la araña van despejados: la cobertura queda a los lados
+		{ "PiedraMusgo", 17.6, 18.5, 1, 0, 1, 3 }, { "Bellota", 22.6, -10.2, 1, 1, 1, 2 },
+		{ "RaizSuelo", 21, 5.6, 1, -1, 1, 3 },
 		-- atrás de los troncos y junto a los nidos: refugio, no terreno vacío
 		{ "HojaEnrollada", 7.5, -21.2, 1, 0.15, 1.1, 3 }, { "HojaEnrollada", 28.5, 11.6, 1, -0.6, 1.1, 5 }, { "PiedraMusgo", -2, 21.8, 1, 1, 1, 7 }, { "Pina", 17.5, -18.6, 1, 0.5, 1, 4 },
-		{ "HojaSeca", 11, 0, 1, 2, 1.2, 1 }, { "HojaSeca", 16, 9, 1, 0, 1, 2 }, { "HojaSeca", 3, -9, 1, 1, 1.2, 3 }, { "HojaSeca", 19, -5, 0, 1, 1.1, 5 }, { "HojaSeca", 13, 17.5, 2, 1, 1, 6 },
+		{ "HojaSeca", 16, 9, 1, 0, 1, 2 }, { "HojaSeca", 3, -9, 1, 1, 1.2, 3 }, { "HojaSeca", 13, 17.5, 2, 1, 1, 6 },
 		{ "Musgo", 16, 5.5, 1, 0, 1.6, 1 }, { "Musgo", 21, -4.5, 1, 1, 1.6, 2 }, { "Musgo", 5, 13.2, 1, 1, 1.4, 3 }, { "Musgo", 11.5, -20, 0, 1, 1.5, 4 },
-		{ "Hierba", 7, 5.2, 1, 0, 1, 1 }, { "Hierba", 17, 7, 1, 1, 1, 2 }, { "Hierba", 19, -11.5, 1, 1, 1, 3 }, { "Hierba", 10, -20, 1, 1, 1, 4 }, { "Hierba", 23, 7.4, 1, 0, 1, 5 },
+		{ "Hierba", 17, 7, 1, 1, 1, 2 }, { "Hierba", 19, -11.5, 1, 1, 1, 3 }, { "Hierba", 10, -20, 1, 1, 1, 4 }, { "Hierba", 23, 7.4, 1, 0, 1, 5 },
 		{ "Hongos", 22.5, -8.5, 1, 1, 1, 2 }, { "Hongos", 3, 21.5, 1, 0, 1, 3 },
 		-- en la orilla, sobre las lomas
 		{ "Helecho", 27, 21.5, 1, 0, 1.2, 1 }, { "Helecho", 18, 30, 1, 1, 1.3, 2 }, { "Helecho", 8, 30.5, 0, 1, 1.2, 3 }, { "Helecho", 9, -27.5, 1, 1, 1.2, 4 }, { "Helecho", 21, -23.6, 1, 0, 1.2, 5 }, { "Helecho", 40, 4, 1, 0, 1.2, 6 },
@@ -172,7 +170,7 @@ return function(Config, P)
 		return e
 	end
 	local ENTRADAS = {
-		entrada(-12.3, 8, 10, -1, { cueva = true, ancho = 25 }),
+		entrada(-12.3, 8, 10, -1, { cueva = true, ancho = 25, tam = 0.55 }),
 		entrada(-5.4, 16.5, 1, 0, { ancho = 31 }), entrada(5.4, 16.5, -1, 0, { ancho = 31 }), -- tronco: afuera de sus paredes, para que los hongos no estorben al entrar
 		entrada(22.5, 18.4, -4.8, 6.4, { ancho = 19 }), -- galería
 	}
@@ -186,11 +184,11 @@ return function(Config, P)
 	local PIEZAS = {}
 	for _, p in {
 		{ "TroncoHueco", TRONCO[1], TRONCO[2], 45 },
-		{ "PiedraEscalable", -11.5, 1.6, 75 }, -- corta la recta de nido a nido
-		{ "PastoAlto", -23, 13.5, 0 }, { "PastoAlto", 14.2, 7.4, 80 }, -- junto a la vereda, y adentro de la curva del río
+		{ "PiedraEscalable", -10.5, -7.6, 75, 0.7 }, -- a un lado del camino, lejos de la entrada de la araña
+		{ "PastoAlto", -23, 13.5, 0 }, -- junto a la vereda
 	} do
 		local q = P(p[2], p[3])
-		table.insert(PIEZAS, { p[1], q[1], q[2], p[4] })
+		table.insert(PIEZAS, { p[1], q[1], q[2], p[4], tam = p[5] })
 	end
 	-- la mitad de los pulgones vive en lo que queda de humedad del cauce
 	local PULGONES = { P(13, 15, 1), P(18, 14.5, 1), P(-14, 19.5, 0), P(-6, 21.5, 0), P(-26, 13, 0), P(-6, 10.5, 0) }
@@ -214,6 +212,7 @@ return function(Config, P)
 		CAMINOS = { { puntos = medio, medio = CAMINO } },
 		RAMPA_CUEVA = RAMPA_CUEVA, TUNELES_MAPA = TUNELES_MAPA, TIERRA_TUNEL = TIERRA_TUNEL,
 		PLANOS = PLANOS, VEREDAS = VEREDAS, ENTRADAS = ENTRADAS, DESVIOS = DESVIOS, colorDesvio = colorDesvio,
+		MUERTAS = { { 9, 5, "Solenopsis", 40 }, { -7, -2.5, "Pheidole", 200 }, { 16, -14.5, "Atta", 110 }, { -17, 14.5, "Oecophylla", 300 }, { 3, -10, "Paraponera", 15 } }, -- { u, v, especie, giro }
 		PIEZAS = PIEZAS, BOSQUE = BOSQUE, PULGONES = PULGONES, PULGON_TRONCO = PULGON_TRONCO,
 		ESCARABAJOS = ESCARABAJOS, ACORAZADOS = ACORAZADOS, LUCES_NEUTRALES = LUCES_NEUTRALES, PASOS = PASOS,
 	}

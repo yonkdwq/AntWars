@@ -10,12 +10,13 @@ Config.CIELO = {
 	deNoche = { lejos = Color3.fromRGB(26, 40, 84), hora = 24, sol = 1.3, afuera = Color3.fromRGB(112, 126, 170), niebla = 0.42, bruma = 2.3, aire = Color3.fromRGB(98, 108, 138), fondo = Color3.fromRGB(70, 80, 112), tinte = Color3.fromRGB(240, 243, 255) },
 	adentro = Color3.fromRGB(158, 148, 138), -- luz pareja de nidos y cuevas; no cambia de noche
 	limpio = 75, tapado = 215, -- bajo tierra: a cuántos studs empieza la niebla y a cuántos ya no se ve nada
+	bosque = 0.6, -- en los mapas de bosque hay esta parte de la niebla: son más grandes y hay que ver quién viene
 	focos = 0.45, -- cuánto alumbran los hongos: más alto hace manchas
 }
 Config.HORMIGAS_POR_COLONIA = 10 -- personas y bots juntos: los bots rellenan lo que falte
 -- cómo piensan los bots
 Config.BOT = {
-	vista = 28, ayuda = 38, -- studs a los que nota a una enemiga, y a una que ya está peleando
+	vista = 40, ayuda = 58, -- studs a los que nota a una enemiga, y a una que ya está peleando
 	herida = 0.35, sana = 0.85, -- con menos de esta vida se regresa a curarse; con esta otra vuelve a salir
 	asalto = 0.6, -- cuántas van directo por la reina: no se quedan a pelear en medio
 	defensoras = 4, -- cuántas regresan si muerden a su reina
@@ -24,6 +25,9 @@ Config.BOT = {
 	reina = 0.25, apoyo = 0.6, -- parte de su daño que le hacen a la reina: solas, y con una persona de su colonia cerca
 	renace = 6, -- segundos extra que tarda en volver: da tiempo a que un ataque sirva de algo
 	habilidad = 0.7, -- parte del daño de sus habilidades
+	miedo = 1.7, -- cuántas veces más fuerte tiene que ser el grupo enemigo para que se eche para atrás
+	escolta = 2, -- cuántas acompañan a cada persona de su colonia cuando anda fuera del nido
+	presa = 45, -- studs a los que se desvía por un pulgón o un escarabajo si no hay pelea
 	cansancio = 7, -- segundos persiguiendo a alguien sin morderla antes de dejarla ir
 }
 -- presas. Cada una vive en su zona: si te alejas, deja de seguirte y regresa
@@ -125,7 +129,7 @@ Config.MARCAS = { rival = Color3.fromRGB(255, 138, 0), aliada = Color3.fromRGB(6
 -- Qué mapa se juega. "clasico" es el que está escrito en este archivo. Cualquier otro nombre es un ModuleScript
 -- de ReplicatedStorage.Mapas (en GitHub, src/mapas/) que cambia solo lo suyo. Ver src/mapas/LEEME.md
 Config.MAPA = "clasico"
-Config.MAPAS = { { "clasico", "El de siempre" }, { "TresClaros", "Tres claros" }, { "RioSeco", "Río seco" }, { "TroncoCaido", "Tronco caído" } }
+Config.MAPAS = { { "clasico", "El de siempre" }, { "TresClaros", "Tres claros" }, { "RioSeco", "Río seco" }, { "TroncoCaido", "Tronco caído" }, { "Desierto", "Desierto" } }
 -- El mapa se decide una sola vez, al arrancar el servidor. Quien creó el juego lo cambia con el botón MAPA
 -- (CambioMapa.lua), que manda a todos a un servidor nuevo: ese servidor lee aquí cuál le toca.
 -- En Studio también se escoge palomeando una casilla de ReplicatedStorage.ElegirMapa

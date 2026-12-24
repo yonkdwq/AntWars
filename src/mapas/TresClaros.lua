@@ -78,7 +78,7 @@ return function(Config, P)
 		return { nombre, p[1], p[2], giro, tam = tam, solo = unica }
 	end
 	local cueva = entrada(-12.3, -8, 10, 1)
-	cueva.cueva = true
+	cueva.cueva, cueva.tam = true, 0.55
 	return {
 		ANCHO = ANCHO,
 		NIDO = { 0, 0 },
@@ -105,7 +105,7 @@ return function(Config, P)
 		FRENTE_NIDO = P(-20.5, 0),
 
 		-- la cueva de hoy, sin cambios; solo se alarga el túnel secreto porque los nidos quedan más lejos
-		RAMPA_CUEVA = { a = P(-2, -6.9, 6), b = P(-12.6, -8, 0), medio = 2, alto = 3.8, hondo = 3 },
+		RAMPA_CUEVA = { a = P(-2, -6.9, 6), b = P(-12.6, -8, 0), medio = 2, alto = 3.8, hondo = 3, loma = 1.9 }, -- loma baja: no tapa el centro
 		TUNELES_MAPA = { { P(-5, 5, 4.8), P(-14, 9.5, 4.8), P(-29.7, 10, 4.8), P(-35.2, 8.6, 4.8), radio = 1.5 } },
 		TIERRA_TUNEL = { camino = { P(-6.4, 5.7), P(-14, 9.5), P(-29.7, 10), P(-34.1, 8.9) }, estrecho = P(-31.2, 9.9), sale = P(-35.2, 8.6) },
 		ENTRADAS = { cueva, solo(entrada(-6, -17, 1, 0)), solo(entrada(6, -17, -1, 0)) },
@@ -118,7 +118,7 @@ return function(Config, P)
 			pieza("TroncoHueco", 0, -17, 45, 1, true), -- la ruta del charco pasa por dentro
 			pieza("TroncoHueco", 0, 9.3, -45, Vector3.new(1.2, 0.62, 0.48)), -- tronco corto: atajo del Sol a cada claro
 			pieza("PiedraEscalable", 0, 0, 34, 0.7, true), -- las piedras cortan la línea de tiro del camino directo
-			pieza("PiedraEscalable", -13.5, 0.8, 34, 0.5),
+			pieza("PiedraEscalable", -13.5, 2.6, 34, 0.45), -- a un lado: deja ver de nido a nido
 			pieza("PastoAlto", -17, -24, 0), pieza("PastoAlto", -9, 31, 0),
 		},
 		-- ninguno atrás de un nido: ahí se juntaba ADN sin riesgo
@@ -133,6 +133,7 @@ return function(Config, P)
 			{ P(-17.5, 12), P(-10, 15.8), P(0, 17), P(10, 16), P(17.5, 14.3), P(22.5, 8), peso = 2 },
 			{ P(-22.5, -8), P(-17.5, -14.3), P(-10, -16.6), P(0, -17), P(10, -16.6), P(17.5, -12), peso = 2 },
 		},
+		MUERTAS = { { 7, 4.5, "Atta", 40 }, { -8, -4.5, "Solenopsis", 200 }, { 18, -14, "Oecophylla", 110 }, { -6, 22, "Pheidole", 300 }, { 13, 24, "Polyrhachis", 15 } }, -- { u, v, especie, giro }
 		LIBRES = { { 0, 0, 11 }, { -12.7, 9.5, 5 }, { 0, 9.3, 5 }, { 0, 17, 5 }, { 10, 16, 4 }, { -10, 15.8, 4 } },
 
 		AGUA = { { u = CHARCO[1], v = CHARCO[2], ru = CHARCO.ru, rv = CHARCO.rv, nivel = -0.2 } },
@@ -140,8 +141,8 @@ return function(Config, P)
 		-- piezas de Bosque.lua: { pieza, u, v, giro en grados, tamaño, semilla }. Se repiten giradas
 		BOSQUE = {
 			{ "RayoDeSol", 0, 0, 0, 1.2, 1, solo = true },
-			{ "RaizTunel", -12.7, 9.5, 73, 1.12, 1 }, { "RaizSuelo", -21, 9.5, 69, 1, 2 }, { "RaizSuelo", -19, -16.5, 109, 1, 3 },
-			{ "PiedraMusgo", -6, 5.4, 57, 1, 1 }, { "Bellota", -9, -19, 29, 1.2, 1 }, { "Pina", -16.5, 29.5, 115, 1.2, 1 }, { "Bellota", 9, 27, 52, 1.2, 1 },
+			{ "RaizTunel", -12.7, 9.5, 73, 1.12, 1 }, { "RaizSuelo", -19, -16.5, 109, 1, 3 },
+			{ "Bellota", -9, -19, 29, 1.2, 1 }, { "Pina", -16.5, 29.5, 115, 1.2, 1 }, { "Bellota", 9, 27, 52, 1.2, 1 },
 			{ "Ramita", -21, -9.5, 23, 1, 1 }, { "HojaEnrollada", -13.5, 23.5, 52, 1, 2 }, { "PiedraMusgo", 5, -29, 29, 1.1, 2 }, { "Pina", -8, -29, 57, 1.2, 1 },
 		},
 	}

@@ -200,7 +200,7 @@ function A.presa(u) return valor(u, "paralizada") or valor(u, "aturdida") or val
 local function aplicarPaso(u)
 	if not u.raiz.Parent then return end
 	if u.reina then return end
-	local v = u.f.velocidad * (u.paso or 1) * (1 + math.max(valor(u, "rapida") or 0, valor(u, "cazando") or 0)) * (1 - math.min(0.9, valor(u, "lenta") or 0)) * (1 - (valor(u, "pesada") or 0))
+	local v = u.f.velocidad * (u.paso or 1) * (1 + math.max(valor(u, "rapida") or 0, valor(u, "cazando") or 0)) * (1 - math.min(0.9, valor(u, "lenta") or 0)) * (1 - (valor(u, "pesada") or 0)) * (if u.mojada then 0.8 else 1)
 	v = valor(u, "rodando") or v
 	if A.presa(u) or valor(u, "plantada") then v = 0 end
 	u.hum.WalkSpeed = v
@@ -1295,6 +1295,23 @@ local function pedir(jugador, que, v)
 end
 
 ---------------------------------------------------------------- reloj del laboratorio
+-- en el charco se camina más lento y se salpica
+local function mojar(u)
+	local p, en = u.raiz.Position / Config.BLOQUE, false
+	local a, b = (p.X + p.Z) / math.sqrt(2), (p.X - p.Z) / math.sqrt(2)
+	for _, w in Config.AGUA do
+		if ((a - w.u) / w.ru) ^ 2 + ((b - w.v) / w.rv) ^ 2 < 1 and p.Y > w.nivel - 1.5 and p.Y < w.nivel + 0.9 * (u.f.escala or 1) then en = true end
+	end
+	if en ~= (u.mojada or false) then
+		u.mojada = en
+		aplicarPaso(u)
+	end
+	local v = u.raiz.AssemblyLinearVelocity
+	if en and Vector2.new(v.X, v.Z).Magnitude > 6 and ahora() > (u.salpica or 0) then
+		u.salpica = ahora() + 0.35
+		Fx:FireAllClients("estallido", { pos = Vector3.new(u.raiz.Position.X, Config.AGUA[1].nivel * Config.BLOQUE + 0.6, u.raiz.Position.Z), n = 4, color = Color3.fromRGB(168, 208, 198), fuerza = 9, tam = 0.6, dura = 0.45 })
+	end
+end
 local function latido()
 	for _, u in table.clone(P.unidades) do
 		if not u.lab or not A.viva(u) then continue end
@@ -1314,6 +1331,7 @@ local function latido()
 		end
 		if not A.viva(u) then continue end
 		rastrear(u)
+		if Config.AGUA then mojar(u) end
 		if cambio then anunciar(u) end
 		if u.zafe and not u.jugador then zafar(u, AJUSTES.clicsBot * 0.1) end
 		-- las bots heridas también saben picar la gota que les ofrecen
@@ -1376,6 +1394,34 @@ function Lab.iniciar(puente)
 		if ok then m.Name = x.id else warn("LAB figura " .. x.id .. ": " .. tostring(m)) end
 	end
 	figuras.Parent = RS
+	-- hormigas muertas de adorno: las mismas figuras, patas arriba y sin color. Pocas, y no chocan
+	for n, d in Config.MUERTAS or {} do
+		local ok, m = pcall(Vestidor.figura, Especies[d[3]], 2 + n % 2, 1, CFrame.new(), workspace.Mapa, Color3.fromRGB(70, 58, 50))
+		if not ok then warn("LAB muerta: " .. tostring(m)) continue end
+		m.Name = "Muerta"
+		for _, p in m:GetDescendants() do
+			if p:IsA("BasePart") then
+				p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+				p.Color = p.Color:Lerp(Color3.fromRGB(58, 48, 42), 0.6)
+				if p.Material == Enum.Material.Neon then p.Material = Enum.Material.SmoothPlastic end
+			elseif p:IsA("Light") or p:IsA("ParticleEmitter") or p:IsA("Highlight") or p:IsA("Script") then
+				p:Destroy()
+			end
+		end
+		local q = Vector3.new(d[1] + d[2], 0, d[1] - d[2]) / math.sqrt(2) * Config.BLOQUE
+		local pie = workspace:Raycast(q + Vector3.new(0, 90, 0), Vector3.new(0, -140, 0), P.rayoSuelo)
+		m:PivotTo(CFrame.Angles(0, math.rad(d[4]), 0) * CFrame.Angles(0, 0, math.rad(168)))
+		local centro = m:GetBoundingBox()
+		-- la caja viene girada con la pieza principal: el alto real se mide pieza por pieza
+		local bajo = math.huge
+		for _, p in m:GetDescendants() do
+			if p:IsA("BasePart") and p.Transparency < 1 then
+				local s, c = p.Size / 2, p.CFrame
+				bajo = math.min(bajo, p.Position.Y - math.abs(c.RightVector.Y) * s.X - math.abs(c.UpVector.Y) * s.Y - math.abs(c.LookVector.Y) * s.Z)
+			end
+		end
+		if pie then m:PivotTo(m:GetPivot() + pie.Position - Vector3.new(centro.X, bajo + 0.3, centro.Z)) else m:Destroy() end
+	end
 	Pide.OnServerEvent:Connect(pedir)
 	RS.Remotos.Morder.OnServerEvent:Connect(function(jugador)
 		local u = jugador.Character and P.unidades[jugador.Character]

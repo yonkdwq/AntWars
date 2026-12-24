@@ -99,6 +99,7 @@ local function rellenar(padre, nombre, nido, puntos, T, vida, claro, oscuro)
 	g.total = #g.cubos
 	carpeta.Parent = padre
 	grupos[nombre] = g
+	return g
 end
 local function piso(p)
 	local t = workspace:Raycast(p, V(0, -30, 0), rayo)
@@ -212,7 +213,15 @@ function Tierra.armar(jugadoras)
 		filtro.Transparency, filtro.CanQuery, filtro.CastShadow = 1, false, false
 		filtro.CollisionGroup = "Estrecho"
 		table.insert(estrechos, suelo)
-		rellenar(floja, "tunel" .. c, c, ruta, T.tunel, T.tunel.vida, CLARA, SECA)
+		-- el relleno termina a ras de las rocas: desde el nido se ve la tapa de piedra y, en su hueco, la tierra
+		local hacia = plano(luego - e).Unit
+		ruta[#ruta] = e + hacia * 0.5
+		local g = rellenar(floja, "tunel" .. c, c, ruta, T.tunel, T.tunel.vida, CLARA, SECA)
+		for n = 1, 9 do -- terrones que se colaron por el hueco. Se van cuando el túnel se abre
+			local t = azar:NextNumber(0.9, 2.2)
+			local q = piso(m * V(azar:NextNumber(-5.5, 5.5), 4, -4 - n % 3 * 1.3))
+			pieza(g.carpeta, "Terron", CFrame.new(q + V(0, t * 0.25, 0)) * CFrame.Angles(0, n, 0), V(t, t * 0.7, t), CLARA:Lerp(SECA, azar:NextNumber()), false)
+		end
 	end
 	for _, p in duros do p.CanCollide, p.CanQuery, p.Parent = true, true, rocas end
 	floja.Parent = mundo

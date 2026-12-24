@@ -137,6 +137,8 @@ local function alMorir(u)
 			else
 				darADN(quien.jugador, Config.ADN_ASISTENCIA, "asistencia")
 			end
+		elseif quien.tipo == "bot" and not quien.muerta and os.clock() - cuando < 15 then -- las bots también juntan, para crecer
+			quien.adn = (quien.adn or 0) + (if quien == u.ultimo then valor else Config.ADN_ASISTENCIA)
 		end
 	end
 	if u.tipo == "jugador" and u.ultimo and not u.prueba then
@@ -179,6 +181,7 @@ local function alDanar(atacante, victima, cantidad, opc)
 		atacante.vistaHasta, victima.vistaHasta = os.clock() + 2, os.clock() + 2 -- pelear te descubre en el pasto
 		-- pelear siempre suma, aunque otro remate o te maten antes
 		if atacante.jugador and victima.tipo ~= "bicho" and victima.tipo ~= "estatua" and cantidad > 0 then darADN(atacante.jugador, Config.ADN_MORDIDA) end
+		if atacante.tipo == "bot" and cantidad > 0 then atacante.adn = (atacante.adn or 0) + Config.ADN_MORDIDA end
 	end
 	if victima.tipo == "reina" and os.clock() - (victima.alerta or 0) > 12 then
 		victima.alerta = os.clock()
@@ -806,15 +809,94 @@ local function perdida(u)
 	return nil
 end
 
+-- qué tan fuerte es el grupo de cada lado alrededor de "u": forma y vida de quienes están cerca
+local function fuerzas(u, distancia)
+	local mias, suyas = 0, 0
+	for _, otra in unidades do
+		if not otra.forma or otra.lab ~= u.lab or otra.muerta or not otra.raiz.Parent or (otra.raiz.Position - u.raiz.Position).Magnitude > distancia then continue end
+		local f = (0.6 + otra.forma * 0.55) * (0.3 + 0.7 * otra.hum.Health / otra.hum.MaxHealth)
+		if otra.colonia == u.colonia then mias += f elseif not otra.escondida then suyas += f end
+	end
+	return mias, suyas
+end
+-- con ADN suficiente y sin nadie enfrente, crece ahí mismo, como una jugadora
+local function crecer(u)
+	local sigue = Config.FORMAS[u.forma + 1]
+	if not sigue or (u.adn or 0) < sigue.costo or os.clock() < (u.golpeada or -9) + 3 then return end
+	u.adn -= sigue.costo
+	local parte = u.hum.Health / u.hum.MaxHealth
+	Lab.vestirBot(u, u.especie.id, u.forma + 1)
+	u.f.velocidad -= Config.BOT.lenta
+	Lab.paso(u)
+	u.hum.MaxHealth = u.f.vida * Config.BOT.vida
+	u.hum.Health = u.hum.MaxHealth * math.max(parte, 0.6)
+	u.dano = u.f.dano * Config.BOT.dano
+	for _, x in Config.JUGABLES do if x.id == u.especie.id then u.nombre = "una " .. sigue.nombre:lower() .. " " .. (x.de or x.corto:lower()) end end
+end
+-- bicho que le queda a la mano
+local function presaCerca(u)
+	local mejor, menor = nil, Config.BOT.presa
+	for _, otra in unidades do
+		if otra.tipo ~= "bicho" or otra.muerta or not otra.raiz.Parent or (otra.clase ~= "pulgon" and not (otra.clase == "escarabajo" and u.forma >= 2)) then continue end
+		if otra == u.ignora and os.clock() < u.ignoraHasta then continue end
+		local d = otra.raiz.Position - u.raiz.Position
+		if d.Magnitude < menor and math.abs(d.Y) < 12 and despejado(u.raiz.Position, d) then mejor, menor = otra, d.Magnitude end
+	end
+	return mejor
+end
+-- a qué persona de su colonia acompaña: la que ande fuera del nido, cerca y con menos compañía
+local function aQuienSigue(u)
+	if u.asalto then return nil end
+	local v = u.sigue
+	local function sirve(j)
+		return j and j.jugador and not j.muerta and j.raiz.Parent and j.lab == u.lab and j.raiz.Position.Y > -8 and (j.raiz.Position - u.raiz.Position).Magnitude < 90
+	end
+	if sirve(v) then return v end
+	u.sigue = nil
+	if u.raiz.Position.Y < -8 then return nil end -- primero que salga del nido
+	for _, j in unidades do
+		if j.colonia ~= u.colonia or not sirve(j) then continue end
+		local n = 0
+		for _, otra in unidades do if otra.sigue == j and not otra.muerta then n += 1 end end
+		if n < Config.BOT.escolta then u.sigue = j return j end
+	end
+	return nil
+end
+-- de vuelta a su camino después de acompañar a alguien: el punto de la ruta que le quede más cerca
+local function retomar(u)
+	local mejor, menor
+	for n = 3, #u.ruta - 2 do
+		local d = plano(u.ruta[n] - u.raiz.Position).Magnitude
+		if not menor or d < menor then mejor, menor = n, d end
+	end
+	if mejor then u.punto, u.mejorD, u.progreso = mejor, nil, os.clock() end
+end
+
 local function pensarBot(u)
 	local B, ahora = Config.BOT, os.clock()
 	local alcance = u.f.alcance
 	local vida = u.hum.Health / u.hum.MaxHealth
 	-- ya dentro del nido enemigo no hay regreso: pelea hasta el final
 	if u.huye then u.huye = vida < B.sana else u.huye = vida < B.herida and u.punto < #u.ruta - 1 and not (u.asalto and u.punto > 4) end
+	-- si las de enfrente son muchas más, se echa para atrás hasta juntarse con otras. En un nido ya no
+	if ahora > (u.cuenta or 0) then
+		u.cuenta = ahora + 0.6 + rng:NextNumber() * 0.4
+		local mias, suyas = fuerzas(u, 45)
+		if u.punto > 3 and u.punto < #u.ruta - 1 and suyas > mias * B.miedo then u.cautaHasta = ahora + 2.5 end
+	end
+	local cauta = ahora < (u.cautaHasta or 0)
 	local blanco, dist = elegirBlanco(u)
+	if not blanco then crecer(u) end
+	-- sin pelea a la vista, se come al bicho que le quede cerca
+	if not blanco and not u.huye and not cauta and not u.asalto and u.punto >= 3 then
+		blanco = presaCerca(u)
+		if blanco then
+			local _, d = separacion(u, blanco)
+			dist = d.Magnitude - radio(blanco)
+		end
+	end
 	if blanco ~= u.blanco then u.blanco, u.blancoDesde = blanco, ahora end
-	if blanco and Lab.intentar(u, dist) then
+	if blanco and blanco.tipo ~= "bicho" and Lab.intentar(u, dist) then
 		u.progreso, u.blancoDesde = ahora, ahora
 		return
 	end
@@ -824,8 +906,13 @@ local function pensarBot(u)
 		local d = plano(blanco.raiz.Position - u.raiz.Position)
 		if d.Magnitude < 0.1 then d = Vector3.xAxis end
 		if ahora < u.proxima - 0.35 then
-			-- entre mordida y mordida se mueve alrededor: quieta era un blanco fácil
-			local cerca = math.max(radio(blanco) + 1, math.min(d.Magnitude, radio(blanco) + alcance * 0.6))
+			-- entre mordida y mordida se abre y le busca la espalda, que es donde más duele
+			local frente = plano(blanco.raiz.CFrame.LookVector)
+			if blanco.tipo ~= "reina" then
+				local uno, otro = CFrame.Angles(0, 0.8, 0) * -d.Unit, CFrame.Angles(0, -0.8, 0) * -d.Unit
+				if math.abs(uno:Dot(frente) - otro:Dot(frente)) > 0.15 then u.lado = if uno:Dot(frente) < otro:Dot(frente) then 1 else -1 end
+			end
+			local cerca = math.max(radio(blanco) + 1, radio(blanco) + alcance * 0.8)
 			u.hum:MoveTo(blanco.raiz.Position - CFrame.Angles(0, u.lado * 0.8, 0) * d.Unit * cerca)
 		else
 			u.hum:MoveTo(u.raiz.Position + d.Unit * 0.1)
@@ -833,13 +920,19 @@ local function pensarBot(u)
 		end
 		return
 	end
-	if blanco and not u.huye then
+	if blanco and not u.huye and not cauta then
 		if ahora - u.blancoDesde > B.cansancio then
 			u.ignora, u.ignoraHasta = blanco, ahora + 5 -- no la alcanza: sigue su camino
 		else
 			u.progreso, u.mejorD = ahora, nil
 			-- si otra ya la tiene ocupada, le llega por un costado en vez de amontonarse
 			local meta, d = blanco.raiz.Position, plano(u.raiz.Position - blanco.raiz.Position)
+			meta += plano(blanco.raiz.AssemblyLinearVelocity) * math.clamp(dist / 40, 0, 0.6) -- hacia donde va, no a donde estaba
+			-- las que atacan de lejos guardan distancia mientras tengan su habilidad por salir
+			if u.especie.lejos and blanco.tipo ~= "bicho" and u.forma >= 2 and dist < u.especie.lejos * 0.6 and d.Magnitude > 0.1 and (u.esperas[1] or 0) < ahora + 2.5 and despejado(u.raiz.Position, d.Unit * 12) then
+				u.hum:MoveTo(u.raiz.Position + d.Unit * 10)
+				return
+			end
 			local ocupada = blanco.ultimo and blanco.ultimo ~= u and ahora - (blanco.golpes[blanco.ultimo] or -9) < 2
 			if ocupada and dist < 18 and d.Magnitude > 0.1 then
 				local costado = CFrame.Angles(0, u.lado * 1.2, 0) * d.Unit * (radio(blanco) + alcance * 0.6)
@@ -870,8 +963,19 @@ local function pensarBot(u)
 		ir(u, rampa)
 		return
 	end
+	-- acompaña a una persona de su colonia: a los lados y un poco atrás, sin estorbarle
+	local amiga = if u.huye or cauta or tocaDefender(u, reina) then nil else aQuienSigue(u)
+	if amiga then
+		u.progreso, u.mejorD, u.acompana = ahora, nil, true
+		local lugar = amiga.raiz.Position + amiga.raiz.CFrame:VectorToWorldSpace(Vector3.new(u.lado * 11, 0, 7))
+		if plano(lugar - u.raiz.Position).Magnitude > 6 then ir(u, lugar) else u.hum:MoveTo(u.raiz.Position) end
+		return
+	elseif u.acompana then
+		u.acompana = nil
+		retomar(u)
+	end
 	-- "punto" es el lugar de la ruta al que va. De regreso la recorre al revés, hasta su reina
-	local vuelve = u.huye or (not u.asalto and tocaDefender(u, reina))
+	local vuelve = u.huye or cauta or (not u.asalto and tocaDefender(u, reina))
 	if vuelve ~= (u.vuelve or false) then
 		u.punto = math.clamp(u.punto + (if vuelve then -1 else 1), if vuelve then 0 else 1, #ruta)
 		u.vuelve, u.mejorD, u.progreso = vuelve, nil, ahora

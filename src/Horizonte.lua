@@ -46,6 +46,29 @@ local function horizonte(padre)
 		return tono(a):Lerp(tono(b),entre(0,1))
 	end
 
+	-- El desierto lleva su propio fondo: dunas y peñones de capas, nada de verde
+	if Config.TEMA then
+		for nivel = 1, 3 do
+			local radio, n = ({ 640, 500, 380 })[nivel], ({ 30, 24, 22 })[nivel]
+			for i = 1, n do
+				local a = 2 * math.pi * i / n + nivel
+				local ancho = 2 * math.pi * radio / n * 1.5
+				local b = R(0, a, 0) * F(0, 0, -radio)
+				local h = ({ 58, 40, 24 })[nivel] + 14 * math.sin(a * 5 + nivel) + entre(-6, 6)
+				local color = matiz(({ "C99B78", "CFA06A", "D6A968" })[nivel], ({ "D3AC8C", "DDB27C", "E2BA80" })[nivel])
+				pieza("Duna", b * R(0.18, entre(-0.12, 0.12), entre(-0.07, 0.07)) * F(0, h / 2 - 34, 0), V(ancho, h + 40, 90), color)
+			end
+		end
+		for i = 1, 11 do
+			local a, h, w = i * 2 * math.pi / 11 + entre(-0.16, 0.16), entre(90, 190), entre(70, 150)
+			local b = R(0, a, 0) * F(0, 0, -entre(530, 610))
+			for k = 0, 4 do
+				pieza("Penon", b * R(0, entre(-0.08, 0.08), 0) * F(0, h * (k + 0.5) / 5, 0), V(w * (1 - k * 0.07), h / 5 + 0.5, w * 0.8), tono(if k % 2 == 0 then "B0704E" else "C28662"):Lerp(tono("D8B898"), 0.25))
+			end
+		end
+		fondo.Parent = padre
+		return
+	end
 	-- Cordones superpuestos. Las siluetas varían por sector y se pierden en la neblina.
 	for nivel = 1,2 do
 		local radio = if nivel==1 then 628 else 448

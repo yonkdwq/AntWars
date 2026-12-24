@@ -524,6 +524,7 @@ end
 -- la orilla oscura y luego tierra con pasto, para que el camino no termine en un corte
 local PISADA, ORILLA, MEZCLA = 101, 102, 103
 local TONOS = { [PISADA] = Color3.fromRGB(170, 130, 88), [ORILLA] = Color3.fromRGB(128, 95, 59), [MEZCLA] = Color3.fromRGB(113, 120, 60) }
+local TEMA = Config.TEMA -- mapas que no son de pasto: { suelo = { claro, oscuro }, seco = Color3 }
 local function tonoSuelo(x, z)
 	-- el mapa puede pintar zonas suyas (arena, hojarasca): devuelve un Color3 o nil
 	local propio = Config.tonoSuelo and Config.tonoSuelo(diagonal(x / B + W / 2 - 0.5, z / B + W / 2 - 0.5))
@@ -645,7 +646,7 @@ local function apilar()
 		local col = if typeof(tipo) == "Color3" then tipo else TONOS[tipo] or Config.TIPOS[tipo].color
 		if tipo == PASTO then -- zonas de pasto más seco y más húmedo, en vez de un solo verde
 			local n = math.noise(centroB.X / 47, centroB.Z / 47, 5.5) * 1.5
-			col = col:Lerp(if n > 0 then Color3.fromRGB(134, 160, 66) else Color3.fromRGB(66, 122, 62), math.min(0.6, math.abs(n)))
+			col = col:Lerp(if TEMA then TEMA.suelo[if n > 0 then 1 else 2] elseif n > 0 then Color3.fromRGB(134, 160, 66) else Color3.fromRGB(66, 122, 62), math.min(0.6, math.abs(n)))
 		end
 		p.Color = Color3.new(math.min(1, col.R * tono), math.min(1, col.G * tono), math.min(1, col.B * tono))
 		p.Parent = carpeta
@@ -745,6 +746,8 @@ local function parte(padre, props)
 	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
 	p.Material = Enum.Material.SmoothPlastic
 	for x, v in props do p[x] = v end
+	local c = p.Color
+	if TEMA and p.Material ~= Enum.Material.Neon and c.G > c.R * 1.02 and c.G > c.B * 1.15 then p.Color = TEMA.seco:Lerp(Color3.new(), math.clamp(0.75 - c.G * 1.1, 0, 0.5)) end -- lo verde se secó
 	p.Parent = padre
 	return p
 end
@@ -867,11 +870,11 @@ local function plantas(padre)
 		local pos = Mundo.piso(1, (W - 1) / 2 + (h[1] + h[2]) / math.sqrt(2), (W - 1) / 2 + (h[1] - h[2]) / math.sqrt(2), 1 - ALTO)
 		planta("Hongo", CFrame.new(pos - Vector3.new(0, 1, 0)) * CFrame.Angles(0, n, 0), h[3], h[4])
 	end
-	for _ = 1, 5 do -- flores altas como árboles
+	for _ = 1, if TEMA then 0 else 5 do -- flores altas como árboles
 		local tam, g = rng:NextNumber(0.75, 1.1), giro()
 		for _, l in (lugar(50)) do planta("Flor", l * g * CFrame.new(0, -0.4, 0), tam) end
 	end
-	for n = 1, 5 do -- grupitos de tréboles
+	for n = 1, if TEMA then 0 else 5 do -- grupitos de tréboles
 		local _, i, k = lugar(50)
 		for m = 1, 3 do
 			local a, tam, g = m * 2.1 + rng:NextNumber(), if m == 1 then 0.95 else rng:NextNumber(0.45, 0.7), giro()
@@ -882,7 +885,7 @@ local function plantas(padre)
 		end
 	end
 	-- los desvíos se reconocen por sus hongos grandes que brillan y piedras a los lados
-	local function entrada(c, i, k, di, dk, ancho, cueva)
+	local function entrada(c, i, k, di, dk, ancho, cueva, escala)
 		local signo = if c == 1 then 1 else -1
 		local lado = Vector3.new(-dk, 0, di).Unit * signo
 		local centro = Config.punto(c, i, k, 0)
@@ -902,8 +905,8 @@ local function plantas(padre)
 				local t = workspace:Raycast(pie + Vector3.new(x, 60, z), Vector3.new(0, -120, 0), rayoPiso)
 				return if t then t.Position else pie
 			end
-			planta("Hongo", CFrame.new(piso(0, 0) - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, n, 0), 0.95, tono)
-			planta("Hongo", CFrame.new(piso(7, 5) - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, n * 2, 0), 0.55, tono)
+			planta("Hongo", CFrame.new(piso(0, 0) - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, n, 0), 0.95 * escala, tono)
+			planta("Hongo", CFrame.new(piso(7, 5) - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, n * 2, 0), 0.55 * escala, tono)
 			for m = 1, 3 do
 				local tam = rng:NextNumber(1.8, 3.4)
 				local donde = piso(math.cos(m * 2.1) * 5, math.sin(m * 2.1) * 5)
@@ -916,7 +919,7 @@ local function plantas(padre)
 		end
 	end
 	for _, e in Config.ENTRADAS do
-		for c = 1, if e.solo then 1 else 2 do entrada(c, e[1], e[2], e[3], e[4], e.ancho or 25, e.cueva) end
+		for c = 1, if e.solo then 1 else 2 do entrada(c, e[1], e[2], e[3], e[4], e.ancho or 25, e.cueva, e.tam or 1) end
 	end
 	-- honguitos que brillan a la orilla de cada vereda, del color del desvío al que llevan
 	for _, t in Config.VEREDAS do
@@ -972,7 +975,7 @@ local function plantas(padre)
 		e.LightInfluence = 1
 		e.Parent = nube
 	end	-- pasto bajito en el camino y sus orillas: lo rompe sin tapar la vista
-	for _ = 1, 150 do
+	for _ = 1, if TEMA then 45 else 150 do
 		local u, v = rng:NextNumber(-FRENTE, FRENTE), rng:NextNumber(-7, 7)
 		if Config.CAMINOS then -- en estos mapas el camino no va recto: se escoge un tramo y se reparte a sus lados
 			local r = Config.CAMINOS[rng:NextInteger(1, #Config.CAMINOS)].puntos
@@ -994,7 +997,7 @@ local function plantas(padre)
 	-- para no mover las demás plantas
 	local suelto, puestas = Random.new(77), 0
 	for _ = 1, 2600 do
-		if puestas >= 110 then break end
+		if puestas >= (if TEMA then 45 else 110) then break end
 		local i, k = suelto:NextNumber(2, W - 3), suelto:NextNumber(2, W - 3)
 		local m = enCamino(i, k)
 		if m < -0.7 or m > 0.6 then continue end
@@ -1040,7 +1043,89 @@ local function uvPiso(u, v)
 	return pos
 end
 -- pone una pieza de Bosque y su gemela girada. "giro" en grados
+-- rayo de sol: varias capas de luz que se abren hacia el piso y se desvanecen arriba, con polvo flotando.
+-- De noche lo apaga Cielo.lua
+local function rayoDeSol(padre, u, v, tam)
+	local pie = uvPiso(u, v)
+	local caja = parte(padre, { Name = "RayoDeSol", Transparency = 1, Size = Vector3.new(26, 50, 26) * tam, Position = pie + Vector3.new(0, 25 * tam, 0) })
+	local function punta(d)
+		local a = Instance.new("Attachment")
+		a.Position = caja.CFrame:PointToObjectSpace(pie + d)
+		a.Parent = caja
+		return a
+	end
+	for n, c in { { 0, 0, 30, 0.86 }, { 5, 3, 16, 0.84 }, { -7, -2, 11, 0.86 }, { 2, -8, 7, 0.82 } } do
+		local b = Instance.new("Beam")
+		b.Attachment0, b.Attachment1 = punta(Vector3.new(c[1] + 62, 190, c[2] + 34)), punta(Vector3.new(c[1], -1, c[2]) * tam)
+		b.FaceCamera, b.Segments = true, 1
+		b.Width0, b.Width1 = c[3] * 0.55 * tam, c[3] * tam
+		b.Color = ColorSequence.new(Color3.fromRGB(255, 236, 184))
+		b.LightEmission, b.LightInfluence, b.ZOffset = 0.8, 0, n * 0.2
+		b.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.45, c[4] + 0.06), NumberSequenceKeypoint.new(0.85, c[4]), NumberSequenceKeypoint.new(1, 1) })
+		b.Parent = caja
+	end
+	local polvo = Instance.new("ParticleEmitter")
+	polvo.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	polvo.Color, polvo.LightEmission = ColorSequence.new(Color3.fromRGB(255, 240, 200)), 0.6
+	polvo.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.5, 0.5), NumberSequenceKeypoint.new(1, 0) })
+	polvo.Lifetime, polvo.Rate = NumberRange.new(4, 8), 10
+	polvo.Speed, polvo.SpreadAngle = NumberRange.new(0.3, 1), Vector2.new(180, 180)
+	polvo.Parent = caja
+end
+-- agua poco honda: tablas que no chocan, reflejos claros, espuma justo donde toca la orilla y hojas flotando
+local function charco(padre, a)
+	local y, azar = a.nivel * B, Random.new(17)
+	local function en(u, v, alto) return CFrame.new((u + v) / math.sqrt(2) * B, y + (alto or 0), (u - v) / math.sqrt(2) * B) * CFrame.Angles(0, math.pi / 4, 0) end
+	for n = 0, 11 do
+		local f = (n + 0.5) / 6 - 1
+		local largo = 2 * a.ru * 1.08 * math.sqrt(1 - f ^ 2)
+		parte(padre, { Name = "Agua", Size = Vector3.new(a.rv * 1.08 / 6 * B, 0.4, largo * B), CFrame = en(a.u, a.v + a.rv * 1.08 * f), Color = Color3.fromRGB(58, 116, 122):Lerp(Color3.fromRGB(78, 138, 136), math.abs(f)), Transparency = 0.22, Reflectance = 0.12, CastShadow = false })
+	end
+	for n = 1, 34 do -- reflejos alargados
+		local g, r = azar:NextNumber(0, 2 * math.pi), math.sqrt(azar:NextNumber()) * 0.86
+		parte(padre, { Name = "Reflejo", Size = Vector3.new(azar:NextNumber(0.5, 1.3), 0.12, azar:NextNumber(3, 11)), CFrame = en(a.u + math.cos(g) * a.ru * r, a.v + math.sin(g) * a.rv * r, 0.18 + n % 5 * 0.02), Color = Color3.fromRGB(168, 208, 198), Transparency = 0.55, CastShadow = false })
+	end
+	for n = 0, 71 do -- espuma: sale del centro y se detiene donde el piso asoma
+		local g = n / 72 * 2 * math.pi
+		for r = 0.6, 1.15, 0.02 do
+			local u, v = a.u + math.cos(g) * a.ru * r, a.v + math.sin(g) * a.rv * r
+			if uvPiso(u, v).Y > y - 0.3 then
+				if uvPiso(u, v).Y < y + 8 then
+					parte(padre, { Name = "Espuma", Size = Vector3.new(azar:NextNumber(2, 3.4), 0.2, azar:NextNumber(3, 5.5)), CFrame = en(u, v, 0.24 + n % 3 * 0.03), Color = Color3.fromRGB(206, 226, 212), Transparency = 0.35, CastShadow = false })
+				end
+				break
+			end
+		end
+	end
+	for n = 1, 7 do -- hojas redondas
+		local g, t = n * 0.9 + 0.4, azar:NextNumber(5, 9)
+		local base = en(a.u + math.cos(g) * a.ru * 0.78, a.v + math.sin(g) * a.rv * 0.72, 0.42) * CFrame.Angles(0, n, 0)
+		for m = 0, 1 do
+			parte(padre, { Name = "Nenufar", Size = Vector3.new(t, 0.3, t * 0.62), CFrame = base * CFrame.Angles(0, m * math.pi / 2, 0) + Vector3.new(0, m * 0.03, 0), Color = if n % 2 == 0 then Color3.fromRGB(88, 132, 62) else Color3.fromRGB(110, 150, 70), CastShadow = false })
+		end
+	end
+end
+-- detrás de los troncos de la orilla: más troncos y copas, cada fila más pálida, para que no se vea hueco el fondo
+local function fondo(padre)
+	local azar = Random.new(88)
+	for fila = 1, 2 do
+		local cuantos = if fila == 1 then 34 else 44
+		for n = 1, cuantos do
+			local g = (n + azar:NextNumber(-0.3, 0.3)) / cuantos * 2 * math.pi
+			local r = 20
+			while r < 90 and dentro((W - 1) / 2 + (math.cos(g) + math.sin(g)) * r / math.sqrt(2), (W - 1) / 2 + (math.cos(g) - math.sin(g)) * r / math.sqrt(2)) > -(if fila == 1 then 17 else 27) do r += 1 end
+			local x, z = (math.cos(g) + math.sin(g)) * r / math.sqrt(2) * B, (math.cos(g) - math.sin(g)) * r / math.sqrt(2) * B
+			local palido, w = Color3.fromRGB(150, 146, 130), azar:NextNumber(26, 44)
+			local alto = azar:NextNumber(170, 240)
+			local base = CFrame.new(x, 0, z) * CFrame.Angles(0, -g, azar:NextNumber(-0.05, 0.05))
+			parte(padre, { Name = "Fondo", Size = Vector3.new(w, alto, w * 0.8), CFrame = base * CFrame.new(0, alto / 2 - 20, 0), Color = Color3.fromRGB(84, 64, 50):Lerp(palido, 0.18 + fila * 0.2), CastShadow = false })
+			parte(padre, { Name = "Fondo", Size = Vector3.new(w * 1.7, azar:NextNumber(30, 62), w * 1.5), CFrame = base * CFrame.Angles(0, 0.4, 0) * CFrame.new(w * 0.7, 12, 0), Color = Color3.fromRGB(66, 96, 54):Lerp(palido, fila * 0.2), CastShadow = false })
+			parte(padre, { Name = "Fondo", Size = Vector3.new(w * 3.2, azar:NextNumber(34, 54), w * 2.6), CFrame = base * CFrame.Angles(0, 0.7, 0) * CFrame.new(0, alto - 34 + azar:NextNumber(-16, 10), 0), Color = Color3.fromRGB(70, 98, 58):Lerp(palido, 0.05 + fila * 0.2), CastShadow = false })
+		end
+	end
+end
 local function sembrar(padre, nombre, u, v, giro, tam, semilla, solo)
+	if nombre == "RayoDeSol" then return rayoDeSol(padre, u, v, tam or 1) end
 	for s = 1, if solo then 1 else 2 do
 		local signo = if s == 1 then 1 else -1
 		local pos = uvPiso(u * signo, v * signo)
@@ -1055,15 +1140,8 @@ local function bosque(padre)
 		parte(if m[4] then carpeta else padre, { Name = "Macizo", Size = m[1], CFrame = m[2], Color = m[3], CanCollide = m[4], CanQuery = m[4] })
 	end
 	for _, d in Config.BOSQUE or {} do sembrar(padre, d[1], d[2], d[3], d[4], d[5], d[6], d.solo) end
-	-- agua poco honda: tablas delgadas que no chocan. La tierra de la orilla tapa lo que sobra
-	for _, a in Config.AGUA or {} do
-		for n = 0, 11 do
-			local v = a.rv * 1.08 * ((n + 0.5) / 6 - 1)
-			local largo = 2 * a.ru * 1.08 * math.sqrt(1 - ((n + 0.5) / 6 - 1) ^ 2)
-			local x, z = (a.u + a.v + v) / math.sqrt(2) * B, (a.u - a.v - v) / math.sqrt(2) * B
-			parte(padre, { Name = "Agua", Size = Vector3.new(a.rv * 1.08 / 6 * B, 0.4, largo * B), CFrame = CFrame.new(x, a.nivel * B, z) * CFrame.Angles(0, math.pi / 4, 0), Color = Color3.fromRGB(86, 146, 150), Transparency = 0.35, CastShadow = false })
-		end
-	end
+	for _, a in Config.AGUA or {} do charco(padre, a) end
+	if not TEMA then fondo(padre) end
 	-- la orilla: troncos gigantes afuera de la pared invisible, helechos y hongos altos al pie
 	local rng, puestos = Random.new(63), {}
 	local function afuera(nombre, cuantos, cerca, lejos, hueco)
@@ -1086,11 +1164,17 @@ local function bosque(padre)
 			sembrar(padre, nombre, u, v, math.deg(math.atan2(x, z)), rng:NextNumber(0.85, 1.15), hay)
 		end
 	end
-	afuera("TroncoGigante", 13, 7, 11, 5)
-	afuera("HongoSombrilla", 6, 2.5, 6, 2)
-	afuera("Helecho", 14, 2.2, 6, 1.6)
+	if TEMA then
+		afuera("Mesa", 15, 8, 12, 5)
+		afuera("Saguaro", 8, 2.5, 6, 2)
+		afuera("Nopal", 7, 2.2, 6, 1.6)
+	else
+		afuera("TroncoGigante", 13, 7, 11, 5)
+		afuera("HongoSombrilla", 6, 2.5, 6, 2)
+		afuera("Helecho", 14, 2.2, 6, 1.6)
+	end
 	-- relleno que se atraviesa: hojas secas, hierba y musgo. Nunca sobre las bajadas
-	for nombre, cuantos in { HojaSeca = 14, Hierba = 20, Musgo = 10 } do
+	for nombre, cuantos in if TEMA then { Matojo = 9 } else { HojaSeca = 14, Hierba = 20, Musgo = 10 } do
 		local azar, hay = Random.new(#nombre * 7), 0
 		for _ = 1, 3000 do
 			if hay >= cuantos then break end

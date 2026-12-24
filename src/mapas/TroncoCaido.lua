@@ -206,7 +206,7 @@ return function(Config, P)
 	local EN_TRONCO = { { -17, 1.1 }, TRONCO.a, TRONCO.b }
 	local POR_RAICES = { RAICES[2], RAICES[3], RAICES[4], RAICES[5] } -- sin el primero, que cae en la loma del nido
 	local pasto = {}
-	for _, p in { { -24.5, -14.5 }, { -20.5, 6 }, { -4.4, 15.2 } } do
+	for _, p in { { -24.5, -14.5 }, { -4.4, 17 } } do
 		local q = P(p[1], p[2])
 		table.insert(pasto, { "PastoAlto", q[1], q[2], 0 })
 	end
@@ -223,15 +223,16 @@ return function(Config, P)
 			{ puntos = { { -26, 0.35 }, TRONCO.a, TRONCO.b, { 0, 0 } }, medio = 3.2 },
 			{ puntos = { { -7, -12 }, { 0, 0 } }, medio = 1.4 }, { puntos = { { -7, 11.9 }, { 0, 0 } }, medio = 1.4 },
 		},
-		RAMPA_CUEVA = { a = P(-3, -5.8, 6), b = P(-12.8, -7.6, 0), medio = 2, alto = 3.8, hondo = 3 },
+		RAMPA_CUEVA = { a = P(-3, -5.8, 6), b = P(-12.8, -7.6, 0), medio = 2, alto = 3.8, hondo = 3, loma = 1.9 }, -- loma baja: no tapa el centro
 		TUNELES_MAPA = { { P(-5, 5, 4.8), P(-14, 9.5, 4.8), P(-29.7, 10, 4.8), P(-35.2, 8.6, 4.8), radio = 1.5 } }, -- el secreto de la araña a la despensa
 		TIERRA_TUNEL = { camino = { P(-6.4, 5.7), P(-14, 9.5), P(-29.7, 10), P(-34.1, 8.9) }, estrecho = P(-31.2, 9.9), sale = P(-35.2, 8.6) },
 		VEREDAS = { { P(-19, -9.8), P(-13.8, -7.8), cueva = true } },
 		ENTRADAS = { (function()
 			local q, w = P(-12.5, -7.6), P(-2.7, -5.8)
-			return { q[1], q[2], w[1] - q[1], w[2] - q[2], cueva = true, ancho = 15 } -- más juntos: a 25 chocan con el tronco
+			return { q[1], q[2], w[1] - q[1], w[2] - q[2], cueva = true, ancho = 15, tam = 0.55 } -- más juntos: a 25 chocan con el tronco
 		end)() },
 		PLANOS = { P(-21, 0.6, 4), P(-14, -7.8, 3) },
+		MUERTAS = { { 7, 5.5, "Paraponera", 40 }, { -3, 3, "Solenopsis", 200 }, { 17, 7.5, "Atta", 110 }, { -15, 6, "Pheidole", 300 }, { 4, -13, "Oecophylla", 15 } }, -- { u, v, especie, giro }
 		PIEZAS = pasto,
 		PULGONES = { P(-20, -14.2, 0), P(-23, 14.5, 0), P(-11, 18.4, 0), P(-31.5, -8, 0), P(-9, -17, 0), P(-31, 10, 0) },
 		PULGON_TRONCO = P(-10, 0, 0),

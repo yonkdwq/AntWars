@@ -236,6 +236,79 @@ P.RayoDeSol = { radio = 10, alto = 90, uso = "en claros y cruces; pocos (6 a 8 e
 	end
 end }
 
+---------------------------------------------------------------- desierto
+local ARENISCA = { hex(0xA65F3E), hex(0xBC7448), hex(0xD08D58), hex(0x94523A) }
+local CACTO, CACTO2, CACTO3 = hex(0x4E7A52), hex(0x5F8F5A), hex(0x7DA868)
+local HUESO, HUESO2 = hex(0xE6D9BC), hex(0xCDBB98)
+
+P.Mesa = { radio = 38, alto = 95, uso = "SOLO límite del desierto: peñón de capas", dibujar = function(pon, r)
+	local alto = r:NextNumber(58, 95)
+	local y, w = -14, r:NextNumber(54, 72)
+	local n = 0
+	while y < alto do
+		n += 1
+		local h = r:NextNumber(12, 22)
+		pon(V(w, h, w * r:NextNumber(0.62, 0.8)), C(r:NextNumber(-3, 3), y + h / 2, 10 + r:NextNumber(-2, 2)) * A(0, r:NextNumber(-0.16, 0.16), 0), ARENISCA[n % 4 + 1], if n < 3 then S else nil)
+		y += h - 0.3
+		w *= r:NextNumber(0.84, 0.97)
+	end
+	for m = -1, 1, 2 do
+		local t = r:NextNumber(14, 24)
+		pon(V(t, t * 0.8, t), C(m * r:NextNumber(24, 34), t * 0.2, -16) * A(0, m * 0.6, 0.1), ARENISCA[2 + m % 2], S)
+	end
+end }
+
+P.Saguaro = { radio = 9, alto = 40, uso = "cactus alto de la orilla", dibujar = function(pon, r)
+	local alto = r:NextNumber(28, 40)
+	pon(V(5, alto, 3.4), C(0, alto / 2 - 1, 0), CACTO, S)
+	pon(V(3.4, alto + 1, 5), C(0, alto / 2 - 1, 0), CACTO2, S)
+	pon(V(3.6, 1, 3.6), C(0, alto + 0.2, 0), CACTO3, N)
+	for m = -1, 1, 2 do
+		local y, sube = alto * r:NextNumber(0.35, 0.6), r:NextNumber(7, 13)
+		pon(V(6, 3, 3), C(m * 4.6, y, 0), CACTO, S)
+		pon(V(3.2, sube, 3.2), C(m * 7.2, y + sube / 2 - 1.5, 0), CACTO2, S)
+		pon(V(2, 0.8, 2), C(m * 7.2, y + sube - 1.3, 0), CACTO3, N)
+	end
+end }
+
+P.Nopal = { radio = 8, alto = 15, uso = "cobertura; pencas anchas que dejan ver entre ellas", dibujar = function(pon, r)
+	for _, q in { { 0, 0, 0, 7, 0 }, { -3.6, 5.4, 0.6, 5.6, 0.5 }, { 3.4, 5.8, -0.5, 5.8, -0.45 }, { -5.4, 10, 1, 4.4, 0.2 }, { 1.6, 10.6, -0.6, 4.6, -0.1 } } do
+		local b = C(q[1], q[2] - 0.6, q[3]) * A(0, r:NextNumber(-0.35, 0.35), q[5])
+		pon(V(q[4], q[4] * 0.7, 1.5), b * C(0, q[4] / 2, 0), if q[2] > 6 then CACTO3 else CACTO2, S)
+		pon(V(q[4] * 0.7, q[4], 1.46), b * C(0, q[4] / 2, 0), if q[2] > 6 then CACTO3 else CACTO2, S)
+		if q[2] > 6 then pon(V(1.2, 1.5, 1.2), b * C(q[4] * 0.2, q[4] + 0.5, 0), hex(0xB8456A), N) end
+	end
+end }
+
+P.Costillas = { radio = 28, alto = 20, uso = "medio túnel de huesos: se ve entre una costilla y otra", dibujar = function(pon, r)
+	pon(V(3, 2.6, 58), C(0, 19.4, 0), HUESO2, S)
+	for n = 0, 5 do
+		local z = -24 + n * 9.6
+		local alto, abre = 18.5 - math.abs(n - 2.5) * 0.7, 15 - math.abs(n - 2.5) * 0.8
+		pon(V(4.6, 3.8, 3.4), C(0, 19.8, z), HUESO, S)
+		for m = -1, 1, 2 do
+			local a, b, c, d = V(m, alto, z), V(m * abre * 0.75, alto * 0.88, z + 1), V(m * abre, alto * 0.48, z + 1.6), V(m * abre * 0.9, -2, z + 1)
+			viga(pon, a, b, 2.4, 2.2, HUESO, S)
+			viga(pon, b, c, 2.3, 2.1, HUESO2, S)
+			if n ~= 4 or m == 1 then viga(pon, c, d, 2, 1.9, HUESO, S) end -- una quedó rota
+		end
+	end
+end }
+
+P.PiedraArena = { radio = 9, alto = 9, uso = "cobertura baja; se puede trepar", dibujar = function(pon, r)
+	pon(V(17, 4.4, 13), C(0, 1.4, 0) * A(0, 0.15, 0), ARENISCA[1], S)
+	pon(V(13, 3, 10), C(-1, 4.9, 0.6) * A(0, -0.2, 0), ARENISCA[2], S)
+	pon(V(8, 2.4, 6.6), C(0.6, 7.4, 0.2) * A(0, 0.4, 0), ARENISCA[3], S)
+	pon(V(5, 3, 5), C(8.6, 0.6, 5) * A(0, r:NextNumber(0, 1), 0), ARENISCA[4], S)
+end }
+
+P.Matojo = { radio = 4, alto = 5, uso = "relleno seco; se atraviesa y no esconde", dibujar = function(pon, r)
+	for n = 1, 5 do
+		local alto = r:NextNumber(3, 5.4)
+		pon(V(0.5, alto, 0.5), A(0, n * 1.26 + r:NextNumber(), 0) * C(0, 0, 0.5) * A(r:NextNumber(0.3, 0.8), 0, 0) * C(0, alto / 2 - 0.4, 0), if n % 2 == 0 then hex(0x9C7A4A) else hex(0xB8955C), N)
+	end
+end }
+
 -- lista de { tamaño, CFrame, color, opciones } con el piso en y = 0
 function Bosque.piezas(nombre, semilla)
 	local lista = {}
