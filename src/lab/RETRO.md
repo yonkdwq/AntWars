@@ -125,3 +125,7 @@ Corregido tras probar en Studio: el tiro salía desviado porque el servidor ve e
 ## Dibujitos y detalles (24 dic)
 Aprobados por yona: los 25 dibujitos de 12 x 12 (`src/Dibujitos.lua`). El letrero mide 230 pixeles: caben 7.
 Corregido: la casa de la araña quedaba 34 studs corrida en los mapas nuevos (se medía con el ancho del clásico); semillas de la despensa que se metían en la pared o flotaban; pinzas de la legionaria que tocaban el piso al atacar.
+
+## Luz, textura y salida del nido (24 dic)
+Pedido por yona: cuevas un poquito más apagadas, colores más vivos, tantita textura sin que explote todo, y que la salida vista desde adentro no parezca una pantalla lisa ni que al salir cargue todo de golpe. El sol más marcado NO le gusta: se queda como estaba.
+Hecho: la sombra de afuera baja un poco (antes Ambient la tapaba), una sola niebla que se adelgaza bajo tierra y cambia con la altura de la cámara, sin telón. Números en `Config.CIELO`; materiales en `Config.TEXTURA`.
