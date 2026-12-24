@@ -76,7 +76,7 @@ Números tentativos, sacados de una simulación; falta jugarlos. Para moverlos: 
 
 Pedido por yona. Los números marcados con * son tentativos nuestros.
 
-- Atta: carga 1 / 2 / 3 hojas (Soldado / Major / Supermajor), huerto cuesta 1 / 2 / 2*, cuenta regresiva de la sombrilla, hueco de la nuca más chico sin taparlo.
+- Atta: carga 1 / 2 / 3 hojas (Soldado / Major / Supermajor), huerto cuesta 2 y sigue siendo desde Major, cuenta regresiva de la sombrilla, hueco de la nuca más chico sin taparlo.
 - Rivales: mismo naranja, contorno más tenue; se aviva solo la que ya tienes al alcance. Pantalla roja gradual desde 60 % de vida* con todas.
 - Explosiva: el círculo vuelve a ser de cubitos sueltos. Legionaria: el rastro dura 6 s*. Bala: aguanta llena 4 s*, mismo daño.
 - Formica: quema 2 / 2.5 / 3 s, mismo daño por segundo. Espinosa: un poco más de lomo.

@@ -5,7 +5,7 @@ local HOJAS = { Color3.fromRGB(78, 154, 52), Color3.fromRGB(63, 133, 43), Color3
 local MAXIMO, NACE = 3, 1 -- hojas que caben en la espalda más grande, y con cuántas nace
 local function tope(u) return math.clamp(u.forma - 1, 1, MAXIMO) end -- Soldado 1, Major 2, Supermajor 3
 local RETONO = 12 -- segundos en salirle una hoja nueva
-local CUESTA = { sombrilla = 1, jardin = { 1, 2, 2 } } -- hojas que gasta cada habilidad. El jardín, por forma: la Soldado solo carga 1
+local CUESTA = { sombrilla = 1, jardin = 2 } -- hojas que gasta cada habilidad. La Soldado carga 1 y solo tiene la sombrilla
 local DURA = 3.5 -- segundos con la sombrilla arriba
 local TAPA, DESTAPADA = 3.5, 6.5 -- una aliada solo puede estar cubierta esto, y luego espera esto, aunque haya otra Atta
 local ENTRE = 4 -- segundos entre que acaba una sombrilla y puede alzar otra
@@ -58,7 +58,7 @@ local base = {
 		{ "Cabeza", "caja", 0.72, 0.96, 1.15, 0.45, 2.0, -1.62, CLARO, ry = 14, esp = true },
 		{ "Cabeza", "caja", 0.52, 0.3, 0.62, 0.54, 2.5, -1.42, OXIDO, ry = 14, esp = true },
 		{ "Cabeza", "linea", 0.62, 2.45, -1.2, 0.86, 3.05, -0.85, 0.14, ESPINA, esp = true },
-		{ "Cabeza", "caja", 0.6, 0.72, 0.56, 0, 1.9, -1.46, OXIDO }, -- entre los dos lóbulos de la nuca: deja la hendidura, pero más chica
+		{ "Cabeza", "caja", 0.6, 0.72, 0.56, 0, 1.9, -1.46, CLARO }, -- entre los dos lóbulos de la nuca: deja la hendidura, pero más chica
 		{ "Cabeza", "caja", 0.9, 0.52, 0.4, 0, 1.66, -2.48, OSCURO },
 		{ "Cabeza", "caja", 0.12, 0.24, 0.24, 0.72, 1.92, -2.2, NEGRO, esp = true },
 		-- mandíbulas de tijera, con dientes
@@ -143,7 +143,7 @@ return {
 		MandibulaD = { 0.36, 1.55, -2.4 }, AntenaD = { 0.28, 2.1, -2.35 }, Hoja = { 0, 1.51, -3.09 },
 	},
 	modelo = modelos[2], modelosPorForma = modelos,
-	pasiva = { nombre = "Hojas en la espalda", texto = "Desde Soldado nace con 1 hoja. Carga hasta 1 / 2 / 3 y todas se las ven. Le sale una nueva cada 12 s. La sombrilla gasta 1 y el jardín 1 / 2 / 2." },
+	pasiva = { nombre = "Hojas en la espalda", texto = "Desde Soldado nace con 1 hoja. Carga hasta 1 / 2 / 3 y todas se las ven. Le sale una nueva cada 12 s. La sombrilla gasta 1 y el huerto 2." },
 	alNacer = function(A, u)
 		u.mem.retono = os.clock() + RETONO
 		ponerHojas(A, u, NACE)
@@ -404,19 +404,19 @@ return {
 				end
 				return ENTRE
 			end },
-		{ nombre = "Huerto de hongo", texto = "Gasta 1 / 2 / 2 hojas de su espalda y siembra un hongo 14 s. Da bolitas de comida: adentro, cada aliada herida come una y se cura 11 / 14. Las enemigas se atoran y las aplastan. Si te quedas adentro, salen más. Si traes la sombrilla alzada, la sueltas.",
+		{ nombre = "Huerto de hongo", texto = "Gasta 2 hojas de su espalda y siembra un hongo 14 s. Da bolitas de comida: adentro, cada aliada herida come una y se cura 11 / 14. Las enemigas se atoran y las aplastan. Si te quedas adentro, salen más. Si traes la sombrilla alzada, la sueltas.",
 			gasta = CUESTA.jardin, espera = 1, carga = 0.7, pose = "sacudir", rango = 22, -- lo que la frena son las hojas
-			puede = function(_, u) return u.mem.hojas >= CUESTA.jardin[u.forma - 1] end,
+			puede = function(_, u) return u.mem.hojas >= CUESTA.jardin end,
 			cuando = aliadaHerida,
 			aviso = function(A, u, n)
 				A.sonido("poner", u, 1.6)
 				A.fx("aviso", { pos = A.frente(u, 3 * A.escala(u)), radio = ({ 0, 9, 11 })[n], dura = 0.7, color = Color3.fromRGB(150, 205, 110) })
-				for i=0,CUESTA.jardin[n]-1 do A.fxPropio(u,"traslado",{a=u.modelo,i=u.mem.hojas-i,jardin=true,turno=i, pos=A.frente(u,3*A.escala(u))}) end
+				for i=0,CUESTA.jardin-1 do A.fxPropio(u,"traslado",{a=u.modelo,i=u.mem.hojas-i,jardin=true,turno=i, pos=A.frente(u,3*A.escala(u))}) end
 			end,
 			usar = function(A, u, n)
 				local m, radio, dura = u.mem, ({ 0, 9, 11 })[n], 14
 				m.tragar, m.ultima = m.hoja ~= nil, "jardin"
-				ponerHojas(A, u, m.hojas - CUESTA.jardin[n])
+				ponerHojas(A, u, m.hojas - CUESTA.jardin)
 				local pos, t0 = A.frente(u, 3 * A.escala(u)), os.clock()
 				local bolas, turno, comio = {}, 0, {}
 				local function brotar()
