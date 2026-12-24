@@ -1029,7 +1029,7 @@ task.spawn(function()
 		if z then
 			local lleva, meta = z:match("^(%d+)|(%d+)$")
 			zafarBarra.Size = UDim2.fromScale(math.clamp(tonumber(lleva) / tonumber(meta), 0, 1), 1)
-			zafarTexto.Text = (if tactil then "¡TOCA LA PANTALLA PARA ZAFARTE!" else "¡PICA ESPACIO PARA ZAFARTE!") .. `  {lleva} / {meta}`
+			zafarTexto.Text = (if tactil then "¡TOCA SALTAR PARA ZAFARTE!" else "¡PICA ESPACIO PARA ZAFARTE!") .. `  {lleva} / {meta}`
 		end
 		local p = yo:GetAttribute("RivalPelea")
 		pelea.Text = if p then "Rival: peleando" else "Rival: quieta (toca para pelear)"

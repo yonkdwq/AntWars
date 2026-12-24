@@ -191,7 +191,8 @@ local function aplicarPaso(u)
 	v = valor(u, "rodando") or v
 	if A.presa(u) or valor(u, "plantada") then v = 0 end
 	u.hum.WalkSpeed = v
-	u.hum.JumpHeight = if v == 0 then 0 else 9 * (u.especie.salto or 1)
+	-- con 0, Roblox esconde el botón de saltar en celular. Cargada lo necesita para zafarse, y PlatformStand no la deja brincar
+	u.hum.JumpHeight = if v == 0 and not valor(u, "agarrada") then 0 else 9 * (u.especie.salto or 1)
 end
 local function anunciar(u)
 	local t = {}
