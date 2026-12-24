@@ -118,8 +118,8 @@ return function(Config, P)
 			end
 		end
 		-- rama caída: por ahí se sube al lomo, del lado de las raíces
-		local arriba = eje * Vector3.new(6, H + 1.6, -0.5 * largo)
-		local abajo = eje * Vector3.new(TRONCO.medio * B + 22, -1.2, -0.5 * largo + 14)
+		local arriba = eje * Vector3.new(12, H + 1.6, -0.5 * largo) -- alcanza a pasar por encima de la curva del tronco
+		local abajo = eje * Vector3.new(TRONCO.medio * B + 22, -1.2, -0.5 * largo + 20) -- el pie queda libre de las patas de las raíces
 		do
 			local marco, l = CFrame.lookAt(abajo, arriba), (arriba - abajo).Magnitude
 			pon(Vector3.new(10, 3, l + 2), marco * CFrame.new(0, -0.6, -l / 2), CORTEZA[1], true)

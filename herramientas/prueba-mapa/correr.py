@@ -25,12 +25,12 @@ for nombre, ruta in archivos:
 partes.append((aqui / "final.luau").read_text("utf8"))
 if os.environ.get("REVISAR"):
     partes.append((aqui / "revisar.luau").read_text("utf8"))
-if os.environ.get("CAMINAR"):  # CAMINAR=parte/partes (desde 0). PUNTOS="x,z;x,z" revisa solo ahí; TRAMOS="x,z,x,z;..." camina de punto en punto
+if os.environ.get("CAMINAR"):  # CAMINAR=parte/partes (desde 0). PUNTOS="x,z;x,z" revisa solo ahí; TRAMOS="x,z,x,z;..." camina de punto en punto; PASO = studs entre salidas
     def lista(nombre):
         v = os.environ.get(nombre)
         return "{" + ",".join("{%s}" % q for q in v.split(";")) + "}" if v else "nil"
     parte, cuantas = os.environ["CAMINAR"].split("/")
-    partes.append(f"PARTE, PARTES, PUNTOS, TRAMOS = {int(parte)}, {int(cuantas)}, {lista('PUNTOS')}, {lista('TRAMOS')}")
+    partes.append(f"PARTE, PARTES, PUNTOS, TRAMOS, PASO_REJILLA = {int(parte)}, {int(cuantas)}, {lista('PUNTOS')}, {lista('TRAMOS')}, {os.environ.get('PASO', 14)}")
     partes.append((aqui / "caminar.luau").read_text("utf8"))
 with tempfile.TemporaryDirectory() as t:
     todo = pathlib.Path(t) / "todo.luau"
