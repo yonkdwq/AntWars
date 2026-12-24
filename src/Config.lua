@@ -2,7 +2,7 @@
 local Config = {}
 
 Config.DURACION_PARTIDA = 1080 -- segundos (18 minutos: tres ciclos completos de día y noche)
-Config.ENTRE_PARTIDAS = 20 -- segundos con el resultado y la cuenta regresiva, antes de que empiece la otra
+Config.ENTRE_PARTIDAS = 32 -- segundos entre una partida y otra: los premios duran unos 14 y lo demás es para escoger hormiga
 -- Cielo.lua: cada "dia" segundos anochece, y la noche dura "noche". Todo lo que cambia entre los dos va aquí
 Config.CIELO = {
 	ciclo = 360, -- segundos de un mediodía al siguiente: oscurece durante la mitad y aclara la otra mitad, sin saltos
@@ -20,7 +20,8 @@ Config.BOT = {
 	herida = 0.35, sana = 0.85, -- con menos de esta vida se regresa a curarse; con esta otra vuelve a salir
 	asalto = 0.6, -- cuántas van directo por la reina: no se quedan a pelear en medio
 	defensoras = 4, -- cuántas regresan si muerden a su reina
-	grupo = 4, espera = 14, -- compañeras que espera antes de entrar al nido enemigo, y segundos máximos
+	grupo = 3, espera = 9, -- compañeras que espera antes de entrar al nido enemigo, y segundos máximos. Mientras, ronda por ahí
+	esquiva = 0.3, -- de cada 10 habilidades que ve venir, cuántas trata de esquivar (0.3 = tres)
 	vida = 0.85, dano = 0.8, lenta = 4, -- contra una jugadora de su forma: parte de la vida y del daño, y studs por segundo de menos
 	reina = 0.25, apoyo = 0.6, -- parte de su daño que le hacen a la reina: solas, y con una persona de su colonia cerca
 	renace = 6, -- segundos extra que tarda en volver: da tiempo a que un ataque sirva de algo
@@ -106,6 +107,13 @@ Config.JUGABLES = {
 	{ id = "Paraponera", corto = "Bala", hace = "Deja presionado para cargar un aguijonazo durísimo." },
 	{ id = "Polyrhachis", corto = "Espinosa", hace = "Se hace bola y rueda contra las demás." },
 	{ id = "Cephalotes", corto = "Tortuga", hace = "Tapa el paso con la cabeza. La Supermajor puede sacrificarse y cerrar el túnel de la araña." },
+	{ id = "Odontomachus", corto = "Trampa", de = "de quijada trampa", hace = "Brinca con las quijadas abiertas y las cierra en la primera que encuentre." },
+	{ id = "Myrmecocystus", corto = "Mielera", hace = "Saca una gota de miel. La aliada que la muerda se cura." },
+	{ id = "Camponotus", corto = "Gigante", hace = "Muerde, carga a la enemiga y se la lleva a donde quiera." },
+	{ id = "Eciton", corto = "Legionaria", hace = "Marca a una enemiga con su olor: tu equipo corre más rápido hacia ella." },
+	{ id = "Formica", corto = "Ácida", hace = "Tira un chorro de ácido recto y de muy lejos. De cerca es débil." },
+	{ id = "Lasius", corto = "Pastora", hace = "Pone un pulgón que da gotas y cura a su equipo. Cuídalo: se lo pueden matar." },
+	{ id = "Carebara", corto = "Cargadora", hace = "Trae hermanitas en el lomo y las avienta a pelear. Desde Major, también aplana todo." },
 }
 Config.IGUALES = 3 -- cuántas de la misma especie caben por colonia. Las bots se quitan para dejarle lugar a una persona
 -- sacrificio de la Cephalotes: queda hecha piedra tapando el túnel de la araña de su nido

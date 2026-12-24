@@ -8,7 +8,6 @@ local CollectionService = game:GetService("CollectionService")
 local StarterGui = game:GetService("StarterGui")
 
 local Config = require(RS:WaitForChild("Config"))
-local ElegirHormiga = require(RS:WaitForChild("ElegirHormiga"))
 local Sonidos = require(RS:WaitForChild("Sonidos"))
 local R = RS:WaitForChild("Remotos")
 local yo = Players.LocalPlayer
@@ -185,43 +184,6 @@ for c, col in Config.COLONIAS do
 	poner()
 	yo:GetAttributeChangedSignal("Colonia"):Connect(poner)
 end
-
--- resultado al terminar la partida
-local final = redondo(crear("Frame", { Name = "Final", Visible = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0.94, 0, 0, 296), BackgroundColor3 = Color3.fromRGB(28, 23, 20), BackgroundTransparency = 0.1, BorderSizePixel = 0, ZIndex = 30 }), 12)
-crear("UISizeConstraint", { MaxSize = Vector2.new(620, 296) }, final)
-local finalTitulo = texto({ Position = UDim2.fromOffset(0, 6), Size = UDim2.new(1, 0, 0, 38), TextSize = 30, ZIndex = 31 }, final)
-local finalLista = texto({ Position = UDim2.fromOffset(0, 48), Size = UDim2.new(1, 0, 0, 78), TextSize = 15, Font = Enum.Font.GothamMedium, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 31 }, final)
-texto({ Text = "¿Cambias de hormiga para la que sigue?", Position = UDim2.fromOffset(0, 132), Size = UDim2.new(1, 0, 0, 18), TextSize = 13, Font = Enum.Font.GothamMedium, ZIndex = 31 }, final)
-local finalHormigas
-finalHormigas = ElegirHormiga.crear(final, { Position = UDim2.fromOffset(14, 154), Size = UDim2.new(1, -22, 0, 92) }, { columnas = 8, z = 31, alTocar = function(id) R.Renacer:FireServer(nil, id) end })
-local finalCuenta = texto({ Position = UDim2.fromOffset(0, 254), Size = UDim2.new(1, 0, 0, 34), TextSize = 20, TextColor3 = Color3.fromRGB(255, 215, 90), ZIndex = 31 }, final)
-RS:GetAttributeChangedSignal("Siguiente"):Connect(function()
-	local n = RS:GetAttribute("Siguiente")
-	finalCuenta.Text = if n then "La siguiente partida empieza en " .. n else ""
-	finalCuenta.TextSize = if n and n <= 5 then 26 else 20
-	if n and n <= 5 and final.Visible then Sonidos.tocar("aviso") end
-	if final.Visible then finalHormigas.pintar(yo:GetAttribute("Colonia")) end
-end)
-RS:GetAttributeChangedSignal("Fase"):Connect(function()
-	if RS:GetAttribute("Fase") ~= "fin" or yo:GetAttribute("Pruebas") then final.Visible = false return end
-	task.wait(0.3) -- a que lleguen la ganadora y el marcador
-	if RS:GetAttribute("Fase") ~= "fin" then return end
-	local g = RS:GetAttribute("Ganadora")
-	finalTitulo.Text = if g == 0 then "EMPATE" elseif g == yo:GetAttribute("Colonia") then "¡VICTORIA!" else "DERROTA"
-	finalTitulo.TextColor3 = if g == 0 then Color3.new(1, 1, 1) elseif g == yo:GetAttribute("Colonia") then Color3.fromRGB(255, 215, 90) else Color3.fromRGB(230, 90, 75)
-	local lista = {}
-	for _, j in Players:GetPlayers() do
-		local m = j:FindFirstChild("leaderstats")
-		if m then table.insert(lista, { nombre = j.DisplayName, bajas = m.Bajas.Value, adn = m.ADN.Value }) end
-	end
-	table.sort(lista, function(a, b) return a.bajas > b.bajas or (a.bajas == b.bajas and a.adn > b.adn) end)
-	local filas = { "Las más OP de la partida" }
-	for n = 1, math.min(3, #lista) do table.insert(filas, ("%d.  %s   ·   %d bajas   ·   %d ADN"):format(n, lista[n].nombre, lista[n].bajas, lista[n].adn)) end
-	finalLista.Text = table.concat(filas, "\n")
-	finalHormigas.elegida = yo:GetAttribute("Especie")
-	finalHormigas.pintar(yo:GetAttribute("Colonia"))
-	final.Visible = true
-end)
 
 ---------------------------------------------------------------- acciones
 local ultimaMordida = 0

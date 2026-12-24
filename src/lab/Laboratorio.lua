@@ -436,9 +436,13 @@ function Lab.danar(a, v, n, etiqueta, opc)
 		if v.estados.escudo.valor <= 0 then A.quitar(v, "escudo") end
 		n -= bloqueado
 	end
+	local quien = a.amo or a
 	v.golpes[a] = ahora()
 	v.ultimo = a
-	local quien = a.amo or a
+	if v.lab == "partida" then -- lo que hacen sus hermanitas cuenta como suyo
+		v.golpes[quien] = ahora()
+		v.ultimo = quien
+	end
 	local total = n + bloqueado
 	if quien.jugador then
 		if quien.lab == true then medir(quien.jugador, total) end
@@ -744,7 +748,7 @@ local function crear(datos, pos, especie, forma, mira)
 	m:PivotTo(CFrame.lookAt(donde, donde + (mira or Vector3.zAxis)))
 	if datos.reina then m:SetAttribute("SinMarca", true) end -- el naranja y el azul son solo para hormigas
 	m.Parent = P.vivos
-	datos.tipo, datos.lab, datos.especie, datos.forma = "maniqui", true, especie, forma
+	datos.tipo, datos.lab, datos.especie, datos.forma = "maniqui", datos.lab or true, especie, forma
 	datos.nombre = datos.nombre or especie.nombre
 	datos.casa, datos.mira0 = pos, mira or Vector3.zAxis
 	local u = P.registrar(m, datos)
@@ -771,7 +775,7 @@ function A.invocar(u, o)
 		x.retirado = true
 		x.modelo:Destroy()
 	end
-	local r = crear({ nombreModelo = "Cria", colonia = u.colonia, amo = u.amo or u, ia = o.ia or "pelea", tam = o.escala, vida = o.vida, cria = true }, A.suelo(o.pos or A.frente(u, 5)), e, o.forma or 1, A.mira(u))
+	local r = crear({ nombreModelo = "Cria", colonia = u.colonia, lab = u.lab, amo = u.amo or u, ia = o.ia or "pelea", tam = o.escala, vida = o.vida, cria = true }, A.suelo(o.pos or A.frente(u, 5)), e, o.forma or 1, A.mira(u))
 	if o.dano then r.f.dano = o.dano end
 	if o.velocidad then r.f.velocidad = o.velocidad aplicarPaso(r) end
 	r.blanco = u.blanco
@@ -868,9 +872,11 @@ end
 local function blancoDe(u)
 	local mejor, menor
 	local guerra = u.guerra or (u.amo and u.amo.guerra)
+	local partida = u.lab == "partida" -- ahí hay pasto, paredes y pisos: solo va por lo que alcanza a ver
 	for _, v in P.unidades do
-		if v.lab == true and v.colonia ~= u.colonia and A.viva(v) and not v.adorno and (v.jugador or v.cria or v.ia == "pelea" or (u.amo and v.ia)) then
+		if v.lab == u.lab and v.colonia ~= u.colonia and A.viva(v) and not v.adorno and (v.jugador or v.cria or v.ia == "pelea" or (u.amo and v.ia) or (partida and (v.tipo == "bot" or v.reina))) then
 			local d = (v.raiz.Position - u.raiz.Position).Magnitude
+			if partida and (d > 40 or (v.escondida and d > 9) or workspace:Raycast(u.raiz.Position, v.raiz.Position - u.raiz.Position, P.rayoSuelo)) then continue end
 			if valor(v, "invisible") and d > 10 then continue end
 			if guerra and v.jugador and ahora() > (v.enGuerra or 0) then continue end -- a quien solo mira la batalla no la tocan
 			if d < (u.vista or 160) and (not menor or d < menor) then mejor, menor = v, d end
@@ -1341,7 +1347,7 @@ local function latido()
 		if cambio then anunciar(u) end
 		if u.zafe and not u.jugador then zafar(u, AJUSTES.clicsBot * 0.1) end
 		-- las bots heridas también saben picar la gota que les ofrecen
-		if u.lab == true and not u.jugador and not u.fija and ahora() > (u.sorbo or 0) and u.hum.Health < u.hum.MaxHealth * 0.9 then
+		if (u.lab == true or u.tipo == "bot") and not u.jugador and not u.fija and ahora() > (u.sorbo or 0) and u.hum.Health < u.hum.MaxHealth * 0.9 then
 			u.sorbo = ahora() + 0.6
 			for _, v in A.aliadas(u, u.raiz.Position, u.f.alcance + 8) do
 				if v.mem.bolita then

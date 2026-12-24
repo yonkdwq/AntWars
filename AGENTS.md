@@ -26,13 +26,14 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `MuerteHormiga.lua` | LocalScript, StarterPlayerScripts | Patas recogidas, sonido y desvanecimiento al morir. También calla los sonidos de fábrica de Roblox |
 | `Equipo.lua` | LocalScript, StarterPlayerScripts | Pantalla para elegir colonia al entrar. Sin elegir no apareces |
 | `Renacer.lua` | LocalScript, StarterPlayerScripts | Pantalla al morir: quién te mató y de qué forma renaces |
+| `Final.lua` | LocalScript, StarterPlayerScripts | Al terminar: resultado, premios (más daño, más kills, mejor defensa de la reina) con las hormigas en 3D, y tarjetas para la siguiente. Los premios los cuenta `Servidor` (`merito`) y viajan en el atributo `Premios` |
 | `PuntosAliados.lua` | LocalScript, StarterPlayerScripts | Punto azul (`Config.MARCAS.aliada`) sobre cada aliada; se ve tras las paredes |
 | `Cielo.lua` | LocalScript, StarterPlayerScripts | Día y noche según `Tiempo`, luz pareja y niebla solo en el exterior (`Config.CIELO`) |
 | `Horizonte.lua` | LocalScript, StarterPlayerScripts | Paisaje lejano, solo visual (de Codex, PR 15). En los mapas con orilla propia recorre sus setos hacia afuera |
 | `Nidos.lua` | Script, ServerScriptService | Adorno de los hormigueros: entrada, rampa, raíces, cama de la reina. Nada choca |
 | `Crias.lua` | Script, ServerScriptService | Montones de huevos, larvas y capullos en la cría y junto a la reina (lista `MONTONES`) |
 | `mapas/` | ModuleScripts, ReplicatedStorage.Mapas | Un archivo por mapa distinto al clásico. Se escoge en Studio con las casillas de `ReplicatedStorage.ElegirMapa`; en el juego, con el botón MAPA; los servidores normales usan `Config.MAPA`. Ver [src/mapas/LEEME.md](src/mapas/LEEME.md) |
-| `ElegirHormiga.lua` | ModuleScript, ReplicatedStorage | Tarjetas para escoger especie; las usan `Equipo` y `Renacer` |
+| `ElegirHormiga.lua` | ModuleScript, ReplicatedStorage | Tarjetas para escoger especie; las usan `Equipo`, `Renacer` y `Final` |
 | `Sacrificio.lua` | ModuleScript, ServerScriptService | Cephalotes Supermajor: se hace piedra y tapa el túnel de la araña de su nido |
 | `CambioMapa.lua` | Script, ServerScriptService | Botón MAPA: revisa que lo pida quien creó el juego y manda a todos a un servidor nuevo con ese mapa |
 | `SelectorMapa.lua` | LocalScript, StarterPlayerScripts | El botón MAPA, su menú y el letrero de cambio |

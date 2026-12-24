@@ -96,9 +96,9 @@ local nombre = texto({ Position = UDim2.fromOffset(12, 8), Size = UDim2.new(1, -
 local hace = texto({ Position = UDim2.fromOffset(12, if bajo then 30 else 42), Size = UDim2.new(1, -24, 1, if bajo then -36 else -50), TextSize = if bajo then 12 else 16, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top }, lado)
 
 -- abajo: todas las hormigas
-local ALTO = if bajo then 82 else 128
+local ALTO = if bajo then 124 else 190 -- dos filas
 local tira = crear("Frame", { Name = "Tira", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, ALTO + 20), BackgroundColor3 = TIERRA, BackgroundTransparency = 0.25, BorderSizePixel = 0 }, gui)
-jugar = crear("TextButton", { Name = "Jugar", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, if bajo then -14 else -30, 0.5, 0), Size = UDim2.fromOffset(if bajo then 128 else 200, ALTO - 20), BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = if bajo then 19 else 30, TextColor3 = Color3.new(1, 1, 1), AutoButtonColor = true }, tira)
+jugar = crear("TextButton", { Name = "Jugar", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, if bajo then -14 else -30, 0.5, 0), Size = UDim2.fromOffset(if bajo then 128 else 200, if bajo then 82 else 110), BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = if bajo then 19 else 30, TextColor3 = Color3.new(1, 1, 1), AutoButtonColor = true }, tira)
 crear("UICorner", { CornerRadius = UDim.new(0, 6) }, jugar)
 
 -- la que escogiste, parada en el mapa de verdad

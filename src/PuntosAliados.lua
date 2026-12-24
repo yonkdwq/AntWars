@@ -40,7 +40,7 @@ local function actualizar()
 	for _, m in Coleccion:GetTagged("Hormiga") do
 		local tipo = m:GetAttribute("Tipo")
 		if not colonia or colonia == 0 or m == yo.Character or m:GetAttribute("Colonia") ~= colonia then continue end
-		if (tipo ~= "jugador" and tipo ~= "bot" and tipo ~= "maniqui") or m:GetAttribute("SinMarca") then continue end
+		if (tipo ~= "jugador" and tipo ~= "bot" and tipo ~= "maniqui") or m:GetAttribute("SinMarca") or m.Name == "Cria" then continue end
 		if not m:IsDescendantOf(workspace) then continue end
 		local raiz = m:FindFirstChild("HumanoidRootPart")
 		local hum = m:FindFirstChildOfClass("Humanoid")

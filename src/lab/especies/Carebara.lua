@@ -256,7 +256,7 @@ return {
 							if A.viva(v) then
 								local k = if (A.pos(v) - A.pos(u)):Dot(lado) >= 0 then 1 else -1
 								A.empujar(v, A.pos(v) - (lado * k + m * 0.4), 42, 12)
-								if v.forma < u.forma then A.estado(v, "aturdida", 0.8, nil, u) end
+								if v.forma and v.forma < u.forma then A.estado(v, "aturdida", 0.8, nil, u) end
 							end
 						end
 					end

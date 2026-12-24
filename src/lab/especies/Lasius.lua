@@ -249,7 +249,10 @@ return {
 	habilidades = {
 		{ nombre = "Pulgón lechero", texto = "Pone su único pulgón, y si estás junto a él lo recoges de vuelta, con sus gotas y sus mordidas. Mientras lo trae en la boca no puede morder. Si está lejos, lo muda a donde estás. Junta una gota cada 5 s (guarda 1 / 2 / 3) y cura 16 / 20 / 26 a la aliada herida que se acerque. Las enemigas lo matan con 2 / 3 / 4 mordidas, y entonces tardas 15 s en traer otro. Si pasa 20 s en el suelo sin que lo ataquen, se cura una mordida cada 5 s. Cerca de una reina no se puede poner.",
 			espera = MUDAR, cortada = 1, carga = 0.32, rango = 70,
-			cuando = function(A, u) return pulgon(A, u) == nil end,
+			cuando = function(A, u) -- las bots lo ponen al empezar la pelea, y si se quedó muy atrás lo mudan
+				local x = pulgon(A, u)
+				return x == nil or (A.pos(x) - A.pos(u)).Magnitude > 60
+			end,
 			-- lo que va a hacer se decide al picar el botón: así la animación siempre es la que toca
 			aviso = function(A, u)
 				local x = pulgon(A, u)

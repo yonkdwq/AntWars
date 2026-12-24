@@ -1,0 +1,449 @@
+-- LocalScript en StarterPlayerScripts. Lo que se ve al terminar la partida: el resultado en letras de cuadritos, los tres
+-- premios con las hormigas de verdad subidas en montículos, y abajo las tarjetas para escoger la hormiga de la siguiente.
+-- El servidor manda quién ganó cada premio en el atributo Premios. Aquí solo se dibuja; el escenario se arma lejos del mapa y se borra.
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local HttpService = game:GetService("HttpService")
+local Config = require(RS:WaitForChild("Config"))
+local ElegirHormiga = require(RS:WaitForChild("ElegirHormiga"))
+local Sonidos = require(RS:WaitForChild("Sonidos"))
+local Renacer = RS:WaitForChild("Remotos"):WaitForChild("Renacer")
+local yo = Players.LocalPlayer
+
+local TIERRA, CREMA, DORADO = Color3.fromRGB(34, 27, 22), Color3.fromRGB(245, 236, 218), Color3.fromRGB(255, 205, 110)
+local LUGAR = CFrame.new(-2600, 900, -2600) -- lejos de todo. La cámara ve hacia -Z, así que el mapa le queda atrás
+local TAM = 1.4 -- de las hormigas del podio
+local azar = Random.new()
+
+-- en el orden en que se enseñan: el de en medio, más alto, al final
+local PREMIOS = {
+	{ id = "bajas", titulo = "MÁS KILLS", unidad = "kills", x = -9.6, alto = 4.4, dura = 2 },
+	{ id = "defensa", titulo = "MEJOR DEFENSA DE LA REINA", unidad = "de daño junto a su reina", x = 9.6, alto = 3.6, dura = 2 },
+	{ id = "dano", titulo = "MÁS DAÑO", unidad = "de daño", x = 0, alto = 6, dura = 2.6 },
+}
+
+local function crear(clase, props, padre)
+	local o = Instance.new(clase)
+	for k, v in props do o[k] = v end
+	o.Parent = padre
+	return o
+end
+local function tween(o, t, props, estilo, dir)
+	local x = TweenService:Create(o, TweenInfo.new(t, Enum.EasingStyle[estilo or "Quad"], Enum.EasingDirection[dir or "Out"]), props)
+	x:Play()
+	return x
+end
+
+---------------------------------------------------------------- escenario
+local function caja(padre, tam, cf, color, props)
+	local p = crear("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Material = Enum.Material.SmoothPlastic, TopSurface = Enum.SurfaceType.Smooth, BottomSurface = Enum.SurfaceType.Smooth, Size = tam, CFrame = LUGAR * cf, Color = color }, nil)
+	for k, v in props or {} do p[k] = v end
+	p.Parent = padre
+	return p
+end
+local BARRO = { Color3.fromRGB(104, 72, 48), Color3.fromRGB(92, 62, 42), Color3.fromRGB(118, 84, 56), Color3.fromRGB(80, 54, 38) }
+local MUSGO = { Color3.fromRGB(108, 140, 62), Color3.fromRGB(126, 158, 72), Color3.fromRGB(88, 118, 54) }
+local function uno(lista) return lista[azar:NextInteger(1, #lista)] end
+
+-- la sala: pared y piso de cubos de tierra, cerrada por todos lados para que solo la alumbren sus luces
+local function sala(padre)
+	local L = 4
+	for i = -7, 7 do
+		for k = 0, 6 do -- la pared se curva hacia los lados, como cueva
+			local fondo = -13 + math.abs(i) ^ 1.7 * 0.36 + azar:NextNumber(-0.9, 0.9)
+			caja(padre, Vector3.new(L, L, 5), CFrame.new(i * L, k * L - 1, fondo), uno(BARRO):Lerp(Color3.fromRGB(40, 28, 22), 0.35 + k * 0.05))
+		end
+		for k = -2, 3 do
+			caja(padre, Vector3.new(L, 2, L), CFrame.new(i * L, -1.2 + azar:NextNumber(-0.3, 0.3), k * L), uno(BARRO):Lerp(Color3.fromRGB(52, 37, 28), 0.3))
+		end
+	end
+	local OSCURO = Color3.fromRGB(26, 19, 15)
+	caja(padre, Vector3.new(90, 2, 90), CFrame.new(0, 25, 20), OSCURO)
+	caja(padre, Vector3.new(90, 2, 90), CFrame.new(0, -4, 20), OSCURO)
+	caja(padre, Vector3.new(90, 40, 2), CFrame.new(0, 10, 62), OSCURO)
+	for _, l in { -1, 1 } do
+		caja(padre, Vector3.new(2, 40, 90), CFrame.new(l * 33, 10, 20), OSCURO)
+		-- hongos que brillan, chicos y a los lados
+		for n, h in { { 17.5, 3.4, -4 }, { 20, 2.1, -1 }, { 15.6, 1.5, -6.5 } } do
+			local x, alto, z = h[1] * l, h[2], h[3]
+			caja(padre, Vector3.new(0.7, alto, 0.7), CFrame.new(x, alto / 2 - 0.2, z), Color3.fromRGB(226, 214, 186))
+			local c = caja(padre, Vector3.new(2.6, 0.9, 2.6) * (0.7 + alto * 0.12), CFrame.new(x, alto, z), Color3.fromRGB(255, 176, 92), { Material = Enum.Material.Neon })
+			caja(padre, Vector3.new(1.6, 0.6, 1.6) * (0.7 + alto * 0.12), CFrame.new(x, alto + 0.6, z), Color3.fromRGB(255, 200, 122), { Material = Enum.Material.Neon })
+			if n == 1 then crear("PointLight", { Color = Color3.fromRGB(255, 190, 120), Range = 26, Brightness = 1.1, Shadows = false }, c) end
+		end
+	end
+	for _ = 1, 9 do -- raíces que cuelgan del techo
+		local x, largo = azar:NextNumber(-22, 22), azar:NextNumber(3, 7)
+		caja(padre, Vector3.new(0.6, largo, 0.6), CFrame.new(x, 24 - largo / 2, azar:NextNumber(-8, -3)), Color3.fromRGB(70, 50, 36))
+	end
+end
+
+-- montículo de cubos con su placa. Se arma en su lugar y se sube desde abajo del piso
+local function monticulo(padre, x, alto)
+	local m = crear("Model", { Name = "Monticulo" }, padre)
+	local eje = caja(m, Vector3.new(0.2, 0.2, 0.2), CFrame.new(x, 0, 0), TIERRA, { Transparency = 1 })
+	m.PrimaryPart = eje
+	local filas = math.ceil(alto / 1.5)
+	local h = alto / filas
+	for f = 1, filas do
+		local ancho = 8.4 + (filas - f) * 0.55
+		local n = 4
+		for i = 1, n do
+			local cada = ancho / n
+			caja(m, Vector3.new(cada - 0.04, h - 0.04, 6.4 + azar:NextNumber(-0.35, 0.35) + (filas - f) * 0.4), CFrame.new(x - ancho / 2 + (i - 0.5) * cada, (f - 0.5) * h - 0.2, 0), uno(BARRO))
+		end
+	end
+	-- tapa de musgo, con unos cubitos que cuelgan
+	caja(m, Vector3.new(8.8, 0.5, 6.9), CFrame.new(x, alto - 0.2, 0), MUSGO[1])
+	for i = 1, 9 do
+		local a = azar:NextNumber(0.4, 1)
+		caja(m, Vector3.new(0.9, a, 0.4), CFrame.new(x - 4.4 + i * 0.88, alto - 0.25 - a / 2, 3.42), uno(MUSGO))
+	end
+	local placa = caja(m, Vector3.new(7.6, 2.9, 0.4), CFrame.new(x, alto - 2.15, 4.25), Color3.fromRGB(48, 37, 30), { Name = "Placa" })
+	return m, placa
+end
+
+-- estandarte del color de su colonia, con el filo de abajo en escalones
+local function estandarte(padre, x, alto, color)
+	local m = crear("Model", { Name = "Estandarte" }, padre)
+	local eje = caja(m, Vector3.new(8, 0.5, 0.6), CFrame.new(x, alto + 11.5, -6.6), Color3.fromRGB(88, 62, 42))
+	m.PrimaryPart = eje
+	local suave = color:Lerp(Color3.fromRGB(60, 40, 32), 0.25)
+	caja(m, Vector3.new(7, 9, 0.2), CFrame.new(x, alto + 7, -6.6), suave)
+	for i, baja in { 0.8, 1.6, 2.4, 1.6, 0.8 } do
+		caja(m, Vector3.new(1.4, baja, 0.2), CFrame.new(x - 4.2 + i * 1.4, alto + 2.5 - baja / 2, -6.6), suave)
+	end
+	return m
+end
+
+---------------------------------------------------------------- hormigas
+-- celebra: se alza, abre las pinzas y las cierra. En grados, como las poses de las especies
+local ALZADA = { Cuerpo = { 0.75, 0.5, 21 }, Cabeza = 13, Patas1 = 34, Patas2 = -18, Patas3 = -22, Antenas = 24 }
+local function hormiga(padre, especie, x, alto)
+	local figuras = RS:FindFirstChild("Figuras")
+	local f = figuras and figuras:FindFirstChild(especie)
+	if not f then return nil end
+	local m = f:Clone()
+	local raiz = m:FindFirstChild("HumanoidRootPart")
+	if not raiz then m:Destroy() return nil end
+	m:ScaleTo(TAM)
+	for _, p in m:GetDescendants() do if p:IsA("BasePart") then p.Anchored = p == raiz end end -- lo demás cuelga de sus uniones: así se puede mover
+	local u = { modelo = m, uniones = {}, fase = azar:NextNumber(0, 6), alza = 0, abre = 0, y = 40, giro = 0 }
+	for _, j in m:GetDescendants() do
+		if j:IsA("Motor6D") and j.Name ~= "Cuerpo" then
+			local clave = j.Name:gsub("^Lab_", "")
+			if j.Name == "Pata" then clave = "Patas" .. (j:GetAttribute("Indice") or 1) end
+			table.insert(u.uniones, { j = j, c0 = j.C0, clave = clave, espejo = clave:match("I%d*$") ~= nil })
+		end
+	end
+	u.pie = LUGAR * CFrame.new(x, alto + 0.05 + 1.5 * TAM, 0.3)
+	m.Parent = padre
+	return u
+end
+local function moverHormiga(u, t)
+	local k = u.alza
+	u.modelo:PivotTo(u.pie * CFrame.new(0, u.y, 0) * CFrame.Angles(0, math.pi + u.giro, 0))
+	for _, x in u.uniones do
+		local c, v = x.clave, nil
+		if c == "Cuerpo" then
+			local a = ALZADA.Cuerpo
+			v = CFrame.new(0, a[1] * k + math.sin(t * 2 + u.fase) * 0.04, a[2] * k) * CFrame.Angles(math.rad(a[3]) * k, 0, 0)
+		elseif c:match("^Mandibula") then v = CFrame.Angles(0, math.rad(4 + 40 * u.abre) * (if x.espejo then 1 else -1), 0)
+		elseif c:match("^Antena") then v = CFrame.Angles(math.rad(ALZADA.Antenas) * k + math.sin(t * 3.3 + u.fase + (if x.espejo then 1.7 else 0)) * 0.16, 0, 0)
+		elseif c == "Gaster" then v = CFrame.Angles(math.sin(t * 1.8 + u.fase) * 0.05 - 0.25 * k, 0, 0)
+		elseif ALZADA[c] then v = CFrame.Angles(math.rad(ALZADA[c]) * k + (if c == "Patas1" then math.sin(t * 9 + u.fase) * 0.18 * k else 0), 0, 0) end
+		if v then x.j.C0 = x.c0 * v end
+	end
+end
+
+---------------------------------------------------------------- letras de cuadritos, como las del inicio. Miden 7 de alto
+local LETRAS = {
+	V = "#...#,#...#,#...#,#...#,#...#,.#.#.,..#..", I = "###,.#.,.#.,.#.,.#.,.#.,###", C = ".####,#....,#....,#....,#....,#....,.####", T = "#####,..#..,..#..,..#..,..#..,..#..,..#..",
+	O = ".###.,#...#,#...#,#...#,#...#,#...#,.###.", R = "####.,#...#,#...#,####.,#.#..,#..#.,#...#", A = ".###.,#...#,#...#,#####,#...#,#...#,#...#", D = "####.,#...#,#...#,#...#,#...#,#...#,####.",
+	E = "#####,#....,#....,####.,#....,#....,#####", M = "#...#,##.##,#.#.#,#.#.#,#...#,#...#,#...#", P = "####.,#...#,#...#,####.,#....,#....,#....", ["!"] = "##,##,##,##,##,..,##",
+}
+local function letrero(padre, palabra, arriba, abajo)
+	local ancho = -1
+	for l in palabra:gmatch(".") do ancho += #LETRAS[l]:split(",")[1] + 1 end
+	local cubo = math.clamp(math.floor(padre.AbsoluteSize.X * 0.62 / ancho), 5, 18)
+	local marco = crear("Frame", { Name = "Resultado", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.4), Size = UDim2.fromOffset(ancho * cubo, 7 * cubo) }, padre)
+	local x, n = 0, 0
+	for l in palabra:gmatch(".") do
+		local filas = LETRAS[l]:split(",")
+		local letra = crear("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(x * cubo, -padre.AbsoluteSize.Y), Size = UDim2.fromOffset(#filas[1] * cubo, 7 * cubo) }, marco)
+		for y, fila in filas do
+			for desde, tramo in fila:gmatch("()(#+)") do
+				local pos, tam = UDim2.fromOffset((desde - 1) * cubo, (y - 1) * cubo), UDim2.fromOffset(#tramo * cubo, cubo)
+				crear("Frame", { BorderSizePixel = 0, BackgroundColor3 = Color3.fromRGB(46, 28, 20), Position = pos + UDim2.fromOffset(cubo * 0.6, cubo * 0.6), Size = tam }, letra)
+				crear("Frame", { BorderSizePixel = 0, BackgroundColor3 = arriba:Lerp(abajo, (y - 1) / 6), Position = pos, Size = tam, ZIndex = 2 }, letra)
+			end
+		end
+		task.delay(n * 0.06, function() if letra.Parent then tween(letra, 0.55, { Position = UDim2.fromOffset(x * cubo, 0) }, "Bounce") end end)
+		x += #filas[1] + 1
+		n += 1
+	end
+	return marco
+end
+
+---------------------------------------------------------------- pantalla
+local pantalla = crear("ScreenGui", { Name = "Final", ResetOnSpawn = false, DisplayOrder = 40, Enabled = false }, yo:WaitForChild("PlayerGui"))
+local telon = crear("ScreenGui", { Name = "FinalTelon", ResetOnSpawn = false, DisplayOrder = 41, ScreenInsets = Enum.ScreenInsets.None, Enabled = false }, yo.PlayerGui)
+local bajo = pantalla.AbsoluteSize.Y < 500 -- celular acostado
+local ALTO = if bajo then 156 else 206
+
+local tira = crear("Frame", { Name = "Tira", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, ALTO + 40), Size = UDim2.new(1, 0, 0, ALTO), BackgroundColor3 = TIERRA, BackgroundTransparency = 0.18, BorderSizePixel = 0 }, pantalla)
+local centro = crear("Frame", { Name = "Centro", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, tira)
+crear("UISizeConstraint", { MaxSize = Vector2.new(980, 400) }, centro)
+crear("TextLabel", { Name = "Pregunta", Text = "¿Cambias de hormiga para la que sigue?", BackgroundTransparency = 1, Position = UDim2.fromOffset(14, 5), Size = UDim2.new(0.6, 0, 0, if bajo then 20 else 28), Font = Enum.Font.GothamBold, TextSize = if bajo then 13 else 18, TextColor3 = CREMA, TextXAlignment = Enum.TextXAlignment.Left }, centro)
+local cuenta = crear("TextLabel", { Name = "Cuenta", Text = "", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 5), Size = UDim2.new(0.4, -20, 0, if bajo then 20 else 28), Font = Enum.Font.GothamBold, TextSize = if bajo then 14 else 20, TextColor3 = DORADO, TextXAlignment = Enum.TextXAlignment.Right }, centro)
+local hormigas = ElegirHormiga.crear(centro, { Position = UDim2.fromOffset(12, if bajo then 28 else 40), Size = UDim2.new(1, -18, 1, if bajo then -30 else -46) }, { columnas = 8, alTocar = function(id) Renacer:FireServer(nil, id) end })
+local saltar = crear("TextButton", { Name = "Saltar", Text = "Saltar", Visible = false, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 10), Size = UDim2.fromOffset(if bajo then 84 else 110, if bajo then 36 else 40), BackgroundColor3 = TIERRA, BackgroundTransparency = 0.3, BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = if bajo then 14 else 16, TextColor3 = CREMA }, pantalla)
+
+RS:GetAttributeChangedSignal("Siguiente"):Connect(function()
+	local n = RS:GetAttribute("Siguiente")
+	cuenta.Text = if n then "Empieza en " .. n else ""
+	if not n or not pantalla.Enabled then return end
+	if n <= 5 then
+		cuenta.TextColor3 = Color3.fromRGB(255, 140, 90)
+		Sonidos.tocar("aviso")
+	else cuenta.TextColor3 = DORADO end
+	hormigas.pintar(yo:GetAttribute("Colonia"))
+end)
+
+-- la pantalla se llena de cubos de tierra y luego se destapa: tapa(true) y tapa(false)
+local cubos = {}
+local function tapar(si)
+	if #cubos == 0 then
+		for i = 0, 15 do
+			for k = 0, 8 do
+				table.insert(cubos, crear("Frame", { BorderSizePixel = 0, Visible = false, BackgroundColor3 = uno(BARRO):Lerp(TIERRA, 0.6), Position = UDim2.fromScale(i / 16, k / 9), Size = UDim2.new(1 / 16, 1, 1 / 9, 1) }, telon))
+			end
+		end
+	end
+	azar:Shuffle(cubos)
+	for n, c in cubos do
+		c.Visible = si
+		if n % 9 == 0 then task.wait() end
+	end
+end
+
+---------------------------------------------------------------- función
+local vez = 0 -- cambia al empezar y al terminar: lo que venía corriendo se detiene
+local limpiar
+local function funcion()
+	vez += 1
+	local mia = vez
+	local salto = false
+	local function sigue() return vez == mia end
+	local function esperar(s)
+		local t = os.clock() + s
+		while sigue() and not salto and os.clock() < t do task.wait() end
+		return sigue()
+	end
+	local tapadas = {}
+	for _, g in yo.PlayerGui:GetChildren() do
+		if g:IsA("ScreenGui") and g.Enabled and g ~= pantalla and g ~= telon then
+			g.Enabled = false
+			table.insert(tapadas, g)
+		end
+	end
+	local toca = saltar.Activated:Connect(function() salto = true saltar.Visible = false end)
+	local escena, vuelta, resultado
+	local camara = workspace.CurrentCamera
+	function limpiar()
+		vez += 1
+		limpiar = nil
+		toca:Disconnect()
+		if vuelta then vuelta:Disconnect() end
+		if escena then escena:Destroy() end
+		if resultado then resultado:Destroy() end
+		for _, c in cubos do c.Visible = false end
+		for _, g in tapadas do if g.Parent then g.Enabled = true end end
+		pantalla.Enabled, telon.Enabled, saltar.Visible = false, false, false
+		tira.Position = UDim2.new(0, 0, 1, ALTO + 40)
+		camara.FieldOfView, camara.CameraType = 70, Enum.CameraType.Custom
+	end
+	hormigas.elegida = yo:GetAttribute("Especie")
+	hormigas.pintar(yo:GetAttribute("Colonia"))
+	pantalla.Enabled, telon.Enabled, saltar.Visible = true, true, true
+
+	local g = RS:GetAttribute("Ganadora")
+	if g == 0 then resultado = letrero(telon, "EMPATE", CREMA, Color3.fromRGB(170, 160, 145))
+	elseif g == yo:GetAttribute("Colonia") then resultado = letrero(telon, "VICTORIA!", Color3.fromRGB(255, 226, 130), Color3.fromRGB(236, 140, 48))
+	else resultado = letrero(telon, "DERROTA", Color3.fromRGB(240, 120, 92), Color3.fromRGB(150, 44, 36)) end
+	if not esperar(2.3) then return end
+
+	local ok, ganan = pcall(HttpService.JSONDecode, HttpService, RS:GetAttribute("Premios") or "{}")
+	if not ok or type(ganan) ~= "table" then ganan = {} end
+	tapar(true)
+	if not sigue() then return end
+	resultado:Destroy()
+
+	escena = crear("Folder", { Name = "Premios" }, workspace)
+	sala(escena)
+	local puestos, ultimo = {}, nil
+	for _, p in PREMIOS do
+		local quien = ganan[p.id]
+		local m, placa = monticulo(escena, p.x, p.alto)
+		local s = { p = p, quien = quien, m = m, sube = if quien then -(p.alto + 1.5) else 0, fin = m:GetPivot() }
+		m:PivotTo(s.fin + Vector3.new(0, s.sube, 0))
+		local cara = crear("SurfaceGui", { Face = Enum.NormalId.Back, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = 40, LightInfluence = 0, Adornee = placa }, placa)
+		local function texto(t, y, alto, color, tope)
+			local l = crear("TextLabel", { Text = t, BackgroundTransparency = 1, Position = UDim2.fromScale(0.04, y), Size = UDim2.fromScale(0.92, alto), Font = Enum.Font.GothamBold, TextScaled = true, TextColor3 = color }, cara)
+			crear("UITextSizeConstraint", { MaxTextSize = tope }, l)
+			return l
+		end
+		local soyYo = quien and quien.persona == yo.UserId
+		texto(p.titulo, 0.05, 0.24, DORADO, 24)
+		s.nombre = texto(if quien then quien.nombre .. (if soyYo then " (tú)" else "") else "Nadie esta vez", 0.31, 0.38, if soyYo then Color3.fromRGB(255, 232, 150) else CREMA, 40)
+		s.cifra = texto("", 0.71, 0.23, Color3.fromRGB(200, 188, 168), 22)
+		if quien then
+			s.hormiga = hormiga(escena, quien.especie, p.x, p.alto)
+			s.tela = estandarte(escena, p.x, p.alto, Config.COLONIAS[quien.colonia].color)
+			s.telaFin = s.tela:GetPivot()
+			s.cuelga = 16
+			s.tela:PivotTo(s.telaFin + Vector3.new(0, s.cuelga, 0))
+			s.foco = crear("SpotLight", { Face = Enum.NormalId.Bottom, Angle = 62, Range = 34, Brightness = 0, Color = Color3.fromRGB(255, 236, 200), Shadows = not bajo }, caja(escena, Vector3.one, CFrame.new(p.x * 0.9, p.alto + 16, 9) * CFrame.Angles(math.rad(30), 0, 0), TIERRA, { Transparency = 1 }))
+			ultimo = s
+		end
+		table.insert(puestos, s)
+	end
+
+	-- cubitos que vuelan: terrones al caer cada hormiga y confeti al final
+	local vuelan = {}
+	local function soltar(pos, vel, color, tam, dura, piso)
+		table.insert(vuelan, { p = caja(escena, Vector3.one * tam, CFrame.new(pos), color, { CastShadow = false }), pos = pos, v = vel, hasta = os.clock() + dura, eje = Vector3.new(azar:NextNumber(-1, 1), azar:NextNumber(-1, 1), 0.3).Unit, giro = azar:NextNumber(3, 9), piso = piso })
+	end
+	local function terrones(x, y, n, colores)
+		for i = 1, n do
+			local a = i / n * math.pi * 2
+			soltar(Vector3.new(x + math.cos(a) * 2, y, math.sin(a) * 2), Vector3.new(math.cos(a) * azar:NextNumber(5, 11), azar:NextNumber(7, 15), math.sin(a) * azar:NextNumber(5, 11)), uno(colores), azar:NextNumber(0.3, 0.75), 1.4, -0.2)
+		end
+	end
+
+	-- la cámara va suave de una toma a otra. El encuadre general sube el podio lo que tapan las tarjetas
+	local FOV, tiembla = 50, 0
+	local tapa = ALTO / math.max(1, pantalla.AbsoluteSize.Y)
+	local function toma(x, y, z, mx, my) return { ojo = Vector3.new(x, y, z), mira = Vector3.new(mx, my, 0) } end
+	local angosta = math.max(1, 1.5 / (camara.ViewportSize.X / math.max(1, camara.ViewportSize.Y)))
+	local lejos = 22.5 * angosta
+	local lejosCierre = math.max(lejos, 13 / (1 - tapa) / 2 / math.tan(math.rad(FOV / 2)) * 1.15)
+	local mitad = lejosCierre * math.tan(math.rad(FOV / 2)) * (1 - 2 * tapa)
+	local general = toma(0, 8.5, lejos, 0, 6.4)
+	local cierre = toma(0, mitad + 2.6, lejosCierre, 0, mitad - 0.6)
+	local va = general
+	local ojo, mira = Vector3.new(0, 14, lejos + 5), Vector3.new(0, 5, 0)
+	local confeti, colorGana = 0, if g and g > 0 then Config.COLONIAS[g].brillo else CREMA
+	vuelta = RunService.RenderStepped:Connect(function(dt)
+		dt = math.min(dt, 0.1)
+		local t, k = os.clock(), 1 - math.exp(-dt * 4.2)
+		ojo, mira = ojo:Lerp(va.ojo, k), mira:Lerp(va.mira, k)
+		tiembla *= math.exp(-dt * 7)
+		local mece = Vector3.new(math.sin(t * 0.5) * 0.5, math.sin(t * 0.37) * 0.25, 0)
+		local brinco = Vector3.new(azar:NextNumber(-1, 1), azar:NextNumber(-1, 1), 0) * tiembla
+		camara.CameraType, camara.FieldOfView = Enum.CameraType.Scriptable, FOV
+		camara.CFrame = CFrame.lookAt(LUGAR * (ojo + mece + brinco), LUGAR * (mira + brinco))
+		for _, s in puestos do if s.hormiga then moverHormiga(s.hormiga, t) end end
+		if t < confeti and #vuelan < 70 and azar:NextNumber() < dt * 26 then
+			soltar(Vector3.new(azar:NextNumber(-17, 17), 21, azar:NextNumber(-5, 5)), Vector3.new(0, -2, 0), if azar:NextNumber() < 0.55 then colorGana else DORADO, azar:NextNumber(0.25, 0.5), 5, nil)
+		end
+		for n = #vuelan, 1, -1 do
+			local x = vuelan[n]
+			if t > x.hasta then
+				x.p:Destroy()
+				table.remove(vuelan, n)
+				continue
+			end
+			x.v += Vector3.new(0, if x.piso then -34 * dt else (-6 - x.v.Y) * dt, 0)
+			x.pos += x.v * dt
+			if x.piso and x.pos.Y < x.piso then x.pos, x.v = Vector3.new(x.pos.X, x.piso, x.pos.Z), Vector3.new(x.v.X * 0.5, -x.v.Y * 0.3, x.v.Z * 0.5) end
+			x.p.CFrame = LUGAR * CFrame.new(x.pos) * CFrame.fromAxisAngle(x.eje, t * x.giro)
+			if x.hasta - t < 0.4 then x.p.Transparency = 1 - (x.hasta - t) / 0.4 end
+		end
+	end)
+	RunService.RenderStepped:Wait()
+	tapar(false)
+	if not esperar(0.5) then return end
+
+	local function curva(dura, f) -- f(0 a 1). Con "Saltar" llega al final de una vez
+		local t0 = os.clock()
+		repeat
+			local k = if salto then 1 else math.min(1, (os.clock() - t0) / dura)
+			f(k)
+			if k < 1 then task.wait() end
+		until k >= 1 or not sigue()
+		return sigue()
+	end
+	for _, s in puestos do
+		local p, h = s.p, s.hormiga
+		if not s.quien then continue end
+		local grande = s == ultimo
+		if not salto then va = toma(p.x * 0.82, p.alto + 3.2, if grande then 17 else 16, p.x, p.alto + 1.2) end
+		-- sube el montículo tirando tierra
+		if not salto then
+			Sonidos.tocar(if grande then "inicio" else "desplome")
+			terrones(p.x, 0.4, 8, BARRO)
+		end
+		if not curva(0.5, function(k)
+			local q = 1 - (1 - k) ^ 3
+			s.m:PivotTo(s.fin + Vector3.new(0, s.sube * (1 - q), 0))
+			s.tela:PivotTo(s.telaFin + Vector3.new(0, s.cuelga * (1 - q), 0))
+			s.foco.Brightness = q * 5
+		end) then return end
+		-- cae la hormiga, se aplasta tantito y se alza
+		if h then
+			if not curva(0.32, function(k) h.y, h.giro = 17 * (1 - k * k), (1 - k) * 2.4 + 0.42 * (if p.x < 0 then 1 else -1) end) then return end
+			if not salto then
+				tiembla = if grande then 0.55 else 0.3
+				Sonidos.tocar("caida")
+				terrones(p.x, p.alto + 0.3, if grande then 16 else 10, MUSGO)
+			end
+			if not curva(0.4, function(k)
+				h.y = if k < 0.3 then -0.35 * math.sin(k / 0.3 * math.pi) else 0
+				h.alza = math.clamp((k - 0.25) / 0.6, 0, 1)
+				h.abre = math.clamp((k - 0.3) / 0.5, 0, 1)
+			end) then return end
+			h.abre = 0
+			if not salto then Sonidos.tocar("morder") end
+			-- luego festeja sola: baja, y cada rato se vuelve a alzar y truena las pinzas
+			task.spawn(function()
+				while sigue() do
+					for _, e in { { 0.9, 0.35 }, { 0.35, 1 } } do
+						local de, t0 = h.alza, os.clock()
+						while sigue() and os.clock() - t0 < e[1] do
+							local k = (os.clock() - t0) / e[1]
+							h.alza = de + (e[2] - de) * k * k * (3 - 2 * k)
+							h.abre = if e[2] == 1 then math.sin(k * math.pi) else 0
+							task.wait()
+						end
+					end
+					task.wait(azar:NextNumber(0.6, 1.8))
+				end
+			end)
+		end
+		-- la cifra va contando
+		if not curva(if grande then 0.7 else 0.45, function(k)
+			s.cifra.Text = ("%s %s"):format(tostring(math.floor(s.quien.cuanto * k + 0.5)):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", ""), p.unidad)
+		end) then return end
+		if not salto then Sonidos.tocar("evolucionar") end
+		if grande then confeti = os.clock() + 9 end
+		if not esperar(p.dura - 1.5) then return end
+	end
+	if ultimo then
+		va = general
+		if not esperar(1.6) then return end
+	end
+	-- las tarjetas suben y la cámara acomoda el podio arriba de ellas
+	saltar.Visible = false
+	va = cierre
+	tween(tira, 0.5, { Position = UDim2.fromScale(0, 1) }, "Back")
+end
+
+RS:GetAttributeChangedSignal("Fase"):Connect(function()
+	if limpiar then limpiar() end
+	if RS:GetAttribute("Fase") ~= "fin" or yo:GetAttribute("Pruebas") or not yo:GetAttribute("Colonia") then return end
+	task.wait(0.3) -- a que lleguen la ganadora y los premios
+	if RS:GetAttribute("Fase") == "fin" then funcion() end
+end)
