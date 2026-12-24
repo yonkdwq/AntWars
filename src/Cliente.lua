@@ -127,6 +127,36 @@ do
 		table.insert(orillas, f)
 	end
 end
+-- lo que se siente al perder vida: un tramo claro que se queda tantito y luego se vacía, la barra da un piquete, y la orilla se enciende un momento
+local sentirVida
+do
+	local rastro = redondo(crear("Frame", { Name = "Rastro", Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(255, 226, 190), BorderSizePixel = 0 }, vidaFondo), 4)
+	vidaBarra.ZIndex = 2 -- el rastro va detrás
+	local antes, tope, dueno, claro, piquete, susto, ultimo = 0, 0, nil, 0, 0, 0, -9
+	-- vida de 0 a 1. Regresa cuánto se enciende la orilla por el golpe
+	function sentirVida(h, vida, dtCuadro)
+		if not h or h ~= dueno or h.MaxHealth ~= tope then -- naciste o creciste: no es un golpe
+			dueno, tope, antes, claro, piquete, susto = h, h and h.MaxHealth or 0, vida, vida, 0, 0
+		end
+		local perdio = antes - vida
+		antes = vida
+		if perdio > 0.0005 then
+			ultimo = os.clock()
+			local fuerte = perdio > 0.03 -- una mordida; lo que quema poquito casi no se nota, para que no esté temblando
+			piquete = math.max(piquete, if fuerte then 1 else 0.25)
+			susto = math.max(susto, if fuerte then math.min(0.32, 0.12 + perdio) else 0.05)
+		end
+		if os.clock() - ultimo > 0.35 then claro += (vida - claro) * (1 - math.exp(-dt * 7)) end
+		claro = math.max(claro, vida)
+		piquete *= math.exp(-dt * 11)
+		susto *= math.exp(-dt * 3.5)
+		rastro.Size = UDim2.fromScale(claro, 1)
+		rastro.Visible = claro - vida > 0.004
+		vidaBarra.Size = UDim2.fromScale(math.max(0, vida - 0.05 * piquete), 1)
+		vidaFondo.Rotation = if piquete > 0.05 then math.sin(os.clock() * 55) * 1.3 * piquete else 0
+		return if susto > 0.01 then susto else 0
+	end
+end
 local formaTexto = texto({ Position = UDim2.new(0.5, 0, 1, -62), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(300, 18), TextSize = 14 })
 local function especieCorta()
 	for _, x in Config.JUGABLES do if x.id == yo:GetAttribute("Especie") then return x.corto:upper() .. "  ·  " end end
@@ -894,9 +924,11 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	botonEvo.Visible = sig ~= nil and adn >= sig.costo and h ~= nil and not (soloTactil and yo:GetAttribute("Pruebas")) -- LAB: en celular quedaba encimado con la habilidad; ahí la forma se cambia en el panel
 	if botonEvo.Visible then brilloEvo.Transparency = 0.45 + 0.45 * math.sin(os.clock() * 5) end -- moverlo escondido redibujaba toda la interfaz
 	local vida = if h then math.clamp(h.Health / h.MaxHealth, 0, 1) else 0
-	vidaBarra.Size = UDim2.fromScale(vida, 1)
+	local susto = sentirVida(h, vida, dtCuadro)
 	vidaBarra.BackgroundColor3 = if vida > 0.5 then AMARILLO:Lerp(VERDE, vida * 2 - 1) else ROJO:Lerp(AMARILLO, math.max(0, vida - 0.25) * 4)
-	local peligro = if h and vida < 0.6 then (1 - vida / 0.6) ^ 1.3 * 0.5 + (if vida < 0.25 then 0.05 * math.sin(os.clock() * 5) else 0) else 0
+	-- con poca vida late despacio, más o menos una vez por segundo
+	local peligro = if h and vida < 0.65 then (1 - vida / 0.65) ^ 1.1 * 0.55 + (if vida < 0.3 then 0.08 * math.max(0, math.sin(os.clock() * 6.5)) else 0) else 0
+	peligro = math.min(0.65, peligro + susto)
 	orillaGui.Enabled = peligro > 0
 	if peligro > 0 then for _, o in orillas do o.BackgroundTransparency = 1 - peligro end end
 	local cura = yo.Character and yo.Character:GetAttribute("Curando")
