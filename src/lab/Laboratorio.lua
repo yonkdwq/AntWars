@@ -676,6 +676,7 @@ local function crear(datos, pos, especie, forma, mira)
 	local s = datos.tam or ficha(especie, forma).escala
 	local donde = pos + Vector3.new(0, 1.5 * s + 0.6, 0)
 	m:PivotTo(CFrame.lookAt(donde, donde + (mira or Vector3.zAxis)))
+	if datos.reina then m:SetAttribute("SinMarca", true) end -- el naranja y el azul son solo para hormigas
 	m.Parent = P.vivos
 	datos.tipo, datos.lab, datos.especie, datos.forma = "maniqui", true, especie, forma
 	datos.nombre = datos.nombre or especie.nombre

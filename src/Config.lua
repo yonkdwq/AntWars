@@ -95,6 +95,8 @@ Config.COLONIAS = {
 	{ nombre = "Colonia Roja", color = Color3.fromRGB(165, 48, 32), brillo = Color3.fromRGB(255, 120, 70) },
 	{ nombre = "Colonia Negra", color = Color3.fromRGB(72, 76, 118), brillo = Color3.fromRGB(110, 170, 255) },
 }
+-- barra, nombre, punto y contorno: dependen de quién mira, no de la colonia. Se ven igual desde las dos
+Config.MARCAS = { rival = Color3.fromRGB(255, 154, 31), aliada = Color3.fromRGB(63, 169, 255) }
 
 ---------------------------------------------------------------- bloques
 Config.BLOQUE = 6 -- studs por lado
