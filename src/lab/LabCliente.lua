@@ -433,7 +433,8 @@ Mover.OnClientEvent:Connect(function(vel, dur, salto, recto, dir, caida)
 		h.AutoRotate = false
 		encarar(r, dir)
 	end
-	if not salto and h.WalkSpeed > 0 and llano.Magnitude > 20 and llano.Unit:Dot(r.CFrame.LookVector) > 0.9 then
+	-- las que van muy lento (la tortuga tapada) lo ocupan también en pasitos cortos
+	if not salto and h.WalkSpeed > 0 and llano.Magnitude > math.min(20, math.max(8, h.WalkSpeed)) and llano.Unit:Dot(r.CFrame.LookVector) > 0.9 then
 		embiste = { dir = llano.Unit, hasta = t0 + dur, h = h, paso = llano.Magnitude, antes = h.WalkSpeed }
 		h.WalkSpeed = llano.Magnitude
 	end
