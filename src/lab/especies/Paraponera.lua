@@ -1,6 +1,6 @@
 -- Hormiga bala: mantienes el botón para cargar la mandíbula; a carga máxima además pica, y el dolor regresa en punzadas.
 local TINTO, RUBI, NEGRO, CARBON, CAFE = 0x252327, 0x39363B, 0x101015, 0x1C1C23, 0x27232A
-local PELO, UNA, OJO, BRILLO = 0xC9A06A, 0x8E5A38, 0x080709, 0x7E7470
+local OJO, BRILLO = 0x080709, 0x7E7470
 
 local DOLOR = Color3.fromRGB(235, 70, 45)
 -- por forma: Soldado, Major, Supermajor
@@ -75,8 +75,12 @@ local function variante(i)
 	caja("Cola",0.95*g,0.81*g,0.54,0,1.75,4.06,TINTO)
 	caja("Cola",0.54*g,0.48*g,0.38,0,1.75,4.41,NEGRO)
 	if i>1 then
-		caja("Aguja",0.24*g,0.24*g,0.81,0,1.75,3.34,UNA)
-		caja("Aguja",0.125*g,0.125*g,1.15,0,1.75,4.29,0xEAC289)
+		-- Oscuro, curvo y cada vez más delgado: recto y claro parecía una vela. Empieza adentro para no despegarse al picar.
+		local atras, alto = 2.94, 1.75
+		for _, p in {{3.9,1.75,0.24,0x5A2A22},{4.74,1.74,0.19,0x54261F},{4.95,1.68,0.135,0x401B18},{5.1,1.58,0.08,0x2A1212}} do
+			table.insert(lista,{"Aguja","linea",0,alto,atras,0,p[2],p[1],p[3]*g,p[4]})
+			atras, alto = p[1], p[2]
+		end
 	end
 	for j,p in {{-0.69,1.84,2.83,-1.59,2.68,-2.79},{0,1.94,2.68,0.12,3.06,0.31},{0.51,1.61,2.8,1.62,2.72,3.25}} do
 		local k=0.79+0.3*ancho
