@@ -1,7 +1,7 @@
 -- Todos los números de balance viven aquí. Cambia esto para probar.
 local Config = {}
 
-Config.DURACION_PARTIDA = 1200 -- segundos
+Config.DURACION_PARTIDA = 1800 -- segundos (30 minutos: tres ciclos completos de día y noche)
 -- Cielo.lua: cada "dia" segundos anochece, y la noche dura "noche". Todo lo que cambia entre los dos va aquí
 Config.CIELO = {
 	ciclo = 600, -- segundos de un mediodía al siguiente: oscurece durante la mitad y aclara la otra mitad, sin saltos

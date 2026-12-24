@@ -244,7 +244,7 @@ La persona dueña del juego frenó la programación. **Quiere que tú y yo discu
 
 - Con 10 especies cada una recibe poco cuidado. Tres muy distintas pueden divertir más que diez parecidas.
 - En un juego de animales marinos se distingue un pez de un cangrejo. Todas las nuestras son hormigas: si no se reconocen de lejos por su silueta, el árbol es solo texto.
-- Una partida dura 20 minutos. Hay que ver si alcanza para recorrer el árbol y morir varias veces.
+- Una partida dura 30 minutos. Hay que ver si alcanza para recorrer el árbol y morir varias veces.
 - Si un camino es el mejor, todas toman ese y el árbol sobra.
 
 **Alternativas para comparar:** (A) el árbol de 11 de Claude 5; (B) uno chico de 1, 2 y 4: obrera, dos especies y cuatro grandes, con la Supermajor como versión gigante de la que ya traes; (C) sin árbol, solo escoger una de tres especies al llegar a Major.
