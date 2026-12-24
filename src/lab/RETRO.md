@@ -50,6 +50,11 @@ De la de lodo y la plateada del Sahara le gustan los diseños, no las habilidade
 | Drácula (Mystrium) | Decente | Sin cambios pedidos |
 | Trampa diminuta (Strumigenys) | Decente | Solo entendió "Levantar y picar"; la otra no. Duda porque ya hay muchas que agarran |
 
+## Teclas (23 dic)
+
+Pedido por yona: morder con clic o Q, habilidad con E, la segunda con F, zafarse de la Camponotus saltando.
+Tentativo nuestro: evolucionar pasó de E a T, el aguijón de la partida de Q a E, y los clics siguen zafando.
+
 ## Notas de la segunda tanda
 
 Explosiva 10, espinosa 9, cabezona 9, Cephalotes 7 a 8, Odontomachus 7 (se le bugueaban las mandíbulas), Lasius 7, gigante sin reina 6 a 7, ojos gigantes 5, bulldog 5 (se parece a Odontomachus), africana 5, merodeadora 5, amazona 4, Messor 4, cornezuelo 2. Acróbata: no la entendió. Pogonomyrmex: le gusta la hormiga, no sus habilidades.

@@ -101,7 +101,7 @@ function Tutorial.iniciar(jugador, gui)
 			listo = function() local r = raiz() return r and r.Position.Y > -5 end },
 		{ t = function() return ("Junta ADN: %d de %d\nMuerde bichos o pelea con hormigas enemigas"):format(math.floor(jugador:GetAttribute("ADN") or 0), costo()) end,
 			listo = function() return forma() > 1 or (jugador:GetAttribute("ADN") or 0) >= costo() end },
-		{ t = function() return if tactil then "¡Ya puedes crecer! Toca EVOLUCIONAR" else "¡Ya puedes crecer! Presiona E" end,
+		{ t = function() return if tactil then "¡Ya puedes crecer! Toca EVOLUCIONAR" else "¡Ya puedes crecer! Presiona T" end,
 			listo = function() return forma() > 1 end },
 		{ t = function() return "Entra al nido enemigo y muerde a su reina. Ve acompañada: la reina también pega" end,
 			listo = function()

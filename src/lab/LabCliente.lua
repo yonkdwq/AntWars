@@ -767,7 +767,7 @@ local function letra(props, padre)
 end
 
 -- botones de habilidad: círculos con su espera
-local teclas = { "Q", "F" }
+local teclas = { "E", "F" }
 local botones = {}
 local function usar(n) Pide:FireServer("habilidad", n) end
 -- las que se mantienen (hormiga bala) necesitan saber cuándo sueltas, aunque el dedo ya no esté sobre el botón
@@ -799,7 +799,7 @@ local recurso = redondo(crear("Frame", { Name = "Recurso", AnchorPoint = Vector2
 local recursoBarra = redondo(crear("Frame", { Size = UDim2.fromScale(0, 1), BorderSizePixel = 0 }, recurso))
 local recursoTexto = letra({ Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 13, ZIndex = 3 }, recurso)
 
-local zafar = redondo(crear("Frame", { Name = "Zafar", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.3), Size = UDim2.fromOffset(340, 34), BackgroundColor3 = OSCURO, BackgroundTransparency = 0.15, BorderSizePixel = 0, Visible = false }, gui))
+local zafar = redondo(crear("Frame", { Name = "Zafar", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.3), Size = UDim2.fromOffset(360, 34), BackgroundColor3 = OSCURO, BackgroundTransparency = 0.15, BorderSizePixel = 0, Visible = false }, gui))
 local zafarBarra = redondo(crear("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(110, 190, 80), BorderSizePixel = 0 }, zafar))
 local zafarTexto = letra({ Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 16, ZIndex = 3 }, zafar)
 
@@ -970,14 +970,20 @@ menu:GetPropertyChangedSignal("Visible"):Connect(function()
 	if menu.Visible then detalle(elegida or yo:GetAttribute("Especie") or orden[1]) end
 end)
 
--- atrapada (seda, mandíbulas): cada clic o toque ayuda a zafarte, también sobre el botón MORDER
+-- atrapada (Camponotus): saltar ayuda a zafarte (espacio, o el botón de saltar en celular). También cuenta cada clic o toque.
+-- El espacio llega siempre como "procesado", porque es la tecla de saltar: por eso aquí se revisa aparte si está escribiendo
+local function escribiendo()
+	if UIS:GetFocusedTextBox() then return true end
+	local chat = game:GetService("TextChatService"):FindFirstChildOfClass("ChatInputBarConfiguration")
+	return chat ~= nil and chat.IsFocused
+end
 UIS.InputBegan:Connect(function(i)
 	if not yo:GetAttribute("LabZafar") then return end
-	if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch or i.KeyCode == Enum.KeyCode.ButtonR2 then Pide:FireServer("zafar") end
+	if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch or i.KeyCode == Enum.KeyCode.ButtonR2 or (i.KeyCode == Enum.KeyCode.Space and not escribiendo()) then Pide:FireServer("zafar") end
 end)
 UIS.InputBegan:Connect(function(i, procesado)
 	if procesado then return end
-	if i.KeyCode == Enum.KeyCode.Q or i.KeyCode == Enum.KeyCode.ButtonL2 then apretar(1, i)
+	if i.KeyCode == Enum.KeyCode.E or i.KeyCode == Enum.KeyCode.ButtonL2 then apretar(1, i)
 	elseif i.KeyCode == Enum.KeyCode.F or i.KeyCode == Enum.KeyCode.ButtonL1 then apretar(2, i)
 	elseif i.KeyCode == Enum.KeyCode.M then menu.Visible = not menu.Visible end
 end)
@@ -1023,7 +1029,7 @@ task.spawn(function()
 		if z then
 			local lleva, meta = z:match("^(%d+)|(%d+)$")
 			zafarBarra.Size = UDim2.fromScale(math.clamp(tonumber(lleva) / tonumber(meta), 0, 1), 1)
-			zafarTexto.Text = (if tactil then "¡TOCA RÁPIDO PARA ZAFARTE!" else "¡PICA RÁPIDO PARA ZAFARTE!") .. `  {lleva} / {meta}`
+			zafarTexto.Text = (if tactil then "¡TOCA SALTAR PARA ZAFARTE!" else "¡PICA ESPACIO PARA ZAFARTE!") .. `  {lleva} / {meta}`
 		end
 		local p = yo:GetAttribute("RivalPelea")
 		pelea.Text = if p then "Rival: peleando" else "Rival: quieta (toca para pelear)"
