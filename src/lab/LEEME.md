@@ -72,6 +72,7 @@ Campos extra, todos opcionales:
 - `ocupa = 3`: cuánto puede durar `usar`; la espera empieza a contar cuando termina.
 - `mueve = true`: no se puede usar estando atrapada.
 - `puede(A, u)`: si regresa false, no arranca ni gasta nada.
+- `gasta = 2`: cuánto gasta de su barra (`A.recurso`): el botón se apaga si no le alcanza. El cobro lo hace la especie, con `puede` y `usar`.
 - `cortada = 2`: espera que le queda si la interrumpen durante la carga.
 - `mantener = true`: se deja apretado; `u.soltada` dice cuándo soltó el botón.
 - Si `usar` regresa un número, esa es la espera (por ejemplo, menos si falló).

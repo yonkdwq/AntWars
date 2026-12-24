@@ -1,20 +1,35 @@
--- Cortadora de hojas: carga una hoja como sombrilla y con los pedazos alimenta su jardín de hongo.
+-- Cortadora de hojas: trae hojas en la espalda y las gasta en su sombrilla o en su jardín de hongo.
 local OXIDO, CLARO, OSCURO, ESPINA, NEGRO = 0x8C4420, 0xA9592A, 0x66301A, 0x47200F, 0x1A0F0A
 local VERDE, VERDE2, NERVIO = 0x4E9A34, 0x3F852B, 0xA9CF6B
 local HOJAS = { Color3.fromRGB(78, 154, 52), Color3.fromRGB(63, 133, 43), Color3.fromRGB(150, 195, 90) }
-local MAXIMO = 6
+local MAXIMO = 3 -- hojas que le caben en la espalda
+local RETONO = 12 -- segundos en salirle una hoja nueva
+local CUESTA = { sombrilla = 1, jardin = 2 } -- hojas que gasta cada habilidad
+local ENTRE = 4 -- segundos entre que acaba una sombrilla y puede alzar otra
 
--- pedacitos de hoja que lleva guardados; con uno o más se le ve un trozo en las mandíbulas
+-- hojas de la espalda. La que va alzando ya no se le ve atrás. La obrera no trae: no tiene en qué gastarlas
+local function pintar(A, u)
+	local m = u.mem
+	local atras = if u.forma > 1 then m.hojas - (if m.cargando then CUESTA.sombrilla else 0) else 0
+	for i = 1, MAXIMO do A.mostrar(u, "Lomo" .. i, i <= atras) end
+end
 local function ponerHojas(A, u, n)
 	local m = u.mem
+	if m.hojas == MAXIMO and n < MAXIMO then m.retono = os.clock() + RETONO end -- con la espalda llena no crece nada: cuenta desde que gasta
 	m.hojas = math.clamp(n, 0, MAXIMO)
-	A.recurso(u, "Hojas", m.hojas, MAXIMO, Color3.fromRGB(110, 190, 70))
-	A.mostrar(u, "Trozo", m.hojas >= 1 and not m.cargando)
+	if u.forma > 1 then A.recurso(u, "Hojas", m.hojas, MAXIMO, Color3.fromRGB(110, 190, 70)) else A.recurso(u, nil) end
+	pintar(A, u)
 end
 local function guardarHoja(A, u)
 	u.mem.cargando, u.mem.hoja, u.mem.hasta = nil, nil, nil
 	A.mostrar(u, "Hoja", false)
-	ponerHojas(A, u, u.mem.hojas or 0)
+	pintar(A, u)
+end
+local function aliadaHerida(A, u)
+	for _, v in A.aliadas(u, A.pos(u), 15, true) do
+		if v.hum.Health < v.hum.MaxHealth * 0.75 then return true end
+	end
+	return false
 end
 
 local vistas = {} -- en cada cliente: bolitas del jardín por número
@@ -25,11 +40,11 @@ return {
 	real = "No se come las hojas: las corta, las carga sobre la cabeza y con ellas alimenta un hongo que cultiva bajo tierra. Ese hongo es la comida de la colonia. Las hermanas más chiquitas viajan montadas en la hoja y espantan a las moscas que atacan a la que carga.",
 	stats = { vida = 0.98, dano = 0.68, velocidad = 1, alcance = 1.05 },
 	crece = { Cabeza = { 0.85, 1.05, 1.25, 1.42 }, Hoja = { 1.4, 1.25, 1.12, 1.05 } },
-	padres = { Hoja = "Cabeza", Trozo = "Cabeza" },
-	ocultos = { "Hoja", "Trozo" },
+	padres = { Hoja = "Cabeza" },
+	ocultos = { "Hoja" },
 	articulaciones = {
 		Cabeza = { 0, 1.95, -1.05 }, Gaster = { 0, 1.75, 1.75 }, Cola = { 0, 1.75, 2.75 },
-		MandibulaD = { 0.36, 1.55, -2.4 }, AntenaD = { 0.28, 2.1, -2.35 }, Hoja = { 0, 1.55, -2.9 }, Trozo = { 0, 1.6, -2.9 },
+		MandibulaD = { 0.36, 1.55, -2.4 }, AntenaD = { 0.28, 2.1, -2.35 }, Hoja = { 0, 1.55, -2.9 },
 	},
 	modelo = {
 		-- tórax angosto y alto, con tres pares de espinas (el rasgo de Atta)
@@ -71,10 +86,22 @@ return {
 		{ "PataD2", "linea", 1.8, 3.05, 0.1, 3.15, 0.1, 0.2, 0.14, OSCURO, esp = true },
 		{ "PataD3", "linea", 0.36, 1.7, 0.6, 1.65, 3.1, 1.6, 0.2, CLARO, esp = true },
 		{ "PataD3", "linea", 1.65, 3.1, 1.6, 2.75, 0.1, 3.1, 0.14, OSCURO, esp = true },
-		-- trozo guardado: parado como vela sobre la cabeza
-		{ "Trozo", "caja", 0.12, 1.5, 1.7, 0, 2.95, -2.75, VERDE, rx = 18 },
-		{ "Trozo", "caja", 0.16, 0.8, 0.9, 0, 3.75, -2.2, VERDE2, rx = 18 },
-		{ "Trozo", "caja", 0.2, 1.8, 0.12, 0, 2.95, -2.75, NERVIO, rx = 18 },
+		-- las tres hojas de la espalda, en abanico. Cada una es un grupo: se esconde al gastarla
+		{ "Lomo1", "caja", 0.13, 0.8, 0.13, 0, 2.56, 0.56, NERVIO, rx = 28 },
+		{ "Lomo1", "caja", 1.15, 1.5, 0.12, 0, 3.49, 1.05, VERDE, rx = 28 },
+		{ "Lomo1", "caja", 1.6, 0.85, 0.08, 0, 3.36, 0.98, VERDE2, rx = 28 },
+		{ "Lomo1", "caja", 0.6, 0.5, 0.09, 0, 4.29, 1.48, VERDE2, rx = 28 },
+		{ "Lomo1", "caja", 0.1, 1.75, 0.18, 0, 3.54, 1.08, NERVIO, rx = 28 },
+		{ "Lomo2", "caja", 0.13, 0.8, 0.13, 0.23, 2.48, 0.29, NERVIO, rx = 20, rz = -50 },
+		{ "Lomo2", "caja", 1.15, 1.5, 0.12, 1.03, 3.12, 0.52, VERDE, rx = 20, rz = -50 },
+		{ "Lomo2", "caja", 1.6, 0.85, 0.08, 0.92, 3.02, 0.48, VERDE2, rx = 20, rz = -50 },
+		{ "Lomo2", "caja", 0.6, 0.5, 0.09, 1.72, 3.66, 0.71, VERDE2, rx = 20, rz = -50 },
+		{ "Lomo2", "caja", 0.1, 1.75, 0.18, 1.07, 3.15, 0.53, NERVIO, rx = 20, rz = -50 },
+		{ "Lomo3", "caja", 0.13, 0.8, 0.13, -0.23, 2.48, 0.29, NERVIO, rx = 20, rz = 50 },
+		{ "Lomo3", "caja", 1.15, 1.5, 0.12, -1.03, 3.12, 0.52, VERDE, rx = 20, rz = 50 },
+		{ "Lomo3", "caja", 1.6, 0.85, 0.08, -0.92, 3.02, 0.48, VERDE2, rx = 20, rz = 50 },
+		{ "Lomo3", "caja", 0.6, 0.5, 0.09, -1.72, 3.66, 0.71, VERDE2, rx = 20, rz = 50 },
+		{ "Lomo3", "caja", 0.1, 1.75, 0.18, -1.07, 3.15, 0.53, NERVIO, rx = 20, rz = 50 },
 		-- la hoja grande
 		{ "Hoja", "caja", 0.24, 1.0, 0.24, 0, 1.92, -2.85, NERVIO, rx = 25 },
 		{ "Hoja", "caja", 2.3, 2.9, 0.16, 0, 3.32, -2.2, VERDE, rx = 25 },
@@ -89,20 +116,24 @@ return {
 		{ "Hoja", "caja", 0.36, 0.3, 0.3, 0.2, 5.46, -1.58, OXIDO },
 		{ "Hoja", "caja", 0.34, 0.3, 0.4, 0.2, 5.44, -0.85, OSCURO },
 	},
-	pasiva = { nombre = "Tijeras", texto = "Cada mordida corta un pedazo de hoja y lo guarda (hasta 6). Lo que aguanta su sombrilla también deja pedazos. Al pisar tu jardín, los pedazos se vuelven comida." },
-	alNacer = function(A, u) ponerHojas(A, u, 0) end,
+	pasiva = { nombre = "Hojas en la espalda", texto = "Desde Soldado trae hasta 3 hojas en la espalda y todas las ven. Le sale una nueva cada 12 s. La sombrilla gasta 1 y el jardín 2." },
+	alNacer = function(A, u) ponerHojas(A, u, MAXIMO) end,
 	alPulso = function(A, u)
 		local m = u.mem
 		if m.cargando and os.clock() > (m.hasta or 0) then -- la interrumpieron al levantarla
 			guardarHoja(A, u)
 			A.pose(u, nil)
 		end
+		local rapido = u.jugador and u.jugador:GetAttribute("LabSinEsperas") -- solo para probar
+		if m.hojas < MAXIMO and (rapido or os.clock() >= m.retono) then
+			m.retono = os.clock() + RETONO
+			ponerHojas(A, u, m.hojas + 1)
+		end
 	end,
 	antesDeMorder = function(A, u, v, n)
 		if u.mem.hoja then u.mem.soltar = true end
 		return n
 	end,
-	alMorder = function(A, u) ponerHojas(A, u, (u.mem.hojas or 0) + 1) end,
 	alRecibir = function(A, u, atacante, n)
 		local m = u.mem
 		if not m.hoja or m.hoja <= 0 then return n end
@@ -110,11 +141,6 @@ return {
 		if d.Magnitude > 0.1 and d.Unit:Dot(A.mira(u)) < -0.15 then return n end -- por atrás no tapa
 		local tapa = math.min(m.hoja, n)
 		m.hoja -= tapa
-		m.abono = (m.abono or 0) + tapa
-		if m.abono >= 25 then
-			m.abono -= 25
-			ponerHojas(A, u, (m.hojas or 0) + 1)
-		end
 		A.fx("estallido", { pos = A.pos(u) + A.mira(u) * 2.5 * A.escala(u) + Vector3.new(0, 1.5 * A.escala(u), 0), color = HOJAS, n = 6, tam = 0.5, fuerza = 14 })
 		A.sonido("romper", u, 1.9)
 		return n - tapa
@@ -181,7 +207,7 @@ return {
 				end, function() q:Destroy() end)
 			end
 		end,
-		-- pedacito de hoja que ella le echa al hongo
+		-- hoja que sale de su espalda y cae en el hongo
 		abona = function(C, p)
 			local r = C.raiz(p.a)
 			if not r then return end
@@ -191,17 +217,22 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "Sombrilla de hoja", texto = "Alza una hoja 3.5 s: aguanta 55 / 85 / 130 de daño por el frente y las aliadas de atrás reciben la mitad. Al acabar (o si muerdes) la azota: 18 / 26 / 38, tapa a las enemigas, que quedan lentas y sin habilidades un momento.",
-			espera = 9, carga = 0.3, pose = "sombrilla", rango = 11,
+		{ nombre = "Sombrilla de hoja", texto = "Gasta 1 hoja de su espalda y la alza 3.5 s: aguanta 55 / 85 / 130 de daño por el frente y las aliadas de atrás reciben la mitad. Al acabar (o si muerdes) la azota: 18 / 26 / 38, tapa a las enemigas, que quedan lentas y sin habilidades un momento.",
+			gasta = CUESTA.sombrilla, espera = ENTRE + 1, cortada = ENTRE, carga = 0.3, pose = "sombrilla", rango = 11, -- la espera de verdad (ENTRE) empieza cuando termina
+			puede = function(_, u) return u.mem.hojas >= CUESTA.sombrilla and not u.mem.hoja end,
+			-- la bot con alguna herida cerca las alterna; si no, nunca juntaría 2 hojas para el jardín
+			cuando = function(A, u) return u.forma < 3 or u.mem.ultima ~= "sombrilla" or not aliadaHerida(A, u) end,
 			aviso = function(A, u)
 				u.mem.cargando, u.mem.hasta, u.mem.soltar = true, os.clock() + 0.8, nil
-				A.mostrar(u, "Trozo", false)
 				A.mostrar(u, "Hoja", true)
+				pintar(A, u)
 				A.sonido("morder", u, 1.5)
 			end,
 			usar = function(A, u, n)
 				local m = u.mem
-				m.hoja, m.hasta, m.abono, m.tragar = ({ 55, 85, 130 })[n], os.clock() + 4.6, 0, nil
+				m.cargando, m.ultima = nil, "sombrilla"
+				ponerHojas(A, u, m.hojas - CUESTA.sombrilla)
+				m.hoja, m.tragar = ({ 55, 85, 130 })[n], nil
 				A.durante(u, 3.5, 0.15, function()
 					if not m.hoja or m.hoja <= 0 or m.soltar or m.tragar then return true end
 					A.estado(u, "lenta", 0.3, 0.2, u)
@@ -221,14 +252,14 @@ return {
 					end
 					guardarHoja(A, u)
 					if not m.tragar then A.pose(u, nil) end
-					return
+					return ENTRE
 				end
 				A.pose(u, "hojazo")
 				A.ocupar(u, 0.45)
 				local sigue = A.esperar(u, 0.22)
 				if u.mem ~= m or not A.viva(u) then return end
 				guardarHoja(A, u)
-				if not sigue then return end
+				if not sigue then return ENTRE end
 				local s, largo = A.escala(u), 7 + 3 * A.escala(u)
 				local pos = A.frente(u, 4.6 * s)
 				A.fxPropio(u, "aplasta", { cf = CFrame.lookAt(pos, pos + A.mira(u)), s = s })
@@ -238,16 +269,12 @@ return {
 					A.estado(v, "lenta", 2, 0.4, u)
 					A.estado(v, "silenciada", 1.2, true, u)
 				end
-				ponerHojas(A, u, m.hojas + 1)
+				return ENTRE
 			end },
-		{ nombre = "Jardín de hongo", texto = "Mastica hoja y siembra un hongo 14 s. Da bolitas de comida: adentro, cada aliada herida come una y se cura 11 / 14. Las enemigas se atoran y las aplastan. Písalo con pedazos de hoja para que dé más; si traes la sombrilla, se la da entera.",
-			espera = 20, carga = 0.7, pose = "masticar", rango = 22,
-			cuando = function(A, u)
-				for _, v in A.aliadas(u, A.pos(u), 15, true) do
-					if v.hum.Health < v.hum.MaxHealth * 0.75 then return true end
-				end
-				return false
-			end,
+		{ nombre = "Jardín de hongo", texto = "Gasta 2 hojas de su espalda y siembra un hongo 14 s. Da bolitas de comida: adentro, cada aliada herida come una y se cura 11 / 14. Las enemigas se atoran y las aplastan. Si te quedas adentro, salen más. Si traes la sombrilla alzada, la sueltas.",
+			gasta = CUESTA.jardin, espera = 1, carga = 0.7, pose = "masticar", rango = 22, -- lo que la frena son las hojas
+			puede = function(_, u) return u.mem.hojas >= CUESTA.jardin end,
+			cuando = aliadaHerida,
 			aviso = function(A, u, n)
 				A.sonido("morder", u, 1.6)
 				A.fx("aviso", { pos = A.frente(u, 3 * A.escala(u)), radio = ({ 0, 9, 11 })[n], dura = 0.7, color = Color3.fromRGB(150, 205, 110) })
@@ -255,10 +282,8 @@ return {
 			end,
 			usar = function(A, u, n)
 				local m, radio, dura = u.mem, ({ 0, 9, 11 })[n], 14
-				if m.hoja then
-					m.tragar = true
-					ponerHojas(A, u, m.hojas + 3)
-				end
+				m.tragar, m.ultima = m.hoja ~= nil, "jardin"
+				ponerHojas(A, u, m.hojas - CUESTA.jardin)
 				local pos, t0 = A.frente(u, 3 * A.escala(u)), os.clock()
 				local bolas, turno, comio = {}, 0, {}
 				local function brotar()
@@ -270,6 +295,7 @@ return {
 					A.fxPropio(u, "brota", { id = b.id, pos = b.pos, dura = math.max(0.5, dura - (os.clock() - t0)) })
 				end
 				A.fxPropio(u, "jardin", { pos = pos, radio = radio, dura = dura })
+				for i = 1, CUESTA.jardin do A.fxPropio(u, "abona", { a = u.modelo, pos = pos + Vector3.new(i - 1.5, 2, 0) }) end
 				A.sonido("cavar", u, 0.8)
 				for _ = 1, ({ 0, 5, 7 })[n] do brotar() end
 				A.charco(u, { pos = pos, radio = radio, dura = dura, cada = 0.5, color = Color3.fromRGB(205, 198, 172), alfa = 0.45,
@@ -287,11 +313,6 @@ return {
 						if v == u then
 							turno += 1
 							if turno % 4 == 0 then brotar() end -- cuidado por ella, el hongo sigue dando
-							if u.mem == m and m.hojas >= 1 and #bolas < 14 then
-								ponerHojas(A, u, m.hojas - 1)
-								A.fxPropio(u, "abona", { a = u.modelo, pos = pos + Vector3.new(0, 2, 0) })
-								brotar()
-							end
 						end
 						if v.hum.Health > v.hum.MaxHealth * 0.97 or os.clock() - (comio[v] or 0) < 0.4 then return end
 						local cual, menor
