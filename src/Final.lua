@@ -332,7 +332,7 @@ local function funcion()
 	local lejos = 22.5 * angosta
 	-- entre el borde de arriba y las tarjetas deben caber desde la placa más baja (queda 4.25 más cerca) hasta la hormiga de en medio alzada
 	local T, libre = math.tan(math.rad(FOV / 2)), 1 - 2 * tapa
-	local lejosCierre = math.max(lejos, (14.8 + T * (1 + 4.25 * libre)) / (T * (1 + libre)))
+	local lejosCierre = math.max(lejos, (17.3 + T * (1 + 4.25 * libre)) / (T * (1 + libre)))
 	local mitad = (lejosCierre - 4.25) * T * libre - 0.5
 	local general = toma(0, 8.5, lejos, 0, 6.4)
 	local cierre = toma(0, mitad + 2.5, lejosCierre, 0, mitad + 2.5 - 2.5 * lejosCierre / (lejosCierre - 4.25))
