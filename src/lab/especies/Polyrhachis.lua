@@ -2,7 +2,7 @@
 local NEGRO, CARBON, PARDO, HUESO = 0x18161A, 0x2A2629, 0x40281F, 0xCDB07A
 local ORO, ORO2, ORO3, MIEL = 0xB0802B, 0xC39741, 0x805321, 0xF6DA86
 -- la rodada, por forma: Soldado, Major, Supermajor
-local DURA = 4 -- segundos
+local DURA = 4.5 -- segundos
 local VEL, GIRO = { 46, 44, 42 }, { 230, 195, 160 } -- studs por segundo, y grados por segundo que alcanza a girar a toda velocidad (más lenta gira más cerrado; lo lleva LabCliente)
 local DANO, EMPUJE = { 16, 22, 30 }, { 36, 42, 54 }
 local GRADUAL = 1.2 -- lo que tarda en agarrar vuelo; arranca a 35 % de su velocidad
@@ -136,7 +136,7 @@ return {
 	-- las patas se esconden dentro de la bola: que nunca se queden así
 	alMorir = function(A, u) patas(A,u,true) end,
 	habilidades = {
-		{ nombre = "Bola de espinas", texto = "Se hace bola y rueda 4 s; tú la guías. Arranca despacio y agarra vuelo en 1.2 s. Arrolla enemigas sin frenarse (16 / 22 / 30, una vez a cada una), atraviesa aliadas y solo la paran los muros. No muerde mientras rueda. La Supermajor empuja más, pero gira peor.",
+		{ nombre = "Bola de espinas", texto = "Se hace bola y rueda 4.5 s; tú la guías. Arranca despacio y agarra vuelo en 1.2 s. Arrolla enemigas sin frenarse (16 / 22 / 30, una vez a cada una), atraviesa aliadas y solo la paran los muros. No muerde mientras rueda. La Supermajor empuja más, pero gira peor.",
 			espera = 8, carga = 0.35, ocupa = DURA + 0.5, mueve = true, pose = "hacerseBola", rango = 26,
 			cuando = function(A, u) return u.blanco ~= nil and (A.pos(u.blanco) - A.pos(u)).Magnitude > 6 end,
 			aviso = function(A, u)
