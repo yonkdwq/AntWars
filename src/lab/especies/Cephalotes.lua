@@ -5,7 +5,7 @@ local function deFrente(A, u, otra)
 	return d.Magnitude < 0.1 or d.Unit:Dot(A.mira(u)) > 0.3
 end
 -- por forma: Soldado, Major, Supermajor
-local DURA, ESPERA = { 6, 8, 10 }, 8 -- lo más que dura cerrada, y segundos de espera desde que se abre
+local DURA, ESPERA = { 6, 8, 10 }, 12 -- lo más que dura cerrada, y segundos de espera desde que se abre
 local AGUANTA = { 180, 290, 400 } -- daño de frente que para el plato antes de romperse: unas 11 mordidas de una rival de su tamaño. Cada puerta empieza entera
 local GRIETAS = { 0.75, 0.5, 0.25 } -- a qué parte de lo que aguanta sale cada tanda de grietas
 local SEGURO = 0.4 -- recién cerrada no hace caso al botón: si no, picarlo dos veces seguidas la abría
@@ -147,7 +147,7 @@ return {
 	nombre = "Hormiga tortuga", cientifico = "Cephalotes varians", rol = "Tanque",
 	lema = "Su cabeza es la puerta del nido, y camina hacia ti.",
 	real = "La soldado tiene la cabeza en forma de plato y con ella tapa la entrada del nido, como una puerta viva que se abre solo para sus hermanas. Vive en ramas huecas. Si se cae del árbol, planea y dirige la caída, con el abdomen por delante, para regresar al tronco.",
-	stats = { vida = 1.25, dano = 0.78, velocidad = 0.92 },
+	stats = { vida = 1.22, dano = 0.74, velocidad = 0.92 },
 	crece = { Cabeza = { 0.85, 1, 1.05, 1.10 } },
 	padres = { Disco = "Cabeza", Grieta1 = "Disco", Grieta2 = "Disco", Grieta3 = "Disco" },
 	ocultos = { "Grieta1", "Grieta2", "Grieta3" },

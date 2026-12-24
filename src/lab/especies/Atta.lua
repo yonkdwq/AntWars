@@ -2,9 +2,10 @@
 local OXIDO, CLARO, OSCURO, ESPINA, NEGRO = 0x8C4420, 0xA9592A, 0x66301A, 0x47200F, 0x1A0F0A
 local VERDE, VERDE2, NERVIO = 0x4E9A34, 0x3F852B, 0xA9CF6B
 local HOJAS = { Color3.fromRGB(78, 154, 52), Color3.fromRGB(63, 133, 43), Color3.fromRGB(150, 195, 90) }
-local MAXIMO = 3 -- hojas que le caben en la espalda
+local MAXIMO, NACE = 3, 1 -- hojas que le caben en la espalda, y con cuántas nace
 local RETONO = 12 -- segundos en salirle una hoja nueva
 local CUESTA = { sombrilla = 1, jardin = 2 } -- hojas que gasta cada habilidad
+local TAPA, DESTAPADA = 3.5, 6.5 -- una aliada solo puede estar cubierta esto, y luego espera esto, aunque haya otra Atta
 local ENTRE = 4 -- segundos entre que acaba una sombrilla y puede alzar otra
 
 -- hojas de la espalda. La que va alzando ya no se le ve atrás. La obrera no trae: no tiene en qué gastarlas
@@ -38,7 +39,7 @@ return {
 	nombre = "Cortadora de hojas", cientifico = "Atta cephalotes", rol = "Apoyo",
 	lema = "Corta hojas, se cubre con ellas y cultiva la comida de todas.",
 	real = "No se come las hojas: las corta, las carga sobre la cabeza y con ellas alimenta un hongo que cultiva bajo tierra. Ese hongo es la comida de la colonia. Las hermanas más chiquitas viajan montadas en la hoja y espantan a las moscas que atacan a la que carga.",
-	stats = { vida = 0.98, dano = 0.68, velocidad = 1, alcance = 1.05 },
+	stats = { vida = 1.1, dano = 0.94, velocidad = 1, alcance = 1.05 },
 	crece = { Cabeza = { 0.85, 1.05, 1.25, 1.42 }, Hoja = { 1.4, 1.25, 1.12, 1.05 } },
 	padres = { Hoja = "Cabeza" },
 	ocultos = { "Hoja" },
@@ -116,8 +117,11 @@ return {
 		{ "Hoja", "caja", 0.36, 0.3, 0.3, 0.2, 5.46, -1.58, OXIDO },
 		{ "Hoja", "caja", 0.34, 0.3, 0.4, 0.2, 5.44, -0.85, OSCURO },
 	},
-	pasiva = { nombre = "Hojas en la espalda", texto = "Desde Soldado trae hasta 3 hojas en la espalda y todas las ven. Le sale una nueva cada 12 s. La sombrilla gasta 1 y el jardín 2." },
-	alNacer = function(A, u) ponerHojas(A, u, MAXIMO) end,
+	pasiva = { nombre = "Hojas en la espalda", texto = "Desde Soldado nace con 1 hoja y junta hasta 3 en la espalda y todas las ven. Le sale una nueva cada 12 s. La sombrilla gasta 1 y el jardín 2." },
+	alNacer = function(A, u)
+		u.mem.retono = os.clock() + RETONO
+		ponerHojas(A, u, NACE)
+	end,
 	alPulso = function(A, u)
 		local m = u.mem
 		if m.cargando and os.clock() > (m.hasta or 0) then -- la interrumpieron al levantarla
@@ -238,7 +242,11 @@ return {
 					A.estado(u, "lenta", 0.3, 0.2, u)
 					local mira = A.mira(u)
 					for _, v in A.aliadas(u, A.pos(u) - mira * 4 * A.escala(u), 5 * A.escala(u)) do
-						if A.plano(A.pos(v) - A.pos(u)):Dot(mira) < 1 then A.estado(v, "armadura", 0.4, 0.5, u) end
+						if A.plano(A.pos(v) - A.pos(u)):Dot(mira) < 1 then
+							local t = os.clock()
+							if t >= (v.mem.tapadaHasta or 0) + DESTAPADA then v.mem.tapadaHasta = t + TAPA end
+							if t < v.mem.tapadaHasta then A.estado(v, "armadura", math.min(0.4, v.mem.tapadaHasta - t), 0.5, u) end
+						end
 					end
 				end)
 				if u.mem ~= m or not A.viva(u) then return end
