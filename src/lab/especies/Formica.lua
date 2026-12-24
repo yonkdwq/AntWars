@@ -1,7 +1,7 @@
 -- Hormiga roja de los bosques: artillería. Se para, mete el abdomen entre las patas y tira un chorro de ácido recto.
 local ROJO, ROJO2, LADRILLO, NEGRO = 0xB5432A, 0x96331F, 0x7A2A1B, 0x1B1716
 local HUMO, PLATA, PATA, PELO = 0x2C2725, 0x4A4341, 0x4F241A, 0xC9B58A
-local ACIDO = { Color3.fromRGB(232, 240, 150), Color3.fromRGB(205, 222, 90) }
+local ACIDO = { Color3.fromRGB(168, 189, 63), Color3.fromRGB(202, 209, 102) }
 -- el chorro, por forma: Soldado, Major, Supermajor. El alcance no crece: solo el daño y el grosor
 local ALCANCE, VELOCIDAD = 42, 95
 local DANO, GROSOR = { 36, 48, 62 }, { 1.1, 1.5, 2 }
@@ -14,18 +14,7 @@ local function boca(A, u)
 	return A.pos(u) + A.mira(u) * 1.9 * s + Vector3.new(0, 0.2 * s, 0)
 end
 
-return {
-	nombre = "Hormiga roja de los bosques", cientifico = "Formica rufa", rol = "Tiradora",
-	lema = "Apunta bien y no dejes que se te acerquen.",
-	real = "Hace montículos enormes de agujas de pino. Las obreras se asolean arriba y meten ese calor al nido. No tiene aguijón: si algo amenaza el montículo, muchas se paran, pasan el abdomen entre las patas y lanzan ácido fórmico al aire.",
-	stats = { vida = 0.92, dano = 0.65, velocidad = 1.05 },
-	lejos = 32,
-	crece = { Cabeza = { 0.94, 1, 1.05, 1.1 }, Gaster = { 0.95, 1, 1.05, 1.1 } },
-	articulaciones = {
-		Cabeza = { 0, 1.78, -1.15 }, Gaster = { 0, 1.6, 1.4 }, Cola = { 0, 1.7, 2.95 },
-		MandibulaD = { 0.32, 1.48, -2.42 }, AntenaD = { 0.26, 2.05, -2.2 },
-	},
-	modelo = {
+local base = {
 		-- tórax rojo con cintura marcada: joroba, hundido y joroba
 		{ "Torax", "caja", 0.86, 0.7, 1.0, 0, 1.64, -0.35, ROJO2 },
 		{ "Torax", "caja", 1.04, 0.6, 0.76, 0, 1.86, -0.6, ROJO, rx = -10 },
@@ -67,6 +56,8 @@ return {
 		{ "Cola", "caja", 0.26, 0.26, 0.26, 0, 1.66, 4.0, PELO },
 		{ "Cola", "caja", 0.44, 0.08, 0.16, 0, 1.66, 4.04, PELO },
 		{ "Cola", "caja", 0.08, 0.44, 0.16, 0, 1.66, 4.05, PELO },
+		{ "Cola", "caja", 0.145, 0.145, 0.08, 0, 1.66, 4.105, NEGRO },
+		{ "Cabeza", "caja", 0.047, 0.088, 0.095, 0.63, 2.055, -1.91, 0x887367, esp = true },
 		-- patas largas y delgadas
 		{ "PataD1", "linea", 0.4, 1.5, -0.55, 1.45, 2.5, -1.35, 0.23, ROJO2, esp = true },
 		{ "PataD1", "linea", 1.45, 2.5, -1.35, 2.2, 0.5, -2.3, 0.15, PATA, esp = true },
@@ -77,17 +68,75 @@ return {
 		{ "PataD3", "linea", 0.4, 1.5, 0.6, 1.5, 2.6, 1.5, 0.23, ROJO2, esp = true },
 		{ "PataD3", "linea", 1.5, 2.6, 1.5, 2.35, 0.5, 2.8, 0.15, PATA, esp = true },
 		{ "PataD3", "linea", 2.35, 0.5, 2.8, 2.6, 0.08, 3.25, 0.11, NEGRO, esp = true },
+	}
+-- Conserva el largo del abdomen para que las cuatro tallas compartan la salida del ácido.
+local modelos = {}
+for forma, ancho in {0.88, 1, 1.075, 1.14} do
+	local lista = {}
+	for _, original in base do
+		local p = table.clone(original)
+		if p[1] == "Gaster" or (p[1] == "Cola" and p[8] <= 4.05) then -- el poro se mantiene cuadrado
+			p[3] *= ancho
+		elseif p[1]:match("^Pata") then
+			p[9] *= ({0.83, 1, 1.14, 1.29})[forma]
+		elseif p[1]=="MandibulaD" then
+			p[9] *= ({0.88, 1, 1.12, 1.24})[forma]
+		end
+		table.insert(lista,p)
+	end
+	modelos[forma]=lista
+end
+
+return {
+	nombre = "Hormiga roja de los bosques", cientifico = "Formica rufa", rol = "Tiradora",
+	lema = "Apunta bien y no dejes que se te acerquen.",
+	real = "Hace montículos enormes de agujas de pino. Las obreras se asolean arriba y meten ese calor al nido. No tiene aguijón: si algo amenaza el montículo, muchas se paran, pasan el abdomen entre las patas y lanzan ácido fórmico al aire.",
+	stats = { vida = 0.92, dano = 0.65, velocidad = 1.05 },
+	lejos = 32,
+	crece = { Cabeza = { 0.88, 1, 1.12, 1.24 } },
+	articulaciones = {
+		Cabeza = { 0, 1.78, -1.15 }, Gaster = { 0, 1.6, 1.4 }, Cola = { 0, 1.7, 2.95 },
+		MandibulaD = { 0.32, 1.48, -2.42 }, AntenaD = { 0.26, 2.05, -2.2 },
 	},
+	modelo = modelos[2], modelosPorForma = modelos,
 	poses = {
-		-- se agacha, se para de golpe con el abdomen al frente, retrocede por el disparo y baja
+		-- La punta se estabiliza antes de disparar. El retroceso llega después.
 		chorro = {
 			{ 0 },
-			{ 0.16, Cuerpo = { 0, -0.45, 0.3, -7, 0, 0 }, Gaster = { 25, 0, 0 }, Antenas = { -30, 0, 0 } },
-			{ 0.45, Cuerpo = { 0, 1.25, 0.5, 46, 0, 0 }, Gaster = { 118, 0, 0 }, Cola = { 26, 0, 0 }, Cabeza = { -34, 0, 0 }, Mandibulas = 38, Patas1 = { 30, 0, -12 }, Patas2 = { -18, 0, 0 }, Patas3 = { -42, 0, 0 } },
-			{ 0.55, Cuerpo = { 0, 1.35, 1.0, 54, 0, 0 }, Gaster = { 104, 0, 0 }, Cola = { 10, 0, 0 }, Cabeza = { -38, 0, 0 }, Mandibulas = 48, Patas1 = { 45, 0, -16 }, Patas2 = { -22, 0, 0 }, Patas3 = { -50, 0, 0 } },
-			{ 0.85, Cuerpo = { 0, 1.25, 0.6, 46, 0, 0 }, Gaster = { 118, 0, 0 }, Cola = { 26, 0, 0 }, Cabeza = { -34, 0, 0 }, Mandibulas = 30, Patas1 = { 30, 0, -12 }, Patas2 = { -18, 0, 0 }, Patas3 = { -42, 0, 0 } },
-			{ 1.2 },
+			{ 0.12, Cuerpo = { 0, -0.18, 0.08, -4, 0, 0 }, Gaster = { 9, 0, 0 }, Cola = { 2, 0, 0 }, Cabeza = { 3, 0, 0 }, Mandibulas = 4, Antenas = { -15, 0, 0 }, Patas1 = { 2, 0, 0 }, Patas2 = { 1, 0, 0 }, Patas3 = { 1, 0, 0 } },
+			{ 0.24, Cuerpo = { 0, 1.48, 0.09, 24, 0, 0 }, Gaster = { 18, 0, 0 }, Cola = { 71, 0, 0 }, Cabeza = { -18, 0, 0 }, Mandibulas = 13, Antenas = { -12, 0, 0 }, Patas1 = { 7, 0, 0 }, Patas2 = { -9, 0, 0 }, Patas3 = { 4, 0, 0 } },
+			{ 0.323, Cuerpo = { 0, 1.99, 0.04, 39, 0, 0 }, Gaster = { 62, 0, 0 }, Cola = { 66, 0, 0 }, Cabeza = { -27, 0, 0 }, Mandibulas = 21, Antenas = { -6, 0, 0 }, Patas1 = { 13, 0, 0 }, Patas2 = { -16, 0, 0 }, Patas3 = { 1, 0, 0 } },
+			{ 0.414, Cuerpo = { 0, 1.515, -0.018, 46, 0, 0 }, Gaster = { 130, 0, 0 }, Cola = { 4, 0, 0 }, Cabeza = { -34, 0, 0 }, Mandibulas = 28, Antenas = { -14, 0, 0 }, Patas1 = { 20, 0, 0 }, Patas2 = { -20, 0, 0 }, Patas3 = { -24, 0, 0 } },
+			{ 0.466, Cuerpo = { 0, 1.515, -0.018, 46, 0, 0 }, Gaster = { 130, 0, 0 }, Cola = { 4, 0, 0 }, Cabeza = { -34, 0, 0 }, Mandibulas = 28, Antenas = { -14, 0, 0 }, Patas1 = { 20, 0, 0 }, Patas2 = { -20, 0, 0 }, Patas3 = { -24, 0, 0 } },
+			{ 0.54, Cuerpo = { 0, 1.59, 0.26, 50, 0, 0 }, Gaster = { 123, 0, 0 }, Cola = { 4, 0, 0 }, Cabeza = { -36, 0, 0 }, Mandibulas = 34, Antenas = { -24, 0, 0 }, Patas1 = { 23, 0, 0 }, Patas2 = { -21, 0, 0 }, Patas3 = { -29, 0, 0 } },
+			{ 0.665, Cuerpo = { 0, 1.49, 0, 45, 0, 0 }, Gaster = { 129, 0, 0 }, Cola = { 5, 0, 0 }, Cabeza = { -32, 0, 0 }, Mandibulas = 22, Antenas = { -10, 0, 0 }, Patas1 = { 17, 0, 0 }, Patas2 = { -19, 0, 0 }, Patas3 = { -24, 0, 0 } },
+			{ 0.792, Cuerpo = { 0, 1.99, 0.04, 39, 0, 0 }, Gaster = { 62, 0, 0 }, Cola = { 66, 0, 0 }, Cabeza = { -27, 0, 0 }, Mandibulas = 21, Antenas = { -6, 0, 0 }, Patas1 = { 13, 0, 0 }, Patas2 = { -16, 0, 0 }, Patas3 = { 1, 0, 0 } },
+			{ 0.92, Cuerpo = { 0, 1.48, 0.09, 24, 0, 0 }, Gaster = { 18, 0, 0 }, Cola = { 71, 0, 0 }, Cabeza = { -18, 0, 0 }, Mandibulas = 13, Antenas = { -12, 0, 0 }, Patas1 = { 7, 0, 0 }, Patas2 = { -9, 0, 0 }, Patas3 = { 4, 0, 0 } },
+			{ 1.04, Cuerpo = { 0, -0.08, 0, -2, 0, 0 }, Gaster = { 4, 0, 0 }, Cola = { 0, 0, 0 }, Cabeza = { 2, 0, 0 }, Mandibulas = 3, Antenas = { -9, 0, 0 }, Patas1 = { 1, 0, 0 }, Patas2 = { 0, 0, 0 }, Patas3 = { 1, 0, 0 } },
+			{ 1.18 },
 		},
+	},
+	fx = {
+		-- La primera gota se forma sobre el poro mientras se termina de plegar la cola.
+		cebar = function(C, p)
+			if not p.a or not p.a.Parent then return end
+			local poro
+			for _, parte in p.a:GetChildren() do
+				if parte:GetAttribute("Grupo")=="Cola" and parte.Size.Z < 0.67*parte.Size.X and math.abs(parte.Size.X-parte.Size.Y)<0.001 then
+					poro = parte
+					break
+				end
+			end
+			if not poro then return end
+			local gota = C.pieza({Transparency=1, Color=ACIDO[1]},0.55)
+			C.cuadros(0.45,function(k)
+				if not poro.Parent or k<0.74 then return end
+				local tam = p.g*0.54*(k-0.74)/0.26
+				gota.Size = Vector3.one*math.max(0.01,tam)
+				gota.CFrame = poro.CFrame*CFrame.new(0,0,poro.Size.Z/2+tam*0.32)
+				gota.Transparency = 0
+			end,function() gota:Destroy() end)
+		end,
 	},
 	habilidades = {
 		{ nombre = "Chorro de ácido", texto = "Se para y tira un chorro recto hacia donde mira, hasta 42 pasos: 36 / 48 / 62 a la primera que toque, y quema 2 s. No pasa muros. Al crecer sale más grueso, no más lejos. Muerde flojo y aguanta poco: que no se te acerquen.",
@@ -95,19 +144,20 @@ return {
 			aviso = function(A, u)
 				A.estado(u, "pesada", 0.7, FRENO, u) -- más lenta, pero puede seguir caminando y girar para apuntar
 				A.sonido("siseo", u, 1.9)
+				A.fxPropio(u,"cebar",{a=u.modelo,g=GROSOR[u.forma-1]})
 			end,
 			usar = function(A, u, n)
-				local s, g = A.escala(u), GROSOR[n]
+				local g = GROSOR[n]
 				A.ocupar(u, 0.3)
 				A.sonido("siseo", u, 1.2)
-				A.tirar(u, { desde = boca(A, u), dir = A.mira(u), vel = VELOCIDAD, g = 0, radio = g, dura = ALCANCE / VELOCIDAD, color = ACIDO[1], tam = Vector3.new(g * 0.8, g * 0.8, 5 * s), rastro = true, neon = true,
+				A.tirar(u, { desde = boca(A, u), dir = A.mira(u), vel = VELOCIDAD, g = 0, radio = g, dura = ALCANCE / VELOCIDAD, color = ACIDO[1], tam = Vector3.new(g * 0.84, g * 0.84, g * 1.58), rastro = true, neon = false,
 					alPegar = function(v, pos)
-						A.fx("estallido", { pos = pos, color = ACIDO, n = 12, fuerza = 18, tam = 0.55 })
+						A.fx("estallido", { pos = pos, color = ACIDO, n = 8, fuerza = 14, tam = 0.37 })
 						A.sonido("herida", pos, 1.6)
 						A.danar(u, v, DANO[n], "ÁCIDO", { empuje = 0 })
 						A.estado(v, "acido", QUEMA_DURA, QUEMA, u)
 					end,
-					alCaer = function(pos) A.fx("estallido", { pos = pos, color = ACIDO, n = 8, fuerza = 14, tam = 0.45 }) end })
+					alCaer = function(pos) A.fx("estallido", { pos = pos, color = ACIDO, n = 5, fuerza = 11, tam = 0.3 }) end })
 			end },
 	},
 }
