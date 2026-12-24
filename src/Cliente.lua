@@ -524,7 +524,7 @@ local function ponerVida(m, d)
 		BackgroundColor3 = if tipo == "bicho" then Color3.fromRGB(225, 205, 90) elseif marca then (if enemigo then Config.MARCAS.rival else Config.MARCAS.aliada) elseif enemigo then Color3.fromRGB(230, 75, 60) else Color3.fromRGB(95, 195, 90) }, fondo)
 	-- Uno por rival y para siempre: prender y apagar es gratis; crear y borrar, no. Roblox dibuja hasta 255
 	if esRival(m) then
-		d.contorno = crear("Highlight", { Name = "Rival", FillColor = Config.MARCAS.rival, FillTransparency = 0.88, OutlineColor = Config.MARCAS.rival, OutlineTransparency = 0, DepthMode = Enum.HighlightDepthMode.Occluded, Enabled = false }, m)
+		d.contorno = crear("Highlight", { Name = "Rival", FillColor = Config.MARCAS.rival, FillTransparency = 0.92, OutlineColor = Config.MARCAS.rival, OutlineTransparency = 0, DepthMode = Enum.HighlightDepthMode.Occluded, Enabled = false }, m)
 	end
 end
 
@@ -742,7 +742,7 @@ RunService.Stepped:Connect(function(_, dt)
 			d.contorno.Enabled = m == marcada or (d.vidaGui.Enabled and (d.raiz.Position - camara).Magnitude < 180)
 			local golpeada = os.clock() - (destellos[m] or 0) < 0.1
 			d.contorno.FillColor = if golpeada then Color3.new(1, 1, 1) else Config.MARCAS.rival
-			d.contorno.FillTransparency = if golpeada then 0.4 elseif m == marcada then 0.65 else 0.88
+			d.contorno.FillTransparency = if golpeada then 0.4 elseif m == marcada then 0.8 else 0.92
 		end
 		if d.vida and d.hum.MaxHealth > 0 then d.vida.Size = UDim2.fromScale(math.clamp(d.hum.Health / d.hum.MaxHealth, 0, 1), 1) end
 	end
