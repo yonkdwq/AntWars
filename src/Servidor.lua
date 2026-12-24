@@ -866,8 +866,12 @@ local function perdida(u)
 		local mejor, menor
 		for c = 1, 2 do
 			local a, b = Config.punto(c, q.a[1], q.a[2], 0), Config.punto(c, q.b[1], q.b[2], 0)
-			local m = plano(p - a).Magnitude
-			if not menor or m < menor then menor, mejor = m, if m < 8 then b else a end
+			local m, dir = plano(p - a).Magnitude, plano(b - a).Unit
+			local avance = plano(p - a):Dot(dir)
+			-- al llegar al pie sube, y ya en la rampa sigue de frente. Antes, a 8 studs del pie se regresaba y no salía nunca
+			local enRampa = avance > -2 and avance < plano(b - a).Magnitude + 4 and (plano(p - a) - dir * avance).Magnitude < 9
+			if enRampa then m = 0 end
+			if not menor or m < menor then menor, mejor = m, if enRampa or m < 6 then b else a end
 		end
 		u.subeCueva = mejor
 	end
