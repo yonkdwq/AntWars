@@ -137,7 +137,7 @@ local terminar
 
 -- el cuerpo cae donde murió: ni sale volando ni estorba el paso
 local function tumbar(u)
-	if u.tipo == "reina" or u.tipo == "estatua" or not u.raiz.Parent then return end
+	if u.reina or u.tipo == "reina" or u.tipo == "estatua" or not u.raiz.Parent then return end
 	local s = u.modelo:GetAttribute("Escala") or 1
 	local t = workspace:Raycast(u.raiz.Position, Vector3.new(0, -40, 0), rayoSuelo)
 	u.raiz.Anchored = true

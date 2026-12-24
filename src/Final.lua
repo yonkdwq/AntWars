@@ -254,7 +254,8 @@ local function funcion()
 	end
 	local tapadas = {}
 	for _, g in yo.PlayerGui:GetChildren() do
-		if g:IsA("ScreenGui") and g.Enabled and g ~= pantalla and g ~= telon then
+		if g:IsA("ScreenGui") and g.Enabled and g ~= pantalla and g ~= telon then -- el de renacer se apaga solo, pero puede ir un instante después
+			if g.Name == "Renacer" then continue end
 			g.Enabled = false
 			table.insert(tapadas, g)
 		end
