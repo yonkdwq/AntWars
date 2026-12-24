@@ -304,22 +304,13 @@ return {
 			if not r or not hum then return end
 			local s = p.modelo:GetAttribute("Escala") or 1
 			local estrellas = {}
-			local filas = {"...#...","...#...","..###..","#######","..###..","...#...","...#..."}
+			local Dibujitos = require(game:GetService("ReplicatedStorage"):WaitForChild("Dibujitos"))
 			for i = 1, 3 do
 				local gui = Instance.new("BillboardGui")
 				gui.Name = "EstrellaMareo"
 				gui.Adornee, gui.LightInfluence, gui.MaxDistance = r, 0, 160
 				gui.Size = UDim2.fromScale(0.01,0.01)
-				for y, fila in filas do
-					for x, tramo in fila:gmatch("()(#+)") do
-						local pixel = Instance.new("Frame")
-						pixel.BorderSizePixel = 0
-						pixel.BackgroundColor3 = Color3.fromRGB(251,198,78)
-						pixel.Position = UDim2.fromScale((x-1)/#filas,(y-1)/#filas)
-						pixel.Size = UDim2.fromScale(#tramo/#filas,1/#filas)
-						pixel.Parent = gui
-					end
-				end
+				Dibujitos.pintar("mareo", gui)
 				gui.Parent = r
 				game.Debris:AddItem(gui,p.dura+0.15)
 				estrellas[i] = gui
