@@ -6,7 +6,7 @@ local MARFIL = Color3.fromRGB(240, 225, 195)
 -- el brinco, por forma: Soldado, Major, Supermajor
 local LARGO, ALTO, TARDA = { 34, 38, 42 }, 7, 0.7 -- studs hacia donde miras, studs que sube y segundos en el aire
 local DANO, LANZA = { 28, 38, 50 }, { 44, 48, 52 }
-local ATINA, FALLA = 6, 4 -- segundos de recarga
+local ATINA, FALLA = 9, 7 -- segundos de recarga. Altos a propósito: con un brinco tan largo servía para escapar de todo
 local ESTRELLA = 25 -- extra de la Supermajor si la estrella contra un muro
 
 -- la primera enemiga en el camino entre "antes" y las puntas de las pinzas. Mira todo el tramo: en un brinco se avanza mucho entre una revisión y otra
@@ -164,7 +164,7 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "Brinco de mandíbula", texto = "Un brinco hacia donde miras, con las pinzas abiertas. Si encuentra a una enemiga, se cierran: 28 / 38 / 50 y la avienta (solo a una). Recarga 6 s si atina y 4 s si falla. La Supermajor hace 25 más si la estrella contra un muro.",
+		{ nombre = "Brinco de mandíbula", texto = "Un brinco hacia donde miras, con las pinzas abiertas. Si encuentra a una enemiga, se cierran: 28 / 38 / 50 y la avienta (solo a una). Recarga 9 s si atina y 7 s si falla. La Supermajor hace 25 más si la estrella contra un muro.",
 			espera = ATINA, carga = 0.12, ocupa = 1.15, mueve = true, pose = "brinco", rango = 34,
 			aviso = function(A, u) A.sonido("aguijon", u, 0.6) end,
 			usar = function(A, u, n)
