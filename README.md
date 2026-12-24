@@ -14,7 +14,7 @@ La meta es que funcione, divierta y no tenga errores antes de agregar contenido.
 - Es justo para los dos equipos: cada lado es el otro girado 180 grados. El túnel y el tronco son únicos y quedan a la misma distancia de ambos nidos.
 - Apuntar es trabajo del jugador: la mordida no voltea a la hormiga y solo pega a lo que tiene enfrente (`Config.CONO_MORDIDA`).
 - Lo que está encima o debajo de tu cuerpo sí recibe la mordida.
-- Tus compañeras tienen contorno blanco a través de todo; las enemigas no, para que sirvan las emboscadas.
+- Rival siempre naranja (barra, nombre y contorno) y aliada siempre azul (barra, nombre y punto), según quién mira (`Config.MARCAS`). Solo en hormigas que pelean; bichos, reinas y pulgones siguen igual. El contorno no atraviesa paredes ni delata a quien está escondida, para que sirvan las emboscadas. El punto azul sí se ve tras las paredes.
 - Una obrera debe poder contra una grande: hace más daño a formas mayores y por la espalda.
 - La reina voltea hacia donde hay más enemigas y solo muerde al frente.
 - Pantalla en español: DEFIENDE y ATACA sobre las reinas.

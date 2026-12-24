@@ -195,6 +195,7 @@ local mordiendo = false
 local peleando = false -- si el clic empezó en pelea, no cava hasta que lo sueltes
 local ultimoEnemigo = 0 -- última vez que hubo un enemigo al alcance
 local objetivo -- posición del enemigo marcado: el que recibiría la mordida
+local destellos = {} -- [modelo] = momento del último golpe que recibió
 local impulsos = {} -- [modelo] = momento de la última mordida
 
 local function miCuerpo()
@@ -247,6 +248,8 @@ local function apuntar()
 end
 
 -- marca al enemigo que recibiría la mordida: hay que estar cerca y de frente. Apuntar es tu trabajo
+-- a una rival se le rellena más su contorno naranja; este otro es para los bichos, que no traen
+local marcada -- modelo de la rival al alcance
 local marcaEnemigo = crear("Highlight", { FillTransparency = 1, OutlineColor = Color3.fromRGB(255, 70, 50), DepthMode = Enum.HighlightDepthMode.Occluded, Enabled = false }, gui)
 local function buscarObjetivo()
 	objetivo = nil
@@ -266,8 +269,9 @@ local function buscarObjetivo()
 			end
 		end
 	end
-	marcaEnemigo.Adornee = modelo
-	marcaEnemigo.Enabled = modelo ~= nil
+	marcada = if modelo and modelo:FindFirstChild("Rival") then modelo else nil
+	marcaEnemigo.Adornee = if marcada then nil else modelo
+	marcaEnemigo.Enabled = modelo ~= nil and not marcada
 	if objetivo then ultimoEnemigo = os.clock() end
 end
 
@@ -451,7 +455,10 @@ R.Golpe.OnClientEvent:Connect(function(modelo, cantidad, autor, desde, espalda)
 		end
 	end
 	if autor == yo or modelo == yo.Character then mostrarDano(modelo, r, cantidad, autor == yo, espalda) end
-	if not modelo:FindFirstChild("Destello") then
+	local contorno = modelo:FindFirstChild("Rival")
+	if contorno and contorno.Enabled then
+		destellos[modelo] = os.clock() -- dos Highlight en el mismo modelo se estorban: destella con el suyo
+	elseif not modelo:FindFirstChild("Destello") then
 		local h = crear("Highlight", { Name = "Destello", FillColor = Color3.new(1, 1, 1), FillTransparency = 0.4, OutlineTransparency = 1, DepthMode = Enum.HighlightDepthMode.Occluded }, modelo)
 		game.Debris:AddItem(h, 0.1)
 	end
@@ -489,17 +496,36 @@ local function ponerCorona(m, raiz)
 		TextColor3 = if mia then Color3.fromRGB(110, 230, 120) else Color3.fromRGB(255, 85, 70) }, b)
 end
 
+-- naranja y azul son solo para las hormigas que pelean: ni bichos, ni reinas, ni pulgones
+local function llevaMarca(m)
+	local tipo = m:GetAttribute("Tipo")
+	return tipo ~= "bicho" and tipo ~= "reina" and not m:GetAttribute("SinMarca")
+end
+local function esRival(m)
+	local mia, suya = yo:GetAttribute("Colonia"), m:GetAttribute("Colonia")
+	return llevaMarca(m) and (mia == 1 or mia == 2) and (suya == 1 or suya == 2) and mia ~= suya
+end
+
 local function ponerVida(m, d)
 	if m:GetAttribute("Tipo") == "reina" then ponerCorona(m, d.raiz) end
 	if m == yo.Character then return end
 	local tipo = m:GetAttribute("Tipo")
 	local enemigo = m:GetAttribute("Colonia") ~= yo:GetAttribute("Colonia")
+	local marca = llevaMarca(m)
 	local s = m:GetAttribute("Escala") or 1
-	local b = crear("BillboardGui", { Name = "Vida", Size = UDim2.fromOffset(if tipo == "reina" then 120 else 52, 8), Adornee = d.raiz, StudsOffsetWorldSpace = Vector3.new(0, 2 * s + 1, 0), MaxDistance = 130 }, m)
+	local b = crear("BillboardGui", { Name = "Vida", Size = if marca then UDim2.fromOffset(54, 10) else UDim2.fromOffset(if tipo == "reina" then 120 else 52, 8), Adornee = d.raiz, StudsOffsetWorldSpace = Vector3.new(0, 2 * s + 1, 0), MaxDistance = 130 }, m)
 	d.vidaGui = b
 	local fondo = crear("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(20, 18, 16), BorderSizePixel = 0 }, b)
+	if marca then -- orilla oscura, para que el color no se pierda con el fondo
+		local uno = UDim.new(0, 1)
+		crear("UIPadding", { PaddingTop = uno, PaddingBottom = uno, PaddingLeft = uno, PaddingRight = uno }, fondo)
+	end
 	d.vida = crear("Frame", { Size = UDim2.fromScale(1, 1), BorderSizePixel = 0,
-		BackgroundColor3 = if tipo == "bicho" then Color3.fromRGB(225, 205, 90) elseif enemigo then Color3.fromRGB(230, 75, 60) else Color3.fromRGB(95, 195, 90) }, fondo)
+		BackgroundColor3 = if tipo == "bicho" then Color3.fromRGB(225, 205, 90) elseif marca then (if enemigo then Config.MARCAS.rival else Config.MARCAS.aliada) elseif enemigo then Color3.fromRGB(230, 75, 60) else Color3.fromRGB(95, 195, 90) }, fondo)
+	-- Uno por rival y para siempre: prender y apagar es gratis; crear y borrar, no. Roblox dibuja hasta 255
+	if esRival(m) then
+		d.contorno = crear("Highlight", { Name = "Rival", FillColor = Config.MARCAS.rival, FillTransparency = 0.88, OutlineColor = Config.MARCAS.rival, OutlineTransparency = 0, DepthMode = Enum.HighlightDepthMode.Occluded, Enabled = false }, m)
+	end
 end
 
 -- nombre y forma, solo de personas. No atraviesa paredes, y el de una enemiga se lee solo de cerca
@@ -508,14 +534,17 @@ local function ponerNombre(m, d)
 	if not j or j == yo then return end
 	local enemigo = m:GetAttribute("Colonia") ~= yo:GetAttribute("Colonia")
 	d.nombreGui = crear("BillboardGui", { Name = "Nombre", Size = UDim2.fromOffset(200, 34), Adornee = d.raiz, LightInfluence = 0, SizeOffset = Vector2.new(0, 0.68), MaxDistance = if enemigo then 45 else 110 }, m)
-	texto({ Size = UDim2.new(1, 0, 0, 18), Text = j.DisplayName, TextSize = 16, TextStrokeTransparency = 0.3, TextColor3 = if enemigo then Color3.fromRGB(255, 125, 110) else Color3.fromRGB(160, 235, 150) }, d.nombreGui)
+	texto({ Size = UDim2.new(1, 0, 0, 18), Text = j.DisplayName, TextSize = 16, TextStrokeTransparency = 0.3, TextColor3 = if enemigo then Config.MARCAS.rival:Lerp(Color3.new(1, 1, 1), 0.3) else Config.MARCAS.aliada:Lerp(Color3.new(1, 1, 1), 0.4) }, d.nombreGui)
 	d.nombreForma = texto({ Position = UDim2.fromOffset(0, 18), Size = UDim2.new(1, 0, 0, 14), TextSize = 12, TextStrokeTransparency = 0.4 }, d.nombreGui)
 end
 
 -- en la zona de pruebas alguien se puede cambiar de bando: su letrero, o todos si eres tú, cambian de color
 local function repintar(m, d)
-	for _, g in { d.vidaGui, d.nombreGui, m:FindFirstChild("Letrero") } do g:Destroy() end
-	d.vida, d.vidaGui, d.nombreGui, d.nombreForma = nil, nil, nil, nil
+	for _, n in { "Vida", "Nombre", "Letrero", "Rival" } do
+		local g = m:FindFirstChild(n)
+		if g then g:Destroy() end
+	end
+	d.vida, d.vidaGui, d.nombreGui, d.nombreForma, d.contorno = nil, nil, nil, nil, nil
 	d.colonia = m:GetAttribute("Colonia")
 	ponerVida(m, d)
 end
@@ -534,7 +563,7 @@ task.spawn(function()
 						n.forma = m:GetAttribute("Forma")
 						n.mordida = m:GetAttribute("Mordida")
 						n.piquetes = m:GetAttribute("Aguijon")
-						if d then n.vida, n.vidaGui, n.nombreGui, n.nombreForma = d.vida, d.vidaGui, d.nombreGui, d.nombreForma else ponerVida(m, n) end
+						if d then n.vida, n.vidaGui, n.nombreGui, n.nombreForma, n.contorno = d.vida, d.vidaGui, d.nombreGui, d.nombreForma, d.contorno else ponerVida(m, n) end
 						n.colonia = m:GetAttribute("Colonia")
 						cuerpos[m] = n
 						d = n
@@ -554,24 +583,8 @@ task.spawn(function()
 				end
 			end
 		end
-		-- aliadas con contorno blanco a través de todo; solo las 20 más cercanas, por rendimiento
-		local yoR, aliadas = select(3, miCuerpo()), {}
-		for m, d in cuerpos do
-			local si = m ~= yo.Character and m:GetAttribute("Tipo") ~= "reina" and m:GetAttribute("Colonia") == yo:GetAttribute("Colonia") and d.raiz.Parent and d.hum.Health > 0
-			if si then table.insert(aliadas, { m = m, dist = if yoR then (d.raiz.Position - yoR.Position).Magnitude else 0 }) end
-			if not si and m:FindFirstChild("Aliada") then m.Aliada:Destroy() end
-		end
-		table.sort(aliadas, function(a, b) return a.dist < b.dist end)
-		for n, a in aliadas do
-			local h = a.m:FindFirstChild("Aliada")
-			if n > 20 then
-				if h then h:Destroy() end
-			elseif not h then
-				crear("Highlight", { Name = "Aliada", FillTransparency = 1, OutlineColor = Color3.new(1, 1, 1), OutlineTransparency = 0.25, DepthMode = Enum.HighlightDepthMode.AlwaysOnTop }, a.m)
-			end
-		end
 		for m in cuerpos do
-			if not m:IsDescendantOf(workspace) then cuerpos[m] = nil impulsos[m] = nil end
+			if not m:IsDescendantOf(workspace) then cuerpos[m] = nil impulsos[m] = nil destellos[m] = nil end
 		end
 		task.wait(0.25)
 	end
@@ -724,6 +737,13 @@ RunService.Stepped:Connect(function(_, dt)
 		end
 		if d.vidaGui then d.vidaGui.Enabled = d.hum.Health > 0 and (not m:GetAttribute("Escondida") or m:GetAttribute("Colonia") == yo:GetAttribute("Colonia")) end
 		if d.nombreGui then d.nombreGui.Enabled = d.vidaGui.Enabled end
+		if d.contorno then
+			-- escondida en el pasto o invisible no se delata, salvo que ya la tengas al alcance
+			d.contorno.Enabled = m == marcada or (d.vidaGui.Enabled and (d.raiz.Position - camara).Magnitude < 180)
+			local golpeada = os.clock() - (destellos[m] or 0) < 0.1
+			d.contorno.FillColor = if golpeada then Color3.new(1, 1, 1) else Config.MARCAS.rival
+			d.contorno.FillTransparency = if golpeada then 0.4 elseif m == marcada then 0.65 else 0.88
+		end
 		if d.vida and d.hum.MaxHealth > 0 then d.vida.Size = UDim2.fromScale(math.clamp(d.hum.Health / d.hum.MaxHealth, 0, 1), 1) end
 	end
 end)

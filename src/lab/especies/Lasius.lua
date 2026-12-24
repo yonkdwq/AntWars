@@ -197,6 +197,7 @@ return {
 				end
 				local x = A.invocar(u, { forma = 1, pos = lugar, escala = 1 + 0.12 * n, vida = AGUANTA[n], dano = 0, dura = 3600, max = 1, ia = "pasta" })
 				x.fija = true
+				x.modelo:SetAttribute("SinMarca", true) -- es pulgón, no hormiga
 				x.hum.Health = math.max(0.5, x.hum.MaxHealth - mordidas)
 				local m = x.mem
 				m.pulgon, m.duena, m.tope, m.cura, m.lista = true, u, GUARDA[n], CURA[n], os.clock() + CADA

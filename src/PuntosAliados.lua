@@ -1,16 +1,10 @@
--- LocalScript en StarterPlayerScripts. El contorno blanco sigue a cargo de Cliente.
+-- LocalScript en StarterPlayerScripts. Punto azul sobre cada aliada; barras, nombres y contornos los pone Cliente.
 local Coleccion = game:GetService("CollectionService")
 local yo = game:GetService("Players").LocalPlayer
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Config"))
 local marcas = {}
 
--- el tono de la colonia, más vivo que el del cuerpo para que se note de lejos
-local function tono(colonia)
-	local h, s = Config.COLONIAS[colonia].color:ToHSV()
-	return Color3.fromHSV(h, math.max(s, 0.75), 1)
-end
-
-local function crearPunto(raiz, colonia)
+local function crearPunto(raiz)
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "PuntoAliado"
 	gui.Adornee = raiz
@@ -23,7 +17,7 @@ local function crearPunto(raiz, colonia)
 	punto.Name = "Punto"
 	punto.Position = UDim2.fromOffset(4, 3)
 	punto.Size = UDim2.fromOffset(10, 10)
-	punto.BackgroundColor3 = tono(colonia)
+	punto.BackgroundColor3 = Config.MARCAS.aliada
 	punto.BorderSizePixel = 0
 	local redondo = Instance.new("UICorner")
 	redondo.CornerRadius = UDim.new(1, 0)
@@ -44,13 +38,13 @@ local function actualizar()
 	for _, m in Coleccion:GetTagged("Hormiga") do
 		local tipo = m:GetAttribute("Tipo")
 		if not colonia or colonia == 0 or m == yo.Character or m:GetAttribute("Colonia") ~= colonia then continue end
-		if tipo ~= "jugador" and tipo ~= "bot" then continue end
+		if (tipo ~= "jugador" and tipo ~= "bot" and tipo ~= "maniqui") or m:GetAttribute("SinMarca") then continue end
 		if not m:IsDescendantOf(workspace) then continue end
 		local raiz = m:FindFirstChild("HumanoidRootPart")
 		local hum = m:FindFirstChildOfClass("Humanoid")
 		if not raiz or not hum or hum.Health <= 0 then continue end
 		local gui = marcas[raiz]
-		if not gui or not gui.Parent then gui = crearPunto(raiz, colonia) end
+		if not gui or not gui.Parent then gui = crearPunto(raiz) end
 		local altura = 2 * (m:GetAttribute("Escala") or 1) + 1
 		if gui.StudsOffsetWorldSpace.Y ~= altura then
 			gui.StudsOffsetWorldSpace = Vector3.new(0, altura, 0)
