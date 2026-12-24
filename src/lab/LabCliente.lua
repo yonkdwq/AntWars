@@ -23,8 +23,10 @@ for _, m in RS:WaitForChild("Especies"):GetChildren() do
 		table.insert(orden, m.Name)
 	end
 end
-table.sort(orden, function(a, b)
+local EN_JUEGO = Config.PRUEBAS.enJuego
+table.sort(orden, function(a, b) -- primero las que sí están en el juego; en cada grupo, por rol
 	local x, y = Especies[a], Especies[b]
+	if (EN_JUEGO[a] or false) ~= (EN_JUEGO[b] or false) then return EN_JUEGO[a] == true end
 	return if x.rol == y.rol then a < b else x.rol < y.rol
 end)
 
@@ -876,7 +878,18 @@ crear("UISizeConstraint", { MaxSize = Vector2.new(1120, 680) }, menu)
 letra({ Position = UDim2.fromOffset(18, 12), Size = UDim2.new(0.6, 0, 0, 28), Text = "ESPECIES  ·  " .. #orden, Font = Enum.Font.GothamBold, TextSize = 21, ZIndex = 21 }, menu)
 boton({ Name = "Cerrar", Text = "X", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 10), Size = UDim2.fromOffset(38, 32), ZIndex = 22, TextSize = 17 }, menu, function() menu.Visible = false end)
 local rejilla = crear("ScrollingFrame", { Name = "Rejilla", Position = UDim2.fromOffset(14, 50), Size = UDim2.new(0.56, -20, 1, -64), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 8, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 21 }, menu)
-crear("UIGridLayout", { CellSize = UDim2.new(0.333, -8, 0, 74), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder }, rejilla)
+crear("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, rejilla)
+-- dos grupos de tarjetas: las que sí están en el juego y, abajo y separadas, las que todavía no
+local function grupo(orden0, titulo, color, n, arriba)
+	letra({ Name = "Titulo" .. orden0, LayoutOrder = orden0, Size = UDim2.new(1, -8, 0, 20 + arriba), Text = `{titulo}  ·  {n}`, Font = Enum.Font.GothamBold, TextSize = 14, TextColor3 = color, TextYAlignment = Enum.TextYAlignment.Bottom, ZIndex = 22 }, rejilla)
+	local f = crear("Frame", { Name = "Grupo" .. orden0, LayoutOrder = orden0 + 1, Size = UDim2.new(1, 0, 0, math.ceil(n / 3) * 82), BackgroundTransparency = 1, ZIndex = 21 }, rejilla)
+	crear("UIGridLayout", { CellSize = UDim2.new(0.333, -8, 0, 74), CellPadding = UDim2.fromOffset(8, 8), FillDirectionMaxCells = 3, SortOrder = Enum.SortOrder.LayoutOrder }, f)
+	return f
+end
+local cuantas = 0
+for _, id in orden do if EN_JUEGO[id] then cuantas += 1 end end
+local grupoSi = grupo(1, "YA ESTÁN EN EL JUEGO", Color3.fromRGB(150, 220, 130), cuantas, 0)
+local grupoNo = grupo(3, "TODAVÍA NO ESTÁN", Color3.fromRGB(170, 160, 150), #orden - cuantas, 28)
 local lado = crear("ScrollingFrame", { Name = "Detalle", Position = UDim2.new(0.56, 6, 0, 50), Size = UDim2.new(0.44, -20, 1, -64), BackgroundColor3 = Color3.fromRGB(42, 35, 30), BorderSizePixel = 0, ScrollBarThickness = 6, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 21 }, menu)
 redondo(lado, 10)
 crear("UIPadding", { PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 12), PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 14) }, lado)
@@ -958,7 +971,7 @@ local function detalle(id)
 end
 for i, id in orden do
 	local e = Especies[id]
-	local b = boton({ Name = id, Text = "", LayoutOrder = i, BackgroundColor3 = colorRol(e.rol):Lerp(OSCURO, 0.55), ZIndex = 22 }, rejilla, function() detalle(id) end)
+	local b = boton({ Name = id, Text = "", LayoutOrder = i, BackgroundColor3 = colorRol(e.rol):Lerp(OSCURO, 0.55), ZIndex = 22 }, if EN_JUEGO[id] then grupoSi else grupoNo, function() detalle(id) end)
 	letra({ Position = UDim2.fromOffset(9, 7), Size = UDim2.new(1, -30, 0, 36), Text = e.nombre, Font = Enum.Font.GothamBold, TextSize = 14, ZIndex = 23 }, b)
 	letra({ Position = UDim2.new(0, 9, 1, -22), Size = UDim2.new(1, -12, 0, 16), Text = e.rol or "", TextSize = 12, TextColor3 = colorRol(e.rol):Lerp(BLANCO, 0.5), ZIndex = 23 }, b)
 	local voto = letra({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 6), Size = UDim2.fromOffset(22, 22), Text = "", TextSize = 16, ZIndex = 23 }, b)

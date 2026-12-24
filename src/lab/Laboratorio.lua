@@ -42,8 +42,10 @@ for _, m in RS:WaitForChild("Especies"):GetChildren() do
 		warn("LAB: no cargó la especie " .. m.Name .. ": " .. tostring(e))
 	end
 end
-table.sort(orden, function(a, b)
+local EN_JUEGO = Config.PRUEBAS.enJuego
+table.sort(orden, function(a, b) -- primero las que sí están en el juego; en cada grupo, por rol
 	local x, y = Especies[a], Especies[b]
+	if (EN_JUEGO[a] or false) ~= (EN_JUEGO[b] or false) then return EN_JUEGO[a] == true end
 	return if x.rol == y.rol then a < b else x.rol < y.rol
 end)
 
@@ -976,16 +978,25 @@ local function armarArena()
 	b.CFrame = CFrame.lookAt(C + INICIO[2] + Vector3.new(0, 1, 0), C + INICIO[2] + Vector3.new(0, 1, -40))
 	b.Parent = zona
 
-	-- museo: una de cada especie sobre su piedra
+	-- museo: una de cada especie sobre su piedra. Adelante las que sí están en el juego; las demás, atrás y separadas
 	museo = Instance.new("Folder")
 	museo.Name = "Museo"
 	museo.Parent = zona
-	local porFila = 10
+	local si = 0
+	for _, id in orden do if EN_JUEGO[id] then si += 1 end end
+	local grupos = {
+		{ desde = 0, n = si, z = 95, titulo = "YA ESTÁN EN EL JUEGO", sub = "las que sí se juegan" },
+		{ desde = si, n = #orden - si, z = 187, titulo = "TODAVÍA NO ESTÁN", sub = "ideas guardadas para después" },
+	}
+	for _, g in grupos do letrero(Vector3.new(0, 24, g.z - 11), g.titulo, g.sub, 0, 150) end
 	for i, id in orden do
 		local e = Especies[id]
-		local fila, col = (i - 1) // porFila, (i - 1) % porFila
-		local enFila = math.min(porFila, #orden - fila * porFila)
-		local pos = Vector3.new((col - (enFila - 1) / 2) * 34, 0, 95 + fila * 38)
+		local g = grupos[if i <= si then 1 else 2]
+		local porFila = math.max(math.ceil(g.n / 2), 1) -- cada grupo en dos filas
+		local k = i - g.desde - 1
+		local fila, col = k // porFila, k % porFila
+		local enFila = math.min(porFila, g.n - fila * porFila)
+		local pos = Vector3.new((col - (enFila - 1) / 2) * 34, 0, g.z + fila * 38)
 		bloque(Vector3.new(20, 2, 22), pos + Vector3.new(0, 1, 0), Color3.fromRGB(141, 134, 125))
 		bloque(Vector3.new(20.4, 0.6, 22.4), pos + Vector3.new(0, 0.3, 0), Color3.fromHex(string.format("%06X", ROLES[e.rol] or 0x888888)))
 		local ok, m = pcall(Vestidor.figura, e, 3, ficha(e, 3).escala * 0.95, CFrame.new(C + pos + Vector3.new(0, 2, 0)), museo, Config.COLONIAS[1].color)

@@ -82,7 +82,11 @@ Config.AGUIJON = {
 
 -- zona de pruebas: una arena lejos del mapa.
 -- paraTodos = true: le sale a cualquiera que entre al juego. false: solo a quien lo creó, o a cualquiera desde Studio
-Config.PRUEBAS = { centro = Vector3.new(2500, 200, 2500), lado = 480, paraTodos = true }
+Config.PRUEBAS = { centro = Vector3.new(2500, 200, 2500), lado = 480, paraTodos = true, enJuego = {} }
+-- las que sí están en el juego: salen primero en el menú y en el museo. Las demás van aparte, hasta atrás
+for _, id in { "Solenopsis", "Pheidole", "Cephalotes", "Odontomachus", "Colobopsis", "Myrmecocystus", "Camponotus", "Polyrhachis", "Paraponera", "Eciton", "Formica", "Oecophylla", "Atta", "Lasius", "Carebara" } do
+	Config.PRUEBAS.enJuego[id] = true
+end
 
 -- ADN que cuesta llegar a una forma desde obrera
 function Config.precio(forma)
