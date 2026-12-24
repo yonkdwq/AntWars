@@ -17,6 +17,10 @@ Todo lo de aquí vive en `src/lab` y solo existe en la zona de pruebas. Para bor
 - Ya siguen esto 13: Solenopsis, Colobopsis, Polyrhachis, Pheidole, Odontomachus, Formica, Paraponera, Cephalotes, Camponotus, Oecophylla, Eciton, Lasius y Myrmecocystus. Sus números están en las tablas de arriba de cada archivo. Las otras 19 siguen con el formato viejo de dos habilidades hasta que se discutan.
 - Lo compartido está en `AJUSTES`, arriba de `Laboratorio.lua`: inmunidad después de un control, daño de habilidades a la reina, zona de la reina y clics para zafarse.
 
+## Orden del menú y del museo
+
+`Config.PRUEBAS.enJuego` dice cuáles ya están en el juego: salen primero, y las demás van aparte, hasta atrás. Una especie nueva cae sola en las de atrás; cuando se apruebe, agrega su Id a esa lista.
+
 ## Archivo de una especie
 
 Es un ModuleScript que corre en servidor y cliente: arriba del `return` solo constantes y funciones
