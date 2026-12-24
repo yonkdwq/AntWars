@@ -403,7 +403,7 @@ Mover.OnClientEvent:Connect(function(vel, dur, salto, recto, dir, caida)
 	end)
 end)
 
--- hecha bola: rueda sola hacia adelante y tú la guías. "Rodando" = grados por segundo que alcanza a girar
+-- hecha bola: rueda sola hacia adelante y tú la guías. "Rodando" = grados por segundo que alcanza a girar a toda velocidad
 local controles
 task.spawn(function()
 	local ok, c = pcall(function() return require(yo:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule", 10)):GetControls() end)
@@ -436,7 +436,7 @@ local function pideMover()
 	return v
 end
 local rumbo
-local vuelta, ladeo = 0, 0 -- giro que lleva (radianes por segundo) y cuánto se recarga la bola hacia ese lado
+local vuelta, impulso = 0, 1 -- giro que lleva (radianes por segundo) y qué parte de su velocidad conserva
 RunService:BindToRenderStep("LabRodar", Enum.RenderPriority.Input.Value + 5, function(dt)
 	local m = yo.Character
 	local r, h = C.raiz(m), m and m:FindFirstChildOfClass("Humanoid")
@@ -454,26 +454,31 @@ RunService:BindToRenderStep("LabRodar", Enum.RenderPriority.Input.Value + 5, fun
 			encarar(r, fijo.dir)
 		end
 	end
-	if not giro or not r or not h or h.Health <= 0 then rumbo, vuelta, ladeo = nil, 0, 0 return end
+	if not giro or not r or not h or h.Health <= 0 then rumbo, vuelta, impulso = nil, 0, 1 return end
 	if not rumbo then
 		local d = r.CFrame.LookVector * Vector3.new(1, 0, 1)
 		rumbo = if d.Magnitude > 0.05 then d.Unit else Vector3.zAxis
 	end
-	local pide, quiere = pideMover(), 0
-	local tope = math.rad(giro)
+	local pide, quiere, conserva = pideMover(), 0, 1
 	if pide.Magnitude > 0.1 then
 		local mira = workspace.CurrentCamera.CFrame.LookVector * Vector3.new(1, 0, 1)
 		if mira.Magnitude > 0.05 then
 			local hacia = CFrame.lookAt(Vector3.zero, mira):VectorToWorldSpace(Vector3.new(pide.X, 0, pide.Z)).Unit
 			local falta = math.atan2(rumbo:Cross(hacia).Y, rumbo:Dot(hacia))
-			quiere = math.clamp(falta * 4, -tope, tope) -- afloja al ir llegando: así no se para en seco ni se pasa
+			-- casi media vuelta: sigue por el lado al que ya iba, para que no dude entre los dos
+			if math.abs(falta) > 2.6 and falta * vuelta < 0 then falta -= math.sign(falta) * 2 * math.pi end
+			local cuanto = math.min(math.abs(falta), math.pi)
+			-- si le pides ir para atrás, primero pierde impulso; y mientras más lenta va, más cerrado puede girar
+			conserva = 1 - 0.5 * math.clamp((cuanto - 0.9) / 1.6, 0, 1)
+			local tope = math.rad(giro) * math.min(1.7, 1 / impulso) * math.clamp((pide.Magnitude - 0.1) / 0.5, 0.2, 1) -- joystick apenas movido: curva suave
+			quiere = math.sign(falta) * math.min(tope, cuanto * 4, math.sqrt(cuanto * 11)) -- suelta la vuelta antes de llegar: ni se pasa ni para en seco
 		end
 	end
-	-- la vuelta agarra fuerza poco a poco, como algo pesado que rueda, y en las cerradas pierde tantita velocidad
-	vuelta += (quiere - vuelta) * (1 - math.exp(-dt * 14))
+	-- pesa: la vuelta y la velocidad cambian poco a poco, y al soltar sigue derecho
+	vuelta += (quiere - vuelta) * (1 - math.exp(-dt * 10))
+	impulso += (conserva - impulso) * (1 - math.exp(-dt * (if conserva < impulso then 6 else 3.5)))
 	rumbo = CFrame.Angles(0, vuelta * dt, 0):VectorToWorldSpace(rumbo).Unit
-	ladeo = vuelta / tope * math.rad(22)
-	h:Move(rumbo * (1 - 0.15 * math.abs(vuelta) / tope), false)
+	h:Move(rumbo * impulso, false)
 end)
 
 ---------------------------------------------------------------- poses
@@ -580,7 +585,38 @@ local function cf(v, s, espejo)
 	return CFrame.Angles(math.rad(v[1] or 0), math.rad(v[2] or 0) * (if espejo then -1 else 1), math.rad(v[3] or 0) * (if espejo then -1 else 1))
 end
 
-RunService:BindToRenderStep("LabPoses", Enum.RenderPriority.Camera.Value - 8, function()
+-- la bola gira lo que de verdad avanza, hacia donde avanza y sobre su centro, como una esfera. Sirve para todas: la tuya, otras personas y bots
+local function rodarBola(d, r, s, dt)
+	local b = d.bola
+	if not b then
+		b = { giro = r.CFrame.Rotation, pos = r.Position, ladeo = 0 }
+		d.bola = b
+	end
+	local paso = (r.Position - b.pos) * Vector3.new(1, 0, 1)
+	b.pos = r.Position
+	local largo, inclina = paso.Magnitude, 0
+	if largo > 0.02 and largo < 12 then -- más que eso es que la movieron de lugar
+		local dir = paso / largo
+		local eje = Vector3.yAxis:Cross(dir)
+		b.giro = CFrame.fromAxisAngle(eje, largo / (1.5 * s)) * b.giro
+		-- no es una esfera perfecta: poco a poco vuelve a rodar sobre su lado redondo
+		local lomo = b.giro.RightVector
+		if lomo:Dot(eje) < 0 then eje = -eje end
+		local tuerce = lomo:Cross(eje)
+		if tuerce.Magnitude > 0.001 then
+			b.giro = CFrame.fromAxisAngle(tuerce.Unit, math.acos(math.clamp(lomo:Dot(eje), -1, 1)) * (1 - math.exp(-dt * 4))) * b.giro
+		end
+		-- se recarga hacia adentro de la curva
+		if b.dir then inclina = math.atan(math.asin(math.clamp(b.dir:Cross(dir).Y, -1, 1)) * largo / (dt * dt) / 320) end
+		b.dir = dir
+	end
+	b.ladeo += (inclina - b.ladeo) * (1 - math.exp(-dt * 8))
+	local mundo = if b.dir then CFrame.fromAxisAngle(-b.dir, b.ladeo) * b.giro else b.giro
+	-- el centro de la bola queda abajo del tórax (0.79) y a 1.5 del piso
+	return CFrame.new(0, -0.35 * s, 0) * r.CFrame.Rotation:Inverse() * mundo * CFrame.new(0, 0.79 * s, -0.1 * s)
+end
+
+RunService:BindToRenderStep("LabPoses", Enum.RenderPriority.Camera.Value - 8, function(dt)
 	local camara = workspace.CurrentCamera.CFrame.Position
 	local t = os.clock()
 	for _, m in CollectionService:GetTagged("Hormiga") do
@@ -611,6 +647,8 @@ RunService:BindToRenderStep("LabPoses", Enum.RenderPriority.Camera.Value - 8, fu
 		local s = m:GetAttribute("Escala") or 1
 		local pose, tp = d.pose, if d.desde then (t - d.desde) * d.ritmo else 0
 		if pose and not pose.mantiene and tp > pose[#pose][1] then d.pose, pose = nil, nil end
+		local rueda = m:GetAttribute("Rodando") ~= nil
+		if not rueda then d.bola = nil end
 		for _, p in d.partes do
 			local v
 			if pose then
@@ -639,8 +677,8 @@ RunService:BindToRenderStep("LabPoses", Enum.RenderPriority.Camera.Value - 8, fu
 				k = if pose.acelera then k * (0.5 + 0.5 * k) else 1 - (1 - k) * (1 - k)
 				v = p.previa:Lerp(v or CFrame.identity, k)
 			end
+			if rueda and p.claves[1] == "Cuerpo" then v = rodarBola(d, r, s, dt) end
 			p.ultima = v
-			if v and ladeo ~= 0 and m == yo.Character and p.claves[1] == "Cuerpo" then v = CFrame.Angles(0, 0, ladeo) * v end
 			if v or p.movida then
 				-- la mordida (Cliente) también gira las pinzas con Transform: sumadas se abrían de más y atravesaban la cabeza. Aquí manda la pose
 				if v and p.mandibula then v *= p.m.Transform:Inverse() end
