@@ -4,7 +4,8 @@ local GOMA, MIEL, TAPA, PLACA = 0xF2C51D, 0xD99A12, 0x803825, 0x843A22
 local AMARILLO = { Color3.fromRGB(250, 208, 40), Color3.fromRGB(228, 168, 20), Color3.fromRGB(255, 228, 110) }
 -- por forma: Soldado, Major, Supermajor
 local INFLA, IMPULSO = 1.5, 0.2 -- segundos inflándose (si la matan antes, no explota) y cuánto más rápido corre mientras
-local MORDIDAS, BROTE = 10, 0.35 -- mordidas atinadas para volver a explotar, y de qué tamaño empieza a salir el abdomen
+local MORDIDAS = 10 -- mordidas atinadas para volver a explotar
+local BROTE, CURVA, CRECE = 0.05, 1.3, 0.3 -- el abdomen sale casi de la nada y crece de menos a más (10 % a la 1ª, 44 % a la 5ª, 76 % a la 8ª); segundos que tarda cada estirón
 local RADIO, DANO = { 9, 11.5, 14 }, { 45, 60, 80 } -- el daño es para la que está pegada; mientras más lejos, menos (hasta la mitad)
 local QUEDA, LENTA, FRENO = 0.2, 2, 0.45 -- vida que le queda, y cuánto tiempo y qué tan lenta anda después
 local CHARCO, CHARCO_RADIO = { 3, 4, 5 }, { 7, 9.5, 12 }
@@ -22,6 +23,7 @@ local function escalarAbdomen(u, k)
 		end
 		u.mem.abdomen = piezas
 	end
+	u.mem.tamano = k
 	for _, x in piezas do
 		x.p.Size = x.tam * k
 		local c0 = if x.union.Name == "Lab_Gaster" then x.c0 else x.c0.Rotation + x.c0.Position * k -- el tórax no cambia de tamaño
@@ -39,10 +41,23 @@ local function escalarAbdomen(u, k)
 end
 
 -- cuántas mordidas lleva de abdomen: 0 = recién reventada, MORDIDAS = entero (u.mem.lleva vuelve a nil)
-local function abdomen(A, u, lleva)
-	local k = BROTE + (1 - BROTE) * lleva / MORDIDAS
-	u.mem.lleva = if lleva < MORDIDAS then lleva else nil
-	escalarAbdomen(u, k)
+local function abdomen(A, u, lleva, suave)
+	local k = BROTE + (1 - BROTE) * (lleva / MORDIDAS) ^ CURVA
+	local mem = u.mem
+	mem.lleva = if lleva < MORDIDAS then lleva else nil
+	mem.estiron = (mem.estiron or 0) + 1 -- lo que venga después corta este estirón
+	if suave then
+		local vez, desde, pasos = mem.estiron, mem.tamano or k, 5
+		task.spawn(function()
+			for n = 1, pasos do
+				if u.mem ~= mem or mem.estiron ~= vez or not A.viva(u) then return end
+				escalarAbdomen(u, if n == pasos then k else desde + (k - desde) * n / pasos)
+				if n < pasos then task.wait(CRECE / pasos) end
+			end
+		end)
+	else
+		escalarAbdomen(u, k)
+	end
 	A.mostrar(u, "Gaster", lleva > 0)
 	A.mostrar(u, "Cola", lleva > 0)
 	A.mostrar(u, "Jiron", k < 0.7) -- la herida se ve hasta que el abdomen nuevo la tapa
@@ -53,7 +68,7 @@ local function rehacer(A, u)
 	local vez = u.modelo:GetAttribute("Mordida")
 	if not u.mem.lleva or u.mem.vez == vez then return end
 	u.mem.vez = vez
-	abdomen(A, u, u.mem.lleva + 1)
+	abdomen(A, u, u.mem.lleva + 1, true)
 	if not u.mem.lleva then A.recargar(u, 1, 0) end
 end
 
