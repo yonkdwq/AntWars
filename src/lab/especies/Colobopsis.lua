@@ -72,6 +72,96 @@ local function rehacer(A, u)
 	if not u.mem.lleva then A.recargar(u, 1, 0) end
 end
 
+local molde = {
+	-- Tórax delgado, sin marcas de resina.
+	{ "Torax", "caja", 0.82, 0.7, 1.7, 0, 1.6, 0, CANELA },
+	{ "Torax", "caja", 0.94, 0.6, 0.74, 0, 1.74, -0.58, CLARO, rx = -6 },
+	{ "Torax", "caja", 0.66, 0.3, 1.3, 0, 1.98, 0.02, CLARO },
+	{ "Torax", "caja", 0.7, 0.56, 0.5, 0, 1.62, 0.72, CAFE, rx = 16 },
+
+	{ "Torax", "caja", 0.36, 0.38, 0.44, 0, 1.66, -1.06, CAFE },
+	{ "Torax", "caja", 0.42, 0.58, 0.2, 0, 1.64, 1.08, CAFE },
+	{ "Torax", "caja", 0.26, 0.26, 0.44, 0, 1.5, 1.22, OSCURO },
+	-- cabeza
+	{ "Cabeza", "caja", 1.06, 0.86, 1.14, 0, 1.72, -1.72, CANELA },
+	{ "Cabeza", "caja", 0.87, 0.19, 0.85, 0, 2.18, -1.69, TAPA },
+	{ "Cabeza", "caja", 0.7, 0.44, 0.24, 0, 1.56, -2.3, CAFE },
+	{ "Cabeza", "caja", 0.16, 0.235, 0.225, 0.55, 1.87, -1.43, 0x0C0807, esp = true },
+
+	-- cara de tapón: solo se nota en Major y Supermajor (en las chicas queda escondida dentro de la cabeza)
+	-- Frente truncada, lisa y sin manchas que parezcan ojos.
+	{ "Tapon", "caja", 1.36, 0.84, 0.59, 0, 1.79, -2.09, CAFE },
+	{ "Tapon", "caja", 1.19, 1.06, 0.62, 0, 1.79, -2.1, TAPA },
+	{ "Tapon", "caja", 0.9, 1.21, 0.49, 0, 1.79, -2.13, TAPA },
+	{ "Tapon", "caja", 0.62, 0.73, 0.14, 0, 1.73, -2.42, CANELA },
+	{ "MandibulaD", "linea", 0.26, 1.36, -2.4, 0.36, 1.3, -2.74, 0.2, OSCURO, esp = true },
+	{ "MandibulaD", "linea", 0.36, 1.3, -2.74, 0.08, 1.28, -2.94, 0.15, OSCURO, esp = true },
+	{ "AntenaD", "linea", 0.42, 2.05, -1.95, 1.0, 2.6, -2.35, 0.12, CAFE, esp = true },
+	{ "AntenaD", "linea", 1.0, 2.6, -2.35, 1.08, 2.2, -3.2, 0.11, CANELA, esp = true },
+	-- abdomen: placas café estiradas y, entre ellas, la bolsa amarilla a punto de reventar
+	{ "Gaster", "caja", 0.96, 0.86, 0.36, 0, 1.64, 1.5, CAFE },
+	{ "Gaster", "caja", 1.34, 1.24, 1.5, 0, 1.56, 2.3, GOMA },
+	{ "Gaster", "caja", 0.94, 1.5, 1.2, 0, 1.6, 2.34, MIEL },
+	{ "Gaster", "caja", 1.44, 0.98, 0.5, 0, 1.84, 1.88, CAFE },
+	{ "Gaster", "caja", 1.06, 0.2, 0.5, 0, 2.4, 1.89, PLACA },
+	{ "Gaster", "caja", 1.6, 1.06, 0.62, 0, 1.88, 2.54, CAFE },
+	{ "Gaster", "caja", 1.18, 0.22, 0.62, 0, 2.5, 2.55, PLACA },
+	{ "Gaster", "caja", 0.09, 0.44, 0.14, 0.79, 1.51, 2.48, GOMA, rx = 24, esp = true },
+	{ "Gaster", "caja", 1.32, 0.85, 0.16, 0, 1.95, 2.18, GOMA },
+	{ "Gaster", "caja", 0.88, 0.13, 0.12, 0, 2.36, 2.19, MIEL },
+	{ "Cola", "caja", 1.2, 1.14, 0.6, 0, 1.6, 3.2, GOMA },
+	{ "Cola", "caja", 1.42, 0.94, 0.5, 0, 1.84, 3.22, CAFE },
+	{ "Cola", "caja", 1.0, 0.18, 0.5, 0, 2.38, 3.21, PLACA },
+	{ "Cola", "caja", 1.0, 0.8, 0.34, 0, 1.74, 3.66, OSCURO },
+	{ "Cola", "caja", 0.6, 0.5, 0.26, 0, 1.68, 3.92, CAFE },
+	{ "Cola", "caja", 0.28, 0.26, 0.2, 0, 1.64, 4.1, GOMA },
+	-- El primer anillo queda abierto alrededor de un sello de resina.
+	{ "Jiron", "caja", 0.86, 0.72, 0.45, 0, 1.58, 1.53, OSCURO },
+	{ "Jiron", "caja", 0.7, 0.54, 0.2, 0, 1.56, 1.81, MIEL },
+	{ "Jiron", "caja", 0.76, 0.16, 0.58, 0, 1.95, 1.65, PLACA, rx = -14 },
+	{ "Jiron", "caja", 0.16, 0.52, 0.61, 0.44, 1.57, 1.72, CAFE, ry = 19, esp = true },
+	{ "Jiron", "caja", 0.43, 0.22, 0.12, -0.1, 1.58, 1.93, GOMA },
+	{ "Jiron", "caja", 0.17, 0.46, 0.17, 0.19, 1.28, 1.87, GOMA },
+	{ "Jiron", "caja", 0.24, 0.21, 0.22, 0.19, 1.05, 1.87, MIEL },
+	-- patas
+	{ "PataD1", "linea", 0.38, 1.48, -0.55, 1.35, 2.2, -1.2, 0.21, CANELA, esp = true },
+	{ "PataD1", "linea", 1.35, 2.2, -1.2, 2.1, 0.1, -2.05, 0.15, CAFE, esp = true },
+	{ "PataD2", "linea", 0.38, 1.48, 0.02, 1.5, 2.25, 0.02, 0.21, CANELA, esp = true },
+	{ "PataD2", "linea", 1.5, 2.25, 0.02, 2.45, 0.1, 0.12, 0.15, CAFE, esp = true },
+	{ "PataD3", "linea", 0.38, 1.48, 0.55, 1.4, 2.25, 1.3, 0.21, CANELA, esp = true },
+	{ "PataD3", "linea", 1.4, 2.25, 1.3, 2.25, 0.1, 2.5, 0.15, CAFE, esp = true },
+}
+
+local modelos = {}
+for i = 1, 4 do
+	local lista = {}
+	-- El tapón sólo sobresale en las dos castas que lo utilizan.
+	local frente = ({1,1,1.08,1.19})[i]
+	local fondo = ({1,1,0.95,1.06})[i]
+	local ancho = ({0.86,1,1.02,1.035})[i]
+	for _, pieza in molde do
+		local p = table.clone(pieza)
+		local g = p[1]
+		if g=="Tapon" then
+			p[3] *= frente
+			p[4] *= frente
+			p[7] = 1.72+(p[7]-1.72)*frente
+			p[5] *= fondo
+			p[8] = -1.95+(p[8]+1.95)*fondo - (if i==4 then 0.27 else 0.19)
+		elseif g=="Cabeza" then
+			p[3] *= ancho
+			p[6] *= ancho
+			p[4] *= ancho
+			p[7] = 1.7+(p[7]-1.7)*ancho
+		elseif g:match("^Pata") or g=="MandibulaD" then
+			p[9] *= ancho
+		end
+		table.insert(lista, p)
+	end
+	table.insert(lista,{"Cabeza","caja",0.038,0.068,0.064,0.632*ancho,1.7+0.22*ancho,-1.48,0xAD9071,esp=true})
+	modelos[i] = lista
+end
+
 return {
 	nombre = "Hormiga explosiva", cientifico = "Colobopsis explodens", rol = "Control",
 	lema = "¡PUM! Y a morder para volver a explotar.",
@@ -85,65 +175,8 @@ return {
 	},
 	padres = { Tapon = "Cabeza" },
 	ocultos = { "Jiron" },
-	modelo = {
-		-- Tórax delgado, sin marcas de resina.
-		{ "Torax", "caja", 0.82, 0.7, 1.7, 0, 1.6, 0, CANELA },
-		{ "Torax", "caja", 0.94, 0.6, 0.74, 0, 1.74, -0.58, CLARO, rx = -6 },
-		{ "Torax", "caja", 0.66, 0.3, 1.3, 0, 1.98, 0.02, CLARO },
-		{ "Torax", "caja", 0.7, 0.56, 0.5, 0, 1.62, 0.72, CAFE, rx = 16 },
-
-		{ "Torax", "caja", 0.36, 0.38, 0.44, 0, 1.66, -1.06, CAFE },
-		{ "Torax", "caja", 0.42, 0.58, 0.2, 0, 1.64, 1.08, CAFE },
-		{ "Torax", "caja", 0.26, 0.26, 0.44, 0, 1.5, 1.22, OSCURO },
-		-- cabeza
-		{ "Cabeza", "caja", 1.06, 0.86, 1.14, 0, 1.72, -1.72, CANELA },
-		{ "Cabeza", "caja", 0.87, 0.19, 0.85, 0, 2.18, -1.69, TAPA },
-		{ "Cabeza", "caja", 0.7, 0.44, 0.24, 0, 1.56, -2.3, CAFE },
-		{ "Cabeza", "caja", 0.15, 0.29, 0.27, 0.55, 1.91, -1.56, 0x0C0807, esp = true },
-
-		-- cara de tapón: solo se nota en Major y Supermajor (en las chicas queda escondida dentro de la cabeza)
-		-- Frente truncada, lisa y sin manchas que parezcan ojos.
-		{ "Tapon", "caja", 1.36, 0.84, 0.81, 0, 1.79, -2.09, CAFE },
-		{ "Tapon", "caja", 1.19, 1.06, 0.84, 0, 1.79, -2.1, TAPA },
-		{ "Tapon", "caja", 0.9, 1.21, 0.75, 0, 1.79, -2.13, TAPA },
-		{ "Tapon", "caja", 0.62, 0.73, 0.16, 0, 1.73, -2.48, CANELA },
-		{ "MandibulaD", "linea", 0.26, 1.36, -2.4, 0.36, 1.3, -2.74, 0.2, OSCURO, esp = true },
-		{ "MandibulaD", "linea", 0.36, 1.3, -2.74, 0.08, 1.28, -2.94, 0.15, OSCURO, esp = true },
-		{ "AntenaD", "linea", 0.42, 2.05, -1.95, 1.0, 2.6, -2.35, 0.12, CAFE, esp = true },
-		{ "AntenaD", "linea", 1.0, 2.6, -2.35, 1.08, 2.2, -3.2, 0.11, CANELA, esp = true },
-		-- abdomen: placas café estiradas y, entre ellas, la bolsa amarilla a punto de reventar
-		{ "Gaster", "caja", 0.96, 0.86, 0.36, 0, 1.64, 1.5, CAFE },
-		{ "Gaster", "caja", 1.34, 1.24, 1.5, 0, 1.56, 2.3, GOMA },
-		{ "Gaster", "caja", 0.94, 1.5, 1.2, 0, 1.6, 2.34, MIEL },
-		{ "Gaster", "caja", 1.44, 0.98, 0.5, 0, 1.84, 1.88, CAFE },
-		{ "Gaster", "caja", 1.06, 0.2, 0.5, 0, 2.4, 1.89, PLACA },
-		{ "Gaster", "caja", 1.6, 1.06, 0.62, 0, 1.88, 2.54, CAFE },
-		{ "Gaster", "caja", 1.18, 0.22, 0.62, 0, 2.5, 2.55, PLACA },
-		{ "Gaster", "caja", 0.09, 0.44, 0.14, 0.79, 1.51, 2.48, GOMA, rx = 24, esp = true },
-		{ "Gaster", "caja", 1.32, 0.85, 0.16, 0, 1.95, 2.18, GOMA },
-		{ "Gaster", "caja", 0.88, 0.13, 0.12, 0, 2.36, 2.19, MIEL },
-		{ "Cola", "caja", 1.2, 1.14, 0.6, 0, 1.6, 3.2, GOMA },
-		{ "Cola", "caja", 1.42, 0.94, 0.5, 0, 1.84, 3.22, CAFE },
-		{ "Cola", "caja", 1.0, 0.18, 0.5, 0, 2.38, 3.21, PLACA },
-		{ "Cola", "caja", 1.0, 0.8, 0.34, 0, 1.74, 3.66, OSCURO },
-		{ "Cola", "caja", 0.6, 0.5, 0.26, 0, 1.68, 3.92, CAFE },
-		{ "Cola", "caja", 0.28, 0.26, 0.2, 0, 1.64, 4.1, GOMA },
-		-- El primer anillo queda abierto alrededor de un sello de resina.
-		{ "Jiron", "caja", 0.86, 0.72, 0.45, 0, 1.58, 1.53, OSCURO },
-		{ "Jiron", "caja", 0.7, 0.54, 0.2, 0, 1.56, 1.81, MIEL },
-		{ "Jiron", "caja", 0.76, 0.16, 0.58, 0, 1.95, 1.65, PLACA, rx = -14 },
-		{ "Jiron", "caja", 0.16, 0.52, 0.61, 0.44, 1.57, 1.72, CAFE, ry = 19, esp = true },
-		{ "Jiron", "caja", 0.43, 0.22, 0.12, -0.1, 1.58, 1.93, GOMA },
-		{ "Jiron", "caja", 0.17, 0.46, 0.17, 0.19, 1.28, 1.87, GOMA },
-		{ "Jiron", "caja", 0.24, 0.21, 0.22, 0.19, 1.05, 1.87, MIEL },
-		-- patas
-		{ "PataD1", "linea", 0.38, 1.48, -0.55, 1.35, 2.2, -1.2, 0.21, CANELA, esp = true },
-		{ "PataD1", "linea", 1.35, 2.2, -1.2, 2.1, 0.1, -2.05, 0.15, CAFE, esp = true },
-		{ "PataD2", "linea", 0.38, 1.48, 0.02, 1.5, 2.25, 0.02, 0.21, CANELA, esp = true },
-		{ "PataD2", "linea", 1.5, 2.25, 0.02, 2.45, 0.1, 0.12, 0.15, CAFE, esp = true },
-		{ "PataD3", "linea", 0.38, 1.48, 0.55, 1.4, 2.25, 1.3, 0.21, CANELA, esp = true },
-		{ "PataD3", "linea", 1.4, 2.25, 1.3, 2.25, 0.1, 2.5, 0.15, CAFE, esp = true },
-	},
+	modelo = modelos[2],
+	modelosPorForma = modelos,
 	pasiva = { nombre = "Cabeza de tapón", texto = "Desde Major, su cabeza chata quita 25 % del daño de frente." },
 	alRecibir = function(A, u, atacante, n)
 		if u.forma < 3 or atacante == u then return n end

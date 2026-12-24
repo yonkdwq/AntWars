@@ -10,13 +10,13 @@ local function contar(A, u, n)
 end
 
 -- Solenopsis. El pecíolo y el postpecíolo forman dos nudos entre el tórax y el gáster.
-local LACA, COBRE, TEJA = 0xB4381B, 0xD95821, 0x80251B
+local LACA, COBRE, TEJA = 0xB4381B, 0xBC5030, 0x80251B
 local OSCURO, PATA, NEGRO = 0x39191A, 0x6B2B1C, 0x180F10
 local function variante(i)
-	local h = ({0.81,1,1.19,1.39})[i]
+	local h = ({0.8,1,1.16,1.34})[i]
 	local w = ({0.83,1,1.18,1.34})[i]
 	local g = ({0.75,0.96,1.09,1.22})[i]
-	local t = ({0.78,1,1.18,1.46})[i]
+	local t = ({0.81,1,1.14,1.29})[i]
 	local m = {}
 	local function caja(grupo,x,y,z,u,v,l,c,par)
 		table.insert(m,{grupo,"caja",x,y,z,u,v,l,c,esp=par})
@@ -59,9 +59,17 @@ local function variante(i)
 	caja("Gaster",1.17*g,0.23,0.82,0,1.63+0.56*g,2.28,0x542124)
 	caja("Cola",1.08*g,0.87*g,0.61,0,1.59,3.02,OSCURO)
 	caja("Cola",0.66*g,0.58*g,0.38,0,1.55,3.42,NEGRO)
+	caja(H,0.088,0.11,0.13,0.646*h+0.077,1.83,z-0.19,0x86604B,true)
+	caja("Gaster",0.63*g,0.14,0.53,0,1.73+0.56*g,2.26,0x46201B)
+	caja("Torax",0.46*w,0.17,0.39,0,1.81+0.35*t,-0.54,TEJA)
 	if i>1 then -- la punta asoma medio stud también en reposo; al picar sale casi el triple (ASOMA)
 		caja("Pua",0.19,0.19,0.79,0,1.54,2.63,0xC16B2F)
-		caja("Pua",0.1,0.1,1.15,0,1.54,3.55,0xF0B459)
+		local largo = ({0,1,1.28,1.55})[i]
+		local filo = ({0,0.10,0.14,0.19})[i]
+		caja("Pua",filo,filo,largo,0,1.54,2.98+largo/2,0xD6A262)
+		if i>=3 then
+			caja("Pua",filo*0.55,filo*0.55,0.28,0,1.54,3.09+largo,NEGRO)
+		end
 	end
 	return m
 end
