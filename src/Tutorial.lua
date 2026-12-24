@@ -46,7 +46,7 @@ local function ayuda(gui, tactil)
 	linea("Trucos", true)
 	linea("•  Muerde por la espalda: haces más daño\n•  Siendo chica le pegas más fuerte a las grandes\n•  El pasto alto te esconde hasta que muerdas\n•  Sigue los hongos que brillan: dorado, montaña con escarabajos; verde, tronco con acorazados; azul, cueva de la araña\n•  Mata a la araña y muerde la tierra clara de la cueva: abre un túnel al nido enemigo. La Supermajor no cabe\n•  En tu nido te curas, si llevas 5 segundos sin que te peguen\n•  Si mueres pierdes tu forma, pero no tu ADN, y solo te regresan la cuarta parte de lo gastado")
 	linea(if tactil then "Toca ? para cerrar" else "H o ? para cerrar")
-	local boton = crear("TextButton", { Name = "BotonAyuda", Text = "?", Position = UDim2.new(1, -14, 0, 50), AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(40, 40),
+	local boton = crear("TextButton", { Name = "BotonAyuda", Text = "?", Position = UDim2.new(1, -14, 0, 42), AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(40, 40),
 		BackgroundColor3 = FONDO, BackgroundTransparency = 0.25, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 20, ZIndex = 22 }, gui)
 	crear("UICorner", { CornerRadius = UDim.new(1, 0) }, boton)
 	local function alternar() tarjeta.Visible = not tarjeta.Visible end
@@ -83,7 +83,7 @@ end
 function Tutorial.iniciar(jugador, gui)
 	local tactil = UIS.PreferredInput == Enum.PreferredInput.Touch
 	ayuda(gui, tactil)
-	local mision = panel({ Name = "Mision", Position = UDim2.new(0, 10, 0, 50), Size = UDim2.new(0.2, 0, 0, 0), BackgroundTransparency = 0.45 }, gui)
+	local mision = panel({ Name = "Mision", Position = UDim2.new(0, 10, 0, 42), Size = UDim2.new(0.2, 0, 0, 0), BackgroundTransparency = 0.45 }, gui)
 	crear("UISizeConstraint", { MinSize = Vector2.new(140, 0), MaxSize = Vector2.new(210, math.huge) }, mision)
 	local titulo = texto({ Size = UDim2.fromScale(1, 0), AutomaticSize = Enum.AutomaticSize.Y, Font = Enum.Font.GothamBold, TextSize = 10, TextColor3 = Color3.fromRGB(255, 205, 110), LayoutOrder = 1 }, mision)
 	local cuerpo = texto({ Size = UDim2.fromScale(1, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 2, TextSize = 12 }, mision)

@@ -19,7 +19,12 @@ local function remoto(nombre)
 	return r
 end
 local Morder, Evolucionar, Aviso, Golpe = remoto("Morder"), remoto("Evolucionar"), remoto("Aviso"), remoto("Golpe")
-local Cavar, Poner, Rompio = remoto("Cavar"), remoto("Poner"), remoto("Rompio")
+local Cavar, Poner = remoto("Cavar"), remoto("Poner")
+local avisoRompio = remoto("Rompio")
+-- solo a quien ya entró: en la pantalla de inicio nadie lo escucha y se llenaba la fila
+local Rompio = { FireAllClients = function(_, pos, color)
+	for _, j in Players:GetPlayers() do if j:GetAttribute("Colonia") then avisoRompio:FireClient(j, pos, color) end end
+end }
 local Elegir, Murio, Renacer = remoto("Elegir"), remoto("Murio"), remoto("Renacer")
 local Aguijon = remoto("Aguijon")
 remoto("CambiarMapa") -- lo atiende CambioMapa.lua

@@ -97,12 +97,14 @@ A.azar = rng
 
 local function buscar(u, pos, radio, mismas, yo)
 	local lista = {}
+	-- lo que pasa junto a su cuerpo se mide desde el cuerpo: si no, un golpe que empieza un poco adelante brincaba paredes delgadas
+	local ojo = if (pos - u.raiz.Position).Magnitude < 8 * (u.f.escala or 1) then u.raiz.Position else pos
 	for _, v in P.unidades do
 		if v.lab == u.lab and (v.colonia == u.colonia) == mismas and (yo or v ~= u) and A.viva(v) and not v.adorno then
 			local d = (v.raiz.Position - pos) * Vector3.new(1, 0.6, 1)
 			local dist = d.Magnitude - A.radio(v) * 0.8
 			-- en la partida hay paredes y pisos: nada los atraviesa
-			local libre = dist < radio and (u.lab == true or v == u or d.Magnitude < 4 or not workspace:Raycast(pos + Vector3.new(0, 1.5, 0), v.raiz.Position - pos - Vector3.new(0, 1.5, 0), P.rayoSuelo))
+			local libre = dist < radio and (u.lab == true or v == u or (v.raiz.Position - ojo).Magnitude < 4 or not workspace:Raycast(ojo + Vector3.new(0, 1.5, 0), v.raiz.Position - ojo - Vector3.new(0, 1.5, 0), P.rayoSuelo))
 			if libre then table.insert(lista, { v, dist }) end
 		end
 	end
@@ -620,6 +622,10 @@ function A.tirar(u, o)
 	Fx:FireAllClients("tiro", { id = id, desde = desde, v = v0, g = g, dura = dura, color = o.color, tam = o.tam, forma = o.forma, rastro = o.rastro, neon = o.neon })
 	task.spawn(function()
 		local p, v, t0, ya = desde, v0, ahora(), {}
+		if (desde - u.raiz.Position).Magnitude < 8 * A.escala(u) then -- una pared pegada a la boca también lo para
+			local boca = u.raiz.Position + Vector3.new(0, 0.6, 0)
+			if workspace:Raycast(boca, desde - boca, P.rayoSuelo) then Fx:FireAllClients("finTiro", { id = id }) return end
+		end
 		while ahora() - t0 < dura do
 			local dt = task.wait()
 			local q = p + v * dt - Vector3.new(0, g * dt * dt / 2, 0)

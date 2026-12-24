@@ -437,7 +437,7 @@ if soloTactil then
 		local ancho = gui.AbsoluteSize.X
 		local libre = ancho - 100 - corre - 84 - 10 -- hasta dónde pueden llegar
 		local chica = math.clamp(libre - 8, 0, 190)
-		local mitad = math.clamp(ancho * 0.42, chica, 360) / 2
+		local mitad = math.clamp(ancho * 0.34, chica, 300) / 2
 		local centro = math.min(ancho / 2, libre - mitad)
 		for _, f in { vidaFondo, adnFondo } do f.UISizeConstraint.MinSize = Vector2.new(chica, 0) end
 		for _, x in { vidaFondo, adnFondo, formaTexto } do x.Position = UDim2.new(0, centro, 1, x.Position.Y.Offset) end
