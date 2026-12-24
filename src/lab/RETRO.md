@@ -95,3 +95,9 @@ Tentativo nuestro: evolucionar pasó de E a T, el aguijón de la partida de Q a 
 ## Notas de la segunda tanda
 
 Explosiva 10, espinosa 9, cabezona 9, Cephalotes 7 a 8, Odontomachus 7 (se le bugueaban las mandíbulas), Lasius 7, gigante sin reina 6 a 7, ojos gigantes 5, bulldog 5 (se parece a Odontomachus), africana 5, merodeadora 5, amazona 4, Messor 4, cornezuelo 2. Acróbata: no la entendió. Pogonomyrmex: le gusta la hormiga, no sus habilidades.
+
+## Plan para beta testers (24 dic): los 8 pasos programados y probados en Studio (c1033ea)
+Pedido por yona: 8 especies en la partida, máximo 3 iguales, 18 minutos, cuenta regresiva, bots con especie, sacrificio de la Cephalotes, HUD más limpio, mapas más abiertos, tapa de piedra y tierra en el túnel, desierto.
+Tentativo nuestro: bots que acompañan (2 por persona), retroceden, comen y evolucionan; charco 20 % más lento; niebla de los mapas nuevos a 60 %; tierra del túnel 130; habilidades de bots a 70 %.
+Pendiente chico: un bot de vez en cuando va y viene cerca de su nido o se encima con quien acompaña.
+Sin probar: celular real, otra persona conectada, partida completa de 18 minutos.
