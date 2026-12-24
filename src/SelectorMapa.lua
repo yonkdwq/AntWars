@@ -45,6 +45,7 @@ local function poner()
 		while boton.Parent do
 			local h = yo.Character and yo.Character:FindFirstChildOfClass("Humanoid")
 			boton.Visible = yo:GetAttribute("Colonia") == nil or (not yo:GetAttribute("Pruebas") and h ~= nil and h.Health > 0)
+			if menu and not boton.Visible then menu.Visible = false end
 			task.wait(0.25)
 		end
 	end)

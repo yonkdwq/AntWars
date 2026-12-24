@@ -1057,7 +1057,7 @@ local function rayoDeSol(padre, u, v, tam)
 	for n, c in { { 0, 0, 30, 0.86 }, { 5, 3, 16, 0.84 }, { -7, -2, 11, 0.86 }, { 2, -8, 7, 0.82 } } do
 		local b = Instance.new("Beam")
 		b.Attachment0, b.Attachment1 = punta(Vector3.new(c[1] + 62, 190, c[2] + 34)), punta(Vector3.new(c[1], -1, c[2]) * tam)
-		b.FaceCamera, b.Segments = true, 1
+		b.FaceCamera, b.Segments = true, 20 -- con un solo tramo no se dibuja lo de en medio
 		b.Width0, b.Width1 = c[3] * 0.55 * tam, c[3] * tam
 		b.Color = ColorSequence.new(Color3.fromRGB(255, 236, 184))
 		b.LightEmission, b.LightInfluence, b.ZOffset = 0.8, 0, n * 0.2

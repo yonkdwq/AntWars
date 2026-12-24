@@ -289,7 +289,7 @@ Config.ARANAS = { solo(P(0, 0, 5)) } -- cueva
 Config.TIERRA_FLOJA = {
 	-- "largo": studs de relleno a lo largo; "medio", "abajo" y "arriba": hasta dónde se busca hueco; "maximo": a los tantos segundos se abre sola
 	salida = { donde = 0.62, largo = 35, lado = 5, medio = 20, abajo = 24, arriba = 36, loma = true, vida = 340, porJugadora = 41, maximo = 60 },
-	tunel = { camino = { P(-6.4, 5.7), P(-14, 9.5), P(-24, 10), P(-28.4, 8.9) }, lado = 6, medio = 12, abajo = 12, arriba = 14, vida = 200, estrecho = P(-25.5, 9.9), sale = P(-29.5, 8.6) },
+	tunel = { camino = { P(-6.4, 5.7), P(-14, 9.5), P(-24, 10), P(-28.4, 8.9) }, lado = 6, medio = 12, abajo = 12, arriba = 14, vida = 130, estrecho = P(-25.5, 9.9), sale = P(-29.5, 8.6) },
 }
 Config.LUCES_NEUTRALES = { P(-4.5, 3, 5), P(2, 5.5, 5), P(-7, 17, 0) }Config.RADIO_PASTO = 15 -- studs desde el centro de cada mata donde una hormiga queda escondida
 -- por donde caminan los bots, y donde el tutorial pone las luces guía (el tercer número es la capa)

@@ -133,7 +133,7 @@ return function(Config, P)
 			{ P(-17.5, 12), P(-10, 15.8), P(0, 17), P(10, 16), P(17.5, 14.3), P(22.5, 8), peso = 2 },
 			{ P(-22.5, -8), P(-17.5, -14.3), P(-10, -16.6), P(0, -17), P(10, -16.6), P(17.5, -12), peso = 2 },
 		},
-		MUERTAS = { { 7, 4.5, "Atta", 40 }, { -8, -4.5, "Solenopsis", 200 }, { 18, -14, "Oecophylla", 110 }, { -6, 22, "Pheidole", 300 }, { 13, 24, "Polyrhachis", 15 } }, -- { u, v, especie, giro }
+		MUERTAS = { { 7, 4.5, "Atta", 40 }, { -9, 2, "Solenopsis", 200 }, { 18, -14, "Oecophylla", 110 }, { -6, 22, "Pheidole", 300 }, { 13, 24, "Polyrhachis", 15 } }, -- { u, v, especie, giro }
 		LIBRES = { { 0, 0, 11 }, { -12.7, 9.5, 5 }, { 0, 9.3, 5 }, { 0, 17, 5 }, { 10, 16, 4 }, { -10, 15.8, 4 } },
 
 		AGUA = { { u = CHARCO[1], v = CHARCO[2], ru = CHARCO.ru, rv = CHARCO.rv, nivel = -0.2 } },

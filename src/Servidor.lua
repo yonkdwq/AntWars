@@ -621,6 +621,7 @@ local function crearBot(c, r)
 	u.hum.Health = u.hum.MaxHealth
 	u.dano = u.f.dano * Config.BOT.dano
 	u.lado = if rng:NextNumber() < 0.5 then -1 else 1 -- por dónde rodea
+	u.nacio = os.clock() + rng:NextNumber() * 0.01
 	u.asalto = rng:NextNumber() < Config.BOT.asalto
 	u.ruta = elegirRuta(c)
 	u.regresa = u.ruta[1] -- al volver a curarse entra a la sala de la reina, aunque haya nacido en la cría
@@ -887,7 +888,9 @@ local function pensarBot(u)
 	if ahora > (u.cuenta or 0) then
 		u.cuenta = ahora + 0.6 + rng:NextNumber() * 0.4
 		local mias, suyas = fuerzas(u, 45)
-		if u.punto > 3 and u.punto < #u.ruta - 1 and suyas > mias * B.miedo then u.cautaHasta = ahora + 2.5 end
+		if u.punto > 3 and u.punto < #u.ruta - 1 and suyas > mias * B.miedo and ahora > (u.valienteHasta or 0) then
+			u.cautaHasta, u.valienteHasta = ahora + 4, ahora + 14 -- retrocede una vez y luego le entra: si no, iba y venía por el mismo tramo
+		end
 	end
 	local cauta = ahora < (u.cautaHasta or 0)
 	local blanco, dist = elegirBlanco(u)
@@ -972,8 +975,11 @@ local function pensarBot(u)
 	local amiga = if u.huye or cauta or tocaDefender(u, reina) then nil else aQuienSigue(u)
 	if amiga then
 		u.progreso, u.mejorD, u.acompana = ahora, nil, true
-		local lugar = amiga.raiz.Position + amiga.raiz.CFrame:VectorToWorldSpace(Vector3.new(u.lado * 11, 0, 7))
-		if plano(lugar - u.raiz.Position).Magnitude > 6 then ir(u, lugar) else u.hum:MoveTo(u.raiz.Position) end
+		-- cada una de su lado, y más abierta si la persona es grande
+		local lado = 1
+		for _, otra in unidades do if otra ~= u and otra.sigue == amiga and not otra.muerta and otra.nacio < u.nacio then lado = -1 end end
+		local lugar = amiga.raiz.Position + amiga.raiz.CFrame:VectorToWorldSpace(Vector3.new(lado * (9 + 3 * radio(amiga)), 0, 9))
+		if plano(lugar - u.raiz.Position).Magnitude > 7 then ir(u, lugar) else u.hum:MoveTo(u.raiz.Position) end
 		return
 	elseif u.acompana then
 		u.acompana = nil

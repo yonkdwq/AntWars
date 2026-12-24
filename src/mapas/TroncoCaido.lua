@@ -232,7 +232,7 @@ return function(Config, P)
 			return { q[1], q[2], w[1] - q[1], w[2] - q[2], cueva = true, ancho = 15, tam = 0.55 } -- más juntos: a 25 chocan con el tronco
 		end)() },
 		PLANOS = { P(-21, 0.6, 4), P(-14, -7.8, 3) },
-		MUERTAS = { { 7, 5.5, "Paraponera", 40 }, { -3, 3, "Solenopsis", 200 }, { 17, 7.5, "Atta", 110 }, { -15, 6, "Pheidole", 300 }, { 4, -13, "Oecophylla", 15 } }, -- { u, v, especie, giro }
+		MUERTAS = { { 0, 3.5, "Paraponera", 40 }, { -20, -3, "Solenopsis", 200 }, { 20, 3, "Atta", 110 }, { -15, 6, "Pheidole", 300 }, { 4, -13, "Oecophylla", 15 } }, -- { u, v, especie, giro }
 		PIEZAS = pasto,
 		PULGONES = { P(-20, -14.2, 0), P(-23, 14.5, 0), P(-11, 18.4, 0), P(-31.5, -8, 0), P(-9, -17, 0), P(-31, 10, 0) },
 		PULGON_TRONCO = P(-10, 0, 0),
