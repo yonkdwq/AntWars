@@ -4,6 +4,7 @@ local OLOR = Color3.fromRGB(206, 122, 232) -- lila: ni el naranja de las rivales
 -- por forma: Soldado, Major, Supermajor
 local MARCA = { 3, 4, 5 } -- segundos que dura el olor en la presa
 local RAPIDEZ = 0.2 -- lo que corren de más ella y sus aliadas, solo hacia la presa. No se acumula
+local GARFIOS = { 1.25, 1.25, 1.25 } -- daño de la mordida que marca, en mordidas normales (25 / 37 / 56). Tentativo
 local ATINA, FALLA = 10, 5 -- segundos de recarga
 
 -- sigue el rastro: cabeza al ras del piso y las antenas tanteando a un lado y al otro mientras dure la marca
@@ -95,14 +96,14 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "Marcar presa", texto = "Muerde con los garfios y deja a la enemiga marcada con su olor 3 / 4 / 5 s. Mientras dura, tú y tus aliadas corren 20 % más rápido, pero solo hacia ella. No se acumula con otra legionaria ni hace que le duela más. Si fallas, recarga en la mitad del tiempo.",
+		{ nombre = "Marcar presa", texto = "Muerde con los garfios (25 / 37 / 56) y deja a la enemiga marcada con su olor 3 / 4 / 5 s. Mientras dura, tú y tus aliadas corren 20 % más rápido, pero solo hacia ella. No se acumula con otra legionaria ni hace que las demás mordidas le duelan más. Si fallas, recarga en la mitad del tiempo.",
 			espera = ATINA, carga = 0.4, pose = "garfios",
 			cuando = function(A, u) return u.blanco ~= nil and not A.tiene(u.blanco, "rastreada") end,
 			aviso = function(A, u) A.sonido("alerta", u, 1.7) end,
 			usar = function(A, u, n)
 				A.sonido("morder", u, 0.7)
 				local v = A.objetivo(u, u.f.alcance + 1, 90)
-				if v then A.danar(u, v, u.f.dano, nil, { mordida = true }) end -- pega lo mismo que su mordida de siempre
+				if v then A.danar(u, v, u.f.dano * GARFIOS[n], nil, { mordida = true }) end
 				A.ocupar(u, 0.5)
 				local entro = false
 				if v and A.viva(v) and not v.fija then
