@@ -7,6 +7,8 @@ local MIEL = Color3.fromRGB(240, 172, 52)
 local CADA, CURA = 5, { 16, 20, 26 } -- segundos que tarda cada gota, y vida que da
 local AGUANTA, GUARDA = { 2, 3, 4 }, { 1, 2, 3 } -- mordidas que aguanta el pulgón y gotas que junta
 local MUDAR, MUERTO = 3, 15 -- espera después de ponerlo o recogerlo, y si te lo matan
+local CALMA, SANA = 20, 5 -- segundos puesto en el suelo sin que lo ataquen para empezar a curarse, y lo que tarda en recuperar cada mordida
+local VERDE = Color3.fromRGB(147, 197, 73)
 local RECOGE = 5.5 -- studs por escala: más cerca que eso, el botón lo recoge
 
 -- deja solo el grupo que se pide y quita las demás piezas (guarda las que llevan una articulación, que ocupa la animación)
@@ -33,12 +35,19 @@ local function cargar(A, u, si)
 	u.modelo:SetAttribute("BocaLlena", si or nil)
 	A.mostrar(u, "Bebe", si)
 end
--- quita el pulgón del piso sin matarlo. Regresa sus gotas y las mordidas que ya le dieron: ni mudarlo ni recogerlo lo cura
+-- suma el tiempo en paz del pulgón puesto. Si perdió vida desde la última vez, empieza de cero
+local function contarCalma(x)
+	local m = x.mem
+	if x.hum.Health < m.sangre then m.calma = 0 else m.calma += os.clock() - m.visto end
+	m.sangre, m.visto = x.hum.Health, os.clock()
+end
+-- quita el pulgón del piso sin matarlo. Regresa sus gotas, las mordidas que ya le dieron y su tiempo en paz: ni mudarlo ni recogerlo lo cura
 local function levantar(x)
-	local gotas, mordidas = x.mem.gotas, x.hum.MaxHealth - x.hum.Health
+	contarCalma(x)
+	local g = { gotas = x.mem.gotas, mordidas = x.hum.MaxHealth - x.hum.Health, calma = x.mem.calma }
 	x.retirado, x.muerta = true, true
 	x.modelo:Destroy()
-	return gotas, mordidas
+	return g
 end
 local function cerca(A, u, x, margen)
 	return (A.plano(A.pos(x) - A.pos(u))).Magnitude < RECOGE * A.escala(u) + (margen or 0)
@@ -161,6 +170,16 @@ return {
 				u.modelo:Destroy()
 				return
 			end
+			contarCalma(u)
+			if u.hum.Health >= u.hum.MaxHealth then m.calma = 0
+			elseif m.calma >= CALMA then -- se está curando: le suben chispitas verdes
+				A.fx("aura", { modelo = u.modelo, color = VERDE, n = 2, dura = 0.5 })
+				if m.calma >= CALMA + SANA then
+					m.calma -= SANA
+					A.curar(m.duena, u, 1)
+					m.sangre = u.hum.Health
+				end
+			end
 			if m.gotas < m.tope and os.clock() >= m.lista then
 				m.lista = os.clock() + CADA
 				ponerGotas(A, u, m.gotas + 1)
@@ -194,7 +213,7 @@ return {
 	alMorir = function(A, u)
 		local m = u.mem
 		if not m.pulgon then return end
-		A.fx("estallido", { pos = u.raiz.Position, color = { Color3.fromRGB(147, 197, 73), MIEL }, n = 14, tam = 0.6, fuerza = 18 })
+		A.fx("estallido", { pos = u.raiz.Position, color = { VERDE, MIEL }, n = 14, tam = 0.6, fuerza = 18 })
 		local d = m.duena
 		if d.mem.mio == u and A.viva(d) then
 			d.mem.mio = nil
@@ -228,7 +247,7 @@ return {
 		},
 	},
 	habilidades = {
-		{ nombre = "Pulgón", texto = "Pone su único pulgón, y si estás junto a él lo recoges de vuelta, con sus gotas y sus mordidas. Mientras lo trae en la boca no puede morder. Si está lejos, lo muda a donde estás. Junta una gota cada 5 s (guarda 1 / 2 / 3) y cura 16 / 20 / 26 a la aliada herida que se acerque. Las enemigas lo matan con 2 / 3 / 4 mordidas, y entonces tardas 15 s en traer otro. Cerca de una reina no se puede poner.",
+		{ nombre = "Pulgón", texto = "Pone su único pulgón, y si estás junto a él lo recoges de vuelta, con sus gotas y sus mordidas. Mientras lo trae en la boca no puede morder. Si está lejos, lo muda a donde estás. Junta una gota cada 5 s (guarda 1 / 2 / 3) y cura 16 / 20 / 26 a la aliada herida que se acerque. Las enemigas lo matan con 2 / 3 / 4 mordidas, y entonces tardas 15 s en traer otro. Si pasa 20 s en el suelo sin que lo ataquen, se cura una mordida cada 5 s. Cerca de una reina no se puede poner.",
 			espera = MUDAR, cortada = 1, carga = 0.32, rango = 70,
 			cuando = function(A, u) return pulgon(A, u) == nil end,
 			-- lo que va a hacer se decide al picar el botón: así la animación siempre es la que toca
@@ -243,8 +262,7 @@ return {
 				if viejo and not A.viva(viejo) then return end -- se lo mataron mientras se agachaba: corre la espera larga
 				if mem.recoge then
 					if not cerca(A, u, viejo, 5) then return false end
-					local gotas, mordidas = levantar(viejo)
-					mem.mio, mem.guardado = nil, { gotas = gotas, mordidas = mordidas }
+					mem.mio, mem.guardado = nil, levantar(viejo)
 					cargar(A, u, true)
 					A.sonido("poner", u, 1.7)
 					return
@@ -254,23 +272,23 @@ return {
 					A.texto(u, "Aquí no: es la sala de la reina", MIEL)
 					return false
 				end
-				local g = mem.guardado
-				local gotas, mordidas = if g then g.gotas else 0, if g then g.mordidas else 0
+				local g = mem.guardado or { gotas = 0, mordidas = 0, calma = 0 }
 				mem.guardado = nil
 				if viejo then
 					A.fx("polvo", { pos = A.pos(viejo), n = 5 })
-					gotas, mordidas = levantar(viejo)
+					g = levantar(viejo)
 				end
 				local x = A.invocar(u, { forma = 1, pos = lugar, escala = 1 + 0.12 * n, vida = AGUANTA[n], dano = 0, dura = 3600, max = 1, ia = "pasta" })
 				x.fija = true
 				x.modelo:SetAttribute("SinMarca", true) -- es pulgón, no hormiga
-				x.hum.Health = math.max(0.5, x.hum.MaxHealth - mordidas)
+				x.hum.Health = math.max(0.5, x.hum.MaxHealth - g.mordidas)
 				local m = x.mem
 				m.pulgon, m.duena, m.tope, m.cura, m.lista = true, u, GUARDA[n], CURA[n], os.clock() + CADA
+				m.calma, m.visto, m.sangre = g.calma, os.clock(), x.hum.Health
 				disfrazar(A, x, PULGON)
 				A.mostrar(x, "Pulgon", true)
 				u.mem.mio = x
-				ponerGotas(A, x, gotas)
+				ponerGotas(A, x, g.gotas)
 				cargar(A, u, false)
 				A.fx("polvo", { pos = lugar, n = 6, fuerza = 9 })
 				A.sonido("poner", lugar, 1.4)
