@@ -78,12 +78,29 @@ for _, p in cria do
 	p.rx = (p.rx or 0)-65
 end
 local modelos = {}
-for forma, ancho in {0.89,1,1.07,1.14} do
+for forma, ancho in {0.76,0.94,1.12,1.30} do
 	local lista = {}
 	for _, original in base do
 		local p = table.clone(original)
 		if p[1]=="Gaster" or p[1]=="Cola" then p[3] *= ancho end
-		if p[1]:match("^Pata") then p[9] *= ancho end
+		if p[1]:match("^Pata") then
+			local paso = ({0.77,0.94,1.08,1.18})[forma]
+			local rodilla = ({3.03,3.51,3.97,4.41})[forma]
+			-- Se abren los arcos sin mover la cadera ni los pies en vertical.
+			for j=3,6,3 do
+				if p[j]>0.4 then
+					p[j] *= paso
+					p[j+2] *= paso
+					if p[j+1]>3 then p[j+1] = rodilla end
+				end
+			end
+			p[9] *= ancho
+		elseif p[1]=="AntenaD" then
+			local abanico = ({0.77,1,1.15,1.32})[forma]
+			for j=3,6,3 do
+				p[j+2] = -2.75 + (p[j+2]+2.75)*abanico
+			end
+		end
 		table.insert(lista,p)
 	end
 	if forma>1 then
@@ -115,7 +132,7 @@ return {
 	real = "Vive en los árboles, dentro de hojas vivas. Las obreras se agarran de la cintura unas a otras y hacen cadenas para doblar la hoja. Luego la cosen moviendo a sus larvas de un lado a otro, porque solo ellas sueltan seda.",
 	stats = { vida = 0.96, dano = 1.04, velocidad = 1.15, alcance = 1.1, escala = 0.98 },
 	salto = 1.3,
-	crece = { Cabeza = { 0.94, 1, 1.07, 1.14 }, MandibulaD = { 0.95, 1, 1.08, 1.15 } },
+	crece = { Cabeza = { 0.79, 1, 1.07, 1.14 }, MandibulaD = { 0.95, 1, 1.08, 1.15 } },
 	articulaciones = {
 		Cabeza = { 0, 2.5, -1.45 }, Gaster = { 0, 2.3, 1.95 }, Cola = { 0, 2.62, 2.95 },
 		MandibulaD = { 0.3, 2.42, -2.95 }, AntenaD = { 0.26, 2.85, -2.75 }, Larva = { 0, 2.03, -2.18 },

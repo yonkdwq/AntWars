@@ -59,6 +59,130 @@ local function ponerGotas(A, x, n)
 	if duena and duena.mem.mio == x then A.recurso(duena, "Melaza", n, x.mem.tope, MIEL) end
 end
 
+local molde = {
+	-- tórax con talle: lomo, hueco y giba, cubierto de vello sedoso
+	{ "Torax", "caja", 0.86, 0.72, 1.6, 0, 1.55, 0, CAFE },
+	{ "Torax", "caja", 1.02, 0.7, 0.72, 0, 1.78, -0.52, OSCURO },
+	{ "Torax", "caja", 0.76, 0.1, 0.56, 0, 2.16, -0.52, SEDA_CLARA },
+	{ "Torax", "caja", 0.72, 0.42, 0.44, 0, 1.84, 0.06, CAFE },
+	{ "Torax", "caja", 0.8, 0.62, 0.5, 0, 1.74, 0.62, OSCURO },
+	{ "Torax", "caja", 0.5, 0.08, 0.36, 0, 2.08, 0.62, SEDA },
+	{ "Torax", "caja", 0.42, 0.4, 0.4, 0, 1.68, -1.0, CAFE },
+	{ "Torax", "caja", .075, .15, .34, .51, 1.91, -.57, AMBAR, esp = true },
+	-- una sola escama parada en la cintura
+	{ "Torax", "caja", 0.28, 0.28, 0.6, 0, 1.42, 1.15, CAFE },
+	{ "Torax", "caja", 0.6, 0.72, 0.16, 0, 1.76, 1.12, SEDA, rx = 8 },
+	-- cabeza redonda de ojos grandes
+	{ "Cabeza", "caja", 1.14, 0.86, 1.0, 0, 1.74, -1.7, OSCURO },
+	{ "Cabeza", "caja", 0.94, 0.72, 0.3, 0, 1.76, -1.18, CAFE },
+	{ "Cabeza", "caja", 0.86, 0.12, 0.82, 0, 2.2, -1.66, SEDA },
+	{ "Cabeza", "caja", 0.14, 0.4, 0.42, 0.56, 1.9, -1.78, 0x0C0A0A, esp = true },
+	{ "Cabeza", "caja", 0.06, 0.12, 0.12, 0.63, 2.0, -1.88, 0xD8D2C8, esp = true },
+	{ "Cabeza", "caja", 0.62, 0.38, 0.3, 0, 1.56, -2.24, SEDA },
+	{ "MandibulaD", "linea", 0.3, 1.45, -2.3, 0.46, 1.42, -2.66, 0.2, MANDIBULA, esp = true },
+	{ "MandibulaD", "linea", 0.46, 1.42, -2.66, 0.2, 1.4, -2.95, 0.16, MANDIBULA, esp = true },
+	{ "Cabeza", "caja", .16, .115, .095, .25, 1.99, -2.21, AMBAR, esp = true },
+	-- antenas largas de ordeñadora
+	{ "AntenaD", "linea", 0.26, 2.05, -2.1, 0.95, 2.8, -2.35, 0.12, PATA, esp = true },
+	{ "AntenaD", "linea", 0.95, 2.8, -2.35, 1.0, 2.35, -3.2, 0.11, PATA_CLARA, esp = true },
+	{ "AntenaD", "linea", 1.0, 2.35, -3.2, 0.8, 1.95, -3.55, 0.14, AMBAR, esp = true },
+	-- buche lleno de melaza: el abdomen se estira y se ven franjas de ámbar
+	{ "Gaster", "caja", 1.2, 1.05, 0.44, 0, 1.6, 1.62, OSCURO },
+	{ "Gaster", "caja", 1.5, 1.28, 0.22, 0, 1.68, 1.92, AMBAR },
+	{ "Gaster", "caja", 1.84, 1.54, 0.6, 0, 1.76, 2.3, OSCURO },
+	{ "Gaster", "caja", 1.24, 0.1, 0.5, 0, 2.55, 2.3, SEDA_CLARA },
+	{ "Gaster", "caja", 1.72, 1.44, 0.24, 0, 1.75, 2.7, AMBAR },
+	{ "Cola", "caja", 1.62, 1.36, 0.46, 0, 1.73, 3.02, OSCURO },
+	{ "Cola", "caja", 1.04, 0.1, 0.36, 0, 2.43, 3.02, SEDA },
+	{ "Cola", "caja", 1.32, 1.1, 0.16, 0, 1.7, 3.32, AMBAR },
+	{ "Cola", "caja", 1.08, 0.9, 0.36, 0, 1.68, 3.54, CAFE },
+	{ "Cola", "caja", 0.36, 0.34, 0.2, 0, 1.62, 3.8, SEDA_CLARA },
+	{ "PataD1", "linea", 0.42, 1.45, -0.5, 1.35, 2.2, -1.15, 0.22, PATA, esp = true },
+	{ "PataD1", "linea", 1.35, 2.2, -1.15, 2.1, 0.1, -2.1, 0.15, PATA_CLARA, esp = true },
+	{ "PataD2", "linea", 0.42, 1.45, 0.05, 1.5, 2.25, 0.05, 0.22, PATA, esp = true },
+	{ "PataD2", "linea", 1.5, 2.25, 0.05, 2.4, 0.1, 0.1, 0.15, PATA_CLARA, esp = true },
+	{ "PataD3", "linea", 0.42, 1.45, 0.55, 1.4, 2.35, 1.3, 0.22, PATA, esp = true },
+	{ "PataD3", "linea", 1.4, 2.35, 1.3, 2.25, 0.1, 2.5, 0.15, PATA_CLARA, esp = true },
+	-- Pulgón del mapa en dos tamaños y gotas de la mielera.
+	{ "Bebe", "caja", 0.469, 0.3474, 0.5732, 0, 1.4711, -3.24, 0x80B443 },
+	{ "Pulgon", "caja", 1.215, 0.9, 1.485, 0, 1.35, 0, 0x80B443 },
+	{ "Bebe", "caja", 0.6809, 0.4829, 0.6357, 0, 1.5128, -2.9621, 0x93C549 },
+	{ "Pulgon", "caja", 1.764, 1.251, 1.647, 0, 1.458, 0.72, 0x93C549 },
+	{ "Bebe", "caja", 0.5246, 0.1598, 0.4759, 0, 1.7629, -2.9412, 0xBCE07A },
+	{ "Pulgon", "caja", 1.359, 0.414, 1.233, 0, 2.106, 0.774, 0xBCE07A },
+	{ "Bebe", "caja", 0.462, 0.3474, 0.1841, 0, 1.5267, -2.5973, 0x77AC39 },
+	{ "Pulgon", "caja", 1.197, 0.9, 0.477, 0, 1.494, 1.665, 0x77AC39 },
+	{ "Bebe", "linea", 0.2015, 1.6969, -2.7502, 0.264, 1.9262, -2.5695, 0.065, 0x39582D, esp = true },
+	{ "Pulgon", "linea", 0.522, 1.935, 1.269, 0.684, 2.529, 1.737, 0.162, 0x39582D, esp = true },
+	{ "Bebe", "caja", 0.4655, 0.3057, 0.3196, 0, 1.478, -3.5943, 0xAADD63 },
+	{ "Pulgon", "caja", 1.206, 0.792, 0.828, 0, 1.368, -0.918, 0xAADD63 },
+	{ "Bebe", "caja", 0.1007, 0.1251, 0.1112, 0.2154, 1.5232, -3.702, 0x341725, esp = true },
+	{ "Pulgon", "caja", 0.261, 0.324, 0.288, 0.558, 1.485, -1.197, 0x341725, esp = true },
+	{ "Pulgon", "caja", 0.046, 0.094, 0.092, 0.691, 1.56, -1.25, 0xFFF5CB, esp = true },
+	{ "Bebe", "linea", 0.132, 1.5823, -3.702, 0.3787, 1.8428, -4.0078, 0.065, 0x425830, esp = true },
+	{ "Pulgon", "linea", 0.342, 1.638, -1.197, 0.981, 2.313, -1.989, 0.108, 0x425830, esp = true },
+	{ "Pulgon", "caja", 0.159, 0.154, 0.168, 1.008, 2.31, -1.987, 0x323E21, esp = true },
+	{ "Pulgon", "linea", 0.459, 1.197, -0.585, 1.386, 1.233, -1.026, 0.1755, 0x5A792E, esp = true },
+	{ "Bebe", "linea", 0.18, 1.412, -3.46, 0.6774, 0.9639, -3.8514, 0.065, 0x384C28, esp = true },
+	{ "Pulgon", "linea", 1.386, 1.1969, -1.026, 1.755, 0.0359, -1.584, 0.144, 0x384C28, esp = true },
+	{ "Pulgon", "linea", 0.459, 1.197, 0, 1.602, 1.233, 0, 0.1755, 0x5A792E, esp = true },
+	{ "Bebe", "linea", 0.18, 1.412, -3.24, 0.7886, 0.9599, -3.24, 0.065, 0x384C28, esp = true },
+	{ "Pulgon", "linea", 1.602, 1.1866, 0, 2.043, 0.0256, 0, 0.144, 0x384C28, esp = true },
+	{ "Pulgon", "linea", 0.459, 1.197, 0.585, 1.386, 1.233, 1.026, 0.1755, 0x5A792E, esp = true },
+	{ "Bebe", "linea", 0.18, 1.412, -3.02, 0.6774, 0.9639, -2.6286, 0.065, 0x384C28, esp = true },
+	{ "Pulgon", "linea", 1.386, 1.1969, 1.026, 1.755, 0.0359, 1.584, 0.144, 0x384C28, esp = true },
+	{ "Gota1", "caja", 0.82, 0.5986, 0.82, 0, 1.58, 2.22, 0xF49211 },
+	{ "Gota1", "caja", 0.6396, 0.8298, 0.6396, 0, 1.5964, 2.22, 0xFFC02F },
+	{ "Gota1", "caja", 0.4723, 0.2526, 0.4723, 0, 1.2356, 2.22, 0xBD5409 },
+	{ "Gota1", "caja", 0.8495, 0.1574, 0.2198, 0, 1.7768, 2.22, 0xFFE99F },
+	{ "Gota2", "caja", 0.82, 0.5986, 0.82, 0.8, 2.76, 1.92, 0xF49211 },
+	{ "Gota2", "caja", 0.6396, 0.8298, 0.6396, 0.8, 2.7764, 1.92, 0xFFC02F },
+	{ "Gota2", "caja", 0.4723, 0.2526, 0.4723, 0.8, 2.4156, 1.92, 0xBD5409 },
+	{ "Gota2", "caja", 0.8495, 0.1574, 0.2198, 0.8, 2.9568, 1.92, 0xFFE99F },
+	{ "Gota3", "caja", 0.82, 0.5986, 0.82, -0.8, 2.76, 1.92, 0xF49211 },
+	{ "Gota3", "caja", 0.6396, 0.8298, 0.6396, -0.8, 2.7764, 1.92, 0xFFC02F },
+	{ "Gota3", "caja", 0.4723, 0.2526, 0.4723, -0.8, 2.4156, 1.92, 0xBD5409 },
+	{ "Gota3", "caja", 0.8495, 0.1574, 0.2198, -0.8, 2.9568, 1.92, 0xFFE99F },
+}
+
+local modelos = {}
+for i = 1, 4 do
+	local lista = {}
+	local buche = ({0.73,0.91,1.01,1.14})[i]
+	local pecho = ({0.83,1,1.13,1.26})[i]
+	local paso = ({1.12,1,0.88,0.81})[i]
+	for _, pieza in molde do
+		local p = table.clone(pieza)
+		local g = p[1]
+		if g=="Gaster" or g=="Cola" or g=="Torax" or g=="Cabeza" then
+			local f = if g=="Gaster" or g=="Cola" then buche else pecho
+			p[3] *= f
+			p[6] *= f
+			p[4] *= f
+			p[7] = 1.7+(p[7]-1.7)*f
+			if g=="Torax" and p[8]<0.9 and p[8]>-0.95 then
+				local arco = ({0.93,1,1.13,1.32})[i]
+				p[4] *= arco
+				p[7] = 1.46+(p[7]-1.46)*arco
+			elseif g=="Gaster" or g=="Cola" then
+				p[7] += ({0,0,0.06,0.21})[i]*(p[8]-1.45)
+			end
+		elseif g:match("^Pata") then
+			p[9] *= pecho
+			for j=3,6,3 do
+				if p[j]>0.5 then p[j+2] *= paso end
+			end
+		elseif g=="MandibulaD" then
+			p[9] *= pecho
+		end
+		table.insert(lista, p)
+	end
+	if i>=3 then
+		table.insert(lista, {"Torax","caja",if i==4 then 1.17 else 0.91,if i==4 then 0.65 else 0.38,0.83,0,if i==4 then 2.12 else 2.02,0.04,CAFE})
+	end
+	modelos[i] = lista
+end
+
 return {
 	nombre = "Hormiga negra de jardín", cientifico = "Lasius niger", rol = "Apoyo",
 	lema = "Cuida a su pulgón y su pulgón las cuida a todas.",
@@ -71,97 +195,8 @@ return {
 	},
 	padres = { Bebe = "Cabeza", Gota = "Pulgon" },
 	ocultos = { "Pulgon", "Gota1", "Gota2", "Gota3" },
-	modelo = {
-		-- tórax con talle: lomo, hueco y giba, cubierto de vello sedoso
-		{ "Torax", "caja", 0.86, 0.72, 1.6, 0, 1.55, 0, CAFE },
-		{ "Torax", "caja", 1.02, 0.7, 0.72, 0, 1.78, -0.52, OSCURO },
-		{ "Torax", "caja", 0.76, 0.1, 0.56, 0, 2.16, -0.52, SEDA_CLARA },
-		{ "Torax", "caja", 0.72, 0.42, 0.44, 0, 1.84, 0.06, CAFE },
-		{ "Torax", "caja", 0.8, 0.62, 0.5, 0, 1.74, 0.62, OSCURO },
-		{ "Torax", "caja", 0.5, 0.08, 0.36, 0, 2.08, 0.62, SEDA },
-		{ "Torax", "caja", 0.42, 0.4, 0.4, 0, 1.68, -1.0, CAFE },
-		{ "Torax", "caja", .075, .15, .34, .51, 1.91, -.57, AMBAR, esp = true },
-		-- una sola escama parada en la cintura
-		{ "Torax", "caja", 0.28, 0.28, 0.6, 0, 1.42, 1.15, CAFE },
-		{ "Torax", "caja", 0.6, 0.72, 0.16, 0, 1.76, 1.12, SEDA, rx = 8 },
-		-- cabeza redonda de ojos grandes
-		{ "Cabeza", "caja", 1.14, 0.86, 1.0, 0, 1.74, -1.7, OSCURO },
-		{ "Cabeza", "caja", 0.94, 0.72, 0.3, 0, 1.76, -1.18, CAFE },
-		{ "Cabeza", "caja", 0.86, 0.12, 0.82, 0, 2.2, -1.66, SEDA },
-		{ "Cabeza", "caja", 0.14, 0.4, 0.42, 0.56, 1.9, -1.78, 0x0C0A0A, esp = true },
-		{ "Cabeza", "caja", 0.06, 0.12, 0.12, 0.63, 2.0, -1.88, 0xD8D2C8, esp = true },
-		{ "Cabeza", "caja", 0.62, 0.38, 0.3, 0, 1.56, -2.24, SEDA },
-		{ "MandibulaD", "linea", 0.3, 1.45, -2.3, 0.46, 1.42, -2.66, 0.2, MANDIBULA, esp = true },
-		{ "MandibulaD", "linea", 0.46, 1.42, -2.66, 0.2, 1.4, -2.95, 0.16, MANDIBULA, esp = true },
-		{ "Cabeza", "caja", .16, .115, .095, .25, 1.99, -2.21, AMBAR, esp = true },
-		-- antenas largas de ordeñadora
-		{ "AntenaD", "linea", 0.26, 2.05, -2.1, 0.95, 2.8, -2.35, 0.12, PATA, esp = true },
-		{ "AntenaD", "linea", 0.95, 2.8, -2.35, 1.0, 2.35, -3.2, 0.11, PATA_CLARA, esp = true },
-		{ "AntenaD", "linea", 1.0, 2.35, -3.2, 0.8, 1.95, -3.55, 0.14, AMBAR, esp = true },
-		-- buche lleno de melaza: el abdomen se estira y se ven franjas de ámbar
-		{ "Gaster", "caja", 1.2, 1.05, 0.44, 0, 1.6, 1.62, OSCURO },
-		{ "Gaster", "caja", 1.5, 1.28, 0.22, 0, 1.68, 1.92, AMBAR },
-		{ "Gaster", "caja", 1.84, 1.54, 0.6, 0, 1.76, 2.3, OSCURO },
-		{ "Gaster", "caja", 1.24, 0.1, 0.5, 0, 2.55, 2.3, SEDA_CLARA },
-		{ "Gaster", "caja", 1.72, 1.44, 0.24, 0, 1.75, 2.7, AMBAR },
-		{ "Cola", "caja", 1.62, 1.36, 0.46, 0, 1.73, 3.02, OSCURO },
-		{ "Cola", "caja", 1.04, 0.1, 0.36, 0, 2.43, 3.02, SEDA },
-		{ "Cola", "caja", 1.32, 1.1, 0.16, 0, 1.7, 3.32, AMBAR },
-		{ "Cola", "caja", 1.08, 0.9, 0.36, 0, 1.68, 3.54, CAFE },
-		{ "Cola", "caja", 0.36, 0.34, 0.2, 0, 1.62, 3.8, SEDA_CLARA },
-		{ "PataD1", "linea", 0.42, 1.45, -0.5, 1.35, 2.2, -1.15, 0.22, PATA, esp = true },
-		{ "PataD1", "linea", 1.35, 2.2, -1.15, 2.1, 0.1, -2.1, 0.15, PATA_CLARA, esp = true },
-		{ "PataD2", "linea", 0.42, 1.45, 0.05, 1.5, 2.25, 0.05, 0.22, PATA, esp = true },
-		{ "PataD2", "linea", 1.5, 2.25, 0.05, 2.4, 0.1, 0.1, 0.15, PATA_CLARA, esp = true },
-		{ "PataD3", "linea", 0.42, 1.45, 0.55, 1.4, 2.35, 1.3, 0.22, PATA, esp = true },
-		{ "PataD3", "linea", 1.4, 2.35, 1.3, 2.25, 0.1, 2.5, 0.15, PATA_CLARA, esp = true },
-		-- Pulgón del mapa en dos tamaños y gotas de la mielera.
-		{ "Bebe", "caja", 0.469, 0.3474, 0.5732, 0, 1.4711, -3.24, 0x80B443 },
-		{ "Pulgon", "caja", 1.215, 0.9, 1.485, 0, 1.35, 0, 0x80B443 },
-		{ "Bebe", "caja", 0.6809, 0.4829, 0.6357, 0, 1.5128, -2.9621, 0x93C549 },
-		{ "Pulgon", "caja", 1.764, 1.251, 1.647, 0, 1.458, 0.72, 0x93C549 },
-		{ "Bebe", "caja", 0.5246, 0.1598, 0.4759, 0, 1.7629, -2.9412, 0xBCE07A },
-		{ "Pulgon", "caja", 1.359, 0.414, 1.233, 0, 2.106, 0.774, 0xBCE07A },
-		{ "Bebe", "caja", 0.462, 0.3474, 0.1841, 0, 1.5267, -2.5973, 0x77AC39 },
-		{ "Pulgon", "caja", 1.197, 0.9, 0.477, 0, 1.494, 1.665, 0x77AC39 },
-		{ "Bebe", "linea", 0.2015, 1.6969, -2.7502, 0.264, 1.9262, -2.5695, 0.065, 0x39582D, esp = true },
-		{ "Pulgon", "linea", 0.522, 1.935, 1.269, 0.684, 2.529, 1.737, 0.162, 0x39582D, esp = true },
-		{ "Pulgon", "caja", 0.106, 0.123, 0.235, 0.677, 2.147, 0.58, 0xE2EE93, esp = true },
-		{ "Pulgon", "caja", 0.106, 0.123, 0.132, 0.677, 2.147, 1, 0xE2EE93, esp = true },
-		{ "Bebe", "caja", 0.4655, 0.3057, 0.3196, 0, 1.478, -3.5943, 0xAADD63 },
-		{ "Pulgon", "caja", 1.206, 0.792, 0.828, 0, 1.368, -0.918, 0xAADD63 },
-		{ "Bebe", "caja", 0.1007, 0.1251, 0.1112, 0.2154, 1.5232, -3.702, 0x341725, esp = true },
-		{ "Pulgon", "caja", 0.261, 0.324, 0.288, 0.558, 1.485, -1.197, 0x341725, esp = true },
-		{ "Pulgon", "caja", 0.046, 0.094, 0.092, 0.691, 1.56, -1.25, 0xFFF5CB, esp = true },
-		{ "Bebe", "linea", 0.132, 1.5823, -3.702, 0.3787, 1.8428, -4.0078, 0.065, 0x425830, esp = true },
-		{ "Pulgon", "linea", 0.342, 1.638, -1.197, 0.981, 2.313, -1.989, 0.108, 0x425830, esp = true },
-		{ "Pulgon", "caja", 0.159, 0.154, 0.168, 1.008, 2.31, -1.987, 0x323E21, esp = true },
-		{ "Pulgon", "linea", 0.288, 1.26, -1.197, 0.135, 0.99, -1.566, 0.135, 0x415C26, esp = true },
-		{ "Bebe", "linea", 0.1772, 1.412, -3.4658, 0.535, 1.4259, -3.636, 0.0677, 0x5A792E, esp = true },
-		{ "Pulgon", "linea", 0.459, 1.197, -0.585, 1.386, 1.233, -1.026, 0.1755, 0x5A792E, esp = true },
-		{ "Bebe", "linea", 0.535, 1.412, -3.636, 0.6774, 0.9639, -3.8514, 0.065, 0x384C28, esp = true },
-		{ "Pulgon", "linea", 1.386, 1.1969, -1.026, 1.755, 0.0359, -1.584, 0.144, 0x384C28, esp = true },
-		{ "Bebe", "linea", 0.1772, 1.412, -3.24, 0.6184, 1.4259, -3.24, 0.0677, 0x5A792E, esp = true },
-		{ "Pulgon", "linea", 0.459, 1.197, 0, 1.602, 1.233, 0, 0.1755, 0x5A792E, esp = true },
-		{ "Bebe", "linea", 0.6184, 1.408, -3.24, 0.7886, 0.9599, -3.24, 0.065, 0x384C28, esp = true },
-		{ "Pulgon", "linea", 1.602, 1.1866, 0, 2.043, 0.0256, 0, 0.144, 0x384C28, esp = true },
-		{ "Bebe", "linea", 0.1772, 1.412, -3.0142, 0.535, 1.4259, -2.844, 0.0677, 0x5A792E, esp = true },
-		{ "Pulgon", "linea", 0.459, 1.197, 0.585, 1.386, 1.233, 1.026, 0.1755, 0x5A792E, esp = true },
-		{ "Bebe", "linea", 0.535, 1.412, -2.844, 0.6774, 0.9639, -2.6286, 0.065, 0x384C28, esp = true },
-		{ "Pulgon", "linea", 1.386, 1.1969, 1.026, 1.755, 0.0359, 1.584, 0.144, 0x384C28, esp = true },
-		{ "Gota1", "caja", 0.82, 0.5986, 0.82, 0, 1.58, 2.22, 0xF49211 },
-		{ "Gota1", "caja", 0.6396, 0.8298, 0.6396, 0, 1.5964, 2.22, 0xFFC02F },
-		{ "Gota1", "caja", 0.4723, 0.2526, 0.4723, 0, 1.2356, 2.22, 0xBD5409 },
-		{ "Gota1", "caja", 0.8495, 0.1574, 0.2198, 0, 1.7768, 2.22, 0xFFE99F },
-		{ "Gota2", "caja", 0.82, 0.5986, 0.82, 0.8, 2.76, 1.92, 0xF49211 },
-		{ "Gota2", "caja", 0.6396, 0.8298, 0.6396, 0.8, 2.7764, 1.92, 0xFFC02F },
-		{ "Gota2", "caja", 0.4723, 0.2526, 0.4723, 0.8, 2.4156, 1.92, 0xBD5409 },
-		{ "Gota2", "caja", 0.8495, 0.1574, 0.2198, 0.8, 2.9568, 1.92, 0xFFE99F },
-		{ "Gota3", "caja", 0.82, 0.5986, 0.82, -0.8, 2.76, 1.92, 0xF49211 },
-		{ "Gota3", "caja", 0.6396, 0.8298, 0.6396, -0.8, 2.7764, 1.92, 0xFFC02F },
-		{ "Gota3", "caja", 0.4723, 0.2526, 0.4723, -0.8, 2.4156, 1.92, 0xBD5409 },
-		{ "Gota3", "caja", 0.8495, 0.1574, 0.2198, -0.8, 2.9568, 1.92, 0xFFE99F },
-	},
+	modelo = modelos[2],
+	modelosPorForma = modelos,
 	alPulso = function(A, u)
 		local m = u.mem
 		if m.pulgon then

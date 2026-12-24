@@ -71,16 +71,28 @@ local base = {
 	}
 -- Conserva el largo del abdomen para que las cuatro tallas compartan la salida del ácido.
 local modelos = {}
-for forma, ancho in {0.88, 1, 1.075, 1.14} do
+for forma, ancho in {0.78, 0.93, 1.06, 1.17} do
 	local lista = {}
 	for _, original in base do
 		local p = table.clone(original)
 		if p[1] == "Gaster" or (p[1] == "Cola" and p[8] <= 4.05) then -- el poro se mantiene cuadrado
 			p[3] *= ancho
+			-- Crece el depósito, sin alargar la salida del ácido.
+			if p[8] < 3.6 then
+				local alto = ({0.75,0.87,1.12,1.22})[forma]
+				p[3] *= ({0.84,0.95,1.06,1.1})[forma]
+				p[4] *= alto
+				p[7] = 1.72+(p[7]-1.72)*alto
+			end
+		elseif p[1]=="Torax" and p[8]<0 then
+			local arco = ({0.85,0.97,1.21,1.32})[forma]
+			p[3] *= arco
+			p[4] *= arco
+			p[7] = 1.6+(p[7]-1.6)*arco
 		elseif p[1]:match("^Pata") then
 			p[9] *= ({0.83, 1, 1.14, 1.29})[forma]
 		elseif p[1]=="MandibulaD" then
-			p[9] *= ({0.88, 1, 1.12, 1.24})[forma]
+			p[9] *= ({0.80, 1, 1.12, 1.24})[forma]
 		end
 		table.insert(lista,p)
 	end

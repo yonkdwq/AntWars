@@ -43,9 +43,9 @@ end
 
 -- Cuatro variantes de juego. La bisagra permanece fija al cambiar la longitud.
 local function variante(i)
-	local ancho = ({0.82,1,1.16,1.32})[i]
-	local largo = ({1.64,2.16,2.36,2.57})[i]
-	local g = ({0.17,0.215,0.265,0.32})[i]
+	local ancho = ({0.78,1,1.19,1.43})[i]
+	local largo = ({1.17,1.86,2.40,2.96})[i]
+	local g = ({0.16,0.215,0.26,0.31})[i]
 	local patas = ({0.83,1,1.12,1.29})[i]
 	local lista = {}
 	local function caja(grupo,w,h,d,x,y,z,color,par,rx)
@@ -82,6 +82,10 @@ local function variante(i)
 	caja(J,g*1.06,g,.26,.36,1.62,z+.05,PUNTA,true)
 	vara(J,.36,1.62,z,.077,1.58,z-.14,.136,PUNTA)
 	vara(J,.35,1.62,z+.32,.154,1.62,z+.24,.107,PUNTA)
+	if i>=3 then
+		local d = if i==4 then 0.31 else 0.18
+		vara(J,.36,1.62,z+.13,.30,1.62+d,z-.08,g*.62,PUNTA)
+	end
 	if i>1 then vara(J,.35,1.62,z+.6,.212,1.63,z+.56,.081,PUNTA) end
 	vara("Gatillo",.084,1.43,-3.16,.114,1.31,-3.2-largo*.52,.042,0xC99455)
 	vara("AntenaD",.31,2.03,-2.82,1.2,2.88,-3.22,.117,CAFE)
