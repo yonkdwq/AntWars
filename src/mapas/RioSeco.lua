@@ -211,6 +211,7 @@ return function(Config, P)
 		enCamino = function(u, v) return enCamino(C + (u + v) / R2, C + (u - v) / R2) end,
 		CAMINOS = { { puntos = medio, medio = CAMINO } },
 		CUEVA = { estilo = "poza", salientes = { { 226, 2.4, 34 } }, poza = { 3.6, 2.8 }, pared = Color3.fromRGB(89, 96, 95), piso = Color3.fromRGB(106, 107, 96) }, -- la cueva de la araña: ver Cuevas.lua
+		AGUA = { { u = 0, v = 0, ru = 3.8, rv = 2.9, nivel = -36.7 / 6, cueva = true } }, -- la poza de la cueva: solo frena, su agua la dibuja Cuevas.lua
 		RAMPA_CUEVA = RAMPA_CUEVA, TUNELES_MAPA = TUNELES_MAPA, TIERRA_TUNEL = TIERRA_TUNEL,
 		PLANOS = PLANOS, VEREDAS = VEREDAS, ENTRADAS = ENTRADAS, DESVIOS = DESVIOS, colorDesvio = colorDesvio,
 		MUERTAS = { { 9, 5, "Solenopsis", 40 }, { -7, -2.5, "Pheidole", 200 }, { 16, -14.5, "Atta", 110 }, { -17, 14.5, "Oecophylla", 300 }, { 3, -10, "Paraponera", 15 } }, -- { u, v, especie, giro }

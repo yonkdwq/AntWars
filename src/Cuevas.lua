@@ -204,20 +204,96 @@ end
 function ESTILOS.poza()
 	local ROCA, ROCA2, CAL = hex(0x5C6468), hex(0x737B7C), hex(0xA9ADA2)
 	local a = Config.CUEVA.poza
-	-- el agua, en tiras cruzadas; el nivel queda poquito abajo del piso
-	local y = -36.9
-	for n = 0, 6 do
-		local f = (n + 0.5) / 3.5 - 1
-		local largo = 2 * a[1] * math.sqrt(1 - f * f)
-		grupo("Poza", C(mundo(0, a[2] * f, y)) * A(0, math.pi / 4, 0), function(pon)
-			pon(V(a[2] * 2 / 7 * B, 0.4, largo * B), C(), hex(0x2F6F76):Lerp(hex(0x4F9690), math.abs(f)), { alfa = 0.25 })
-		end)
+	-- la tierra café que se asomaba entre la piedra se pinta de roca. Junto a la bajada solo de la mitad para abajo: arriba sigue siendo tierra
+	local r = Config.RAMPAS[2]
+	local function plano(p) -- de { i, k } a u, v
+		local i, k = p[1] - (W - 1) / 2, p[2] - (W - 1) / 2
+		return Vector2.new((i + k) / math.sqrt(2), (i - k) / math.sqrt(2))
 	end
-	for n = 1, 12 do
-		local g, d = n * 2.4, 0.25 + n % 4 * 0.18
-		grupo("Reflejo", C(mundo(math.cos(g) * a[1] * d, math.sin(g) * a[2] * d, y + 0.24)) * A(0, math.pi / 4, 0), function(pon) pon(V(0.6, 0.1, 3 + n % 3 * 2), C(), hex(0xBFE3DA), { alfa = 0.45 }) end)
+	local pie, boca = plano(r.a), plano(r.b)
+	local pared, piso = Config.CUEVA.pared, Config.CUEVA.piso
+	for _, p in solidos:GetChildren() do
+		if p.Name ~= "B" or p.Position.Y > -6 then continue end
+		local x, z = p.Position.X / B, p.Position.Z / B
+		local c, gris = Vector2.new((x + z) / math.sqrt(2), (x - z) / math.sqrt(2)), p.Color
+		if c.Magnitude > 13.5 or gris.R < gris.B * 1.12 then continue end
+		if c:Dot(boca) < 0 then c *= -1 end
+		local rumbo = (boca - pie).Unit
+		local d = c - pie
+		local avance, lado = d:Dot(rumbo), math.abs(d.X * rumbo.Y - d.Y * rumbo.X)
+		if avance > 0 and lado < 5 and p.Position.Y > -19 + math.noise(x * 0.4, z * 0.4, 3.7) * 9 then continue end
+		local tono = 0.92 + math.abs(p.Position.X * 7.3 + p.Position.Y * 13.7 + p.Position.Z * 29.1) % 97 / 97 * 0.12
+		local color = if p.Position.Y < -35 then piso else pared
+		p.Color = Color3.new(color.R * tono, color.G * tono, color.B * tono)
 	end
-	for n = 1, 17 do -- techo con picos
+	-- la poza va por cuadros de 3 studs. El hoyo mide un bloque: se rellena con lajas para que quede bajita,
+	-- con un escalón en la orilla, y así la Obrera camina con el lomo de fuera
+	local L, N = B / 2, math.ceil((a[1] + 2) * 2)
+	local hoyo = {}
+	for i = -N, N - 1 do
+		for k = -N, N - 1 do
+			local t = workspace:Raycast(V((i + 0.5) * L, ALTURA, (k + 0.5) * L), V(0, -30, 0), rayo)
+			local u, v = (i + k + 1) / 2 / math.sqrt(2), (i - k) / 2 / math.sqrt(2)
+			if t and t.Position.Y < -36.9 and (u / a[1]) ^ 2 + (v / a[2]) ^ 2 < 1.6 then hoyo[i * 100 + k] = 2 end
+		end
+	end
+	for id in hoyo do
+		for _, d in { -101, -100, -99, -1, 1, 99, 100, 101 } do if not hoyo[id + d] then hoyo[id] = 1 end end
+	end
+	-- junta cuadros iguales en rectángulos: menos piezas y menos uniones a la vista
+	local function juntar(vale, maximo, hacer)
+		local usado = {}
+		for i = -N, N - 1 do
+			for k = -N, N - 1 do
+				local function sirve(x, z) return hoyo[x * 100 + z] and vale(hoyo[x * 100 + z]) and not usado[x * 100 + z] end
+				if not sirve(i, k) then continue end
+				local ancho, largo = 1, 1
+				while largo < maximo and sirve(i, k + largo) do largo += 1 end
+				while ancho < maximo do
+					local cabe = true
+					for z = k, k + largo - 1 do cabe = cabe and sirve(i + ancho, z) end
+					if not cabe then break end
+					ancho += 1
+				end
+				for x = i, i + ancho - 1 do for z = k, k + largo - 1 do usado[x * 100 + z] = true end end
+				hacer(V((i + ancho / 2) * L, 0, (k + largo / 2) * L), ancho * L, largo * L)
+			end
+		end
+	end
+	local LAMA, LAMA2 = hex(0x4B5A52), hex(0x3C4C4A)
+	grupo("Fondo", C(), function(pon, azar)
+		juntar(function(t) return t == 1 end, 4, function(p, x, z) pon(V(x, 3, z), C(p + V(0, -37.25 - 1.5, 0)), LAMA:Lerp(ROCA2, azar:NextNumber(0, 0.4)), { choca = true }) end)
+		juntar(function(t) return t == 2 end, 4, function(p, x, z) pon(V(x, 3, z), C(p + V(0, -38.4 - 1.5, 0)), LAMA2:Lerp(LAMA, azar:NextNumber(0, 0.5)), { choca = true }) end)
+	end)
+	-- el agua: una sola capa delgada de un solo tono; lo hondo se nota por el fondo más oscuro
+	local y = -36.7
+	grupo("Poza", C(0, y, 0), function(pon)
+		juntar(function() return true end, 40, function(p, x, z) pon(V(x, 0.1, z), C(p), hex(0x3F8583), { alfa = 0.38 }) end)
+	end)
+	for s = 1, -1, -2 do
+		for n = 1, 6 do -- brillos sueltos, cortos y largos
+			local g, d = n * 2.4, 0.3 + n % 3 * 0.22
+			grupo("Reflejo", C(mundo(math.cos(g) * a[1] * d * s, math.sin(g) * a[2] * d * s, y + 0.1)), function(pon)
+				pon(V(0.45, 0.06, 2 + n % 3 * 1.3), C(), hex(0xBFE3DA), { alfa = 0.5 })
+				pon(V(0.45, 0.06, 1.3), C(0.9, 0, 1.1), hex(0xBFE3DA), { alfa = 0.6 })
+			end)
+		end
+		-- gotera: una estalactita larga, su hilo de agua y las ondas donde cae
+		for n, q in { { 1.9, 1.1 } } do
+			local techo = buscar(q[1] * s, q[2] * s, V(0, 30, 0))
+			if not techo then continue end
+			grupo("Gotera", C(techo), function(pon)
+				punta(pon, 0, 0, 8, 3.2, -1, { ROCA, ROCA2, CAL })
+				local desde, hasta = techo.Y - 7.9, y + 0.05
+				pon(V(0.1, desde - hasta, 0.1), C(0, (desde + hasta) / 2 - techo.Y, 0), hex(0xBFE3DA), { alfa = 0.6 })
+				for o = 1, 2 do
+					for l = 0, 3 do pon(V(o * 1.8 + 0.22, 0.06, 0.22), C(0, y + 0.18 - techo.Y, 0) * A(0, l * math.pi / 2, 0) * C(0.11, 0, o * 0.9), hex(0xBFE3DA), { alfa = 0.3 + o * 0.15 }) end
+				end
+			end, n)
+		end
+	end
+	grupo("Resplandor", C(0, y + 5, 0), function(pon) pon(V(0.2, 0.2, 0.2), C(), CAL, { alfa = 1, luz = hex(0xA9D8C8), alcance = 34, fuerza = 0.7 }) end)
+	for n = 1, 14 do -- techo con picos
 		local g, d = n * 2.4, 1.6 + n % 6 * 1.05
 		enTecho("Estalactita", math.cos(g) * d, math.sin(g) * d, function(pon, r)
 			punta(pon, 0, 0, r:NextNumber(3, 6.5), r:NextNumber(1.6, 2.6), -1, { ROCA, ROCA2, CAL })
