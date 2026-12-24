@@ -29,6 +29,8 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Equipo.lua` | LocalScript, StarterPlayerScripts | Pantalla para elegir colonia al entrar. Sin elegir no apareces |
 | `Renacer.lua` | LocalScript, StarterPlayerScripts | Pantalla al morir: quién te mató y de qué forma renaces |
 | `Final.lua` | LocalScript, StarterPlayerScripts | Al terminar: resultado, premios (más daño, más kills, mejor defensa de la reina) con las hormigas en 3D, y tarjetas para la siguiente. Los premios los cuenta `Servidor` (`merito`) y viajan en el atributo `Premios` |
+| `CineReina.lua` | ModuleScript, ReplicatedStorage | Cinemática de la reina que muere, antes de los premios. La llama `Final`; los tiempos están en `Config.CINE_REINA` |
+| `AnimacionesReina.lua` | ModuleScript, ReplicatedStorage | Poses de la reina (de Codex): `Cuerpos` la monta con 13 motores `Reina_*` y `Cliente` la mueve |
 | `PuntosAliados.lua` | LocalScript, StarterPlayerScripts | Punto azul (`Config.MARCAS.aliada`) sobre cada aliada; se ve tras las paredes |
 | `Cielo.lua` | LocalScript, StarterPlayerScripts | Día y noche según `Tiempo`, luz pareja y niebla solo en el exterior (`Config.CIELO`) |
 | `Horizonte.lua` | LocalScript, StarterPlayerScripts | Paisaje lejano, solo visual (de Codex, PR 15). En los mapas con orilla propia recorre sus setos hacia afuera |
@@ -69,7 +71,7 @@ RemoteEvents en `ReplicatedStorage.Remotos`, creados por `Servidor.lua`:
 Atributos que el cliente puede leer. Solo el servidor los escribe:
 
 - **Player:** `ADN`, `Juntado` (total de la partida), `Forma` (1 a 4), `Colonia` (1 o 2), `Tierra`, `Carga`
-- **ReplicatedStorage:** `Fase` ("jugando" o "fin"), `Tiempo`, `Ganadora`, `Reina1` y `Reina2` (de 0 a 1), `Mapa` (el cliente espera a tenerlo para cargar `Config`), `CambiandoMapa`
+- **ReplicatedStorage:** `Fase` ("jugando" o "fin"), `Tiempo`, `Ganadora`, `ReinaCaida` (colonia de la reina que murió; nil si acabó por tiempo. Se pone antes que `Fase`), `Reina1` y `Reina2` (de 0 a 1), `Mapa` (el cliente espera a tenerlo para cargar `Config`), `CambiandoMapa`
 - **Modelos con la etiqueta `Hormiga`:** `Colonia` (0 = bicho), `Tipo`, `Forma`, `Escala`, `Mordida` (contador), `Escondida`, `SinMarca` (sin naranja ni azul)
 
 ### Cosas que ya nos mordieron

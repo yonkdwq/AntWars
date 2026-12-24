@@ -99,6 +99,13 @@ local function pintar(original, color)
 	return Color3.fromHSV(h, s2, math.clamp(v2 * brillo / 0.7, 0, 1))
 end
 
+-- La reina azul salía casi negra con la luz del nido: el abdomen no se distinguía. 1 = tal como la hizo Chat
+local ACLARA = { ReinaAzul = 1.6 }
+local function aclarar(original, k)
+	local h, sat, brillo = original:ToHSV()
+	return if sat < 0.2 then original else Color3.fromHSV(h, sat, math.min(1, brillo * k)) -- los ojos se quedan negros
+end
+
 -- extremo de una pieza alargada que queda más cerca de "punto"
 local function extremo(p, punto)
 	local t = p.Size
@@ -140,6 +147,7 @@ local function vestirMolde(modelo, molde, s, color)
 	local grupos = {}
 	for _, d in Moldes[molde] do
 		local p = pieza(modelo, d[2], d[3] * k, origen * (d[4].Rotation + d[4].Position * k), pintar(Color3.fromHex(string.format("%06X", d[5])), color))
+		if ACLARA[molde] then p.Color = aclarar(p.Color, ACLARA[molde]) end
 		p.Shape = if d[6] == 0 then Enum.PartType.Ball elseif d[6] == 2 then Enum.PartType.Cylinder else Enum.PartType.Block
 		grupos[d[1]] = grupos[d[1]] or {}
 		table.insert(grupos[d[1]], p)
