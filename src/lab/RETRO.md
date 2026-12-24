@@ -189,3 +189,6 @@ Sin probar en Studio.
 Pedido por yona: que el amarillo de la Bala sea progresivo, tenue mientras carga y mucho más visible a carga llena, que siga encendido y que lo vean todas; y que la Atta vaya echando la cabeza hacia atrás poco a poco durante todo el conteo de la hoja, hasta llegar a 0 y azotar.
 Bala: antes solo brillaba un segundo al llenarse; ahora salen cubitos chicos y tenues que van aumentando durante la carga, y ya llena salen más, más grandes y opacos hasta que suelta o se cansa (4 s). Atta: la cabeza sube de 4 a 48 grados en los 3.5 s. Tiempos y daño, iguales.
 Sin probar en Studio.
+
+## Escudo grande de la Cephalotes (24 dic)
+Modelo de Chat (PR 37): plato de 2.59 / 2.95 / 3.3 de ancho, plano, que queda vertical al cerrar. No cambia el casco con el que choca ni los números.
