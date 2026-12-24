@@ -35,19 +35,7 @@ end
 
 local vistas = {} -- en cada cliente: bolitas del jardín por número
 local vezBola = 0
-return {
-	nombre = "Cortadora de hojas", cientifico = "Atta cephalotes", rol = "Apoyo",
-	lema = "Corta hojas, se cubre con ellas y cultiva la comida de todas.",
-	real = "No se come las hojas: las corta, las carga sobre la cabeza y con ellas alimenta un hongo que cultiva bajo tierra. Ese hongo es la comida de la colonia. Las hermanas más chiquitas viajan montadas en la hoja y espantan a las moscas que atacan a la que carga.",
-	stats = { vida = 1.1, dano = 0.94, velocidad = 1, alcance = 1.05 },
-	crece = { Cabeza = { 0.85, 1.05, 1.25, 1.42 }, Hoja = { 1.4, 1.25, 1.12, 1.05 } },
-	padres = { Hoja = "Cabeza" },
-	ocultos = { "Hoja" },
-	articulaciones = {
-		Cabeza = { 0, 1.95, -1.05 }, Gaster = { 0, 1.75, 1.75 }, Cola = { 0, 1.75, 2.75 },
-		MandibulaD = { 0.36, 1.55, -2.4 }, AntenaD = { 0.28, 2.1, -2.35 }, Hoja = { 0, 1.55, -2.9 },
-	},
-	modelo = {
+local base = {
 		-- tórax angosto y alto, con tres pares de espinas (el rasgo de Atta)
 		{ "Torax", "caja", 0.72, 0.7, 1.7, 0, 1.8, 0, OXIDO },
 		{ "Torax", "caja", 0.9, 0.66, 0.72, 0, 2.04, -0.5, CLARO },
@@ -87,36 +75,69 @@ return {
 		{ "PataD2", "linea", 1.8, 3.05, 0.1, 3.15, 0.1, 0.2, 0.14, OSCURO, esp = true },
 		{ "PataD3", "linea", 0.36, 1.7, 0.6, 1.65, 3.1, 1.6, 0.2, CLARO, esp = true },
 		{ "PataD3", "linea", 1.65, 3.1, 1.6, 2.75, 0.1, 3.1, 0.14, OSCURO, esp = true },
-		-- las tres hojas de la espalda, en abanico. Cada una es un grupo: se esconde al gastarla
-		{ "Lomo1", "caja", 0.13, 0.8, 0.13, 0, 2.56, 0.56, NERVIO, rx = 28 },
-		{ "Lomo1", "caja", 1.15, 1.5, 0.12, 0, 3.49, 1.05, VERDE, rx = 28 },
-		{ "Lomo1", "caja", 1.6, 0.85, 0.08, 0, 3.36, 0.98, VERDE2, rx = 28 },
-		{ "Lomo1", "caja", 0.6, 0.5, 0.09, 0, 4.29, 1.48, VERDE2, rx = 28 },
-		{ "Lomo1", "caja", 0.1, 1.75, 0.18, 0, 3.54, 1.08, NERVIO, rx = 28 },
-		{ "Lomo2", "caja", 0.13, 0.8, 0.13, 0.23, 2.48, 0.29, NERVIO, rx = 20, rz = -50 },
-		{ "Lomo2", "caja", 1.15, 1.5, 0.12, 1.03, 3.12, 0.52, VERDE, rx = 20, rz = -50 },
-		{ "Lomo2", "caja", 1.6, 0.85, 0.08, 0.92, 3.02, 0.48, VERDE2, rx = 20, rz = -50 },
-		{ "Lomo2", "caja", 0.6, 0.5, 0.09, 1.72, 3.66, 0.71, VERDE2, rx = 20, rz = -50 },
-		{ "Lomo2", "caja", 0.1, 1.75, 0.18, 1.07, 3.15, 0.53, NERVIO, rx = 20, rz = -50 },
-		{ "Lomo3", "caja", 0.13, 0.8, 0.13, -0.23, 2.48, 0.29, NERVIO, rx = 20, rz = 50 },
-		{ "Lomo3", "caja", 1.15, 1.5, 0.12, -1.03, 3.12, 0.52, VERDE, rx = 20, rz = 50 },
-		{ "Lomo3", "caja", 1.6, 0.85, 0.08, -0.92, 3.02, 0.48, VERDE2, rx = 20, rz = 50 },
-		{ "Lomo3", "caja", 0.6, 0.5, 0.09, -1.72, 3.66, 0.71, VERDE2, rx = 20, rz = 50 },
-		{ "Lomo3", "caja", 0.1, 1.75, 0.18, -1.07, 3.15, 0.53, NERVIO, rx = 20, rz = 50 },
-		-- la hoja grande
-		{ "Hoja", "caja", 0.24, 1.0, 0.24, 0, 1.92, -2.85, NERVIO, rx = 25 },
-		{ "Hoja", "caja", 2.3, 2.9, 0.16, 0, 3.32, -2.2, VERDE, rx = 25 },
-		{ "Hoja", "caja", 3.5, 1.7, 0.12, 0, 3.23, -2.24, VERDE2, rx = 25 },
-		{ "Hoja", "caja", 0.8, 0.8, 0.14, -1.35, 4.27, -1.75, VERDE, rx = 25 },
-		{ "Hoja", "caja", 1.3, 0.7, 0.14, 0.2, 4.86, -1.48, VERDE2, rx = 25 },
-		{ "Hoja", "caja", 0.16, 3.2, 0.24, 0, 3.4, -2.16, NERVIO, rx = 25 },
-		{ "Hoja", "caja", 0.1, 1.5, 0.21, 0.68, 3.5, -2.11, NERVIO, rx = 25, rz = -48, esp = true },
-		{ "Hoja", "caja", 0.1, 1.2, 0.21, 0.6, 2.78, -2.45, NERVIO, rx = 25, rz = -52, esp = true },
-		-- la hermana chiquita que viaja encima
-		{ "Hoja", "caja", 0.26, 0.24, 0.4, 0.2, 5.42, -1.25, CLARO },
-		{ "Hoja", "caja", 0.36, 0.3, 0.3, 0.2, 5.46, -1.58, OXIDO },
-		{ "Hoja", "caja", 0.34, 0.3, 0.4, 0.2, 5.44, -0.85, OSCURO },
+		}
+-- Un tallo entre cada par de espinas. Se abre suavemente al llegar a la pinza.
+local abierta = 1.94
+local sitios = { {0, 2.17, 0.74, 1.64, -5}, {0, 2.30, 0.1, 1.64, 0}, {0, 2.32, -0.55, 1.64, 5} }
+local recorte = {
+	{0.12, 0.78, 0.12, 0, 0.39, NERVIO},
+	{0.98, 1.82, 0.14, 0, 1.46, VERDE},
+	{1.56, 1.23, 0.105, 0, 1.46, VERDE2},
+	{1.88, 0.65, 0.08, 0, 1.4, VERDE},
+	{0.53, 0.27, 0.11, 0, 2.48, VERDE2},
+	{0.083, 1.73, 0.17, 0, 1.39, NERVIO},
+}
+local function hoja(lista, grupo, x, y, z, k, giro, inclinacion)
+	local a = math.rad(inclinacion)
+	for _, d in recorte do
+		local h = k * d[5]
+		table.insert(lista, {grupo, "caja", d[1]*k, d[2]*k, d[3]*k, x, y + h*math.cos(a), z + h*math.sin(a), d[6], ry=giro, rx=inclinacion})
+	end
+end
+for i, sitio in sitios do
+	hoja(base, "Lomo"..i, sitio[1], sitio[2], sitio[3], sitio[4], sitio[5], 0)
+end
+hoja(base, "Hoja", 0, 1.51, -3.09, abierta, 0, 19)
+local modelos = {}
+for forma, tonos in {
+	{0xAC662F,0xD08C48,0x73401E,0x492713},
+	{0xAA5021,0xD97931,0x743619,0x462115},
+	{0xA5351D,0xCB5128,0x692718,0x3D1C12},
+	{0x841D17,0xB83222,0x491716,0x2C1512},
+} do
+	local mapa = {[OXIDO]=tonos[1],[CLARO]=tonos[2],[OSCURO]=tonos[3],[ESPINA]=tonos[4]}
+	local lista = {}
+	for _, pieza in base do
+		local p = table.clone(pieza)
+		local i = if p[2]=="linea" then 10 else 9
+		p[i] = mapa[p[i]] or p[i]
+		if p[1]=="Torax" and p[2]=="linea" then
+			local f = 0.45 + forma*0.1
+			for j=3,5 do p[j+3] = p[j]+(p[j+3]-p[j])*f end
+		end
+		if p[1]=="MandibulaD" and i==10 then p[9] *= 0.8+forma*0.085 end
+		table.insert(lista,p)
+	end
+	modelos[forma]=lista
+end
+
+-- Compensa el crecimiento de la cabeza para mantener la misma hoja al sujetarla.
+local escalaCabeza = {0.85,1.05,1.25,1.42}
+local escalaHoja = {}
+for i, k in escalaCabeza do escalaHoja[i] = 1/k end
+return {
+	nombre = "Cortadora de hojas", cientifico = "Atta cephalotes", rol = "Apoyo",
+	lema = "Corta hojas, se cubre con ellas y cultiva la comida de todas.",
+	real = "No se come las hojas: las corta, las carga sobre la cabeza y con ellas alimenta un hongo que cultiva bajo tierra. Ese hongo es la comida de la colonia. Las hermanas más chiquitas viajan montadas en la hoja y espantan a las moscas que atacan a la que carga.",
+	stats = { vida = 1.1, dano = 0.94, velocidad = 1, alcance = 1.05 },
+	crece = { Cabeza = escalaCabeza, Hoja = escalaHoja },
+	padres = { Hoja = "Cabeza" },
+	ocultos = { "Hoja" },
+	articulaciones = {
+		Cabeza = { 0, 1.95, -1.05 }, Gaster = { 0, 1.75, 1.75 }, Cola = { 0, 1.75, 2.75 },
+		MandibulaD = { 0.36, 1.55, -2.4 }, AntenaD = { 0.28, 2.1, -2.35 }, Hoja = { 0, 1.51, -3.09 },
 	},
+	modelo = modelos[2], modelosPorForma = modelos,
 	pasiva = { nombre = "Hojas en la espalda", texto = "Desde Soldado nace con 1 hoja y junta hasta 3 en la espalda y todas las ven. Le sale una nueva cada 12 s. La sombrilla gasta 1 y el jardín 2." },
 	alNacer = function(A, u)
 		u.mem.retono = os.clock() + RETONO
@@ -132,6 +153,7 @@ return {
 		if m.hojas < MAXIMO and (rapido or os.clock() >= m.retono) then
 			m.retono = os.clock() + RETONO
 			ponerHojas(A, u, m.hojas + 1)
+			if u.forma > 1 and not m.cargando then A.fxPropio(u,"traslado",{a=u.modelo,i=m.hojas,brote=true}) end
 		end
 	end,
 	antesDeMorder = function(A, u, v, n)
@@ -150,37 +172,139 @@ return {
 		return n - tapa
 	end,
 	poses = {
-		sombrilla = { mantiene = true, { 0 }, { 0.12, Cabeza = { -22, 0, 0 }, Cuerpo = { 0, -0.3, 0, -6, 0, 0 }, Mandibulas = 30 },
-			{ 0.3, Cabeza = { 8, 0, 0 }, Cuerpo = { 0, 0.15, 0.1, 7, 0, 0 }, Antenas = { -35, 25, 0 }, Gaster = { 14, 0, 0 } } },
-		hojazo = { { 0, Cabeza = { 8, 0, 0 }, Cuerpo = { 0, 0.15, 0.1, 7, 0, 0 } }, { 0.13, Cabeza = { 34, 0, 0 }, Cuerpo = { 0, 0.7, 0.6, 20, 0, 0 }, Patas1 = { 25, 0, 0 }, Mandibulas = 25 },
-			{ 0.24, Cabeza = { -48, 0, 0 }, Cuerpo = { 0, -0.3, -0.9, -13, 0, 0 }, Gaster = { -20, 0, 0 } }, { 0.65 } },
-		masticar = { { 0 }, { 0.15, Cuerpo = { 0, 0.1, 0.2, 8, 0, 0 }, Cabeza = { 12, 0, 0 }, Mandibulas = 35 }, { 0.28, Cuerpo = { 0, -0.2, -0.2, -10, 0, 0 }, Cabeza = { -18, 12, 0 }, Mandibulas = -8 },
-			{ 0.42, Cuerpo = { 0, -0.1, -0.2, -8, 0, 0 }, Cabeza = { -4, -12, 0 }, Mandibulas = 32 }, { 0.55, Cuerpo = { 0, -0.3, -0.3, -13, 0, 0 }, Cabeza = { -22, -8, 0 }, Mandibulas = -8 },
-			{ 0.7, Cuerpo = { 0, -0.4, -0.4, -16, 0, 0 }, Cabeza = { -30, 0, 0 }, Mandibulas = 25, Gaster = { -25, 0, 0 } }, { 1.1 } },
+		sombrilla = { mantiene = true,
+			{ 0 },
+			{ 0.07, Cabeza = { 16, 0, 0 }, Cuerpo = { 0, 0.07, 0.08, 4, 0, 0 }, Mandibulas = 21, Antenas = { -10, 12, 0 } },
+			{ 0.14, Cabeza = { 44, 0, 0 }, Cuerpo = { 0, 0.16, 0.22, 7, 0, 0 }, Mandibulas = 32, Antenas = { -27, 12, 0 } },
+			{ 0.2, Cabeza = { 31, 0, 0 }, Cuerpo = { 0, 0.12, 0.15, 6, 0, 0 }, Mandibulas = 3, Antenas = { -32, 12, 0 } },
+			{ 0.3, Cabeza = { 4, 0, 0 }, Cuerpo = { 0, 0.04, 0, 2, 0, 0 }, Mandibulas = 0, Antenas = { -30, 12, 0 } },
+		},
+		hojazo = {
+			{ 0, Cabeza = { 4, 0, 0 }, Cuerpo = { 0, 0.04, 0, 2, 0, 0 }, Mandibulas = 0, Antenas = { -30, 12, 0 } },
+			{ 0.09, Cabeza = { 19, 0, 0 }, Cuerpo = { 0, 0.13, 0.21, 6, 0, 0 }, Mandibulas = 0, Antenas = { -34, 12, 0 } },
+			{ 0.16, Cabeza = { -4, 0, 0 }, Cuerpo = { 0, 0.01, -0.12, -2, 0, 0 }, Hoja = { -28, 0, 0 }, Mandibulas = 0, Antenas = { -16, 12, 0 } },
+			{ 0.22, Cabeza = { -23, 0, 0 }, Cuerpo = { 0, -0.12, -0.48, -6, 0, 0 }, Hoja = { -66, 0, 0 }, Mandibulas = 23, Antenas = { 8, 12, 0 } },
+			{ 0.32, Cabeza = { -20, 0, 0 }, Cuerpo = { 0, -0.11, -0.42, -5, 0, 0 }, Hoja = { -66, 0, 0 }, Mandibulas = 26, Antenas = { 5, 12, 0 } },
+			{ 0.54 },
+		},
+		sacudir = {
+			{ 0, Cuerpo = { 0, 0, 0, 0, 0, 0 }, Cabeza = { 0, 0, 0 }, Gaster = { 0, 0, 0 }, Antenas = { 0, 0, 0 } },
+			{ 0.1, Cuerpo = { 0, -0.1, 0, -4, 0, 5 }, Cabeza = { -6, 0, -3 }, Gaster = { -8, 5, 4 }, Antenas = { 6, 0, 0 } },
+			{ 0.19, Cuerpo = { 0, 0.1, 0, 4, 0, -10 }, Cabeza = { 6, 0, 6 }, Gaster = { 8, -10, -8 }, Antenas = { -6, 0, 0 } },
+			{ 0.31, Cuerpo = { 0, 0.04, 0, -2, 0, 10 }, Cabeza = { -3, 0, -6 }, Gaster = { -4, 10, 8 }, Antenas = { 3, 0, 0 } },
+			{ 0.43, Cuerpo = { 0, 0.03, 0, 2, 0, -5 }, Cabeza = { 4, 0, 3 }, Gaster = { 4, -5, -4 }, Antenas = { -4, 0, 0 } },
+			{ 0.55, Cuerpo = { 0, 0, 0, 0, 0, 2 }, Cabeza = { 0, 0, -1.2 }, Gaster = { 0, 2, 1.6 }, Antenas = { 0, 0, 0 } },
+			{ 0.7, Cuerpo = { 0, -0.06, 0, -3, 0, 0 }, Cabeza = { -8, 0, 0 }, Gaster = { -6, 0, 0 }, Antenas = { 8, 0, 0 } },
+			{ 0.94, Cuerpo = { 0, 0, 0, 0, 0, 0 }, Cabeza = { 0, 0, 0 }, Gaster = { 0, 0, 0 }, Antenas = { 0, 0, 0 } },
+		},
 	},
 	fx = {
+		-- Copia visual local: del pecíolo en el lomo a la pinza de la cabeza animada.
+		traslado = function(C, p)
+			if not p.a or not p.a.Parent then return end
+			local torax, cabeza
+			local ocultas, piezas = {}, {}
+			for _, parte in p.a:GetChildren() do
+				local g = parte:GetAttribute("Grupo")
+				if g == "Torax" and not torax then torax = parte end
+				if g == "Cabeza" and not cabeza then cabeza = parte end
+				if g == "Lomo"..p.i then table.insert(ocultas,parte) end
+			end
+			if not torax or not cabeza then return end
+			local sitio = sitios[p.i]
+			local s, k = torax.Size.X/0.72, cabeza.Size.X/1.24
+			local dura = if p.brote then 0.46 elseif p.jardin then 0.7 else 0.3
+			for i, d in recorte do
+				piezas[i] = C.pieza({ Transparency=1, Color=Color3.fromHex(string.format("%06X",d[6])) }, dura+0.2)
+			end
+			local salida, destino
+			local raiz = C.raiz(p.a)
+			local ancla = if p.jardin and raiz then raiz.CFrame:PointToObjectSpace(p.pos) else nil
+			local function cuadro(t)
+				if not torax.Parent or not cabeza.Parent then return end
+				local origen = torax.CFrame * CFrame.new(sitio[1]*s,(sitio[2]-1.8)*s,sitio[3]*s) * CFrame.Angles(0,math.rad(sitio[5]),0)
+				local cf, escala = origen, sitio[4]*s
+				if p.brote then
+					escala *= 0.04+0.96*t*(2-t)
+				elseif p.jardin then
+					-- La primera se desprende al girar, la segunda al volver.
+					local lado = if p.turno==0 then -1 else 1
+					local inicio = 0.23 + 0.18*p.turno
+					local f = math.clamp((t-inicio)/(0.91-inicio+0.09*p.turno),0,1)
+					if f > 0 then
+						salida = salida or origen
+						local piso = if ancla and raiz.Parent then raiz.CFrame:PointToWorldSpace(ancla) else p.pos
+						local derecha = torax.CFrame.RightVector
+						local frente = torax.CFrame.LookVector
+						local punto = piso + derecha*lado*0.62*s - frente*0.72*s
+						local fin = CFrame.lookAt(punto,punto+Vector3.new(frente.X,0,frente.Z)) * CFrame.new(0,(0.12+0.07*p.turno)*s,0)
+						fin *= CFrame.Angles(0,math.rad(-lado*12),0)*CFrame.Angles(-math.pi/2,0,0)
+						if f == 1 then destino = destino or fin end
+						local arco = math.sin(f*math.pi)
+						cf = salida:Lerp(destino or fin,f) + (Vector3.yAxis*1.9 + derecha*lado*1.18)*arco*s
+						cf *= CFrame.Angles(0,0,math.rad(lado*24*arco))
+					end
+				else
+					local despliegue = math.clamp((t-0.32)/0.68,0,1)
+					escala += (abierta*s-escala)*despliegue^2*(3-2*despliegue)
+					local b = math.clamp(t/0.74,0,1)
+					b = b*b*(3-2*b)
+					local fin = cabeza.CFrame * CFrame.new(0,-0.34*k,-1.09*k) * CFrame.Angles(math.rad(19),0,0)
+					cf = origen:Lerp(fin,b) + torax.CFrame.UpVector*(math.sin(math.pi*b)*(1-b)*1.02*s)
+				end
+				for i,d in recorte do
+					local q = piezas[i]
+					q.Size = Vector3.new(d[1],d[2],d[3])*escala
+					q.CFrame = cf*CFrame.new(0,d[5]*escala,0)
+					q.Transparency = 0
+				end
+			end
+			cuadro(0)
+			for _, parte in ocultas do parte.LocalTransparencyModifier=1 end
+			C.cuadros(dura,cuadro,function()
+				for _, parte in ocultas do if parte.Parent then parte.LocalTransparencyModifier=0 end end
+				for _, q in piezas do
+					if p.jardin then C.tween(q,0.18,{Transparency=1}) else q:Destroy() end
+				end
+			end)
+		end,
 		-- la hoja aplasta el piso y se queda un momento encima
 		aplasta = function(C, p)
 			local cf, s = p.cf, p.s
-			for _, h in { { 3.6, 5.4, 0, 0.14, VERDE }, { 5.6, 3.1, 0, 0.1, VERDE2 }, { 0.3, 5.8, 0, 0.2, NERVIO } } do
-				local q = C.pieza({ Size = Vector3.new(h[1], 0.18, h[2]) * s, Color = Color3.fromHex(string.format("%06X", h[5])), CFrame = cf * CFrame.new(h[3] * s, 0.3 + h[4] * s, 0) }, 1.5)
+			for _, h in recorte do
+				local q = C.pieza({ Size = Vector3.new(h[1],h[3],h[2])*abierta*s,
+					Color = Color3.fromHex(string.format("%06X",h[6])),
+					CFrame = cf * CFrame.new(0,0.12*s,(1.31-h[5])*abierta*s) },1.5)
 				C.tween(q, 1.4, { Transparency = 1 }, "Quint", "In")
 			end
 			C.efectos.estallido({ pos = cf.Position + Vector3.new(0, 1, 0), color = HOJAS, n = 14, fuerza = 20, tam = 0.5 * s })
 			C.efectos.polvo({ pos = cf.Position, n = 10, fuerza = 18 })
 			C.temblar(0.7, cf.Position)
 		end,
-		-- el hongo: una esponja gris de cubitos que brota capa por capa
+		-- el hongo: una esponja crema de cubitos que brota capa por capa
 		jardin = function(C, p)
-			local tonos = { Color3.fromRGB(216, 209, 190), Color3.fromRGB(190, 182, 158), Color3.fromRGB(236, 231, 216), Color3.fromRGB(168, 164, 138) }
+			local tonos = { Color3.fromRGB(216, 209, 190), Color3.fromRGB(190, 182, 158), Color3.fromRGB(240, 236, 218), Color3.fromRGB(168, 164, 138) }
 			for i = 1, 34 do
 				local a, k = i * 2.4, math.sqrt(i / 34)
-				local alto = (1 - k * k) * p.radio * 0.34 + 0.5
+				local alto = (1 - k * k) * p.radio * 0.34 + 0.5 + (i%3-1)*0.16
 				local t = p.radio * C.azar:NextNumber(0.13, 0.21)
 				local pos = p.pos + Vector3.new(math.cos(a) * k * p.radio * 0.42, alto / 2, math.sin(a) * k * p.radio * 0.42)
 				local q = C.pieza({ Size = Vector3.one * 0.1, Color = if i % 9 == 0 then HOJAS[1] else tonos[i % 4 + 1], CFrame = CFrame.new(pos.X, p.pos.Y, pos.Z) * CFrame.Angles(0, a, 0) }, p.dura + 0.6)
-				task.delay((1 - k) * 0.35, function() C.tween(q, 0.45, { Size = Vector3.new(t, alto, t), CFrame = CFrame.new(pos) * CFrame.Angles(0, a, 0) }, "Back") end)
+				task.delay(k * 0.34, function() C.tween(q, 0.45, { Size = Vector3.new(t, alto, t), CFrame = CFrame.new(pos) * CFrame.Angles(0, a, 0) }, "Back") end)
 				task.delay(p.dura, function() C.tween(q, 0.5, { Size = Vector3.one * 0.1, Position = Vector3.new(pos.X, p.pos.Y, pos.Z) }) end)
+			end
+			-- Micelio bajo entre el cultivo y el límite. El anillo usa el radio real de la zona.
+			for i = 1, 21 do
+				local a = i*2.4
+				local k = 0.48 + (i*7%13)*0.034
+				local centro = p.pos + Vector3.new(math.cos(a),0,math.sin(a))*k*p.radio
+				local ancho = 0.30 + (i%4)*0.10
+				local q = C.pieza({ Size=Vector3.one*0.06, Color=tonos[i%4+1],
+					Position=centro+Vector3.yAxis*0.10 },p.dura+0.4)
+				task.delay(0.12+k*0.33,function()
+					C.tween(q,0.25,{Size=Vector3.new(ancho,0.22,ancho)})
+				end)
+				task.delay(p.dura,function() C.tween(q,0.3,{Transparency=1}) end)
 			end
 		end,
 		-- bolita de comida (los racimos blancos que el hongo hace para ellas)
@@ -211,14 +335,7 @@ return {
 				end, function() q:Destroy() end)
 			end
 		end,
-		-- hoja que sale de su espalda y cae en el hongo
-		abona = function(C, p)
-			local r = C.raiz(p.a)
-			if not r then return end
-			local de = r.Position + Vector3.new(0, 1.5, 0)
-			local q = C.pieza({ Size = Vector3.new(1.1, 0.14, 0.9), Color = HOJAS[1], Position = de }, 0.7)
-			C.cuadros(0.4, function(k) q.CFrame = CFrame.new(de:Lerp(p.pos, k) + Vector3.new(0, math.sin(k * math.pi) * 3, 0)) * CFrame.Angles(k * 7, k * 4, 0) end, function() q:Destroy() end)
-		end,
+
 	},
 	habilidades = {
 		{ nombre = "Sombrilla de hoja", texto = "Gasta 1 hoja de su espalda y la alza 3.5 s: aguanta 55 / 85 / 130 de daño por el frente y las aliadas de atrás reciben la mitad. Al acabar (o si muerdes) la azota: 18 / 26 / 38, tapa a las enemigas, que quedan lentas y sin habilidades un momento.",
@@ -228,12 +345,13 @@ return {
 			cuando = function(A, u) return u.forma < 3 or u.mem.ultima ~= "sombrilla" or not aliadaHerida(A, u) end,
 			aviso = function(A, u)
 				u.mem.cargando, u.mem.hasta, u.mem.soltar = true, os.clock() + 0.8, nil
-				A.mostrar(u, "Hoja", true)
+				A.fxPropio(u, "traslado", { a=u.modelo, i=u.mem.hojas })
 				pintar(A, u)
 				A.sonido("morder", u, 1.5)
 			end,
 			usar = function(A, u, n)
 				local m = u.mem
+				A.mostrar(u, "Hoja", true)
 				m.cargando, m.ultima = nil, "sombrilla"
 				ponerHojas(A, u, m.hojas - CUESTA.sombrilla)
 				m.hoja, m.tragar = ({ 55, 85, 130 })[n], nil
@@ -280,13 +398,13 @@ return {
 				return ENTRE
 			end },
 		{ nombre = "Jardín de hongo", texto = "Gasta 2 hojas de su espalda y siembra un hongo 14 s. Da bolitas de comida: adentro, cada aliada herida come una y se cura 11 / 14. Las enemigas se atoran y las aplastan. Si te quedas adentro, salen más. Si traes la sombrilla alzada, la sueltas.",
-			gasta = CUESTA.jardin, espera = 1, carga = 0.7, pose = "masticar", rango = 22, -- lo que la frena son las hojas
+			gasta = CUESTA.jardin, espera = 1, carga = 0.7, pose = "sacudir", rango = 22, -- lo que la frena son las hojas
 			puede = function(_, u) return u.mem.hojas >= CUESTA.jardin end,
 			cuando = aliadaHerida,
 			aviso = function(A, u, n)
-				A.sonido("morder", u, 1.6)
+				A.sonido("poner", u, 1.6)
 				A.fx("aviso", { pos = A.frente(u, 3 * A.escala(u)), radio = ({ 0, 9, 11 })[n], dura = 0.7, color = Color3.fromRGB(150, 205, 110) })
-				A.fx("estallido", { pos = A.pos(u) + A.mira(u) * 3 * A.escala(u), color = HOJAS, n = 8, tam = 0.4, fuerza = 9 })
+				for i=0,1 do A.fxPropio(u,"traslado",{a=u.modelo,i=u.mem.hojas-i,jardin=true,turno=i, pos=A.frente(u,3*A.escala(u))}) end
 			end,
 			usar = function(A, u, n)
 				local m, radio, dura = u.mem, ({ 0, 9, 11 })[n], 14
@@ -303,10 +421,10 @@ return {
 					A.fxPropio(u, "brota", { id = b.id, pos = b.pos, dura = math.max(0.5, dura - (os.clock() - t0)) })
 				end
 				A.fxPropio(u, "jardin", { pos = pos, radio = radio, dura = dura })
-				for i = 1, CUESTA.jardin do A.fxPropio(u, "abona", { a = u.modelo, pos = pos + Vector3.new(i - 1.5, 2, 0) }) end
+
 				A.sonido("cavar", u, 0.8)
 				for _ = 1, ({ 0, 5, 7 })[n] do brotar() end
-				A.charco(u, { pos = pos, radio = radio, dura = dura, cada = 0.5, color = Color3.fromRGB(205, 198, 172), alfa = 0.45,
+				A.charco(u, { pos = pos, radio = radio, dura = dura, cada = 0.5, color = Color3.fromRGB(229, 222, 192), tipo = "anillo", alfa = 0.25,
 					enemiga = function(v)
 						A.estado(v, "lenta", 0.7, 0.3, u)
 						for i, b in bolas do
