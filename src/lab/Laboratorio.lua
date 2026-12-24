@@ -358,6 +358,12 @@ function A.recurso(u, nombre, cuanto, maximo, color)
 	u.jugador:SetAttribute("LabRecurso", if nombre then ("%s|%.2f|%.2f|%s"):format(nombre, cuanto, maximo, (color or Color3.fromRGB(255, 190, 70)):ToHex()) else nil)
 end
 
+-- cuenta regresiva junto a los botones (cuánto le queda a la sombrilla…). nombre = nil la quita
+function A.cuenta(u, nombre, segs, color)
+	if not u.jugador then return end
+	u.jugador:SetAttribute("LabCuenta", if nombre then ("%s|%.2f|%.2f|%s"):format(nombre, workspace:GetServerTimeNow() + segs, segs, (color or Color3.fromRGB(255, 190, 70)):ToHex()) else nil)
+end
+
 ---------------------------------------------------------------- daño y curación
 local medidas = {} -- [jugador] = { {cuando, cuanto}, … }
 local function medir(j, n)
@@ -1143,6 +1149,7 @@ function Lab.vestirJugador(jugador, u, forma)
 	jugador:SetAttribute("Forma", forma)
 	jugador:SetAttribute("Especie", u.especie.id)
 	jugador:SetAttribute("LabRecurso", nil)
+	jugador:SetAttribute("LabCuenta", nil)
 	for n = 1, 2 do jugador:SetAttribute("LabEspera" .. n, 0) end
 	for _, x in u.crias or {} do if A.viva(x) then x.muerta = true x.modelo:Destroy() end end
 	u.crias = nil

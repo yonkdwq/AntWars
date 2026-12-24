@@ -102,7 +102,7 @@ return {
 	end,
 	poses = poses,
 	habilidades = {
-		{ nombre = "Alzar", texto = "Muerde (14 / 20 / 28), alza a la enemiga con la cabeza y se la lleva hasta 3 s, apretándola (2 / 3 / 4 de vida por segundo); tú sigues caminando, un poco más lento. La Soldado puede con obreras y soldados; la Major, también con majors; la Supermajor, con todas. Ella puede morderte, y se zafa con 10 saltos o clics.",
+		{ nombre = "¡Al hombro!", texto = "Muerde (14 / 20 / 28), alza a la enemiga con la cabeza y se la lleva hasta 3 s, apretándola (2 / 3 / 4 de vida por segundo); tú sigues caminando, un poco más lento. La Soldado puede con obreras y soldados; la Major, también con majors; la Supermajor, con todas. Ella puede morderte, y se zafa con 10 saltos o clics.",
 			espera = ATINA, carga = 0.25, ocupa = AGUANTA + 0.6, pose = "mordisco",
 			cuando = function(A, u) return u.blanco ~= nil and u.blanco.forma <= u.forma end,
 			usar = function(A, u, n)

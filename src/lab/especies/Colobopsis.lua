@@ -186,17 +186,17 @@ return {
 					b.q.CFrame = r.CFrame * CFrame.new(b.l[1] * s * (0.5 + k * 0.6), b.l[2] * s, b.l[3] * s) * CFrame.Angles(0.3, 0.6, 0)
 				end
 			end, function() for _, b in bolsas do b.q:Destroy() end end)
-			-- hasta dónde va a llegar: un aro pegado al piso que solo ve quien la controla
+			-- hasta dónde va a llegar: cubitos sueltos en el piso, discretos, que solo ve quien la controla
 			if p.modelo ~= game:GetService("Players").LocalPlayer.Character then return end
 			local h = p.modelo:FindFirstChildOfClass("Humanoid")
 			local suelo = RaycastParams.new()
 			suelo.FilterType = Enum.RaycastFilterType.Include
 			suelo.FilterDescendantsInstances = { workspace.Mundo, workspace.Terrain }
-			local N, aro = 36, {}
-			for i = 1, N do aro[i] = C.pieza({ Size = Vector3.one * 0.1, Color = AMARILLO[1], Material = Enum.Material.Neon, Transparency = 0.15, Position = r.Position }) end
+			local N, aro = 22, {}
+			for i = 1, N do aro[i] = C.pieza({ Size = Vector3.new(0.7, 0.4, 0.7), Color = AMARILLO[1]:Lerp(if i % 2 == 0 then Color3.new() else Color3.new(1, 1, 1), 0.1), Transparency = 0.25, Position = r.Position }) end
 			C.cuadros(p.dura, function()
 				if not r.Parent or not h or h.Health <= 0 then error("ya no") end
-				local o, puntos = r.Position, {}
+				local o = r.Position
 				local bajo = workspace:Raycast(o, Vector3.new(0, -40, 0), suelo)
 				local pies = if bajo then bajo.Position.Y else o.Y - 1.6 * s
 				for i = 1, N do
@@ -204,12 +204,7 @@ return {
 					local x, z = o.X + math.cos(a) * p.radio, o.Z + math.sin(a) * p.radio
 					-- sigue rampas y escalones; si ahí hay un muro o un hoyo, se queda a la altura de los pies
 					local t = workspace:Raycast(Vector3.new(x, pies + 5, z), Vector3.new(0, -12, 0), suelo)
-					puntos[i] = Vector3.new(x, (if t then t.Position.Y else pies) + 0.3, z)
-				end
-				for i, q in aro do
-					local de, a = puntos[i], puntos[i % N + 1]
-					q.Size = Vector3.new(0.5, 0.35, (a - de).Magnitude + 0.2)
-					q.CFrame = CFrame.lookAt((de + a) / 2, a)
+					aro[i].CFrame = CFrame.new(x, (if t then t.Position.Y else pies) + 0.2, z)
 				end
 			end, function() for _, q in aro do q:Destroy() end end)
 		end,
@@ -238,7 +233,7 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "¡Reventar!", texto = "Se infla 1.5 s (corres 20 % más; si te matan antes, no explota) y truena: 45 / 60 / 80 a la que está pegada y menos a las que están lejos. Deja un charco que frena y quema poquito a las enemigas 3 / 4 / 5 s. Mientras más grande, más radio y más charco. No te mueres: quedas con 20 % de vida, lenta 2 s y sin abdomen. Cada mordida que atinas a una enemiga lo rehace un poco: con 10 vuelves a explotar.",
+		{ nombre = "¡Kabum!", texto = "Se infla 1.5 s (corres 20 % más; si te matan antes, no explota) y truena: 45 / 60 / 80 a la que está pegada y menos a las que están lejos. Deja un charco que frena y quema poquito a las enemigas 3 / 4 / 5 s. Mientras más grande, más radio y más charco. No te mueres: quedas con 20 % de vida, lenta 2 s y sin abdomen. Cada mordida que atinas a una enemiga lo rehace un poco: con 10 vuelves a explotar.",
 			espera = 9999, -- no se recarga con tiempo: la regresa rehacer()
 			cortada = 2, carga = INFLA, rango = 6,
 			puede = function(A, u)

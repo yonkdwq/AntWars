@@ -173,7 +173,7 @@ return function(Config, P)
 	end
 	local ENTRADAS = {
 		entrada(-12.3, 8, 10, -1, { cueva = true, ancho = 25 }),
-		entrada(-5.4, 16.5, 1, 0, { ancho = 18 }), entrada(5.4, 16.5, -1, 0, { ancho = 18 }), -- tronco: pegados a sus paredes, para que nadie quede entre el hongo y el tronco
+		entrada(-5.4, 16.5, 1, 0, { ancho = 31 }), entrada(5.4, 16.5, -1, 0, { ancho = 31 }), -- tronco: afuera de sus paredes, para que los hongos no estorben al entrar
 		entrada(22.5, 18.4, -4.8, 6.4, { ancho = 19 }), -- galería
 	}
 	local function colorDesvio(pos, cueva)
@@ -196,7 +196,7 @@ return function(Config, P)
 	local PULGONES = { P(13, 15, 1), P(18, 14.5, 1), P(-14, 19.5, 0), P(-6, 21.5, 0), P(-26, 13, 0), P(-6, 10.5, 0) }
 	local PULGON_TRONCO = P(0, 0, 0) -- solo hay uno: va en el vado del centro, a la misma distancia de las dos
 	local ESCARABAJOS = { P(14, 24, 0) } -- uno en cada galería
-	local ACORAZADOS = { P(0, 16.5, 0) } -- uno en cada tronco
+	local ACORAZADOS = { P(-11, 19, 0) } -- a un lado de cada tronco, sin tapar el paso
 	local TIERRA_TUNEL = { camino = { P(-7.6, 1.1), P(-17, 4.5), P(-29.7, 10), P(-34, 8.9) }, estrecho = P(-31.2, 9.7), sale = P(-35.1, 8.6) }
 	local LUCES_NEUTRALES = { P(-4.5, -3, 5), P(2, 5.5, 5), P(12, 25.5, 0) }
 	local PASOS = {

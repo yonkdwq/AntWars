@@ -702,7 +702,57 @@ RunService:BindToRenderStep("LabTemblor", Enum.RenderPriority.Camera.Value + 5, 
 end)
 
 ---------------------------------------------------------------- estados sobre la cabeza
-local ICONOS = { paralizada = "⚡", aturdida = "💫", enredada = "🕸", lenta = "🐌", veneno = "☠", acido = "🧪", sangrado = "🩸", marcada = "🎯", debil = "🥀", silenciada = "🤐", rapida = "💨", furia = "🔥", armadura = "🛡", escudo = "🔰", regenera = "💚", invisible = "👁", inmune = "✨", firme = "⛰", ardor = "♨", agarrada = "✊", puerta = "🚪", rastreada = "👃", cazando = "💨" }
+-- dibujitos de 7 x 7 cuadritos, como todo lo demás del juego. Cada letra es un color; el punto es vacío
+local PINTURA = { W = 0xF5F0E4, K = 0x2A1F1A, G = 0xA8AAB0, R = 0xE0483C, O = 0xE5883A, Y = 0xF7CF4F, V = 0x7CC24A, L = 0xD8E85A, A = 0x9AD8F0, B = 0x9A6A42, C = 0xE8D2A4, M = 0xC98AE6 }
+local ICONOS = {
+	paralizada = "...YY..,..YY...,.YYYYY.,...YY..,..YY...,.YY....,.Y.....",
+	aturdida = "...Y...,...Y...,..YYY..,YYYYYYY,..YYY..,...Y...,...Y...",
+	enredada = "WWWWWWW,W.W.W.W,WWWWWWW,W.W.W.W,WWWWWWW,W.W.W.W,WWWWWWW",
+	lenta = ".......,..BBB..,.BCCCB.,.BCBCBV,.BCCCBV,VVVVVVV,.VVVVV.",
+	veneno = "...V...,...V...,..VVV..,.VVVVV.,.VWVVV.,.VVVVV.,..VVV..",
+	acido = "..GGG..,..G.G..,..G.G..,.G...G.,.LLLLL.,GLLWLLG,GGGGGGG",
+	sangrado = "...R...,...R...,..RRR..,.RRRRR.,.RWRRR.,.RRRRR.,..RRR..",
+	marcada = "..RRR..,.R...R.,R..R..R,R.RRR.R,R..R..R,.R...R.,..RRR..",
+	debil = "..MMM..,..MMM..,..MMM..,MMMMMMM,.MMMMM.,..MMM..,...M...",
+	silenciada = "RR...RR,RRR.RRR,.RRRRR.,..RRR..,.RRRRR.,RRR.RRR,RR...RR",
+	rapida = "A..A...,AA.AA..,.AA.AA.,..AA.AA,.AA.AA.,AA.AA..,A..A...",
+	cazando = "O..O...,OO.OO..,.OO.OO.,..OO.OO,.OO.OO.,OO.OO..,O..O...",
+	furia = "...O...,..OO...,..OOO.O,.OOYOOO,.OYYYOO,.OYWYO.,..OOO..",
+	ardor = "...R...,..RR...,..RRR.R,.RROROR,.ROOORR,.ROYOR.,..RRR..",
+	armadura = "GGGGGGG,GWWGGGG,GWGGGGG,GGGGGGG,.GGGGG.,..GGG..,...G...",
+	escudo = "AAAAAAA,AWWAAAA,AWAAAAA,AAAAAAA,.AAAAA.,..AAA..,...A...",
+	inmune = "YYYYYYY,YWWYYYY,YWYYYYY,YYYYYYY,.YYYYY.,..YYY..,...Y...",
+	regenera = "..VVV..,..VVV..,VVVVVVV,VVVVVVV,VVVVVVV,..VVV..,..VVV..",
+	invisible = ".......,..WWW..,.WKKKW.,WWKWKWW,.WKKKW.,..WWW..,.......",
+	firme = "...G...,..GWG..,..GGG..,.GGGGG.,.GGGGG.,GGGGGGG,GGGGGGG",
+	agarrada = "BB...BB,B.....B,B.....B,BB...BB,.BB.BB.,..B.B..,.......",
+	puerta = "BBBBBBB,BCCCCCB,BCBBBCB,BCBCBYB,BCBBBCB,BCCCCCB,BBBBBBB",
+	rastreada = "..MMM..,.M...M.,M..M..M,M.MMM.M,M..M..M,.M...M.,..MMM..",
+}
+local PUNTO = 3 -- pixeles por cuadrito
+local moldes = {}
+local function icono(nombre)
+	if not moldes[nombre] then
+		local f = Instance.new("Frame")
+		f.Name, f.Size, f.BackgroundColor3, f.BackgroundTransparency, f.BorderSizePixel = nombre, UDim2.fromOffset(PUNTO * 9, PUNTO * 9), Color3.fromRGB(28, 23, 20), 0.3, 0
+		for y, fila in ICONOS[nombre]:split(",") do
+			local x = 1
+			while x <= 7 do
+				local c, n = fila:sub(x, x), 1
+				while x + n <= 7 and fila:sub(x + n, x + n) == c do n += 1 end
+				if c ~= "." then -- los seguidos del mismo color van en un solo cuadro
+					local q = Instance.new("Frame")
+					q.BorderSizePixel, q.BackgroundColor3 = 0, hex(PINTURA[c])
+					q.Position, q.Size = UDim2.fromOffset(x * PUNTO, y * PUNTO), UDim2.fromOffset(n * PUNTO, PUNTO)
+					q.Parent = f
+				end
+				x += n
+			end
+		end
+		moldes[nombre] = f
+	end
+	return moldes[nombre]:Clone()
+end
 local TINTES = { ardor = Color3.fromRGB(255, 95, 45), veneno = Color3.fromRGB(140, 220, 70), acido = Color3.fromRGB(230, 220, 70), sangrado = Color3.fromRGB(200, 30, 35), furia = Color3.fromRGB(255, 120, 40), regenera = Color3.fromRGB(110, 240, 120), rapida = Color3.fromRGB(190, 235, 255), cazando = Color3.fromRGB(226, 190, 130) }
 local letras = {}
 task.spawn(function()
@@ -714,7 +764,7 @@ task.spawn(function()
 			if not e or not r or not m:IsDescendantOf(workspace) then continue end
 			local t = ""
 			for n in e:gmatch("[^,]+") do
-				t ..= ICONOS[n] or ""
+				if ICONOS[n] then t ..= n .. "," end
 				if TINTES[n] and azar:NextNumber() < 0.5 and piezas < 350 then
 					local s = m:GetAttribute("Escala") or 1
 					local q = C.pieza({ Size = Vector3.one * 0.35 * math.sqrt(s), Color = TINTES[n], Position = r.Position + Vector3.new(azar:NextNumber(-1.3, 1.3), azar:NextNumber(0, 1), azar:NextNumber(-1.5, 2)) * s, Material = Enum.Material.Neon })
@@ -729,9 +779,9 @@ task.spawn(function()
 			end
 			if not b or not b.Parent then
 				b = Instance.new("BillboardGui")
-				b.Name, b.Size, b.AlwaysOnTop, b.LightInfluence, b.MaxDistance = "Estados", UDim2.fromOffset(150, 24), true, 0, 110
-				local l = Instance.new("TextLabel")
-				l.Name, l.Size, l.BackgroundTransparency, l.TextSize, l.TextColor3, l.Font = "L", UDim2.fromScale(1, 1), 1, 18, BLANCO, Enum.Font.GothamBold
+				b.Name, b.Size, b.AlwaysOnTop, b.LightInfluence, b.MaxDistance = "Estados", UDim2.fromOffset(180, PUNTO * 9), true, 0, 110
+				local l = Instance.new("UIListLayout")
+				l.FillDirection, l.HorizontalAlignment, l.Padding, l.SortOrder = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center, UDim.new(0, 3), Enum.SortOrder.Name
 				l.Parent = b
 				b.Parent = m
 				letras[m] = b
@@ -739,7 +789,11 @@ task.spawn(function()
 			b.Adornee = r
 			b.StudsOffsetWorldSpace = Vector3.new(0, 2 * (m:GetAttribute("Escala") or 1) + 2.4, 0)
 			b.MaxDistance = if e:find("rastreada") then 400 else 110 -- a la presa la tienen que encontrar las que vienen de lejos
-			b.L.Text = t
+			if b:GetAttribute("Lleva") ~= t then -- solo se vuelve a armar si cambió algo
+				b:SetAttribute("Lleva", t)
+				for _, x in b:GetChildren() do if x:IsA("Frame") then x:Destroy() end end
+				for n in t:gmatch("[^,]+") do icono(n).Parent = b end
+			end
 		end
 		for m in letras do if not m.Parent then letras[m] = nil end end
 	end
@@ -961,7 +1015,7 @@ local function detalle(id)
 	end
 	if e.pasiva then parrafo("PASIVA  ·  " .. e.pasiva.nombre .. "\n" .. e.pasiva.texto, { TextSize = 14 }) end
 	for i, h in e.habilidades or {} do
-		parrafo(("%s  ·  %s   (%s, desde %s)\n%s"):format(teclas[i], h.nombre:upper(), if h.gasta then `gasta {h.gasta}` elseif (h.espera or 6) > 900 then "se recarga mordiendo" else `{h.espera or 6} s`, BASE[h.desde or i + 1].nombre, h.texto), { TextSize = 14, TextColor3 = if i == 1 then Color3.fromRGB(215, 235, 255) else Color3.fromRGB(255, 215, 190) })
+		parrafo(("%s  ·  %s   (%s, desde %s)\n%s"):format(teclas[i], h.nombre:upper(), if h.gasta then `gasta {if type(h.gasta) == "table" then table.concat(h.gasta, " / ") else h.gasta}` elseif (h.espera or 6) > 900 then "se recarga mordiendo" else `{h.espera or 6} s`, BASE[h.desde or i + 1].nombre, h.texto), { TextSize = 14, TextColor3 = if i == 1 then Color3.fromRGB(215, 235, 255) else Color3.fromRGB(255, 215, 190) })
 	end
 	if e.real then parrafo("EN LA VIDA REAL\n" .. e.real, { TextSize = 13, TextColor3 = Color3.fromRGB(190, 215, 175) }) end
 	parrafo("TUS VOTOS (tócalo y copia con Ctrl+A, Ctrl+C)", { TextSize = 12, TextColor3 = Color3.fromRGB(170, 160, 150) })
@@ -1018,9 +1072,10 @@ task.spawn(function()
 				local falta = (yo:GetAttribute("LabEspera" .. n) or 0) - workspace:GetServerTimeNow()
 				local otra = h.repite and yo.Character and table.find((yo.Character:GetAttribute("Estados") or ""):split(","), h.repite.estado) ~= nil -- en uso: el botón hace otra cosa
 				if otra then falta = 0 end
-				local queda = h.gasta and tonumber((yo:GetAttribute("LabRecurso") or ""):match("|(.-)|"))
-				local lista = forma >= desde and falta <= 0 and not (queda and queda < h.gasta) -- sin hojas se ve apagado
-				x.t.Text = if otra then h.repite.texto .. (if tactil then "" else "\n[" .. teclas[n] .. "]") elseif forma < desde then h.nombre .. "\n🔒 " .. BASE[desde].nombre elseif falta > 900 then "MUERDE PARA\nRECARGAR" elseif falta > 0 then ("%.0f"):format(math.ceil(falta)) else h.nombre .. (if tactil then "" else "\n[" .. teclas[n] .. "]")
+				local gasta = if type(h.gasta) == "table" then h.gasta[math.max(1, forma - 1)] else h.gasta
+				local queda = gasta and tonumber((yo:GetAttribute("LabRecurso") or ""):match("|(.-)|"))
+				local lista = forma >= desde and falta <= 0 and not (queda and queda < gasta) -- sin hojas se ve apagado
+				x.t.Text = if otra then h.repite.texto .. (if tactil then "" else "\n[" .. teclas[n] .. "]") elseif forma < desde then h.nombre .. "\ndesde " .. BASE[desde].nombre elseif falta > 900 then "MUERDE PARA\nRECARGAR" elseif falta > 0 then ("%.0f"):format(math.ceil(falta)) else h.nombre .. (if tactil then "" else "\n[" .. teclas[n] .. "]")
 				x.t.TextSize = if falta > 0 and falta <= 900 and forma >= desde then 26 else 12
 				x.b.BackgroundColor3 = colorRol(e.rol)
 				x.b.BackgroundTransparency = if lista then 0.1 else 0.6
@@ -1048,7 +1103,16 @@ task.spawn(function()
 		rivalTexto.Text = "Rival: " .. (if re then re.nombre else "")
 		dano.Text = yo:GetAttribute("LabDano") or ""
 		local rec = yo:GetAttribute("LabRecurso")
-		recurso.Visible = rec ~= nil
+		-- mientras corre una cuenta regresiva (la sombrilla), esa barra la enseña
+		local que, fin, dura, tinte = (yo:GetAttribute("LabCuenta") or ""):match("^(.-)|(.-)|(.-)|(.-)$")
+		local resta = if que then tonumber(fin) - workspace:GetServerTimeNow() else 0
+		recurso.Visible = rec ~= nil or resta > 0
+		if resta > 0 then
+			recursoBarra.Size = UDim2.fromScale(math.clamp(resta / tonumber(dura), 0, 1), 1)
+			recursoBarra.BackgroundColor3 = Color3.fromHex(tinte)
+			recursoTexto.Text = ("%s: %.1f s"):format(que, resta)
+			continue
+		end
 		if rec then
 			local n, c, m, col = rec:match("^(.-)|(.-)|(.-)|(.-)$")
 			c, m = tonumber(c) or 0, tonumber(m) or 1

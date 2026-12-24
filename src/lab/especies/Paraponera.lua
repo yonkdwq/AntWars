@@ -4,7 +4,7 @@ local PELO, UNA, OJO, BRILLO = 0xC9A06A, 0x8E5A38, 0x080709, 0x7E7470
 
 local DOLOR = Color3.fromRGB(235, 70, 45)
 -- por forma: Soldado, Major, Supermajor
-local CARGA, AGUANTA = 1.5, 2 -- segundos para llenar la carga, y los que la puede sostener llena
+local CARGA, AGUANTA = 1.5, 4 -- segundos para llenar la carga, y los que la puede sostener llena
 local FRENO = 0.55 -- velocidad que pierde mientras carga
 local MORDIDA = { { 16, 34 }, { 22, 46 }, { 30, 62 } } -- soltando luego luego, y casi llena
 local PIQUETE, PUNZADA, CADA = { 34, 46, 62 }, { 12, 14, 16 }, 1.1 -- golpe a carga máxima; cada punzada y segundos entre ellas
@@ -118,7 +118,8 @@ return {
 			cuadro(0.38,-0.12,0.19,-3,5,16,-4,-5,0,0,0),
 			cuadro(1.18,0.29,0.45,6,4,39,0,4,6,0,0),
 			lista(1.5), cuadro(1.79,0.64,0.56,11,6,53,2,7,9,0,0),
-			lista(2.15),cuadro(2.67,0.64,0.56,11,6,53,2,7,9,0,0),lista(3.5)},
+			lista(2.15),cuadro(2.67,0.64,0.56,11,6,53,2,7,9,0,0),lista(3.2),
+			cuadro(3.72,0.64,0.56,11,6,53,2,7,9,0,0),lista(4.25),cuadro(4.77,0.64,0.56,11,6,53,2,7,9,0,0),lista(5.5)},
 		bala = {suave=true, entra=0.025, lista(0),
 			cuadro(0.058,2.15,0.11,18,-10,34,48,39,48,0,0),
 			cuadro(0.12,1.38,-1.08,18,-32,0,84,54,31,24,1.5),
@@ -166,7 +167,7 @@ return {
 	},
 
 	habilidades = {
-		{ nombre = "Mandíbula cargada", texto = "Mantén el botón: abre la mandíbula mientras caminas lento, y al soltar muerde más fuerte (de 16 / 22 / 30 a 34 / 46 / 62). A carga máxima (1.5 s, brilla) también clava el aguijón: 34 / 46 / 62 y 1 / 2 / 3 punzadas de dolor. Aguanta llena 2 s; si no la sueltas, se le pasa.",
+		{ nombre = "Tiro de bala", texto = "Mantén el botón: abre la mandíbula mientras caminas lento, y al soltar muerde más fuerte (de 16 / 22 / 30 a 34 / 46 / 62). A carga máxima (1.5 s, brilla) también clava el aguijón: 34 / 46 / 62 y 1 / 2 / 3 punzadas de dolor. Aguanta llena 4 s; si no la sueltas, se le pasa.",
 			espera = ESPERA, carga = 0, ocupa = CARGA + AGUANTA + 0.5, mantener = true, rango = 9,
 			usar = function(A, u, n)
 				local t0, llena = os.clock(), false

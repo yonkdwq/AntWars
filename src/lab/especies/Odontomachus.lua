@@ -164,7 +164,7 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "Brinco de mandíbula", texto = "Un brinco hacia donde miras, con las pinzas abiertas. Si encuentra a una enemiga, se cierran: 28 / 38 / 50 y la avienta (solo a una). Recarga 9 s si atina y 7 s si falla. La Supermajor hace 25 más si la estrella contra un muro.",
+		{ nombre = "Quijada resorte", texto = "Un brinco hacia donde miras, con las pinzas abiertas. Si encuentra a una enemiga, se cierran: 28 / 38 / 50 y la avienta (solo a una). Recarga 9 s si atina y 7 s si falla. La Supermajor hace 25 más si la estrella contra un muro.",
 			espera = ATINA, carga = 0.12, ocupa = 1.15, mueve = true, pose = "brinco", rango = 34,
 			aviso = function(A, u) A.sonido("aguijon", u, 0.6) end,
 			usar = function(A, u, n)

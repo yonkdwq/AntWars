@@ -239,7 +239,7 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "Puerta viva", texto = "Cierra el paso con el plato de la cabeza hasta 6 / 8 / 10 s y avanza muy lento. Pica otra vez para abrir antes. De frente no le entra nada, pero el plato se agrieta y se rompe al parar 180 / 290 / 400 de daño. Por atrás y por los lados le duele 25 % más. No muerde mientras tapa.",
+		{ nombre = "Muro vivo", texto = "Cierra el paso con el plato de la cabeza hasta 6 / 8 / 10 s y avanza muy lento. Pica otra vez para abrir antes. De frente no le entra nada, pero el plato se agrieta y se rompe al parar 180 / 290 / 400 de daño. Por atrás y por los lados le duele 25 % más. No muerde mientras tapa.",
 			espera = ESPERA, carga = 0.3, ocupa = 10.5, repite = { estado = "puerta", texto = "ABRIR" }, pose = "cerrar", rango = 10,
 			cuando = function(A, u) return not A.tiene(u, "puerta") and u.blanco ~= nil and (u.blanco.jugador ~= nil or u.blanco.blanco == u) end,
 			aviso = function(A, u) A.sonido("cavar", u, 0.7) end,

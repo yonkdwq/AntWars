@@ -4,6 +4,7 @@ local BRILLO, NOCHE = 0xAD5127, 0x1E1211
 -- el cabezazo, por forma: Soldado, Major, Supermajor
 local DANO, EMPUJE = { 32, 45, 60 }, { 30, 36, 42 }
 local AVANCE, TARDA = 7, 0.26 -- lo que se lanza (por escala: 7 = casi 2 cuerpos) y en cuántos segundos
+local IMPULSO, RAPIDEZ = 1, 0.2 -- si atina: segundos y cuánto más rápido corre
 local ATURDE = 1.5 -- segundos clavada de cabeza si no le da a nadie
 local CAE, LEVANTA = 0.14, 0.42 -- de esos: lo que tarda en irse de boca, y en volver a caer de patas
 
@@ -281,11 +282,11 @@ return {
 			if not r then return end
 			local s = p.modelo:GetAttribute("Escala") or 1
 			C.sonido("morder", r.Position, 0.55 + 0.12 * p.n)
-			C.efectos.estallido({ pos = r.Position + Vector3.new(0, s, 0), n = 5, tam = 0.28 * s, fuerza = 12, dura = 0.45, color = { Color3.fromRGB(230, 205, 160), Color3.fromRGB(60, 40, 30) } })
+			C.efectos.estallido({ pos = r.Position + Vector3.new(0, s, 0), n = 5, tam = 0.28 * s, fuerza = 12, dura = 0.45, color = { Color3.fromRGB(120, 86, 58), Color3.fromRGB(60, 40, 30) } })
 			local rayas = {}
 			local z0 = ({ -0.5, 0.35, 1.9 })[p.n] or 0
 			for i = 1, 4 do
-				rayas[i] = { q = C.pieza({ Size = Vector3.new(0.13, 0.1, 0.62) * s, Color = Color3.fromRGB(250, 225, 175), Material = Enum.Material.Neon }), cf = CFrame.new(((i - 2.5) * 0.42) * s, (1.05 + (i % 2) * 0.05) * s, (z0 + (i % 2) * 0.24) * s) * CFrame.Angles(0, if i % 2 == 0 then 0.9 else 2.2, 0) }
+				rayas[i] = { q = C.pieza({ Size = Vector3.new(0.13, 0.1, 0.62) * s, Color = Color3.fromRGB(34, 22, 17) }), cf = CFrame.new(((i - 2.5) * 0.42) * s, (1.05 + (i % 2) * 0.05) * s, (z0 + (i % 2) * 0.24) * s) * CFrame.Angles(0, if i % 2 == 0 then 0.9 else 2.2, 0) }
 			end
 			C.cuadros(4.8, function(k)
 				local rr = C.raiz(p.modelo)
@@ -333,20 +334,27 @@ return {
 				end
 			end, function() for _, gui in estrellas do gui:Destroy() end end)
 		end,
-		-- rajadas en el piso donde cayó la cabeza
+		-- donde cayó la cabeza: un hoyito oscuro con terrones levantados alrededor
 		rajada = function(C, p)
-			for i = 1, 9 do
-				local a = i / 9 * math.pi * 2 + C.azar:NextNumber(-0.2, 0.2)
-				local largo = p.radio * C.azar:NextNumber(0.55, 0.95)
-				local en = CFrame.new(p.pos + Vector3.new(0, 0.08, 0)) * CFrame.Angles(0, a, 0)
-				local q = C.pieza({ Size = Vector3.new(0.5, 0.08, 0.3), Color = Color3.fromRGB(52, 40, 28), CFrame = en * CFrame.new(0, 0, -0.5) }, 2.4)
-				C.tween(q, 0.14, { Size = Vector3.new(0.34, 0.08, largo), CFrame = en * CFrame.new(0, 0, -largo / 2) })
+			local r = p.radio
+			for i = 1, 5 do -- fondo del hoyo, disparejo
+				local a = i * 1.26
+				local lado = r * C.azar:NextNumber(0.5, 0.75)
+				local q = C.pieza({ Size = Vector3.new(lado, 0.1, lado), Color = Color3.fromRGB(58, 42, 30):Lerp(Color3.new(), i % 2 * 0.15), CFrame = CFrame.new(p.pos + Vector3.new(math.cos(a) * r * 0.28, 0.04 + i * 0.012, math.sin(a) * r * 0.28)) }, 2.4)
 				task.delay(1.6, function() C.tween(q, 0.7, { Transparency = 1 }) end)
+			end
+			for i = 1, 13 do
+				local a = i / 13 * math.pi * 2 + C.azar:NextNumber(-0.15, 0.15)
+				local lado = r * C.azar:NextNumber(0.2, 0.36)
+				local cf = CFrame.new(p.pos + Vector3.new(math.cos(a) * r * 0.78, 0, math.sin(a) * r * 0.78)) * CFrame.Angles(C.azar:NextNumber(-0.4, 0.4), a, C.azar:NextNumber(-0.4, 0.4))
+				local q = C.pieza({ Size = Vector3.one * lado, Color = Color3.fromRGB(112, 84, 58):Lerp(Color3.fromRGB(78, 58, 40), C.azar:NextNumber()), CFrame = cf - Vector3.new(0, lado, 0) }, 2.4)
+				C.tween(q, 0.16, { CFrame = cf + Vector3.new(0, lado * 0.15, 0) }, "Back")
+				task.delay(1.7, function() C.tween(q, 0.6, { CFrame = cf - Vector3.new(0, lado, 0) }) end)
 			end
 		end,
 	},
 	habilidades = {
-		{ nombre = "Cabezazo", texto = "Se lanza al frente con la cabeza: 32 / 45 / 60 a la primera que tope, y la avienta. Si no le da a nadie, se queda clavada de cabeza y aturdida 1.5 s.",
+		{ nombre = "Cabeza ariete", texto = "Se lanza al frente con la cabeza: 32 / 45 / 60 a la primera que tope, y la avienta; si atinas, corres 20 % más por 1 s. Si no le da a nadie, se queda clavada de cabeza y aturdida 1.5 s.",
 			espera = 6, carga = 0.22, ocupa = 1.6, mueve = true, rango = 13, -- más que su mordida: si no, la rival grande se paraba a morder y nunca se lanzaba
 			aviso = function(A, u, n)
 				A.pose(u, "cabezazo" .. n)
@@ -374,6 +382,7 @@ return {
 					A.sonido("golpe", u, 0.5)
 					A.danar(u, presa, DANO[n], "CABEZAZO", { empuje = 0 })
 					A.aventar(u, presa, dir, EMPUJE[n], 14)
+					A.estado(u, "rapida", IMPULSO, RAPIDEZ, u)
 					return
 				end
 				local serie = u.serie

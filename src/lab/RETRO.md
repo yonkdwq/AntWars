@@ -72,6 +72,21 @@ Números tentativos, sacados de una simulación; falta jugarlos. Para moverlos: 
 | Drácula (Mystrium) | Decente | Sin cambios pedidos |
 | Trampa diminuta (Strumigenys) | Decente | Solo entendió "Levantar y picar"; la otra no. Duda porque ya hay muchas que agarran |
 
+## Retro después de jugar (23 dic, 21:28)
+
+Pedido por yona. Los números marcados con * son tentativos nuestros.
+
+- Atta: carga 1 / 2 / 3 hojas (Soldado / Major / Supermajor), huerto cuesta 1 / 2 / 2*, cuenta regresiva de la sombrilla, hueco de la nuca más chico sin taparlo.
+- Rivales: mismo naranja, contorno más tenue; se aviva solo la que ya tienes al alcance. Pantalla roja gradual desde 60 % de vida* con todas.
+- Explosiva: el círculo vuelve a ser de cubitos sueltos. Legionaria: el rastro dura 6 s*. Bala: aguanta llena 4 s*, mismo daño.
+- Formica: quema 2 / 2.5 / 3 s, mismo daño por segundo. Espinosa: un poco más de lomo.
+- Pheidole: si atina corre 20 % más por 1 s; si falla deja un hoyito con terrones (antes un asterisco); las grietas en la presa ya no son blancas.
+- Tejedora: la seda son cubitos que llegan girando y se aprietan.
+- Saltar no avanza más rápido que caminar.
+- Nombres nuevos de habilidades y dibujitos de 7 x 7 cuadritos en lugar de emojis.
+- Mapas: raíces y hojas enrolladas chocan completas, piezas que flotaban o parpadeaban, escarabajos fuera del agua y del centro.
+- Todavía NO: hormigas muertas de adorno, mapas más abiertos, entradas de la araña, fondos, rayo de sol y agua.
+
 ## Teclas (23 dic)
 
 Pedido por yona: morder con clic o Q, habilidad con E, la segunda con F, zafarse de la Camponotus saltando.

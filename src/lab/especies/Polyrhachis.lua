@@ -28,8 +28,9 @@ local function variante(i)
 	local f=({0.82,0.96,1.06,1.15})[i]
 	local T,H="Torax","Cabeza"
 	caja(T,1.02*a,0.78,1.72,0,1.85,0,NEGRO)
-	caja(T,1.18*a,0.34,1.22,0,2.11,-0.11,CARBON)
-	caja(T,0.72*a,0.12,0.94,0,2.29,-0.16,ORO3)
+	caja(T,1.26*a,0.54,1.34,0,2.15,-0.06,CARBON)
+	caja(T,0.94*a,0.18,1.06,0,2.48,-0.08,CARBON)
+	caja(T,0.7*a,0.12,0.82,0,2.6,-0.1,ORO3)
 	caja(T,0.51,0.44,0.58,0,1.83,-0.98,CARBON)
 	caja(T,0.33,0.32,0.85,0,1.68,1.16,NEGRO)
 	caja(T,0.58*a,0.56,0.27,0,1.84,1.19,PARDO)
@@ -136,7 +137,7 @@ return {
 	-- las patas se esconden dentro de la bola: que nunca se queden así
 	alMorir = function(A, u) patas(A,u,true) end,
 	habilidades = {
-		{ nombre = "Bola de espinas", texto = "Se hace bola y rueda 4.5 s; tú la guías. Arranca despacio y agarra vuelo en 1.2 s. Arrolla enemigas sin frenarse (16 / 22 / 30, una vez a cada una), atraviesa aliadas y solo la paran los muros. No muerde mientras rueda. La Supermajor empuja más, pero gira peor.",
+		{ nombre = "Rueda de púas", texto = "Se hace bola y rueda 4.5 s; tú la guías. Arranca despacio y agarra vuelo en 1.2 s. Arrolla enemigas sin frenarse (16 / 22 / 30, una vez a cada una), atraviesa aliadas y solo la paran los muros. No muerde mientras rueda. La Supermajor empuja más, pero gira peor.",
 			espera = 8, carga = 0.35, ocupa = DURA + 0.5, mueve = true, pose = "hacerseBola", rango = 26,
 			cuando = function(A, u) return u.blanco ~= nil and (A.pos(u.blanco) - A.pos(u)).Magnitude > 6 end,
 			aviso = function(A, u)

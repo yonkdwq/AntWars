@@ -110,8 +110,8 @@ return function(Config, P)
 						local musgo = math.cos(ang) > 0.5 and azar:NextNumber() < 0.65
 						-- un poco disparejas, para que dos caras no queden en el mismo plano
 						local grueso = 2.7 + azar:NextNumber(0, 0.6)
-						pon(Vector3.new(6.7, grueso, s1 - s0), marco, if musgo then MUSGO else CORTEZA[q % 3 + 1], true)
-						pon(Vector3.new(6.3, 1.1, s1 - s0 - 0.3), marco * CFrame.new(0, -1.8, 0), MADERA[q % 3 + 1], false)
+						pon(Vector3.new(6.7, grueso, s1 - s0 - q % 3 * 0.24), marco, if musgo then MUSGO else CORTEZA[q % 3 + 1], true)
+						pon(Vector3.new(6.3, 1.1, s1 - s0 - 0.9 - q % 3 * 0.24), marco * CFrame.new(0, -1.8, 0), MADERA[q % 3 + 1], false)
 					end
 					inicio = nil
 				end
@@ -126,7 +126,7 @@ return function(Config, P)
 			for n = 1, 7 do pon(Vector3.new(9.4, 0.8, 1), marco * CFrame.new(0, 1.1, -l * n / 8), MUSGO, false) end
 		end
 
-		-- RAÍCES: arcos por encima del paso. Solo las patas chocan, para que la cámara no brinque al pasar
+		-- RAÍCES: arcos por encima del paso. Chocan completos
 		local tramos, total = {}, 0
 		for n = 1, #RAICES - 1 do
 			local p, q = RAICES[n], RAICES[n + 1]
@@ -148,7 +148,7 @@ return function(Config, P)
 				local t = math.pi * m / 8
 				local pu, pv = u + nu * math.cos(t) * 4.3, v + nv * math.cos(t) * 4.3
 				local punto = en(pu, pv, math.sin(t) * alto - 1.5 + (if m % 8 == 0 then piso(pu, pv) else 0))
-				if ant then viga(ant, punto, 3.8 - m * 0.15, if j % 2 == 0 then RAIZ else RAIZ2, m == 1 or m == 8) end
+				if ant then viga(ant, punto, 3.8 - m * 0.15, if j % 2 == 0 then RAIZ else RAIZ2, true) end
 				ant = punto
 			end
 			-- y sigue pegada al piso hasta la orilla, hacia su árbol
@@ -162,7 +162,7 @@ return function(Config, P)
 			end
 			for x, off in { -1.6, 1.4 } do -- raicitas que unen un arco con otro
 				local c = en(u + dv * off, v - du * off, 14.5 + j % 2 * 1.5)
-				if antes[x] then viga(antes[x], c, 1.5, RAIZ2, false) end
+				if antes[x] then viga(antes[x], c, 1.5, RAIZ2, true) end
 				antes[x] = c
 			end
 		end
@@ -177,7 +177,7 @@ return function(Config, P)
 			local y = math.cos(ang) * 15 + 1.2
 			for t = 0, 1 do
 				local s = (l - corto * 2) / 2
-				pon(Vector3.new(6.9, (if q == 6 then 1.5 else 0.9) + q % 2 * 0.12, s), hoja * CFrame.new(-math.sin(ang) * 24.6, y, -(corto + s * (t + 0.5))) * CFrame.Angles(0, 0, giro), SECA[(q + t) % 3 + 1], ang > 0.6)
+				pon(Vector3.new(6.9, (if q == 6 then 1.5 else 0.9) + q % 2 * 0.12, s), hoja * CFrame.new(-math.sin(ang) * 24.6, y, -(corto + s * (t + 0.5))) * CFrame.Angles(0, 0, giro), SECA[(q + t) % 3 + 1], true)
 			end
 		end
 		return lista
@@ -236,7 +236,7 @@ return function(Config, P)
 		PULGONES = { P(-20, -14.2, 0), P(-23, 14.5, 0), P(-11, 18.4, 0), P(-31.5, -8, 0), P(-9, -17, 0), P(-31, 10, 0) },
 		PULGON_TRONCO = P(-10, 0, 0),
 		ESCARABAJOS = { P(-12.8, 12.7, 0) }, -- uno bajo cada hoja
-		ACORAZADOS = { P(-10, -0.2, 0) }, -- uno en cada mitad del tronco
+		ACORAZADOS = { P(-14.5, -13.5, 0) }, -- a un lado, lejos del tronco
 		LUCES_NEUTRALES = { P(-4.5, 3, 5), P(2, 5.5, 5) },
 		FRENTE_NIDO = P(-21, 0.6),
 		-- las bots se reparten para que nadie tape el centro

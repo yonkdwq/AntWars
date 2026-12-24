@@ -6,7 +6,7 @@ local ACIDO = { Color3.fromRGB(233, 240, 106), Color3.fromRGB(243, 247, 160) }
 local ALCANCE, VELOCIDAD = 54, 95
 local DANO, GROSOR = { 36, 48, 62 }, { 1.1, 1.5, 2 }
 local ESPERA, FRENO = 3.5, 0.35 -- segundos entre chorros, y velocidad que pierde al disparar
-local QUEMA, QUEMA_DURA = 3, 2 -- vida por segundo y segundos
+local QUEMA, QUEMA_DURA = 3, { 2, 2.5, 3 } -- vida por segundo, y segundos según la forma
 
 -- punta del abdomen cuando está de pie: abajo, entre las patas
 local function boca(A, u)
@@ -139,7 +139,7 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "Chorro de ácido", texto = "Se para y tira un chorro recto hacia donde mira, hasta 54 pasos: 36 / 48 / 62 a la primera que toque, y quema 2 s. No pasa muros. Al crecer sale más grueso, no más lejos. Muerde flojo y aguanta poco: que no se te acerquen.",
+		{ nombre = "Rayo ácido", texto = "Se para y tira un chorro recto hacia donde mira, hasta 54 pasos: 36 / 48 / 62 a la primera que toque, y quema 2 / 2.5 / 3 s. No pasa muros. Al crecer pega más, quema más tiempo y sale más grueso, pero no llega más lejos. Muerde flojo y aguanta poco: que no se te acerquen.",
 			espera = ESPERA, carga = 0.45, pose = "chorro", rango = 44,
 			aviso = function(A, u)
 				A.estado(u, "pesada", 0.7, FRENO, u) -- más lenta, pero puede seguir caminando y girar para apuntar
@@ -155,7 +155,7 @@ return {
 						A.fx("estallido", { pos = pos, color = ACIDO, n = 8, fuerza = 14, tam = 0.37 })
 						A.sonido("herida", pos, 1.6)
 						A.danar(u, v, DANO[n], "ÁCIDO", { empuje = 0 })
-						A.estado(v, "acido", QUEMA_DURA, QUEMA, u)
+						A.estado(v, "acido", QUEMA_DURA[n], QUEMA, u)
 					end,
 					alCaer = function(pos) A.fx("estallido", { pos = pos, color = ACIDO, n = 5, fuerza = 11, tam = 0.3 }) end })
 			end },

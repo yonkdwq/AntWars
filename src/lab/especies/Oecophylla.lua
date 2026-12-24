@@ -98,7 +98,6 @@ local nudos={
 	{"PataI2",-2.1,0},{"PataD2",2.1,0},
 	{"PataI3",-1.9,1.35},{"PataD3",1.9,1.35},
 }
-local cruces={{1,4},{2,3},{3,6},{4,5},{3,7},{7,8},{8,9},{9,10},{10,4},{4,11},{11,12},{12,13},{13,14},{14,3}}
 local tiros = setmetatable({}, {__mode="k"})
 local function hilo(C,dura)
 	return C.pieza({Size=Vector3.one*0.05,Color=SEDA,Transparency=1},dura)
@@ -137,7 +136,7 @@ return {
 		},
 	},
 	habilidades = {
-		{ nombre = "Seda", texto = "Mueve la larva de lado a lado, se alza y dispara un hilo recto, de alcance medio: 14 / 20 / 28, y deja a la primera que toque caminando a la mitad de velocidad por 2 / 2.5 / 3 s. No la paraliza: puede moverse, morder y usar su habilidad.",
+		{ nombre = "Lazo de seda", texto = "Mueve la larva de lado a lado, se alza y dispara un hilo recto, de alcance medio: 14 / 20 / 28, y deja a la primera que toque caminando a la mitad de velocidad por 2 / 2.5 / 3 s. No la paraliza: puede moverse, morder y usar su habilidad.",
 			espera = 8, carga = 0.45, pose = "tejer", rango = 33,
 			aviso = function(A, u)
 				A.sonido("alas", u, 1.4)
@@ -212,7 +211,7 @@ return {
 			local r=C.raiz(modelo)
 			if not r then return end
 			local s=modelo:GetAttribute("Escala") or 1
-			local patas, hilos = {}, {}
+			local patas, cubos = {}, {}
 			local anteriores=redes[modelo]
 			if anteriores then anteriores() end
 			-- Segundo tramo de cada pata. Su orientación sigue la zancada.
@@ -238,7 +237,7 @@ return {
 				end
 				return r.CFrame*Vector3.new(v[2]*s,-0.76*s,v[3]*s)
 			end
-			-- Dos pasadas cruzadas, ajustadas al tórax de la víctima.
+			-- Dos vueltas de cubitos, ajustadas al tórax de la víctima.
 			local marco = torax or r
 			local alto, ancho, bajo = 0.39*s, 0.43*s, -0.28*s
 			for _, parte in partes do
@@ -249,34 +248,45 @@ return {
 					bajo=math.min(bajo,puntoLocal.Y-parte.Size.Y/2)
 				end
 			end
-			local lomo={}
-			for lado=0,1 do
-				local signo=if lado==0 then -1 else 1
-				for j, x in {-1,-1,1,1} do
-					local arriba=j==2 or j==3
-					table.insert(lomo,Vector3.new(signo*x*(ancho+0.045*s),if arriba then alto+(0.06+lado*0.055)*s else bajo,((j-2.5)*0.62+0.19)*s))
-				end
-			end
 			local activa=true
 			local function soltar()
 				if not activa then return end
 				activa=false
-				redes[modelo]=nil
-				for _,q in hilos do q:Destroy() end
+				if redes[modelo]==soltar then redes[modelo]=nil end
+				for _,x in cubos do x.q:Destroy() end
 			end
 			redes[modelo]=soltar
-			for i=1,#cruces do hilos[i]=hilo(C,p.dura+0.12) end
+			local centro, medio = (alto+bajo)/2, (alto-bajo)/2
+			local function nuevo(x, lado)
+				x.lado, x.i = lado*s*C.azar:NextNumber(0.85,1.15), #cubos
+				x.q = C.pieza({Size=Vector3.one*0.05,Color=SEDA:Lerp(Color3.fromRGB(196,190,176),#cubos%3*0.22),Transparency=1},p.dura+0.2)
+				table.insert(cubos,x)
+			end
+			for vuelta=0,1 do -- dos cinchos: uno adelante y otro atrás, un poco de lado
+				for n=0,13 do nuevo({a=n/14*math.pi*2+vuelta*0.22, z=(vuelta*1.05-0.45)*s, tuerce=(if vuelta==0 then 0.2 else -0.2)*s},0.27) end
+			end
+			for n=1,6 do nuevo({pata=n},0.34) end
 			C.cuadros(p.dura,function(k)
 				if not activa then return end
 				if not r.Parent or not marco.Parent or (k>0.1 and not (modelo:GetAttribute("Estados") or ""):find("lenta")) then soltar() return end
-				local pos={}
-				for i=1,6 do pos[i]=punto(i) end
-				for i,v in lomo do pos[i+6]=marco.CFrame*v end
-				for i,par in cruces do
-					local a,b=pos[par[1]],pos[par[2]]
-					local entra=math.clamp((k*p.dura-(i-1)*0.027)/0.105,0,1)
-					local sale=math.clamp(1-((1-k)*p.dura-(i%3)*0.038)/0.21,0,1)
-					tender(hilos[i],a:Lerp(b,sale*sale),a:Lerp(b,entra),s*(if i<=4 then 0.076 else 0.085),0.09+0.91*sale)
+				local t, queda = k*p.dura, (1-k)*p.dura
+				for _,x in cubos do
+					local entra=math.clamp((t-x.i*0.011)/0.26,0,1)
+					local sale=1-math.clamp((queda-x.i%5*0.03)/0.2,0,1)
+					local lejos=(1-entra)^2
+					local pos
+					if x.pata then
+						pos=punto(x.pata)+Vector3.yAxis*lejos*1.6*s
+					else
+						-- llega girando desde afuera y se aprieta contra el cuerpo
+						local a=x.a-lejos*4.2
+						local ca,sa=math.cos(a),math.sin(a)
+						local orilla=1/math.max(math.abs(ca)/(ancho+0.05*s),math.abs(sa)/(medio+0.05*s))+lejos*2.2*s
+						pos=marco.CFrame*Vector3.new(ca*orilla,centro+sa*orilla,x.z+ca*x.tuerce)
+					end
+					x.q.Size=Vector3.one*x.lado*(0.35+0.65*entra)*(1-0.6*sale)
+					x.q.CFrame=marco.CFrame.Rotation+(pos-Vector3.yAxis*sale*sale*1.2*s)
+					x.q.Transparency=if entra<=0 then 1 else sale*0.8
 				end
 			end,soltar)
 		end,

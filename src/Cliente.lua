@@ -111,7 +111,7 @@ yo:GetAttributeChangedSignal("ADN"):Connect(function()
 	TweenService:Create(l, TweenInfo.new(1.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.new(1, 8, 0, -24), TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
 	game.Debris:AddItem(l, 1.4)
 end)
--- orilla roja cuando te queda poca vida
+-- orilla roja: se va notando poco a poco conforme te queda menos vida
 local orillas = {}
 local orillaGui
 do
@@ -491,7 +491,15 @@ end
 local function ponerCorona(m, raiz)
 	local mia = m:GetAttribute("Colonia") == yo:GetAttribute("Colonia")
 	local b = crear("BillboardGui", { Name = "Letrero", Size = UDim2.fromOffset(110, 54), AlwaysOnTop = true, Adornee = raiz, LightInfluence = 0, StudsOffsetWorldSpace = Vector3.new(0, 13, 0) }, m)
-	texto({ Size = UDim2.new(1, 0, 0, 32), Text = "👑", TextSize = 28, TextStrokeTransparency = 1 }, b)
+	for y, fila in { "Y..Y..Y", "YY.Y.YY", "YYYYYYY", "YRYAYRY", "DDDDDDD" } do -- corona de cuadritos
+		for x = 1, 7 do
+			local c = fila:sub(x, x)
+			if c ~= "." then
+				crear("Frame", { BorderSizePixel = 0, Position = UDim2.fromOffset(41 + x * 4 - 4, 6 + y * 4), Size = UDim2.fromOffset(4, 4),
+					BackgroundColor3 = Color3.fromHex(({ Y = "F7CF4F", R = "E0483C", A = "9AD8F0", D = "C8923A" })[c]) }, b)
+			end
+		end
+	end
 	texto({ Position = UDim2.fromOffset(0, 32), Size = UDim2.new(1, 0, 0, 20), Text = if mia then "DEFIENDE" else "ATACA", TextSize = 16, TextStrokeTransparency = 0.3,
 		TextColor3 = if mia then Color3.fromRGB(110, 230, 120) else Color3.fromRGB(255, 85, 70) }, b)
 end
@@ -524,7 +532,7 @@ local function ponerVida(m, d)
 		BackgroundColor3 = if tipo == "bicho" then Color3.fromRGB(225, 205, 90) elseif marca then (if enemigo then Config.MARCAS.rival else Config.MARCAS.aliada) elseif enemigo then Color3.fromRGB(230, 75, 60) else Color3.fromRGB(95, 195, 90) }, fondo)
 	-- Uno por rival y para siempre: prender y apagar es gratis; crear y borrar, no. Roblox dibuja hasta 255
 	if esRival(m) then
-		d.contorno = crear("Highlight", { Name = "Rival", FillColor = Config.MARCAS.rival, FillTransparency = 0.92, OutlineColor = Config.MARCAS.rival, OutlineTransparency = 0, DepthMode = Enum.HighlightDepthMode.Occluded, Enabled = false }, m)
+		d.contorno = crear("Highlight", { Name = "Rival", FillColor = Config.MARCAS.rival, FillTransparency = 1, OutlineColor = Config.MARCAS.rival, OutlineTransparency = 0.5, DepthMode = Enum.HighlightDepthMode.Occluded, Enabled = false }, m)
 	end
 end
 
@@ -742,7 +750,8 @@ RunService.Stepped:Connect(function(_, dt)
 			d.contorno.Enabled = m == marcada or (d.vidaGui.Enabled and (d.raiz.Position - camara).Magnitude < 180)
 			local golpeada = os.clock() - (destellos[m] or 0) < 0.1
 			d.contorno.FillColor = if golpeada then Color3.new(1, 1, 1) else Config.MARCAS.rival
-			d.contorno.FillTransparency = if golpeada then 0.4 elseif m == marcada then 0.8 else 0.92
+			d.contorno.FillTransparency = if golpeada then 0.4 elseif m == marcada then 0.88 else 1
+			d.contorno.OutlineTransparency = if m == marcada then 0.1 else 0.5 -- tenue; se aviva solo la que ya tienes al alcance
 		end
 		if d.vida and d.hum.MaxHealth > 0 then d.vida.Size = UDim2.fromScale(math.clamp(d.hum.Health / d.hum.MaxHealth, 0, 1), 1) end
 	end
@@ -750,6 +759,7 @@ end)
 
 ---------------------------------------------------------------- refresco de la interfaz
 local formaCamara
+local brincando = false -- en el aire por un salto normal, no por un empujón ni una habilidad
 RunService.Heartbeat:Connect(function(dtCuadro)
 	buscarObjetivo()
 	apuntar()
@@ -774,6 +784,19 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 			if v then yoR.AssemblyLinearVelocity = v end
 		end
 	end
+	-- saltando no se avanza más rápido que caminando
+	if yoM then
+		local estado = yoH:GetState()
+		if os.clock() - (yoR:GetAttribute("Empujada") or 0) < 0.35 or yoM:GetAttribute("Rodando") then brincando = false
+		elseif estado == Enum.HumanoidStateType.Jumping then brincando = true
+		elseif estado ~= Enum.HumanoidStateType.Freefall then brincando = false end
+		local v = yoR.AssemblyLinearVelocity
+		local llano = Vector3.new(v.X, 0, v.Z)
+		if brincando and yoH.WalkSpeed > 0 and llano.Magnitude > yoH.WalkSpeed * 1.02 then
+			llano = llano.Unit * yoH.WalkSpeed
+			yoR.AssemblyLinearVelocity = Vector3.new(llano.X, v.Y, llano.Z)
+		end
+	end
 	tierraTexto.Text = "Tierra " .. (yo:GetAttribute("Tierra") or 0) .. "/" .. Config.TIERRA_MAXIMA
 	local forma, adn = yo:GetAttribute("Forma") or 1, yo:GetAttribute("ADN") or 0
 	local f, sig = Config.FORMAS[forma], Config.FORMAS[forma + 1]
@@ -793,7 +816,7 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	local vida = if h then math.clamp(h.Health / h.MaxHealth, 0, 1) else 0
 	vidaBarra.Size = UDim2.fromScale(vida, 1)
 	vidaBarra.BackgroundColor3 = if vida > 0.5 then AMARILLO:Lerp(VERDE, vida * 2 - 1) else ROJO:Lerp(AMARILLO, math.max(0, vida - 0.25) * 4)
-	local peligro = if h and vida < 0.35 then (1 - vida / 0.35) * 0.5 + 0.25 + 0.1 * math.sin(os.clock() * 6) else 0
+	local peligro = if h and vida < 0.6 then (1 - vida / 0.6) ^ 1.3 * 0.5 + (if vida < 0.25 then 0.05 * math.sin(os.clock() * 5) else 0) else 0
 	orillaGui.Enabled = peligro > 0
 	if peligro > 0 then for _, o in orillas do o.BackgroundTransparency = 1 - peligro end end
 	vidaTexto.Text = if h then ("%d / %d"):format(math.ceil(h.Health), h.MaxHealth) else "Sin vida"

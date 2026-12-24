@@ -200,7 +200,7 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "Gota de miel", texto = "Se le encoge la barriga y saca una gota de miel en la boca. Otra aliada tiene que picarla (morder junto a ella) para curarse 38 / 46 / 58. Guarda 1 / 2 / 3 gotas y hace una cada 9 s. Si nadie la pica en 6 s, o si vuelves a usarla, se la traga y no la pierde.",
+		{ nombre = "Gota dorada", texto = "Se le encoge la barriga y saca una gota de miel en la boca. Otra aliada tiene que picarla (morder junto a ella) para curarse 38 / 46 / 58. Guarda 1 / 2 / 3 gotas y hace una cada 9 s. Si nadie la pica en 6 s, o si vuelves a usarla, se la traga y no la pierde.",
 			espera = 1, carga = 0.3, pose = "buche", rango = 30,
 			puede = function(A, u)
 				if u.mem.miel >= 1 or u.mem.bolita then return true end

@@ -4,6 +4,7 @@ local OLOR = Color3.fromRGB(206, 122, 232) -- lila: ni el naranja de las rivales
 -- por forma: Soldado, Major, Supermajor
 local MARCA = { 3, 4, 5 } -- segundos que dura el olor en la presa
 local RAPIDEZ = 0.2 -- lo que corren de más ella y sus aliadas, solo hacia la presa. No se acumula
+local RASTRO = 6 -- segundos que se queda en el piso cada pedacito de olor
 local GARFIOS = { 1.25, 1.25, 1.25 } -- daño de la mordida que marca, en mordidas normales (25 / 37 / 56). Tentativo
 local ATINA, FALLA = 10, 5 -- segundos de recarga
 
@@ -81,22 +82,28 @@ return {
 		dejar = { entra = 0.25, { 0 }, { 0.25 } }, -- se borró el olor: levanta la cabeza
 	},
 	fx = {
-		-- el olor que va soltando la presa: un rastro de cubitos en el piso
+		-- el olor que va soltando la presa: un rastro de cubitos que se queda en el piso y dice por dónde se fue
 		olor = function(C, p)
 			local ultimo = 0
+			local suelo = RaycastParams.new()
+			suelo.FilterType = Enum.RaycastFilterType.Include
+			suelo.FilterDescendantsInstances = { workspace.Mundo, workspace.Terrain }
 			C.cuadros(p.dura, function(k)
 				local r = C.raiz(p.modelo)
 				if not r or (k > 0.1 and not (p.modelo:GetAttribute("Estados") or ""):find("rastreada")) then error("ya no") end
 				if os.clock() - ultimo < 0.12 then return end
 				ultimo = os.clock()
 				local s = p.modelo:GetAttribute("Escala") or 1
-				local q = C.pieza({ Size = Vector3.one * 0.55 * math.sqrt(s), Color = OLOR, Material = Enum.Material.Neon, Transparency = 0.25, Position = r.Position + Vector3.new(C.azar:NextNumber(-1, 1), -1.1, C.azar:NextNumber(-1, 1)) * s }, 1.4)
-				C.tween(q, 1.4, { Position = q.Position + Vector3.new(0, 0.8, 0), Size = Vector3.one * 0.1, Transparency = 1 }, "Quad", "In")
+				local t = workspace:Raycast(r.Position + Vector3.new(C.azar:NextNumber(-1, 1) * s, 0, C.azar:NextNumber(-1, 1) * s), Vector3.new(0, -14, 0), suelo)
+				if not t then return end -- va en el aire
+				local lado = 0.6 * math.sqrt(s) * C.azar:NextNumber(0.7, 1.2)
+				local q = C.pieza({ Size = Vector3.new(lado, 0.22, lado), Color = OLOR, Transparency = 0.15, CFrame = CFrame.new(t.Position + Vector3.new(0, 0.1, 0)) * CFrame.Angles(0, C.azar:NextNumber(0, 6), 0) }, RASTRO)
+				C.tween(q, RASTRO, { Size = Vector3.new(lado * 0.5, 0.1, lado * 0.5), Transparency = 1 }, "Quint", "In")
 			end)
 		end,
 	},
 	habilidades = {
-		{ nombre = "Marcar presa", texto = "Muerde con los garfios (25 / 37 / 56) y deja a la enemiga marcada con su olor 3 / 4 / 5 s. Mientras dura, tú y tus aliadas corren 20 % más rápido, pero solo hacia ella. No se acumula con otra legionaria ni hace que las demás mordidas le duelan más. Si fallas, recarga en la mitad del tiempo.",
+		{ nombre = "¡A la caza!", texto = "Muerde con los garfios (25 / 37 / 56) y deja a la enemiga marcada con su olor 3 / 4 / 5 s. Mientras dura, tú y tus aliadas corren 20 % más rápido, pero solo hacia ella. No se acumula con otra legionaria ni hace que las demás mordidas le duelan más. Si fallas, recarga en la mitad del tiempo.",
 			espera = ATINA, carga = 0.4, pose = "garfios",
 			cuando = function(A, u) return u.blanco ~= nil and not A.tiene(u.blanco, "rastreada") end,
 			aviso = function(A, u) A.sonido("alerta", u, 1.7) end,

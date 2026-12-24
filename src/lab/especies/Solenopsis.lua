@@ -132,7 +132,7 @@ return {
 		end
 	end,
 	habilidades = {
-		{ nombre = "Aguijón", texto = "Un piquete por recarga: 22 / 30 / 40. Si vuelves a picar a la misma antes de 6 s, el segundo hace 30 / 42 / 54 y el tercero 42 / 58 / 72; luego empieza de cero. Arde 2 s. El tercero de la Supermajor paraliza medio segundo.",
+		{ nombre = "Piquete ardiente", texto = "Un piquete por recarga: 22 / 30 / 40. Si vuelves a picar a la misma antes de 6 s, el segundo hace 30 / 42 / 54 y el tercero 42 / 58 / 72; luego empieza de cero. Arde 2 s. El tercero de la Supermajor paraliza medio segundo.",
 			espera = ESPERA, carga = 0, rango = 8,
 			usar = function(A, u)
 				u.proxima = 0

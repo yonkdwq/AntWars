@@ -124,8 +124,8 @@ return function(Config, P)
 		-- ninguno atrás de un nido: ahí se juntaba ADN sin riesgo
 		PULGONES = { P(-17, -14, 0), P(-19, 14.5, 0), P(-17, 26, 0), P(17, 26, 0), P(-5, 35, 0), P(6, 34, 0), P(-4, 25.5, 0) },
 		PULGON_TRONCO = P(0, -17, 0),
-		ESCARABAJOS = { solo(P(-4, 18.5, 0)), solo(P(4, 18.5, 0)) }, -- entre los hongos
-		ACORAZADOS = { solo(P(-3, -17, 0)), solo(P(3, -17, 0)) }, -- dentro del tronco
+		ESCARABAJOS = { solo(P(-8, 19, 0)), solo(P(8, 19, 0)) }, -- a los lados de los hongos
+		ACORAZADOS = { solo(P(-14, -17, 0)), solo(P(14, -17, 0)) }, -- en tierra, a cada lado del charco
 
 		-- rodean la piedra del centro y la loma de la bajada a la cueva
 		PASOS = {
