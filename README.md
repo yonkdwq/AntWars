@@ -71,8 +71,11 @@ explicable en una frase corta.
 
 | Acción | PC |
 |---|---|
-| Morder hacia el frente | Clic (mantener) |
-| Evolucionar | E |
+| Morder hacia el frente | Clic o Q (mantener) |
+| Habilidad (en la partida es el aguijón, hoy apagado) | E |
+| Segunda habilidad (solo especies viejas de la zona de pruebas) | F |
+| Zafarse de la Camponotus | Espacio (también clic); en celular, el botón de saltar |
+| Evolucionar | T |
 | Trepar | Caminar contra un muro |
 | Ayuda | H |
 

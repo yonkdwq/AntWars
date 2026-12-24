@@ -56,7 +56,7 @@ Piso en y = 0, el frente es **-Z**, la derecha **+X**. Tamaño de obrera: tórax
 - `alTapar(A, u, atacante)`: su puerta paró un golpe. `alProbar(A, u, aliada)`: una aliada la mordió (así se cobra la miel).
 - `pasiva = { nombre, texto }` la describe para el menú.
 
-### `habilidades` (una, en Q desde Soldado; las especies viejas tienen otra en F desde Major)
+### `habilidades` (una, en E desde Soldado; las especies viejas tienen otra en F desde Major)
 
 ```lua
 { nombre = "…", texto = "qué hace, con números por forma", espera = 8, carga = 0.35, pose = "rocio", rango = 13,

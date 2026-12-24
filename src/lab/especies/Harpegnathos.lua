@@ -1,4 +1,4 @@
--- Saltadora de la India: encadena brincos mientras atine (Q) y reta a una sola rival a duelo de antenas (F).
+-- Saltadora de la India: encadena brincos mientras atine (E) y reta a una sola rival a duelo de antenas (F).
 local CANELA, OXIDO, CAFE, NOCHE, CARBON = 0xA65A2A, 0x8A4320, 0x5E2E1A, 0x2C1A15, 0x3E2720
 local PAJA, MIEL, MARFIL, OJO, BRILLO = 0xE0AE5C, 0xC48A3C, 0xF0D9A8, 0x14100F, 0xA9B7C4
 

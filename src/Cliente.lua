@@ -130,7 +130,7 @@ local botonEvo = redondo(crear("TextButton", { Name = "Evolucionar", Position = 
 	BackgroundColor3 = Color3.fromRGB(150, 95, 210), TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 18, Visible = false }))
 local brilloEvo = crear("UIStroke", { Color = Color3.fromRGB(255, 225, 130), Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, botonEvo)
 local ayuda = texto({ Position = UDim2.new(0, 14, 1, -14), AnchorPoint = Vector2.new(0, 1), Size = UDim2.fromOffset(300, 90), TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Bottom,
-	Text = (if Config.EXCAVAR then "Clic: morder hacia el frente; si no hay enemigo, cavar\nF o R: poner tierra" else "Clic: morder hacia el frente") .. "\nE: evolucionar  ·  H: ayuda\nCamina contra un muro para trepar", Font = Enum.Font.GothamMedium })
+	Text = (if Config.EXCAVAR then "Clic o Q: morder hacia el frente; si no hay enemigo, cavar\nR: poner tierra" else "Clic o Q: morder hacia el frente") .. "\nT: evolucionar  ·  H: ayuda\nCamina contra un muro para trepar", Font = Enum.Font.GothamMedium })
 local avisos = crear("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0.5, 0, 0, 70), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(600, 200) })
 crear("UIListLayout", { HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 2) }, avisos)
 
@@ -316,7 +316,7 @@ UIS.TouchTapInWorld:Connect(function(p, procesado)
 	toqueHasta = os.clock() + 1.6
 end)
 
--- aguijón: Q, o su botón. Curva el abdomen a la derecha y pica lo que tengas enfrente
+-- aguijón: E, o su botón. Curva el abdomen a la derecha y pica lo que tengas enfrente
 local aguijon = { picadas = {}, lista = 0 }
 function aguijon.puede() return (yo:GetAttribute("Forma") or 1) >= 2 and Config.AGUIJON.enPartida and not yo:GetAttribute("Pruebas") end -- la zona de pruebas trae sus propios botones
 function aguijon.usar()
@@ -337,7 +337,7 @@ task.spawn(function()
 		task.wait(0.1)
 		local b, falta = aguijon.boton, aguijon.lista - os.clock()
 		b.Visible = aguijon.puede() and miCuerpo() ~= nil
-		b.Text = if falta > 0 then tostring(math.ceil(falta)) elseif soloTactil then "AGUIJÓN" else "AGUIJÓN\n[Q]"
+		b.Text = if falta > 0 then tostring(math.ceil(falta)) elseif soloTactil then "AGUIJÓN" else "AGUIJÓN\n[E]"
 		b.BackgroundTransparency = if falta > 0 then 0.65 else 0.2
 	end
 end)
@@ -345,15 +345,28 @@ end)
 local function evolucionar() R.Evolucionar:FireServer() end
 botonEvo.Activated:Connect(evolucionar)
 
+-- con qué está mordiendo: clic, Q o gatillo. Soltar uno no corta la mordida si el otro sigue apretado
+local muerden = {}
+local function conQueMuerde(i)
+	if i.UserInputType == Enum.UserInputType.MouseButton1 then return "clic" end
+	return if i.KeyCode == Enum.KeyCode.Q then "Q" elseif i.KeyCode == Enum.KeyCode.ButtonR2 then "gatillo" else nil
+end
 UIS.InputBegan:Connect(function(i, procesado)
 	if procesado then return end
-	if i.UserInputType == Enum.UserInputType.MouseButton1 or i.KeyCode == Enum.KeyCode.ButtonR2 then mordiendo = true
-	elseif i.KeyCode == Enum.KeyCode.E or i.KeyCode == Enum.KeyCode.ButtonY then evolucionar()
-	elseif i.KeyCode == Enum.KeyCode.Q or i.KeyCode == Enum.KeyCode.ButtonL2 then aguijon.usar()
-	elseif i.KeyCode == Enum.KeyCode.F or i.KeyCode == Enum.KeyCode.R or i.KeyCode == Enum.KeyCode.ButtonX then poner() end
+	local con = conQueMuerde(i)
+	if con then
+		muerden[con] = true
+		mordiendo = true
+	elseif i.KeyCode == Enum.KeyCode.T or i.KeyCode == Enum.KeyCode.ButtonY then evolucionar()
+	elseif i.KeyCode == Enum.KeyCode.E or i.KeyCode == Enum.KeyCode.ButtonL2 then aguijon.usar()
+	elseif i.KeyCode == Enum.KeyCode.R or i.KeyCode == Enum.KeyCode.ButtonX then poner() end
 end)
 UIS.InputEnded:Connect(function(i)
-	if i.UserInputType == Enum.UserInputType.MouseButton1 or i.KeyCode == Enum.KeyCode.ButtonR2 then mordiendo = false end
+	local con = conQueMuerde(i)
+	if con then
+		muerden[con] = nil
+		mordiendo = next(muerden) ~= nil
+	end
 end)
 
 if soloTactil then
@@ -742,7 +755,7 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	if sig then
 		adnBarra.Size = UDim2.fromScale(math.min(1, adn / sig.costo), 1)
 		adnTexto.Text = ("ADN %d / %d"):format(math.floor(adn), sig.costo)
-		botonEvo.Text = "EVOLUCIONAR A " .. sig.nombre:upper() .. (if soloTactil then "" else "  [E]")
+		botonEvo.Text = "EVOLUCIONAR A " .. sig.nombre:upper() .. (if soloTactil then "" else "  [T]")
 	else
 		adnBarra.Size = UDim2.fromScale(1, 1)
 		adnTexto.Text = ("ADN %d  ·  FORMA MÁXIMA"):format(math.floor(adn))

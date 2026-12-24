@@ -1,4 +1,4 @@
--- Hormiga bulldog: caza sola y con los ojos. Fija a una presa (F), corre tras ella y le brinca encima (Q).
+-- Hormiga bulldog: caza sola y con los ojos. Fija a una presa (F), corre tras ella y le brinca encima (E).
 local ROJO, LADRILLO, VINO, NEGRO, CARBON = 0xA8351C, 0xC24A26, 0x7A2214, 0x1C1614, 0x2E2522
 local AMARILLO, MIEL, OJO, BRILLO = 0xE9B53A, 0xC98A28, 0x120E10, 0x8FA0B4
 
