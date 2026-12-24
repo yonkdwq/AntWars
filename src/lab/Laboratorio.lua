@@ -164,7 +164,7 @@ end
 ---------------------------------------------------------------- estados
 -- duro: no se mueve. Después de uno, nadie le puede poner otro durante AJUSTES.inmunidad
 local DUROS = { paralizada = true, aturdida = true, enredada = true, agarrada = true }
-local MALOS = { paralizada = true, aturdida = true, enredada = true, agarrada = true, ardor = true, lenta = true, veneno = true, acido = true, sangrado = true, marcada = true, debil = true, silenciada = true }
+local MALOS = { paralizada = true, aturdida = true, enredada = true, agarrada = true, ardor = true, lenta = true, veneno = true, acido = true, sangrado = true, marcada = true, debil = true, silenciada = true, rastreada = true }
 local TICS = { veneno = "VENENO", acido = "ÁCIDO", sangrado = "SANGRE", ardor = "ARDE" }
 A.MALOS = MALOS
 
@@ -187,7 +187,7 @@ function A.presa(u) return valor(u, "paralizada") or valor(u, "aturdida") or val
 
 local function aplicarPaso(u)
 	if not u.raiz.Parent then return end
-	local v = u.f.velocidad * (u.paso or 1) * (1 + (valor(u, "rapida") or 0)) * (1 - math.min(0.9, valor(u, "lenta") or 0)) * (1 - (valor(u, "pesada") or 0))
+	local v = u.f.velocidad * (u.paso or 1) * (1 + math.max(valor(u, "rapida") or 0, valor(u, "cazando") or 0)) * (1 - math.min(0.9, valor(u, "lenta") or 0)) * (1 - (valor(u, "pesada") or 0))
 	v = valor(u, "rodando") or v
 	if A.presa(u) or valor(u, "plantada") then v = 0 end
 	u.hum.WalkSpeed = v
@@ -238,6 +238,29 @@ function A.estado(u, n, segs, cuanto, de)
 	end
 	anunciar(u)
 	return true
+end
+-- una presa "rastreada" (Eciton) hace que las del otro bando corran más, pero solo mientras avanzan hacia ella.
+-- Se mide con lo que de verdad se mueven. Varias presas o varias legionarias no se suman
+local function rastrear(u)
+	if u.fija or u.adorno then return end
+	local lleva = valor(u, "cazando")
+	if u.fijo and ahora() < u.fijo.hasta then -- va aventada: cambiarle el paso a medio brinco la frena
+		if lleva then u.estados.cazando.hasta = u.fijo.hasta + 0.15 end
+		return
+	end
+	local va, mejor = u.raiz.AssemblyLinearVelocity * PLANO, 0
+	if va.Magnitude < 2 then return end
+	for _, v in P.unidades do
+		local marca = v.lab and v.colonia ~= u.colonia and A.viva(v) and valor(v, "rastreada")
+		if marca and marca > mejor then
+			local d = (v.raiz.Position - u.raiz.Position) * PLANO
+			-- para empezar tiene que ir más derecha que para seguir: así no se prende y apaga en las curvas
+			if d.Magnitude > 0.1 and d.Unit:Dot(va.Unit) > (if lleva then 0.35 else 0.6) then mejor = marca end
+		end
+	end
+	if mejor == 0 then return end
+	u.estados.cazando = { hasta = ahora() + 0.25, valor = mejor, tic = 0 }
+	if lleva ~= mejor then anunciar(u) end
 end
 -- quita todo lo malo. Regresa cuántas cosas quitó
 function A.limpiar(u)
@@ -1232,6 +1255,7 @@ local function latido()
 			if not A.viva(u) then break end
 		end
 		if not A.viva(u) then continue end
+		rastrear(u)
 		if cambio then anunciar(u) end
 		if u.zafe and not u.jugador then zafar(u, AJUSTES.clicsBot * 0.1) end
 		-- las bots heridas también saben picar la gota que les ofrecen

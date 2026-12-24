@@ -29,7 +29,7 @@ Lo que dijo la persona dueña al probarlas. Lo de **Trece aprobadas** ya está p
 | Cephalotes | Le gustó la puerta, dudó de la embestida. 23 dic: puerta más larga, que se abra cuando quieras y que se rompa con 400 de daño en Supermajor | Solo puerta, sin embestida. Hasta 6, 8 o 10 s (antes 3, 4 o 5); se abre con el mismo botón; aguanta 180, 290 o 400 de daño de frente (Soldado y Major los propuso Claude); espera 12 s para volver a cerrarla (antes 8) y se le ven grietas al 75, 50 y 25 % |
 | Camponotus | Agarra alzando la cabeza, máximo por casta, se puede mover | 3 s o 10 clics (antes 12: 24 dic, yona; al inicio 2 s u 8), aprieta 2, 3 o 4 de vida por segundo y camina 10 % más lento (antes 20: 24 dic, yona) |
 | Tejedora (Oecophylla) | Seda que solo frena, sin paralizar (23 dic; antes pegaba al piso) | 50 % por 2, 2.5 o 3 s, sin clics. Alcance 28 studs (antes 20: 23 dic, yona lo sintió corto). Una segunda seda antes de 4 s libre frena 25 % |
-| Legionaria (Eciton) | Apoyo sin mejora grande | 20 % de velocidad 3 s a 2, 3 o 4 aliadas |
+| Legionaria (Eciton) | Marcar presa (24 dic, yona; antes aceleraba a 2, 3 o 4 aliadas): muerde con los garfios y la presa queda marcada 3, 4 o 5 s; ella y sus aliadas corren 20 % más solo hacia ella. Recarga 10 s si atina, 5 si falla. Sin daño extra y sin acumularse | La mordida pega lo de siempre. Una presa ya marcada no se puede volver a marcar hasta que se le quite, y eso cuenta como falla. A la reina no se le marca |
 | Lasius | Un pulgón que las enemigas pueden matar, no en la sala de la reina. 23 dic: con el pulgón en la boca no muerde hasta dejarlo, sin mensaje | Aguanta 2, 3 o 4 mordidas, y las de lado de la Supermajor no cuentan; guarda 1, 2 o 3 gotas |
 | Mielera (Myrmecocystus) | Se achica el gáster y saca la bolita; otra la pica para curarse | Guarda 1, 2 o 3 gotas |
 
@@ -51,7 +51,7 @@ Números tentativos, sacados de una simulación; falta jugarlos. Para moverlos: 
 | Cephalotes | 1.25 → 1.22 | 0.78 → 0.74 | La que más aguanta, y tapa el paso |
 | Camponotus | 1.3 → 1.2 | 0.85 → 0.82 | Llevarse a una rival |
 | Tejedora | 0.92 → 0.96 | 0.94 → 1.04 | Alcanzar a la que huye |
-| Legionaria | 0.85 → 0.98 | 0.84 → 0.98 | Acelerar al equipo |
+| Legionaria | 0.85 → 0.98 | 0.84 → 0.98 | Que todo el equipo alcance a una |
 | Lasius | 0.68 → 0.95 | 0.68 → 0.8 | Un punto de cura fijo |
 | Mielera | 1.02 → 1.04 | 0.7 → 0.84 | La cura más fuerte de un jalón |
 | Atta | 0.98 → 1.1 | 0.68 → 0.94 | Cubrir a las de atrás. Nace con 1 hoja; cada aliada solo puede estar cubierta 3.5 s de cada 10 |

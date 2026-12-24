@@ -85,7 +85,7 @@ Campos extra, todos opcionales:
 **Daño y vida:** `A.danar(u, v, n, "ETIQUETA", { empuje = 0, perfora = true })`, `A.curar(u, v, n, "etiqueta")`.
 
 **Estados:** `A.estado(v, nombre, segs, valor, u)`, `A.tiene(v, nombre)` (valor o nil), `A.quitar(v, nombre)`, `A.limpiar(v)` (quita lo malo, regresa cuántos).
-- Malos: `paralizada` (no se mueve, sí muerde), `aturdida` (nada), `enredada` (no se mueve); `agarrada`; después de uno de estos, o de un aventón, hay `AJUSTES.inmunidad` segundos (4) sin que nadie la controle. Lo que una se hace sola no cuenta. `lenta`, `debil`, `marcada` (recibe más) con fracción 0.3 = 30 %. `veneno`, `acido`, `sangrado`, `ardor` con vida por segundo. `silenciada` (sin habilidades).
+- Malos: `paralizada` (no se mueve, sí muerde), `aturdida` (nada), `enredada` (no se mueve); `agarrada`; después de uno de estos, o de un aventón, hay `AJUSTES.inmunidad` segundos (4) sin que nadie la controle. Lo que una se hace sola no cuenta. `lenta`, `debil`, `marcada` (recibe más) con fracción 0.3 = 30 %. `veneno`, `acido`, `sangrado`, `ardor` con vida por segundo. `silenciada` (sin habilidades). `rastreada` con fracción: las del otro bando corren eso de más, pero solo mientras avanzan hacia ella (el servidor les pone `cazando`; no se suma con `rapida`, cuenta la mayor).
 - Buenos: `rapida`, `furia` (más daño), `armadura` con fracción; `escudo` (vida que aguanta); `regenera` (vida por segundo); `invisible`; `inmune`; `firme` (no la mueven ni paralizan); `plantada` (se queda quieta por gusto, puede actuar); `puerta` (para todo lo que llega de frente).
 - Propios de una habilidad: `pesada` (va más lenta por gusto, con fracción) y `rodando` (velocidad fija en studs).
 
