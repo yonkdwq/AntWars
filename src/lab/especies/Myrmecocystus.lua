@@ -1,8 +1,9 @@
 -- Mielera mexicana: su barriga es la despensa. Saca una gota en la boca y otra aliada la pica para curarse.
 local PALIDO, CLARO, CAFE, OSCURO, NEGRO = 0xBE7838, 0xE2A85C, 0x854222, 0x45251B, 0x120C08
-local MIEL, MIEL2, PLACA = 0xDB740D, 0xFFB322, 0x59301D
-local AMBAR = Color3.fromRGB(245, 165, 35)
-local TONOS = { Color3.fromRGB(244, 146, 17), Color3.fromRGB(255, 192, 47), Color3.fromRGB(189, 84, 9) }
+local MIEL, MIEL2, PLACA = 0xC79A2B, 0xF0D26A, 0x59301D
+local AMBAR = Color3.fromRGB(230, 190, 70)
+local DORADO, DORADO2 = Color3.fromHex(string.format("%06X", MIEL)), Color3.fromHex(string.format("%06X", MIEL2)) -- igual que Vestidor, para reconocer la miel
+local TONOS = { DORADO, DORADO2, Color3.fromRGB(148, 112, 28) }
 -- por forma: Obrera (sin habilidad), Soldado, Major, Supermajor
 local GUARDA = { 0, 1, 2, 3 } -- gotas que caben en la barriga
 local CURA = { 0, 38, 46, 58 } -- vida que da cada gota
@@ -29,7 +30,7 @@ local function ajustar(u, nivel)
 			if p:GetAttribute("Grupo") ~= "Reserva" then continue end
 			local w = p:FindFirstChildOfClass("Weld")
 			if w then
-				local miel = p.Color == Color3.fromHex("DB740D") or p.Color == Color3.fromHex("FFB322")
+				local miel = p.Color == DORADO or p.Color == DORADO2
 				table.insert(m.bandas, {p=p, w=w, pos=w.C0.Position, tam=p.Size, color=p.Color, miel=miel})
 			end
 		end
@@ -120,9 +121,9 @@ return {
 		{ "PataD2", "linea", 1.6, 2.8, 0.05, 2.8, 0.1, 0.1, 0.12, CAFE, esp = true },
 		{ "PataD3", "linea", 0.34, 1.6, 0.6, 1.55, 2.85, 1.35, 0.18, PALIDO, esp = true },
 		{ "PataD3", "linea", 1.55, 2.85, 1.35, 2.75, 0.1, 2.9, 0.12, CAFE, esp = true },
-		{ "Bolita", "caja", 0.5, 0.365, 0.5, 0, 1.36, -2.81, 0xF49211 },
-		{ "Bolita", "caja", 0.39, 0.506, 0.39, 0, 1.37, -2.81, 0xFFC02F },
-		{ "Bolita", "caja", 0.288, 0.154, 0.288, 0, 1.15, -2.81, 0xBD5409 },
+		{ "Bolita", "caja", 0.5, 0.365, 0.5, 0, 1.36, -2.81, MIEL },
+		{ "Bolita", "caja", 0.39, 0.506, 0.39, 0, 1.37, -2.81, MIEL2 },
+		{ "Bolita", "caja", 0.288, 0.154, 0.288, 0, 1.15, -2.81, 0x94701C },
 		{ "Bolita", "caja", 0.518, 0.096, 0.134, 0, 1.48, -2.81, 0xFFE99F },
 	},
 	alNacer = function(A, u)

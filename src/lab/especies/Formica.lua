@@ -1,7 +1,7 @@
 -- Hormiga roja de los bosques: artillería. Se para, mete el abdomen entre las patas y tira un chorro de ácido recto.
 local ROJO, ROJO2, LADRILLO, NEGRO = 0xB5432A, 0x96331F, 0x7A2A1B, 0x1B1716
 local HUMO, PLATA, PATA, PELO = 0x2C2725, 0x4A4341, 0x4F241A, 0xC9B58A
-local ACIDO = { Color3.fromRGB(168, 189, 63), Color3.fromRGB(202, 209, 102) }
+local ACIDO = { Color3.fromRGB(233, 240, 106), Color3.fromRGB(243, 247, 160) }
 -- el chorro, por forma: Soldado, Major, Supermajor. El alcance no crece: solo el daño y el grosor
 local ALCANCE, VELOCIDAD = 54, 95
 local DANO, GROSOR = { 36, 48, 62 }, { 1.1, 1.5, 2 }
