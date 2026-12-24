@@ -102,6 +102,21 @@ Config.MARCAS = { rival = Color3.fromRGB(255, 138, 0), aliada = Color3.fromRGB(6
 -- Qué mapa se juega. "clasico" es el que está escrito en este archivo. Cualquier otro nombre es un ModuleScript
 -- de ReplicatedStorage.Mapas (en GitHub, src/mapas/) que cambia solo lo suyo. Ver src/mapas/LEEME.md
 Config.MAPA = "clasico"
+-- Solo en Studio: se escoge palomeando una casilla de ReplicatedStorage.ElegirMapa, sin tocar este archivo.
+-- Sin palomitas se juega el de arriba. En el juego publicado las casillas no hacen nada
+do
+	local Correr, RS = game:GetService("RunService"), game:GetService("ReplicatedStorage")
+	if Correr:IsStudio() then
+		local casillas = RS:FindFirstChild("ElegirMapa") or Correr:IsClient() and Correr:IsRunning() and RS:WaitForChild("ElegirMapa", 5)
+		local elegidos = {}
+		for nombre, si in if casillas then casillas:GetAttributes() else {} do
+			if si == true then table.insert(elegidos, nombre) end
+		end
+		table.sort(elegidos)
+		if #elegidos > 1 then warn("ElegirMapa: hay varias casillas palomeadas; se usa " .. elegidos[1]) end
+		Config.MAPA = elegidos[1] or Config.MAPA
+	end
+end
 Config.NIDO = { i = 0, k = 0 } -- bloques enteros que se recorren los hormigueros respecto a la esquina del mapa
 Config.BLOQUE = 6 -- studs por lado
 Config.ANCHO = 74 -- bloques por lado del mapa

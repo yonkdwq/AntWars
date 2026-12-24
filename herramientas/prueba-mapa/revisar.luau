@@ -44,10 +44,37 @@ local function camino(desde, hasta, tam, floja, techo)
 	end
 	return nil
 end
-for _, m in if Config.macizos then Config.macizos() else {} do -- cubos propios del mapa que el juego todavía no coloca
-	local p = Instance.new("Part")
-	p.Name, p.Size, p.CFrame, p.CanCollide = "Macizo", m[1], m[2], m[4]
-	p.Parent = mundo
+-- rutas de los bots: cada tramo se camina en línea recta. Dice cuánto de más hay que rodear
+for n, r in Config.PASOS do
+	local puntos, malos = { Config.RUTA_SALIDA[4] }, {}
+	for _, q in ipairs(r) do table.insert(puntos, q) end
+	local peor = 1
+	for c = 1, 2 do
+		for m = 1, #puntos do
+			local a, b = Config.punto(c, puntos[m][1], puntos[m][2], 0), if m < #puntos then Config.punto(c, puntos[m + 1][1], puntos[m + 1][2], 0) else Config.punto(3 - c, puntos[1][1], puntos[1][2], 0)
+			for f, e in { 1, 2.2 } do
+				local tam = v3(2 * e, e, 2 * e)
+				-- del piso a un cuerpo de alto, donde ya no choque
+				local function parado(p)
+					local prm = RaycastParams.new()
+					prm.FilterDescendantsInstances = { mundo }
+					local t = workspace:Raycast(p + v3(0, 10, 0), v3(0, -60, 0), prm)
+					local y = if t then t.Position.Y else 0
+					for sube = 1, 8 do
+						local q = v3(p.X, y + e * 0.5 + sube, p.Z)
+						if not choca(q, tam, true) then return q end
+					end
+					return nil
+				end
+				local pa, pb = parado(a), parado(b)
+				local pasos = pa and pb and camino(pa, pb, tam, true, 9)
+				local d = b - a
+				local recto = (ab(d.X) + ab(d.Z)) / L
+				if not pasos or pasos > recto * 1.35 + 10 then table.insert(malos, ("lado %d tramo %d %s: %s pasos, recto %d"):format(c, m, if f == 1 then "Obrera" else "Supermajor", tostring(pasos), recto)) end
+			end
+		end
+	end
+	print("# ruta " .. n .. (if #malos == 0 then " bien" else " REVISAR " .. table.concat(malos, "; ")))
 end
 for c = 1, 2 do
 	local function en(q, y) return Config.punto(c, q[1], q[2], 5) + v3(0, y or 3, 0) end

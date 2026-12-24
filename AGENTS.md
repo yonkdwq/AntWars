@@ -16,6 +16,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Moldes.lua` | ModuleScript, ServerScriptService | Generado desde `modelos/` con `herramientas/GenerarMoldes.ps1`. No editar a mano |
 | `Piezas.lua` | ModuleScript, ServerScriptService | Generado igual que `Moldes.lua`: pasto, tronco, piedra, flor, hongo y trébol. No editar a mano |
 | `Hongos.lua` | ModuleScript, ServerScriptService | Los dos diseños de hongo que brilla (`grande` y `chico`); los usan `Mundo`, `Nidos` y `Tierra` con el color de su lugar |
+| `Bosque.lua` | ModuleScript, ServerScriptService | Piezas de bosque de los mapas nuevos; el clásico no lo carga |
 | `Tierra.lua` | ModuleScript, ServerScriptService | Tierra floja: tapón de cada salida, túneles de la cueva a las despensas, telaraña y paso estrecho |
 | `Tutorial.lua` | ModuleScript, ReplicatedStorage | Misiones, luces guía y tarjeta de ayuda |
 | `Servidor.lua` | Script, ServerScriptService | Rondas, combate, ADN, jugadores, bots, reinas |
@@ -29,7 +30,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Cielo.lua` | LocalScript, StarterPlayerScripts | Día y noche según `Tiempo`, luz pareja y niebla solo en el exterior (`Config.CIELO`) |
 | `Nidos.lua` | Script, ServerScriptService | Adorno de los hormigueros: entrada, rampa, raíces, cama de la reina. Nada choca |
 | `Crias.lua` | Script, ServerScriptService | Montones de huevos, larvas y capullos en la cría y junto a la reina (lista `MONTONES`) |
-| `mapas/` | ModuleScripts, ReplicatedStorage.Mapas | Un archivo por mapa distinto al clásico. Se escoge con `Config.MAPA`. Ver [src/mapas/LEEME.md](src/mapas/LEEME.md) |
+| `mapas/` | ModuleScripts, ReplicatedStorage.Mapas | Un archivo por mapa distinto al clásico. Se escoge en Studio con las casillas de `ReplicatedStorage.ElegirMapa`; publicado manda `Config.MAPA`. Ver [src/mapas/LEEME.md](src/mapas/LEEME.md) |
 | `lab/` | Ver [src/lab/LEEME.md](src/lab/LEEME.md) | Zona de pruebas de especies. Provisional. `Config.PRUEBAS.paraTodos`: `true` le sale a todos, `false` solo a quien creó el juego (o en Studio) |
 | `ConstruirMapa.lua` | No va en el juego | Se ejecuta una vez en modo Edit: iluminación y vista previa |
 

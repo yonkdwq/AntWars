@@ -4,6 +4,12 @@
 Cualquier otro nombre es un archivo de esta carpeta (`Nombre.lua`). En Studio: un ModuleScript con ese nombre
 dentro de una carpeta `Mapas` en ReplicatedStorage.
 
+## Escoger mapa en Studio, sin tocar código
+En Explorer: ReplicatedStorage > `ElegirMapa`. En Properties, abajo, en Attributes, palomea `TresClaros`, `RioSeco` o
+`TroncoCaido` y dale Play. Sin palomitas se juega el de siempre. Solo funciona en Studio: el juego publicado ignora las casillas.
+`ElegirMapa` es un Configuration con un atributo boolean por mapa, con el mismo nombre que su ModuleScript.
+Los mapas nuevos necesitan además `Bosque.lua` (ModuleScript en ServerScriptService).
+
 Plantilla que ya se arma: `herramientas/prueba-mapa/Ejemplo.lua`. El archivo devuelve
 `function(Config, P) return { ... } end` y lo que devuelve se copia encima de `Config`.
 
@@ -35,10 +41,16 @@ Plantilla que ya se arma: `herramientas/prueba-mapa/Ejemplo.lua`. El archivo dev
 - `tonoSuelo(u, v)`: `Color3` para pintar una zona (arena, hojarasca), o `nil`.
 - `LIBRES`: `{ { u, v, radio } }`, donde no se ponen plantas.
 - `colorDesvio(pos, cueva)`: color de los hongos de cada desvío.
-- `decorar(solido, adorno, piso, asentar)`: adornos propios. Lo que choca va en la carpeta `solido`.
+- `alturaCompleta = true`: `altura` ya trae los planos y las lomas de la orilla; el juego no agrega los suyos.
+- `libre(u, v)`: `false` donde no se ponen plantas.
+- `BOSQUE`: `{ { pieza, u, v, giro en grados, tamaño, semilla, solo = } }`, con piezas de `Bosque.lua`.
+- `HONGOS`: `{ { u, v, tamaño, tono } }`, hongos grandes que van una sola vez.
+- `AGUA`: `{ { u, v, ru, rv, nivel } }`, óvalos de agua poco honda que no choca. El hoyo lo hace `altura`.
+- `macizos()`: cubos propios, `{ tamaño, CFrame, color, choca }`, en studs desde el centro. Aquí van los dos lados.
+- `tam` en una pieza de `PIEZAS`: número o `Vector3`.
 
 ## Comprobar sin Studio
 `python3 herramientas/prueba-mapa/correr.py src salida.txt TuMapa` lo arma y escribe todas sus piezas.
-Con `REVISAR=1` por delante comprueba además el túnel de la araña: que con la tierra puesta no se pase, que sin ella se llegue y que los dos lados midan lo mismo.
+Con `REVISAR=1` por delante comprueba además el túnel de la araña: que con la tierra puesta no se pase, que sin ella se llegue y que los dos lados midan lo mismo. También camina las rutas de los bots.
 Para ver que el clásico no cambió, correrlo sin nombre con el `src` de antes y el de ahora, y comparar las dos salidas.
 No es Roblox: no prueba cómo se camina, cómo se ve ni qué tan pesado es.

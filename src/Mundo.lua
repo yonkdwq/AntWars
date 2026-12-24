@@ -4,6 +4,7 @@
 local Config = require(game.ReplicatedStorage.Config)
 local Piezas = require(game.ServerScriptService.Piezas)
 local Hongos = require(game.ServerScriptService.Hongos)
+local Bosque = Config.MAPA ~= "clasico" and require(game.ServerScriptService.Bosque) -- piezas de los mapas nuevos
 local B, W, ALTO = Config.BLOQUE, Config.ANCHO, Config.ALTO
 local CAPAS = ALTO + Config.PROFUNDO
 local NI, NK = Config.NIDO.i, Config.NIDO.k -- cuánto se recorre el hormiguero respecto al mapa clásico
@@ -132,13 +133,15 @@ local function esCamino(i, k) return enCamino(i, k) > 0 end
 local function altura(i, k)
 	if Config.altura then -- la forma la da el mapa; aquí solo se emparejan los PLANOS y se cierran las orillas
 		local h = Config.altura(i, k)
+		if Config.alturaCompleta then return math.clamp(h, -3, ALTO - 1) end
 		for _, p in Config.PLANOS do
 			for c = 1, 2 do
 				local pi, pk = if c == 1 then p[1] else W - 1 - p[1], if c == 1 then p[2] else W - 1 - p[2]
 				h *= suave(math.sqrt((i - pi) ^ 2 + (k - pk) ^ 2), p[3], p[3] + 4)
 			end
 		end
-		return math.clamp(math.max(h, 7 * suave(ruidoJusto(i, k, 0.2, 6.2) - dentro(i, k), -1, 4)), -3, ALTO - 1) -- negativa = zanja o cauce
+		local loma = 7 * suave(ruidoJusto(i, k, 0.2, 6.2) - dentro(i, k), -1, 4)
+		return math.clamp(if loma > 0 then math.max(h, loma) else h, -3, ALTO - 1) -- negativa = zanja o cauce
 	end
 	local h = math.clamp(0.2 + ruidoJusto(i, k, 0.085, 3.3) * 1.5, 0, 1.6)
 	-- la cresta separa los dos nidos: se cruza por el camino, por el túnel o por el tronco
@@ -194,7 +197,7 @@ local function generar()
 				local tapa, orillas = 1 - suave(s, -3.4, -0.6), 1 - suave(s, -1.5, 2.5)
 				monte = math.max(monte, (r.loma or 3.7) * math.exp(-(e / 4.6) ^ 2) * (tapa + (orillas - tapa) * suave(t, 1.8, 3.6)))
 			end
-			h = math.max(h, monte)
+			if not contorno or monte > 0.05 then h = math.max(h, monte) end -- lejos de las lomas se respetan los hoyos
 			local camino = monte < 0.4 and esCamino(i, k)			alturas[i + k * W] = h
 			for capa = 1 - ALTO, Config.PROFUNDO do
 				local idx = indice(i, k, capa)
@@ -776,7 +779,8 @@ local function apoyar(padre)
 end
 
 -- pone una pieza de modelos/ en los dos lados del mapa
-local function colocar(nombre, i, k, giro, hundir, material, padre, solo)
+local function colocar(nombre, i, k, giro, hundir, material, padre, solo, tam)
+	tam = if typeof(tam) == "Vector3" then tam else Vector3.one * (tam or 1)
 	local molde = Piezas[nombre]
 	for c = 1, if solo then 1 else 2 do
 		local pie = Mundo.piso(c, i, k, 1 - ALTO)
@@ -786,7 +790,7 @@ local function colocar(nombre, i, k, giro, hundir, material, padre, solo)
 		grupo.Name = nombre
 		for _, d in molde do
 			if typeof(d) == "table" then
-				parte(grupo, { Size = d[1], CFrame = base * d[2], Color = Color3.fromHex(string.format("%06X", d[3])), Material = material, CanCollide = molde.solido, CanQuery = molde.solido })
+				parte(grupo, { Size = d[1] * tam, CFrame = base * (d[2] - d[2].Position + d[2].Position * tam), Color = Color3.fromHex(string.format("%06X", d[3])), Material = material, CanCollide = molde.solido, CanQuery = molde.solido })
 			end
 		end
 		grupo.Parent = padre
@@ -822,7 +826,7 @@ local function plantas(padre)
 			local u, v = diagonal(i, k)
 			-- nada tapa la vista de un nido al otro, ni las bocas de los desvíos
 			local libre = (math.abs(v) > 10 or math.abs(u) > FRENTE + 10) and math.abs(v) < Config.ORILLA - 2
-			if contorno then libre = dentro(i, k) > 2 and enCamino(i, k) < -3 end
+			if contorno then libre = dentro(i, k) > 2 and enCamino(i, k) < -3 and not (Config.libre and not (Config.libre(u, v) and Config.libre(-u, -v))) end
 			for c = 1, 2 do
 				local ii, kk = if c == 1 then i else W - 1 - i, if c == 1 then k else W - 1 - k
 				if ((a - Config.punto(c, Config.BOCA.i, Config.BOCA.k, 0)) * Vector3.new(1, 0, 1)).Magnitude < lejosNido then libre = false end
@@ -857,6 +861,11 @@ local function plantas(padre)
 			end
 		end
 		grupo.Parent = padre
+	end
+	-- hongos grandes propios del mapa: { u, v, tamaño, tono }. Van una sola vez
+	for n, h in Config.HONGOS or {} do
+		local pos = Mundo.piso(1, (W - 1) / 2 + (h[1] + h[2]) / math.sqrt(2), (W - 1) / 2 + (h[1] - h[2]) / math.sqrt(2), 1 - ALTO)
+		planta("Hongo", CFrame.new(pos - Vector3.new(0, 1, 0)) * CFrame.Angles(0, n, 0), h[3], h[4])
 	end
 	for _ = 1, 5 do -- flores altas como árboles
 		local tam, g = rng:NextNumber(0.75, 1.1), giro()
@@ -1025,6 +1034,84 @@ local function plantas(padre)
 	end
 end
 
+---------------------------------------------------------------- bosque: solo en los mapas nuevos
+local function uvPiso(u, v)
+	local pos = Mundo.piso(1, (W - 1) / 2 + (u + v) / math.sqrt(2), (W - 1) / 2 + (u - v) / math.sqrt(2), 1 - ALTO)
+	return pos
+end
+-- pone una pieza de Bosque y su gemela girada. "giro" en grados
+local function sembrar(padre, nombre, u, v, giro, tam, semilla, solo)
+	for s = 1, if solo then 1 else 2 do
+		local signo = if s == 1 then 1 else -1
+		local pos = uvPiso(u * signo, v * signo)
+		-- en lo parejo no se hunde: baja solo si una orilla quedaría en el aire
+		pos -= asentar(pos, Bosque.CATALOGO[nombre].radio * (tam or 1) * 0.5, 3)
+		Bosque.poner(padre, carpeta, nombre, CFrame.new(pos) * CFrame.Angles(0, math.rad(giro) + (if s == 2 then math.pi else 0), 0), { tam = tam, semilla = semilla })
+	end
+end
+local function bosque(padre)
+	-- cubos propios del mapa, en studs desde el centro: { tamaño, CFrame, color, choca }
+	for _, m in if Config.macizos then Config.macizos() else {} do
+		parte(if m[4] then carpeta else padre, { Name = "Macizo", Size = m[1], CFrame = m[2], Color = m[3], CanCollide = m[4], CanQuery = m[4] })
+	end
+	for _, d in Config.BOSQUE or {} do sembrar(padre, d[1], d[2], d[3], d[4], d[5], d[6], d.solo) end
+	-- agua poco honda: tablas delgadas que no chocan. La tierra de la orilla tapa lo que sobra
+	for _, a in Config.AGUA or {} do
+		for n = 0, 11 do
+			local v = a.rv * 1.08 * ((n + 0.5) / 6 - 1)
+			local largo = 2 * a.ru * 1.08 * math.sqrt(1 - ((n + 0.5) / 6 - 1) ^ 2)
+			local x, z = (a.u + a.v + v) / math.sqrt(2) * B, (a.u - a.v - v) / math.sqrt(2) * B
+			parte(padre, { Name = "Agua", Size = Vector3.new(a.rv * 1.08 / 6 * B, 0.4, largo * B), CFrame = CFrame.new(x, a.nivel * B, z) * CFrame.Angles(0, math.pi / 4, 0), Color = Color3.fromRGB(86, 146, 150), Transparency = 0.35, CastShadow = false })
+		end
+	end
+	-- la orilla: troncos gigantes afuera de la pared invisible, helechos y hongos altos al pie
+	local rng, puestos = Random.new(63), {}
+	local function afuera(nombre, cuantos, cerca, lejos, hueco)
+		local hay = 0
+		for _ = 1, 4000 do
+			if hay >= cuantos then break end
+			local i, k = rng:NextNumber(-8, W + 7), rng:NextNumber(-8, W + 7)
+			local u, v = diagonal(i, k)
+			local d = -dentro(i, k)
+			if u > 0 or d < cerca or d > lejos then continue end
+			local libre = true
+			for _, p in puestos do
+				if math.sqrt((u - p[1]) ^ 2 + (v - p[2]) ^ 2) < hueco + p[3] or math.sqrt((u + p[1]) ^ 2 + (v + p[2]) ^ 2) < hueco + p[3] then libre = false end
+			end
+			if not libre then continue end
+			hay += 1
+			table.insert(puestos, { u, v, hueco })
+			-- de frente al mapa: su cara es -Z
+			local x, z = u + v, u - v
+			sembrar(padre, nombre, u, v, math.deg(math.atan2(x, z)), rng:NextNumber(0.85, 1.15), hay)
+		end
+	end
+	afuera("TroncoGigante", 13, 7, 11, 5)
+	afuera("HongoSombrilla", 6, 2.5, 6, 2)
+	afuera("Helecho", 14, 2.2, 6, 1.6)
+	-- relleno que se atraviesa: hojas secas, hierba y musgo. Nunca sobre las bajadas
+	for nombre, cuantos in { HojaSeca = 14, Hierba = 20, Musgo = 10 } do
+		local azar, hay = Random.new(#nombre * 7), 0
+		for _ = 1, 3000 do
+			if hay >= cuantos then break end
+			local i, k = azar:NextNumber(2, W - 3), azar:NextNumber(2, W - 3)
+			local u, v = diagonal(i, k)
+			local libre = u < 0 and dentro(i, k) > 2 and math.sqrt((i - Config.BOCA.i) ^ 2 + (k - Config.BOCA.k) ^ 2) > 6
+			for c = 1, 2 do
+				local r = Config.RAMPAS[2]
+				if alTramo(if c == 1 then i else W - 1 - i, if c == 1 then k else W - 1 - k, r.a, r.b) < 5 then libre = false end
+			end
+			for _, a in Config.AGUA or {} do
+				for s = -1, 1, 2 do if ((u * s - a.u) / a.ru) ^ 2 + ((v * s - a.v) / a.rv) ^ 2 < 1.4 then libre = false end end
+			end
+			-- tampoco encima de troncos y piedras
+			if not libre or uvPiso(u, v).Y > 8 or uvPiso(-u, -v).Y > 8 then continue end
+			hay += 1
+			sembrar(padre, nombre, u, v, azar:NextNumber(0, 360), azar:NextNumber(0.85, 1.2), hay)
+		end
+	end
+end
+
 local function adornos(padre)
 	for c, col in Config.COLONIAS do
 		local function hongo(i, k, capa, brillo, di, dk)
@@ -1068,12 +1155,11 @@ local function adornos(padre)
 		end
 	end
 	plantas(padre)
-	-- adornos propios del mapa. Lo sólido va en la primera carpeta para que los rayos lo vean
-	if Config.decorar then Config.decorar(carpeta, padre, Mundo.piso, asentar) end
+	if Bosque then bosque(padre) end
 	-- las piezas sólidas van en "Mundo" para que los rayos las vean como pared
 	for _, p in Config.PIEZAS do
 		local solido = Piezas[p[1]].solido
-		colocar(p[1], p[2], p[3], math.rad(p[4]), if solido then 1.2 else 0.5, Enum.Material.SmoothPlastic, if solido then carpeta else padre, p.solo)
+		colocar(p[1], p[2], p[3], math.rad(p[4]), if solido then 1.2 else 0.5, Enum.Material.SmoothPlastic, if solido then carpeta else padre, p.solo, p.tam)
 	end
 	local lado = W * B
 	if contorno then -- una pared invisible por cada lado de la orilla, dos bloques afuera

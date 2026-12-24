@@ -250,7 +250,9 @@ local function lugar(nombre) return sm({ modulo = nombre }, { __index = function
 	if k == "WaitForChild" then return function(_, n) return lugar(n) end end
 	return lugar(k)
 end }) end
-game = { ReplicatedStorage = lugar("RS"), ServerScriptService = lugar("SSS"), GetService = function(_, n) return lugar(n) end }
+game = { ReplicatedStorage = lugar("RS"), ServerScriptService = lugar("SSS"), GetService = function(_, n)
+	return if n == "RunService" then { IsStudio = function() return false end } elseif n == "ReplicatedStorage" then lugar("RS") else lugar(n)
+end }
 require = function(m)
 	local n = m.modulo
 	if CARGADOS[n] == nil then CARGADOS[n] = MODULOS[n]() end
