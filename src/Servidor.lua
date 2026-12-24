@@ -53,7 +53,8 @@ local function avisarTodos(texto, color) Aviso:FireAllClients(texto, color) end
 
 local function enNido(pos, colonia)
 	local signo = if colonia == 1 then 1 else -1
-	return pos.Y < -18 and pos.X * signo < -70 and pos.Z * signo < -70
+	local m = Config.CORRIMIENTO
+	return pos.Y < -18 and pos.X * signo < m.X - 70 and pos.Z * signo < m.Z - 70
 end
 local function puntoSuperficie()
 	while true do

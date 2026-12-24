@@ -99,6 +99,10 @@ Config.COLONIAS = {
 Config.MARCAS = { rival = Color3.fromRGB(255, 138, 0), aliada = Color3.fromRGB(63, 169, 255) }
 
 ---------------------------------------------------------------- bloques
+-- Qué mapa se juega. "clasico" es el que está escrito en este archivo. Cualquier otro nombre es un ModuleScript
+-- de ReplicatedStorage.Mapas (en GitHub, src/mapas/) que cambia solo lo suyo. Ver src/mapas/LEEME.md
+Config.MAPA = "clasico"
+Config.NIDO = { i = 0, k = 0 } -- bloques enteros que se recorren los hormigueros respecto a la esquina del mapa
 Config.BLOQUE = 6 -- studs por lado
 Config.ANCHO = 74 -- bloques por lado del mapa
 Config.ORILLA = 27 -- hasta dónde se puede ir hacia los lados del camino, en bloques; después hay lomas
@@ -235,6 +239,38 @@ Config.COLUMNAS = { -- tierra que se deja entre la sala y los cuartos: { extremo
 	{ { 8.2, 16.9 }, { 10.2, 17 }, 1.15 },
 }
 Config.TAZON = { fondo = 4.2, orilla = 7.1 } -- radios en bloques, desde el centro de la sala
+
+-- Mapa distinto al clásico: se copia encima de lo anterior. Los hormigueros son los mismos, solo cambian de lugar
+if Config.MAPA ~= "clasico" then
+	local M = require(game:GetService("ReplicatedStorage"):WaitForChild("Mapas"):WaitForChild(Config.MAPA))(Config, P)
+	assert(Config.ANCHO % 2 == 0, "ANCHO debe ser par")
+	for _, n in { "CONTORNO", "altura", "CAMINOS", "RAMPA_CUEVA", "TIERRA_TUNEL", "FRENTE_NIDO", "PASOS" } do
+		assert(M[n] ~= nil, "al mapa " .. Config.MAPA .. " le falta " .. n)
+	end
+	for n, v in M do Config[n] = v end
+	local di, dk = Config.NIDO.i, Config.NIDO.k
+	local function mover(p) p[1] += di p[2] += dk end
+	for nombre, q in Config.CAMARAS do
+		if nombre == "cueva" then q.i, q.k = (Config.ANCHO - 1) / 2, (Config.ANCHO - 1) / 2 else q.i += di q.k += dk end
+	end
+	for _, q in { Config.REINA, Config.BOCA, Config.APARICIONES[1], Config.APARICIONES[2] } do q.i += di q.k += dk end
+	for _, a in Config.APARICIONES do mover(a.sale) end
+	for _, q in Config.COLUMNAS do mover(q[1]) mover(q[2]) end
+	local nido = Config.RAMPAS[1]
+	mover(nido.a) mover(nido.b)
+	Config.RAMPAS = { nido, M.RAMPA_CUEVA }
+	-- los dos primeros túneles son del nido; luego el secreto de la cueva a la despensa y los del mapa
+	local T = Config.TUNELES
+	for n = 1, 2 do for _, p in ipairs(T[n]) do mover(p) end end
+	Config.TUNELES = { T[1], T[2], M.TIERRA_TUNEL.tunel }
+	for _, t in M.TUNELES_MAPA or {} do table.insert(Config.TUNELES, t) end
+	for _, n in { "camino", "estrecho", "sale" } do Config.TIERRA_FLOJA.tunel[n] = M.TIERRA_TUNEL[n] end
+	local f = M.FRENTE_NIDO
+	for n = 1, 3 do mover(Config.RUTA_SALIDA[n]) mover(Config.RUTA_ATAQUE[n + 1]) end
+	Config.RUTA_SALIDA[4], Config.RUTA_ATAQUE[1] = { f[1], f[2], -1 }, { f[1], f[2] }
+end
+-- cuántos studs quedó movido el hormiguero 1 comparado con el mapa clásico
+Config.CORRIMIENTO = Vector3.new(Config.NIDO.i - Config.ANCHO / 2 + 37, 0, Config.NIDO.k - Config.ANCHO / 2 + 37) * Config.BLOQUE
 
 function Config.punto(colonia, i, k, capa)
 	if colonia == 2 then i, k = Config.ANCHO - 1 - i, Config.ANCHO - 1 - k end
