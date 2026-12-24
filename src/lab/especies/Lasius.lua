@@ -148,7 +148,7 @@ local molde = {
 local modelos = {}
 for i = 1, 4 do
 	local lista = {}
-	local buche = ({0.73,0.92,1.05,1.18})[i]
+	local buche = ({0.73,0.91,1.01,1.14})[i]
 	local pecho = ({0.83,1,1.13,1.26})[i]
 	local paso = ({1.12,1,0.88,0.81})[i]
 	for _, pieza in molde do
@@ -160,6 +160,13 @@ for i = 1, 4 do
 			p[6] *= f
 			p[4] *= f
 			p[7] = 1.7+(p[7]-1.7)*f
+			if g=="Torax" and p[8]<0.9 and p[8]>-0.95 then
+				local arco = ({0.93,1,1.13,1.32})[i]
+				p[4] *= arco
+				p[7] = 1.46+(p[7]-1.46)*arco
+			elseif g=="Gaster" or g=="Cola" then
+				p[7] += ({0,0,0.06,0.21})[i]*(p[8]-1.45)
+			end
 		elseif g:match("^Pata") then
 			p[9] *= pecho
 			for j=3,6,3 do
@@ -169,6 +176,9 @@ for i = 1, 4 do
 			p[9] *= pecho
 		end
 		table.insert(lista, p)
+	end
+	if i>=3 then
+		table.insert(lista, {"Torax","caja",if i==4 then 1.17 else 0.91,if i==4 then 0.65 else 0.38,0.83,0,if i==4 then 2.12 else 2.02,0.04,CAFE})
 	end
 	modelos[i] = lista
 end
