@@ -621,7 +621,6 @@ local function crearBot(c, r)
 	u.hum.Health = u.hum.MaxHealth
 	u.dano = u.f.dano * Config.BOT.dano
 	u.lado = if rng:NextNumber() < 0.5 then -1 else 1 -- por dónde rodea
-	u.nacio = os.clock() + rng:NextNumber() * 0.01
 	u.asalto = rng:NextNumber() < Config.BOT.asalto
 	u.ruta = elegirRuta(c)
 	u.regresa = u.ruta[1] -- al volver a curarse entra a la sala de la reina, aunque haya nacido en la cría
@@ -750,12 +749,14 @@ end
 -- true si muerden a su reina y es de las que están más cerca para ir a defenderla
 local function tocaDefender(u, reina)
 	local quien = reina.ultimo
+	if os.clock() < (u.defiendeHasta or 0) then return true end -- ya iba en camino: llega y revisa antes de volver a salir
 	if not quien or os.clock() - (reina.golpes[quien] or -99) > 8 then return false end
 	local mia, antes = (u.raiz.Position - reina.raiz.Position).Magnitude, 0
 	for _, otra in unidades do
 		if otra ~= u and otra.tipo == "bot" and not otra.asalto and otra.colonia == u.colonia and otra.raiz.Parent and (otra.raiz.Position - reina.raiz.Position).Magnitude < mia then antes += 1 end
 	end
-	return antes < Config.BOT.defensoras
+	if antes < Config.BOT.defensoras then u.defiendeHasta = os.clock() + 12 return true end
+	return false
 end
 
 local function companeras(u, distancia)
@@ -771,6 +772,17 @@ local function ir(u, meta)
 	local ahora, p = os.clock(), u.raiz.Position
 	if not u.sitio or plano(p - u.sitio).Magnitude > 2.5 or ahora - u.sitioVisto > 0.6 then u.sitio, u.sitioDesde = p, ahora end
 	u.sitioVisto = ahora
+	-- entre compañeras se abren: los cuerpos no chocan y acababan una dentro de otra
+	local abre = Vector3.zero
+	for _, otra in unidades do
+		if otra ~= u and otra.forma and otra.colonia == u.colonia and otra.lab == u.lab and not otra.muerta and otra.raiz.Parent then
+			local s, aire = plano(p - otra.raiz.Position), radio(u) + radio(otra) + 2.5
+			if s.Magnitude < aire and math.abs(p.Y - otra.raiz.Position.Y) < 8 then
+				abre += (if s.Magnitude > 0.2 then s.Unit else Vector3.new(u.lado, 0, 0.3)) * (aire - s.Magnitude)
+			end
+		end
+	end
+	if abre.Magnitude > 0.1 and plano(meta - p).Magnitude > 3 then meta = p + plano(meta - p).Unit * 8 + abre.Unit * math.min(6, abre.Magnitude * 1.6) end
 	local d = plano(meta - p)
 	if ahora - u.sitioDesde > 1 and d.Magnitude > 3 then
 		u.lado = -u.lado
@@ -854,14 +866,15 @@ end
 local function aQuienSigue(u)
 	if u.asalto then return nil end
 	local v = u.sigue
-	local function sirve(j)
-		return j and j.jugador and not j.muerta and j.raiz.Parent and j.lab == u.lab and j.raiz.Position.Y > -8 and (j.raiz.Position - u.raiz.Position).Magnitude < 90
+	local function sirve(j, lejos, hondo)
+		return j and j.jugador and not j.muerta and j.raiz.Parent and j.lab == u.lab and j.raiz.Position.Y > hondo and (j.raiz.Position - u.raiz.Position).Magnitude < lejos
 	end
-	if sirve(v) then return v end
-	u.sigue = nil
-	if u.raiz.Position.Y < -8 then return nil end -- primero que salga del nido
+	-- se une de cerca y la suelta de lejos. Con el mismo límite para las dos cosas, se unía y se iba a cada rato
+	if sirve(v, 120, -14) then return v end
+	if v then u.sigue, u.solaHasta = nil, os.clock() + 10 end
+	if u.raiz.Position.Y < -8 or os.clock() < (u.solaHasta or 0) then return nil end -- primero que salga del nido
 	for _, j in unidades do
-		if j.colonia ~= u.colonia or not sirve(j) then continue end
+		if j.colonia ~= u.colonia or not sirve(j, 60, -4) then continue end
 		local n = 0
 		for _, otra in unidades do if otra.sigue == j and not otra.muerta then n += 1 end end
 		if n < Config.BOT.escolta then u.sigue = j return j end
@@ -875,6 +888,7 @@ local function retomar(u)
 		local d = plano(u.ruta[n] - u.raiz.Position).Magnitude
 		if not menor or d < menor then mejor, menor = n, d end
 	end
+	if mejor then mejor = math.min(mejor + 1, #u.ruta - 2) end -- el que sigue: el más cercano podía quedar a sus espaldas
 	if mejor then u.punto, u.mejorD, u.progreso = mejor, nil, os.clock() end
 end
 
@@ -975,11 +989,18 @@ local function pensarBot(u)
 	local amiga = if u.huye or cauta or tocaDefender(u, reina) then nil else aQuienSigue(u)
 	if amiga then
 		u.progreso, u.mejorD, u.acompana = ahora, nil, true
-		-- cada una de su lado, y más abierta si la persona es grande
-		local lado = 1
-		for _, otra in unidades do if otra ~= u and otra.sigue == amiga and not otra.muerta and otra.nacio < u.nacio then lado = -1 end end
-		local lugar = amiga.raiz.Position + amiga.raiz.CFrame:VectorToWorldSpace(Vector3.new(lado * (9 + 3 * radio(amiga)), 0, 9))
-		if plano(lugar - u.raiz.Position).Magnitude > 7 then ir(u, lugar) else u.hum:MoveTo(u.raiz.Position) end
+		-- la sigue desde donde venga, a unos pasos: un lugar fijo a su lado las hacía cruzarle por encima cada vez que volteaba
+		local lado = plano(u.raiz.Position - amiga.raiz.Position)
+		local lejos = lado.Magnitude
+		lado = if lejos > 0.5 then lado.Unit else Vector3.new(u.lado, 0, 0)
+		local cerca = radio(amiga) + radio(u) + 6
+		local otraCerca = false
+		for _, otra in unidades do
+			if otra ~= u and otra.sigue == amiga and not otra.muerta and otra.raiz.Parent and plano(otra.raiz.Position - u.raiz.Position).Magnitude < radio(u) + radio(otra) + 3 then otraCerca = true end
+		end
+		if lejos > cerca + 9 then ir(u, amiga.raiz.Position + lado * cerca)
+		elseif lejos < cerca or otraCerca then ir(u, amiga.raiz.Position + CFrame.Angles(0, if otraCerca then u.lado * 0.7 else 0, 0) * lado * (cerca + 5))
+		else u.hum:MoveTo(u.raiz.Position) end
 		return
 	elseif u.acompana then
 		u.acompana = nil

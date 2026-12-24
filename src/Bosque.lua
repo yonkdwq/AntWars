@@ -309,6 +309,108 @@ P.Matojo = { radio = 4, alto = 5, uso = "relleno seco; se atraviesa y no esconde
 	end
 end }
 
+---------------------------------------------------------------- picnic
+local CASCARA, CASCARA2, BLANCA = hex(0x3F6B3A), hex(0x5C8C48), hex(0xE4E8CC)
+local PULPA, PULPA2, PAN, CORTEZAPAN = hex(0xC94F4B), hex(0xD9645C), hex(0xE3C894), hex(0xB9854E)
+local METAL, METAL2 = hex(0xB9BDC0), hex(0x9CA2A8)
+
+P.Sandia = { radio = 24, alto = 24, uso = "rebanada de sandía ya comida por dentro: túnel de 26 de ancho", dibujar = function(pon, r)
+	for n = 0, 7 do
+		local a, b = math.pi * n / 8, math.pi * (n + 1) / 8
+		local m = (a + b) / 2
+		local function capa(radio, grueso, largo, color, op)
+			local ancho = 2 * radio * math.sin(math.pi / 16) + grueso * 0.42
+			pon(V(ancho, grueso, largo), C(-math.cos(m) * radio, math.sin(m) * radio * 1.06 - 1, 0) * A(0, 0, math.pi / 2 - m), color, op)
+		end
+		capa(15.2, 3.4, 30, if n % 2 == 0 then PULPA else PULPA2, S)
+		capa(17.6, 1.6, 31, BLANCA, S)
+		capa(19.2, 1.8, 32, if n % 2 == 0 then CASCARA else CASCARA2, S)
+		for _, l in { -1, 1 } do -- semillas en las dos caras y por dentro
+			pon(V(0.8, 1.3, 0.4), C(-math.cos(m) * 15.4, math.sin(m) * 16.2 - 1, l * 15.1) * A(0, 0, math.pi / 2 - m), hex(0x2F2622), N)
+		end
+		pon(V(0.8, 0.4, 1.3), C(-math.cos(m) * 13.5, math.sin(m) * 14.3 - 1, r:NextNumber(-11, 11)) * A(0, 0, math.pi / 2 - m), hex(0x2F2622), N)
+	end
+end }
+
+P.Sandwich = { radio = 16, alto = 12, uso = "plataforma: se sube por el tenedor", dibujar = function(pon, r)
+	pon(V(27, 3.2, 27), C(0, 1.1, 0), PAN, S)
+	pon(V(28, 2.4, 28), C(0, 1.1, 0), CORTEZAPAN, S)
+	for n = 0, 7 do -- lechuga que se asoma
+		local g = n * math.pi / 4
+		pon(V(10, 0.7, 6), A(0, g, 0) * C(0, 3.1 + n % 2 * 0.2, 13) * A(r:NextNumber(-0.05, 0.3), 0, 0), VERDES[3 + n % 2], N)
+	end
+	pon(V(26.4, 1.2, 26.4), C(0, 3.4, 0), hex(0xE8C860), S)
+	pon(V(25, 1.6, 25), C(0, 4.7, 0) * A(0, 0.05, 0), hex(0xC27C6E), S)
+	pon(V(27, 3.4, 27), C(0, 7.1, 0) * A(0, 0.04, 0), PAN, S)
+	pon(V(28, 2.5, 28), C(0, 7.1, 0) * A(0, 0.04, 0), CORTEZAPAN, S)
+	-- tenedor recargado: es la rampa
+	local arriba, abajo = V(2, 9.2, 4), V(6, 0.4, 58)
+	local marco, l = CFrame.lookAt(abajo, arriba), (arriba - abajo).Magnitude
+	pon(V(6.4, 1.1, l * 0.62), marco * C(0, 0, -l * 0.31), METAL, S)
+	pon(V(8, 1.05, 6), marco * C(0, 0, -l * 0.65), METAL2, S)
+	pon(V(10.4, 1.1, 8), marco * C(0, 0, -l * 0.74), METAL, S)
+	for x = -1.5, 1.5 do pon(V(1.7, 0.9, l * 0.24), marco * C(x * 2.9, 0, -l * 0.89), METAL2, S) end
+end }
+
+P.Plato = { radio = 18, alto = 1, uso = "plano: se camina encima", dibujar = function(pon, r)
+	local loza, filo = hex(0xE9E6DC), hex(0x9DB2A0)
+	for n = 0, 3 do
+		local g = A(0, n * math.pi / 4, 0)
+		pon(V(34, 0.5 + n * 0.02, 14.1), g * C(0, 0.1, 0), filo, S)
+		pon(V(31, 0.8 + n * 0.02, 12.8), g * C(0, 0.12, 0), loza, S)
+	end
+	for _ = 1, 16 do
+		local a, d, t = r:NextNumber(0, 6.28), r:NextNumber(3, 13), r:NextNumber(0.6, 1.7)
+		pon(V(t, t * 0.7, t), C(math.cos(a) * d, 0.5 + t * 0.3, math.sin(a) * d) * A(0, a, 0), if t > 1.1 then PAN else CORTEZAPAN, N)
+	end
+end }
+
+P.Queso = { radio = 9, alto = 8, uso = "cobertura baja; se puede trepar", dibujar = function(pon, r)
+	local q, q2 = hex(0xE3BC4E), hex(0xC99A34)
+	for n = 0, 4 do pon(V(16 - n * 3, 7.4 - n * 0.02, 3.7), C(0, 3, -7 + n * 3.6), if n % 2 == 0 then q else hex(0xEAC860), S) end
+	for _, h in { { -8, 4, -7 }, { 8, 2.4, -7 }, { 3, 6.6, -5 }, { -2.5, 6.6, 0 } } do
+		pon(if h[2] > 6 then V(2.6, 0.5, 2.6) else V(0.5, 2.6, 2.2), C(h[1], h[2], h[3]), q2, N)
+	end
+end }
+
+P.Uvas = { radio = 8, alto = 8, uso = "cobertura chica", dibujar = function(pon, r)
+	local c = { hex(0x6B4A7A), hex(0x7E5A8C), hex(0x5A3E68) }
+	for n, p in { { 0, 0 }, { 5, 1 }, { -4.6, 2 }, { 1.5, 5 }, { 2, -4.8 }, { -3.8, -3.4 } } do
+		pon(V(5, 4, 4), C(p[1], 1.9, p[2]) * A(0, n, 0), c[n % 3 + 1], S)
+		pon(V(4, 5, 4.06), C(p[1], 1.9, p[2]) * A(0, n, 0), c[n % 3 + 1])
+	end
+	for n, p in { { 0.6, 1.6 }, { -1, -2 } } do pon(V(4.8, 4.8, 4.8), C(p[1], 5.6, p[2]) * A(0, n * 0.7, 0.2), c[n + 1], S) end
+	viga(pon, V(0, 7, 0), V(-3, 11, 3), 0.9, 0.9, CORTEZA3, N)
+end }
+
+P.Canasta = { radio = 34, alto = 70, uso = "SOLO orilla: canasta de mimbre", dibujar = function(pon, r)
+	local a, b = hex(0xA9773F), hex(0x8C5F31)
+	for n = 0, 4 do pon(V(62 + n * 1.6, 8.2, 38 + n * 1.4), C(0, 2 + n * 8, 0), if n % 2 == 0 then a else b, S) end
+	for x = -3, 3 do for _, z in { -1, 1 } do pon(V(3.4, 40, 1), C(x * 9.4, 18, z * 22.3), hex(0xBE8C50), nil) end end
+	pon(V(72, 4, 47), C(0, 40, 0), hex(0xBE8C50), S)
+	pon(V(40, 1.4, 50), C(-6, 42.4, -1), hex(0xF0E6D2), N)
+	pon(V(18, 1.5, 51), C(-6, 42.5, -1), hex(0xCF8478), N)
+	pon(V(38, 16, 1.4), C(-6, 34.6, -24.6), hex(0xF0E6D2))
+	pon(V(18, 16.1, 1.6), C(-6, 34.6, -24.6), hex(0xCF8478))
+	local antes = V(-36, 38, 0)
+	for n = 1, 6 do
+		local g = math.pi * n / 6
+		local p = V(-math.cos(g) * 36, 38 + math.sin(g) * 34, 0)
+		viga(pon, antes, p, 5, 3.4, if n % 2 == 0 then a else b)
+		antes = p
+	end
+end }
+
+P.Manzana = { radio = 16, alto = 34, uso = "SOLO orilla: manzana mordida", dibujar = function(pon, r)
+	local m, m2 = hex(0xB84A42), hex(0xA33E3A)
+	pon(V(30, 20, 22), C(0, 13, 0), m, S)
+	pon(V(22, 20, 30), C(0, 13, 0), m2, S)
+	pon(V(24, 26, 24), C(0, 13, 0), m, S)
+	pon(V(11, 14, 7), C(3, 14, -13), hex(0xEFE0B4), N)
+	viga(pon, V(0, 24, 0), V(3, 34, 1), 1.8, 1.8, CORTEZA2)
+	pon(V(9, 0.7, 5), C(8, 31, 1) * A(0, 0.3, 0.3), VERDES[2], N)
+end }
+
 -- lista de { tamaño, CFrame, color, opciones } con el piso en y = 0
 function Bosque.piezas(nombre, semilla)
 	local lista = {}

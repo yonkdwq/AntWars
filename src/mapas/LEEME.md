@@ -6,7 +6,7 @@ dentro de una carpeta `Mapas` en ReplicatedStorage.
 
 ## Escoger mapa en Studio, sin tocar código
 En Explorer: ReplicatedStorage > `ElegirMapa`. En Properties, abajo, en Attributes, palomea `TresClaros`, `RioSeco`,
-`TroncoCaido` o `Desierto` y dale Play. Sin palomitas se juega el de siempre. Solo funciona en Studio: el juego publicado ignora las casillas.
+`TroncoCaido`, `Desierto` o `Picnic` y dale Play. Sin palomitas se juega el de siempre. Solo funciona en Studio: el juego publicado ignora las casillas.
 En el juego publicado, quien lo creó tiene un botón MAPA: abre un servidor nuevo con ese mapa y se lleva a todos. Un mapa nuevo
 se agrega también a `Config.MAPAS`.
 `ElegirMapa` es un Configuration con un atributo boolean por mapa, con el mismo nombre que su ModuleScript.
@@ -50,6 +50,8 @@ Plantilla que ya se arma: `herramientas/prueba-mapa/Ejemplo.lua`. El archivo dev
 - `AGUA`: `{ { u, v, ru, rv, nivel } }`, óvalos de agua poco honda que no choca. El hoyo lo hace `altura`.
 - `macizos()`: cubos propios, `{ tamaño, CFrame, color, choca }`, en studs desde el centro. Aquí van los dos lados.
 - `MUERTAS`: `{ { u, v, especie, giro } }`, hormigas muertas de adorno. Pocas: cada una es una figura completa.
+- `limpio(u, v)`: `true` donde no van hierbas ni piedritas (el mantel del Picnic).
+- `APARTADOS`: `{ { u, v, radio } }`, lugares de la orilla donde no nacen troncos, para poner ahí otra cosa.
 - `TEMA`: `{ suelo = { claro, oscuro }, seco = Color3 }` para mapas sin pasto (Desierto): lo verde se pinta seco, la orilla y el fondo son de piedra.
 - `TIPOS`: colores propios del suelo, con el formato de `Config.TIPOS`.
 - `tam` en una pieza de `PIEZAS`: número o `Vector3`.

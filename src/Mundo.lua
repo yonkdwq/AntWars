@@ -815,6 +815,8 @@ function Mundo.endurecerHongos()
 	table.clear(macizos)
 end
 
+-- donde el mapa no quiere hierbas ni piedritas (sobre un mantel, por ejemplo)
+local function limpio(u, v) return Config.limpio ~= nil and Config.limpio(u, v) end
 local function plantas(padre)
 	local rng = Random.new(29)
 	local function color(a, b) return a:Lerp(b, rng:NextNumber()) end
@@ -985,7 +987,7 @@ local function plantas(padre)
 		end
 		local i, k = (W - 1) / 2 + (u + v) / math.sqrt(2), (W - 1) / 2 + (u - v) / math.sqrt(2)
 		local pos = Mundo.piso(1, i, k, 1 - ALTO)
-		if pos.Y > -0.5 and (math.abs(v) > 2.5 or rng:NextNumber() < 0.4) then
+		if pos.Y > -0.5 and not limpio(u, v) and (math.abs(v) > 2.5 or rng:NextNumber() < 0.4) then
 			local tono = color(Color3.fromRGB(84, 138, 54), Color3.fromRGB(132, 176, 74))
 			for n = 1, 3 do
 				local alto = rng:NextNumber(1, 2.4)
@@ -1002,7 +1004,7 @@ local function plantas(padre)
 		local m = enCamino(i, k)
 		if m < -0.7 or m > 0.6 then continue end
 		local pos = Mundo.piso(1, i, k, 1 - ALTO)
-		if math.abs(pos.Y) > 2 then continue end
+		if math.abs(pos.Y) > 2 or limpio(diagonal(i, k)) then continue end
 		puestas += 1
 		if puestas % 3 == 0 then
 			for _ = 1, suelto:NextInteger(2, 4) do
@@ -1143,7 +1145,7 @@ local function bosque(padre)
 	for _, a in Config.AGUA or {} do charco(padre, a) end
 	if not TEMA then fondo(padre) end
 	-- la orilla: troncos gigantes afuera de la pared invisible, helechos y hongos altos al pie
-	local rng, puestos = Random.new(63), {}
+	local rng, puestos = Random.new(63), table.clone(Config.APARTADOS or {})
 	local function afuera(nombre, cuantos, cerca, lejos, hueco)
 		local hay = 0
 		for _ = 1, 4000 do
@@ -1189,7 +1191,7 @@ local function bosque(padre)
 				for s = -1, 1, 2 do if ((u * s - a.u) / a.ru) ^ 2 + ((v * s - a.v) / a.rv) ^ 2 < 1.4 then libre = false end end
 			end
 			-- tampoco encima de troncos y piedras
-			if not libre or uvPiso(u, v).Y > 8 or uvPiso(-u, -v).Y > 8 then continue end
+			if not libre or limpio(u, v) or uvPiso(u, v).Y > 8 or uvPiso(-u, -v).Y > 8 then continue end
 			hay += 1
 			sembrar(padre, nombre, u, v, azar:NextNumber(0, 360), azar:NextNumber(0.85, 1.2), hay)
 		end
