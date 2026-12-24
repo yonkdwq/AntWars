@@ -1,11 +1,11 @@
--- Hormiga tejedora: arbórea, zancuda y naranja con el abdomen verde. Pega enemigas al piso con la seda de sus larvas.
+-- Hormiga tejedora: arbórea, zancuda y naranja con el abdomen verde. Frena enemigas con la seda de sus larvas.
 local NARANJA, CLARO, QUEMADO, PUNTA = 0xD9782C, 0xEDA552, 0xA8501D, 0x3A170B
 local VERDE, LIMA, MUSGO, OJO = 0x79B23A, 0xC3DB72, 0x4E8428, 0x140D0A
 local CREMA, HUESO, AMBAR = 0xF3E8C8, 0xE2D2A4, 0xB9803F
 local SEDA = Color3.fromRGB(245, 243, 230)
 -- por forma: Soldado, Major, Supermajor
-local DANO, PEGADA = { 14, 20, 28 }, { 1, 1.5, 2 } -- y segundos pegada al piso
-local CLICS = { 4, 6, 8 } -- clics para romper la seda (cuentan 5 por segundo)
+local DANO, LENTA = { 14, 20, 28 }, { 2, 2.5, 3 } -- y segundos que la deja lenta
+local FRENO = 0.5 -- cuánto le baja la velocidad (0.5 = camina a la mitad)
 local ALCANCE, VELOCIDAD, GROSOR = 28, 85, 1.4
 
 -- guarda la larva, si no la volvió a sacar mientras tanto
@@ -21,7 +21,7 @@ end
 
 return {
 	nombre = "Hormiga tejedora", cientifico = "Oecophylla smaragdina", rol = "Control",
-	lema = "Un hilo de seda y te quedas pegada al piso.",
+	lema = "Un hilo de seda en las patas y caminas a la mitad.",
 	real = "Vive en los árboles, dentro de hojas vivas. Las obreras se agarran de la cintura unas a otras y hacen cadenas para doblar la hoja. Luego la cosen moviendo a sus larvas de un lado a otro, porque solo ellas sueltan seda.",
 	stats = { vida = 0.92, dano = 0.94, velocidad = 1.15, alcance = 1.1, escala = 0.98 },
 	salto = 1.3,
@@ -92,7 +92,7 @@ return {
 			{ 0.45, Cabeza = { -14, 0, 0 }, Larva = { -10, 0, 0 }, Cuerpo = { 0, -0.2, -1.0, -8, 0, 0 }, Gaster = { 12, 0, 0 } }, { 0.85 } },
 	},
 	habilidades = {
-		{ nombre = "Seda", texto = "Saca una larva y dispara un hilo recto, de alcance medio: 14 / 20 / 28, y pega al piso a la primera que toque 1 / 1.5 / 2 s. Pegada puede morder, y rompe la seda antes con 4 / 6 / 8 clics.",
+		{ nombre = "Seda", texto = "Saca una larva y dispara un hilo recto, de alcance medio: 14 / 20 / 28, y deja a la primera que toque caminando a la mitad de velocidad por 2 / 2.5 / 3 s. No la paraliza: puede moverse, morder y usar su habilidad.",
 			espera = 8, carga = 0.45, pose = "tejer", rango = 24,
 			aviso = function(A, u)
 				sacarLarva(A, u)
@@ -107,14 +107,9 @@ return {
 						A.fxPropio(u, "hebra", { a = u.modelo, b = v.modelo })
 						A.sonido("alas", v, 1.9)
 						A.danar(u, v, DANO[n], "SEDA", { empuje = 0 })
-						if not A.viva(v) or not A.atrapar(v, "enredada", PEGADA[n], CLICS[n], u) then return end
-						A.fxPropio(u, "madeja", { modelo = v.modelo, dura = PEGADA[n] })
-						-- la red del piso se quita en cuanto se zafa
-						local z = A.charco(u, { pos = A.pies(v), radio = 3.2 * A.escala(v), dura = PEGADA[n], color = SEDA, tipo = "red" })
-						task.spawn(function()
-							while A.viva(v) and A.tiene(v, "enredada") do task.wait(0.05) end
-							z.fin()
-						end)
+						-- a la reina y a los pulgones, que no caminan, no hay qué frenarles
+						if v.fija or not A.estado(v, "lenta", LENTA[n], FRENO, u) then return end
+						A.fxPropio(u, "madeja", { modelo = v.modelo, dura = LENTA[n] })
 					end })
 			end },
 	},
@@ -133,18 +128,18 @@ return {
 				q.CFrame = CFrame.lookAt((de + b.Position) / 2, b.Position + Vector3.new(0, 0.01, 0))
 			end, function() q:Destroy() end)
 		end,
-		-- vueltas de seda alrededor de la cosida
+		-- hilos de seda enredados en las patas: van con ella mientras camina lenta
 		madeja = function(C, p)
 			local s = p.modelo and p.modelo:GetAttribute("Escala") or 1
 			for i = 1, 3 do
 				local q = C.pieza({ Size = Vector3.new(1.9, 0.16, 0.16) * s, Color = SEDA })
 				C.cuadros(p.dura, function(k)
 					local r = C.raiz(p.modelo)
-					-- se acaba antes si la rompió a clics
-					if not r or (k > 0.1 and not (p.modelo:GetAttribute("Estados") or ""):find("enredada")) then error("ya no") end
+					-- se acaba antes si algo le quitó lo lenta
+					if not r or (k > 0.1 and not (p.modelo:GetAttribute("Estados") or ""):find("lenta")) then error("ya no") end
 					local abre = math.min(1, k * 8)
-					q.Size = Vector3.new(1.9 * abre + 0.05, 0.16, 0.16) * s
-					q.CFrame = r.CFrame * CFrame.new(0, (0.25 + i * 0.12) * s, (i - 2) * 0.75 * s) * CFrame.Angles(0, math.rad(i * 25 - 50), math.rad(i % 2 * 24 - 12))
+					q.Size = Vector3.new(3.6 * abre + 0.05, 0.16, 0.16) * s
+					q.CFrame = r.CFrame * CFrame.new(0, (i * 0.12 - 0.85) * s, (i - 2) * 1.1 * s) * CFrame.Angles(0, math.rad(i * 25 - 50), math.rad(i % 2 * 24 - 12))
 					q.Transparency = math.max(0, k * 5 - 4)
 				end, function() q:Destroy() end)
 			end
