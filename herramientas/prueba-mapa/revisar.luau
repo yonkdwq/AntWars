@@ -128,7 +128,8 @@ end end
 print(("# cueva: techo más delgado %.1f studs en %s, piso %d m"):format(delgado, donde, celdas))
 -- rodeo: pasos de 1.5 studs en plano, del pie de una bajada al de la otra
 local L = 1.5
-for _, lejos in { 0, 24, 28, 31, 34 } do
+for _, prueba in { { 0, 3 }, { 28, 3 }, { 28, 6 }, { 28, 8 }, { 28, 10 } } do -- { distancia a la araña, aire que se pide a cada lado }
+	local lejos, aire = prueba[1], prueba[2]
 	local a, b = Config.punto(1, Config.RAMPAS[2].a[1], Config.RAMPAS[2].a[2], 0), Config.punto(2, Config.RAMPAS[2].a[1], Config.RAMPAS[2].a[2], 0)
 	local dir = (Config.punto(1, Config.RAMPAS[2].b[1], Config.RAMPAS[2].b[2], 0) - a) * v3(1, 0, 1)
 	a, b = a - dir.Unit * 9, b + dir.Unit * 9
@@ -137,7 +138,7 @@ for _, lejos in { 0, 24, 28, 31, 34 } do
 		local q = cola[n]
 		n += 1
 		local p = v3(q[1] * L, 0, q[2] * L)
-		if (p - b * v3(1, 0, 1)).Magnitude < 4 then pasos = q[3] break end
+		if (p - b * v3(1, 0, 1)).Magnitude < 5 then pasos = q[3] break end
 		for _, d in { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
 			local i, k = q[1] + d[1], q[2] + d[2]
 			local w = v3(i * L, 0, k * L)
@@ -145,10 +146,10 @@ for _, lejos in { 0, 24, 28, 31, 34 } do
 			visto[i * 1000 + k] = true
 			-- cabe una Supermajor si hay aire a los lados y arriba
 			local libre = workspace:Raycast(v3(w.X, -31, w.Z), v3(0, 5, 0), filtro) == nil
-			for _, e in { v3(3, 0, 0), v3(-3, 0, 0), v3(0, 0, 3), v3(0, 0, -3) } do libre = libre and workspace:Raycast(v3(w.X, -31, w.Z), e, filtro) == nil end
+			for _, e in { v3(aire, 0, 0), v3(-aire, 0, 0), v3(0, 0, aire), v3(0, 0, -aire) } do libre = libre and workspace:Raycast(v3(w.X, -31, w.Z), e, filtro) == nil end
 			if libre then table.insert(cola, { i, k, q[3] + 1 }) end
 		end
 	end
-	print(("# rodeo a %d studs de la araña: %s"):format(lejos, if pasos then pasos .. " pasos" else "NO se puede"))
+	print(("# rodeo a %d studs de la araña, con %d libres a cada lado: %s"):format(lejos, aire, if pasos then pasos .. " pasos" else "NO se puede"))
 end
 end

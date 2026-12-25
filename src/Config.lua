@@ -271,8 +271,8 @@ Config.CAMARAS = { -- centro y radios de cada cámara (ovaladas, con piso parejo
 -- Reloj de arena: dos cuartos y una cintura en medio, donde vive ella. Un pasadizo le da la vuelta
 Config.CUEVA = {
 	estilo = "reloj",
-	salas = { { -7.6, -2.6, 4.8, 4.8 } },
-	galerias = { { { -7.6, -2.6 }, { 0, 0 }, radio = 2.5, alto = 4 }, { { 0, -7.2 }, { 5.6, -7 }, { 8.6, -2 }, radio = 1.6, alto = 2.9 } },
+	salas = { { -7.6, -2.6, 5.2, 5.2 }, { 0, 0, 4, 4 } },
+	galerias = { { { -7.6, -2.6 }, { 0, 0 }, radio = 3.2, alto = 4.2 }, { { 0, -7.2 }, { 5.6, -7 }, { 8.6, -2 }, radio = 2.4, alto = 3.6 } },
 	pared = Color3.fromRGB(104, 76, 58), piso = Color3.fromRGB(120, 90, 64),
 }
 Config.REINA = { i = 11, k = 9.3, capa = 6 }
@@ -338,7 +338,7 @@ Config.ARANAS = { solo(P(0, 0, 5)) } -- cueva
 Config.TIERRA_FLOJA = {
 	-- "largo": studs de relleno a lo largo; "medio", "abajo" y "arriba": hasta dónde se busca hueco; "maximo": a los tantos segundos se abre sola
 	salida = { donde = 0.62, largo = 35, lado = 5, medio = 20, abajo = 24, arriba = 36, loma = true, vida = 340, porJugadora = 41, maximo = 60 },
-	tunel = { camino = { P(-8.4, 6.7), P(-14, 9.5), P(-24, 10), P(-28.4, 8.9) }, lado = 6, medio = 12, abajo = 12, arriba = 14, vida = 130, cava = { 2, 1.5, 1.4, 1.8 }, estrecho = P(-25.5, 9.9), sale = P(-29.5, 8.6) },
+	tunel = { camino = { P(-9.1, 7.1), P(-14, 9.5), P(-24, 10), P(-28.4, 8.9) }, lado = 6, medio = 12, abajo = 12, arriba = 14, vida = 130, cava = { 2, 1.5, 1.4, 1.8 }, estrecho = P(-25.5, 9.9), sale = P(-29.5, 8.6) },
 }
 Config.LUCES_NEUTRALES = { P(-4.5, 3, 5), P(2, 5.5, 5), P(-7, 17, 0) }Config.RADIO_PASTO = 15 -- studs desde el centro de cada mata donde una hormiga queda escondida
 -- por donde caminan los bots, y donde el tutorial pone las luces guía (el tercer número es la capa)

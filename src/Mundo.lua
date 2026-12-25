@@ -193,7 +193,7 @@ local function formaCueva(u, v)
 	end
 	return dentroDe, alto
 end
--- 1 = fondo de la poza, 0 = piso seco. Un óvalo { ru, rv } con su isla y sus vados, o un cauce { puntos, medio }
+-- 1 = fondo de la poza, 0 = piso seco. Un óvalo { ru, rv } con su isla y sus vados, o un cauce { puntos, medio }. Con "capa" no se cava: es agua que apenas moja el piso
 local function hondoPoza(u, v)
 	local q = Config.CUEVA.poza
 	if not q then return 0 end
@@ -429,7 +429,7 @@ local function generar()
 						end
 					end
 				end
-				if capa == fondo + 1 and poza > 0 and metido > 0 then vaciar(idx, 1 - poza) end
+				if capa == fondo + 1 and poza > 0 and metido > 0 and not q.poza.capa then vaciar(idx, 1 - poza) end
 				local t = buffer.readu8(tipos, idx)
 				-- el suelo de afuera no se pinta, aunque el cauce pase cerca del techo: tampoco sus escalones, por eso cuentan los vecinos
 				local tapado = true

@@ -252,7 +252,7 @@ local function agua(FONDO, FONDO2, AGUA, BRILLO)
 			local u, v = (i + k + 1) / 2 / math.sqrt(2), (i - k) / 2 / math.sqrt(2)
 			if hondo(u, v) <= 0 then continue end
 			local t = workspace:Raycast(V((i + 0.5) * L, ALTURA, (k + 0.5) * L), V(0, -30, 0), rayo)
-			if t and t.Position.Y < -36.9 then hoyo[i * 100 + k] = 2 end
+			if t and (t.Position.Y < -36.9 or Config.CUEVA.poza.capa and math.abs(t.Position.Y + 36) < 0.3 and hondo(u, v) > 0.5) then hoyo[i * 100 + k] = 2 end
 		end
 	end
 	for id in hoyo do
@@ -277,6 +277,13 @@ local function agua(FONDO, FONDO2, AGUA, BRILLO)
 				hacer(V((i + ancho / 2) * L, 0, (k + largo / 2) * L), ancho * L, largo * L)
 			end
 		end
+	end
+	if Config.CUEVA.poza.capa then -- una capita sobre el piso, con la orilla mojada más clara
+		grupo("Poza", C(0, -35.93, 0), function(pon)
+			juntar(function(t) return t == 2 end, 40, function(p, x, z) pon(V(x, 0.1, z), C(p), AGUA, { alfa = 0.5 }) end)
+			juntar(function(t) return t == 1 end, 40, function(p, x, z) pon(V(x, 0.1, z), C(p), AGUA, { alfa = 0.74 }) end)
+		end)
+		return
 	end
 	grupo("Fondo", C(), function(pon, azar)
 		juntar(function(t) return t == 1 end, 6, function(p, x, z) pon(V(x, 3, z), C(p + V(0, -37.25 - 1.5, 0)), FONDO:Lerp(FONDO2, azar:NextNumber(0, 0.4)), { choca = true }) end)
@@ -323,7 +330,7 @@ function ESTILOS.raices()
 		pon(V(10, 5.4, 8), C(1.4, -1, 1) * A(0.07, 0.5, 0.06), RAIZ)
 	end)
 	-- la puerta: un arco pegado a la pared del paso
-	raiz({ { -5.7, -2.7, -39 }, { -5.6, -2.3, -29 }, { -5.5, -1.2, -20.5 }, { -5.4, 0.2, -18.8 }, { -5.3, 1.5, -21.5 }, { -5.2, 2.3, -30 }, { -5.2, 2.6, -39 } }, 3.4, 3, 3, tonos)
+	raiz({ { -5.7, -3.2, -39 }, { -5.6, -2.8, -29 }, { -5.5, -1.2, -20.5 }, { -5.4, 0.2, -18.8 }, { -5.3, 1.5, -21.5 }, { -5.2, 2.6, -30 }, { -5.2, 3, -39 } }, 3.4, 3, 3, tonos)
 	raiz({ { 0, 0 }, { -2, -1 }, { -3.6, -1.4 }, { -5.5, -1.2, -19 } }, 4.2, 3, 5, tonos)
 	raiz({ { 0, 0 }, { -1, 2.2 }, { -1.6, 3.6, -20 }, { -1.8, 4.2, -30 }, { -1.8, 4.4, -38 } }, 3.6, 2.2, 6, tonos)
 	raiz({ { -8, 0 }, { -10, -1.2 }, { -12.4, -1.8, -19 }, { -13.5, -2, -27 }, { -13.8, -2, -38 } }, 3.4, 2.2, 7, tonos)
@@ -348,11 +355,11 @@ function ESTILOS.raices()
 	return { capullos = { { -8.6, -2.6 } }, telas = { { -10, -0.6, 215 }, { -10, -0.6, 130 } } }
 end
 
--- Río seco: a donde se fue el agua. Un río bajo tierra y piedra que gotea
+-- Río seco: a donde se fue el agua. Un hilo de agua bajo tierra y piedra que gotea
 function ESTILOS.poza()
 	local ROCA, ROCA2, CAL = hex(0x5C6468), hex(0x737B7C), hex(0xA9ADA2)
 	agua(hex(0x4B5A52), hex(0x3C4C4A), hex(0x3F8583), hex(0xBFE3DA))
-	local y = -36.7
+	local y = -35.88
 	for s = 1, -1, -2 do -- gotera: una estalactita larga, su hilo de agua y las ondas donde cae
 		local q = { -7.6, -4.4 }
 		local techo = buscar(q[1] * s, q[2] * s, V(0, 30, 0))
@@ -400,7 +407,7 @@ function ESTILOS.madera()
 			local t = workspace:Raycast(de, hacia * 70, rayo)
 			local d = if t then (t.Position - de).Magnitude else 0
 			if t and t.Instance.Transparency >= 1 then return nil end -- el piso invisible de la bajada no es pared
-			if hacia.Y == 0 and x2 > 34 and d > 20 then return nil end -- el pasillo de la bajada se deja limpio
+			if hacia.Y == 0 and x2 > 34 and d > 26 then return nil end -- el pasillo de la bajada se deja limpio
 			return if d > 4 then d else nil
 		end
 		while x < 72 do
@@ -426,7 +433,7 @@ function ESTILOS.madera()
 					local p1, p2 = punto(x + 0.2, q, y) + hacia * (a - sale), punto(hasta - 0.2, q, y) + hacia * (fin - sale)
 					grupo("Veta", giro * CFrame.lookAt((p1 + p2) / 2, p2), function(pon)
 						local l = (p2 - p1).Magnitude
-						if hacia.Y == 0 then pon(V(5, grueso, l), C(-2.5, 0, 0), color) else pon(V(grueso, 4, l), C(0, 2, 0), color) end
+						if hacia.Y == 0 then pon(V(2.6, grueso, l), C(-1.3, 0, 0), color) else pon(V(grueso, 4, l), C(0, 2, 0), color) end
 					end)
 				end
 			end
@@ -505,8 +512,8 @@ function ESTILOS.cristales()
 			local x, y = b[1] - a[1], b[2] - a[2]
 			pon(V(grosor, math.sqrt(x * x + y * y) + 0.6, grosor), C((a[1] + b[1]) / 2, (a[2] + b[2]) / 2, z) * A(0, 0, math.atan2(-x, y)), color)
 		end
-		for n, t in { 0.84, 0.94, 0.86 } do
-			local z = n * 4 - 8
+		for n, t in { 1.24, 1.38, 1.28 } do
+			local z = n * 5 - 10
 			for l = -1, 1, 2 do
 				local p = { { l * 7.4 * t, -1 }, { l * 8.8 * t, 5 * t }, { l * 6.4 * t, 10.4 * t }, { l * 0.6, 12.6 * t } }
 				hueso(p[1], p[2], z, 0.95, HUESO2)
@@ -532,7 +539,7 @@ function ESTILOS.cristales()
 	return { capullos = { { -8.6, -3.4 } }, telas = { { -11, -2, 150 }, { -6.2, 3, 200 } } }
 end
 
--- Picnic: una canasta enterrada, con lo que se quedó adentro
+-- Picnic: un cuarto cuadrado con lo que se cayó del picnic. Sin tejido en las paredes: a yona le pareció sobrecargado
 function ESTILOS.sobras()
 	local AZUCAR, AZUCAR2, BRILLO = hex(0xF3F0E9), hex(0xE2DED5), hex(0xFFFFFF)
 	local METAL, METAL2, METAL3 = hex(0xC3C8CB), hex(0x969DA2), hex(0xDDE1E2)
@@ -558,36 +565,6 @@ function ESTILOS.sobras()
 		for i = -1, 1, 2 do
 			pon(V(0.9, 0.9, 0.3), cf * C(i * t * 0.27, r:NextNumber(-0.3, 0.3) * t, -t / 2), BRILLO)
 			if not tapado then pon(V(0.9, 0.3, 0.9), cf * C(i * t * 0.25, t / 2, r:NextNumber(-0.3, 0.3) * t), BRILLO) end
-		end
-	end
-	-- el tejido de la canasta: varas parejas a lo largo de las paredes. Se cortan donde hay un hueco (la bajada, el túnel)
-	local MIMBRE, MIMBRE2 = hex(0xB98A55), hex(0x94683C)
-	for eje = 0, 3 do
-		local afuera = (A(0, eje * math.pi / 2, 0) * C(0, 0, -1)).Position
-		local derecha = V(-afuera.Z, 0, afuera.X)
-		for fila, y in { -32.4, -27.6, -22.8, -18 } do
-			local inicio, lejos
-			for x = -42, 45, 3 do
-				local t = x <= 42 and workspace:Raycast(derecha * x + V(0, y, 0), afuera * 52, rayo)
-				local d = t and t.Instance.Transparency < 1 and t.Distance > 40 and t.Distance or nil
-				if inicio and (not d or math.abs(d - lejos) > 0.4) then
-					local largo = x - 3 - inicio
-					if largo >= 6 then
-						grupo("Mimbre", CFrame.lookAt(derecha * (inicio + largo / 2) + afuera * lejos + V(0, y, 0), derecha * (inicio + largo / 2) + V(0, y, 0)), function(pon)
-							pon(V(largo + 3, 1.7, 1.4), C(), if (fila + eje) % 2 == 0 then MIMBRE else MIMBRE2)
-						end)
-					end
-					inicio = nil
-				end
-				if d and not inicio then inicio, lejos = x, d end
-			end
-		end
-		for x = -36, 36, 12 do -- los postes
-			local t = workspace:Raycast(derecha * x + V(0, -25, 0), afuera * 52, rayo)
-			if t and t.Instance.Transparency < 1 and t.Distance > 40 then
-				local p = t.Position
-				grupo("Mimbre", CFrame.lookAt(p, p - afuera), function(pon) pon(V(2, 20, 2.2), C(0, -0.6, 0), MIMBRE:Lerp(MIMBRE2, 0.5)) end)
-			end
 		end
 	end
 	-- corcholata parada contra la pared, con una hormiga pintada
@@ -695,7 +672,7 @@ function ESTILOS.micelio()
 	end
 	-- las raíces del tocón bajan por el lomo de cada muro y se meten al piso en la punta
 	local tonos = { RAIZ, RAIZ2, RAIZ3 }
-	for n, q in { { -3.2, -1.2, -4.4, -1.6 }, { 1.2, -3.6, 2, -5 }, { -3.6, 1.4, -5.4, 2.1 } } do
+	for n, q in { { -4.3, 0.8, -5, 1.1 } } do
 		local du, dv = q[3] - q[1], q[4] - q[2]
 		raiz({ { q[1] - du * 0.9, q[2] - dv * 0.9, -13.5 }, { q[1] - du * 0.15, q[2] - dv * 0.15, -18 }, { q[1] - du * 0.12, q[2] - dv * 0.12, -28 }, { q[1] - du * 0.3, q[2] - dv * 0.3, -37.5 } }, 4.2, 2.6, n, tonos)
 		raiz({ { q[3] - du * 0.2, q[4] - dv * 0.2, -15 }, { q[3] + du * 0.12, q[4] + dv * 0.12, -21 }, { q[3] + du * 0.18, q[4] + dv * 0.18, -30 }, { q[3] + du * 0.45, q[4] + dv * 0.45, -38 } }, 3, 1.8, n + 3, tonos)
@@ -747,7 +724,7 @@ function ESTILOS.micelio()
 	return { capullos = { { -6.6, -0.4 } }, telas = { { -7, 0, 200 }, { 4.6, -5, 285 } } }
 end
 
--- Pantano: una cueva inundada con un islote en medio. Lo único que alumbra es el moho
+-- Pantano: una cueva húmeda con dos charcos. Lo único que alumbra es el moho
 function ESTILOS.limo()
 	local ROCA, ROCA2, ROCA3 = hex(0x71807A), hex(0x5C6B64), hex(0x8A978B)
 	local MUSGO, MUSGO2 = hex(0x4F6B36), hex(0x71893F)
@@ -854,7 +831,7 @@ function ESTILOS.termitas()
 		end
 	end
 	-- { u, v, tamaño, luz }
-	for n, q in { { -9.8, 1.8, 0.95, true }, { -8.2, -4.4, 0.85, true }, { 2.2, -8.6, 0.75 }, { -2.6, 1.3, 0.6, true } } do
+	for n, q in { { -10.2, 1.8, 0.95, true }, { -8.8, -4.6, 0.85, true }, { 2.2, -9.2, 0.75 } } do
 		enPiso("Jardin", q[1], q[2], jardin(q[3], q[4]), n)
 	end
 	-- galerías: tubos de barro que suben por la pared, con su boca negra
@@ -878,7 +855,6 @@ function ESTILOS.termitas()
 			pon(V(0.9, 0.85, 1.7), C(math.cos(g) * d, if i < 6 then 0.35 else 1, math.sin(g) * d) * A(0, r:NextNumber(0, 3), 0), if i % 2 == 0 then BLANCO else BLANCO2)
 		end
 	end)
-	for n, q in { { -0.9, -4.7, 79 }, { -5.1, 0.6, 173 } } do cortina(q[1], q[2], q[3], n) end
 	return { capullos = { { 0.6, 1.8 } }, telas = { { 0, 0, 128 }, { -8.6, 0, 160 } } }
 end
 
@@ -888,6 +864,18 @@ function Cuevas.vestir(padre, solidas, hondoPoza)
 	mapa.Parent = padre
 	rayo.FilterDescendantsInstances = { solidas, workspace.Terrain }
 	local ok = ESTILOS[Config.CUEVA.estilo]()
+	-- donde el techo es delgado se asoma por abajo el pasto de afuera: se forra por abajo y por los lados, sin llegar arriba
+	local vistos = {}
+	for i = -26, 26 do for k = -26, 26 do -- cada 3 studs: junto al cauce hay medios cubos
+		local de = V((i + 0.5) * B / 2, ALTURA, (k + 0.5) * B / 2)
+		local piso = workspace:Raycast(de, V(0, -10, 0), rayo)
+		if not piso or piso.Position.Y < -39 then continue end -- ahí no hay cueva
+		local t = workspace:Raycast(de, V(0, 28, 0), rayo)
+		local p = t and t.Instance
+		if not p or vistos[p] or p.Transparency >= 1 or p.Color.G <= p.Color.R * 0.92 or p.Color.G < p.Color.B + 0.12 then continue end
+		vistos[p] = true
+		grupo("Laja", C(p.Position.X, t.Position.Y, p.Position.Z), function(pon) pon(V(p.Size.X + 0.1, 2.5, p.Size.Z + 0.1), C(0, 1.1, 0), Config.CUEVA.pared) end)
+	end end
 	for n, q in ok.capullos do enTecho("Capullo", q[1], q[2], capullo, n) end
 	for n, q in ok.telas do -- { u, v, grados }: la presa va en la primera, una de cada colonia
 		enPared("Tela", q[1], q[2], q[3], 14, function(pon, r) tela(pon, r, if n == 1 then (if presas then -1 else 1) else nil) if n == 1 then presas = not presas end end, n)
