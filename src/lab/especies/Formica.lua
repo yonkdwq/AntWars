@@ -1,6 +1,6 @@
 -- Hormiga roja de los bosques: artillería. Se para, mete el abdomen entre las patas y tira un chorro de ácido recto.
-local ROJO, ROJO2, LADRILLO, NEGRO = 0xB5432A, 0x96331F, 0x7A2A1B, 0x1B1716
-local HUMO, PLATA, PATA = 0x2C2725, 0x4A4341, 0x4F241A
+local ROJO, ROJO2, LADRILLO, NEGRO = 0x985836, 0x78402C, 0x582F24, 0x17191A
+local HUMO, PLATA, PATA = 0x303536, 0x8C8B78, 0x332821
 local ACIDO = { Color3.fromRGB(233, 240, 106), Color3.fromRGB(243, 247, 160) }
 -- el chorro, por forma: Soldado, Major, Supermajor. El alcance no crece: solo el daño y el grosor
 local ALCANCE, VELOCIDAD = 54, 95
@@ -30,7 +30,7 @@ local base = {
 		{ "Torax", "caja", 0.64, 0.7, 0.2, 0, 1.76, 1.2, ROJO, rx = -6 },
 		{ "Torax", "caja", 0.36, 0.2, 0.18, 0, 2.16, 1.22, ROJO2, rx = -6 },
 		-- cabeza: mejillas rojas y frente oscura
-		{ "Cabeza", "caja", 1.2, 0.7, 1.08, 0, 1.68, -1.84, ROJO },
+		{ "Cabeza", "caja", 1.2, 0.7, 1.08, 0, 1.68, -1.84, HUMO },
 		{ "Cabeza", "caja", 0.92, 0.66, 0.4, 0, 1.78, -1.28, LADRILLO },
 		{ "Cabeza", "caja", 1.0, 0.4, 0.94, 0, 2.02, -1.76, NEGRO },
 		{ "Cabeza", "caja", 0.7, 0.16, 0.66, 0, 2.27, -1.7, HUMO },
@@ -56,7 +56,7 @@ local base = {
 		-- boquilla del ácido: del color del abdomen y en dos escalones. La corona clara en cruz se veía chistosa
 		-- (que no queden cuadradas: `cebar` reconoce el poro por ser la pieza cuadrada y delgada)
 		{ "Cola", "caja", 0.4, 0.35, 0.2, 0, 1.67, 3.98, HUMO },
-		{ "Cola", "caja", 0.27, 0.23, 0.18, 0, 1.66, 4.05, 0x3A2A25 },
+		{ "Cola", "caja", 0.27, 0.23, 0.18, 0, 1.66, 4.05, 0x24282A },
 		{ "Cola", "caja", 0.145, 0.145, 0.08, 0, 1.66, 4.105, NEGRO },
 		{ "Cabeza", "caja", 0.047, 0.088, 0.095, 0.63, 2.055, -1.91, 0x887367, esp = true },
 		-- patas largas y delgadas

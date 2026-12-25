@@ -4,18 +4,20 @@ Mantén este archivo corto: borra lo que ya no aplique. Los números de cada hor
 
 ## Dónde vamos
 
-La sexta tanda está publicada. El código es el del commit `7a3ac8f` de `claude/superficie`; los cambios posteriores hasta este archivo son solo documentos y herramientas. Falta la opinión de la persona después de jugarla.
+La sexta tanda está publicada. El código es el del commit `7a3ac8f` de `claude/superficie`; después solo hay documentos, herramientas y los seis modelos del PR 38, que aún no están publicados. Falta la opinión de la persona después de jugarla.
 
 Trae: aguijones y boquilla sin la "vela", embestida de la Cabezona, escudo grande de la Tortuga con una sola barra, aviso de la Atta, brillo de la Bala, Legionaria, Mielera y Lasius nuevas, y rebalance de las 15.
 
+yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se prueba nada en Roblox Studio hasta que lo diga.
+
 ## Sigue
 
-1. **PR 38 de Chat (`codex/pulido-seis`):** pulido visual de seis especies (Camponotus, Cephalotes, Colobopsis, Eciton, Formica y Oecophylla). Chat dice que está aprobado; confírmalo con la persona antes de juntarlo. Se hizo antes de los últimos cambios: puede chocar con la boquilla de la Formica, con la Tortuga y con la Legionaria. Conserva los números y habilidades vigentes y toma solo el modelo.
-2. En celulares de pantalla muy bajita, un aviso largo se encima con EVOLUCIONAR (`src/Cliente.lua`). Idea: bajar el renglón de avisos.
-3. Los letreros de rivales se enciman si están muy amontonadas.
+1. En celulares de pantalla muy bajita, un aviso largo se encima con EVOLUCIONAR (`src/Cliente.lua`). Idea: bajar el renglón de avisos.
+2. Los letreros de rivales se enciman si están muy amontonadas.
 
 ## Sin probar
 
+- Los seis modelos del PR 38 de Chat, ya juntados: Camponotus, Cephalotes, Colobopsis, Eciton, Formica y Oecophylla. Mirar las grietas sobre el disco nuevo de la Tortuga y la boquilla de la Formica.
 - Celular real y varias personas a la vez.
 - El brillo de la Bala y la Lasius invisible, vistos desde la pantalla de otra persona.
 - Una bot Legionaria usando su habilidad.

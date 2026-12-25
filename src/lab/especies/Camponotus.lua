@@ -19,13 +19,14 @@ local function variante(i)
 	-- Espalda arqueada y hombros que se ensanchan con la casta.
 	caja(T,0.92*hombro,0.74*alto,1.57,0,1.6,0,CAOBA)
 	caja(T,1.07*hombro,0.74*alto,0.82,0,1.78,-0.51,COBRE)
-	caja(T,0.83*hombro,0.56*alto,1.15,0,1.67+0.35*alto,0.03,COBRE)
-	caja(T,0.13,0.39*alto,0.54,0.52*hombro,1.81,-0.54,CAOBA,true)
+	caja(T,0.94*hombro,0.64*alto,1.33,0,1.68+0.39*alto,-0.10,CAOBA)
+	caja(T,0.12,0.22*alto,0.46,0.52*hombro,1.83,-0.54,ORO,true)
 	if i>=3 then
 		-- Dos escalones continúan la curva de los hombros hacia la cintura.
-		caja(T,0.72*hombro,0.38*alto,0.71,0,1.72+0.55*alto,0.13,CAOBA)
-		caja(T,0.63*hombro,0.36*alto,0.46,0,1.72+0.28*alto,0.63,CAOBA)
+		caja(T,0.62*hombro,0.2*alto,0.67,0,1.70+0.72*alto,-0.19,CAOBA)
+		caja(T,0.72*hombro,0.47*alto,0.61,0,1.71+0.24*alto,0.52,CAOBA)
 	end
+	caja(T,0.8*hombro,0.35*alto,1.02,0,1.70+0.55*alto,-0.17,COBRE)
 	caja(T,0.58*hombro,0.51*alto,0.68,0,1.69,-1.01,SOMBRA)
 	caja(T,0.34*hombro,0.31,0.89,0,1.51,1.07,SOMBRA)
 	caja(T,0.49*hombro,0.64,0.26,0,1.72,1.09,CAOBA)

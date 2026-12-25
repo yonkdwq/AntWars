@@ -108,35 +108,43 @@ local modelo = {
 	{ "PataD3", "linea", 2, 0.117, 2.17, 2.27, 0.077, 2.51, 0.128, 0x292021, esp = true },
 }
 
--- El cuello ya gira 64° al cerrar. El plato aporta los 26° restantes.
+-- El plato se integra en la frente y cierra a 81°.
 -- Escalar en el plano del disco mantiene las grietas sobre la superficie.
 local function escudo(originales, ancho, largo, centroZ)
 	local partes = {}
-	local a, b = math.rad(22), math.rad(26)
+	local a, b = math.rad(22), math.rad(17)
 	local k = ancho / 2.062 -- incluye el labio exterior
 	local function punto(x, y, z)
 		local dy, dz = y - 1.86, z + 2.02
 		local normal = dy * math.cos(a) - dz * math.sin(a)
 		local eje = (dy * math.sin(a) + dz * math.cos(a)) * largo
-		return x*k, 2.39 + normal*math.cos(b) + eje*math.sin(b),
-			centroZ - normal*math.sin(b) + eje*math.cos(b)
+		return x*k, 1.94 + normal*math.cos(b) + eje*math.sin(b),
+			centroZ + 0.25 - normal*math.sin(b) + eje*math.cos(b)
 	end
 	for i, original in originales do
 		local p = table.clone(original)
-		if p[1] == "Disco" then
+		if p[1] == "Cabeza" and p.esp then
+			p[6] += 0.065
+			p[7] -= 0.09
+		elseif p[1] == "AntenaD" then
+			-- La raíz queda fija, el codo se recoge bajo el borde.
+			if p[3] > 1 then p[4] -= 0.17 end
+			p[7] -= 0.17
+		elseif p[1] == "Disco" then
 			p[3] *= k
 			p[5] *= largo
 			p[6], p[7], p[8] = punto(p[6], p[7], p[8])
-			p.rx = -26
+			p.rx = -17
 		elseif p[1]:match("^Grieta") then
 			p[3], p[4], p[5] = punto(p[3], p[4], p[5])
 			p[6], p[7], p[8] = punto(p[6], p[7], p[8])
 		end
 		partes[i] = p
 	end
-	-- Frente maciza bajo el disco, sin mover la base de las antenas.
-	table.insert(partes, {"Cabeza", "caja", 1.46, 0.56, 1.04, 0, 1.97, -2.03, 0x18191C})
-	table.insert(partes, {"Cabeza", "caja", 1.25, 0.43, 0.75, 0, 2.23, centroZ + 0.43, 0x27282C, rx = -26})
+	-- El borde nace de las mejillas y se estrecha hacia la nuca.
+	table.insert(partes, {"Cabeza", "caja", ancho * 0.83, 0.26, 1.22, 0, 1.83, centroZ + 0.48, 0x27282C, rx = -17})
+	table.insert(partes, {"Cabeza", "caja", 1.74, 0.56, 1.35, 0, 1.65, -1.94, 0x18191C})
+	table.insert(partes, {"Cabeza", "caja", ancho * 0.71, 0.51, 1.13, 0, 1.69, centroZ + 0.62, 0x27282C, rx = -17})
 	return partes
 end
 
