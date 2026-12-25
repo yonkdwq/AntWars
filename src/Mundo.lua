@@ -622,6 +622,10 @@ local function rampas(adorno)
 						if not r.abierta then -- a la cueva: del camino de afuera al piso de adentro, sin manchas que parezcan un hoyo
 							local _, camino = acabado(CAMINO, Config.TIPOS[CAMINO].color, p.Material)
 							local arriba = if y > -5 and tipo == PASTO then camino:Lerp(paleta[1], 0.5) else camino
+							if Config.MAPA == "Picnic" then -- la tela baja por la rampa y se pierde en lo oscuro
+								local tela = Config.tonoSuelo(diagonal(px / B + W / 2 - 0.5, pz / B + W / 2 - 0.5))
+								if tela then _, arriba = acabado(tela, tela, p.Material) end
+							end
 							p.Color = arriba:Lerp(Config.TIPOS[CUEVA_PISO].color, suave(1 - s / llano + veta * 0.12, 0.25, 0.8)):Lerp(Color3.new(), 0.02 + rng:NextNumber(0, 0.1))
 						end
 						p.Parent = adorno
@@ -732,6 +736,17 @@ local function tonoSuelo(x, z)
 	if m < -1.4 then return PASTO end
 	m += math.noise(x / 5.3, z / 5.3, 2.2) * 0.9
 	return if m > 1.7 then PISADA elseif m > 0.5 then CAMINO elseif m > -0.1 then ORILLA elseif m > -0.65 then MEZCLA else PASTO
+end
+-- cerca de la bajada a la cueva, sin llegar al cuarto de la araña
+local function juntoABajada(x, z)
+	local r = Config.RAMPAS[2]
+	for c = 1, 2 do
+		local a, b = Config.punto(c, r.a[1], r.a[2], 0), Config.punto(c, r.b[1], r.b[2], 0)
+		local d, dir = Vector3.new(x - a.X, 0, z - a.Z), ((b - a) * Vector3.new(1, 0, 1)).Unit
+		local s, lado = d:Dot(dir), math.abs(d.X * dir.Z - d.Z * dir.X)
+		if s > 12 and s < (b - a).Magnitude + 20 and lado < 30 then return true end
+	end
+	return false
 end
 -- true si es la pura piel de una loma con pasto: ahí un costado de tierra se veía como un parche cuadrado
 local function pielDeLoma(x, techo, z)
@@ -868,6 +883,8 @@ local function apilar()
 	local function vestir(pos, tam, tipo)
 		local techo = pos.Y + tam.Y / 2
 		if (tipo == TIERRA or tipo == PIEDRA) and pielDeLoma(pos.X, techo, pos.Z) then tipo = PASTO end
+		-- Picnic: alrededor de la bajada a la cueva no se ve tierra, la tela sigue hacia adentro
+		if Config.MAPA == "Picnic" and tipo ~= PASTO and tipo ~= CAMINO and techo >= -10 and juntoABajada(pos.X, pos.Z) then tipo = PASTO end
 		if tipo ~= PASTO and tipo ~= CAMINO or techo < (if contorno then -10 else -0.5) then bloque(pos, tam, tipo) return end
 		if tam.X <= L then bloque(pos, tam, tonoSuelo(pos.X, pos.Z)) return end
 		local t = {}
