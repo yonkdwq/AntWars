@@ -18,6 +18,7 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 ## Sin probar
 
 - Los seis modelos del PR 38 de Chat, ya juntados: Camponotus, Cephalotes, Colobopsis, Eciton, Formica y Oecophylla. Mirar las grietas sobre el disco nuevo de la Tortuga y la boquilla de la Formica.
+- Legionaria: marca con 11 studs libres entre los dos cuerpos. Tejedora: tiro más rápido, ancho y lejano, con hilo grueso y madeja. Falta pasarlas a Studio y verlas; vigilar si la Tejedora queda muy fuerte.
 - Celular real y varias personas a la vez.
 - El brillo de la Bala y la Lasius invisible, vistos desde la pantalla de otra persona.
 - Una bot Legionaria usando su habilidad.
@@ -40,6 +41,12 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 - Muerte de la reina: cinemática con piano grave, una sola vez y completo.
 - Los 25 dibujitos de estado están aprobados: no cambiarlos.
 - Las hormigas muertas no chocan.
+
+## Lo que dijo al probar (24 dic, noche)
+
+- **Mielera:** su habilidad no le gusta del todo y la está pensando. No tocarla.
+- **Formica:** la siente algo rota, pero todavía no la prueba con gente. No tocarla.
+- **Luz:** Chat la va a arreglar con 12 fotos de Tres claros y Desierto (fuera del repo, en `AntWars para enseñar/iluminacion`).
 
 ## Propuesto, sin respuesta: no hacerlo sin permiso
 

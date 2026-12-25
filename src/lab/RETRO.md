@@ -109,7 +109,7 @@ Sin probar en Studio todavía: la araña persiguiendo entre los arcos de raíces
 Hormigueros (pedido por yona: "afínalo tantito", mismo modelo): cama de hojas para la reina, vetas en las paredes, raíces que suben por la pared, despensa con más comida y una raíz que enmarca la entrada. Todo es adorno sin choque; plano, rutas y medidas iguales.
 
 ## Castas nuevas de Chat (24 dic)
-Aprobadas por yona: diez especies con cuerpo distinto por casta (codex/castas-1, 2 y 3). Mielera y explosiva, como las hizo Chat. Legionaria: cuerpo de Chat con las mandíbulas largas de antes.
+Aprobadas por yona: diez especies con cuerpo distinto por casta (codex/castas-1, 2 y 3). Mielera y explosiva, como las hizo Chat. Legionaria: desde el PR 38, el modelo de Chat tal cual.
 
 ## Atta (24 dic)
 Pedido por yona: sus hojas de la espalda le tapaban la vista (ahora solo ella las ve transparentes) y el hojazo se veía chico (la hoja crece al azotar y pega más lejos).
@@ -244,3 +244,12 @@ Simulado, duelos / equipo en % (antes, y ahora):
 | Lasius | 44/48, 53/59 | 43/51, 52/57 | 52/47, 52/55 |
 
 Sin probar en Studio.
+
+## Legionaria y Tejedora: alcance (24 dic, noche)
+Pedido por yona después de jugar: la legionaria tiene que marcar desde más lejos (en Supermajor casi había que estar encima; que quepa un cuerpo de Supermajor entre las dos). La tejedora es muy difícil de atinar, su hilo se ve delgadito y feo, y alcanza poco.
+
+- Legionaria: ya no se mide de centro a centro. Marca si quedan hasta 11 studs libres entre los dos cuerpos, en todas las formas. Contra una Messor de su talla son unos 17.5 / 19.4 / 22.4 de centro a centro (antes 16). Mismos 45 grados, duración y recarga.
+- Tejedora: alcance 38 a 46, tiro de 110 a 143 y radio de golpe de 1.8 a 2 / 2.5 / 3. Hilo de 0.5 / 0.65 / 0.8 studs con nuditos, y una madeja girando en la punta del mismo ancho que pega, que se embarra al pegar. Daño, freno y recarga iguales.
+
+Nuestro, tentativo: los 11 studs, los números de la tejedora y la forma de la madeja. Las bots tejedoras pegan igual de ancho (antes 1.4) y llegan igual de lejos, pero su tiro sigue a 85 porque apuntan solas. Distancia a la que las bots la usan: legionaria de 13 a 15, tejedora de 33 a 41.
+Sin simular el balance y sin probar en Studio.

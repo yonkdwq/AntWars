@@ -29,4 +29,42 @@ for f = 1, 4 do
 		limpiar()
 	end
 end
+-- la legionaria marca con 11 studs libres entre los dos cascos, y con 12 ya no
+for f = 2, 4 do for g = 2, 4 do for _, hueco in { 10.5, 12 } do
+	limpiar()
+	local u = nacer("Eciton", f, v3(0, 0, 0)) avanzar(0.3)
+	local v = otra("Messor", g, v3(0, 0, -60)) avanzar(0.1)
+	local largo = u.modelo.Casco.Size.Z / 2 + v.modelo.Casco.Size.Z / 2 + hueco
+	limpiar()
+	u = nacer("Eciton", f, v3(0, 0, 0)) avanzar(0.3)
+	v = otra("Messor", g, v3(0, 0, -largo)) avanzar(0.1)
+	local real = (A.pos(v) - A.pos(u)) * v3(1, 0, 1)
+	Pide:FireServer("habilidad", 1) avanzar(0.6)
+	ver((A.tiene(v, "rastreada") and true or false) == (hueco < 11), "marca", f, g, hueco, real.Magnitude, largo)
+	if f == g and hueco < 11 then print("legionaria", f, "de centro a centro", largo + 0.5, "libre de bot", largo + 0.5 - A.radio(v)) end
+end end end
+-- la seda llega a 45 studs, no a 60, y no pasa de 25 piezas
+for f = 2, 4 do for _, lejos in { 45, 60 } do
+	limpiar()
+	local u = nacer("Oecophylla", f, v3(0, 0, 0)) avanzar(0.3)
+	local v = otra("Messor", 4, v3(0, 0, -lejos)) avanzar(0.1)
+	local h, antes = v.hum.Health, #workspace:GetDescendants()
+	local tope, ancho, grueso, viejas = 0, 0, 0, {}
+	for _, x in workspace:GetDescendants() do viejas[x] = true end
+	Pide:FireServer("habilidad", 1)
+	for _ = 1, 40 do avanzar(0.02) if v.hum.Health == h then tope = math.max(tope, #workspace:GetDescendants() - antes) end
+		for _, x in workspace:GetDescendants() do
+			if not viejas[x] and x:IsA("Part") and x.Transparency < 1 and v.hum.Health == h and (x.Position - A.pos(u)).Magnitude > 14 then
+				ancho = math.max(ancho, math.abs(x.Position.X - A.pos(u).X) + x.Size.X / 2)
+				if x.Size.Z > x.Size.X * 3 then grueso = math.max(grueso, x.Size.X) end
+			end
+		end
+	end
+	local radio = ({ 0, 2, 2.5, 3 })[f]
+	ver(math.abs(ancho - radio) < 0.35, "la madeja se ve del ancho que pega", f, ancho, radio)
+	ver(grueso >= 0.5, "hilo grueso", f, grueso)
+	ver((v.hum.Health < h) == (lejos == 45), "seda", f, lejos, h, v.hum.Health)
+	ver(tope <= 25, "piezas de seda", f, tope)
+	print("seda", f, lejos, "dano", h - v.hum.Health, "piezas", tope, "medio ancho", ancho, "hilo", grueso)
+end end
 print("ok", ok, "mal", bad)

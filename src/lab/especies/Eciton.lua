@@ -6,15 +6,21 @@ local MARCA = { 3, 4, 5 } -- segundos que dura el olor en la presa
 local RAPIDEZ = 0.2 -- lo que corren de más ella y sus aliadas, solo hacia la presa. No se acumula
 local RASTRO = 6 -- segundos que se queda en el piso cada pedacito de olor
 local ACELERON, ARRANQUE = 0.45, 1.2 -- recién marcada corren esto de más, y cuántos segundos
-local LEJOS = 16 -- studs, de centro a centro, a los que la alcanza a marcar
+local HUECO = 11 -- studs libres entre los dos cuerpos a los que la alcanza a marcar: más o menos una Supermajor de por medio
 local ESPERA = 10 -- segundos de recarga, muera o no la marcada
 
+-- de su centro a la punta del casco
+local function medio(A, u)
+	local casco = u.modelo:FindFirstChild("Casco")
+	return if casco then casco.Size.Z / 2 else A.radio(u)
+end
 -- la rival más cercana de las que tiene enfrente (45 grados a cada lado). Prefiere a una sin marcar
 local function alFrente(A, u)
 	local mira, ya = A.mira(u), nil
-	for _, v in A.enemigos(u, A.pos(u), LEJOS) do
+	local llega = HUECO + medio(A, u)
+	for _, v in A.enemigos(u, A.pos(u), llega + 12) do -- de sobra para la rival más larga
 		local d = A.plano(A.pos(v) - A.pos(u))
-		if v.forma and not v.fija and not v.reina and d.Magnitude <= LEJOS and (d.Magnitude < 1 or d.Unit:Dot(mira) > 0.7) then
+		if v.forma and not v.fija and not v.reina and d.Magnitude <= llega + medio(A, v) and (d.Magnitude < 1 or d.Unit:Dot(mira) > 0.7) then
 			if not A.tiene(v, "rastreada") then return v end
 			ya = ya or v
 		end
@@ -146,8 +152,8 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "¡A la caza!", texto = "Marca con tu olor a la rival que tengas enfrente, hasta 16 pasos, sin morderla: 3 / 4 / 5 s. Tú y tus aliadas dan un acelerón hacia ella y luego corren 20 % más rápido, pero solo hacia ella. No se acumula con otra legionaria ni hace que las mordidas le duelan más. Recarga 10 s, aunque la marcada se muera.",
-			espera = ESPERA, carga = 0.25, pose = "untar", rango = 13,
+		{ nombre = "¡A la caza!", texto = "Marca con tu olor a la rival que tengas enfrente, aunque haya un cuerpo de Supermajor entre las dos, sin morderla: 3 / 4 / 5 s. Tú y tus aliadas dan un acelerón hacia ella y luego corren 20 % más rápido, pero solo hacia ella. No se acumula con otra legionaria ni hace que las mordidas le duelan más. Recarga 10 s, aunque la marcada se muera.",
+			espera = ESPERA, carga = 0.25, pose = "untar", rango = 15,
 			cuando = function(A, u) return u.blanco ~= nil and not A.tiene(u.blanco, "rastreada") end,
 			aviso = function(A, u) A.sonido("alerta", u, 1.7) end,
 			usar = function(A, u, n)

@@ -89,7 +89,8 @@ end
 local function typeof(x) local m = getmetatable(x) if m == V3 then return "Vector3" elseif m == CF then return "CFrame" end return type(x) end
 -- lo demás
 local Color3 = {}
-local function col(r, g, b) return setmetatable({ R = r, G = g, B = b }, { __index = { ToHex = function(s) return ("%02X%02X%02X"):format(math.floor(s.R * 255), math.floor(s.G * 255), math.floor(s.B * 255)) end, Lerp = function(a, b, k) return a end, ToHSV = function() return 0.1, 0.5, 0.5 end } }) end
+local function mismoColor(a, b) return a.R == b.R and a.G == b.G and a.B == b.B end
+local function col(r, g, b) return setmetatable({ R = r, G = g, B = b }, { __eq = mismoColor, __index = { ToHex = function(s) return ("%02X%02X%02X"):format(math.floor(s.R * 255), math.floor(s.G * 255), math.floor(s.B * 255)) end, Lerp = function(a, b, k) return a end, ToHSV = function() return 0.1, 0.5, 0.5 end } }) end
 Color3.new = function(r, g, b) return col(r or 0, g or 0, b or 0) end
 Color3.fromRGB = function(r, g, b) return col(r / 255, g / 255, b / 255) end
 Color3.fromHex = function(h) assert(#h == 6, h) return col(tonumber(h:sub(1, 2), 16) / 255, tonumber(h:sub(3, 4), 16) / 255, tonumber(h:sub(5, 6), 16) / 255) end

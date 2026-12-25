@@ -7,8 +7,10 @@ local SEDA = Color3.fromRGB(245, 243, 230)
 local DANO, LENTA = { 14, 20, 28 }, { 2, 2.5, 3 } -- y segundos que la deja lenta
 local FRENO = 0.5 -- cuánto le baja la velocidad (0.5 = camina a la mitad)
 local REPITE, FRENO_REPITE = 4, 0.25 -- si otra seda le cae antes de que pasen estos segundos libre, solo la frena esto
-local ALCANCE, VELOCIDAD, GROSOR = 38, 110, 1.8
-local BOT = { vel = 85, grosor = 1.4 } -- las bots apuntan solas: se quedan con el hilo de antes
+local ALCANCE, VELOCIDAD = 46, 143
+local GROSOR = { 2, 2.5, 3 } -- a cuántos studs del centro del tiro pega. La madeja de la punta se dibuja de ese ancho
+local HEBRA = { 0.5, 0.65, 0.8 } -- lo grueso del hilo que se ve
+local BOT = { vel = 85 } -- las bots apuntan solas: su tiro sigue igual de lento, para poder esquivarlo
 
 local base = {
 		-- tórax delgado, con cintura de silla de montar
@@ -162,8 +164,8 @@ return {
 		},
 	},
 	habilidades = {
-		{ nombre = "Lazo de seda", texto = "Mueve la larva de lado a lado, se alza y dispara un hilo recto hacia donde ve tu cámara, de alcance medio: 14 / 20 / 28, y deja a la primera que toque caminando a la mitad de velocidad por 2 / 2.5 / 3 s. No la paraliza: puede moverse, morder y usar su habilidad.",
-			espera = 8, carga = 0.3, cargaBot = 0.45, apunta = true, rango = 33,
+		{ nombre = "Lazo de seda", texto = "Mueve la larva de lado a lado, se alza y dispara una madeja de seda recta hacia donde ve tu cámara, hasta 46 pasos: 14 / 20 / 28, y deja a la primera que toque caminando a la mitad de velocidad por 2 / 2.5 / 3 s. No la paraliza: puede moverse, morder y usar su habilidad.",
+			espera = 8, carga = 0.3, cargaBot = 0.45, apunta = true, rango = 41,
 			aviso = function(A, u)
 				A.apuntar(u, 0.4, 720)
 				A.pose(u, "tejer", if u.jugador then 1.5 else 1)
@@ -174,9 +176,9 @@ return {
 				local dir = A.punteria(u)
 				local desde = A.pos(u) + dir * 3 * e + Vector3.new(0, 0.3 * e, 0)
 				A.sonido("siseo", u, 2.4)
-				local vel, grosor = if u.jugador then VELOCIDAD else BOT.vel, if u.jugador then GROSOR else BOT.grosor
-				A.fxPropio(u,"puntada",{a=u.modelo,desde=desde,dir=dir,vel=vel})
-				A.tirar(u, { desde = desde, dir = dir, g = 0, vel = vel, radio = grosor, dura = ALCANCE / vel, color = SEDA, tam = 0.06, rastro = false,
+				local vel = if u.jugador then VELOCIDAD else BOT.vel
+				A.fxPropio(u,"puntada",{a=u.modelo,desde=desde,dir=dir,vel=vel,n=n})
+				A.tirar(u, { desde = desde, dir = dir, g = 0, vel = vel, radio = GROSOR[n], dura = ALCANCE / vel, color = SEDA, tam = 0.06, rastro = false,
 					alCaer = function(pos) A.fxPropio(u,"cortar",{a=u.modelo, pos=pos}) end,
 					alPegar = function(v)
 						A.fxPropio(u, "hebra", { a = u.modelo, b = v.modelo })
@@ -204,10 +206,20 @@ return {
 			local vuelo = {}
 			tiros[p.a]=vuelo
 			local tiempo = ALCANCE/p.vel
-			local q = hilo(C,tiempo+0.3)
+			local total = tiempo+0.55
+			local g, radio = HEBRA[p.n] or HEBRA[1], GROSOR[p.n] or GROSOR[1]
+			local q = hilo(C,total+0.1)
+			local cuentas, madeja = {}, {}
+			for i=1,6 do cuentas[i]=hilo(C,total+0.1) end
+			for i=1,9 do -- una al centro y ocho alrededor: el ancho que de verdad pega
+				local x=hilo(C,total+0.1)
+				x.Color=SEDA:Lerp(Color3.fromRGB(196,190,176),i%3*0.22)
+				madeja[i]=x
+			end
+			local plano = CFrame.lookAt(Vector3.zero,p.dir)
 			local inicio = boca.Position
-			C.cuadros(tiempo+0.2,function(k)
-				local t=k*(tiempo+0.2)
+			C.cuadros(total,function(k)
+				local t=k*total
 				local punta=p.desde+p.dir*math.min(t*p.vel,ALCANCE)
 				if vuelo.r and vuelo.r.Parent then
 					punta=vuelo.r.Position-Vector3.yAxis*vuelo.h
@@ -217,10 +229,34 @@ return {
 				local salida=if boca.Parent and t<0.08 then boca.Position else inicio
 				if t<0.08 then inicio=salida end
 				local desde=salida:Lerp(punta,math.max(avance*0.68,fin))
-				if (punta-salida):Dot(p.dir)<=0 or fin>=1 then q.Transparency=1 return end
-				tender(q,desde,punta,0.12-0.065*fin,fin)
+				-- la madeja: gira en la punta y, si pegó, se embarra y se escurre
+				local pego = vuelo.r or vuelo.pos
+				local golpe = if pego then math.clamp((t-vuelo.fin)/0.45,0,1) else 0
+				local alfa = if pego then golpe^2 else fin
+				local abre = math.clamp(t/0.12,0.25,1)*(1+0.35*math.min(1,golpe*4))
+				local delante = (punta-salida):Dot(p.dir)>0
+				for i,x in madeja do
+					local a=i/8*math.pi*2+math.min(t,vuelo.fin or t)*9
+					local r=if i==9 then 0 else (radio-g*0.6)*abre*(if i%2==0 then 1 else 0.72)
+					x.Size=Vector3.one*g*(if i==9 then 2.2 else 1.5)*(1-0.5*golpe)
+					x.CFrame=plano*CFrame.Angles(0,0,a)+punta+plano:VectorToWorldSpace(Vector3.new(math.cos(a)*r,math.sin(a)*r,0))-Vector3.yAxis*golpe*golpe*1.4
+					x.Transparency=if delante then alfa else 1
+				end
+				if not delante or fin>=1 then
+					q.Transparency=1
+					for _,x in cuentas do x.Transparency=1 end
+					return
+				end
+				tender(q,desde,punta,g*(1-0.5*fin),fin)
+				for i,x in cuentas do
+					x.Size=Vector3.one*g*(if i%2==0 then 1.7 else 1.4)*(1-0.5*fin)
+					x.CFrame=plano*CFrame.Angles(0,0,i*0.7)+desde:Lerp(punta,i/7)
+					x.Transparency=fin
+				end
 			end,function()
 				q:Destroy()
+				for _,x in cuentas do x:Destroy() end
+				for _,x in madeja do x:Destroy() end
 				if tiros[p.a]==vuelo then tiros[p.a]=nil end
 			end)
 			vuelo.t0=os.clock()
