@@ -129,7 +129,7 @@ do
 		NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 0.54),
 		NumberSequenceKeypoint.new(0.7, 0.93), NumberSequenceKeypoint.new(1, 1),
 	})
-	for _, lado in { {0,0,0.14,1,0}, {0.86,0,0.14,1,180}, {0,0,1,0.16,90}, {0,0.84,1,0.16,270} } do
+	for _, lado in { {0,0,0.2,1,0}, {0.8,0,0.2,1,180}, {0,0,1,0.24,90}, {0,0.76,1,0.24,270} } do
 		local f = crear("Frame", { Position = UDim2.fromScale(lado[1], lado[2]), Size = UDim2.fromScale(lado[3], lado[4]),
 			BorderSizePixel = 0, BackgroundColor3 = Color3.fromRGB(183, 19, 26), BackgroundTransparency = 1 }, capa)
 		crear("UIGradient", { Rotation = lado[5], Transparency = caida }, f)
@@ -142,10 +142,11 @@ do
 			capa.Enabled = false
 			for _, f in bordes do f.BackgroundTransparency = 1 end -- Final vuelve a prender las pantallas que apagó: que esta regrese sin rojo
 		end
-		if not h or vida <= 0 or not gui.Enabled or (vida >= 0.5 and intensidad == 0) then return end
+		if not h or vida <= 0 or not gui.Enabled or (vida > 0.5 and intensidad == 0) then return end
 		local peligro = math.clamp((0.5 - vida) / 0.4, 0, 1)
 		local pulso = math.clamp((0.3 - vida) / 0.15, 0, 1)
-		local meta = 0.32 * peligro + pulso * 0.045 * (0.5 - 0.5 * math.cos(os.clock() * 5))
+		-- a la mitad ya se nota de golpe; de ahí sube, y con muy poca vida late
+		local meta = if vida > 0.5 then 0 else 0.28 + 0.32 * peligro + pulso * 0.12 * (0.5 - 0.5 * math.cos(os.clock() * 5))
 		intensidad += (meta - intensidad) * (1 - math.exp(-math.min(dt, 0.05) * 9))
 		if meta == 0 and intensidad < 0.003 then intensidad = 0 end
 		local valor = math.round(intensidad * 255)
@@ -283,16 +284,22 @@ do
 	RS:GetAttributeChangedSignal("Fase"):Connect(kills.quitar)
 end
 
--- letreros de los nidos y vida de las reinas sobre el mapa
+-- letrero arriba de cada nido: la corona, qué te toca hacer con esa reina y de quién es
 for c, col in Config.COLONIAS do
 	local p = Instance.new("Part")
 	p.Anchored, p.CanCollide, p.CanQuery, p.Transparency = true, false, false, 1
 	p.Size = Vector3.one
 	p.Position = Config.punto(c, Config.BOCA.i, Config.BOCA.k, 0) + Vector3.new(0, 50, 0)
 	p.Parent = workspace
-	local b = crear("BillboardGui", { Size = UDim2.fromOffset(160, 24), AlwaysOnTop = true, Adornee = p }, p)
-	local l = texto({ Size = UDim2.fromScale(1, 1), TextColor3 = col.brillo, TextSize = 15 }, b)
-	local function poner() l.Text = if yo:GetAttribute("Colonia") == c then "▼ TU NIDO" else "▼ NIDO ENEMIGO" end
+	local b = crear("BillboardGui", { Name = "LetreroNido", Size = UDim2.fromOffset(160, 76), SizeOffset = Vector2.new(0, 0.34), AlwaysOnTop = true, LightInfluence = 0, Adornee = p }, p)
+	Dibujitos.pintar("corona", b, 3, 62, 0)
+	local toca = texto({ Position = UDim2.fromOffset(0, 32), Size = UDim2.new(1, 0, 0, 20), TextSize = 16, TextStrokeTransparency = 0.3 }, b)
+	local l = texto({ Position = UDim2.fromOffset(0, 52), Size = UDim2.new(1, 0, 0, 24), TextColor3 = col.brillo, TextSize = 15 }, b)
+	local function poner()
+		local mia = yo:GetAttribute("Colonia") == c
+		l.Text = if mia then "▼ TU NIDO" else "▼ NIDO ENEMIGO"
+		toca.Text, toca.TextColor3 = if mia then "DEFIENDE" else "ATACA", if mia then Color3.fromRGB(110, 230, 120) else Color3.fromRGB(255, 85, 70)
+	end
 	poner()
 	yo:GetAttributeChangedSignal("Colonia"):Connect(poner)
 end
@@ -492,7 +499,7 @@ if soloTactil then
 		if alSubir then b.InputEnded:Connect(alSubir) end
 		return b
 	end
-	local morderBoton = boton("", UDim2.new(1, -96, 1, -14), 92, function() mordiendo = true end, function() mordiendo = false end)
+	local morderBoton = boton("", UDim2.new(1, -106, 1, -14), 92, function() mordiendo = true end, function() mordiendo = false end)
 	local morderCara = require(RS:WaitForChild("Botones")).vestir(morderBoton)
 	morderCara.pon("Morder")
 	task.spawn(function() -- LAB: apagado mientras trae el pulgón en la boca, como una habilidad que no está lista
@@ -506,12 +513,12 @@ if soloTactil then
 	-- en tablet el botón de saltar de Roblox es más grande: MORDER y EVOLUCIONAR se recorren a su izquierda
 	local function acomodar()
 		local corre = if math.min(gui.AbsoluteSize.X, gui.AbsoluteSize.Y) > 500 then 80 else 0
-		morderBoton.Position = UDim2.new(1, -96 - corre, 1, -14)
-		aguijon.boton.Position = UDim2.new(1, -204 - corre, 1, -30)
-		if ponerBoton then ponerBoton.Position = UDim2.new(1, -204 - corre, 1, -30) end
+		morderBoton.Position = UDim2.new(1, -106 - corre, 1, -14)
+		aguijon.boton.Position = UDim2.new(1, -214 - corre, 1, -30)
+		if ponerBoton then ponerBoton.Position = UDim2.new(1, -214 - corre, 1, -30) end
 		-- con la pantalla parada no caben al centro: las barras se recorren a la izquierda de MORDER
 		local ancho = gui.AbsoluteSize.X
-		local libre = ancho - 96 - corre - 92 - 10 -- hasta dónde pueden llegar
+		local libre = ancho - 106 - corre - 92 - 10 -- hasta dónde pueden llegar
 		local chica = math.clamp(libre - 8, 0, 190)
 		local mitad = math.clamp(ancho * 0.35, chica, 420) / 2
 		local centro = math.min(ancho / 2, libre - mitad)
@@ -522,14 +529,14 @@ if soloTactil then
 		vidaTexto.TextSize, adnTexto.TextSize = if corre > 0 then 17 else 15, if corre > 0 then 15 else 13
 		formaTexto.Position = UDim2.new(0, centro, 1, -20 - alto * 2)
 		if corre > 0 then -- tablet: arriba de la habilidad, junto al pulgar
-			botonEvo.AnchorPoint, botonEvo.Position, botonEvo.Size = Vector2.new(1, 1), UDim2.new(1, -180, 1, -206), UDim2.fromOffset(230, 40)
+			botonEvo.AnchorPoint, botonEvo.Position, botonEvo.Size = Vector2.new(1, 1), UDim2.new(1, -180, 1, -212), UDim2.fromOffset(230, 40)
 		else -- celular: pegado arriba de la barra de ADN, en el lugar del nombre de la casta. Arriba chocaba con los avisos
 			botonEvo.AnchorPoint, botonEvo.Position, botonEvo.Size = Vector2.new(0.5, 1), UDim2.new(0, centro, 1, -62), UDim2.fromOffset(math.max(mitad * 2, math.min(200, libre - 8)), 40)
 		end
 		-- los avisos caben entre la misión y los botones de la derecha; si no, bajan de renglón
 		local mision = math.clamp(ancho * 0.2, 140, 210) + 10
 		if gui.AbsoluteSize.Y < 300 then -- tan bajita que la habilidad sube hasta los avisos: se recorren entre ella y la misión
-			avisos.Position, avisos.Size = UDim2.new(0, (mision + ancho - 186) / 2, 0, 40), UDim2.fromOffset(math.max(160, ancho - 186 - mision - 16), 200)
+			avisos.Position, avisos.Size = UDim2.new(0, (mision + ancho - 194) / 2, 0, 40), UDim2.fromOffset(math.max(160, ancho - 194 - mision - 16), 200)
 		else
 			avisos.Position, avisos.Size = UDim2.new(0.5, 0, 0, 40), UDim2.fromOffset(math.clamp(ancho - 2 * (mision + 8), 160, 600), 200)
 		end
@@ -643,15 +650,6 @@ local function moverReina(m, d, camara)
 	d.reina(ahora, vida, if t < C then t * CLAC_REINA / C else t - C + CLAC_REINA, ahora - (d.dolio or -99), if d.murio then CineReina.reloj(m) or ahora - d.murio else nil)
 end
 
--- corona sobre cada reina: se ve a través de todo y dice qué te toca hacer
-local function ponerCorona(m, raiz)
-	local mia = m:GetAttribute("Colonia") == yo:GetAttribute("Colonia")
-	local b = crear("BillboardGui", { Name = "Letrero", Size = UDim2.fromOffset(110, 54), AlwaysOnTop = true, Adornee = raiz, LightInfluence = 0, StudsOffsetWorldSpace = Vector3.new(0, 13, 0) }, m)
-	Dibujitos.pintar("corona", b, 3, 37, 0)
-	texto({ Position = UDim2.fromOffset(0, 32), Size = UDim2.new(1, 0, 0, 20), Text = if mia then "DEFIENDE" else "ATACA", TextSize = 16, TextStrokeTransparency = 0.3,
-		TextColor3 = if mia then Color3.fromRGB(110, 230, 120) else Color3.fromRGB(255, 85, 70) }, b)
-end
-
 -- naranja y azul son solo para las hormigas que pelean: ni bichos, ni reinas, ni pulgones
 local function llevaMarca(m)
 	local tipo = m:GetAttribute("Tipo")
@@ -663,7 +661,6 @@ local function esRival(m)
 end
 
 local function ponerVida(m, d)
-	if m:GetAttribute("Tipo") == "reina" then ponerCorona(m, d.raiz) end
 	if m == yo.Character then return end
 	local tipo = m:GetAttribute("Tipo")
 	local enemigo = m:GetAttribute("Colonia") ~= yo:GetAttribute("Colonia")
@@ -702,7 +699,7 @@ end
 
 -- en la zona de pruebas alguien se puede cambiar de bando: su letrero, o todos si eres tú, cambian de color
 local function repintar(m, d)
-	for _, n in { "Vida", "Nombre", "Letrero", "Rival" } do
+	for _, n in { "Vida", "Nombre", "Rival" } do
 		local g = m:FindFirstChild(n)
 		if g then g:Destroy() end
 	end

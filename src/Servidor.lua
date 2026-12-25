@@ -530,8 +530,10 @@ Evolucionar.OnServerEvent:Connect(function(jugador)
 	local adn = jugador:GetAttribute("ADN")
 	if not sig or adn < sig.costo then return end
 	jugador:SetAttribute("ADN", math.round((adn - sig.costo) * 100) / 100)
+	local parte = u.hum.Health / u.hum.MaxHealth
 	aplicarForma(jugador, u, u.forma + 1)
 	if u.prueba then return end
+	u.hum.Health = u.hum.MaxHealth * math.min(1, parte + Config.CURA_EVOLUCION)
 	Progreso.paso(jugador, Progreso.PASOS.evoluciona)
 	avisarTodos(("%s evolucionó a %s"):format(jugador.DisplayName, sig.nombre), Config.COLONIAS[u.colonia].brillo)
 end)
@@ -930,7 +932,7 @@ local function crecer(u)
 	u.f.velocidad -= Config.BOT.lenta
 	Lab.paso(u)
 	u.hum.MaxHealth = u.f.vida * Config.BOT.vida
-	u.hum.Health = u.hum.MaxHealth * math.max(parte, 0.6)
+	u.hum.Health = u.hum.MaxHealth * math.min(1, parte + Config.CURA_EVOLUCION)
 	u.dano = u.f.dano * Config.BOT.dano
 	for _, x in Config.JUGABLES do if x.id == u.especie.id then u.nombre = "una " .. sigue.nombre:lower() .. " " .. (x.de or Config.minusculas(x.corto)) end end
 end

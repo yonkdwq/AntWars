@@ -66,6 +66,7 @@ Config.REINA_GIRO = 75 -- grados por segundo
 Config.MODELOS_NUEVOS = true -- false regresa las hormigas de piezas simples
 
 Config.CURA, Config.CURA_ESPERA = 0.13, 3 -- en tu nido: parte de tu vida por segundo, y segundos sin que te peguen para que empiece
+Config.CURA_EVOLUCION = 0.25 -- al evolucionar te quedas con la parte de vida que traías, más esta. Personas y bots
 Config.CURA_AFUERA = 0.02 -- lo mismo, pero fuera de tu nido. Solo personas
 Config.CUERPO = 5.5 -- segundos que el cuerpo se queda en el piso
 Config.EMPUJE = 40 -- qué tanto avienta una mordida
