@@ -6,7 +6,7 @@ dentro de una carpeta `Mapas` en ReplicatedStorage.
 
 ## Escoger mapa en Studio, sin tocar código
 En Explorer: ReplicatedStorage > `ElegirMapa`. En Properties, abajo, en Attributes, palomea `TresClaros`, `RioSeco`,
-`TroncoCaido`, `Desierto` o `Picnic` y dale Play. Sin palomitas se juega el de siempre. Solo funciona en Studio: el juego publicado ignora las casillas.
+`TroncoCaido`, `Desierto`, `Picnic` o `Tocon` y dale Play. Sin palomitas se juega el de siempre. Solo funciona en Studio: el juego publicado ignora las casillas.
 En el juego publicado, quien lo creó tiene un botón MAPA: abre un servidor nuevo con ese mapa y se lleva a todos. Un mapa nuevo
 se agrega también a `Config.MAPAS`.
 `ElegirMapa` es un Configuration con un atributo boolean por mapa, con el mismo nombre que su ModuleScript.
@@ -62,4 +62,5 @@ Plantilla que ya se arma: `herramientas/prueba-mapa/Ejemplo.lua`. El archivo dev
 Con `REVISAR=1` por delante comprueba además el túnel de la araña: que con la tierra puesta no se pase, que sin ella se llegue y que los dos lados midan lo mismo. También camina las rutas de los bots.
 `CAMINAR=0/1 TRAMOS="x,z,x,z"` por delante camina con las reglas del juego de punto en punto y dice qué forma no llega y contra qué choca.
 Para ver que el clásico no cambió, correrlo sin nombre con el `src` de antes y el de ahora, y comparar las dos salidas.
+En `Tocon` la ruta 1 sale "REVISAR" aunque sirve: esa prueba no deja subir de 9 studs y el tocón mide 10.4. Se comprueba caminándola con `TRAMOS`.
 No es Roblox: no prueba cómo se camina, cómo se ve ni qué tan pesado es.

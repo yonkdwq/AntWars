@@ -614,6 +614,142 @@ function ESTILOS.sobras()
 	return { capullos = { { -4.2, -3 }, { 3.2, -1.8 } }, telas = { 205, 178 } }
 end
 
+-- Tocón: debajo de un tocón enorme que se pudre. El micelio blanco sale de la raíz de en medio, cruza el techo y baja por las paredes,
+-- entre galerías de escarabajo. Todo va pegado a las orillas y nada choca. Ligera: menos de 350 piezas (con capullos y telas) y 6 luces
+function ESTILOS.micelio()
+	local HILO, HILO2, PALIDO, PALIDO2 = hex(0xEFE9D8), hex(0xD6CDB4), hex(0xE6DDBE), hex(0xC9BC94)
+	local LUZ, HOYO = hex(0xDDE8A0), hex(0x2B1D14)
+	local RAIZ, RAIZ2, RAIZ3 = hex(0x8C7862), hex(0x75624E), hex(0x5C4A3A)
+	local LARVA, LARVA2, CABEZA = hex(0xF2EAD0), hex(0xDCCFA8), hex(0x7E4A2C)
+	local SERRIN, SERRIN2 = hex(0xD0AE78), hex(0xB8935E)
+	-- Una rama de micelio crece sobre una superficie plana { x, y } en studs y "rayar" la lleva a la pared o al techo.
+	-- Va recta mientras no se entierre ni quede muy volada; los escalones los cruza de lado. "abre" dice cuántas veces se parte en dos
+	local function rama(rayar, x, y, rumbo, largo, grueso, abre, r, color)
+		grupo(if color then "Galeria" else "Micelio", C(), function(pon)
+			local function crecer(x0, y0, rum, l, g, faltan)
+				local puntos, dir, cortada = {}, nil, false
+				local curva = r:NextNumber(-0.035, 0.035)
+				for i = 0, math.floor(l) do
+					local de, hacia = rayar(x0, y0)
+					local t = workspace:Raycast(de, hacia, rayo)
+					local antes = puntos[#puntos]
+					if t and antes and math.abs((t.Position - antes):Dot(hacia.Unit)) > 1 then -- escalón: se busca su filo para doblarse justo ahí
+						local a, b, pa, pb = 1, 0, antes, t.Position -- cuánto hay que regresarse hacia el punto anterior
+						for _ = 1, 4 do
+							local m = (a + b) / 2
+							local de2, hacia2 = rayar(x0 - math.cos(rum - curva) * m, y0 - math.sin(rum - curva) * m)
+							local t2 = workspace:Raycast(de2, hacia2, rayo)
+							if not t2 then break end
+							if math.abs((t2.Position - antes):Dot(hacia.Unit)) > 1 then b, pb = m, t2.Position else a, pa = m, t2.Position end
+						end
+						table.insert(puntos, pa)
+						table.insert(puntos, pb)
+					end
+					if not t or t.Instance.Transparency >= 1 or (antes and (t.Position - antes).Magnitude > 6.6) then
+						cortada = true
+						break
+					end
+					table.insert(puntos, t.Position)
+					dir = hacia.Unit
+					rum += curva
+					x0, y0 = x0 + math.cos(rum), y0 + math.sin(rum)
+				end
+				local a, total = 1, #puntos
+				while a < total do
+					local b = a + 1
+					while b < total and b - a < 12 do
+						local bien = true
+						for i = a + 1, b do
+							local d = (puntos[a]:Lerp(puntos[b + 1], (i - a) / (b + 1 - a)) - puntos[i]):Dot(dir)
+							if d > 0.35 or d < -2.6 then bien = false end
+						end
+						if not bien then break end
+						b += 1
+					end
+					local p, q = puntos[a], puntos[b]
+					local ancho = g * (1 - 0.3 * b / total)
+					if (q - p).Magnitude > 0.5 then pon(V(ancho, ancho * 0.7, (q - p).Magnitude + ancho * 0.6), CFrame.lookAt((p + q) / 2, q, if math.abs((q - p).Unit:Dot(dir)) > 0.95 then V(dir.Z, dir.X, dir.Y) else -dir), color or (if faltan % 2 == 0 then HILO else HILO2)) end
+					a = b
+				end
+				if cortada then return end -- se topó con un hueco: ahí se acaba
+				if faltan > 0 then
+					for lado = -1, 1, 2 do crecer(x0, y0, rum + lado * r:NextNumber(0.32, 0.6), l * r:NextNumber(0.6, 0.85), g * 0.66, faltan - 1) end
+				end
+			end
+			crecer(x, y, rumbo, largo, grueso, abre)
+		end)
+	end
+	-- por el techo, desde la raíz: { rumbo en grados, largo, veces que se abre }
+	for n, q in { { 168, 24, 2 }, { 218, 17, 1 }, { 262, 15, 1 } } do
+		for s = 1, -1, -2 do
+			rama(function(x, y) return mundo(x / B * s, y / B * s), V(0, 30, 0) end, math.cos(math.rad(q[1])) * 5, math.sin(math.rad(q[1])) * 5, math.rad(q[1]), q[2], 1.3, q[3], Random.new(n * 7))
+		end
+	end
+	-- abanicos en la pared: { grados, alto, rumbo, largo, veces que se abre }
+	local function pared(grados, s)
+		return function(x, y)
+			local g = math.rad(grados) + x / 58
+			return V(0, -33 + y, 0), mundo(math.cos(g) * s, math.sin(g) * s, 0).Unit * 85
+		end
+	end
+	for n, q in { { 184, 1, 1.5, 6, 2 }, { 109, 1, 1.5, 7, 1 } } do
+		for s = 1, -1, -2 do rama(pared(q[1], s), 0, q[2], q[3], q[4], 1.2, q[5], Random.new(n * 5)) end
+	end
+	-- galería de escarabajo: un surco con sus túneles de lado
+	for s = 1, -1, -2 do
+		local r = Random.new(3)
+		rama(pared(203, s), 0, 3, 1.57, 11, 1.7, 0, r, HOYO)
+		for i = 0, 2 do
+			for l = -1, 1, 2 do rama(pared(203, s), l * 0.6, 5.5 + i * 2.7, 1.57 - l * 1.2, 5 - math.abs(i - 1), 1.1, 0, r, HOYO) end
+		end
+	end
+	-- la raíz del tocón: cortita y arriba de la araña, no estorba el paso
+	local techo = buscar(0, 0, V(0, 30, 0))
+	if techo then
+		grupo("Raiz", C(0, techo.Y, 0) * A(0, 0.5, 0), function(pon)
+			for i, q in { { 11, 5, 0, 0, RAIZ2 }, { 8, 4, 0.5, 3.4, RAIZ }, { 5.4, 3.4, 0.2, 6, RAIZ2 }, { 3.2, 2.8, 0.7, 8.2, RAIZ } } do
+				pon(V(q[1], q[2], q[1] * 0.88), C(q[3], -q[4], 0) * A(0.05, i * 0.4, 0.05), q[5])
+			end
+			for i = 0, 4 do -- raíces de lado, que se meten a la tierra
+				local cf = A(0, i * math.pi * 0.4 + 0.3, 0)
+				pon(V(3.4, 3, 9), cf * C(0, -1.4, -7) * A(0.12, 0, 0.2), if i % 2 == 0 then RAIZ3 else RAIZ)
+			end
+			for i = 0, 3 do pon(V(0.7, 6.4, 0.5), A(0, i * math.pi / 2 + 0.7, 0) * C(0, -4.6, -3.5) * A(0.42, 0, 0.25), HILO) end
+		end)
+	end
+	-- hongos pálidos que alumbran por debajo: uno grande y uno chico
+	for n, q in { { -8.5, 0.4, 8.5 }, { -7.7, 2.2, 6 }, { -5.2, -3.9, 5.5 } } do
+		enPiso("Hongos", q[1], q[2], function(pon, r)
+			for i = 0, 1 do
+				local h = q[3] * (1 - i * 0.48)
+				local t = 1.6 + h * 0.52
+				local cf = C(math.cos(i * 2.3 + n) * i * 2.7, 0, math.sin(i * 2.3 + n) * i * 2.7) * A(0, i, r:NextNumber(-0.1, 0.1))
+				pon(V(0.5 + h * 0.11, h + 1, 0.5 + h * 0.11), cf * C(0, h / 2 - 0.5, 0), PALIDO2)
+				pon(V(t * 0.84, 0.4, t * 0.84), cf * C(0, h - 0.1, 0), LUZ, { brilla = true, luz = if i == 0 then LUZ else nil, alcance = 38, fuerza = 1.1 })
+				pon(V(t, 0.7, t), cf * C(0, h + 0.4, 0), PALIDO)
+				if i == 0 then pon(V(t * 0.62, 0.7, t * 0.62), cf * C(0, h + 1, 0), HILO) end
+			end
+		end, n)
+	end
+	-- larvas de escarabajo, gordas y enrolladas en C
+	for n, q in { { -6.6, 2.3, 1 }, { -4, -3.4, 0.8 } } do
+		enPiso("Larva", q[1], q[2], function(pon)
+			local t = q[3]
+			for i = 0, 5 do
+				local a, g = i * 0.82 + n * 1.9, ({ 1.7, 2.2, 2.5, 2.5, 2.2, 1.6 })[i + 1] * t
+				pon(V(g, g * 0.95, 1.75 * t), A(0, -a, 0) * C(2.1 * t, g * 0.45, 0), if i == 0 then CABEZA elseif i % 2 == 0 then LARVA2 else LARVA)
+			end
+		end, n)
+	end
+	-- el aserrín que sacaron, amontonado abajo
+	for n, q in { { -7, -2.4 }, { -2.2, 4.4 } } do
+		enPiso("Aserrin", q[1], q[2], function(pon)
+			for i = 0, 2 do pon(V(6.6 - i * 2.1, if i == 0 then 2.4 else 0.9, 6 - i * 1.9), C(0, if i == 0 then -0.7 else 0.1 + i * 0.7, 0) * A(0, i * 0.55 + n, 0), if i % 2 == 0 then SERRIN2 else SERRIN) end
+		end, n)
+	end
+	return { capullos = { { 3.6, -2.2 } }, telas = { 34 } }
+end
+
 function Cuevas.vestir(padre, solidas)
 	mapa = Instance.new("Folder")
 	mapa.Name, solidos = "Cueva", solidas

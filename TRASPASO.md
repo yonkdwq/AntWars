@@ -18,6 +18,7 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 
 ## Sin probar
 
+- **Mapa nuevo "Claro del tocón" (`Tocon`), en su rama, sin juntar:** archivos `src/mapas/Tocon.lua`, `Bosque.lua` (piezas nuevas), `Cuevas.lua` (estilo `micelio`), y una línea en `Config`, `Mundo` y `Cielo`. En Studio falta el ModuleScript `Mapas.Tocon` y el atributo `Tocon` en `ElegirMapa`. Fuera de Studio: las cuatro castas recorren los tres caminos y trepan el tocón por todos lados. Mirar en Play: subir por las raíces, la luz de la cueva, el pulgón de arriba del tocón y los FPS.
 - Tus estados (quemadura, ácido...) junto a tu vida: 56 px en compu y tablet y 42 en celular (antes 28). Con la pantalla parada van arriba de EVOLUCIONAR. Falta en Play.
 - Asistencias: misma ficha que la KILL, con pinzas y ASSIST, para quien la mordió en los últimos 15 s y no la remató. Solo hormigas rivales. Falta en Play con dos personas, o con un bot que remate.
 - Escarabajos para Obreras, tentativo: normal 55 de vida y 5 de daño (antes 110 y 11); acorazado 75 y 6 (antes 200 y 14). El ADN que dan no cambió.

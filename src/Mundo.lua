@@ -568,6 +568,7 @@ local biomas = {
 	TresClaros = { rgb(69, 137, 77), rgb(153, 111, 72) },
 	TroncoCaido = { rgb(103, 132, 58), rgb(147, 95, 62) },
 	Picnic = { rgb(103, 159, 79), rgb(171, 127, 86) },
+	Tocon = { rgb(118, 168, 74), rgb(178, 134, 90) },
 	RioSeco = { rgb(138, 146, 75), rgb(158, 118, 81) },
 }
 local paleta = biomas[Config.MAPA] or biomas.clasico
