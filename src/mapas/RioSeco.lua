@@ -17,7 +17,7 @@ return function(Config, P)
 	local RIO = {
 		curva = 6.4, -- qué tanto se abre la S
 		medio = 4, -- mitad del ancho del fondo
-		hondo = 1, vado = 0.5, -- bloques que baja; en el centro menos, porque abajo está la cueva
+		hondo = 1.5, vado = 1, -- bloques que baja; en el centro menos, porque abajo está la cueva
 		borde = 0.6, -- lo que sube la orilla junto al cauce: así se nota sin tener que escarbar más
 	}
 	-- u del centro del cauce: abre hasta la curva y de ahí se endereza poco a poco hasta salir del mapa
@@ -175,7 +175,7 @@ return function(Config, P)
 		},
 		CAMINOS = CAMINOS, enCamino = enCamino,
 		FRENTE_NIDO = P(-20.5, 0),
-		CUEVA = { estilo = "poza", salientes = { { 226, 2.4, 34 } }, poza = { 3.6, 2.8 }, pared = Color3.fromRGB(89, 96, 95), piso = Color3.fromRGB(106, 107, 96) }, -- la cueva de la araña: ver Cuevas.lua
+		CUEVA = { estilo = "poza", techo = 2, salientes = { { 226, 2.4, 34 } }, poza = { 3.6, 2.8 }, pared = Color3.fromRGB(89, 96, 95), piso = Color3.fromRGB(106, 107, 96) }, -- la cueva de la araña: ver Cuevas.lua
 		RAMPA_CUEVA = { a = P(-2, 6.9, 6), b = P(-12.6, 8, 0), medio = 2, alto = 3.8, hondo = 3, loma = 1.6 },
 		TUNELES_MAPA = { { P(-6, 0.5, 4.8), P(-17, 4.5, 4.8), P(-29.7, 10, 4.8), P(-35.1, 8.6, 4.8), radio = 1.5 } },
 		TIERRA_TUNEL = { camino = { P(-7.6, 1.1), P(-17, 4.5), P(-29.7, 10), P(-34, 8.9) }, estrecho = P(-31.2, 9.7), sale = P(-35.1, 8.6) },

@@ -390,6 +390,7 @@ if Config.MAPA ~= "clasico" then
 	for _, t in M.TUNELES_MAPA do table.insert(Config.TUNELES, t) end
 	-- cueva de la araña propia del mapa: el color de sus paredes y de su piso (ver Cuevas.lua)
 	if M.CUEVA then
+		Config.CAMARAS.cueva.rc = M.CUEVA.techo or Config.CAMARAS.cueva.rc -- más bajo deja más tierra encima
 		table.insert(Config.TIPOS, { nombre = "Pared de cueva", dureza = 9, color = M.CUEVA.pared })
 		table.insert(Config.TIPOS, { nombre = "Piso de cueva", dureza = 9, color = M.CUEVA.piso })
 	end

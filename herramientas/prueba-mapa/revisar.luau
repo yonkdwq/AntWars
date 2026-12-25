@@ -67,7 +67,7 @@ for n, r in Config.PASOS do
 					return nil
 				end
 				local pa, pb = parado(a), parado(b)
-				local pasos = pa and pb and camino(pa, pb, tam, true, 9)
+				local pasos = pa and pb and camino(pa, pb, tam, true, 12)
 				local d = b - a
 				local recto = (ab(d.X) + ab(d.Z)) / L
 				if not pasos or pasos > recto * 1.35 + 10 then table.insert(malos, ("lado %d tramo %d %s: %s pasos, recto %d"):format(c, m, if f == 1 then "Obrera" else "Supermajor", tostring(pasos), recto)) end

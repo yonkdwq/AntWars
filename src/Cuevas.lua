@@ -249,12 +249,21 @@ function ESTILOS.poza()
 	end
 	local pie, boca = plano(r.a), plano(r.b)
 	local pared, piso = Config.CUEVA.pared, Config.CUEVA.piso
+	-- ¿se ve desde arriba, aunque sea un canto o un costado? Se tira un rayo del cielo en cada esquina, por dentro y por fuera
+	local function asoma(p)
+		local t, cielo = p.Size / 2, 30
+		for x = -1, 1 do for z = -1, 1 do for _, sale in { -0.3, 0.4 } do
+			local toca = workspace:Raycast(p.Position + V(x * (t.X + sale), t.Y + cielo, z * (t.Z + sale)), V(0, -cielo - t.Y * 2, 0), rayo)
+			if not toca or toca.Position.Y < p.Position.Y + t.Y + 0.1 then return true end
+		end end end
+		return false
+	end
 	for _, p in solidos:GetChildren() do
 		if p.Name ~= "B" or p.Position.Y > -6 then continue end
 		local x, z = p.Position.X / B, p.Position.Z / B
 		local c, gris = Vector2.new((x + z) / math.sqrt(2), (x - z) / math.sqrt(2)), p.Color
 		if c.Magnitude > 13.5 or gris.R < gris.B * 1.12 then continue end
-		if p.Position.Y > -12 and not workspace:Raycast(p.Position + V(0, p.Size.Y / 2 + 0.1, 0), V(0, 40, 0), rayo) then continue end -- a cielo abierto: es el fondo del cauce, no la cueva
+		if p.Position.Y > -17 and asoma(p) then continue end -- es el fondo del cauce, no la cueva
 		if c:Dot(boca) < 0 then c *= -1 end
 		local rumbo = (boca - pie).Unit
 		local d = c - pie

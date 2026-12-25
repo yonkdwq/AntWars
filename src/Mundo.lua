@@ -351,7 +351,11 @@ local function generar()
 				end
 				if q.poza and capa == fondo + 1 then vaciar(idx, suave(math.sqrt((u / q.poza[1]) ^ 2 + (v / q.poza[2]) ^ 2), 0.7, 1.1)) end
 				local t = buffer.readu8(tipos, idx)
-				local tapado = alturas[i + k * W] + capa - 1 >= 0.5 -- el suelo de afuera no se pinta, aunque el cauce pase cerca del techo
+				-- el suelo de afuera no se pinta, aunque el cauce pase cerca del techo: tampoco sus escalones, por eso cuentan los vecinos
+				local tapado = true
+				for a = -1, 1 do for b = -1, 1 do
+					if alturas[i + a + (k + b) * W] + capa - 1 < 0.5 then tapado = false end
+				end end
 				if tapado and t ~= AIRE and t ~= REAL and t ~= MADRE and pared(cam, i, k, capa, 1.9) < 0.5 then
 					buffer.writeu8(tipos, idx, if capa > fondo then CUEVA_PISO else CUEVA)
 				end

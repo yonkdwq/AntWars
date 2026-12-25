@@ -1209,33 +1209,54 @@ P.Presa = { radio = 66, alto = 46, uso = "SOLO orilla: presa de castor que tapa 
 	end
 end }
 
-P.PuenteTroncos = { radio = 54, alto = 20, uso = "puente de tres troncos pelados amarrados: largo 104 sobre Z, 15 de ancho. Se camina encima y se pasa por debajo", dibujar = function(pon, r)
-	-- "y = 0" es la orilla de arriba. La madera va clara para que se vea de lejos sobre la tierra
-	local CUERDA, HOJA, HOJA2 = hex(0x6B4A33), hex(0x7C9440), hex(0x9DB050)
-	for n = -1, 1 do
-		local c, c2 = if n == 0 then PELADO2 else PELADO, if n == 0 then PELADO else PELADO2
-		for m = -1, 1 do
-			pon(V(5.1, 2.4, 28.2), C(n * 5, 2.2, m * 28), if m == 0 then c else c2, S)
-			pon(V(3.6, 3.1, 28.1), C(n * 5, 2.2, m * 28), if m == 0 then c2 else c, S)
-		end
-		for s = -1, 1, 2 do -- la bajada: el tronco se clava en la tierra
-			pon(V(5.1, 2.4, 14), C(n * 5, 0.5, s * 47.4) * A(s * 0.3, 0, 0), c, S)
+P.PuenteTroncos = { radio = 54, alto = 20, uso = "puente de tres troncos redondos amarrados: largo 104 sobre Z, 17 de ancho. Se camina encima y se pasa por debajo", dibujar = function(pon, r)
+	-- "y = 0" es la orilla de arriba
+	local CORTEZA, CORTEZA2, SURCO, CUERDA = hex(0x9A6E45), hex(0x87603C), hex(0x64452D), hex(0xD8C08E)
+	local CORTE, ANILLO, HOJA, HOJA2 = hex(0xE6CD9C), hex(0xB98F5C), hex(0x7C9440), hex(0x9DB050)
+	-- tronco redondo (ocho lados) a lo largo de Z, con sus dos cortes claros y sus anillos
+	local function tronco(b, d, largo, color, op)
+		for n = 0, 3 do pon(V(d, d * 0.414, largo), b * A(0, 0, n * math.pi / 4), color, op) end
+		for s = -1, 1, 2 do
+			for k, q in { { 0.86, CORTE }, { 0.56, ANILLO }, { 0.34, CORTE } } do
+				for n = 0, 1 do pon(V(d * q[1], d * q[1] * 0.6, 0.3), b * C(0, 0, s * (largo / 2 + k * 0.08)) * A(0, 0, n * math.pi / 2), q[2], N) end
+			end
 		end
 	end
-	for _, z in { -38, -13, 13, 38 } do -- amarres
-		pon(V(15.8, 0.5, 1.8), C(0, 3.75, z), CUERDA, N)
-		for s = -1, 1, 2 do pon(V(0.6, 3.4, 1.8), C(s * 7.8, 2.2, z), CUERDA, N) end
+	for n = -1, 1 do -- los tres troncos: ninguno mide lo mismo
+		local d, largo, z = ({ 5.9, 6.5, 5.7 })[n + 2], ({ 88, 94, 85 })[n + 2], ({ 1.5, -1, -1.5 })[n + 2]
+		local b = C(n * 5.7, 3.9 - d / 2, z)
+		tronco(b, d, largo, if n == 0 then CORTEZA2 else CORTEZA, S)
+		for k = 0, 8 do -- surcos de la corteza, y pedazos donde ya se peló
+			local g = (k % 3 - 1) * 0.62 + r:NextNumber(-0.1, 0.1)
+			pon(V(if k % 4 == 3 then 1.5 else 0.45, 0.3, r:NextNumber(6, 13)), b * A(0, 0, g) * C(0, d / 2 - 0.02, -36 + k * 9 + r:NextNumber(-2, 2)), if k % 4 == 3 then PELADO else SURCO, N)
+		end
+		for s = -1, 1, 2 do -- la subida: un tronco más corto recargado en cada punta
+			tronco(C(n * 5.7, 0.2, s * 47) * A(s * 0.33, 0, 0), d * 0.9, 17 + (n + s) % 2 * 2, if n == 0 then CORTEZA else CORTEZA2, S)
+		end
+	end
+	for _, q in { { -45, -33 }, { 25, 45 } } do -- estribos: troncos apilados donde la orilla ya casi toca el puente, para que nadie se meta a ese hueco
+		local s, dentro = math.sign(q[1]), if q[1] < 0 then q[2] else q[1]
+		pon(V(14.6, 11, q[2] - q[1] - 1), C(0, -4.6, (q[1] + q[2]) / 2 + s * 0.5), SURCO, S)
+		for k = 0, 2 do tronco(C(k % 2 * 0.6 - 0.3, -0.8 - k * 3.7, dentro + s * 1.6) * A(0, math.pi / 2, 0), 3.9, 16.6, if k % 2 == 0 then CORTEZA else CORTEZA2, S) end
+	end
+	for _, q in { { -1, -24 }, { 1, 9 }, { -1, 27 } } do -- muñones de rama a los lados
+		local b = C(q[1] * 8.4, 1, q[2]) * A(0, q[1] * math.pi / 2, 0) * A(-0.35, 0, 0)
+		tronco(b, 2.4, 3.6, CORTEZA2, N)
+	end
+	for _, z in { -36, -12, 12, 36 } do -- amarres de fibra, dos vueltas cada uno
+		for k = -1, 1, 2 do
+			pon(V(17.4, 0.5, 0.9), C(0, 4, z + k * 0.8), CUERDA, N)
+			for s = -1, 1, 2 do pon(V(0.5, 4.4, 0.9), C(s * 8.8, 1.8, z + k * 0.8), CUERDA, N) end
+		end
 	end
 	for s = -1, 1, 2 do
 		for k = -1, 1, 2 do -- postes en las dos entradas: dicen de lejos "aquí se cruza". Delgados, no tapan
-			local b = C(k * 9.2, 0, s * 38) * A(0, 0, -k * 0.08)
-			pon(V(2.6, 20, 2.6), b * C(0, 5, 0), PALO3, S)
-			pon(V(2, 2.6, 2), b * C(0, 16.2, 0), PELADO2, N)
-			pon(V(1, 1.6, 1), b * C(0, 18.2, 0), PELADO2, N)
-			pon(V(3.2, 1.2, 3.2), b * C(0, 12.6, 0), CUERDA, N)
-			for m = 0, 2 do pon(V(1.6, 0.4, 5.4), b * C(0, 12.4, 0) * A(0, m * 2.1 + k, 0) * C(0, 0, 3.2) * A(-0.5, 0, 0), if m == 1 then HOJA2 else HOJA, N) end -- retoños: el palo sigue vivo
+			local b = C(k * 10.6, 0, s * 38) * A(0, 0, -k * 0.08)
+			tronco(b * C(0, 5, 0) * A(math.pi / 2, 0, 0), 3, 21, CORTEZA2, S)
+			pon(V(3.4, 1.2, 3.4), b * C(0, 12.4, 0), CUERDA, N)
+			for m = 0, 2 do pon(V(1.6, 0.4, 5.4), b * C(0, 13.6, 0) * A(0, m * 2.1 + k, 0) * C(0, 0, 3.2) * A(-0.5, 0, 0), if m == 1 then HOJA2 else HOJA, N) end -- retoños
+			tronco(C(k * 5.6, -7, s * 17) * A(math.pi / 2, k * 0.1, 0), 2.8, 17, CORTEZA2, S) -- patas
 		end
-		for k = -1, 1, 2 do pon(V(2.4, 14, 2.4), C(k * 5.2, -5.4, s * 17) * A(0, 0, k * 0.1), PALO2, S) end -- patas
 	end
 end }
 
