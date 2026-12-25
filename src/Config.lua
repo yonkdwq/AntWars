@@ -17,7 +17,7 @@ Config.CIELO = {
 	bosque = 0.6, -- en los mapas de bosque hay esta parte de la niebla: son más grandes y hay que ver quién viene
 	focos = 0.45, -- cuánto alumbran los hongos: más alto hace manchas
 }
-Config.HORMIGAS_POR_COLONIA = 10 -- personas y bots juntos: los bots rellenan lo que falte
+Config.HORMIGAS_POR_COLONIA = 8 -- personas y bots juntos: los bots rellenan lo que falte
 -- cómo piensan los bots
 Config.BOT = {
 	vista = 40, ayuda = 58, -- studs a los que nota a una enemiga, y a una que ya está peleando
@@ -65,9 +65,9 @@ Config.REINA_VISTA = 45 -- studs en los que nota enemigas y voltea hacia donde h
 Config.REINA_GIRO = 75 -- grados por segundo
 Config.MODELOS_NUEVOS = true -- false regresa las hormigas de piezas simples
 
-Config.CURA, Config.CURA_ESPERA = 0.13, 3 -- en tu nido: parte de tu vida por segundo, y segundos sin que te peguen para que empiece
+Config.CURA, Config.CURA_ESPERA = 0.2, 3 -- en tu nido: parte de tu vida por segundo, y segundos sin que te peguen para que empiece
 Config.CURA_EVOLUCION = 0.25 -- al evolucionar te quedas con la parte de vida que traías, más esta. Personas y bots
-Config.CURA_AFUERA = 0.02 -- lo mismo, pero fuera de tu nido. Solo personas
+Config.CURA_AFUERA = 0.05 -- lo mismo, pero fuera de tu nido. Solo personas
 Config.CUERPO = 5.5 -- segundos que el cuerpo se queda en el piso
 Config.EMPUJE = 40 -- qué tanto avienta una mordida
 Config.MARGEN_MORDIDA = 2 -- studs extra de hitbox para las mordidas de jugadores
