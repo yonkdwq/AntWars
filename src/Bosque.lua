@@ -25,17 +25,13 @@ local function viga(pon, a, b, g, h, color, op)
 end
 
 -- media vuelta de raíz sobre el paso. Choca completa: se puede trepar y nadie la atraviesa
-local function arco(pon, z, medio, alto, g, r)
-	local p = {}
-	for n = 0, 6 do
-		local a = math.pi * n / 6
-		p[n] = V(-math.cos(a) * medio, math.sin(a) ^ 0.7 * alto - (if n % 6 == 0 then 2 else 0), z + r:NextNumber(-1.6, 1.6))
+local function arco(pon, z, alto, g)
+	pon(V(17.6, g * 0.8, g), C(0, alto, z), RAIZ2, S)
+	for s = -1, 1, 2 do
+		pon(V(g * 1.28, alto - 2.5, g * 1.28), C(s * 15, (alto - 6.5) / 2, z), RAIZ, S)
+		pon(V(5.6, 4.3, g * 1.12), C(s * 12.8, alto - 4.1, z), RAIZ2, S)
+		pon(V(5.4, 3.4, g * 1.04), C(s * 9.5, alto - 1.8, z), RAIZ, S)
 	end
-	for n = 0, 5 do
-		local grueso = g * (if n == 0 or n == 5 then 1.35 elseif n == 1 or n == 4 then 1.1 else 0.9)
-		viga(pon, p[n], p[n + 1], grueso, grueso, if n % 2 == 0 then RAIZ else RAIZ2, S)
-	end
-	return p
 end
 
 -- cada una: función que dibuja, y datos para acomodarla. radio y alto en studs con tam = 1
@@ -54,42 +50,33 @@ P.HojaSeca = { radio = 9, alto = 1, uso = "tirada en el piso; se camina encima",
 end }
 
 P.HojaEnrollada = { radio = 17, alto = 15, uso = "medio túnel corto; paso de 23 de ancho", dibujar = function(pon, r)
-	local t = HOJAS[r:NextInteger(1, 3)]
-	-- hoja abarquillada: cubre un lado y la mitad del techo, el otro lado queda abierto
-	local p = { V(-13, -1, 0), V(-14.5, 6, 0), V(-11, 12, 0), V(-4, 15, 0), V(4, 14.5, 0) }
-	for n = 1, 4 do
-		local a, b = p[n], p[n + 1]
-		local d = b - a
-		local largo = ({ 26, 30, 28, 20 })[n]
-		pon(V(d.Magnitude + 0.5, 0.8, largo), C((a + b) / 2) * A(0, 0, math.atan2(d.Y, d.X)), t[n % 2 + 1], S)
+	local t = { hex(0x797C36), hex(0xA59B45) }
+	-- Pliegues de la lámina y una nervadura clara que recorre el lomo.
+	for i, p in { { -13.8, 3, 1.5, 9, 24 }, { -12.6, 9.3, 1.6, 4.4, 30 },
+		{ -10.4, 11.9, 5.8, 1.4, 28 }, { -7.5, 13.4, 3.5, 1.8, 26 },
+		{ -3, 14.7, 7.2, 1.4, 27 }, { 2.9, 14, 5, 1.3, 20 }, { 6, 12.5, 1.4, 2.1, 13 } } do
+		pon(V(p[3], p[4], p[5]), C(p[1], p[2], 0), t[i % 2 + 1], S)
 	end
-	for _, z in { -8, 0, 8 } do
-		viga(pon, p[2] + V(0.7, 0, z), p[3] + V(0.7, -0.6, z + 1), 0.6, 0.6, t[1]:Lerp(Color3.new(), 0.3), N)
-		viga(pon, p[3] + V(0, 0.7, z + 1), p[4] + V(0, 0.7, z + 2), 0.6, 0.6, t[1]:Lerp(Color3.new(), 0.3), N)
-	end
+	pon(V(1.5, 0.7, 29), C(-3, 15.6, 0), hex(0xD7B361), N)
+	for _, z in { -6, 5 } do pon(V(0.75, 7, 0.8), C(-12.7, 7.9, z), t[1], N) end
 end }
 
 P.RaizArco = { radio = 18, alto = 18, uso = "puerta sobre una vereda; paso de 26 de ancho", dibujar = function(pon, r)
-	local p = arco(pon, 0, 15, 17, 3.6, r)
-	pon(V(5, 0.9, 4), C(p[3] + V(-2, 2, 0)) * A(0, 0, 0.12), MUSGO2, N)
-	pon(V(2.6, 0.8, 3), C(p[3] + V(1.5, 2.4, 0)), MUSGO3, N)
-	viga(pon, p[5], p[5] + V(1, -6, 2), 0.7, 0.7, RAIZ, N)
+	arco(pon, 0, 17, 3.6)
+	pon(V(8, 1, 4), C(-2, 18.8, 0), MUSGO2, N)
+	pon(V(4, 0.8, 3), C(-3, 19.5, 0), MUSGO3, N)
 end }
 
 P.RaizTunel = { radio = 27, alto = 18, uso = "medio túnel de costillas; largo 44, paso de 26", dibujar = function(pon, r)
-	local antes
 	for n = 0, 3 do
-		local p = arco(pon, -19.5 + n * 13, 15, 15 + (n % 2) * 2, 3.2, r)
-		if antes then -- raíces que corren a lo largo y dejan ver entre una y otra
-			viga(pon, antes[3], p[3], 2.6, 2.2, RAIZ2, S)
-			viga(pon, antes[1 + n % 2], p[1 + n % 2], 1.6, 1.6, RAIZ, S)
-			viga(pon, antes[5], p[5], 1.4, 1.4, RAIZ, S)
-		end
-		if n % 2 == 0 then pon(V(4.5, 0.8, 5), C(p[3] + V(0, 1.7, 1)), MUSGO2, N) end
-		antes = p
+		local z = -19.5 + 13 * n
+		arco(pon, z, 15 + n % 2 * 2, 3.2)
+		if n % 2 == 0 then pon(V(7, 1, 4), C(-3, 16.55, z), MUSGO2, N) end
 	end
-	for _, l in { -1, 1 } do -- zoclo bajo: guía el paso y tapa poco
-		viga(pon, V(l * 15.4, 0.8, -21), V(l * 15.4, 0.8, 21), 3, 3.4, CORTEZA3, S)
+	pon(V(3.4, 2.8, 43), C(1.3, 16.4, 0), CORTEZA2, S)
+	for s = -1, 1, 2 do
+		pon(V(3, 3.4, 43), C(s * 15.4, 0.8, 0), CORTEZA3, S)
+		pon(V(2.3, 2, 41), C(s * 13, 10.7, 0), RAIZ, S)
 	end
 end }
 
@@ -107,12 +94,12 @@ end }
 P.Hongos = { radio = 5, alto = 8, uso = "racimo opaco: los que brillan siguen marcando desvíos", dibujar = function(pon, r)
 	local giro = r:NextNumber(0, 6)
 	for n, d in { { 0, 6.2, 1 }, { 3.2, 3.8, 0.68 }, { 3.4, 2.6, 0.5 } } do
-		local a = giro + n * 2.4
-		local x, z, h, s = math.cos(a) * d[1], math.sin(a) * d[1], d[2], d[3]
-		pon(V(1.6 * s, h + 0.6, 1.6 * s), C(x, h / 2 - 0.3, z), hex(0xD9C9A6), S)
-		pon(V(6 * s, 1.1 * s, 4.4 * s), C(x, h, z), hex(0x8A6A52), S)
-		pon(V(4.4 * s, 1.08 * s, 6 * s), C(x, h, z), hex(0x8A6A52))
-		pon(V(4 * s, 1 * s, 4 * s), C(x, h + 1 * s, z), hex(0xA5856A))
+		local a, h, s = giro + n * 2.4, d[2], d[3]
+		local base = C(math.cos(a) * d[1], h, math.sin(a) * d[1])
+		pon(V(1.6 * s, h + 0.6, 1.6 * s), base * C(0, -h / 2 - 0.3, 0), hex(0xDEC9A0), S)
+		pon(V(5, 0.8, 5) * s, base, hex(0xE4B57C), S)
+		pon(V(5.9, 1.15, 5.9) * s, base * C(0, 0.85 * s, 0), hex(0x934937))
+		pon(V(3.8, 1, 3.8) * s, base * C(0, 1.89 * s, 0), hex(0xBE6D46))
 	end
 end }
 
@@ -219,14 +206,17 @@ end }
 P.TroncoCaido = { radio = 40, alto = 22, uso = "límite bajo de los lados; largo 78", dibujar = function(pon)
 	pon(V(24, 14, 76), C(0, 7, 0), CORTEZA, S)
 	pon(V(16, 21, 75), C(0, 8, 0), CORTEZA2, S)
-	for _, z in { -38.3, 38.3 } do
-		pon(V(20, 12, 0.8), C(0, 7, z), MADERA)
-		pon(V(11, 15.5, 1), C(0, 8, z), hex(0xCDAA7C))
+	for s = -1, 1, 2 do
+		pon(V(20, 11, 0.8), C(0, 7, s * 38.3), MADERA)
+		pon(V(12, 15, 1), C(0, 8, s * 38.33), hex(0xCEA36F))
+		pon(V(7, 7, 0.45), C(0, 7.5, s * 39), hex(0xA37047))
+		pon(V(1.2, 3.1, 45), C(11.8 * s, 8, s * 8), CORTEZA3, N)
 	end
 	pon(V(12, 1.4, 30), C(-1, 18.8, -14), MUSGO, N)
 	pon(V(7, 1.2, 15), C(1, 19.8, -10), MUSGO2, N)
 	pon(V(9, 1.2, 16), C(0, 18.7, 22), MUSGO, N)
-	viga(pon, V(9, 12, 12), V(19, 21, 5), 5, 5, CORTEZA3, S)
+	pon(V(10, 5, 6), C(12, 14.5, 11), CORTEZA2, S)
+	pon(V(6, 8, 5.5), C(16, 18, 10), CORTEZA3, S)
 end }
 
 -- rayo de sol que baja entre las copas. Puesto en los claros, ayuda a ubicarse
@@ -281,16 +271,20 @@ P.Nopal = { radio = 8, alto = 15, uso = "cobertura; pencas anchas que dejan ver 
 end }
 
 P.Costillas = { radio = 28, alto = 20, uso = "medio túnel de huesos: se ve entre una costilla y otra", dibujar = function(pon, r)
-	pon(V(3, 2.6, 58), C(0, 19.4, 0), HUESO2, S)
+	pon(V(3.2, 2.8, 58), C(0, 19.4, 0), HUESO2, S)
 	for n = 0, 5 do
 		local z = -24 + n * 9.6
-		local alto, abre = 18.5 - math.abs(n - 2.5) * 0.7, 15 - math.abs(n - 2.5) * 0.8
-		pon(V(4.6, 3.8, 3.4), C(0, 19.8, z), HUESO, S)
-		for m = -1, 1, 2 do
-			local a, b, c, d = V(m, alto, z), V(m * abre * 0.75, alto * 0.88, z + 1), V(m * abre, alto * 0.48, z + 1.6), V(m * abre * 0.9, -2, z + 1)
-			viga(pon, a, b, 2.4, 2.2, HUESO, S)
-			viga(pon, b, c, 2.3, 2.1, HUESO2, S)
-			if n ~= 4 or m == 1 then viga(pon, c, d, 2, 1.9, HUESO, S) end -- una quedó rota
+		local ancho = 15 - math.abs(n - 2.5) * 0.8
+		local h = 18.6 - math.abs(n - 2.5) * 0.55
+		pon(V(4.6, 4.1, 3.8), C(0, 19.65, z), HUESO, S)
+		pon(V(ancho * 2 - 8, 2.8, 3.1), C(0, h, z), HUESO, S)
+		for s = -1, 1, 2 do
+			pon(V(5.7, 3.8, 3), C(s * (ancho - 3.1), h - 2.7, z), HUESO, S)
+			pon(V(3, 6.9, 2.7), C(s * ancho, h - 6.7, z), HUESO, S)
+			if n ~= 4 or s == 1 then
+				local alto = h - 8.8
+				pon(V(2.2, alto + 1, 2.3), C(s * (ancho - 0.75), (alto - 1) / 2, z), HUESO2, S)
+			end
 		end
 	end
 end }
@@ -353,15 +347,18 @@ P.Sandwich = { radio = 16, alto = 12, uso = "plataforma: se sube por el tenedor"
 end }
 
 P.Plato = { radio = 18, alto = 1, uso = "plano: se camina encima", dibujar = function(pon, r)
-	local loza, filo = hex(0xE9E6DC), hex(0x9DB2A0)
-	for n = 0, 3 do
-		local g = A(0, n * math.pi / 4, 0)
-		pon(V(34, 0.5 + n * 0.02, 14.1), g * C(0, 0.1, 0), filo, S)
-		pon(V(31, 0.8 + n * 0.02, 12.8), g * C(0, 0.12, 0), loza, S)
+	-- Siete franjas por nivel, sin caras superpuestas.
+	for nivel = 0, 1 do
+		local radio = 17 - nivel * 1.6
+		for i = -3, 3 do
+			local largo = ({ 1, 0.96, 0.8, 0.51 })[math.abs(i) + 1]
+			pon(V(radio * 2 * largo, 0.48, radio * 2 / 7), C(0, 0.04 + nivel * 0.47, i * radio * 2 / 7),
+				if nivel == 0 then hex(0x80A897) else hex(0xF0E6CE), S)
+		end
 	end
-	for _ = 1, 16 do
-		local a, d, t = r:NextNumber(0, 6.28), r:NextNumber(3, 13), r:NextNumber(0.6, 1.7)
-		pon(V(t, t * 0.7, t), C(math.cos(a) * d, 0.5 + t * 0.3, math.sin(a) * d) * A(0, a, 0), if t > 1.1 then PAN else CORTEZAPAN, N)
+	for i = 1, 6 do
+		local a, d, t = r:NextNumber(0, 6.28), r:NextNumber(3, 12), r:NextNumber(1.1, 1.9)
+		pon(V(t, t * 0.7, t), C(math.cos(a) * d, 0.74 + t * 0.35, math.sin(a) * d), if t > 1.1 then PAN else CORTEZAPAN, N)
 	end
 end }
 
@@ -374,13 +371,16 @@ P.Queso = { radio = 9, alto = 8, uso = "cobertura baja; se puede trepar", dibuja
 end }
 
 P.Uvas = { radio = 8, alto = 8, uso = "cobertura chica", dibujar = function(pon, r)
-	local c = { hex(0x6B4A7A), hex(0x7E5A8C), hex(0x5A3E68) }
-	for n, p in { { 0, 0 }, { 5, 1 }, { -4.6, 2 }, { 1.5, 5 }, { 2, -4.8 }, { -3.8, -3.4 } } do
-		pon(V(5, 4, 4), C(p[1], 1.9, p[2]) * A(0, n, 0), c[n % 3 + 1], S)
-		pon(V(4, 5, 4.06), C(p[1], 1.9, p[2]) * A(0, n, 0), c[n % 3 + 1])
+	local tonos = { hex(0x714479), hex(0x925B92), hex(0x50365D) }
+	for i, p in { { -4.8, 0, 0 }, { 0, 0, 0 }, { 4.8, 0, 0 }, { -2.4, 0, -4.7 },
+		{ 2.4, 0, -4.7 }, { 0, 0, 4.7 }, { -2.5, 4.5, 1 }, { 2.35, 4.5, -1.5 } } do
+		local color = tonos[i % 3 + 1]
+		local base = C(p[1], p[2] + 2.1, p[3])
+		pon(V(4.62, 4.5, 4.56), base, color, S)
+		if i ~= 2 then pon(V(1.3, 0.25, 1.3), base * C(-0.83, 2.24, -0.8), color:Lerp(hex(0xF9C8EA), 0.34), N) end
 	end
-	for n, p in { { 0.6, 1.6 }, { -1, -2 } } do pon(V(4.8, 4.8, 4.8), C(p[1], 5.6, p[2]) * A(0, n * 0.7, 0.2), c[n + 1], S) end
-	viga(pon, V(0, 7, 0), V(-3, 11, 3), 0.9, 0.9, CORTEZA3, N)
+	pon(V(1, 3.1, 1), C(-1, 9.85, 0), CORTEZA3, N)
+	pon(V(4.6, 0.85, 2.9), C(0.8, 10.6, 0), MUSGO2, N)
 end }
 
 P.Canasta = { radio = 34, alto = 70, uso = "SOLO orilla: canasta de mimbre", dibujar = function(pon, r)
