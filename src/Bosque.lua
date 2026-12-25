@@ -1328,6 +1328,8 @@ P.PuenteTroncos = { radio = 54, alto = 20, uso = "puente de tres troncos redondo
 			tronco(C(n * 5.7, 0.2, s * 47) * A(s * 0.33, 0, 0), d * 0.9, 17 + (n + s) % 2 * 2, if n == 0 then CORTEZA else CORTEZA2, S)
 		end
 	end
+	-- piso liso sobre las subidas: entrando chueco, las grandes se quedaban sentadas entre dos troncos
+	for s = -1, 1, 2 do pon(V(12.4, 1, 17), C(0, 0.2, s * 47) * A(s * 0.33, 0, 0) * C(0, 2.3, 0), SURCO, { solida = true, invisible = true }) end
 	for _, q in { { -45, -33 }, { 25, 45 } } do -- estribos: troncos apilados donde la orilla ya casi toca el puente, para que nadie se meta a ese hueco
 		local s, dentro = math.sign(q[1]), if q[1] < 0 then q[2] else q[1]
 		pon(V(14.6, 11, q[2] - q[1] - 1), C(0, -4.6, (q[1] + q[2]) / 2 + s * 0.5), SURCO, S)
@@ -1435,7 +1437,7 @@ function Bosque.poner(padre, solidos, nombre, base, op)
 		p.CastShadow = not o.sinSombra
 		p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
 		p.Material = if o.luz then Enum.Material.Neon else Enum.Material.SmoothPlastic
-		p.Transparency = if o.luz then 0.95 else 0
+		p.Transparency = if o.invisible then 1 elseif o.luz then 0.95 else 0
 		p.Size, p.CFrame, p.Color = d[1] * tam, base * (d[2].Rotation + d[2].Position * tam), d[3]
 		if o.solida then
 			if not macizo then
