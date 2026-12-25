@@ -433,19 +433,31 @@ local function dondeNacer(c)
 end
 
 local aparecer
+local turnos = setmetatable({}, { __mode = "k" }) -- [jugador] = cuántas veces se le ha creado hormiga: si dos se enciman, solo cuenta la última
+local pasos = setmetatable({}, { __mode = "k" }) -- [jugador] = en qué va la creación de su hormiga, para decir dónde falló
 function aparecer(jugador)
 	if not jugador.Parent then return end
+	local turno = (turnos[jugador] or 0) + 1
+	turnos[jugador] = turno
+	pasos[jugador] = "buscando lugar"
 	local colonia = jugador:GetAttribute("Colonia")
 	jugador:SetAttribute("Carga", false)
 	local sitio = dondeNacer(colonia)
 	local prueba = jugador:GetAttribute("Pruebas") == true
 	jugador.RespawnLocation = if prueba then Lab.preparar(colonia) else workspace.Mapa["Aparicion" .. (if sitio > 1 then sitio .. "_" else "") .. colonia]
+	pasos[jugador] = "LoadCharacter no terminó"
 	jugador:LoadCharacter()
+	if turnos[jugador] ~= turno then return end
+	pasos[jugador] = "LoadCharacter no dejó personaje"
 	local modelo = jugador.Character
 	if not modelo then return end
+	pasos[jugador] = "vistiendo a la hormiga"
 	local u = registrar(modelo, { tipo = "jugador", colonia = colonia, jugador = jugador, nombre = jugador.DisplayName, forma = 1, prueba = prueba })
 	aplicarForma(jugador, u, jugador:GetAttribute("Forma"))
+	pasos[jugador] = "se creó, pero ya no está"
+	local nacio = ronda
 	u.hum.Died:Once(function() -- Once: al mover el cuerpo muerto, Roblox avisa otra vez
+		if nacio ~= ronda then return end -- es el cuerpo de la partida anterior, que se borró al empezar esta
 		alMorir(u)
 		if prueba then -- en la zona de pruebas regresa sola y con la misma forma
 			local r = ronda
@@ -1282,6 +1294,30 @@ function terminar(ganadora, motivo, caida)
 	RS:SetAttribute("Ganadora", ganadora)
 end
 
+-- suelta y borra la hormiga de la partida pasada (quedó anclada al caer la reina) antes de crear la nueva, igual que al renacer
+local function estrenar(j)
+	local vieja = j.Character
+	j.Character = nil
+	if vieja then vieja:Destroy() end
+	local ok, e = xpcall(aparecer, function(m) return debug.traceback(tostring(m), 2) end, j)
+	if not ok then
+		pasos[j] = tostring(e)
+		warn(("Ronda %d: falló al crear la hormiga de %s: %s"):format(ronda, j.Name, pasos[j]))
+	end
+end
+-- seguro: quien siga sin hormiga viva a los pocos segundos de empezar la vuelve a recibir, una sola vez
+local function revisarHormigas(r)
+	if r ~= ronda or not jugando then return end
+	for _, j in Players:GetPlayers() do
+		if not coloniaDe(j) or eleccion[j] ~= nil then continue end -- eleccion: murió y está escogiendo
+		local m = j.Character
+		local u = m and unidades[m]
+		if u and u.raiz.Parent and m:IsDescendantOf(workspace) and u.hum.Health > 0 then continue end
+		warn(("Ronda %d: %s empezó sin hormiga (%s). Se vuelve a crear"):format(r, j.Name, pasos[j] or "nunca se intentó"))
+		task.spawn(estrenar, j)
+	end
+end
+
 local function nuevaRonda()
 	ronda += 1
 	bajas = { 0, 0 }
@@ -1334,8 +1370,10 @@ local function nuevaRonda()
 		j:SetAttribute("Juntado", 0)
 		j:SetAttribute("Tierra", 0)
 		j:SetAttribute("Forma", if j:GetAttribute("Pruebas") then 2 else 1)
-		if j:GetAttribute("Colonia") then task.spawn(aparecer, j) end
+		eleccion[j] = nil
+		if j:GetAttribute("Colonia") then task.spawn(estrenar, j) end
 	end
+	task.delay(4, revisarHormigas, ronda)
 	avisarTodos("¡Muerdan la tierra floja para abrir la salida!", Color3.fromRGB(255, 215, 120))
 end
 

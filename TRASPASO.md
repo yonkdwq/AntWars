@@ -19,6 +19,7 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 
 ## Sin probar
 
+- **Sin hormiga al empezar la partida siguiente** (les pasó a dos personas, 24 dic, también sin cambiar de hormiga). Causa no confirmada: al reiniciar se llamaba `LoadCharacter` con la hormiga anterior puesta y anclada; ahora se suelta y se borra antes, como al renacer. A los 4 s un seguro la vuelve a crear una vez y deja un `warn` que empieza con "Ronda". Para confirmarlo: dos personas, matar a la reina, esperar la siguiente y mirar F9, pestaña Server.
 - **Luz y niebla por mapa (PR 39 de Chat), ya junto**, con un arreglo: el rayo de sol sí se apaga de noche. Solo cambia `Cielo.lua`; quita la `Atmosphere` y usa `Fog*`. Mirar la boca de la cueva y del nido desde adentro, la salida, y si los colores de afuera quedaron apagados (la viveza bajó de 0.14 a 0.064 y yona los quería más vivos).
 - Los seis modelos del PR 38 de Chat, ya juntados: Camponotus, Cephalotes, Colobopsis, Eciton, Formica y Oecophylla. Mirar las grietas sobre el disco nuevo de la Tortuga y la boquilla de la Formica.
 - Legionaria: marca con 11 studs libres entre los dos cuerpos. Tejedora: tiro más rápido, ancho y lejano, con hilo grueso y madeja. Falta verlas; vigilar si la Tejedora queda muy fuerte.

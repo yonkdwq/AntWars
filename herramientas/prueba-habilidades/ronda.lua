@@ -1,0 +1,113 @@
+-- Dos personas, una partida que acaba al caer una reina, los 32 s y la partida siguiente, con el Servidor.lua de verdad.
+-- LoadCharacter es de mentiras: prueba el orden de los pasos y el seguro, no lo que haga Roblox por dentro.
+local ok, bad = 0, 0
+local function ver(c, t, ...) if c then ok += 1 else bad += 1 print("  FALLA", t, ...) end end
+local function avanzar(s)
+	local fin = T.now + s
+	while true do
+		local n
+		for i, x in cola do if x.t <= fin and (not n or x.t < cola[n].t) then n = i end end
+		if not n then break end
+		local x = table.remove(cola, n)
+		T.now = math.max(T.now, x.t)
+		x.f()
+	end
+	T.now = fin
+end
+local RS, SP = game:GetService("ReplicatedStorage"), servicio("StarterPlayer")
+game.CreatorType, game.CreatorId = 0, 0
+SP.Name = "StarterPlayer"
+local Config = require(RS.Config)
+EVENTOS.PlayerAdded, EVENTOS.PlayerRemoving = 1, 1
+function Im:ClearAllChildren() for _, h in self:GetChildren() do h:Destroy() end end
+function Im:GetNetworkPing() return 0 end
+servicio("HttpService").__p.JSONEncode = function() return "{}" end
+local mapa = nuevo("Folder", "Mapa") mapa.Parent = workspace
+for _, n in { "InteriorNidos", "Crias" } do nuevo("Folder", n).Parent = mapa end
+for c = 1, 2 do for n = 1, #Config.APARICIONES do
+	local a = nuevo("Part", "Aparicion" .. (if n > 1 then n .. "_" else "") .. c)
+	a.CFrame = CFrame.new(Config.punto(c, Config.APARICIONES[n].i, Config.APARICIONES[n].k, 6)) a.Parent = mapa
+end end
+nuevo("Terrain", "Terrain").Parent = workspace
+local nada = function() end
+local function modulo(n, t) local m = nuevo("ModuleScript", n) m.Parent = game:GetService("ServerScriptService") fuentes[m] = function() return t end end
+modulo("Mundo", { construir = nada, restaurar = nada, endurecerHongos = nada, centro = function() return v3() end, piso = function(c, i, k, y) return Config.punto(c, i, k, y) end, indiceDe = nada, golpear = nada, tipo = nada, poner = nada })
+TIERRA = { armar = nada, abrir = function() return {} end, viva = function() return false end, cerca = nada, enEstrecho = function() return false end, limpiarTelarana = nada, paso = nada, golpear = function() return {}, false end }
+
+-- jugadoras. "modo" dice cómo falla el siguiente LoadCharacter de cada quien
+local gente, modo, cuantos, soltada = {}, {}, {}, {}
+function Im:LoadCharacter()
+	cuantos[self] = (cuantos[self] or 0) + 1
+	soltada[self] = self.Character == nil
+	local m = modo[self]
+	modo[self] = nil
+	if m == "truena" then error("LoadCharacter de mentiras") end
+	if m == "nunca" then coroutine.yield() end
+	task.wait(0.2)
+	if self.Character then self.Character:Destroy() end
+	local c = SP.StarterCharacter:Clone()
+	c.Name, c.Parent, self.Character = self.Name, workspace, c
+	if m == "borra" then task.delay(1, function() c:Destroy() end) end
+end
+for n = 1, 2 do
+	local j = nuevo("Player", "j" .. n)
+	j.UserId, j.DisplayName, j.Parent = n, "j" .. n, game.Players
+	table.insert(gente, j)
+end
+game.Players.GetPlayers = function() return table.clone(gente) end
+Config.HORMIGAS_POR_COLONIA = 1 -- sin bots
+local guion = nuevo("Script", "Servidor") guion.Parent = game:GetService("ServerScriptService")
+task.spawn(CARGAR_SERVIDOR, guion)
+avanzar(1)
+local R = RS.Remotos
+for n, j in gente do R.Elegir.OnServerEvent:Fire(j, n) end
+avanzar(2)
+local function viva(j) local c = j.Character return c ~= nil and c:IsDescendantOf(workspace) and c.Humanoid.Health > 0 and not c.HumanoidRootPart.Anchored end
+local function avisos(t) local n = 0 for _, e in ipairs(errores) do if e:find(t, 1, true) then n += errores[e] end end return n end
+for _, j in gente do ver(viva(j), "nace al entrar", j.Name) end
+
+local function otraPartida(cambian, porTiempo)
+	if porTiempo then avanzar(Config.DURACION_PARTIDA + 2) else -- la primera muerde a la reina enemiga hasta tirarla
+		for _, m in workspace.Vivos:GetChildren() do
+			if m.Name ~= "Reina" or m:GetAttribute("Colonia") ~= 2 then continue end
+			local q = m.HumanoidRootPart
+			m.Humanoid.Health = 0.5
+			local p = q.Position + q.CFrame.LookVector * 7
+			gente[1].Character.HumanoidRootPart.CFrame = CFrame.lookAt(p, q.Position)
+		end
+		R.Morder.OnServerEvent:Fire(gente[1])
+		avanzar(1)
+		ver(RS:GetAttribute("ReinaCaida") == 2 and gente[2].Character.HumanoidRootPart.Anchored, "cae la reina y todas quedan quietas")
+	end
+	ver(RS:GetAttribute("Fase") == "fin", "acaba la partida")
+	if cambian then for n, j in gente do R.Renacer.OnServerEvent:Fire(j, nil, Config.JUGABLES[n + 2].id) end end
+	local limite = T.now + 60
+	while RS:GetAttribute("Fase") ~= "jugando" and T.now < limite do avanzar(0.25) end
+	ver(RS:GetAttribute("Fase") == "jugando", "empieza la siguiente")
+end
+for vuelta, cambian in { false, true, false } do
+	otraPartida(cambian, vuelta == 3) avanzar(3)
+	for n, j in gente do
+		ver(viva(j), "tiene hormiga nueva", vuelta, j.Name)
+		ver(soltada[j], "se soltó la anterior antes de crearla", vuelta, j.Name)
+		if cambian then ver(j.Character:GetAttribute("Especie") == Config.JUGABLES[n + 2].id, "con la especie que escogió", j.Name) end
+	end
+	local antes = cuantos[gente[1]]
+	avanzar(10) ver(cuantos[gente[1]] == antes and avisos("sin hormiga") == 0, "el seguro no se mete si todo va bien")
+end
+-- alguien que ya estaba muerta cuando acabó también regresa
+gente[1].Character.Humanoid.Health = 0
+otraPartida(false, true) avanzar(3) ver(viva(gente[1]) and viva(gente[2]), "muerta al acabar")
+-- morir a media partida: escoge y renace
+avanzar(6) gente[1].Character.Humanoid.Health = 0
+avanzar(6) R.Renacer.OnServerEvent:Fire(gente[1], 1) avanzar(1) ver(viva(gente[1]), "renace a media partida")
+-- el seguro
+for _, m in { "truena", "nunca", "borra" } do
+	local antes = avisos("sin hormiga")
+	for _, j in gente do modo[j] = m end
+	otraPartida() avanzar(7)
+	for _, j in gente do ver(viva(j), "el seguro la regresa", m, j.Name) end
+	ver(avisos("sin hormiga") == antes + 2, "y avisa", m, avisos("sin hormiga") - antes)
+end
+for _, e in ipairs(errores) do if not e:find("sin hormiga", 1, true) and not e:find("de mentiras", 1, true) then bad += 1 end print(errores[e], e:sub(1, 260)) end
+print("bien", ok, "mal", bad)

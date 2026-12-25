@@ -1,5 +1,5 @@
 # Junta el laboratorio con un Roblox de mentiras y una prueba, y la corre con Luau. Uso:
-#   LUAU=ruta/a/luau python herramientas/prueba-habilidades/correr.py especies   (o quijada, punteria, sacrificio)
+#   LUAU=ruta/a/luau python herramientas/prueba-habilidades/correr.py especies   (o quijada, punteria, sacrificio, ronda)
 import glob,os,subprocess,sys,tempfile
 AQUI=os.path.dirname(os.path.abspath(__file__))
 R=os.path.join(AQUI,'..','..','src','')
@@ -19,7 +19,8 @@ out.append('do local m = nuevo("ModuleScript", "Tierra") m.Parent = SSx fuentes[
 mod(R+'Sacrificio.lua','SSx','Sacrificio')
 for p in sorted(glob.glob(R+'lab/especies/*.lua')): mod(p,'ESP',os.path.basename(p)[:-4])
 out.append('local function CARGAR_CLIENTE()\n'+open(R+'lab/LabCliente.lua',encoding='utf8').read()+'\nend')
-out.append(open(os.path.join(AQUI,'mundo.lua'),encoding='utf8').read())
+if sys.argv[1]=='ronda': out.append('local function CARGAR_SERVIDOR(script)\n'+open(R+'Servidor.lua',encoding='utf8').read()+'\nend') # la partida completa, no el laboratorio
+else: out.append(open(os.path.join(AQUI,'mundo.lua'),encoding='utf8').read())
 out.append(open(os.path.join(AQUI,sys.argv[1]+'.lua'),encoding='utf8').read())
 todo=os.path.join(tempfile.mkdtemp(),'todo.lua')
 open(todo,'w',encoding='utf8').write('\n'.join(out))
