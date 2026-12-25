@@ -53,7 +53,7 @@ Plantilla que ya se arma: `herramientas/prueba-mapa/Ejemplo.lua`. El archivo dev
 - `LOMA`: `{ húmeda, seca }`, color de la tierra de los hormigueros por fuera.
 - `CUEVA`: `{ estilo, salientes = { { grados, bloques que crece, ancho en grados } }, pilares = { { u, v, radio } }, poza = { ru, rv }, pared, piso }`. Forma y colores de la cueva de la araña; el `estilo` es una función de `Cuevas.lua`. Todo se repite girado. Sin `CUEVA`, queda la de siempre.
 - `HONGOS`: `{ { u, v, tamaño, tono } }`, hongos grandes que van una sola vez.
-- `AGUA`: `{ { u, v, ru, rv, nivel, tono = { medio, orilla }, espuma = } }`, óvalos de agua poco honda que no choca y donde se camina más lento. Los colores son opcionales; `hojas = false` quita las hojitas que flotan. El hoyo lo hace `altura`.
+- `AGUA`: `{ { u, v, ru, rv, nivel, tono = { medio, orilla }, espuma = } }`, óvalos de agua poco honda que no choca y donde se camina más lento. Los colores son opcionales; `hojas = false` quita las hojitas que flotan y `reflejos = false`, los brillos; `antes = true` pone el agua antes que el `BOSQUE`, para que la espuma no se suba a los lirios. El hoyo lo hace `altura`.
 - `macizos(dentro)`: cubos propios, `{ tamaño, CFrame, color, choca, transparencia, sombra }`, en studs desde el centro. `dentro(u, v)` da la distancia a la orilla, negativa afuera. Aquí van los dos lados.
 - `MUERTAS`: `{ { u, v, especie, giro } }`, hormigas muertas de adorno. Pocas: cada una es una figura completa.
 - `limpio(u, v)`: `true` donde no van hierbas ni piedritas (el mantel del Picnic).

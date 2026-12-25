@@ -1206,7 +1206,7 @@ local function charco(padre, a)
 		local largo = 2 * a.ru * 1.08 * math.sqrt(1 - f ^ 2)
 		parte(padre, { Name = "Agua", Size = Vector3.new(a.rv * 1.08 / 6 * B, 0.4, largo * B), CFrame = en(a.u, a.v + a.rv * 1.08 * f), Color = (if a.tono then a.tono[1] else Color3.fromRGB(58, 116, 122)):Lerp(if a.tono then a.tono[2] else Color3.fromRGB(78, 138, 136), math.abs(f)), Transparency = 0.22, Reflectance = 0.12, CastShadow = false })
 	end
-	for n = 1, 34 do -- reflejos alargados
+	for n = 1, if a.reflejos == false then 0 else 34 do -- reflejos alargados
 		local g, r = azar:NextNumber(0, 2 * math.pi), math.sqrt(azar:NextNumber()) * 0.86
 		parte(padre, { Name = "Reflejo", Size = Vector3.new(azar:NextNumber(0.5, 1.3), 0.12, azar:NextNumber(3, 11)), CFrame = en(a.u + math.cos(g) * a.ru * r, a.v + math.sin(g) * a.rv * r, 0.18 + n % 5 * 0.02), Color = Color3.fromRGB(168, 208, 198), Transparency = 0.55, CastShadow = false })
 	end
@@ -1266,8 +1266,9 @@ local function bosque(padre)
 	for _, m in if Config.macizos then Config.macizos(lejos) else {} do
 		parte(if m[4] then carpeta else padre, { Name = "Macizo", Size = m[1], CFrame = m[2], Color = m[3], CanCollide = m[4], CanQuery = m[4], Transparency = m[5], CastShadow = if m[6] == false then false else nil })
 	end
+	for _, a in Config.AGUA or {} do if a.antes then charco(padre, a) end end -- antes que lo que flota: la espuma busca la orilla
 	for _, d in Config.BOSQUE or {} do sembrar(padre, d[1], d[2], d[3], d[4], d[5], d[6], d.solo, d.y) end
-	for _, a in Config.AGUA or {} do if not a.cueva then charco(padre, a) end end
+	for _, a in Config.AGUA or {} do if not a.cueva and not a.antes then charco(padre, a) end end
 	if not TEMA and Config.FONDO ~= false then fondo(padre) end
 	-- la orilla: troncos gigantes afuera de la pared invisible, helechos y hongos altos al pie
 	local rng, puestos = Random.new(63), table.clone(Config.APARTADOS or {})

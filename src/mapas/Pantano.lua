@@ -14,7 +14,7 @@ return function(Config, P)
 	end
 	local function ruido(u, v, f, s) return math.noise(u * f, v * f, s) + math.noise(-u * f, -v * f, s) end
 	-- charcos: { u, v, radio u, radio v, hondo }. El de en medio existe una vez; los demás se repiten girados
-	local NIVEL, CHARCOS = -0.2, { { 0, 0, 6.6, 5.7, 0.5 }, { -6.6, 14.8, 9.4, 5, 0.45 }, { 18.6, 14.6, 3.6, 2.6, 0.45 }, { -14.2, 3.6, 2.6, 1.6, 0.45 } }
+	local NIVEL, CHARCOS = -0.2, { { 0, 0, 6.6, 6.6, 0.5 }, { -6.6, 14.8, 9.4, 5, 0.45 }, { 18.6, 14.6, 3.6, 2.6, 0.45 }, { -14.2, 3.6, 2.6, 1.6, 0.45 } }
 	-- 1 en medio del charco, 0 en su orilla, negativo afuera
 	local function agua(u, v)
 		local mejor, hondo = -9, 0
@@ -120,7 +120,7 @@ return function(Config, P)
 	local AGUA = {}
 	for n, c in CHARCOS do
 		for s = 1, if n == 1 then 1 else -1, -2 do
-			table.insert(AGUA, { u = c[1] * s, v = c[2] * s, ru = c[3], rv = c[4], nivel = NIVEL, hojas = false, tono = { rgb(0x3E7468), rgb(0x64937C) }, espuma = rgb(0xA6BC9C) })
+			table.insert(AGUA, { u = c[1] * s, v = c[2] * s, ru = c[3], rv = c[4], nivel = NIVEL, hojas = false, antes = true, reflejos = n > 1, tono = { rgb(0x3E7468), rgb(0x64937C) }, espuma = rgb(0xA6BC9C) })
 		end
 	end
 	local tipos = table.clone(Config.TIPOS)
@@ -176,7 +176,7 @@ return function(Config, P)
 		RELLENO = { Cana = 11, Musgo = 9, HojaSeca = 5 },
 		-- { pieza, u, v, giro en grados, tamaño, semilla }. "y" = altura fija en studs, para lo que flota
 		BOSQUE = {
-			{ "LirioGigante", 0, 0, 20, 1, 1, solo = true, y = flota },
+			{ "LirioGigante", 0, 0, 20, 1, 1, solo = true, y = flota + 0.2 },
 			{ "Lirio", -11.4, 14.4, 100, 1, 1, y = flota }, { "Lirio", -6.9, 15.6, 200, 1.05, 2, y = flota }, { "Lirio", -2.4, 14.4, 320, 1, 3, y = flota },
 			{ "FlorLirio", -9.4, 17.2, 0, 1, 1, y = flota }, { "FlorLirio", 19.4, 14.2, 40, 0.8, 2, y = flota },
 			{ "TroncoMusgo", 9.4, 16.6, 45, 1, 1 }, -- medio túnel del camino de afuera

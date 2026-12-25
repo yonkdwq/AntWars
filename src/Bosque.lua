@@ -557,16 +557,19 @@ P.Lirio = { radio = 11, alto = 1.2, uso = "flota: se camina encima; muesca hacia
 	end
 end }
 
-P.LirioGigante = { radio = 19, alto = 1.5, uso = "flota en el centro del mapa: plataforma; muesca hacia -Z", dibujar = function(pon, r)
-	local paso, ancho = hojaAgua(pon, 18.6, { 0, 2, 4, 6, 7, 5, 3, 1 }, 0.1, { 0.7, 1.3 }, { LIRIO, VINO, VINO2 })
+P.LirioGigante = { radio = 33, alto = 1.5, uso = "flota en el centro del mapa: plataforma que casi llena su charco; muesca hacia -Z", dibujar = function(pon, r)
+	local radio = 33
+	local paso, ancho = hojaAgua(pon, radio, { 0, 2, 4, 6, 7, 5, 3, 1 }, 0.1, { 0.7, 1.6 }, { LIRIO, VINO, VINO2 })
 	for k = 2, 14, 2 do
-		pon(V(0.7, 0.4, 16), A(0, k * paso, 0) * C(0, 0.72, -9.2), LIRIO2, N)
+		pon(V(0.9, 0.4, radio - 2.6), A(0, k * paso, 0) * C(0, 0.72, -radio / 2 + 0.1), LIRIO2, N)
 	end
-	pon(V(3.4, 0.4, 3.4), C(0, 0.84, 0), LIRIO3, N)
+	pon(V(5, 0.4, 5), C(0, 0.84, 0), LIRIO3, N)
 	-- la orilla se mete por los dos lados de la muesca
 	for s, k in { [-1] = 15, [1] = 1 } do
-		pon(V(0.8, 2.6 - k * 0.01, 8.4), A(0, k * paso, 0) * C(s * (ancho / 2 - 0.2), -0.65, -13.4), VINO2, S)
+		pon(V(0.8, 2.6 - k * 0.01, radio * 0.45), A(0, k * paso, 0) * C(s * (ancho / 2 - 0.2), -0.65, -radio * 0.72), VINO2, N)
 	end
+	-- bajo la muesca, apenas hundida: un escalón para que nadie se quede atorado ahí
+	pon(V(ancho + 3, 0.8, radio * 0.8), C(0, -1, -radio * 0.56), LIRIO:Lerp(Color3.new(), 0.35), S)
 end }
 
 P.FlorLirio = { radio = 7, alto = 7, uso = "adorno sobre el agua; se atraviesa", dibujar = function(pon, r)
