@@ -190,5 +190,17 @@ do
 	table.sort(salio)
 	ver(table.concat(salio, ", ") == "j1 ASSIST " .. especie .. ", j3 KILL " .. especie, "kill y asistencia", table.concat(salio, ", "))
 end
+-- quien se sale y vuelve a entrar empieza de cero: ni ADN ni casta
+do
+	local j = table.remove(gente)
+	j:SetAttribute("ADN", 9) j:SetAttribute("Forma", 3)
+	game.Players.PlayerRemoving:Fire(j) j:Destroy() avanzar(1)
+	local otra = nuevo("Player", "j3")
+	otra.UserId, otra.DisplayName, otra.Parent = 3, "j3", game.Players
+	table.insert(gente, otra)
+	game.Players.PlayerAdded:Fire(otra) avanzar(1)
+	R.Elegir.OnServerEvent:Fire(otra, 1) avanzar(2)
+	ver(viva(otra) and otra:GetAttribute("ADN") < 1 and otra:GetAttribute("Forma") == 1, "vuelve a entrar sin ADN", otra:GetAttribute("ADN"), otra:GetAttribute("Forma"))
+end
 for _, e in ipairs(errores) do if not e:find("sin hormiga", 1, true) and not e:find("de mentiras", 1, true) then bad += 1 end print(errores[e], e:sub(1, 260)) end
 print("bien", ok, "mal", bad)

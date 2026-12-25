@@ -396,32 +396,58 @@ local function rampas(adorno)
 			-- borde liso junto a cada pared: quien sube pegado se desliza en vez de atorarse en los cubos.
 			-- Solo donde de verdad hay pared: donde la rampa se abre a los cuartos quedaba un muro invisible en el aire
 			local rumbo = CFrame.lookAt(a, b)
+			-- Regresa a cuánto del centro está la pared, o nil
 			local function hayPared(p, x)
-				local centro = p - derecha * x
+				local centro, lejos = p - derecha * x, 0
 				for _, alto in { 2.5, 6 } do
 					local t = workspace:Raycast(centro + Vector3.new(0, alto, 0), derecha * math.sign(x) * (math.abs(x) + 7), vistos)
-					if not t then return false end
+					if not t then return nil end
+					lejos = math.max(lejos, t.Distance)
 				end
-				return true
+				return lejos
 			end
 			-- "alto" y "sube": medida del borde y cuánto queda su centro sobre la línea de p0 a p1
-			local function borde(p0, p1, alto, sube)
+			-- relleno: tapa también el hueco que queda entre el borde y la pared. Ahí se metían las que alguien aventaba, y no salían
+			local function borde(p0, p1, alto, sube, relleno)
 				local tramos = math.max(1, math.round((p1 - p0).Magnitude / 3))
 				local inicio
+				local huecos = {} -- studs del borde a la pared en cada tramo
+				local rumboBorde, afuera = (p1 - p0).Unit, derecha * math.sign((p0 - a):Dot(derecha))
+				-- una pared de q0 a q1 que crece "grueso" hacia afuera
+				local function placa(q0, q1, grueso)
+					local cf = CFrame.lookAt(q0:Lerp(q1, 0.5), q1)
+					local haciaAfuera = if cf.RightVector:Dot(afuera) > 0 then 1 else -1
+					invisible(Vector3.new(1 + grueso, alto, (q1 - q0).Magnitude), cf * CFrame.new(haciaAfuera * (grueso - 1) / 2, sube, 0))
+				end
 				for n = 1, tramos + 1 do
 					local p = p0:Lerp(p1, (n - 0.5) / tramos)
-					local pared = n <= tramos and hayPared(p, (p - a):Dot(derecha))
+					local x = (p - a):Dot(derecha)
+					local pared = n <= tramos and hayPared(p, x)
+					if pared then huecos[n] = math.max(1, pared - math.abs(x) + 0.5) end
 					if pared and not inicio then inicio = n - 1 end
 					if not pared and inicio then
 						local q0, q1 = p0:Lerp(p1, inicio / tramos), p0:Lerp(p1, (n - 1) / tramos)
-						invisible(Vector3.new(2, alto, (q1 - q0).Magnitude), CFrame.lookAt(q0:Lerp(q1, 0.5), q1) * CFrame.new(0, sube, 0))
+						if relleno then
+							-- en las dos puntas entra en diagonal, para que la que va pegada a la pared resbale en vez de toparse
+							local largo = (q1 - q0).Magnitude
+							local d0, d1 = math.min(huecos[inicio + 1], largo / 2), math.min(huecos[n - 1], largo / 2)
+							placa(q0 + afuera * d0, q0 + rumboBorde * d0, math.max(1, d0 * 0.71))
+							placa(q1 + afuera * d1, q1 - rumboBorde * d1, math.max(1, d1 * 0.71))
+							for k = inicio + 1, n - 1 do
+								local desde = math.max(d0, (k - inicio - 1) * largo / (n - 1 - inicio))
+								local hasta = math.min(largo - d1, (k - inicio) * largo / (n - 1 - inicio))
+								if hasta > desde then placa(q0 + rumboBorde * desde, q0 + rumboBorde * hasta, huecos[k]) end
+							end
+						else
+							placa(q0, q1, 1)
+						end
 						inicio = nil
 					end
 				end
 			end
 			for _, lado in { -1, 1 } do
 				local x, largo = lado * ((r.medio - 0.5) * B + 1), (b - a).Magnitude
-				borde(rumbo * Vector3.new(x, 0, -3.9 * B), rumbo * Vector3.new(x, 0, 1.3 * B - largo), 11, 2.5)
+				borde(rumbo * Vector3.new(x, 0, -3.9 * B), rumbo * Vector3.new(x, 0, 1.3 * B - largo), 11, 2.5, true)
 				-- y en la base, en diagonal, siguiendo el embudo
 				-- si es "abierta" va corta y a 45 grados: deja libre la vuelta hacia los cuartos
 				borde(rumbo * (if r.abierta then Vector3.new(x + lado * 1.1 * B, 0, -2.8 * B) else Vector3.new(x + lado * 1.7 * B, 0, 0)), rumbo * Vector3.new(x - lado * 0.4, 0, -4 * B), 8, 4)
