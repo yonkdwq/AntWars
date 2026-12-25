@@ -6,7 +6,7 @@ Mantén este archivo corto: borra lo que ya no aplique. Los números de cada hor
 
 La sexta tanda está publicada: es el commit `7a3ac8f` de `claude/superficie`.
 
-Después de esa hay una tanda nueva que ya está en Studio (commit `0db6b8a`, todos los scripts coinciden), **sin guardar, sin publicar y sin probar en Play**: los seis modelos del PR 38, Legionaria y Tejedora con más alcance, el Sacrificio sin estatua y cavar más rápido el túnel. Sigue que yona la guarde, la pruebe y la publique.
+Después de esa hay una tanda nueva que ya está en Studio (commit `0db6b8a`, más el `Cielo.lua` del PR 39), **sin guardar, sin publicar y sin probar en Play**: los seis modelos del PR 38, Legionaria y Tejedora con más alcance, el Sacrificio sin estatua y cavar más rápido el túnel, y la luz del PR 39. Sigue que yona la guarde, la pruebe y la publique.
 
 La sexta trae: aguijones y boquilla sin la "vela", embestida de la Cabezona, escudo grande de la Tortuga con una sola barra, aviso de la Atta, brillo de la Bala, Legionaria, Mielera y Lasius nuevas, y rebalance de las 15.
 
@@ -19,6 +19,7 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 
 ## Sin probar
 
+- **Luz y niebla por mapa (PR 39 de Chat), ya junto**, con un arreglo: el rayo de sol sí se apaga de noche. Solo cambia `Cielo.lua`; quita la `Atmosphere` y usa `Fog*`. Mirar la boca de la cueva y del nido desde adentro, la salida, y si los colores de afuera quedaron apagados (la viveza bajó de 0.14 a 0.064 y yona los quería más vivos).
 - Los seis modelos del PR 38 de Chat, ya juntados: Camponotus, Cephalotes, Colobopsis, Eciton, Formica y Oecophylla. Mirar las grietas sobre el disco nuevo de la Tortuga y la boquilla de la Formica.
 - Legionaria: marca con 11 studs libres entre los dos cuerpos. Tejedora: tiro más rápido, ancho y lejano, con hilo grueso y madeja. Falta verlas; vigilar si la Tejedora queda muy fuerte.
 - Sacrificio: la Tortuga se queda plantada con el escudo cerrado y una pared invisible tapa las rendijas (cerca del 20 % del hueco). Mirar que se vea bien metida entre las rocas, que las rivales la alcancen a morder y que al cancelar salga sin atorarse.
@@ -50,7 +51,7 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 
 - **Mielera:** su habilidad no le gusta del todo y la está pensando. No tocarla.
 - **Formica:** la siente algo rota, pero todavía no la prueba con gente. No tocarla.
-- **Luz:** Chat la va a arreglar con 12 fotos de Tres claros y Desierto (fuera del repo, en `AntWars para enseñar/iluminacion`).
+- **Luz:** Chat la arregló en el PR 39, con 12 fotos de Tres claros y Desierto (fuera del repo, en `AntWars para enseñar/iluminacion`).
 
 ## Propuesto, sin respuesta: no hacerlo sin permiso
 
