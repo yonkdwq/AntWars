@@ -99,7 +99,13 @@ if yo:GetAttribute("Pruebas") then -- LAB: ahí no hay partida
 	for c = 1, 2 do reinaTexto[c].Parent.Visible = false end
 end
 
-local VERDE, AMARILLO, ROJO = Color3.fromRGB(85, 175, 75), Color3.fromRGB(220, 170, 45), Color3.fromRGB(215, 60, 50)
+local VERDE, AMARILLO, ROJO = Color3.fromRGB(85, 175, 75), Color3.fromRGB(235, 195, 54), Color3.fromRGB(215, 60, 50)
+local NARANJA = Color3.fromRGB(239, 128, 40)
+local function colorVida(v)
+	if v >= 0.6 then return AMARILLO:Lerp(VERDE, math.clamp((v - 0.6) / 0.2, 0, 1)) end
+	if v >= 0.4 then return NARANJA:Lerp(AMARILLO, (v - 0.4) / 0.2) end
+	return ROJO:Lerp(NARANJA, math.clamp((v - 0.25) / 0.15, 0, 1))
+end
 local vidaBarra, vidaTexto, vidaFondo = barra(UDim2.new(0.5, 0, 1, -14), UDim2.new(0.34, 0, 0, 26), Vector2.new(0.5, 1), VERDE)
 vidaTexto.TextSize = 16
 crear("Frame", { Name = "MisEstados", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0, -6, 0.5, 0), Size = UDim2.fromOffset(100, 28), BackgroundTransparency = 1 }, vidaFondo) -- aquí LabCliente pone tus estados
@@ -108,6 +114,42 @@ local adnBarra, adnTexto, adnFondo = barra(UDim2.new(0.5, 0, 1, -44), UDim2.new(
 for _, f in { vidaFondo, adnFondo } do crear("UISizeConstraint", { MinSize = Vector2.new(190, 0), MaxSize = Vector2.new(300, math.huge) }, f) end
 -- el ADN lleva decimales por dentro, pero en pantalla solo se ven enteros (hacia abajo: si dice 2, ya tienes 2).
 -- La vida real baja al instante. Solo se anima la porción perdida.
+-- La alerta depende de la vida restante, nunca del evento de golpe.
+local actualizarBordes
+do
+	local capa = crear("ScreenGui", { Name = "VidaBaja", ResetOnSpawn = false, Enabled = false,
+		ScreenInsets = Enum.ScreenInsets.None, DisplayOrder = -1 }, yo.PlayerGui)
+	local bordes = {}
+	local caida = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 0.54),
+		NumberSequenceKeypoint.new(0.7, 0.93), NumberSequenceKeypoint.new(1, 1),
+	})
+	for _, lado in { {0,0,0.14,1,0}, {0.86,0,0.14,1,180}, {0,0,1,0.16,90}, {0,0.84,1,0.16,270} } do
+		local f = crear("Frame", { Position = UDim2.fromScale(lado[1], lado[2]), Size = UDim2.fromScale(lado[3], lado[4]),
+			BorderSizePixel = 0, BackgroundColor3 = Color3.fromRGB(183, 19, 26), BackgroundTransparency = 1 }, capa)
+		crear("UIGradient", { Rotation = lado[5], Transparency = caida }, f)
+		table.insert(bordes, f)
+	end
+	local intensidad, anterior, dueno = 0, 0, nil
+	function actualizarBordes(h, vida, dt)
+		if h ~= dueno or vida <= 0 or not gui.Enabled then
+			dueno, intensidad, anterior = h, 0, 0
+			capa.Enabled = false
+		end
+		if not h or vida <= 0 or not gui.Enabled or (vida >= 0.5 and intensidad == 0) then return end
+		local peligro = math.clamp((0.5 - vida) / 0.4, 0, 1)
+		local pulso = math.clamp((0.3 - vida) / 0.15, 0, 1)
+		local meta = 0.32 * peligro + pulso * 0.045 * (0.5 - 0.5 * math.cos(os.clock() * 5))
+		intensidad += (meta - intensidad) * (1 - math.exp(-math.min(dt, 0.05) * 9))
+		if meta == 0 and intensidad < 0.003 then intensidad = 0 end
+		local valor = math.round(intensidad * 255)
+		if valor == anterior then return end
+		anterior = valor
+		capa.Enabled = valor > 0
+		for _, f in bordes do f.BackgroundTransparency = 1 - valor / 255 end
+	end
+end
+
 local sentirVida, sentirADN
 local retrocesos = setmetatable({}, { __mode = "k" })
 do
@@ -128,17 +170,21 @@ do
 		end
 		antes = vida
 		local t = ahora - ultimo
-		local resto = 1 - math.clamp((t - 0.14) / 0.26, 0, 1)
+		local resto = 1 - math.clamp((t - 0.16) / 0.28, 0, 1)
 		local tramo = math.max(0, claro - vida) * resto ^ 2
 		rastro.Size = UDim2.fromScale(vida + tramo, 1)
 		rastro.Visible = tramo > 0.001
 		vidaBarra.Size = UDim2.fromScale(vida, 1)
 		local latido = if vida > 0 and vida <= 0.25 then 0.018 * math.max(0, math.sin(ahora * 5)) ^ 4 else 0
-		pulso.Scale = 1 + latido + 0.035 * fuerza * math.sin(math.pi * math.min(1, t / 0.18))
+		pulso.Scale = 1 + latido + 0.048 * fuerza * math.sin(math.pi * math.min(1, t / 0.22))
 	end
 
 	local aviso = texto({ Name = "Gano", Size = UDim2.fromOffset(75, 16), TextSize = 13, TextColor3 = Color3.fromRGB(235, 215, 255), TextStrokeTransparency = 0.15, Visible = false, ZIndex = 4 }, adnFondo)
 	local borde = crear("UIStroke", { Color = Color3.fromRGB(240, 208, 255), Thickness = 2, Transparency = 1 }, adnFondo)
+	local tramo = redondo(crear("Frame", { Name = "Ganancia", BackgroundColor3 = Color3.fromRGB(211, 167, 255),
+		BorderSizePixel = 0, ZIndex = 2, Visible = false }, adnFondo), 4)
+	local escalaADN = crear("UIScale", { Scale = 1 }, adnFondo)
+	local inicio = 0
 	local previo, etapa, mostrado, suma, cuando, listo = nil, nil, 0, 0, -9, -9
 	function sentirADN(adn, forma, sig, dt)
 		local ahora = os.clock()
@@ -148,7 +194,8 @@ do
 		elseif adn > previo then
 			local gano = math.floor(adn) - math.floor(previo)
 			if gano > 0 then
-				suma = (if ahora - cuando < 0.45 then suma else 0) + gano
+				if ahora - cuando >= 0.45 then inicio = mostrado end
+			suma = (if ahora - cuando < 0.45 then suma else 0) + gano
 				cuando = ahora
 				aviso.Text = "+" .. suma .. " ADN"
 			end
@@ -156,14 +203,21 @@ do
 		end
 		etapa, previo = forma, adn
 		if mostrado ~= meta then
-			mostrado += (meta - mostrado) * (1 - math.exp(-dt * 15))
+			mostrado += (meta - mostrado) * (1 - math.exp(-dt * 12))
 			if math.abs(meta - mostrado) < 0.001 then mostrado = meta end
 		end
 		adnBarra.Size = UDim2.fromScale(mostrado, 1)
 		local t = ahora - cuando
+		escalaADN.Scale = 1 + 0.045 * math.sin(math.pi * math.min(1, t / 0.28))
+		tramo.Visible = t < 0.56 and mostrado > inicio
+		if tramo.Visible then
+			tramo.Position = UDim2.fromScale(inicio, 0)
+			tramo.Size = UDim2.fromScale(mostrado - inicio, 1)
+			tramo.BackgroundTransparency = 0.12 + 0.88 * (t / 0.56) ^ 2
+		end
 		aviso.Visible = t < 1 and (not soloTactil or (sig ~= nil and adn < Config.ADN_TOPE))
 		if aviso.Visible then
-			aviso.Position = if soloTactil then UDim2.new(1, -69, 0, 0) else UDim2.new(1, 5, 0, -12 * t)
+			aviso.Position = if soloTactil then UDim2.new(1, -70, 0, 0) else UDim2.new(1, 5, 0, -12 * t)
 			aviso.TextTransparency = math.clamp((t - 0.65) / 0.35, 0, 1)
 			aviso.TextStrokeTransparency = 0.15 + 0.85 * aviso.TextTransparency
 		end
@@ -970,7 +1024,8 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	if botonEvo.Visible then brilloEvo.Transparency = 0.45 + 0.45 * math.sin(os.clock() * 5) end -- moverlo escondido redibujaba toda la interfaz
 	local vida = if h then math.clamp(h.Health / h.MaxHealth, 0, 1) else 0
 	sentirVida(h, vida)
-	vidaBarra.BackgroundColor3 = if vida > 0.5 then AMARILLO:Lerp(VERDE, vida * 2 - 1) else ROJO:Lerp(AMARILLO, math.max(0, vida - 0.25) * 4)
+	actualizarBordes(h, vida, dtCuadro)
+	vidaBarra.BackgroundColor3 = colorVida(vida)
 	local cura = yo.Character and yo.Character:GetAttribute("Curando")
 	vidaCura.Transparency = if cura then 0.35 + 0.35 * math.sin(os.clock() * 6) else 1
 	vidaTexto.Text = if h then (if cura then "+  %d / %d" else "%d / %d"):format(math.ceil(h.Health), h.MaxHealth) else "Sin vida"
