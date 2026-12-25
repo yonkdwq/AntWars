@@ -81,6 +81,14 @@ local function otraPartida(cambian, porTiempo)
 		ver(RS:GetAttribute("ReinaCaida") == 2 and gente[2].Character.HumanoidRootPart.Anchored, "cae la reina y todas quedan quietas")
 	end
 	ver(RS:GetAttribute("Fase") == "fin", "acaba la partida")
+	do -- en los premios no se evoluciona
+		local j = gente[2]
+		local adn, forma = j:GetAttribute("ADN"), j:GetAttribute("Forma")
+		j:SetAttribute("ADN", 100)
+		R.Evolucionar.OnServerEvent:Fire(j) avanzar(0.1)
+		ver(j:GetAttribute("ADN") == 100 and j:GetAttribute("Forma") == forma, "no crece en los premios", j:GetAttribute("ADN"))
+		j:SetAttribute("ADN", adn)
+	end
 	if cambian then for n, j in gente do R.Renacer.OnServerEvent:Fire(j, nil, Config.JUGABLES[n + 2].id) end end
 	local limite = T.now + 60
 	while RS:GetAttribute("Fase") ~= "jugando" and T.now < limite do avanzar(0.25) end
