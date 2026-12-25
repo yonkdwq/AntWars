@@ -18,6 +18,7 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 
 ## Sin probar
 
+- **Los 22 modelos y las termitas de Chat (PR 44), ya en `claude/superficie` y en Studio, probados en Play el 25 dic.** Cambian `Bosque` y `Moldes`. Puente de Río seco de 17 a 21 studs: 592 recorridos con cuatro tamaños (derecho, en diagonal, por abajo y por las orillas), nadie se queda atorado; no hubo que mover el terreno. Lirios de Pantano: 448 cruces sin fallas. Caídas al azar sobre los modelos nuevos de Sabana, Picnic, Desierto y Tocón: nadie atorado. Las dos termitas caminan, muerden y mueven las mandíbulas. Detalle: una mata de pasto se asoma por la orilla del puente ancho. Falta verlo en un celular real.
 - **Pasada en Play del 25 dic (una persona, Studio igual al repo, sin guardar ni publicar).** Mapas: Río seco, Desierto, Picnic, Claro del tocón, Pantano y Sabana; el clásico no, porque yona pidió no probarlo.
   - Caminos, rampas y nidos con las cuatro castas, usando cuerpos de prueba. Arreglado: en Río seco las grandes se atoraban al entrar chueco a los puentes; en Pantano las chicas se atoraban en la orilla y la muesca de los lirios. Repetido con el arreglo: 304 y 480 recorridos sin atorarse. El cauce de Río seco ya no deja salir por las orillas (360 cuerpos). En el sándwich de Picnic, dos de las más chicas no subieron desde dos ángulos; lo rodean.
   - Luz de día y de noche, cuevas y letreros se ven bien; 60 FPS en esta computadora. Las capturas de Studio no enseñan los letreros con `AlwaysOnTop`: no es error del juego.
