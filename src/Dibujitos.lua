@@ -10,16 +10,16 @@ local PINTURA = {
 }
 local HECHOS = {
 	calavera = {
-		"h..........h",
-		"hh........hh",
-		".hh......hh.",
+		"hhh......hhh",
+		"..h......h..",
+		"...h....h...",
 		"..hhhhhhhh..",
 		".hhhhhhhhhh.",
-		".hkkhhhhkkh.",
 		".hkkkhhkkkh.",
-		".hhkkhhkkhh.",
+		".hkkkhhkkkh.",
+		".hhhhhhhhhh.",
 		"..hhhhhhhh..",
-		".hh.h..h.hh.",
+		".hh......hh.",
 		".hh......hh.",
 		"..hhh..hhh..",
 	},
