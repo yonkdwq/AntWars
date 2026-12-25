@@ -561,6 +561,44 @@ end
 local PISADA, ORILLA, MEZCLA = 101, 102, 103
 local TONOS = { [PISADA] = Color3.fromRGB(170, 130, 88), [ORILLA] = Color3.fromRGB(128, 95, 59), [MEZCLA] = Color3.fromRGB(113, 120, 60) }
 local TEMA = Config.TEMA -- mapas que no son de pasto: { suelo = { claro, oscuro }, seco = Color3 }
+-- Material y paleta por bloque ya construido. No se subdivide el terreno.
+local mat, rgb = Enum.Material, Color3.fromRGB
+local biomas = {
+	clasico = { rgb(99, 152, 67), rgb(159, 114, 75) },
+	TresClaros = { rgb(69, 137, 77), rgb(153, 111, 72) },
+	TroncoCaido = { rgb(103, 132, 58), rgb(147, 95, 62) },
+	Picnic = { rgb(103, 159, 79), rgb(171, 127, 86) },
+	RioSeco = { rgb(138, 146, 75), rgb(158, 118, 81) },
+}
+local paleta = biomas[Config.MAPA] or biomas.clasico
+local grava, orilla = rgb(160, 148, 130), rgb(150, 122, 90)
+local function acabado(tipo, col, base)
+	if tipo == PIEDRA or tipo == MADRE then return mat.Slate, col end
+	if tipo == CUEVA or tipo == CUEVA_PISO or tipo == HONDA or tipo == TIERRA or tipo == REAL then
+		return mat.Concrete, col
+	end
+	if Config.MAPA == "Desierto" then
+		return mat.Sand, col:Lerp(rgb(212, 143, 70), 0.22)
+	end
+	if typeof(tipo) == "Color3" then
+		if Config.MAPA == "Picnic" then
+			-- El tejido de Fabric oscurece el mantel y oculta los cuadros.
+			return mat.SmoothPlastic, Color3.new(col.R, col.G * 0.88 + col.G ^ 4 * 0.12, col.B * 0.94)
+		end
+		if Config.MAPA == "RioSeco" then
+			if tipo == grava then return mat.Slate, rgb(133, 127, 115) end
+			if tipo == orilla then return mat.Concrete, rgb(129, 96, 72) end
+		end
+		return base, col
+	end
+	if tipo == PASTO then return mat.SmoothPlastic, col:Lerp(paleta[1], 0.65) end
+	if tipo == MEZCLA then return mat.SmoothPlastic, paleta[1]:Lerp(paleta[2], 0.45) end
+	if tipo == PISADA then return mat.Concrete, paleta[2]:Lerp(rgb(232, 190, 136), 0.27) end
+	if tipo == ORILLA then return mat.Concrete, paleta[2]:Lerp(rgb(74, 56, 36), 0.34) end
+	if tipo == CAMINO then return mat.Concrete, paleta[2] end
+	return base, col
+end
+
 local function tonoSuelo(x, z)
 	-- el mapa puede pintar zonas suyas (arena, hojarasca): devuelve un Color3 o nil
 	local propio = Config.tonoSuelo and Config.tonoSuelo(diagonal(x / B + W / 2 - 0.5, z / B + W / 2 - 0.5))
@@ -685,6 +723,17 @@ local function apilar()
 			local n = math.noise(centroB.X / 47, centroB.Z / 47, 5.5) * 1.5
 			col = col:Lerp(if TEMA then TEMA.suelo[if n > 0 then 1 else 2] elseif n > 0 then Color3.fromRGB(134, 160, 66) else Color3.fromRGB(66, 122, 62), math.min(0.6, math.abs(n)))
 		end
+		if textura then
+			local material, color = acabado(tipo, col, p.Material)
+			if material ~= p.Material then
+				p.CustomPhysicalProperties = p.CurrentPhysicalProperties
+				p.Material = material
+			end
+			col = color
+			-- Escalones discretos de color, sin ruido fino ni vetas en cada cara.
+			tono = 0.92 + math.floor((tono - 0.92) * 25) * 0.06
+		end
+
 		p.Color = Color3.new(math.min(1, col.R * tono), math.min(1, col.G * tono), math.min(1, col.B * tono))
 		p.Parent = carpeta
 		cuenta += 1
