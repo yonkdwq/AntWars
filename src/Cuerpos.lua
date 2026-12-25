@@ -86,7 +86,8 @@ local function colisiones(modelo, s)
 	local torso = modelo.UpperTorso
 	torso.Size = raiz.Size
 	-- sin fricción: la panza roza las subidas y, si no, la frena
-	raiz.CustomPhysicalProperties = PhysicalProperties.new(0.7, 0, 0, 100, 1)
+	-- las más chicas que una Obrera normal pesan lo mismo que ella: tan ligeras, Humanoid tardaba en frenarlas y patinaban
+	raiz.CustomPhysicalProperties = PhysicalProperties.new(0.7 / math.min(1, s) ^ 3, 0, 0, 100, 1)
 	torso.CustomPhysicalProperties = raiz.CustomPhysicalProperties
 	modelo.Humanoid.HipHeight = s
 end
