@@ -36,7 +36,7 @@ function AvisoKill.crear(gui, tactil)
 	local function acomodar()
 		local pantalla = gui.AbsoluteSize
 		chico = tactil and pantalla.Y < 500
-		local lado = if chico then 36 else 54
+		local lado = if chico then 39 else 52
 		ancho, alto, letra = if chico then 56 else 84, if chico then 22 else 32, if chico then 13 else 19
 		local renglon = if chico then 18 else 26
 		-- en celular queda arriba de EVOLUCIONAR y de la barra de recurso, entre la misión y tu hormiga
