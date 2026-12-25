@@ -569,6 +569,7 @@ local biomas = {
 	TroncoCaido = { rgb(103, 132, 58), rgb(147, 95, 62) },
 	Picnic = { rgb(103, 159, 79), rgb(171, 127, 86) },
 	RioSeco = { rgb(138, 146, 75), rgb(158, 118, 81) },
+	Pantano = { rgb(112, 132, 72), rgb(139, 122, 92) },
 }
 local paleta = biomas[Config.MAPA] or biomas.clasico
 local grava, orilla = rgb(160, 148, 130), rgb(150, 122, 90)
@@ -1172,7 +1173,7 @@ local function charco(padre, a)
 	for n = 0, 11 do
 		local f = (n + 0.5) / 6 - 1
 		local largo = 2 * a.ru * 1.08 * math.sqrt(1 - f ^ 2)
-		parte(padre, { Name = "Agua", Size = Vector3.new(a.rv * 1.08 / 6 * B, 0.4, largo * B), CFrame = en(a.u, a.v + a.rv * 1.08 * f), Color = Color3.fromRGB(58, 116, 122):Lerp(Color3.fromRGB(78, 138, 136), math.abs(f)), Transparency = 0.22, Reflectance = 0.12, CastShadow = false })
+		parte(padre, { Name = "Agua", Size = Vector3.new(a.rv * 1.08 / 6 * B, 0.4, largo * B), CFrame = en(a.u, a.v + a.rv * 1.08 * f), Color = (if a.tono then a.tono[1] else Color3.fromRGB(58, 116, 122)):Lerp(if a.tono then a.tono[2] else Color3.fromRGB(78, 138, 136), math.abs(f)), Transparency = 0.22, Reflectance = 0.12, CastShadow = false })
 	end
 	for n = 1, 34 do -- reflejos alargados
 		local g, r = azar:NextNumber(0, 2 * math.pi), math.sqrt(azar:NextNumber()) * 0.86
@@ -1184,7 +1185,7 @@ local function charco(padre, a)
 			local u, v = a.u + math.cos(g) * a.ru * r, a.v + math.sin(g) * a.rv * r
 			if uvPiso(u, v).Y > y - 0.3 then
 				if uvPiso(u, v).Y < y + 8 then
-					parte(padre, { Name = "Espuma", Size = Vector3.new(azar:NextNumber(2, 3.4), 0.2, azar:NextNumber(3, 5.5)), CFrame = en(u, v, 0.24 + n % 3 * 0.03), Color = Color3.fromRGB(206, 226, 212), Transparency = 0.35, CastShadow = false })
+					parte(padre, { Name = "Espuma", Size = Vector3.new(azar:NextNumber(2, 3.4), 0.2, azar:NextNumber(3, 5.5)), CFrame = en(u, v, 0.24 + n % 3 * 0.03), Color = a.espuma or Color3.fromRGB(206, 226, 212), Transparency = 0.35, CastShadow = false })
 				end
 				break
 			end
@@ -1217,13 +1218,14 @@ local function fondo(padre)
 		end
 	end
 end
-local function sembrar(padre, nombre, u, v, giro, tam, semilla, solo)
+local function sembrar(padre, nombre, u, v, giro, tam, semilla, solo, y)
 	if nombre == "RayoDeSol" then return rayoDeSol(padre, u, v, tam or 1) end
 	for s = 1, if solo then 1 else 2 do
 		local signo = if s == 1 then 1 else -1
 		local pos = uvPiso(u * signo, v * signo)
 		-- en lo parejo no se hunde: baja solo si una orilla quedaría en el aire
-		pos -= asentar(pos, Bosque.CATALOGO[nombre].radio * (tam or 1) * 0.5, 3)
+		if y then pos = Vector3.new(pos.X, y, pos.Z) -- a una altura fija: lo que flota en el agua
+		else pos -= asentar(pos, Bosque.CATALOGO[nombre].radio * (tam or 1) * 0.5, 3) end
 		Bosque.poner(padre, carpeta, nombre, CFrame.new(pos) * CFrame.Angles(0, math.rad(giro) + (if s == 2 then math.pi else 0), 0), { tam = tam, semilla = semilla })
 	end
 end
@@ -1232,7 +1234,7 @@ local function bosque(padre)
 	for _, m in if Config.macizos then Config.macizos() else {} do
 		parte(if m[4] then carpeta else padre, { Name = "Macizo", Size = m[1], CFrame = m[2], Color = m[3], CanCollide = m[4], CanQuery = m[4] })
 	end
-	for _, d in Config.BOSQUE or {} do sembrar(padre, d[1], d[2], d[3], d[4], d[5], d[6], d.solo) end
+	for _, d in Config.BOSQUE or {} do sembrar(padre, d[1], d[2], d[3], d[4], d[5], d[6], d.solo, d.y) end
 	for _, a in Config.AGUA or {} do if not a.cueva then charco(padre, a) end end
 	if not TEMA then fondo(padre) end
 	-- la orilla: troncos gigantes afuera de la pared invisible, helechos y hongos altos al pie
@@ -1257,7 +1259,9 @@ local function bosque(padre)
 			sembrar(padre, nombre, u, v, math.deg(math.atan2(x, z)), rng:NextNumber(0.85, 1.15), hay)
 		end
 	end
-	if TEMA then
+	if Config.BORDE then -- la orilla propia del mapa: { pieza, cuántas, distancia mínima y máxima afuera, hueco entre ellas }
+		for _, d in Config.BORDE do afuera(d[1], d[2], d[3], d[4], d[5]) end
+	elseif TEMA then
 		afuera("Mesa", 15, 8, 12, 5)
 		afuera("Saguaro", 8, 2.5, 6, 2)
 		afuera("Nopal", 7, 2.2, 6, 1.6)
@@ -1267,7 +1271,7 @@ local function bosque(padre)
 		afuera("Helecho", 14, 2.2, 6, 1.6)
 	end
 	-- relleno que se atraviesa: hojas secas, hierba y musgo. Nunca sobre las bajadas
-	for nombre, cuantos in if TEMA then { Matojo = 9 } else { HojaSeca = 14, Hierba = 20, Musgo = 10 } do
+	for nombre, cuantos in if Config.RELLENO then Config.RELLENO elseif TEMA then { Matojo = 9 } else { HojaSeca = 14, Hierba = 20, Musgo = 10 } do
 		local azar, hay = Random.new(#nombre * 7), 0
 		for _ = 1, 3000 do
 			if hay >= cuantos then break end
