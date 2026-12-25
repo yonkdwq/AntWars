@@ -412,6 +412,7 @@ P.Manzana = { radio = 16, alto = 34, uso = "SOLO orilla: manzana mordida", dibuj
 end }
 
 ---------------------------------------------------------------- pantano
+local CREMAHONGO = hex(0xC9B58C)
 local CIPRES, CIPRES2, CIPRES3 = hex(0x4F473E), hex(0x665B4E), hex(0x7E7160)
 local HENO, HENO2 = hex(0x87927A), hex(0xA0A98C)
 local OLIVA, OLIVA2, OLIVA3 = hex(0x4E5B2C), hex(0x6C7836), hex(0x8E9545)
@@ -497,6 +498,57 @@ local function hojaAgua(pon, radio, olas, piso, orilla, colores)
 	end
 	return paso, ancho
 end
+
+P.Mangle = { radio = 34, alto = 150, uso = "SOLO orilla: mangle parado en sus raíces, con el pie en el agua", dibujar = function(pon, r)
+	local alto = r:NextNumber(112, 128)
+	pon(V(13, alto - 26, 9.6), C(0, (alto + 26) / 2, 0), CIPRES, S)
+	pon(V(9.6, alto - 22, 13), C(0, (alto + 26) / 2, 0), CIPRES2, S)
+	-- raíces de zanco: salen del tronco, se arquean y bajan al agua
+	for n = 0, 7 do
+		local giro, e = A(0, n * math.pi / 4 + r:NextNumber(-0.16, 0.16), 0), r:NextNumber(0.85, 1.15)
+		local a, b, c, d = V(0, 40 + n % 3 * 7, -4), V(0, 35 * e + n % 2 * 5, -14), V(0, 20 * e, -23 * e), V(0, -7, -28 * e)
+		viga(pon, giro * a, giro * b, 4.6, 5, CIPRES2, S)
+		viga(pon, giro * b, giro * c, 4.2, 4.6, if n % 2 == 0 then CIPRES3 else CIPRES2, S)
+		viga(pon, giro * c, giro * d, 3.6, 4, if n % 2 == 0 then CIPRES2 else CIPRES, S)
+		if n % 3 == 0 then pon(V(5, 1.2, 9), giro * C(0, 38 * e + n % 2 * 5, -10), OLIVA2, N) end
+	end
+	-- ramas abiertas con copa aplanada, raíces que cuelgan y barbas de heno
+	for n = 0, 3 do
+		local giro = A(0, n * math.pi / 2 + r:NextNumber(-0.3, 0.3), 0)
+		local a, b = giro * V(0, alto - 14, 0), giro * V(0, alto + 4 + n % 2 * 9, -27)
+		viga(pon, a, b, 5, 5, CIPRES2)
+		pon(V(38, 7, 32), C(b) * giro * C(0, 5, 0), if n % 2 == 0 then OLIVA else OLIVA2)
+		pon(V(24, 5, 22), C(b) * giro * C(3, 10, -2), if n % 2 == 0 then OLIVA2 else OLIVA)
+		for m = 1, 3 do
+			local l = r:NextNumber(24, 58)
+			pon(V(if m == 2 then 1.4 else 5, l, 1.4), C(b) * giro * C(m * 9 - 18, 2 - l / 2, (m % 2) * 8 - 2), if m == 2 then CIPRES3 elseif n % 2 == 0 then HENO else HENO2)
+		end
+	end
+end }
+
+P.TroncoSeco = { radio = 20, alto = 104, uso = "SOLO orilla: árbol muerto y quebrado, con heno colgando", dibujar = function(pon, r)
+	local lado = if r:NextNumber() < 0.5 then -1 else 1
+	local pie, medio, punta = V(0, -7, 0), V(lado * 3, 44, 0), V(lado * 11, r:NextNumber(82, 96), 2)
+	viga(pon, pie, medio, 13, 11, CIPRES3, S)
+	viga(pon, medio, punta, 9.6, 8.4, CIPRES2, S)
+	for n = 0, 4 do -- pie abierto
+		local giro = A(0, n * math.pi * 0.4 + 0.3, 0)
+		viga(pon, giro * V(0, 20, -4), giro * V(0, -5, -16), 5, 6, if n % 2 == 0 then CIPRES2 else CIPRES3, S)
+	end
+	for n, d in { { 2.4, 13 }, { -2.2, 8 }, { 0.6, 5 } } do pon(V(3, d[2], 3.4), C(punta) * C(d[1], d[2] / 2, n - 2), CIPRES3) end -- astillas de donde se quebró
+	for n, q in { { 62, -1, 25 }, { 50, 1, 18 }, { 74, 1, 15 } } do -- ramas peladas
+		local a = V(lado * (3 + (q[1] - 44) * 0.18), q[1], 0)
+		local b = a + V(q[2] * lado * q[3], 9, n * 3 - 6)
+		viga(pon, a, b, 3.2, 3, CIPRES2)
+		viga(pon, b, b + V(q[2] * lado * 6, 9, 2), 2, 2, CIPRES3)
+		for m = 1, 2 do
+			local p, l = a:Lerp(b, m * 0.42), r:NextNumber(16, 34)
+			pon(V(4.4 - m, l, 1.3), C(p) * C(0, 1 - l / 2, 0), if m == 1 then HENO else HENO2)
+		end
+	end
+	for n = 1, 3 do pon(V(10 - n * 1.6, 1.5, 7), C(lado * -3, 18 + n * 7, -7), CREMAHONGO) end
+	pon(V(8, 20, 1), C(lado * 1, 20, -7.2), LAMA, N)
+end }
 
 P.Lirio = { radio = 11, alto = 1.2, uso = "flota: se camina encima; muesca hacia -Z", dibujar = function(pon, r)
 	local paso = hojaAgua(pon, 10.7, { 0, 2, 4, 5, 3, 1 }, 0.2, { 0.45, 1.1 }, { LIRIO, LIRIO3, LIRIO3 })

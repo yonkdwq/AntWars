@@ -1,5 +1,5 @@
 -- Mapa "Pantano": un claro de lodo casi plano entre charcos bajitos, rodeado de cipreses y espadañas. Formato de LEEME.md.
--- Lo alto va solo en la orilla: adentro nada tapa la vista. En el agua se camina más lento; por los lirios se cruza en seco.
+-- Lo alto va solo en la orilla: adentro nada tapa la vista. Afuera de un bordo bajito sigue el agua, con mangles y cipreses. En el agua se camina más lento; por los lirios se cruza en seco.
 -- u = de un nido al otro (negativo = colonia 1), v = hacia los lados, en bloques desde el centro. Se repite girado.
 return function(Config, P)
 	local ANCHO = 82
@@ -14,7 +14,7 @@ return function(Config, P)
 	end
 	local function ruido(u, v, f, s) return math.noise(u * f, v * f, s) + math.noise(-u * f, -v * f, s) end
 	-- charcos: { u, v, radio u, radio v, hondo }. El de en medio existe una vez; los demás se repiten girados
-	local NIVEL, CHARCOS = -0.2, { { 0, 0, 6.2, 5.2, 0.5 }, { -6.6, 15, 9, 4.8, 0.45 }, { 18.6, 14.6, 3.6, 2.6, 0.45 }, { -14.2, 3.6, 2.6, 1.6, 0.45 } }
+	local NIVEL, CHARCOS = -0.2, { { 0, 0, 6.6, 5.7, 0.5 }, { -6.6, 14.8, 9.4, 5, 0.45 }, { 18.6, 14.6, 3.6, 2.6, 0.45 }, { -14.2, 3.6, 2.6, 1.6, 0.45 } }
 	-- 1 en medio del charco, 0 en su orilla, negativo afuera
 	local function agua(u, v)
 		local mejor, hondo = -9, 0
@@ -29,9 +29,79 @@ return function(Config, P)
 	local function altura(i, k)
 		local u, v = (i + k - 2 * C) / R2, (i - k) / R2
 		local w, hondo = agua(u, v)
-		if w > 0 then return -hondo * suave(w, 0, 0.3) end
+		if w > 0 then return -hondo * suave(w, 0, 0.16) end
 		local h = math.clamp(0.25 + ruido(u, v, 0.11, 4.7) * 0.8, 0, 1)
 		return h * suave(math.abs(v), 3.5, 7.5) * suave(math.sqrt(u * u + v * v), 6, 11) * suave(-w, 0.12, 0.7)
+	end
+	-- la orilla, según qué tan afuera está el punto en bloques: un bordo disparejo que se ve por encima, y detrás el agua.
+	-- Atrás de los nidos sigue siendo loma: abajo están sus cámaras
+	local function orilla(u, v, fuera, h)
+		if fuera < -1.5 then return h end
+		local nido = suave(math.abs(u), 23, 28) * (1 - suave(math.abs(v), 17, 21))
+		local bordo = math.clamp(1.6 + ruido(u, v, 0.17, 3.9) * 1.6, 0.8, 2.6)
+		local alto = bordo + (5.5 - bordo) * nido
+		local sube = math.max(h * (1 - suave(fuera, -1.5, 1)), alto * suave(fuera, -1.5, 1.2))
+		return sube + (-1.8 - sube) * suave(fuera, 3, 6) * (1 - nido)
+	end
+	-- el fondo: agua oscura hasta perderse, árboles parados en ella cada vez más pálidos y neblina pegada al agua.
+	-- "dentro(u, v)" da la distancia a la orilla en bloques, negativa afuera
+	local function macizos(dentro)
+		local lista, azar, V = {}, Random.new(31), Vector3.new
+		local function pon(tam, cf, color, alfa) table.insert(lista, { tam, cf, color, false, alfa or 0, false }) end
+		local B, y = Config.BLOQUE, NIVEL * Config.BLOQUE
+		local AGUA1, AGUA2, BRUMA = rgb(0x39584C), rgb(0x46695A), rgb(0xA3B8A4)
+		-- el agua va en tiras y se corta donde empieza el mapa
+		local paso = 4
+		for n = -21, 20 do
+			local z, desde = (n + 0.5) * paso, nil
+			for x = -84, 86, 2 do
+				local libre = x < 86 and math.sqrt(x * x + z * z) < 86
+				for _, d in { -paso / 2, paso / 2 } do libre = libre and dentro((x + z + d) / R2, (x - z - d) / R2) < -3 end
+				if libre and not desde then desde = x
+				elseif not libre and desde then
+					pon(V((x - desde) * B, 0.6, paso * B), CFrame.new((desde + x) / 2 * B, y - 0.3, z * B), if n % 2 == 0 then AGUA1 else AGUA2, 0.06)
+					desde = nil
+				end
+			end
+		end
+		-- "fuera" bloques lejos de la orilla en ese rumbo
+		local function lugar(g, fuera)
+			local r = 18
+			while r < 90 and dentro(math.cos(g) * r, math.sin(g) * r) > -fuera do r += 0.5 end
+			local u, v = math.cos(g) * r, math.sin(g) * r
+			return V((u + v) / R2 * B, y, (u - v) / R2 * B)
+		end
+		for fila, f in { { 28, 17, 0.2 }, { 34, 27, 0.42 }, { 40, 39, 0.62 } } do
+			for n = 1, f[1] do
+				local g = (n + azar:NextNumber(-0.35, 0.35)) / f[1] * 2 * math.pi
+				local base = CFrame.new(lugar(g, f[2] + azar:NextNumber(-3, 3))) * CFrame.Angles(0, azar:NextNumber(0, 6), 0)
+				local function tono(c) return c:Lerp(BRUMA, f[3]) end
+				local tronco, tronco2, copa = tono(rgb(0x584E42)), tono(rgb(0x6B6051)), tono(if n % 2 == 0 then rgb(0x4E5B2C) else rgb(0x5E6B38))
+				local w, alto = azar:NextNumber(10, 17), azar:NextNumber(120, 190)
+				local chueco = base * CFrame.Angles(azar:NextNumber(-0.07, 0.07), 0, azar:NextNumber(-0.07, 0.07))
+				pon(V(w, alto + 8, w * 0.8), chueco * CFrame.new(0, alto / 2 - 4, 0), tronco)
+				pon(V(w * 1.7, 34, w * 1.3), chueco * CFrame.new(0, 11, 0), tronco2)
+				pon(V(w * 2.7, 14, w * 2.2), chueco * CFrame.new(0, 2, 0) * CFrame.Angles(0, 0.5, 0), tronco)
+				-- copa plana, en dos repisas, con barbas de heno que cuelgan
+				for m = -1, 1, 2 do
+					local c = chueco * CFrame.new(m * w * 1.3, alto - 14 + m * 9, m * 5)
+					pon(V(w * 5, 9, w * 4), c, copa)
+					for q = 1, 2 do
+						local l = azar:NextNumber(28, 74)
+						pon(V(azar:NextNumber(4, 9), l, 2), c * CFrame.new((q - 1.5) * w * 2.8 + azar:NextNumber(-4, 4), -l / 2 - 2, azar:NextNumber(-w, w)), tono(rgb(0x87927A)))
+					end
+				end
+			end
+		end
+		for n = 1, 26 do -- neblina: capas delgadas a distintas alturas
+			local g = n / 26 * 2 * math.pi
+			pon(V(azar:NextNumber(90, 170), azar:NextNumber(3, 7), azar:NextNumber(50, 90)), CFrame.new(lugar(g, 15 + n % 3 * 9)) * CFrame.new(0, 6 + n % 4 * 5, 0) * CFrame.Angles(0, g, 0), BRUMA, 0.72)
+		end
+		for n = 1, 34 do -- lirios y troncos hundidos cerca de la orilla
+			local pos, t = lugar(n / 34 * 2 * math.pi + azar:NextNumber(-0.08, 0.08), azar:NextNumber(6.5, 11)), azar:NextNumber(9, 16)
+			for m = 0, 2 do pon(V(t, 0.4, t * 0.56), CFrame.new(pos) * CFrame.Angles(0, n + m * math.pi / 3, 0) * CFrame.new(0, 0.2 + m * 0.06, 0), if n % 2 == 0 then rgb(0x5C7A3C) else rgb(0x6E8C46)) end
+		end
+		return lista
 	end
 	local function tonoSuelo(u, v)
 		local w = agua(u, v)
@@ -50,7 +120,7 @@ return function(Config, P)
 	local AGUA = {}
 	for n, c in CHARCOS do
 		for s = 1, if n == 1 then 1 else -1, -2 do
-			table.insert(AGUA, { u = c[1] * s, v = c[2] * s, ru = c[3], rv = c[4], nivel = NIVEL, tono = { rgb(0x3E7468), rgb(0x64937C) }, espuma = rgb(0xA6BC9C) })
+			table.insert(AGUA, { u = c[1] * s, v = c[2] * s, ru = c[3], rv = c[4], nivel = NIVEL, hojas = false, tono = { rgb(0x3E7468), rgb(0x64937C) }, espuma = rgb(0xA6BC9C) })
 		end
 	end
 	local tipos = table.clone(Config.TIPOS)
@@ -65,7 +135,7 @@ return function(Config, P)
 	return {
 		ANCHO = ANCHO, NIDO = { 0, 0 },
 		LOMA = { rgb(0x5F5441), rgb(0x968666) }, -- la tierra de los hormigueros por fuera, de húmeda a seca
-		TIPOS = tipos, tonoSuelo = tonoSuelo, altura = altura, AGUA = AGUA,
+		TIPOS = tipos, tonoSuelo = tonoSuelo, altura = altura, orilla = orilla, AGUA = AGUA, macizos = macizos, FONDO = false,
 		CONTORNO = {
 			{ -38.2, 0 }, { -37, 5 }, { -33.8, 9.6 }, { -29, 13.4 }, { -25, 17.6 }, { -19, 20.8 }, { -12, 22.2 }, { -5, 21.6 },
 			{ 1.5, 22 }, { 8, 23.4 }, { 14.5, 22.4 }, { 20.5, 19.4 }, { 25.5, 15.4 }, { 30, 11.4 }, { 34.6, 8.4 }, { 37.4, 4.3 },
@@ -102,17 +172,17 @@ return function(Config, P)
 		libre = function(u, v) return (u / 27) ^ 2 + (v / 16.5) ^ 2 > 1 and agua(u, v) < -0.15 and math.abs(u * math.sign(v) - 9.4) + math.abs(math.abs(v) - 16.6) > 7.5 end, -- ni tapando el tronco hueco
 		MUERTAS = { { 9, 4, "Atta", 40 }, { -8, -3, "Solenopsis", 200 }, { 16, -12, "Pheidole", 110 } }, -- { u, v, especie, giro }
 		-- la orilla: lo alto queda afuera de la pared invisible
-		BORDE = { { "Cipres", 13, 7, 11, 5 }, { "Tule", 16, 2.4, 6, 1.7 }, { "Helecho", 7, 2.2, 6, 1.6 } },
+		BORDE = { { "Mangle", 9, 7.5, 12, 6 }, { "Cipres", 6, 8, 13, 6 }, { "TroncoSeco", 6, 6, 10, 4 }, { "Tule", 17, 2.4, 6, 1.7 }, { "Helecho", 6, 2.2, 5, 1.6 } },
 		RELLENO = { Cana = 11, Musgo = 9, HojaSeca = 5 },
 		-- { pieza, u, v, giro en grados, tamaño, semilla }. "y" = altura fija en studs, para lo que flota
 		BOSQUE = {
 			{ "LirioGigante", 0, 0, 20, 1, 1, solo = true, y = flota },
-			{ "Lirio", -13, 14.6, 100, 1, 1, y = flota }, { "Lirio", -8.9, 15.5, 200, 1.05, 2, y = flota }, { "Lirio", -4.7, 14.4, 320, 1.1, 3, y = flota }, { "Lirio", -0.6, 15.3, 60, 1, 4, y = flota },
-			{ "FlorLirio", -6, 18.2, 0, 1, 1, y = flota }, { "FlorLirio", 19.4, 14.2, 40, 0.8, 2, y = flota },
+			{ "Lirio", -11.4, 14.4, 100, 1, 1, y = flota }, { "Lirio", -6.9, 15.6, 200, 1.05, 2, y = flota }, { "Lirio", -2.4, 14.4, 320, 1, 3, y = flota },
+			{ "FlorLirio", -9.4, 17.2, 0, 1, 1, y = flota }, { "FlorLirio", 19.4, 14.2, 40, 0.8, 2, y = flota },
 			{ "TroncoMusgo", 9.4, 16.6, 45, 1, 1 }, -- medio túnel del camino de afuera
 			{ "RocaMusgo", -8, 5, 20, 1, 1 }, { "RocaMusgo", 18.6, 11.6, 70, 1.1, 2 }, { "RocaMusgo", -18.4, 18.2, 130, 1.2, 3 },
 			{ "RaizLodo", -1.8, 9.6, 150, 1, 1 },
-			{ "HuevosRana", -10.6, 12.2, 0, 1, 1, y = flota },
+			{ "HuevosRana", -7, 11.6, 0, 1, 1, y = flota },
 			{ "RayoDeSol", 7, -14, 0, 1, 1 }, { "RayoDeSol", -7, 14, 0, 1, 1 },
 		},
 	}

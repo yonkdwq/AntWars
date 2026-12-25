@@ -141,6 +141,10 @@ local function altura(i, k)
 				h *= suave(math.sqrt((i - pi) ^ 2 + (k - pk) ^ 2), p[3], p[3] + 4)
 			end
 		end
+		if Config.orilla then -- orilla propia del mapa: recibe qué tan afuera está el punto, en bloques
+			local u, v = diagonal(i, k)
+			return math.clamp(Config.orilla(u, v, ruidoJusto(i, k, 0.2, 6.2) - dentro(i, k), h), -3, ALTO - 1)
+		end
 		local loma = 7 * suave(ruidoJusto(i, k, 0.2, 6.2) - dentro(i, k), -1, 4)
 		return math.clamp(if loma > 0 then math.max(h, loma) else h, -3, ALTO - 1) -- negativa = zanja o cauce
 	end
@@ -198,7 +202,7 @@ local function generar()
 				local tapa, orillas = 1 - suave(s, -3.4, -0.6), 1 - suave(s, -1.5, 2.5)
 				monte = math.max(monte, (r.loma or 3.7) * math.exp(-(e / 4.6) ^ 2) * (tapa + (orillas - tapa) * suave(t, 1.8, 3.6)))
 			end
-			if not contorno or monte > 0.05 then h = math.max(h, monte) end -- lejos de las lomas se respetan los hoyos
+			if not contorno or monte > (if Config.orilla and h < 0 then 0.6 else 0.05) then h = math.max(h, monte) end -- lejos de las lomas se respetan los hoyos
 			local camino = monte < 0.4 and esCamino(i, k)			alturas[i + k * W] = h
 			for capa = 1 - ALTO, Config.PROFUNDO do
 				local idx = indice(i, k, capa)
@@ -521,6 +525,7 @@ local function campo()
 			local ii, kk = math.clamp(i - FUERA, 0, W - 1), math.clamp(k - FUERA, 0, W - 1)
 			local lejos = math.max(math.abs(i - FUERA - ii), math.abs(k - FUERA - kk))
 			local h = math.max(0, alturas[ii + kk * W]) + 6.5 * suave(lejos, 0, FUERA - 1) + math.noise(i * 0.13, k * 0.13, 1.7) * math.min(lejos, 5) * 0.7
+			if Config.orilla then h = alturas[ii + kk * W] end -- sigue a la altura de la orilla, sin lomas de fondo
 			for c = 0, total - 1 do
 				local v
 				if c == 0 then v = 0
@@ -827,7 +832,7 @@ local function apilar()
 		for i = -FUERA, W + FUERA - 1, G do
 			if i < 0 or k < 0 or i >= W or k >= W or contorno and (i + G > W or k + G > W) then -- lo último cierra la rendija cuando W no es múltiplo de 4
 				local x, z = (i + G / 2) * B - medio, (k + G / 2) * B - medio
-				local y = 0
+				local y = if Config.orilla then -4 * L else 0 -- con orilla propia, afuera puede ir bajo el agua
 				while y < ALTO * B - L and muestra(x, y + L / 2, z) >= 0.5 do y += L end
 				bloque(Vector3.new(x, y - 24, z), Vector3.new(G * B, 48, G * B), PASTO)
 			end
@@ -1217,7 +1222,7 @@ local function charco(padre, a)
 			end
 		end
 	end
-	for n = 1, 7 do -- hojas redondas
+	for n = 1, if a.hojas == false then 0 else 7 do -- hojas redondas
 		local g, t = n * 0.9 + 0.4, azar:NextNumber(5, 9)
 		local base = en(a.u + math.cos(g) * a.ru * 0.78, a.v + math.sin(g) * a.rv * 0.72, 0.42) * CFrame.Angles(0, n, 0)
 		for m = 0, 1 do
@@ -1256,13 +1261,14 @@ local function sembrar(padre, nombre, u, v, giro, tam, semilla, solo, y)
 	end
 end
 local function bosque(padre)
-	-- cubos propios del mapa, en studs desde el centro: { tamaño, CFrame, color, choca }
-	for _, m in if Config.macizos then Config.macizos() else {} do
-		parte(if m[4] then carpeta else padre, { Name = "Macizo", Size = m[1], CFrame = m[2], Color = m[3], CanCollide = m[4], CanQuery = m[4] })
+	-- cubos propios del mapa, en studs desde el centro: { tamaño, CFrame, color, choca, transparencia, false = sin sombra }
+	local function lejos(u, v) return dentro((W - 1) / 2 + (u + v) / math.sqrt(2), (W - 1) / 2 + (u - v) / math.sqrt(2)) end
+	for _, m in if Config.macizos then Config.macizos(lejos) else {} do
+		parte(if m[4] then carpeta else padre, { Name = "Macizo", Size = m[1], CFrame = m[2], Color = m[3], CanCollide = m[4], CanQuery = m[4], Transparency = m[5], CastShadow = if m[6] == false then false else nil })
 	end
 	for _, d in Config.BOSQUE or {} do sembrar(padre, d[1], d[2], d[3], d[4], d[5], d[6], d.solo, d.y) end
 	for _, a in Config.AGUA or {} do if not a.cueva then charco(padre, a) end end
-	if not TEMA then fondo(padre) end
+	if not TEMA and Config.FONDO ~= false then fondo(padre) end
 	-- la orilla: troncos gigantes afuera de la pared invisible, helechos y hongos altos al pie
 	local rng, puestos = Random.new(63), table.clone(Config.APARTADOS or {})
 	local function afuera(nombre, cuantos, cerca, lejos, hueco)
