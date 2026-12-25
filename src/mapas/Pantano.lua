@@ -117,7 +117,7 @@ return function(Config, P)
 		extra[1], extra[2], extra[3], extra[4] = a[1], a[2], b[1] - a[1], b[2] - a[2]
 		return extra
 	end
-	local AGUA = {}
+	local AGUA = { { u = 0, v = 0, ru = 9.6, rv = 6.2, nivel = -36.7 / 6, cueva = true } } -- la de la cueva: solo frena, su agua la dibuja Cuevas.lua
 	for n, c in CHARCOS do
 		for s = 1, if n == 1 then 1 else -1, -2 do
 			table.insert(AGUA, { u = c[1] * s, v = c[2] * s, ru = c[3], rv = c[4], nivel = NIVEL, hojas = false, antes = true, tono = { rgb(0x3E7468), rgb(0x64937C) }, espuma = rgb(0xA6BC9C) })
@@ -145,15 +145,21 @@ return function(Config, P)
 			{ puntos = { { -23, 5 }, { -17, 10 }, { -13, 11 } }, medio = 1.6 },
 		},
 		FRENTE_NIDO = P(-20.5, 0),
-		CUEVA = { estilo = "limo", salientes = { { 196, 4, 34 } }, pared = Color3.fromRGB(86, 92, 80), piso = Color3.fromRGB(98, 104, 82) }, -- la cueva de la araña: ver Cuevas.lua
+		TIERRA_NIDO = { Color3.fromHex("565240"), Color3.fromHex("6A664C") }, -- la tierra del hormiguero por dentro: pared y piso
+		CUEVA = { -- Un islote rodeado de agua. En seco solo se cruza por el islote, que es de la araña; por el agua se rodea, pero lento
+			estilo = "limo",
+			salas = { { 0, 0, 10.4, 8.2 } },
+			poza = { 9.4, 6, isla = 2.8, vados = { { { 0, 0 }, { -1.6, -7 }, 0.9 } } },
+			pared = Color3.fromRGB(86, 92, 80), piso = Color3.fromRGB(98, 104, 82),
+		},
 		RAMPA_CUEVA = { a = P(-2, -6.9, 6), b = P(-12.6, -8, 0), medio = 2, alto = 3.8, hondo = 3, loma = 1.6 },
 		TUNELES_MAPA = { { P(-5, 5, 4.8), P(-14, 9.5, 4.8), P(-29.7, 10, 4.8), P(-35.2, 8.6, 4.8), radio = 1.5 } },
-		TIERRA_TUNEL = { camino = { P(-6.4, 5.7), P(-14, 9.5), P(-29.7, 10), P(-34.1, 8.9) }, estrecho = P(-31.2, 9.9), sale = P(-35.2, 8.6) },
+		TIERRA_TUNEL = { camino = { P(-7.7, 6.4), P(-14, 9.5), P(-29.7, 10), P(-34.1, 8.9) }, estrecho = P(-31.2, 9.9), sale = P(-35.2, 8.6) },
 		ENTRADAS = { entrada(-12.3, -8, 10, 1, { cueva = true, tam = 0.55 }) },
 		VEREDAS = { { P(-20.5, -4), P(-14.5, -8), cueva = true } },
 		DESVIOS = { cueva = Color3.fromRGB(90, 225, 205), montana = Color3.fromRGB(165, 140, 240), tronco = Color3.fromRGB(190, 235, 80) },
 		PLANOS = { P(-20.5, 0, 5), P(-14, -8.1, 3) },
-		LUCES_NEUTRALES = { P(-4.5, 3, 5), P(2, 5.5, 5) },
+		LUCES_NEUTRALES = { P(-8.2, 2.6, 5), P(1.8, -6.4, 5) },
 		PIEZAS = { (function()
 			local q = P(-20, -13.8)
 			return { "PastoAlto", q[1], q[2], 0, tam = 0.8 }

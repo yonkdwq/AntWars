@@ -108,3 +108,47 @@ for c = 1, 2 do
 	print("# tierra " .. c .. " terrones " .. #g:GetChildren() .. ", rocas " .. #mundo.Estrechos:GetChildren())
 end
 end
+-- La cueva de la araña: cuánta tierra le queda de techo, y si se puede pasar de una bajada a la otra sin acercarse a ella
+do
+local Config = require(game.ReplicatedStorage.Config)
+local filtro = RaycastParams.new()
+filtro.FilterDescendantsInstances = { workspace.Mundo }
+local B, R = Config.BLOQUE, math.sqrt(2)
+local delgado, donde, corto, dondeCorto, celdas = 99, "", 99, "", 0
+for u = -17, 17, 0.5 do for v = -12, 12, 0.5 do
+	local x, z = (u + v) / R * B, (u - v) / R * B
+	local piso = workspace:Raycast(v3(x, -30, z), v3(0, -12, 0), filtro)
+	local techo = workspace:Raycast(v3(x, -30, z), v3(0, 29, 0), filtro)
+	if not techo or not piso or piso.Position.Y > -31 then continue end
+	local suelo = workspace:Raycast(v3(x, 60, z), v3(0, -90, 0), filtro)
+	celdas += 1
+	local g = suelo.Position.Y - techo.Position.Y
+	if g > 0.1 and g < delgado then delgado, donde = g, ("u %g v %g"):format(u, v) end
+end end
+print(("# cueva: techo más delgado %.1f studs en %s, piso %d m"):format(delgado, donde, celdas))
+-- rodeo: pasos de 1.5 studs en plano, del pie de una bajada al de la otra
+local L = 1.5
+for _, lejos in { 0, 24, 28, 31, 34 } do
+	local a, b = Config.punto(1, Config.RAMPAS[2].a[1], Config.RAMPAS[2].a[2], 0), Config.punto(2, Config.RAMPAS[2].a[1], Config.RAMPAS[2].a[2], 0)
+	local dir = (Config.punto(1, Config.RAMPAS[2].b[1], Config.RAMPAS[2].b[2], 0) - a) * v3(1, 0, 1)
+	a, b = a - dir.Unit * 9, b + dir.Unit * 9
+	local cola, visto, n, pasos = { { math.round(a.X / L), math.round(a.Z / L), 0 } }, {}, 1, nil
+	while cola[n] do
+		local q = cola[n]
+		n += 1
+		local p = v3(q[1] * L, 0, q[2] * L)
+		if (p - b * v3(1, 0, 1)).Magnitude < 4 then pasos = q[3] break end
+		for _, d in { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
+			local i, k = q[1] + d[1], q[2] + d[2]
+			local w = v3(i * L, 0, k * L)
+			if visto[i * 1000 + k] or w.Magnitude < lejos or w.Magnitude > 110 then continue end
+			visto[i * 1000 + k] = true
+			-- cabe una Supermajor si hay aire a los lados y arriba
+			local libre = workspace:Raycast(v3(w.X, -31, w.Z), v3(0, 5, 0), filtro) == nil
+			for _, e in { v3(3, 0, 0), v3(-3, 0, 0), v3(0, 0, 3), v3(0, 0, -3) } do libre = libre and workspace:Raycast(v3(w.X, -31, w.Z), e, filtro) == nil end
+			if libre then table.insert(cola, { i, k, q[3] + 1 }) end
+		end
+	end
+	print(("# rodeo a %d studs de la araña: %s"):format(lejos, if pasos then pasos .. " pasos" else "NO se puede"))
+end
+end

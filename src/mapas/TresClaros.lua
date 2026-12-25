@@ -105,15 +105,21 @@ return function(Config, P)
 		FRENTE_NIDO = P(-20.5, 0),
 
 		-- la cueva de hoy, sin cambios; solo se alarga el túnel secreto porque los nidos quedan más lejos
-		CUEVA = { estilo = "raices", salientes = { { 196, 3.2, 26 } }, pilares = { { -6.6, -1.8, 0.75 } }, pared = Color3.fromRGB(80, 57, 45), piso = Color3.fromRGB(84, 72, 50) }, -- la cueva de la araña: ver Cuevas.lua
+		TIERRA_NIDO = { Color3.fromHex("624A30"), Color3.fromHex("74603C") }, -- la tierra del hormiguero por dentro: pared y piso
+		CUEVA = { -- Tres cuartos en fila, como los tres claros de arriba. La araña vive en el de en medio; por las orillas se le da la vuelta
+			estilo = "raices",
+			salas = { { 0, 0, 4, 3.9 }, { -10, -0.6, 4, 4.2 } },
+			galerias = { { { 0, 0 }, { -10, -0.6 }, radio = 1.8 }, { { -1, -7 }, { -3.4, -4.7 }, { -6.2, -3.4 }, { -9, -2 }, radio = 1.7 }, { { -0.6, -7.4 }, { 5, -6.8 }, { 8.6, -4.6 }, { 10, -1 }, radio = 1.7 } },
+			pared = Color3.fromRGB(80, 57, 45), piso = Color3.fromRGB(84, 72, 50),
+		},
 		RAMPA_CUEVA = { a = P(-2, -6.9, 6), b = P(-12.6, -8, 0), medio = 2, alto = 3.8, hondo = 3, loma = 1.9 }, -- loma baja: no tapa el centro
 		TUNELES_MAPA = { { P(-5, 5, 4.8), P(-14, 9.5, 4.8), P(-29.7, 10, 4.8), P(-35.2, 8.6, 4.8), radio = 1.5 } },
-		TIERRA_TUNEL = { camino = { P(-6.4, 5.7), P(-14, 9.5), P(-29.7, 10), P(-34.1, 8.9) }, estrecho = P(-31.2, 9.9), sale = P(-35.2, 8.6) },
+		TIERRA_TUNEL = { camino = { P(-9.1, 7.0), P(-14, 9.5), P(-29.7, 10), P(-34.1, 8.9) }, estrecho = P(-31.2, 9.9), sale = P(-35.2, 8.6) },
 		ENTRADAS = { cueva, solo(entrada(-6, -17, 1, 0)), solo(entrada(6, -17, -1, 0)) },
 		VEREDAS = { { P(-20.5, -4), P(-14.5, -8), cueva = true } },
 		DESVIOS = { cueva = Color3.fromRGB(90, 225, 205), montana = Color3.fromRGB(165, 140, 240), tronco = Color3.fromRGB(190, 235, 80) }, -- sin naranja: es del rival
 		PLANOS = { P(-20.5, 0, 5), P(-14, -8.1, 3) },
-		LUCES_NEUTRALES = { P(-4.5, 3, 5), P(2, 5.5, 5) },
+		LUCES_NEUTRALES = { P(-9, 2.2, 5), P(-0.5, -3.6, 5) },
 
 		PIEZAS = {
 			pieza("TroncoHueco", 0, -17, 45, 1, true), -- la ruta del charco pasa por dentro

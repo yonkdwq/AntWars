@@ -11,10 +11,9 @@ src, salida = pathlib.Path(sys.argv[1]), sys.argv[2]
 mapa = sys.argv[3] if len(sys.argv) > 3 else None
 aqui = pathlib.Path(__file__).parent
 partes = [(aqui / "roblox.luau").read_text("utf8")]
-archivos = [(n, src / f"{n}.lua") for n in "Config Piezas Hongos Mundo Tierra Nidos Crias".split()]
+archivos = [(n, src / f"{n}.lua") for n in "Config Piezas Hongos Cuevas Mundo Tierra Nidos Crias".split()]
 if mapa:
     archivos.append(("Bosque", src / "Bosque.lua"))
-    archivos.append(("Cuevas", src / "Cuevas.lua"))
     archivos.append((mapa, pathlib.Path(sys.argv[4]) if len(sys.argv) > 4 else src / "mapas" / f"{mapa}.lua"))
 for nombre, ruta in archivos:
     codigo = ruta.read_text("utf8").removeprefix("--!native")

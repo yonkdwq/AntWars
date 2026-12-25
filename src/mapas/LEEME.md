@@ -51,7 +51,14 @@ Plantilla que ya se arma: `herramientas/prueba-mapa/Ejemplo.lua`. El archivo dev
 - `orilla(u, v, fuera, h)`: altura de la orilla según qué tan afuera está el punto, en lugar de la loma alta. Atrás de los nidos debe quedar arriba del suelo: abajo están sus cámaras.
 - `FONDO = false`: sin los troncos y copas de siempre detrás de la orilla; el mapa pone los suyos en `macizos` y, lo más lejano, en `Horizonte.lua`.
 - `LOMA`: `{ húmeda, seca }`, color de la tierra de los hormigueros por fuera.
-- `CUEVA`: `{ estilo, techo = radio de alto en bloques (2.8 si falta), salientes = { { grados, bloques que crece, ancho en grados } }, pilares = { { u, v, radio } }, poza = { ru, rv }, pared, piso }`. Forma y colores de la cueva de la araña; el `estilo` es una función de `Cuevas.lua`. Todo se repite girado. Sin `CUEVA`, queda la de siempre.
+- `CUEVA`: forma, adornos y colores de la cueva de la araña. Todo se repite girado, así las dos colonias quedan iguales.
+  - `salas = { { u, v, ru, rv, alto =, caja = } }`: cuartos ovalados, o cuadrados con `caja`. `galerias = { { { u, v }, ..., radio =, alto = } }`: pasillos. Medidas en bloques.
+  - `pilares = { { u, v, radio } }` o `{ u, v, radio, u2, v2 }` para un muro. `lisa = true` quita lo disparejo de las orillas.
+  - `poza`: `{ ru, rv, isla =, vados = { { a, b, medio } } }` (ovalada) o `{ puntos =, medio = }` (cauce).
+  - `estilo` es una función de `Cuevas.lua`; `pared` y `piso`, sus colores.
+  - Regla: debe quedar un paso a 28 studs o más de la araña entre las dos bajadas. `REVISAR=1` lo dice en "rodeo". Por el lado de adentro de la bajada, pasa cerca de `u 5, v 3.3`.
+  - Si cambias la forma junto a la boca del túnel, vuelve a medir el primer punto de `TIERRA_TUNEL.camino`.
+- `TIERRA_NIDO`: `{ pared, piso, material opcional }`. Tiñe el hormiguero por dentro; la forma es la misma en todos.
 - `HONGOS`: `{ { u, v, tamaño, tono } }`, hongos grandes que van una sola vez.
 - `AGUA`: `{ { u, v, ru, rv, nivel, tono = { medio, orilla }, espuma = } }`, óvalos de agua poco honda que no choca y donde se camina más lento. Los colores son opcionales; `hojas = false` quita las hojitas que flotan y `reflejos = false`, los brillos; `antes = true` pone el agua antes que el `BOSQUE`, para que la espuma no se suba a los lirios. El hoyo lo hace `altura`.
 - `macizos(dentro)`: cubos propios, `{ tamaño, CFrame, color, choca, transparencia, sombra }`, en studs desde el centro. `dentro(u, v)` da la distancia a la orilla, negativa afuera. Aquí van los dos lados.

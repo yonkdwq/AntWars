@@ -1,6 +1,7 @@
 -- Script de ServerScriptService. Se ejecuta una vez por mapa, en los dos nidos.
 local Config = require(game.ReplicatedStorage:WaitForChild("Config"))
 local Hongos = require(game.ServerScriptService:WaitForChild("Hongos"))
+local Tierra = require(game.ServerScriptService:WaitForChild("Tierra"))
 local V, F = Vector3.new, CFrame.new
 local arriba = Vector3.yAxis
 local function bloque(padre, nombre, cf, tam, tono, solido)
@@ -321,6 +322,50 @@ local function camara(c, mundo, detalles, azar)
 			end
 		end
 	end
+	-- para reconocer la despensa: letrero colgado en su entrada, un caminito de semillas desde el pie de la rampa y un montón grande
+	local function lugar(i, k) return Config.punto(c, Config.NIDO.i + i, Config.NIDO.k + k, 4.5) end
+	local paso, sala = lugar(19.1, 11.9), lugar(15.6, 15.4)
+	local cuelga = CFrame.lookAt(paso + arriba * 6.5, V(sala.X, paso.Y + 6.5, sala.Z))
+	Tierra.letrero(detalles, cuelga, "DESPENSA", "semilla")
+	for x = -4.5, 4.5, 9 do
+		local p = (cuelga * F(x, 2, 0)).Position
+		local t = workspace:Raycast(p, arriba * 24, rayos)
+		if t then tramo(detalles, p, t.Position + arriba * 0.5, 0.45, "5B3B29") end
+	end
+	local function semilla(p, w, giro, tono)
+		local t = workspace:Raycast(p, -arriba * 20, rayos)
+		if not t then return end
+		local cf = F(t.Position + arriba * w * 0.3) * CFrame.Angles(0, giro, 0)
+		bloque(detalles, "Grano", cf, V(w, w * 0.74, w * 1.15), if tono == 1 then "D09A4E" else "B9794A")
+		bloque(detalles, "Lomo", cf * F(0, w * 0.39, 0), V(w * 0.62, w * 0.14, w * 0.9), if tono == 1 then "EBC67C" else "DBA673").CastShadow = false
+	end
+	local camino = { lugar(15.6, 15.4), lugar(18.2, 13.6), lugar(19.4, 11.2), lugar(19.8, 9) }
+	for n = 1, 3 do
+		for k = 0, 3 do
+			local p = camino[n]:Lerp(camino[n + 1], k / 4)
+			semilla(p + V(otro:NextNumber(-1.6, 1.6), 0, otro:NextNumber(-1.6, 1.6)), otro:NextNumber(0.9, 1.5), n * 2 + k * 1.3, k % 2)
+		end
+	end
+	do -- el montón: capas de semillas grandes, cada vez menos, recargadas en la pared
+		local g = math.rad(268)
+		local rumbo = V(math.cos(g), 0, math.sin(g)) * signo
+		local t = workspace:Raycast(en, rumbo * 40, rayos)
+		local piso = t and workspace:Raycast(t.Position - rumbo * 5.5, -arriba * 16, rayos)
+		if piso then
+			local base = CFrame.lookAt(piso.Position, piso.Position - rumbo)
+			for alto, fila in { { 7, 4.6 }, { 6, 2.9 }, { 3, 1.5 }, { 1, 0 } } do
+				for k = 1, fila[1] do
+					local a = k / fila[1] * 2 * math.pi + alto
+					local cf = base * F(math.cos(a) * fila[2], 0.9 + (alto - 1) * 1.65, math.sin(a) * fila[2] * 0.7) * CFrame.Angles(0.12, a * 1.7, 0.1)
+					bloque(detalles, "Grano", cf, V(2.9, 2.1, 3.3), ({ "D09A4E", "B9794A", "C68A3F" })[(k + alto) % 3 + 1])
+					bloque(detalles, "Lomo", cf * F(0, 1.1, 0), V(1.8, 0.36, 2.6), if (k + alto) % 3 == 1 then "DBA673" else "EBC67C").CastShadow = false
+				end
+			end
+			local foco = bloque(detalles, "Luz", base * F(0, 9, -6), Vector3.one, "FFFFFF")
+			foco.Transparency = 1
+			luz(foco, Color3.fromRGB(255, 214, 130), 26, 0.9)
+		end
+	end
 	-- luz suave donde se juntan los caminos, para que las columnas no se vean negras
 	for _, q in { { 13, 14.6 }, { 18.2, 12.6 }, { 10.2, 19.4 } } do
 		local foco = bloque(detalles, "Luz", F(Config.punto(c, Config.NIDO.i + q[1], Config.NIDO.k + q[2], 3.6)), Vector3.one, "FFFFFF")
@@ -384,6 +429,17 @@ local function ambientar(mapa, mundo, detalles)
 	local hex = Color3.fromHex
 	local HUMEDA, PARED, PISO, BARRO, FINA, SECA = hex("38281F"), hex("6F4C35"), hex("7D5A3F"), hex("9C6C47"), hex("A17C56"), hex("A98159")
 	local VETA = hex("B98A5E")
+	-- cada mapa tiñe la misma tierra: TIERRA_NIDO = { pared, piso, material opcional }. Sin ella quedan estos colores, los del clásico
+	local N = Config.TIERRA_NIDO
+	if N then
+		local function tenir(antes, nueva) -- cuánto cambia cada canal
+			local r, g, b = nueva.R / antes.R, nueva.G / antes.G, nueva.B / antes.B
+			return function(col) return Color3.new(math.min(1, col.R * r), math.min(1, col.G * g), math.min(1, col.B * b)) end
+		end
+		local pared, piso = tenir(PARED, N[1]), tenir(PISO, N[2])
+		HUMEDA, PARED, BARRO, VETA = pared(HUMEDA), pared(PARED), pared(BARRO), pared(VETA)
+		PISO, FINA = piso(PISO), piso(FINA)
+	end
 	local function color(p, sendero)
 		local v = p.Position
 		local signo = if v.X > 0 then -1 else 1 -- el nido 2 es el 1 girado
@@ -407,6 +463,7 @@ local function ambientar(mapa, mundo, detalles)
 				local h = v.Y + math.noise(x / 19, z / 19, 7) * 4
 				if h > -28 and h < -24.5 then base = base:Lerp(VETA, 0.5) elseif h > -21 and h < -18.5 then base = base:Lerp(HUMEDA, 0.5) end
 			end
+			if N and N[3] then p.Material = N[3] end
 		else return end
 		p.Color = base:Lerp(if grano < 0 then Color3.new() else Color3.new(1, 0.86, 0.68), math.abs(grano))
 	end	for _,p in mundo:GetChildren() do

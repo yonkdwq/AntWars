@@ -304,6 +304,25 @@ for c, col in Config.COLONIAS do
 	yo:GetAttributeChangedSignal("Colonia"):Connect(poner)
 end
 
+-- marca en el lugar exacto donde el rival está cavando hacia tu despensa. Se ve a través de la tierra y se quita sola
+do
+	local p = Instance.new("Part")
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency = true, false, false, false, 1
+	p.Size, p.Parent = Vector3.one, workspace
+	local b = crear("BillboardGui", { Name = "MarcaCavan", Size = UDim2.fromOffset(150, 24), AlwaysOnTop = true, LightInfluence = 0, Enabled = false, Adornee = p }, p)
+	texto({ Size = UDim2.fromScale(1, 1), TextColor3 = Color3.fromRGB(255, 150, 70), TextSize = 16, TextStrokeTransparency = 0.3, Text = "▼ CAVAN AQUÍ" }, b)
+	local DURA = 5 -- segundos desde la última mordida
+	task.spawn(function()
+		while true do
+			local c = yo:GetAttribute("Colonia")
+			local cuando, donde = c and RS:GetAttribute("Cavan" .. c), c and RS:GetAttribute("CavanDonde" .. c)
+			b.Enabled = cuando ~= nil and donde ~= nil and workspace:GetServerTimeNow() - cuando < DURA and RS:GetAttribute("Fase") == "jugando"
+			if b.Enabled then p.Position = donde + Vector3.new(0, 7, 0) end
+			task.wait(0.25)
+		end
+	end)
+end
+
 ---------------------------------------------------------------- acciones
 local ultimaMordida = 0
 local mordiendo = false

@@ -103,6 +103,7 @@ end }
 local function bolsa(n) return sm({}, { __index = function(t, k) t[k] = bolsa(n .. "." .. k) return t[k] end, __tostring = function() return n end, __type = "EnumItem" }) end
 Enum = bolsa("Enum")
 local function suelta(n) return { new = function(...) return sm({ ... }, { __type = n }) end } end
+UDim2 = { new = function() return tipo("UDim2") end, fromScale = function() return tipo("UDim2") end }
 NumberSequence, NumberSequenceKeypoint, ColorSequence, NumberRange, Region3 = suelta("NS"), suelta("NK"), suelta("CS"), suelta("NR"), suelta("R3")
 RaycastParams, OverlapParams = suelta("RP"), suelta("OP")
 task = { wait = function() return 0 end, defer = function(f, ...) f(...) end, spawn = function(f, ...) f(...) end, delay = function() end }

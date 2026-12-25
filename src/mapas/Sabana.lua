@@ -123,15 +123,21 @@ return function(Config, P)
 			{ puntos = { { -23, -5 }, { -17, -11.4 }, { -9, -14 }, { 0, -14 } }, medio = 1.6 },
 		},
 		FRENTE_NIDO = P(-20.5, 0),
-		CUEVA = { estilo = "termitas", salientes = { { 194, 3.8, 32 } }, pared = Color3.fromRGB(128, 84, 64), piso = Color3.fromRGB(144, 100, 74) }, -- la cueva de la araña: ver Cuevas.lua
+		TIERRA_NIDO = { Color3.fromHex("805240"), Color3.fromHex("94684C") }, -- la tierra del hormiguero por dentro: pared y piso
+		CUEVA = { -- El corazón del termitero: un domo en medio y un pasillo redondo alrededor. La araña cuida el domo; por el pasillo se rodea
+			estilo = "termitas",
+			salas = { { 0, 0, 3.5, 3.5 } },
+			galerias = { { { -1, -7.4 }, { -2.2, -5.1 }, { -5, -3.5 }, { -7.4, -2.8 }, { -8.8, -1.2 }, { -8.8, 1.7 }, { -6.6, 5.6 }, { -1.6, 8 }, { 1.6, 8 }, radio = 1.7 }, { { 0, 0 }, { -1.4, -7 }, radio = 1.4 }, { { 0, 0 }, { -8.6, 1 }, radio = 1.4 } },
+			pared = Color3.fromRGB(128, 84, 64), piso = Color3.fromRGB(144, 100, 74),
+		},
 		RAMPA_CUEVA = { a = P(-2, -6.9, 6), b = P(-12.6, -8, 0), medio = 2, alto = 3.8, hondo = 3, loma = 1.6 },
 		TUNELES_MAPA = { { P(-5, 5, 4.8), P(-14, 9.5, 4.8), P(-29.7, 10, 4.8), P(-35.2, 8.6, 4.8), radio = 1.5 } },
-		TIERRA_TUNEL = { camino = { P(-6.4, 5.7), P(-14, 9.5), P(-29.7, 10), P(-34.1, 8.9) }, estrecho = P(-31.2, 9.9), sale = P(-35.2, 8.6) },
+		TIERRA_TUNEL = { camino = { P(-8.6, 6.8), P(-14, 9.5), P(-29.7, 10), P(-34.1, 8.9) }, estrecho = P(-31.2, 9.9), sale = P(-35.2, 8.6) },
 		ENTRADAS = { entrada(-12.3, -8, 10, 1, { cueva = true, tam = 0.55 }) },
 		VEREDAS = { { P(-20.5, -4), P(-14.5, -8), cueva = true } },
 		DESVIOS = { cueva = Color3.fromRGB(90, 225, 205), montana = Color3.fromRGB(165, 140, 240), tronco = Color3.fromRGB(190, 235, 80) },
 		PLANOS = { P(-20.5, 0, 5), P(-14, -8.1, 3) },
-		LUCES_NEUTRALES = { P(-4.5, 3, 5), P(2, 5.5, 5) },
+		LUCES_NEUTRALES = { P(-7.8, -1.6, 5), P(3, -8.8, 5) },
 		PIEZAS = { pastoAlto(-21.6, 13.2), pastoAlto(-21.6, -13.2) }, -- cada colonia tiene uno de cada lado
 		-- más del lado del tronco, porque del otro ya están las termitas
 		PULGONES = { espejo(-15.5, -17.4), espejo(-5, -18.4), espejo(-13.6, -13), espejo(-23, -10), espejo(-14.4, 16.6) },

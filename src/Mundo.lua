@@ -8,7 +8,7 @@ local Bosque = Config.MAPA ~= "clasico" and require(game.ServerScriptService.Bos
 local B, W, ALTO = Config.BLOQUE, Config.ANCHO, Config.ALTO
 local CAPAS = ALTO + Config.PROFUNDO
 local NI, NK = Config.NIDO.i, Config.NIDO.k -- cuánto se recorre el hormiguero respecto al mapa clásico
-local Cuevas = Config.CUEVA and require(game.ServerScriptService.Cuevas) -- adornos de la cueva de la araña en cada mapa
+local Cuevas = require(game.ServerScriptService.Cuevas) -- adornos de la cueva de la araña en cada mapa
 local AIRE, PASTO, TIERRA, HONDA, PIEDRA, REAL, MADRE, CAMINO, CUEVA, CUEVA_PISO = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
 
 local Mundo = {}
@@ -167,6 +167,57 @@ local function altura(i, k)
 	end
 	return math.max(h, 7 * suave(v + ruidoJusto(i, k, 0.2, 6.2), Config.ORILLA - 1, Config.ORILLA + 4)) -- lomas que cierran los lados
 end
+---------------------------------------------------------------- forma de la cueva de la araña (ver CUEVA en mapas/LEEME.md)
+local FONDO_CUEVA = math.floor(Config.CAMARAS.cueva.capa + 1.4) -- última capa de aire: su piso queda en y = -36
+-- Regresa qué tan adentro de la cueva está un punto, en bloques (negativo = en la pared), y qué tan alto es ahí el techo
+local function formaCueva(u, v)
+	local dentroDe, alto = -99, 0
+	local function sumar(d, techo, curva)
+		dentroDe = math.max(dentroDe, d)
+		if d > 0 then alto = math.max(alto, techo * math.sqrt(1 - (1 - math.min(1, d / curva)) ^ 2)) end
+	end
+	for s = 1, -1, -2 do
+		local x, z = u * s, v * s
+		for _, q in Config.CUEVA.salas or {} do
+			local a, b = x - q[1], z - q[2]
+			if q.caja then -- cuarto de paredes rectas: va derecho con los cubos, por eso se mide en i, k
+				local i, k = math.abs(a + b) / math.sqrt(2), math.abs(a - b) / math.sqrt(2)
+				sumar(math.min(q[3] - i, q[4] - k), q.alto or 4.3, 0.5)
+			else
+				sumar((1 - math.sqrt((a / q[3]) ^ 2 + (b / q[4]) ^ 2)) * math.min(q[3], q[4]), q.alto or 4.3, 2.2)
+			end
+		end
+		for _, q in Config.CUEVA.galerias or {} do
+			for n = 1, #q - 1 do sumar(q.radio - alTramo(x, z, q[n], q[n + 1]), q.alto or 3.4, math.min(2, q.radio)) end
+		end
+	end
+	return dentroDe, alto
+end
+-- 1 = fondo de la poza, 0 = piso seco. Un óvalo { ru, rv } con su isla y sus vados, o un cauce { puntos, medio }
+local function hondoPoza(u, v)
+	local q = Config.CUEVA.poza
+	if not q then return 0 end
+	local h = 0
+	if q.puntos then
+		for s = 1, -1, -2 do for n = 1, #q.puntos - 1 do
+			h = math.max(h, 1 - suave(alTramo(u * s, v * s, q.puntos[n], q.puntos[n + 1]), q.medio - 0.5, q.medio + 0.5))
+		end end
+	else
+		h = 1 - suave(math.sqrt((u / q[1]) ^ 2 + (v / q[2]) ^ 2), 0.88, 1.12)
+	end
+	if q.isla then h = math.min(h, suave(math.sqrt(u * u + v * v), q.isla - 0.5, q.isla + 0.5)) end
+	for _, t in q.vados or {} do for s = 1, -1, -2 do h = math.min(h, suave(alTramo(u * s, v * s, t[1], t[2]), t[3] - 0.5, t[3] + 0.5)) end end
+	return h
+end
+-- qué tan metido está un punto en la bajada a la cueva: avance desde el pie y distancia al centro, en bloques
+local function enBajada(i, k)
+	local r = Config.RAMPAS[2]
+	local x, z = r.b[1] - r.a[1], r.b[2] - r.a[2]
+	local l = math.sqrt(x * x + z * z)
+	local a, b = i - r.a[1], k - r.a[2]
+	return (a * x + b * z) / l, math.abs(a * z - b * x) / l, l
+end
+
 local densidad = buffer.create(W * W * CAPAS) -- 0 = aire, 255 = lleno. Le da la forma al terreno suave
 local alturas = {}
 
@@ -237,13 +288,6 @@ local function generar()
 	local function pared(cam, i, k, capa, extra)
 		if capa > math.floor(cam.capa + 1.4) + extra then return 1 end
 		local x, z, y = (i - cam.i) / (cam.ri + extra), (k - cam.k) / (cam.rk + extra), (capa - cam.capa) / (cam.rc + extra)
-		-- la cueva de cada mapa se estira hacia unos lados: { grados desde u, cuánto crece en bloques, qué tan ancho en grados }
-		if cam == Config.CAMARAS.cueva and Config.CUEVA then
-			local u, v = diagonal(i, k)
-			local radio, rumbo = cam.ri, math.deg(math.atan2(v, u))
-			for _, s in Config.CUEVA.salientes do radio += s[2] * math.exp(-(((rumbo - s[1] + 90) % 180 - 90) / s[3]) ^ 2) end -- cada 180 grados: igual para los dos nidos
-			x, z = x * (cam.ri + extra) / (radio + extra), z * (cam.rk + extra) / (radio + extra)
-		end
 		local d = math.sqrt(math.max(0, x * x + y * y + z * z + ruido(i, k, capa) * 0.45))
 		return (d - 1) * cam.rc + 0.5
 	end
@@ -255,14 +299,29 @@ local function generar()
 				local veta = math.noise((i - NI) * 0.3, (k - NK) * 0.3, capa * 0.7)
 				llenar(lugar(c, i, k, capa), if veta > 0.12 then TIERRA elseif veta < -0.15 then HONDA else REAL)
 			end
-		end end end		-- cámaras
-		for _, cam in Config.CAMARAS do
+		end end end		-- cámaras. La de la araña tiene su propia forma: se talla una sola vez, porque ya sale girada
+		for nombre, cam in Config.CAMARAS do
+			if nombre == "cueva" then continue end
 			local mas = 2
-			if cam == Config.CAMARAS.cueva and Config.CUEVA then for _, s in Config.CUEVA.salientes do mas += math.max(0, math.ceil(s[2])) end end
 			for i = math.floor(cam.i - cam.ri) - mas, math.ceil(cam.i + cam.ri) + mas do
 				for k = math.floor(cam.k - cam.rk) - mas, math.ceil(cam.k + cam.rk) + mas do
 					for capa = 2, Config.PROFUNDO - 1 do vaciar(lugar(c, i, k, capa), pared(cam, i, k, capa, 0)) end
 				end
+			end
+		end
+		local mitadMapa = (W - 1) / 2
+		local function chueco(i, k, s) return (math.noise(i * 0.37, k * 0.37, s) - math.noise((W - 1 - i) * 0.37, (W - 1 - k) * 0.37, s)) * 0.55 end -- cambia de signo al girar: los dos lados quedan iguales
+		for i = math.floor(mitadMapa) - 17, math.ceil(mitadMapa) + 17 do
+			for k = math.floor(mitadMapa) - 17, math.ceil(mitadMapa) + 17 do
+				local u, v = diagonal(i, k)
+				local d, alto = formaCueva(u, v)
+				if d < -1 then continue end
+				if not Config.CUEVA.lisa then
+					d, alto = formaCueva(u + chueco(i, k, 2.6), v + chueco(i, k, 8.6)) -- orillas disparejas, como tierra excavada
+					alto = math.max(0, alto - math.max(0, ruidoJusto(i, k, 0.5, 4.4)) * 0.9)
+				end
+				if d <= 0 then continue end
+				for capa = 2, FONDO_CUEVA do vaciar(indice(i, k, capa), FONDO_CUEVA + 1 - capa - alto) end
 			end
 		end
 		-- tazón de la reina: baja un cubo en el centro
@@ -314,6 +373,21 @@ local function generar()
 				end
 			end
 		end
+		-- talud: donde la bajada sale a la cueva, la tierra se derrama a los lados en vez de quedar cortada a plomo
+		for i = 0, W - 1 do for k = 0, W - 1 do
+			local s, lado, largo = enBajada(i, k)
+			local r = Config.RAMPAS[2]
+			if s < 0 or s > largo or lado < r.medio + 0.55 or lado > r.medio + 4.5 then continue end
+			local sube = s / largo * FONDO_CUEVA - (lado - r.medio - 0.55) * 1.7 + ruido(i, k, 3) * 0.5
+			for capa = 2, FONDO_CUEVA do
+				local lleno = math.clamp(sube - (FONDO_CUEVA - capa), 0, 1)
+				local idx = lugar(c, i, k, capa)
+				if idx and lleno * 255 > buffer.readu8(densidad, idx) then
+					buffer.writeu8(densidad, idx, math.round(lleno * 255))
+					if lleno >= 0.5 then buffer.writeu8(tipos, idx, TIERRA) end
+				end
+			end
+		end end
 		-- columnas de tierra: angostas en medio y anchas donde tocan el piso y el techo
 		for _, col in Config.COLUMNAS do
 			for i = math.floor(math.min(col[1][1], col[2][1])) - 4, math.ceil(math.max(col[1][1], col[2][1])) + 4 do
@@ -331,37 +405,86 @@ local function generar()
 			end
 		end
 	end
-	if not Config.CUEVA then return end
-	-- pilares de la cueva, poza en medio, y al final el color de sus paredes y su piso
-	local cam, q = Config.CAMARAS.cueva, Config.CUEVA
-	local fondo, r = math.floor(cam.capa + 1.4), 16
-	for i = math.floor(cam.i) - r, math.ceil(cam.i) + r do
-		for k = math.floor(cam.k) - r, math.ceil(cam.k) + r do
+	-- pilares de la cueva, su poza, y al final el color de sus paredes y su piso
+	local q, fondo = Config.CUEVA, FONDO_CUEVA
+	for i = math.floor((W - 1) / 2) - 18, math.ceil((W - 1) / 2) + 18 do
+		for k = math.floor((W - 1) / 2) - 18, math.ceil((W - 1) / 2) + 18 do
 			local u, v = diagonal(i, k)
+			local metido, poza = formaCueva(u, v), hondoPoza(u, v)
+			local s1, lado1, largo = enBajada(i, k)
+			local s2, lado2 = enBajada(W - 1 - i, W - 1 - k)
+			if lado2 < lado1 and s2 > -3 or s1 < -3 then s1, lado1 = s2, lado2 end
+			-- la bajada cambia de color poco a poco: arriba es tierra del mapa y abajo, piedra de la cueva
+			local cambio = if s1 > 2.5 and s1 < largo and lado1 < Config.RAMPAS[2].medio + 1.4 then 3.4 + ruido(math.min(i, W - 1 - i), math.min(k, W - 1 - k), 7) * 1.5 else 99
 			for capa = 2, fondo + 2 do
 				local idx = indice(i, k, capa)
-				for _, p in q.pilares or {} do
+				for _, p in q.pilares or {} do -- { u, v, radio } o { u, v, radio, u2, v2 }: columna o muro
 					for s = -1, 1, 2 do
-						local lleno = math.clamp(p[3] + 0.14 * (capa - 4.5) ^ 2 - math.sqrt((u * s - p[1]) ^ 2 + (v * s - p[2]) ^ 2) + 0.5, 0, 1)
+						local a = { p[1], p[2] }
+						local lejos = if p[4] then alTramo(u * s, v * s, a, { p[4], p[5] }) else math.sqrt((u * s - p[1]) ^ 2 + (v * s - p[2]) ^ 2)
+						local lleno = math.clamp(p[3] + 0.13 * (capa - 4.5) ^ 2 - lejos + 0.5, 0, 1)
 						if capa <= fondo and lleno * 255 > buffer.readu8(densidad, idx) then
 							buffer.writeu8(densidad, idx, math.round(lleno * 255))
 							if lleno >= 0.5 then buffer.writeu8(tipos, idx, CUEVA) end
 						end
 					end
 				end
-				if q.poza and capa == fondo + 1 then vaciar(idx, suave(math.sqrt((u / q.poza[1]) ^ 2 + (v / q.poza[2]) ^ 2), 0.7, 1.1)) end
+				if capa == fondo + 1 and poza > 0 and metido > 0 then vaciar(idx, 1 - poza) end
 				local t = buffer.readu8(tipos, idx)
 				-- el suelo de afuera no se pinta, aunque el cauce pase cerca del techo: tampoco sus escalones, por eso cuentan los vecinos
 				local tapado = true
 				for a = -1, 1 do for b = -1, 1 do
 					if alturas[i + a + (k + b) * W] + capa - 1 < 0.5 then tapado = false end
 				end end
-				if tapado and t ~= AIRE and t ~= REAL and t ~= MADRE and pared(cam, i, k, capa, 1.9) < 0.5 then
+				if tapado and t ~= AIRE and t ~= REAL and t ~= MADRE and (metido > -1.9 and cambio == 99 or capa > cambio or capa > 3 and s1 > -3 and s1 < largo and lado1 < Config.RAMPAS[2].medio + 5) then
 					buffer.writeu8(tipos, idx, if capa > fondo then CUEVA_PISO else CUEVA)
 				end
 			end
 		end
 	end
+end
+
+---------------------------------------------------------------- colores
+local PISADA, ORILLA, MEZCLA = 101, 102, 103 -- tonos que solo se ven: ver TONOS
+-- Material y paleta por bloque ya construido. No se subdivide el terreno.
+local mat, rgb = Enum.Material, Color3.fromRGB
+local biomas = {
+	clasico = { rgb(99, 152, 67), rgb(159, 114, 75) },
+	TresClaros = { rgb(69, 137, 77), rgb(153, 111, 72) },
+	TroncoCaido = { rgb(103, 132, 58), rgb(147, 95, 62) },
+	Picnic = { rgb(103, 159, 79), rgb(171, 127, 86) },
+	Tocon = { rgb(118, 168, 74), rgb(178, 134, 90) },
+	RioSeco = { rgb(138, 146, 75), rgb(158, 118, 81) },
+	Pantano = { rgb(112, 132, 72), rgb(139, 122, 92) },
+	Sabana = { rgb(190, 168, 102), rgb(176, 138, 100) },
+}
+local paleta = biomas[Config.MAPA] or biomas.clasico
+local grava, orilla = rgb(160, 148, 130), rgb(150, 122, 90)
+local function acabado(tipo, col, base)
+	if tipo == PIEDRA or tipo == MADRE then return mat.Slate, col end
+	if tipo == CUEVA or tipo == CUEVA_PISO or tipo == HONDA or tipo == TIERRA or tipo == REAL then
+		return mat.Concrete, col
+	end
+	if Config.MAPA == "Desierto" then
+		return mat.Sand, col:Lerp(rgb(212, 143, 70), 0.22)
+	end
+	if typeof(tipo) == "Color3" then
+		if Config.MAPA == "Picnic" then
+			-- El tejido de Fabric oscurece el mantel y oculta los cuadros.
+			return mat.SmoothPlastic, Color3.new(col.R, col.G * 0.88 + col.G ^ 4 * 0.12, col.B * 0.94)
+		end
+		if Config.MAPA == "RioSeco" then
+			if tipo == grava then return mat.Slate, rgb(133, 127, 115) end
+			if tipo == orilla then return mat.Concrete, rgb(129, 96, 72) end
+		end
+		return base, col
+	end
+	if tipo == PASTO then return mat.SmoothPlastic, col:Lerp(paleta[1], 0.65) end
+	if tipo == MEZCLA then return mat.SmoothPlastic, paleta[1]:Lerp(paleta[2], 0.45) end
+	if tipo == PISADA then return mat.Concrete, paleta[2]:Lerp(rgb(232, 190, 136), 0.27) end
+	if tipo == ORILLA then return mat.Concrete, paleta[2]:Lerp(rgb(74, 56, 36), 0.34) end
+	if tipo == CAMINO then return mat.Concrete, paleta[2] end
+	return base, col
 end
 
 -- Rampas: se camina sobre un piso liso invisible y se ven cubitos de tierra que siguen la subida
@@ -391,7 +514,7 @@ local function rampas(adorno)
 			local function en(s, x)
 				return a + dir * s + derecha * x + Vector3.new(0, (b.Y - a.Y) * s / llano - Config.canal(r, math.max(0, s) / B, math.abs(x) / B), 0)
 			end
-			local cortesS, cortesX = { -1, 0.55 * llano, 0.7 * llano, 0.85 * llano, llano }, { -1, -0.72, -0.36, 0.36, 0.72, 1 }
+			local cortesS, cortesX = if r.abierta then { -1, 0.55 * llano, 0.7 * llano, 0.85 * llano, llano } else { -1, 0, 0.1 * llano, 0.2 * llano, 0.3 * llano, 0.55 * llano, 0.7 * llano, 0.85 * llano, llano }, { -1, -0.72, -0.36, 0.36, 0.72, 1 }
 			for m = 1, #cortesS - 1 do
 				for n = 1, #cortesX - 1 do
 					local s0, s1, x0, x1 = cortesS[m], cortesS[m + 1], cortesX[n] * ancho / 2, cortesX[n + 1] * ancho / 2
@@ -496,6 +619,11 @@ local function rampas(adorno)
 						p.Size = Vector3.new(ancha, grueso, ancha)
 						p.Position = Vector3.new(px, y - grueso / 2 + (if hoyo then -0.1 else rng:NextNumber(-0.3, 0.15)), pz)
 						p.Color = Config.TIPOS[tipo].color:Lerp(Color3.new(), rng:NextNumber(0, 0.1))
+						if not r.abierta then -- a la cueva: del camino de afuera al piso de adentro, sin manchas que parezcan un hoyo
+							local _, camino = acabado(CAMINO, Config.TIPOS[CAMINO].color, p.Material)
+							local arriba = if y > -5 and tipo == PASTO then camino:Lerp(paleta[1], 0.5) else camino
+							p.Color = arriba:Lerp(Config.TIPOS[CUEVA_PISO].color, suave(1 - s / llano + veta * 0.12, 0.25, 0.8)):Lerp(Color3.new(), 0.02 + rng:NextNumber(0, 0.1))
+						end
 						p.Parent = adorno
 					end
 				end
@@ -594,50 +722,8 @@ end
 ---------------------------------------------------------------- cubos de tres tamaños
 -- tonos que solo se ven (en las celdas siguen siendo camino o pasto): el centro va pisado y claro,
 -- la orilla oscura y luego tierra con pasto, para que el camino no termine en un corte
-local PISADA, ORILLA, MEZCLA = 101, 102, 103
 local TONOS = { [PISADA] = Color3.fromRGB(170, 130, 88), [ORILLA] = Color3.fromRGB(128, 95, 59), [MEZCLA] = Color3.fromRGB(113, 120, 60) }
 local TEMA = Config.TEMA -- mapas que no son de pasto: { suelo = { claro, oscuro }, seco = Color3 }
--- Material y paleta por bloque ya construido. No se subdivide el terreno.
-local mat, rgb = Enum.Material, Color3.fromRGB
-local biomas = {
-	clasico = { rgb(99, 152, 67), rgb(159, 114, 75) },
-	TresClaros = { rgb(69, 137, 77), rgb(153, 111, 72) },
-	TroncoCaido = { rgb(103, 132, 58), rgb(147, 95, 62) },
-	Picnic = { rgb(103, 159, 79), rgb(171, 127, 86) },
-	Tocon = { rgb(118, 168, 74), rgb(178, 134, 90) },
-	RioSeco = { rgb(138, 146, 75), rgb(158, 118, 81) },
-	Pantano = { rgb(112, 132, 72), rgb(139, 122, 92) },
-	Sabana = { rgb(190, 168, 102), rgb(176, 138, 100) },
-}
-local paleta = biomas[Config.MAPA] or biomas.clasico
-local grava, orilla = rgb(160, 148, 130), rgb(150, 122, 90)
-local function acabado(tipo, col, base)
-	if tipo == PIEDRA or tipo == MADRE then return mat.Slate, col end
-	if tipo == CUEVA or tipo == CUEVA_PISO or tipo == HONDA or tipo == TIERRA or tipo == REAL then
-		return mat.Concrete, col
-	end
-	if Config.MAPA == "Desierto" then
-		return mat.Sand, col:Lerp(rgb(212, 143, 70), 0.22)
-	end
-	if typeof(tipo) == "Color3" then
-		if Config.MAPA == "Picnic" then
-			-- El tejido de Fabric oscurece el mantel y oculta los cuadros.
-			return mat.SmoothPlastic, Color3.new(col.R, col.G * 0.88 + col.G ^ 4 * 0.12, col.B * 0.94)
-		end
-		if Config.MAPA == "RioSeco" then
-			if tipo == grava then return mat.Slate, rgb(133, 127, 115) end
-			if tipo == orilla then return mat.Concrete, rgb(129, 96, 72) end
-		end
-		return base, col
-	end
-	if tipo == PASTO then return mat.SmoothPlastic, col:Lerp(paleta[1], 0.65) end
-	if tipo == MEZCLA then return mat.SmoothPlastic, paleta[1]:Lerp(paleta[2], 0.45) end
-	if tipo == PISADA then return mat.Concrete, paleta[2]:Lerp(rgb(232, 190, 136), 0.27) end
-	if tipo == ORILLA then return mat.Concrete, paleta[2]:Lerp(rgb(74, 56, 36), 0.34) end
-	if tipo == CAMINO then return mat.Concrete, paleta[2] end
-	return base, col
-end
-
 local function tonoSuelo(x, z)
 	-- el mapa puede pintar zonas suyas (arena, hojarasca): devuelve un Color3 o nil
 	local propio = Config.tonoSuelo and Config.tonoSuelo(diagonal(x / B + W / 2 - 0.5, z / B + W / 2 - 0.5))
@@ -1451,7 +1537,7 @@ function Mundo.construir()
 	rampas(mapa)
 	adornos(mapa)
 	apoyar(mapa)
-	if Cuevas then Cuevas.vestir(mapa, carpeta) end
+	Cuevas.vestir(mapa, carpeta, hondoPoza)
 	return n
 end
 -- deja el mapa como al inicio, tocando solo lo que cambió

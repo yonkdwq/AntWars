@@ -50,15 +50,21 @@ return function(Config, P)
 			{ puntos = { { -23, 5 }, { -14, 12 }, { 0, 14.5 }, { 14, 14 } }, medio = 1.6 },
 		},
 		FRENTE_NIDO = P(-20.5, 0),
-		CUEVA = { estilo = "cristales", salientes = { { 196, 4, 34 } }, pilares = { { -8, -4.4, 0.9 } }, pared = Color3.fromRGB(185, 132, 80), piso = Color3.fromRGB(208, 164, 104) }, -- la cueva de la araña: ver Cuevas.lua
+		TIERRA_NIDO = { Color3.fromHex("A06E3E"), Color3.fromHex("B4864E"), Enum.Material.Sand }, -- la tierra del hormiguero por dentro: pared y piso
+		CUEVA = { -- Una grieta alta y angosta en zigzag, con un cuarto de cristales en cada punta
+			estilo = "cristales",
+			salas = { { -11, -2, 3.7, 3.7 }, { 0, 0, 3, 3, alto = 4.6 } },
+			galerias = { { { -11, -2 }, { -6.2, 3.4 }, { 0, 0 }, radio = 2, alto = 4.6 }, { { -0.8, -6.8 }, { -2.2, -5 }, { -5, -3.3 }, { -8, -2.6 }, { -11, -2 }, radio = 1.8 }, { { -1, -7.2 }, { 4, -6.4 }, { 6.2, -3.4 }, radio = 1.8 }, { { -6.4, 5.4 }, { -6.2, 3.4 }, radio = 1.9 } },
+			pared = Color3.fromRGB(185, 132, 80), piso = Color3.fromRGB(208, 164, 104),
+		},
 		RAMPA_CUEVA = { a = P(-2, -6.9, 6), b = P(-12.6, -8, 0), medio = 2, alto = 3.8, hondo = 3, loma = 1.6 },
 		TUNELES_MAPA = { { P(-5, 5, 4.8), P(-14, 9.5, 4.8), P(-29.7, 10, 4.8), P(-35.2, 8.6, 4.8), radio = 1.5 } },
-		TIERRA_TUNEL = { camino = { P(-6.4, 5.7), P(-14, 9.5), P(-29.7, 10), P(-34.1, 8.9) }, estrecho = P(-31.2, 9.9), sale = P(-35.2, 8.6) },
+		TIERRA_TUNEL = { camino = { P(-8.5, 6.8), P(-14, 9.5), P(-29.7, 10), P(-34.1, 8.9) }, estrecho = P(-31.2, 9.9), sale = P(-35.2, 8.6) },
 		ENTRADAS = { entrada(-12.3, -8, 10, 1, { cueva = true, tam = 0.55 }) },
 		VEREDAS = { { P(-20.5, -4), P(-14.5, -8), cueva = true } },
 		DESVIOS = { cueva = Color3.fromRGB(90, 225, 205), montana = Color3.fromRGB(165, 140, 240), tronco = Color3.fromRGB(190, 235, 80) },
 		PLANOS = { P(-20.5, 0, 5), P(-14, -8.1, 3) },
-		LUCES_NEUTRALES = { P(-4.5, 3, 5), P(2, 5.5, 5) },
+		LUCES_NEUTRALES = { P(-11.6, 0.6, 5), P(2.8, -8, 5) },
 		PIEZAS = { (function()
 			local q = P(-19, -13.5)
 			return { "PastoAlto", q[1], q[2], 0, tam = 0.8 }

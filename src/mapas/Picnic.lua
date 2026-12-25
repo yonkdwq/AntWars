@@ -44,15 +44,19 @@ return function(Config, P)
 		},
 		CAMINOS = { { puntos = { { -28, 0 }, { -20, 0 } }, medio = 3 }, { puntos = { { -24, 5 }, { -19.5, 9 } }, medio = 1.6 } },
 		FRENTE_NIDO = P(-20.5, 0),
-		CUEVA = { estilo = "sobras", salientes = { { 190, 3.6, 30 } }, pared = Color3.fromRGB(96, 69, 52), piso = Color3.fromRGB(110, 81, 56) }, -- la cueva de la araña: ver Cuevas.lua
+		TIERRA_NIDO = { Color3.fromHex("7E5A48"), Color3.fromHex("946E54") }, -- la tierra del hormiguero por dentro: pared y piso
+		CUEVA = { -- Una canasta enterrada: el único cuarto cuadrado, de paredes rectas. Los terrones de azúcar sirven para esconderse de la araña
+			estilo = "sobras", lisa = true, salas = { { 0, 0, 7.5, 7.5, alto = 4.4, caja = true } },
+			pared = Color3.fromRGB(96, 69, 52), piso = Color3.fromRGB(110, 81, 56),
+		},
 		RAMPA_CUEVA = { a = P(-2, -6.9, 6), b = P(-12.6, -8, 0), medio = 2, alto = 3.8, hondo = 3, loma = 1.6 },
 		TUNELES_MAPA = { { P(-5, 5, 4.8), P(-14, 9.5, 4.8), P(-29.7, 10, 4.8), P(-35.2, 8.6, 4.8), radio = 1.5 } },
-		TIERRA_TUNEL = { camino = { P(-6.4, 5.7), P(-14, 9.5), P(-29.7, 10), P(-34.1, 8.9) }, estrecho = P(-31.2, 9.9), sale = P(-35.2, 8.6) },
+		TIERRA_TUNEL = { camino = { P(-6.0, 5.5), P(-14, 9.5), P(-29.7, 10), P(-34.1, 8.9) }, estrecho = P(-31.2, 9.9), sale = P(-35.2, 8.6) },
 		ENTRADAS = { entrada(-12.3, -8, 10, 1, { cueva = true, tam = 0.55 }) },
 		VEREDAS = { { P(-20.5, -4), P(-14.5, -8), cueva = true } },
 		DESVIOS = { cueva = Color3.fromRGB(90, 225, 205), montana = Color3.fromRGB(165, 140, 240), tronco = Color3.fromRGB(190, 235, 80) },
 		PLANOS = { P(-20.5, 0, 5), P(-14, -8.1, 3) },
-		LUCES_NEUTRALES = { P(-4.5, 3, 5), P(2, 5.5, 5) },
+		LUCES_NEUTRALES = { P(-7.8, 0.6, 5), P(3.4, -5, 5) },
 		PIEZAS = { (function()
 			local q = P(-22.6, -13.4)
 			return { "PastoAlto", q[1], q[2], 0, tam = 0.8 }

@@ -288,6 +288,9 @@ local function morderTierra(u)
 			avisar(g.nido, "¡ABRIERON UN TÚNEL A TU DESPENSA!", Color3.fromRGB(255, 80, 70), 0)
 			avisar(3 - g.nido, "¡Túnel abierto a la despensa enemiga! La Supermajor no cabe", Color3.fromRGB(150, 255, 140), 0)
 		elseif u.colonia ~= g.nido then
+			-- Cliente pone ahí una marca para la colonia atacada
+			RS:SetAttribute("CavanDonde" .. g.nido, u.raiz.Position)
+			RS:SetAttribute("Cavan" .. g.nido, workspace:GetServerTimeNow())
 			avisar(g.nido, "¡Cavan un túnel hacia tu despensa!", Color3.fromRGB(255, 150, 70), 10)
 		end
 	elseif abierto then

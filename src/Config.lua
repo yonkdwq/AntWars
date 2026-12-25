@@ -265,7 +265,15 @@ Config.CAMARAS = { -- centro y radios de cada cámara (ovaladas, con piso parejo
 	-- cría y despensa son cuartos aparte. Cada uno abre a la sala y al pie de la rampa: se puede
 	-- llegar a la reina por el centro o rodeando por cualquiera de los dos lados
 	cria = { i = 7, k = 20.4, capa = 5, ri = 3.9, rk = 3.7, rc = 2.7 },
-	despensa = { i = 19.6, k = 7.6, capa = 5, ri = 3.7, rk = 3.9, rc = 2.7 },	cueva = { i = (Config.ANCHO - 1) / 2, k = (Config.ANCHO - 1) / 2, capa = 5, ri = 7, rk = 7, rc = 2.8 }, -- neutral, debajo del centro
+	despensa = { i = 19.6, k = 7.6, capa = 5, ri = 3.7, rk = 3.9, rc = 2.7 },	cueva = { i = (Config.ANCHO - 1) / 2, k = (Config.ANCHO - 1) / 2, capa = 5, ri = 7, rk = 7, rc = 2.8 }, -- neutral, debajo del centro. Su forma la da Config.CUEVA
+}
+-- La cueva de la araña del clásico. Cada mapa trae la suya: ver CUEVA en mapas/LEEME.md
+-- Reloj de arena: dos cuartos y una cintura en medio, donde vive ella. Un pasadizo le da la vuelta
+Config.CUEVA = {
+	estilo = "reloj",
+	salas = { { -7.6, -2.6, 4.8, 4.8 } },
+	galerias = { { { -7.6, -2.6 }, { 0, 0 }, radio = 2.5, alto = 4 }, { { 0, -7.2 }, { 5.6, -7 }, { 8.6, -2 }, radio = 1.6, alto = 2.9 } },
+	pared = Color3.fromRGB(104, 76, 58), piso = Color3.fromRGB(120, 90, 64),
 }
 Config.REINA = { i = 11, k = 9.3, capa = 6 }
 -- dónde se nace: atrás de la reina o en la cría, donde haya menos enemigas. "sale" = primer punto rumbo a la rampa
@@ -330,7 +338,7 @@ Config.ARANAS = { solo(P(0, 0, 5)) } -- cueva
 Config.TIERRA_FLOJA = {
 	-- "largo": studs de relleno a lo largo; "medio", "abajo" y "arriba": hasta dónde se busca hueco; "maximo": a los tantos segundos se abre sola
 	salida = { donde = 0.62, largo = 35, lado = 5, medio = 20, abajo = 24, arriba = 36, loma = true, vida = 340, porJugadora = 41, maximo = 60 },
-	tunel = { camino = { P(-6.4, 5.7), P(-14, 9.5), P(-24, 10), P(-28.4, 8.9) }, lado = 6, medio = 12, abajo = 12, arriba = 14, vida = 130, cava = { 2, 1.5, 1.4, 1.8 }, estrecho = P(-25.5, 9.9), sale = P(-29.5, 8.6) },
+	tunel = { camino = { P(-8.4, 6.7), P(-14, 9.5), P(-24, 10), P(-28.4, 8.9) }, lado = 6, medio = 12, abajo = 12, arriba = 14, vida = 130, cava = { 2, 1.5, 1.4, 1.8 }, estrecho = P(-25.5, 9.9), sale = P(-29.5, 8.6) },
 }
 Config.LUCES_NEUTRALES = { P(-4.5, 3, 5), P(2, 5.5, 5), P(-7, 17, 0) }Config.RADIO_PASTO = 15 -- studs desde el centro de cada mata donde una hormiga queda escondida
 -- por donde caminan los bots, y donde el tutorial pone las luces guía (el tercer número es la capa)
@@ -350,7 +358,8 @@ local function suave(x, a, b)
 end
 function Config.canal(r, s, lado)
 	local largo = math.sqrt((r.b[1] - r.a[1]) ^ 2 + (r.b[2] - r.a[2]) ^ 2)
-	local fuerza = if s < 0 then 1 - suave(-s, 0, 4) else 1 - suave(s / largo, 0.55, 1)
+	-- la bajada a la cueva llega pareja al piso: con canal hasta abajo quedaba un hoyo al pie
+	local fuerza = if not r.abierta then suave(s / largo, 0, 0.3) * (1 - suave(s / largo, 0.55, 1)) elseif s < 0 then 1 - suave(-s, 0, 4) else 1 - suave(s / largo, 0.55, 1)
 	return r.hondo * fuerza * math.max(0, 1 - (lado / (r.medio + 0.6)) ^ 2)
 end
 -- La sala de la reina es un tazón: todo el piso baja un cubo y sube suave hacia las paredes.
@@ -388,18 +397,15 @@ if Config.MAPA ~= "clasico" then
 	for n = 1, 2 do for _, p in ipairs(T[n]) do mover(p) end end
 	Config.TUNELES = { T[1], T[2] }
 	for _, t in M.TUNELES_MAPA do table.insert(Config.TUNELES, t) end
-	-- cueva de la araña propia del mapa: el color de sus paredes y de su piso (ver Cuevas.lua)
-	if M.CUEVA then
-		Config.CAMARAS.cueva.rc = M.CUEVA.techo or Config.CAMARAS.cueva.rc -- más bajo deja más tierra encima
-		table.insert(Config.TIPOS, { nombre = "Pared de cueva", dureza = 9, color = M.CUEVA.pared })
-		table.insert(Config.TIPOS, { nombre = "Piso de cueva", dureza = 9, color = M.CUEVA.piso })
-	end
 	for _, n in { "camino", "estrecho", "sale" } do Config.TIERRA_FLOJA.tunel[n] = M.TIERRA_TUNEL[n] end
 	Config.ARANAS = { { (Config.ANCHO - 1) / 2, (Config.ANCHO - 1) / 2, 5, solo = true } } -- en medio de su cueva: la de arriba se midió con el ancho del clásico
 	local f = M.FRENTE_NIDO
 	for n = 1, 3 do mover(Config.RUTA_SALIDA[n]) mover(Config.RUTA_ATAQUE[n + 1]) end
 	Config.RUTA_SALIDA[4], Config.RUTA_ATAQUE[1] = { f[1], f[2], -1 }, { f[1], f[2] }
 end
+-- colores de la cueva de la araña: su pared y su piso (tipos 8 y 9)
+table.insert(Config.TIPOS, { nombre = "Pared de cueva", dureza = 9, color = Config.CUEVA.pared })
+table.insert(Config.TIPOS, { nombre = "Piso de cueva", dureza = 9, color = Config.CUEVA.piso })
 -- cuántos studs quedó movido el hormiguero 1 comparado con el mapa clásico
 Config.CORRIMIENTO = Vector3.new(Config.NIDO.i - Config.ANCHO / 2 + 37, 0, Config.NIDO.k - Config.ANCHO / 2 + 37) * Config.BLOQUE
 
