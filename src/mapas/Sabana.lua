@@ -26,16 +26,13 @@ return function(Config, P)
 		h *= suave(math.abs(v), 3.5, 7.5) * suave(math.sqrt(u * u + v * v), 7, 11)
 		return h * suave(math.sqrt((u / 1.5) ^ 2 + (v - 21) ^ 2), 5, 9) -- parejo frente a las bocas del termitero
 	end
-	-- la orilla: un bordo disparejo, bajo, y afuera sigue la llanura. Atrás de los nidos sigue siendo loma: abajo están sus cámaras.
-	-- Junto al termitero no hay bordo, para que se le vean las bocas
+	-- la orilla: una pared de tierra tan alta como la de Desierto, para que se vea dónde acaba el mapa.
+	-- Solo se abre frente al termitero, que ahí es la pared
 	local function orilla(u, v, fuera, h)
-		if fuera < -1.5 then return h end
-		local nido = suave(math.abs(u), 23, 28) * (1 - suave(math.abs(v), 17, 21))
-		local pie = if v > 0 then suave(math.abs(u), 8, 12) else 1
-		local bordo = math.clamp(1.5 + ruido(u, v, 0.17, 3.9) * 1.4, 0.7, 2.4) * pie
-		local alto = bordo + (5.5 - bordo) * nido
-		local sube = math.max(h * (1 - suave(fuera, -1.5, 1)), alto * suave(fuera, -1.5, 1.2))
-		return sube + (0.45 * pie - sube) * suave(fuera, 3, 6) * (1 - nido)
+		if fuera < -3 then return h end
+		local pie = if v > 0 then suave(math.abs(u), 8.5, 11.5) else 1
+		local alto = 7 + ruido(u, v, 0.17, 3.9) * 0.7
+		return math.max(h * (1 - suave(fuera, -1.5, 1) * (1 - pie)), alto * pie * suave(fuera, -2.5, 2.5))
 	end
 	local function tonoSuelo(u, v)
 		local w, n = agua(u, v), ruido(u, v, 0.12, 8.4)
