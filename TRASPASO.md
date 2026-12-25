@@ -19,6 +19,7 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 
 ## Sin probar
 
+- **En el repo, falta pasarlo a Studio:** hojas de la espalda de la Atta al 75 % de transparencia para quien la juega y 55 % para sus aliadas; las rivales las ven normales. Archivos: `src/lab/LabCliente.lua` y `src/lab/especies/Atta.lua` (van juntos). Falta verlo con dos personas.
 - **Sin hormiga al empezar la partida siguiente: arreglado y probado en Studio con una persona** (24 dic), sin guardar ni publicar. La hormiga sí nacía; la cámara se quedaba con la anterior, ya borrada, junto a la reina enemiga, porque Roblox no la cambia si la nueva nace con la cámara en `Scriptable` (pantalla de premios). `Final.lua` ahora se la pasa. Además, si truena una parte de `nuevaRonda` queda un `warn` ("Ronda N: falló ...") y la partida sigue. Falta con dos personas reales y con un tapón de Sacrificio puesto.
 - **Luz y niebla por mapa (PR 39 de Chat), ya junto**, con un arreglo: el rayo de sol sí se apaga de noche. Solo cambia `Cielo.lua`; quita la `Atmosphere` y usa `Fog*`. Mirar la boca de la cueva y del nido desde adentro, la salida, y si los colores de afuera quedaron apagados (la viveza bajó de 0.14 a 0.064 y yona los quería más vivos).
 - Los seis modelos del PR 38 de Chat, ya juntados: Camponotus, Cephalotes, Colobopsis, Eciton, Formica y Oecophylla. Mirar las grietas sobre el disco nuevo de la Tortuga y la boquilla de la Formica.

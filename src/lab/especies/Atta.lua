@@ -39,7 +39,7 @@ local function aliadaHerida(A, u)
 	return false
 end
 
-local ESPALDA = 0.55 -- qué tan transparentes ve sus propias hojas de la espalda quien la controla (las aplica LabCliente)
+local CLARO_MIA, CLARO_ALIADA = 0.75, 0.55 -- qué tan transparentes ve las hojas de la espalda quien la controla, y sus compañeras de colonia (las aplica LabCliente)
 local vistas = {} -- en cada cliente: bolitas del jardín por número
 local vezBola = 0
 local base = {
@@ -141,7 +141,7 @@ return {
 	crece = { Cabeza = escalaCabeza, Hoja = escalaHoja },
 	padres = { Hoja = "Cabeza" },
 	ocultos = { "Hoja" },
-	claroPropio = { grupo = "Lomo", alfa = ESPALDA },
+	claro = { grupo = "Lomo", mia = CLARO_MIA, aliada = CLARO_ALIADA },
 	articulaciones = {
 		Cabeza = { 0, 1.95, -1.05 }, Gaster = { 0, 1.75, 1.75 }, Cola = { 0, 1.75, 2.75 },
 		MandibulaD = { 0.36, 1.55, -2.4 }, AntenaD = { 0.28, 2.1, -2.35 }, Hoja = { 0, 1.51, -3.09 },
@@ -218,7 +218,7 @@ return {
 		traslado = function(C, p)
 			if not p.a or not p.a.Parent then return end
 			local torax, cabeza
-			local suyas = if p.brote and p.a == game:GetService("Players").LocalPlayer.Character then ESPALDA else 0
+			local suyas = if p.brote then C.claro(p.a) or 0 else 0
 			local ocultas, piezas = {}, {}
 			for _, parte in p.a:GetChildren() do
 				local g = parte:GetAttribute("Grupo")

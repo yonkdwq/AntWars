@@ -118,6 +118,16 @@ function C.temblar(fuerza, pos)
 	temblor = math.max(temblor, fuerza * k)
 end
 function C.raiz(modelo) return modelo and modelo:FindFirstChild("HumanoidRootPart") end
+-- qué tan transparente ve esta pantalla lo que esa hormiga trae encima (campo "claro" de su especie), y en qué grupo de piezas. nil = normal
+function C.claro(m)
+	local e = Especies[m:GetAttribute("Especie") or ""]
+	local claro = e and e.claro
+	if not claro then return nil end
+	if m == yo.Character then return claro.mia, claro.grupo end
+	local c = m:GetAttribute("Colonia")
+	if c and c == yo:GetAttribute("Colonia") then return claro.aliada, claro.grupo end
+	return nil
+end
 
 local BLANCO = Color3.new(1, 1, 1)
 local efectos = {}
@@ -408,18 +418,26 @@ task.spawn(function()
 	end
 end)
 
--- lo que le taparía la vista a quien la controla (las hojas de Atta) solo en su pantalla se ve transparente
+-- lo que tapa la vista (las hojas de Atta) cada pantalla lo ve transparente en la suya y, un poco menos, en sus aliadas
+local claras = {} -- piezas que esta pantalla aclaró
 task.spawn(function()
 	while task.wait() do
-		local m = yo.Character
-		local e = m and Especies[m:GetAttribute("Especie") or ""]
-		local claro = e and e.claroPropio
-		if not claro then continue end
-		for _, p in m:GetChildren() do
-			local g = p:GetAttribute("Grupo")
-			-- en 1 está escondida por una animación que dibuja su copia
-			if g and g:sub(1, #claro.grupo) == claro.grupo and p.LocalTransparencyModifier < 1 then p.LocalTransparencyModifier = claro.alfa end
+		local siguen = {}
+		for _, m in CollectionService:GetTagged("Hormiga") do
+			local alfa, grupo = C.claro(m)
+			if not alfa then continue end
+			for _, p in m:GetChildren() do
+				local g = p:GetAttribute("Grupo")
+				if not g or g:sub(1, #grupo) ~= grupo then continue end
+				siguen[p] = true
+				-- en 1 está escondida por la cinemática o por una animación que dibuja su copia
+				if p.LocalTransparencyModifier < 1 then p.LocalTransparencyModifier = alfa end
+			end
 		end
+		for p in claras do -- cambió de colonia o de especie: se ve normal
+			if not siguen[p] and p.Parent and p.LocalTransparencyModifier < 1 then p.LocalTransparencyModifier = 0 end
+		end
+		claras = siguen
 	end
 end)
 

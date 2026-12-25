@@ -114,6 +114,8 @@ Aprobadas por yona: diez especies con cuerpo distinto por casta (codex/castas-1,
 ## Atta (24 dic)
 Pedido por yona: sus hojas de la espalda le tapaban la vista (ahora solo ella las ve transparentes) y el hojazo se veía chico (la hoja crece al azotar y pega más lejos).
 Tentativo nuestro: 55 % de transparencia, hoja 30 % más grande, alcance 20 % mayor. El daño es el mismo: 18 / 26 / 38.
+Pedido por yona después: las hojas de la espalda más transparentes para quien la juega, y también para sus compañeras de colonia. Las rivales las ven normales.
+Tentativo nuestro: 75 % para quien la juega (antes 55) y 55 % para las aliadas (antes normales). Solo cambia lo que se ve en cada pantalla. Sin probar en Studio.
 
 ## Puntería de tejedora y Formica (24 dic)
 Pedido por yona: en la tejedora no se podía apuntar durante la animación y era muy difícil darle a algo en movimiento; en la Formica, poder corregir tantito mientras dispara.

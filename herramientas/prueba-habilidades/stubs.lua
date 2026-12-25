@@ -110,7 +110,7 @@ local tags = {}
 local Inst = {}
 local function nuevo(clase, nombre)
 	local o = { __p = { ClassName = clase, Name = nombre or clase }, __h = {}, __a = {}, __s = {} }
-	if clase == "Part" then local p = o.__p p.CFrame, p.Size, p.AssemblyLinearVelocity, p.Transparency, p.CanCollide, p.CanQuery, p.Anchored, p.Color = I, v3(4, 1, 2), v3(), 0, true, true, false, Color3.new() end
+	if clase == "Part" then local p = o.__p p.CFrame, p.Size, p.AssemblyLinearVelocity, p.Transparency, p.LocalTransparencyModifier, p.CanCollide, p.CanQuery, p.Anchored, p.Color = I, v3(4, 1, 2), v3(), 0, 0, true, true, false, Color3.new() end
 	if clase == "Humanoid" then local p = o.__p p.Health, p.MaxHealth, p.WalkSpeed, p.MoveDirection, p.PlatformStand = 100, 100, 16, v3(), false end
 	if clase == "Motor6D" or clase == "Weld" then o.__p.C0, o.__p.C1, o.__p.Transform = I, I, I end
 	if clase == "ScreenGui" then o.__p.AbsoluteSize = { X = 1200, Y = 700 } end

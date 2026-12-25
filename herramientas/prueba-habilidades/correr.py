@@ -1,5 +1,5 @@
 # Junta el laboratorio con un Roblox de mentiras y una prueba, y la corre con Luau. Uso:
-#   LUAU=ruta/a/luau python herramientas/prueba-habilidades/correr.py especies   (o quijada, punteria, sacrificio, ronda)
+#   LUAU=ruta/a/luau python herramientas/prueba-habilidades/correr.py especies   (o quijada, punteria, hojas, sacrificio, ronda)
 import glob,os,subprocess,sys,tempfile
 AQUI=os.path.dirname(os.path.abspath(__file__))
 R=os.path.join(AQUI,'..','..','src','')
