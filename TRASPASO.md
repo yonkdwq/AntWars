@@ -19,8 +19,9 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 
 ## Sin probar
 
+- **PR 40 a 43 de Chat, ya juntos:** barras de vida y ADN animadas, golpes con retroceso y cuevas más oscuras (40); araña nueva y dos obreras atrapadas en seda (41); texturas por mapa (42); nueve objetos rediseñados (43). Dos arreglos nuestros: las patas de las costillas se corrieron 1.2 porque tapaban a la Supermajor en dos rutas de Desierto, y los bordes rojos (`VidaBaja`) se apagan al acabar la partida y no regresan prendidos después de los premios. En celular ya no sale de dónde vino el ADN, solo cuánto.
+
 - **Elegir en dos pantallas** (`ElegirHormiga`, `Equipo`, `Renacer`, `Servidor`): primero especie y luego casta, con botón para regresar. Las castas que el ADN no alcanza salen con candado y precio, así que al entrar solo se puede Obrera. El dibujo de las cuatro castas es la misma figura en distinto tamaño. Mirar que quepa en celular.
-- **Orilla roja al ganar con poca vida** (`Cliente.lua`): se apaga cuando acaba la partida.
 
 - **Ya en Studio (24 dic), sin guardar ni publicar:** hojas de la espalda de la Atta al 75 % de transparencia para quien la juega y 55 % para sus aliadas; las rivales las ven normales. Archivos: `src/lab/LabCliente.lua` y `src/lab/especies/Atta.lua` (van juntos). Falta verlo con dos personas.
 - **Sin hormiga al empezar la partida siguiente: arreglado y probado en Studio con una persona** (24 dic), sin guardar ni publicar. La hormiga sí nacía; la cámara se quedaba con la anterior, ya borrada, junto a la reina enemiga, porque Roblox no la cambia si la nueva nace con la cámara en `Scriptable` (pantalla de premios). `Final.lua` ahora se la pasa. Además, si truena una parte de `nuevaRonda` queda un `warn` ("Ronda N: falló ...") y la partida sigue. Falta con dos personas reales y con un tapón de Sacrificio puesto.

@@ -280,10 +280,10 @@ P.Costillas = { radio = 28, alto = 20, uso = "medio túnel de huesos: se ve entr
 		pon(V(ancho * 2 - 8, 2.8, 3.1), C(0, h, z), HUESO, S)
 		for s = -1, 1, 2 do
 			pon(V(5.7, 3.8, 3), C(s * (ancho - 3.1), h - 2.7, z), HUESO, S)
-			pon(V(3, 6.9, 2.7), C(s * ancho, h - 6.7, z), HUESO, S)
+			pon(V(3, 6.9, 2.7), C(s * ancho, h - 6.7, z + 1.2), HUESO, S) -- 1.2 corridas: en z tapaban a la Supermajor en dos rutas de Desierto
 			if n ~= 4 or s == 1 then
 				local alto = h - 8.8
-				pon(V(2.2, alto + 1, 2.3), C(s * (ancho - 0.75), (alto - 1) / 2, z), HUESO2, S)
+				pon(V(2.2, alto + 1, 2.3), C(s * (ancho - 0.75), (alto - 1) / 2, z + 1.2), HUESO2, S)
 			end
 		end
 	end

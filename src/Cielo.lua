@@ -87,11 +87,11 @@ while true do
 	L.ClockTime = entre("hora") % 24
 	local radio = Vector3.new(ojo.X - centro.X, 0, ojo.Z - centro.Z).Magnitude
 	local cueva = 1 - pasar(radio, 44, 84)
-	local interior = rgb(132, 123, 120):Lerp(rgb(110, 113, 132), cueva)
+	local interior = rgb(112, 105, 102):Lerp(rgb(83, 85, 99), cueva)
 	local sombra = D.sombra:Lerp(N.sombra, n):Lerp(rgb(114, 125, 145), 0.45)
 	L.Ambient = interior:Lerp(sombra, sale)
 	L.OutdoorAmbient = interior:Lerp(D.afuera:Lerp(N.afuera, n), sale)
-	L.Brightness = 1 + (entre("sol") * 0.91 - 1) * sale
+	L.Brightness = (0.85 - 0.1 * cueva) * (1 - sale) + entre("sol") * 0.91 * sale
 	L.FogColor = rgb(99, 82, 75):Lerp(rgb(73, 76, 95), cueva):Lerp(clima[1]:Lerp(clima[2], n), sale)
 	L.FogStart = 98 - 38 * sale
 	L.FogEnd = alcance * (1.65 - 0.65 * sale)
