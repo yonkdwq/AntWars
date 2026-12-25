@@ -268,6 +268,15 @@ R.Aviso.OnClientEvent:Connect(function(t, color)
 	l:Destroy()
 end)
 
+-- cuadrito de KILL. Va en su propia pantalla, debajo de la de morir y la de premios
+do
+	local kills = require(RS:WaitForChild("AvisoKill")).crear(crear("ScreenGui", { Name = "Kills", ResetOnSpawn = false, DisplayOrder = 2 }, yo:WaitForChild("PlayerGui")), soloTactil)
+	R:WaitForChild("Kill").OnClientEvent:Connect(function(especie)
+		if RS:GetAttribute("Fase") ~= "fin" then kills.kill(especie) end
+	end)
+	RS:GetAttributeChangedSignal("Fase"):Connect(kills.quitar)
+end
+
 -- letreros de los nidos y vida de las reinas sobre el mapa
 for c, col in Config.COLONIAS do
 	local p = Instance.new("Part")

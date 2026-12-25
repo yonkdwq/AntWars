@@ -1,4 +1,5 @@
 -- Dibujitos de 12 x 12 cuadritos: los estados sobre la cabeza, la corona de la reina y las estrellas del mareo.
+-- La calavera de hormiga del aviso de kill es más grande: 18 x 18.
 -- Cada letra es un color; el punto es vacío. ModuleScript en ReplicatedStorage.
 local Dibujitos = { LADO = 12 }
 local PINTURA = {
@@ -6,9 +7,29 @@ local PINTURA = {
 	P = 0x7E22CE, R = 0x991B1B, Y = 0xEAB308, a = 0xB45309, b = 0xD97706, c = 0x38BDF8,
 	d = 0x475569, g = 0xCBD5E1, i = 0xBAE6FD, k = 0x14171C, l = 0xA3E635, m = 0x94A3B8,
 	n = 0xFEF9C3, o = 0xF97316, p = 0xC084FC, r = 0xEF4444, s = 0xE2E8F0, w = 0xFFFFFF,
-	y = 0xFDE047,
+	y = 0xFDE047, h = 0xF5EFE0, j = 0xBFB49C,
 }
 local HECHOS = {
+	calavera = {
+		"kkkk..........kkkk",
+		"khhkk........kkhhk",
+		"kkhhkk......kkhhkk",
+		".kkhhkkkkkkkkhhkk.",
+		"..kkhkkhhhhkkhkk..",
+		"..kkhhhhhhhhhhkk..",
+		".kkhhhhhhhhhhhhkk.",
+		".khhhhhhhhhhhhhhk.",
+		".khkkkhhhhhhkkkhk.",
+		".khkkkkhhhhkkkkhk.",
+		".kjhkkkhhhhkkkhjk.",
+		".kkjhhhhkkhhhhjkk.",
+		"..kkjhhhhhhhhjkk..",
+		".kkhhjhkhhkhjhhkk.",
+		".khhjkkkkkkkkjhhk.",
+		".khhhhkkkkkkhhhhk.",
+		".kkkhhhhkkhhhhkkk.",
+		"...kkkkkkkkkkkk...",
+	},
 	ardor = {
 		".....r......",
 		".....rr.....",
@@ -366,9 +387,10 @@ local cuadros = {}
 function Dibujitos.cuadros(nombre)
 	if cuadros[nombre] then return cuadros[nombre] end
 	local filas, usado, lista = HECHOS[nombre], {}, {}
-	local function libre(x, y, c) return x <= 12 and y <= 12 and not usado[y * 13 + x] and filas[y]:sub(x, x) == c end
-	for y = 1, 12 do
-		for x = 1, 12 do
+	local lado = #filas
+	local function libre(x, y, c) return x <= lado and y <= lado and not usado[y * 32 + x] and filas[y]:sub(x, x) == c end
+	for y = 1, lado do
+		for x = 1, lado do
 			local c = filas[y]:sub(x, x)
 			if c == "." or not libre(x, y, c) then continue end
 			local ancho, alto = 1, 1
@@ -379,7 +401,7 @@ function Dibujitos.cuadros(nombre)
 				if not cabe then break end
 				alto += 1
 			end
-			for j = y, y + alto - 1 do for i = x, x + ancho - 1 do usado[j * 13 + i] = true end end
+			for j = y, y + alto - 1 do for i = x, x + ancho - 1 do usado[j * 32 + i] = true end end
 			table.insert(lista, { x - 1, y - 1, ancho, alto, Color3.fromHex(string.format("%06X", PINTURA[c])) })
 		end
 	end
@@ -391,13 +413,14 @@ function Dibujitos.existe(nombre) return HECHOS[nombre] ~= nil end
 
 -- lo pinta dentro de "padre". Con "punto" son pixeles por cuadrito, desde (x, y); sin él, llena todo el padre
 function Dibujitos.pintar(nombre, padre, punto, x, y)
+	local lado = #HECHOS[nombre]
 	for _, q in Dibujitos.cuadros(nombre) do
 		local f = Instance.new("Frame")
 		f.BorderSizePixel, f.BackgroundColor3 = 0, q[5]
 		if punto then
 			f.Position, f.Size = UDim2.fromOffset((x or 0) + q[1] * punto, (y or 0) + q[2] * punto), UDim2.fromOffset(q[3] * punto, q[4] * punto)
 		else
-			f.Position, f.Size = UDim2.fromScale(q[1] / 12, q[2] / 12), UDim2.fromScale(q[3] / 12, q[4] / 12)
+			f.Position, f.Size = UDim2.fromScale(q[1] / lado, q[2] / lado), UDim2.fromScale(q[3] / lado, q[4] / lado)
 		end
 		f.Parent = padre
 	end

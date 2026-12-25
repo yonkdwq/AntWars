@@ -22,6 +22,7 @@ end
 local Morder, Evolucionar, Aviso, Golpe = remoto("Morder"), remoto("Evolucionar"), remoto("Aviso"), remoto("Golpe")
 local Cavar, Poner = remoto("Cavar"), remoto("Poner")
 local avisoRompio = remoto("Rompio")
+local Kill = remoto("Kill") -- a quien mató: el id de la especie que cayó
 -- solo a quien ya entró: en la pantalla de inicio nadie lo escucha y se llenaba la fila
 local Rompio = { FireAllClients = function(_, pos, color)
 	for _, j in Players:GetPlayers() do if j:GetAttribute("Colonia") then avisoRompio:FireClient(j, pos, color) end end
@@ -163,7 +164,10 @@ local function alMorir(u)
 	if asesino and u.forma and reina and (reina.raiz.Position - u.raiz.Position).Magnitude < 60 then valor += Config.ADN_DEFENSA end
 	if asesino and asesino.Parent and (u.tipo == "bot" or u.tipo == "jugador") and not u.prueba then
 		asesino.leaderstats.Bajas.Value += 1
-		if u.ultimo.colonia ~= u.colonia then Progreso.baja(asesino, u.ultimo.especie.id) end
+		if u.ultimo.colonia ~= u.colonia then
+			Progreso.baja(asesino, u.ultimo.especie.id)
+			Kill:FireClient(asesino, u.especie.id)
+		end
 	end
 	for quien, cuando in if u.cria then {} else u.golpes do -- las hermanitas y el pulgón no dan ADN
 		if quien.jugador and quien.jugador.Parent and os.clock() - cuando < 15 then
