@@ -1,4 +1,4 @@
--- LocalScript en StarterPlayerScripts. Pantalla al morir: quién te mató, con qué hormiga y de qué forma renaces.
+-- LocalScript en StarterPlayerScripts. Pantalla al morir: quién te mató, y dos pasos para renacer: la especie y luego la casta.
 -- Solo pide: el servidor guarda la elección, cobra el ADN y decide cuándo sales. Sin elegir no renaces.
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
@@ -29,51 +29,54 @@ crear("UICorner", { CornerRadius = UDim.new(0, 12) }, caja)
 local titulo = texto({ Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, 0, 0, 26), Font = Enum.Font.GothamBold, TextSize = 21, TextScaled = true }, caja)
 crear("UITextSizeConstraint", { MaxTextSize = 21 }, titulo)
 local cuenta = texto({ Position = UDim2.fromOffset(0, 33), Size = UDim2.new(1, 0, 0, 18), TextSize = 14, TextColor3 = DORADO }, caja)
-local hace = texto({ Position = UDim2.new(0, 14, 0.62, -12), Size = UDim2.new(1, -28, 0, 30), TextSize = 13, TextWrapped = true, TextColor3 = Color3.fromRGB(235, 225, 210) }, caja)
-local fila = crear("Frame", { Name = "Fila", Position = UDim2.new(0, 12, 0.62, 22), Size = UDim2.new(1, -24, 0.38, -60), BackgroundTransparency = 1 }, caja)
-crear("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, fila)
-local espera = texto({ Position = UDim2.new(0, 0, 1, -34), Size = UDim2.new(1, 0, 0, 28) }, caja)
+local hace = texto({ Position = UDim2.new(0, 14, 1, -82), Size = UDim2.new(1, -28, 0, 30), TextSize = 13, TextWrapped = true, TextColor3 = Color3.fromRGB(235, 225, 210) }, caja)
+local espera = texto({ Position = UDim2.new(0, 150, 1, -46), Size = UDim2.new(1, -310, 0, 36), TextScaled = true }, caja)
+crear("UITextSizeConstraint", { MaxTextSize = 15 }, espera)
+local function boton(props)
+	local b = crear("TextButton", { AnchorPoint = Vector2.new(props.x, 1), Position = UDim2.new(props.x, if props.x == 0 then 12 else -12, 1, -8), Size = UDim2.fromOffset(props.ancho, 40), Text = props.texto, BackgroundColor3 = props.color, BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = 17, TextColor3 = Color3.new(1, 1, 1) }, caja)
+	crear("UICorner", { CornerRadius = UDim.new(0, 8) }, b)
+	return b
+end
+local volver = boton({ x = 0, ancho = 130, texto = "‹ Especies", color = Color3.fromRGB(58, 48, 42) })
+local seguir = boton({ x = 1, ancho = 140, texto = "SIGUIENTE", color = Color3.fromRGB(92, 158, 66) })
 
 local elegida, sale, extra, repinta = nil, 0, "", 0
-local botones = {}
-local hormigas
+local paso = 1 -- 1: especie. 2: casta
+local hormigas, castas
 local function adn() return yo:GetAttribute("ADN") or 0 end
 local function pintar()
 	cuenta.Text = ("Tienes %d ADN"):format(math.floor(adn())) .. extra
 	hormigas.pintar(yo:GetAttribute("Colonia"))
 	local x = ElegirHormiga.datos(hormigas.elegida)
 	hace.Text = if x then x.corto:upper() .. ":  " .. x.hace else ""
-	for n, b in botones do
-		local alcanza = adn() >= Config.precio(n)
-		b.boton.BackgroundColor3 = if n == elegida then Color3.fromRGB(150, 95, 210) else Color3.fromRGB(58, 48, 42)
-		b.boton.BackgroundTransparency = if alcanza then 0 else 0.6
-		b.nombre.TextTransparency = if alcanza then 0 else 0.55
-		b.precio.TextTransparency = b.nombre.TextTransparency
-		b.borde.Transparency = if n == elegida then 0 else 1
+	castas.elegida = elegida
+	castas.pintar(adn())
+end
+local function irA(n)
+	paso = n
+	hormigas.marco.Visible, seguir.Visible = n == 1, n == 1
+	castas.marco.Visible, volver.Visible = n == 2, n == 2
+	if n == 1 and elegida then -- se arrepintió: el servidor deja de contar con esa casta
+		elegida = nil
+		Renacer:FireServer(0)
 	end
+	if n == 2 and hormigas.elegida then castas.poner(hormigas.elegida) end
+	pintar()
 end
 local function elegir(n)
-	if not gui.Enabled or adn() < Config.precio(n) then return end
+	if not gui.Enabled or paso ~= 2 or adn() < Config.precio(n) then return end
 	elegida = n
 	Renacer:FireServer(n, hormigas.elegida)
 	pintar()
 end
--- tocar una hormiga aparta su lugar; la forma se escoge abajo y con esa renaces
-hormigas = ElegirHormiga.crear(caja, { Position = UDim2.fromOffset(12, 56), Size = UDim2.new(1, -18, 0.62, -68) }, { columnas = 8, alTocar = function(id)
-	Renacer:FireServer(elegida, id)
+-- tocar una hormiga aparta su lugar; la casta se escoge en el paso 2 y con esa renaces
+hormigas = ElegirHormiga.crear(caja, { Position = UDim2.fromOffset(12, 56), Size = UDim2.new(1, -18, 1, -142) }, { columnas = 8, alTocar = function(id)
+	Renacer:FireServer(nil, id)
 	pintar()
 end })
-for n, f in Config.FORMAS do
-	local b = crear("TextButton", { Name = "Forma" .. n, Text = "", LayoutOrder = n, Size = UDim2.new(0.25, -6, 1, 0), BorderSizePixel = 0, AutoButtonColor = false }, fila)
-	crear("UICorner", { CornerRadius = UDim.new(0, 10) }, b)
-	botones[n] = {
-		boton = b,
-		borde = crear("UIStroke", { Color = DORADO, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b),
-		nombre = texto({ Text = f.nombre, Position = UDim2.fromScale(0.04, 0.12), Size = UDim2.fromScale(0.92, 0.36), Font = Enum.Font.GothamBold, TextScaled = true }, b),
-		precio = texto({ Text = if n == 1 then "Gratis" else Config.precio(n) .. " ADN", Position = UDim2.fromScale(0.05, 0.54), Size = UDim2.fromScale(0.9, 0.28), TextScaled = true, TextColor3 = DORADO }, b),
-	}
-	b.Activated:Connect(function() elegir(n) end)
-end
+castas = ElegirHormiga.castas(caja, { Visible = false, Position = hormigas.marco.Position, Size = hormigas.marco.Size }, { alTocar = elegir })
+seguir.Activated:Connect(function() irA(2) end)
+volver.Activated:Connect(function() irA(1) end)
 local TECLAS = { [Enum.KeyCode.One] = 1, [Enum.KeyCode.Two] = 2, [Enum.KeyCode.Three] = 3, [Enum.KeyCode.Four] = 4 }
 UIS.InputBegan:Connect(function(i, procesado)
 	if not procesado and TECLAS[i.KeyCode] then elegir(TECLAS[i.KeyCode]) end
@@ -98,10 +101,11 @@ Murio.OnClientEvent:Connect(function(asesino, regreso, segundos, sacrificio, arm
 	elegida, sale = nil, os.clock() + segundos
 	hormigas.elegida = yo:GetAttribute("Especie")
 	gui.Enabled = true
-	pintar()
+	irA(1)
 	while gui.Enabled do
 		local falta = math.ceil(sale - os.clock())
-		espera.Text = if not elegida then "Escoge tu hormiga y toca una forma para renacer"
+		espera.Text = if paso == 1 then "1 de 2: escoge tu hormiga"
+			elseif not elegida then "2 de 2: escoge tu casta para renacer"
 			elseif falta > 0 then ("Renaces como %s en %d"):format(Config.FORMAS[elegida].nombre, falta)
 			else "Renaciendo…"
 		if os.clock() > repinta then repinta = os.clock() + 1 pintar() end -- por si alguien más ocupó una

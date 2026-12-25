@@ -19,6 +19,9 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 
 ## Sin probar
 
+- **Elegir en dos pantallas** (`ElegirHormiga`, `Equipo`, `Renacer`, `Servidor`): primero especie y luego casta, con botón para regresar. Las castas que el ADN no alcanza salen con candado y precio, así que al entrar solo se puede Obrera. El dibujo de las cuatro castas es la misma figura en distinto tamaño. Mirar que quepa en celular.
+- **Orilla roja al ganar con poca vida** (`Cliente.lua`): se apaga cuando acaba la partida.
+
 - **Ya en Studio (24 dic), sin guardar ni publicar:** hojas de la espalda de la Atta al 75 % de transparencia para quien la juega y 55 % para sus aliadas; las rivales las ven normales. Archivos: `src/lab/LabCliente.lua` y `src/lab/especies/Atta.lua` (van juntos). Falta verlo con dos personas.
 - **Sin hormiga al empezar la partida siguiente: arreglado y probado en Studio con una persona** (24 dic), sin guardar ni publicar. La hormiga sí nacía; la cámara se quedaba con la anterior, ya borrada, junto a la reina enemiga, porque Roblox no la cambia si la nueva nace con la cámara en `Scriptable` (pantalla de premios). `Final.lua` ahora se la pasa. Además, si truena una parte de `nuevaRonda` queda un `warn` ("Ronda N: falló ...") y la partida sigue. Falta con dos personas reales y con un tapón de Sacrificio puesto.
 - **Luz y niebla por mapa (PR 39 de Chat), ya junto**, con un arreglo: el rayo de sol sí se apaga de noche. Solo cambia `Cielo.lua`; quita la `Atmosphere` y usa `Fog*`. Mirar la boca de la cueva y del nido desde adentro, la salida, y si los colores de afuera quedaron apagados (la viveza bajó de 0.14 a 0.064 y yona los quería más vivos).
@@ -54,6 +57,14 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 - **Mielera:** su habilidad no le gusta del todo y la está pensando. No tocarla.
 - **Formica:** la siente algo rota, pero todavía no la prueba con gente. No tocarla.
 - **Luz:** Chat la arregló en el PR 39, con 12 fotos de Tres claros y Desierto (fuera del repo, en `AntWars para enseñar/iluminacion`).
+
+## Retro de su hermana, 11 años (24 dic)
+
+- Lo que más le gustó: las hormigas, sus poderes y llegar a Supermajor ("ahora soy súper pro").
+- No leyó nada. Al inicio no entendía qué hacer, sintió que eran muchas hormigas y no sabía qué hacía cada una.
+- De Obrera la mataban muy rápido y no entendía que es la más débil.
+- Algunas habilidades se le hicieron lentas para recargar; yona lo toma con reserva hasta balancear.
+- **Pedido por yona para el final, antes de publicar:** una mini pantalla de tutorial cada vez que alguien entra. No es un tutorial jugable. No hacerla todavía.
 
 ## Propuesto, sin respuesta: no hacerlo sin permiso
 

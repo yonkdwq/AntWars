@@ -27,7 +27,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Cliente.lua` | LocalScript, StarterPlayerScripts | Controles, interfaz, sonido y animación |
 | `MuerteHormiga.lua` | LocalScript, StarterPlayerScripts | Patas recogidas, sonido y desvanecimiento al morir. También calla los sonidos de fábrica de Roblox |
 | `Equipo.lua` | LocalScript, StarterPlayerScripts | Pantalla para elegir colonia al entrar. Sin elegir no apareces |
-| `Renacer.lua` | LocalScript, StarterPlayerScripts | Pantalla al morir: quién te mató y de qué forma renaces |
+| `Renacer.lua` | LocalScript, StarterPlayerScripts | Pantalla al morir: quién te mató, y en dos pasos la especie y la casta con que renaces |
 | `Final.lua` | LocalScript, StarterPlayerScripts | Al terminar: resultado, premios (más daño, más kills, mejor defensa de la reina) con las hormigas en 3D, y tarjetas para la siguiente. Los premios los cuenta `Servidor` (`merito`) y viajan en el atributo `Premios` |
 | `CineReina.lua` | ModuleScript, ReplicatedStorage | Cinemática de la reina que muere, antes de los premios. La llama `Final`; los tiempos están en `Config.CINE_REINA` |
 | `AnimacionesReina.lua` | ModuleScript, ReplicatedStorage | Poses de la reina (de Codex): `Cuerpos` la monta con 13 motores `Reina_*` y `Cliente` la mueve |
@@ -37,7 +37,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Nidos.lua` | Script, ServerScriptService | Adorno de los hormigueros: entrada, rampa, raíces, cama de la reina. Nada choca |
 | `Crias.lua` | Script, ServerScriptService | Montones de huevos, larvas y capullos en la cría y junto a la reina (lista `MONTONES`) |
 | `mapas/` | ModuleScripts, ReplicatedStorage.Mapas | Un archivo por mapa distinto al clásico. Se escoge en Studio con las casillas de `ReplicatedStorage.ElegirMapa`; en el juego, con el botón MAPA; los servidores normales usan `Config.MAPA`. Ver [src/mapas/LEEME.md](src/mapas/LEEME.md) |
-| `ElegirHormiga.lua` | ModuleScript, ReplicatedStorage | Tarjetas para escoger especie; las usan `Equipo`, `Renacer` y `Final` |
+| `ElegirHormiga.lua` | ModuleScript, ReplicatedStorage | Tarjetas para escoger especie (`crear`; las usan `Equipo`, `Renacer` y `Final`) y casta (`castas`; `Equipo` y `Renacer`) |
 | `Sacrificio.lua` | ModuleScript, ServerScriptService | Cephalotes Supermajor: se queda plantada y tapa el túnel de la araña de su nido |
 | `CambioMapa.lua` | Script, ServerScriptService | Botón MAPA: revisa que lo pida quien creó el juego y manda a todos a un servidor nuevo con ese mapa |
 | `SelectorMapa.lua` | LocalScript, StarterPlayerScripts | El botón MAPA, su menú y el letrero de cambio |
@@ -62,7 +62,7 @@ RemoteEvents en `ReplicatedStorage.Remotos`, creados por `Servidor.lua`:
 | `Elegir` | cliente a servidor | 1 o 2, la colonia, y la especie (`Config.JUGABLES`) o `true` para la zona de pruebas. Solo cuenta la primera vez y si hay lugar |
 | `CambiarMapa` | cliente a servidor | nombre del mapa (`Config.MAPAS`). Solo cuenta si lo pide quien creó el juego |
 | `Murio` | servidor a cliente | nombre de quien mató (o nil), ADN que regresa, segundos de espera, si fue sacrificio |
-| `Renacer` | cliente a servidor | forma de 1 a 4 (o nil) y especie. Solo cuenta mientras espera y si le alcanza. Sin elegir no renace |
+| `Renacer` | cliente a servidor | forma de 1 a 4 (0 = se regresó a escoger especie, o nil) y especie. Solo cuenta mientras espera y si le alcanza. Sin elegir no renace |
 | `Aviso` | servidor a cliente | texto, `Color3` |
 | `LabPide`, `LabFx`, `LabMover` | zona de pruebas | menú (cliente a servidor), efectos y empujones (servidor a cliente) |
 | `Golpe` | servidor a cliente | modelo, cantidad, jugador que pegó (o nil), `Vector3` de quien pegó, si fue por la espalda |

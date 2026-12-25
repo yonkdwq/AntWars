@@ -957,7 +957,8 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	vidaBarra.BackgroundColor3 = if vida > 0.5 then AMARILLO:Lerp(VERDE, vida * 2 - 1) else ROJO:Lerp(AMARILLO, math.max(0, vida - 0.25) * 4)
 	-- con poca vida late despacio, más o menos una vez por segundo
 	local peligro = if h and vida < 0.65 then (1 - vida / 0.65) ^ 1.1 * 0.55 + (if vida < 0.3 then 0.08 * math.max(0, math.sin(os.clock() * 6.5)) else 0) else 0
-	peligro = math.min(0.65, peligro + susto)
+	-- al terminar la partida se apaga: si no, quien ganaba con poca vida se quedaba con la pantalla roja en los premios
+	peligro = if RS:GetAttribute("Fase") == "fin" then 0 else math.min(0.65, peligro + susto)
 	orillaGui.Enabled = peligro > 0
 	if peligro > 0 then for _, o in orillas do o.BackgroundTransparency = 1 - peligro end end
 	local cura = yo.Character and yo.Character:GetAttribute("Curando")

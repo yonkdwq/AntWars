@@ -409,11 +409,13 @@ local function escoger(jugador, c, id)
 	return false
 end
 
-local eleccion = setmetatable({}, { __mode = "k" }) -- [jugador] = forma con la que quiere renacer, o false si no ha elegido; solo existe mientras espera
+local eleccion = setmetatable({}, { __mode = "k" }) -- [jugador] = forma con la que quiere renacer, o false si no ha elegido o se regresó; solo existe mientras espera
 Renacer.OnServerEvent:Connect(function(jugador, forma, especie)
 	if eleccion[jugador] == nil and (jugando or not coloniaDe(jugador)) then return end -- entre partidas también se puede cambiar
 	if especie ~= nil and especie ~= jugador:GetAttribute("Especie") then escoger(jugador, coloniaDe(jugador), especie) end
-	if eleccion[jugador] == nil or not table.find({ 1, 2, 3, 4 }, forma) then return end
+	if eleccion[jugador] == nil then return end
+	if forma == 0 then eleccion[jugador] = false return end -- regresó a escoger especie: todavía no renace
+	if not table.find({ 1, 2, 3, 4 }, forma) then return end
 	if jugador:GetAttribute("ADN") >= Config.precio(forma) then eleccion[jugador] = forma end
 end)
 

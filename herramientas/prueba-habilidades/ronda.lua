@@ -102,6 +102,11 @@ otraPartida(false, true) avanzar(3) ver(viva(gente[1]) and viva(gente[2]), "muer
 -- morir a media partida: escoge y renace
 avanzar(6) gente[1].Character.Humanoid.Health = 0
 avanzar(6) R.Renacer.OnServerEvent:Fire(gente[1], 1) avanzar(1) ver(viva(gente[1]), "renace a media partida")
+-- escoge casta, se regresa a especies antes de que acabe la espera: no renace hasta que vuelva a escoger
+gente[1].Character.Humanoid.Health = 0
+avanzar(0.5) R.Renacer.OnServerEvent:Fire(gente[1], 1) R.Renacer.OnServerEvent:Fire(gente[1], 0)
+avanzar(8) ver(not viva(gente[1]), "regresó a especies: no renace sola")
+R.Renacer.OnServerEvent:Fire(gente[1], 1) avanzar(1) ver(viva(gente[1]), "y renace al volver a escoger")
 -- el seguro
 for _, m in { "truena", "nunca", "borra" } do
 	local antes = avisos("sin hormiga")
