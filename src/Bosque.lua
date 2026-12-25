@@ -411,6 +411,261 @@ P.Manzana = { radio = 16, alto = 34, uso = "SOLO orilla: manzana mordida", dibuj
 	pon(V(9, 0.7, 5), C(8, 31, 1) * A(0, 0.3, 0.3), VERDES[2], N)
 end }
 
+---------------------------------------------------------------- tocón
+local TABLA, TABLA2, ANILLO = hex(0xCEA97A), hex(0xDDBE90), hex(0x9C7048)
+local VINO, VINO2, CREMA = hex(0x74303E), hex(0x8E4150), hex(0xE9DDBE)
+local FRESA, FRESA2, VENDA, VENDA2 = hex(0xA83F3C), hex(0xBB524A), hex(0x99423C), hex(0x7F3532)
+local FILO, FIERRO = hex(0xDDE0DF), hex(0x6F757B)
+
+-- rollo de ocho lados sobre Z: cuatro tablas cruzadas. "a" = del centro a la cara; cada tabla sale un pelo menos que la otra
+local function rollo(pon, marco, a, largo, color, op)
+	for n = 0, 3 do
+		pon(V(a * 2, a * 0.828, largo - n * 0.12), marco * A(0, 0, n * math.pi / 4), color, op)
+	end
+end
+
+P.Hacha = { radio = 36, alto = 79, uso = "SOLO orilla: hacha clavada en un leño; se reconoce de frente (-Z)", dibujar = function(pon)
+	-- marco del hacha: +Y corre por el mango y +X hacia el filo
+	local h = C(-17, 31, 0) * A(0, 0, math.rad(-44))
+	pon(V(11, 15, 9.6), h * C(-1, 0, 0), FIERRO, S)
+	pon(V(3.4, 12.6, 10.6), h * C(-7, 0, 0), METAL2, S)
+	pon(V(20, 13.6, 6.4), h * C(12, 0, 0), hex(0x8A9096), S)
+	for s = -1, 1, 2 do -- la hoja se abre hacia el filo
+		pon(V(20, 9, 4.6 + s * 0.2), h * C(17.4, s * 8, 0) * A(0, 0, s * 0.5), METAL2, S)
+		pon(V(4.6, 15, 2.6 + s * 0.1), h * C(26, s * 12, 0) * A(0, 0, s * 0.3), FILO, S)
+	end
+	pon(V(6, 17, 3.6), h * C(23.6, 0, 0), METAL2, S)
+	pon(V(4.8, 14, 2.9), h * C(27.2, 0, 0), FILO, S)
+	-- mango: tres tramos con una curva leve y remate ancho
+	pon(V(6.6, 28, 5.6), h * C(-1, 1.5, 0), hex(0x9A6C42), S)
+	pon(V(6, 26, 5), h * C(-1.4, 27, 0) * A(0, 0, 0.05), hex(0xAD7E50), S)
+	pon(V(5.8, 22, 4.8), h * C(-1.2, 48, 0) * A(0, 0, -0.07), hex(0x9A6C42), S)
+	pon(V(9, 5.5, 6.6), h * C(0.2, 60, 0) * A(0, 0, -0.2), hex(0x865B37), S)
+	for n = 0, 4 do -- vendaje
+		pon(V(7.4 + n % 2 * 0.5, 3.5, 6.4 + n % 2 * 0.5), h * C(-1.5 + n * 0.12, 38 + n * 3.4, 0) * A(0, 0, if n % 2 == 0 then 0.12 else -0.1), if n % 2 == 0 then VENDA else VENDA2)
+	end
+	pon(V(2.4, 9, 0.8), h * C(3.6, 33.5, -3.4) * A(0, 0, 0.75), VENDA, N)
+	-- el leño que muerde
+	local l = C(8, 9.2, 15.4) -- empieza justo tras la hoja, así de frente se ve el hacha entera
+	rollo(pon, l, 10.6, 30, CORTEZA2, S)
+	rollo(pon, l, 9.1, 31, TABLA)
+	rollo(pon, l, 6, 31.7, ANILLO)
+	rollo(pon, l, 4.5, 32.4, TABLA2)
+	pon(V(8, 1, 13), l * C(-1, 10.8, 4), MUSGO2, N)
+	for _, d in { { -6, 6, -24, 0.4 }, { 24, 5, -9, 1.1 }, { -9, 4, 12, 2 } } do -- astillas al pie
+		pon(V(d[2], 1.2, 3), C(d[1], 0.5, d[3]) * A(0, d[4], 0.12), TABLA2, N)
+	end
+end }
+
+P.TroncoTalado = { radio = 57, alto = 40, uso = "SOLO orilla: el árbol que se cortó; largo 110 sobre Z", dibujar = function(pon)
+	local t = C(0, 18.6, 0)
+	rollo(pon, t, 19.5, 108, CORTEZA2, S)
+	rollo(pon, t, 17.2, 109, TABLA)
+	rollo(pon, t, 12.4, 109.8, ANILLO)
+	rollo(pon, t, 10.8, 110.6, TABLA2)
+	rollo(pon, t, 5.6, 111.4, ANILLO)
+	pon(V(6, 6, 112), t * A(0, 0, 0.4), TABLA)
+	for n, d in { { -8, 46, -24 }, { -8, 38, 28 }, { 0, 60, 14 }, { 8, 44, -26 }, { 8, 40, 24 }, { 4, 30, 34 }, { -4, 34, -32 }, { 0, 26, -38 } } do
+		-- vetas: van sobre las caras de los lados, las de arriba y las inclinadas
+		local cara = ({ 90, 90, 90, -90, -90, -45, 45, 0 })[n]
+		pon(V(3.4, 1.6, d[2]), t * A(0, 0, math.rad(cara)) * C(if n == 3 or n > 5 then 0 else d[1] * 0.62, 19.7, d[3]), if n % 2 == 0 then CORTEZA else CORTEZA3)
+	end
+	pon(V(13, 1.4, 36), t * C(-0.5, 19.9, -10), MUSGO, N)
+	pon(V(8, 1.4, 20), t * C(1, 20.7, -15), MUSGO2, N)
+	pon(V(9, 1.2, 20), t * A(0, 0, math.rad(45)) * C(3, 19.7, -4), MUSGO, N)
+	pon(V(7, 1.2, 13), t * A(0, 0, math.rad(-45)) * C(-3.5, 19.7, -20), MUSGO, N)
+	for _, s in { 1, -1 } do -- ramas cortadas
+		local a, b = V(s * 13, 27, s * 22), V(s * 25, 36, s * 27)
+		viga(pon, a, b, 7, 7, CORTEZA3, S)
+		pon(V(5.4, 5.4, 0.8), CFrame.lookAt(b, b * 2 - a) * C(0, 0, -3.6), TABLA2, N)
+	end
+end }
+
+P.Lenos = { radio = 9, alto = 9, uso = "cobertura: tres leños cortados; se trepa", dibujar = function(pon, r)
+	for n, d in { { -2.55, 2.3, 0.3 }, { 2.55, 2.3, -0.4 }, { 0, 6.4, 0.1 } } do
+		local m = C(d[1], d[2], d[3])
+		rollo(pon, m, 2.4, 15, if n == 3 then CORTEZA3 else CORTEZA2, S)
+		rollo(pon, m, 1.95, 15.7, TABLA2)
+		pon(V(2.3, 2.3, 16), m * A(0, 0, 0.3), ANILLO, N)
+		pon(V(1.5, 1.5, 16.3), m * A(0, 0, 0.3), TABLA2, N)
+	end
+	pon(V(1.6, 0.35, 5), C(0, 8.8, -2.5), MUSGO2, N)
+	pon(V(0.35, 1.5, 4), C(-5, 2.6, 3), MUSGO, N)
+end }
+
+P.Astillas = { radio = 9, alto = 1, uso = "astillas y aserrín en el piso; se camina encima", dibujar = function(pon, r)
+	for n, d in { { 0, 0, 11, 8 }, { 3.6, 3, 7, 6 }, { -3.8, -2.4, 7, 7 }, { -2.6, 4, 5, 4 } } do -- aserrín
+		pon(V(d[3], 0.1 + n * 0.12, d[4]), C(d[1], 0.03 + n * 0.06, d[2]) * A(0, n * 0.7, 0), if n % 2 == 0 then TABLA else hex(0xC0986A), N)
+	end
+	for n = 1, 13 do
+		local g, d = n * 2.4 + r:NextNumber(-0.3, 0.3), 1.6 + n * 0.5
+		local m = C(math.cos(g) * d, 0.5, math.sin(g) * d) * A(0, r:NextNumber(0, 6.28), 0) * A(0, 0, r:NextNumber(-0.09, 0.09))
+		local l = r:NextNumber(2, 3.6)
+		pon(V(l, 0.34, 1.5), m, ({ TABLA2, MADERA, ANILLO })[n % 3 + 1], N)
+		if n % 3 == 0 then pon(V(l * 0.6, 0.3, 0.8), m * C(l * 0.55, 0.06, 0.3), TABLA2, N) end -- punta astillada
+	end
+end }
+
+P.Seta = { radio = 7, alto = 9, uso = "cobertura: solo choca el tallo", dibujar = function(pon, r)
+	local giro = C(0, 0, 0) * A(0, r:NextNumber(0, 1.5), 0)
+	local function disco(a, y, alto, color) -- ocho lados, acostado
+		for n = 0, 3 do pon(V(a * 2, alto - n * 0.1, a * 0.828), giro * C(0, y, 0) * A(0, n * math.pi / 4, 0), color) end
+	end
+	pon(V(5, 5.7, 5), giro * C(0, 2.6, 0), CREMA, S)
+	pon(V(6, 1.6, 6), giro * C(0, 0.6, 0), hex(0xD2C29C), S)
+	disco(5.4, 5.3, 0.8, hex(0xD2C29C))
+	disco(6.8, 6.3, 1.5, VINO)
+	disco(5.3, 7.5, 1.3, VINO2)
+	pon(V(6, 0.6, 6), giro * C(0, 8.35, 0), VINO2)
+	for _, d in { { 0.4, 8.65, 0.3, 2 }, { 3.9, 8.15, 1.2, 1.5 }, { -3.7, 8.15, -1.6, 1.7 }, { -1, 8.15, 4, 1.4 }, { 1.4, 8.15, -4, 1.5 } } do
+		pon(V(d[4], 0.5, d[4]), giro * C(d[1], d[2], d[3]), CREMA, N)
+	end
+	for n = 0, 7, 2 do
+		pon(V(1.7, 0.9, 0.5), giro * A(0, (n + 0.5) * math.pi / 4 + 0.39, 0) * C(0.5, 6.35, -6.75), CREMA, N)
+	end
+end }
+
+P.RamaPuerta = { radio = 20, alto = 25, uso = "puerta calada del camino lateral; paso de 30 de ancho y 15 de alto", dibujar = function(pon)
+	local p = { V(-17, -0.6, 0), V(-17.4, 8, 0), V(-15.4, 15.8, 0), V(-7, 19.8, -0.6), V(3, 20.6, 0), V(11, 18.8, 0), V(16.4, 13.6, 0), V(17.8, 6, 0), V(17.4, -0.6, 0) }
+	for n = 1, #p - 1 do
+		local g = 2.7 - n * 0.17
+		viga(pon, p[n], p[n + 1], g, g, if n % 2 == 0 then RAIZ else RAIZ2, if n < 3 or n > 6 then S else nil)
+	end
+	pon(V(4.4, 1.6, 4), C(-17, 0.5, 0), RAIZ, S)
+	viga(pon, V(-7, 19.8, -0.6), V(-10.6, 23, -1.5), 0.9, 0.9, RAIZ2, N)
+	viga(pon, V(5, 20.4, 0), V(9, 23, 0.8), 0.8, 0.8, RAIZ2, N)
+	for n, d in { { -11.8, 23, -1.5, 0.5 }, { 10.6, 22.8, 0.8, -0.4 }, { 17.6, 14.4, 0.6, -0.9 } } do -- hojas dobladas por la nervadura
+		local m = C(d[1], d[2], d[3]) * A(0, 0, d[4]) * A(-0.9, 0, 0)
+		for _, l in { -1, 1 } do pon(V(5.4 + l * 0.3, 0.35, 1.9), m * A(l * 0.35, 0, 0) * C(0, 0, l * 0.95), VERDES[if l == 1 then 3 else 2], N) end
+	end
+	pon(V(3, 0.5, 2), C(-11.5, 18.9, -0.3) * A(0, 0, 0.45), MUSGO2, N)
+end }
+
+P.FresaSilvestre = { radio = 9, alto = 7, uso = "cobertura chica: dos fresas; las hojas se atraviesan", dibujar = function(pon, r)
+	for n, d in { { -2.7, -0.8, 0.94, 0.45 }, { 2.9, -2.2, 0.76, -0.5 } } do -- fresas recargadas, con la punta hacia delante
+		local e = d[3]
+		local m = C(d[1], 0, d[2]) * A(0, d[4], 0) * C(0, 3 * e, 0) * A(0.5, 0, 0)
+		for k, w in { 1.7, 3.3, 4.7, 5.4 } do
+			pon(V(w, 1.5, w * 0.92) * e, m * C(0, (k - 2.6) * 1.4 * e, 0), if k % 2 == 0 then FRESA2 else FRESA, S)
+		end
+		for _, q in { { -1.7, 1.9, -2.5 }, { 0.1, 2.1, -2.5 }, { 1.8, 1.8, -2.5 }, { -0.9, 0.5, -2.18 }, { 1, 0.6, -2.18 }, { 0, -0.9, -1.54 } } do -- semillas
+			pon(V(0.32, 0.55, 0.2) * e, m * C(V(q[1], q[2], q[3]) * e), CREMA, N)
+		end
+		for g = 0, 1 do pon(V(6.6, 0.45 + g * 0.24, 1.7) * e, m * C(0, 2.9 * e, 0) * A(0, 0.75 + g * math.pi / 2, 0), VERDES[3], N) end
+		pon(V(3, 0.7, 3) * e, m * C(0, 3 * e, 0), VERDES[2], N)
+	end
+	for _, g in { -1.75, 0, 1.75 } do -- hojas de tres dedos, atrás y a los lados
+		local m = C(0, 0, 0.6) * A(0, g + r:NextNumber(-0.12, 0.12), 0)
+		viga(pon, m * V(0, 0.2, 0), m * V(0, 2.1, 3.6), 0.5, 0.5, VERDES[1], N)
+		for k = -1, 1 do
+			pon(V(2.6, 0.35, 3.4), m * C(0, 2.3 - k * 0.12, 3.4) * A(0, k * 0.95, 0) * A(0.14, 0, 0) * C(0, 0, 1.9), VERDES[if k == 0 then 3 else 2], N)
+		end
+	end
+end }
+
+-- El centro del mapa Tocon: un tocón gigante que tronó y quedó en dos mitades. Se escribe una (x positiva) y la otra es la misma girada.
+-- Por la rajada se cruza y se ve de un nido al otro (a lo largo de Z): "RAJA" da su orilla, chueca, pero nunca a menos de 9.5 studs del
+-- eje, para que la vista de frente quede libre. Arriba mide 10.4: más alto que 10.5 la Obrera ya no lo trepa (Config.subida) y se atora.
+local RAJA = { { -39, 19 }, { -29, 14.5 }, { -21, 15.6 }, { -13, 10 }, { -5, 9.8 }, { 3, 14 }, { 10, 14.6 }, { 17, 10 }, { 27, 11 }, { 39, 16.5 } }
+local function orillaRaja(z)
+	for n = 1, #RAJA - 1 do
+		local p, q = RAJA[n], RAJA[n + 1]
+		if z <= q[1] then return p[2] + (q[2] - p[2]) * math.clamp((z - p[1]) / (q[1] - p[1]), 0, 1) end
+	end
+	return RAJA[#RAJA][2]
+end
+P.Tocon = { radio = 68, alto = 11, uso = "centro del claro: dos miradores bajos con un paso en medio", dibujar = function(poner, r)
+	local function pon(tam, marco, color, op) poner(tam, marco + V(0, -1.6, 0), color, op) end -- hundido: así las raíces salen de la tierra
+	local CLARA, MEDIA, ANILLO = hex(0xE0BF8A), hex(0xCFA870), hex(0x946537)
+	local VETA = { hex(0xB88B58), hex(0xC79C66), hex(0xA87A4A) } -- la madera rota por dentro
+	-- medio ancho de un ocho lados de "a" (medio diámetro) a la altura z
+	local function octagono(a, z)
+		z = math.abs(z)
+		return if z > a then 0 elseif z < a * 0.414 then a else a * 1.414 - z
+	end
+	-- raíz: "tapa" es la línea por donde se camina, así que el cubo cuelga de ella
+	local function raiz(a, b, ancho, grueso, color)
+		local marco, l = CFrame.lookAt(a, b), (b - a).Magnitude
+		pon(V(ancho, grueso, l), marco * C(0, -grueso / 2, -l / 2), color, S)
+	end
+	-- medidas al azar una sola vez, para que las dos mitades salgan iguales
+	local tiras, z = {}, -37.4
+	while z < 36.5 do
+		local l = math.min(r:NextNumber(3.4, 5.6), 37.4 - z)
+		table.insert(tiras, { z + l / 2, l, r:NextNumber(-0.3, 1.1), r:NextNumber(3, 7.5), r:NextNumber(1.2, 3.4), r:NextNumber() })
+		z += l
+	end
+	local placas = {}
+	for n = 1, 24 do placas[n] = r:NextNumber(11.4, 15.2) end
+	for lado = 0, 1 do
+		local giro = A(0, lado * math.pi, 0)
+		local function q(x, y, zz) return giro * V(x, y, zz) end
+		for n, t in tiras do -- la mitad va en rebanadas: cada una se rompió a su medida
+			local x1, x2 = orillaRaja(t[1]) + t[3], octagono(38, math.abs(t[1]))
+			if x2 - x1 < 1.5 then continue end
+			local color = VETA[n % 3 + 1]
+			pon(V(x2 - x1, 15, t[2] + 0.02), giro * C((x1 + x2) / 2, 3.5, t[1]), color, S)
+			pon(V(x2 - x1, 0.6, t[2] + 0.02), giro * C((x1 + x2) / 2, 11.05, t[1]), if n % 2 == 0 then CLARA else MEDIA, S)
+			if t[6] < 0.7 then -- escalón de madera que quedó prendido abajo
+				pon(V(t[5] + 2, t[4] + 4, t[2] * 0.8), giro * C(math.max(x1 - t[5] / 2 + 1, 10.4 + t[5] / 2), t[4] / 2 - 2, t[1]) * A(0, 0, -0.05), VETA[(n + 1) % 3 + 1], S)
+			end
+			if t[6] > 0.6 then -- astillas paradas en el filo
+				pon(V(0.8, 2 + t[6] * 3, t[2] * 0.36), giro * C(x1 + 0.5, 11.6, t[1] + 0.4) * A(0, 0, 0.16 + t[6] * 0.2), if n % 2 == 0 then CLARA else ANILLO, N)
+			end
+		end
+		-- anillos: barras que siguen los lados del tocón y se cortan justo en la rajada. La de afuera es la corteza y tapa los escalones de las rebanadas
+		for m, c in { { 37.6, 5.4, 4, CORTEZA2 }, { 29.6, 1.7, 0.5, ANILLO }, { 23, 1.5, 0.5, ANILLO }, { 16.6, 1.5, 0.5, ANILLO } } do
+			for n = -4, 0 do
+				local marco, medio, desde, hasta = A(0, n * math.pi / 4, 0), c[1] * 0.414 + c[2] * 0.2, nil, nil
+				for x = -medio, medio, 0.4 do
+					local p = marco * V(x, 0, -c[1])
+					if p.X > orillaRaja(p.Z) + 0.4 then desde, hasta = desde or x, x end
+				end
+				if desde and hasta - desde > 1 then
+					pon(V(hasta - desde, c[3], c[2]), giro * marco * C((desde + hasta) / 2, 11.62 - c[3] / 2 - m * 0.05, -c[1]), c[4], if m == 1 then S else N)
+				end
+			end
+		end
+		-- dos rampas por mitad, una hacia cada nido. La de atrás va derecha para no tapar la bajada a la cueva
+		for n, d in { { V(22, 11.4, -27), V(25.5, 5.4, -46), V(30, -0.8, -63) }, { V(20.5, 11.4, 28), V(20, 5.4, 46), V(19.5, -0.8, 63) } } do
+			raiz(giro * d[1], giro * d[2], 12, 9, RAIZ2)
+			raiz(giro * d[2], giro * d[3], 9, 7, RAIZ2)
+			local baja = V(4.6, -1.8, 0)
+			raiz(giro * (d[1] + baja), giro * (d[2] + baja), 6, 8, RAIZ)
+			raiz(giro * (d[2] + baja * 0.8), giro * (d[3] + baja * 0.8), 4.6, 6, RAIZ)
+			pon(V(3.6, 0.5, 7), CFrame.lookAt(giro * d[1], giro * d[2]) * C(if n == 1 then 3 else -3, 0.12, -13), MUSGO2, N)
+		end
+		-- raíces que se tuercen hacia el lado: { grados, ancho, alto donde nace, largo }
+		for n, d in { { 66, 11, 9.5, 63 }, { 97, 12, 10.4, 57 } } do
+			local g, dobla = math.rad(d[1]), if n % 2 == 0 then 0.16 else -0.14
+			local function p(radio, y, mas) return q(math.sin(g + (mas or 0)) * radio, y, -math.cos(g + (mas or 0)) * radio) end
+			raiz(p(35, d[3]), p(47, d[3] * 0.56, dobla * 0.4), d[2], 8, if n % 2 == 0 then CORTEZA3 else RAIZ)
+			raiz(p(46, d[3] * 0.6, dobla * 0.4), p(d[4], -0.8, dobla), d[2] * 0.66, 5, if n % 2 == 0 then RAIZ else RAIZ2)
+			pon(V(d[2] * 0.6, 0.5, 6), CFrame.lookAt(p(36, d[3]), p(47, d[3] * 0.56, dobla * 0.4)) * C(0, 0.12, -5), if n % 2 == 0 then MUSGO3 else MUSGO, N)
+		end
+		-- placas de corteza, cada una de su alto, solo por fuera
+		for n = -3, -1 do
+			for m = -1, 1 do
+				local h, marco = placas[(n + 4) * 3 + m - 1], A(0, n * math.pi / 4, 0) * C(m * 10.7, 0, -39 - (m + 1) * 0.12)
+				if marco.X > orillaRaja(marco.Z) + 4.6 then pon(V(10.6, h, 3), giro * marco * C(0, h / 2 - 4, 0), ({ CORTEZA, CORTEZA3, CORTEZA2 })[(n + m) % 3 + 1], S) end
+			end
+		end
+		-- repisas de hongo y musgo en el costado
+		for n = 0, 2 do pon(V(8 - n * 1.6, 0.9, 5), giro * A(0, -2.15, 0) * C(n * 2.2 - 2, 2.6 + n * 2.7, -41.2), if n % 2 == 0 then hex(0xE6D6B0) else hex(0xCDB88A)) end
+		pon(V(12, 1, 5), giro * C(35, 11.2, 5) * A(0, math.pi / 2, 0), MUSGO, N)
+		pon(V(6, 1.1, 3.6), giro * C(35.4, 11.4, 3) * A(0, math.pi / 2, 0), MUSGO3, N)
+		-- rajaditas que salen de la grande, y un brote nuevo
+		pon(V(15, 0.3, 1), giro * C(18, 11.62, -9) * A(0, 0.35, 0), hex(0x6B4A2E), N)
+		pon(V(13, 0.3, 0.9), giro * C(18, 11.62, 17) * A(0, -0.3, 0), hex(0x6B4A2E), N)
+		pon(V(0.7, 5, 0.7), giro * C(31, 13.6, -13), VERDES[2], N)
+		for s = -1, 1, 2 do pon(V(4.2, 0.4, 2.2), giro * C(31 + s * 2, 16.1, -13) * A(0, 0.4, s * 0.4), VERDES[4], N) end
+		-- lo que cayó adentro: pedazos planos que no estorban
+		for n, d in { { 5, -9, 7, 0.4 }, { -3, -20, 5.4, 1.2 }, { 7, 4, 4.4, 2.2 } } do
+			pon(V(1.6, 0.5, d[3]), giro * C(d[1], 1.85, d[2]) * A(0, d[4], 0), VETA[n], N)
+		end
+	end
+end }
+
 -- lista de { tamaño, CFrame, color, opciones } con el piso en y = 0
 function Bosque.piezas(nombre, semilla)
 	local lista = {}
