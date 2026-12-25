@@ -1212,6 +1212,10 @@ task.spawn(function()
 				local lista = forma >= desde and falta <= 0 and not (queda and queda < h.gasta) -- sin hojas se ve apagado
 				x.t.Text = if otra then h.repite.texto .. (if tactil then "" else "\n[" .. teclas[n] .. "]") elseif forma < desde then h.nombre .. "\ndesde " .. BASE[desde].nombre elseif falta > 900 then "MUERDE PARA\nRECARGAR" elseif falta > 0 then ("%.0f"):format(math.ceil(falta)) else h.nombre .. (if tactil then "" else "\n[" .. teclas[n] .. "]")
 				x.t.TextSize = if falta > 0 and falta <= 900 and forma >= desde then 26 else 12
+				if n == 2 and not tactil then -- el Sacrificio casi no se usa: va más chico (en celular lo encoge Botones)
+					x.b.Size = if h.soloPartida then UDim2.fromOffset(64, 64) else UDim2.fromOffset(78, 78)
+					if h.soloPartida and falta <= 0 then x.t.TextSize = 10 end
+				end
 				x.b.BackgroundColor3 = colorRol(e.rol)
 				x.b.BackgroundTransparency = if lista then 0.1 else 0.6
 				x.borde.Transparency = if lista then 0.1 else 0.8
