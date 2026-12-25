@@ -23,7 +23,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Servidor.lua` | Script, ServerScriptService | Rondas, combate, ADN, jugadores, bots, reinas |
 | `Progreso.lua` | ModuleScript, ServerScriptService | Guarda por persona (partidas, victorias, bajas y uso por especie) y manda los eventos de medición. Lo llama `Servidor`; sin él, `Servidor` no arranca. `Progreso.de(jugador)` da lo que lleva, o nil si no cargó |
 | `Dibujitos.lua` | ModuleScript, ReplicatedStorage | Dibujitos de 12 x 12: estados sobre la cabeza y corona del letrero de cada nido (`Cliente.lua`, `LabCliente.lua`), estrellas del mareo (`Pheidole.lua`) |
-| `AvisoKill.lua` | ModuleScript, ReplicatedStorage | Aviso al matar a una hormiga rival: especie y una fichita de tierra con calavera y KILL por cada una. `Servidor` manda el remoto `Kill` y `Cliente` lo enciende |
+| `AvisoKill.lua` | ModuleScript, ReplicatedStorage | Aviso al matar a una hormiga rival: especie y una fichita de tierra con calavera y KILL por cada una; si solo ayudaste, con pinzas y ASSIST. `Servidor` manda el remoto `Kill` y `Cliente` lo enciende |
 | `Botones.lua` | ModuleScript, ReplicatedStorage | Botones redondos de celular (`Cliente`, `LabCliente`): dibujo, palabra corta, aro y rebote. Una habilidad nueva se agrega en `CARAS` |
 | `Sonidos.lua` | ModuleScript, ReplicatedStorage | Efectos de sonido; los toca `Cliente.lua` |
 | `PruebasMundo.lua` | ModuleScript, ServerScriptService | Pruebas de `Mundo` en modo Edit |

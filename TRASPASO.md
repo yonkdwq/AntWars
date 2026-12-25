@@ -19,7 +19,7 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 ## Sin probar
 
 - Tus estados (quemadura, ácido...) junto a tu vida: 56 px en compu y tablet y 42 en celular (antes 28). Con la pantalla parada van arriba de EVOLUCIONAR. Falta en Play.
-- Asistencias: solo hay una imagen de muestra, falta que yona la apruebe.
+- Asistencias: misma ficha que la KILL, con pinzas y ASSIST, para quien la mordió en los últimos 15 s y no la remató. Solo hormigas rivales. Falta en Play con dos personas, o con un bot que remate.
 - Escarabajos para Obreras, tentativo: normal 55 de vida y 5 de daño (antes 110 y 11); acorazado 75 y 6 (antes 200 y 14). El ADN que dan no cambió.
 - Curación más rápida, tentativa: en el nido 20 % de la vida por segundo (antes 13 %) y afuera 5 % (antes 2 %), tras 3 s sin golpes. Partidas de 8 contra 8 con bots (antes 10). El cupo del servidor en Roblox debe ser 16: se cambia en la configuración del lugar, no en el código.
 - Evolucionar cura solo una parte (`Config.CURA_EVOLUCION`), también a las bots. Pantalla roja más fuerte desde la mitad de la vida. Corona y ATACA/DEFIENDE en el letrero de cada nido, ya no sobre la reina. Botones de celular más separados. Falta en Play.

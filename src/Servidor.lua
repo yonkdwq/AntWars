@@ -22,7 +22,7 @@ end
 local Morder, Evolucionar, Aviso, Golpe = remoto("Morder"), remoto("Evolucionar"), remoto("Aviso"), remoto("Golpe")
 local Cavar, Poner = remoto("Cavar"), remoto("Poner")
 local avisoRompio = remoto("Rompio")
-local Kill = remoto("Kill") -- a quien mató: el id de la especie que cayó
+local Kill = remoto("Kill") -- a quien mató: el id de la especie que cayó. Con true, a quien ayudó y no remató
 -- solo a quien ya entró: en la pantalla de inicio nadie lo escucha y se llenaba la fila
 local Rompio = { FireAllClients = function(_, pos, color)
 	for _, j in Players:GetPlayers() do if j:GetAttribute("Colonia") then avisoRompio:FireClient(j, pos, color) end end
@@ -169,6 +169,7 @@ local function alMorir(u)
 			Kill:FireClient(asesino, u.especie.id)
 		end
 	end
+	local avisadas = {} -- quien murió y volvió a morderla sale dos veces en la lista
 	for quien, cuando in if u.cria then {} else u.golpes do -- las hermanitas y el pulgón no dan ADN
 		if quien.jugador and quien.jugador.Parent and os.clock() - cuando < 15 then
 			if u.tipo == "bicho" and not quien.prueba then Progreso.paso(quien.jugador, Progreso.PASOS.come) end
@@ -176,6 +177,10 @@ local function alMorir(u)
 				darADN(asesino, valor, u.nombre)
 			else
 				darADN(quien.jugador, Config.ADN_ASISTENCIA, "asistencia")
+				if (u.tipo == "bot" or u.tipo == "jugador") and not u.prueba and quien.colonia ~= u.colonia and not avisadas[quien.jugador] then
+					avisadas[quien.jugador] = true
+					Kill:FireClient(quien.jugador, u.especie.id, true)
+				end
 			end
 		elseif quien.tipo == "bot" and not quien.muerta and os.clock() - cuando < 15 then -- las bots también juntan, para crecer
 			quien.adn = (quien.adn or 0) + (if quien == u.ultimo then valor else Config.ADN_ASISTENCIA)

@@ -278,8 +278,8 @@ end)
 -- cuadrito de KILL. Va en su propia pantalla, debajo de la de morir y la de premios
 do
 	local kills = require(RS:WaitForChild("AvisoKill")).crear(crear("ScreenGui", { Name = "Kills", ResetOnSpawn = false, DisplayOrder = 2 }, yo:WaitForChild("PlayerGui")), soloTactil)
-	R:WaitForChild("Kill").OnClientEvent:Connect(function(especie)
-		if RS:GetAttribute("Fase") ~= "fin" then kills.kill(especie) end
+	R:WaitForChild("Kill").OnClientEvent:Connect(function(especie, ayuda)
+		if RS:GetAttribute("Fase") ~= "fin" then kills.kill(especie, ayuda) end
 	end)
 	RS:GetAttributeChangedSignal("Fase"):Connect(kills.quitar)
 end

@@ -166,5 +166,29 @@ do
 	otraPartida() avanzar(3)
 	for _, j in gente do ver(viva(j), "y la que sigue sale normal", j.Name) end
 end
+-- la muerden dos y una la remata: KILL para esa y ASSIST para la otra
+do
+	Config.HORMIGAS_POR_COLONIA = 2
+	local j = nuevo("Player", "j3")
+	j.UserId, j.DisplayName, j.Parent = 3, "j3", game.Players
+	table.insert(gente, j)
+	game.Players.PlayerAdded:Fire(j) avanzar(1)
+	R.Elegir.OnServerEvent:Fire(j, 1) avanzar(2)
+	ver(viva(j) and viva(gente[1]) and viva(gente[2]), "las tres vivas")
+	for _, x in gente do x.leaderstats.Bajas.Value = x.leaderstats.Bajas.Value or 0 end -- los IntValue de mentiras nacen sin número
+	local salio = {}
+	R.Kill.__p.oye = function(quien, especie, ayuda) table.insert(salio, quien.Name .. (if ayuda then " ASSIST " else " KILL ") .. especie) end
+	local victima = gente[2].Character
+	local q, especie = victima.HumanoidRootPart, victima:GetAttribute("Especie")
+	for _, x in { gente[1], j } do
+		local p = q.Position + q.CFrame.LookVector * 5
+		x.Character.HumanoidRootPart.CFrame = CFrame.lookAt(p, q.Position)
+		if x == j then victima.Humanoid.Health = 0.5 end
+		R.Morder.OnServerEvent:Fire(x) avanzar(0.6)
+		x.Character.HumanoidRootPart.CFrame += Vector3.new(0, 0, 300)
+	end
+	table.sort(salio)
+	ver(table.concat(salio, ", ") == "j1 ASSIST " .. especie .. ", j3 KILL " .. especie, "kill y asistencia", table.concat(salio, ", "))
+end
 for _, e in ipairs(errores) do if not e:find("sin hormiga", 1, true) and not e:find("de mentiras", 1, true) then bad += 1 end print(errores[e], e:sub(1, 260)) end
 print("bien", ok, "mal", bad)
