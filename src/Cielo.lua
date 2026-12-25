@@ -5,7 +5,18 @@ local L = game:GetService("Lighting")
 local Config = require(RS:WaitForChild("Config"))
 local C = Config.CIELO
 local D, N = C.deDia, C.deNoche
-local ralo = if Config.CONTORNO then C.bosque else 1
+local rgb = Color3.fromRGB
+local climas = {
+	Desierto = { rgb(222,190,153), rgb(79,77,105), 1.12 },
+	RioSeco = { rgb(193,176,153), rgb(72,83,107), 1.18 },
+	Picnic = { rgb(187,199,196), rgb(69,87,110), 1.25 },
+	TroncoCaido = { rgb(152,173,165), rgb(55,74,94), 1.06 },
+	TresClaros = { rgb(164,183,178), rgb(59,77,101), 1.1 },
+}
+local clima = climas[Config.MAPA] or { rgb(175,185,186), rgb(65,78,99), 1.14 }
+local alcance = Config.ANCHO * Config.BLOQUE * clima[3]
+local a = Config.ARANAS[1]
+local centro = Config.punto(1, a[1], a[2], a[3])
 
 local function pasar(x, a, b)
 	local t = math.clamp((x - a) / (b - a), 0, 1)
@@ -18,21 +29,34 @@ local function oscuridad()
 	return (1 - math.cos(s / C.ciclo * 2 * math.pi)) / 2
 end
 
-local aire = L:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere", L)
+-- Atmosphere anula FogStart y FogEnd. Horizonte puede crearla después de iniciar este script.
+local function retirarAire(obj)
+	if obj:IsA("Atmosphere") then obj.Parent = nil end
+end
+L.ChildAdded:Connect(retirarAire)
+for _, obj in L:GetChildren() do retirarAire(obj) end
 local tinte = L:FindFirstChild("Guerra") or Instance.new("ColorCorrectionEffect", L)
 
 -- los focos de hongos y adornos: suaves y casi blancos, para que no hagan manchas naranjas
+tinte.Name = "Guerra"
 local function suavizar(l)
 	if not l:IsA("PointLight") or l:GetAttribute("Suave") then return end
 	l:SetAttribute("Suave", true)
-	l.Brightness *= C.focos
+	l.Brightness *= C.focos * 0.68
 	l.Range *= 1.3
-	l.Color = l.Color:Lerp(Color3.fromRGB(255, 238, 214), 0.6)
+	l.Color = l.Color:Lerp(Color3.fromRGB(248, 241, 230), 0.72)
 end
-local rayos = {}
+local rayos = setmetatable({}, { __mode = "k" })
 local function ver(l)
 	suavizar(l)
-	if l.Name == "RayoDeSol" then table.insert(rayos, l) end
+	if l:IsA("Beam") and l.Parent and l.Parent.Name == "RayoDeSol" then
+		local puntos = {}
+		for i, p in l.Transparency.Keypoints do
+			puntos[i] = NumberSequenceKeypoint.new(p.Time, 1 - (1 - p.Value) * 0.55)
+		end
+		l.Transparency = NumberSequence.new(puntos)
+		rayos[l] = true
+	end
 end
 local function vigilar(mapa)
 	if mapa.Name ~= "Mapa" then return end
@@ -42,9 +66,7 @@ end
 workspace.ChildAdded:Connect(vigilar)
 if workspace:FindFirstChild("Mapa") then vigilar(workspace.Mapa) end
 
--- La misma niebla (Atmosphere) vale afuera y bajo tierra. Abajo se deja en Config.CIELO.abajo: a la distancia de una sala
--- no se nota, y por la boca se ve el cielo y el paisaje lejano. Cambia con la altura de la cámara, así que al subir
--- la rampa va llegando sola, sin brincos
+-- La bruma comienza más allá de las peleas cercanas.
 L.ShadowSoftness = 0.65
 local n
 local sale -- 0 = adentro, 1 = afuera
@@ -63,16 +85,26 @@ while true do
 	if antes and (ojo - antes).Magnitude > 40 then sale = fuera end
 	antes = ojo
 	L.ClockTime = entre("hora") % 24
-	L.Brightness = entre("sol")
-	-- Roblox nunca deja la luz de afuera más baja que Ambient: al salir del nido hay que bajarlo también
-	L.Ambient, L.OutdoorAmbient = C.adentro:Lerp(D.sombra:Lerp(N.sombra, n), sale), D.afuera:Lerp(N.afuera, n)
-	local parte = ralo * (C.abajo + (1 - C.abajo) * sale)
-	aire.Density, aire.Haze, aire.Offset, aire.Glare = entre("niebla") * parte, entre("bruma") * parte, 0, 0
-	aire.Color, aire.Decay = D.aire:Lerp(N.aire, n), D.fondo:Lerp(N.fondo, n)
-	if aire.Parent ~= L then aire.Parent = L end
-	for _, r in rayos do for _, b in r:GetChildren() do if b:IsA("Beam") then b.Brightness = 1 - n end end end -- de noche no hay rayo de sol
-	-- el tinte de noche se quita al bajar al nido
-	tinte.Saturation, tinte.Contrast, tinte.TintColor = C.color, C.contraste * (1 - 0.8 * n), D.tinte:Lerp(N.tinte, n * pasar(y, -14, 0))
+	local radio = Vector3.new(ojo.X - centro.X, 0, ojo.Z - centro.Z).Magnitude
+	local cueva = 1 - pasar(radio, 44, 84)
+	local interior = rgb(132, 123, 120):Lerp(rgb(110, 113, 132), cueva)
+	local sombra = D.sombra:Lerp(N.sombra, n):Lerp(rgb(114, 125, 145), 0.45)
+	L.Ambient = interior:Lerp(sombra, sale)
+	L.OutdoorAmbient = interior:Lerp(D.afuera:Lerp(N.afuera, n), sale)
+	L.Brightness = 1 + (entre("sol") * 0.91 - 1) * sale
+	L.FogColor = rgb(99, 82, 75):Lerp(rgb(73, 76, 95), cueva):Lerp(clima[1]:Lerp(clima[2], n), sale)
+	L.FogStart = 98 - 38 * sale
+	L.FogEnd = alcance * (1.65 - 0.65 * sale)
+	for b in rayos do
+		b.Brightness = 0.88 * (1 - n)
+		b.Enabled = n < 0.96
+	end
+	local bloom = L:FindFirstChildOfClass("BloomEffect")
+	if bloom then bloom.Intensity = 0.06 + 0.09 * sale end
+	tinte.Saturation = C.color * sale * 0.46 - (1 - sale) * (0.04 + 0.1 * cueva)
+	tinte.Contrast = C.contraste * sale * (0.78 - 0.72 * n)
+	tinte.Brightness = 0.025 * n * sale - 0.018 * cueva * (1 - sale)
+	tinte.TintColor = rgb(247, 248, 255):Lerp(rgb(213, 226, 255), cueva):Lerp(D.tinte:Lerp(N.tinte, n), sale)
 	-- cada cuadro solo al cruzar la boca; lo demás cambia tan lento que basta con diez veces por segundo
 	dt = task.wait(if sale ~= fuera or (y > C.hondo - 2 and y < C.alto + 2) then 0 else 0.1)
 end
