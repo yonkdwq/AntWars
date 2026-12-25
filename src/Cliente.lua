@@ -14,7 +14,10 @@ local CineReina = require(RS:WaitForChild("CineReina"))
 local Dibujitos = require(RS:WaitForChild("Dibujitos"))
 local R = RS:WaitForChild("Remotos")
 local yo = Players.LocalPlayer
+-- mientras se elige hormiga, los golpes de la partida se tiran: si no, se juntan y salen todos de golpe al entrar
+local tirar = R:WaitForChild("Golpe").OnClientEvent:Connect(function() end)
 while not yo:GetAttribute("Colonia") do yo:GetAttributeChangedSignal("Colonia"):Wait() end
+tirar:Disconnect()
 
 -- sonidos que dependen de lo que confirma el servidor
 local tierraAntes, formaAntes = yo:GetAttribute("Tierra"), yo:GetAttribute("Forma")
