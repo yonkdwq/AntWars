@@ -46,7 +46,7 @@ local function suavizar(l)
 	l.Range *= 1.3
 	l.Color = l.Color:Lerp(Color3.fromRGB(248, 241, 230), 0.72)
 end
-local rayos = setmetatable({}, { __mode = "k" })
+local rayos = {} -- con llaves débiles Roblox los olvidaba y de noche el rayo se quedaba prendido
 local function ver(l)
 	suavizar(l)
 	if l:IsA("Beam") and l.Parent and l.Parent.Name == "RayoDeSol" then
