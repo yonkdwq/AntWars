@@ -254,6 +254,7 @@ function ESTILOS.poza()
 		local x, z = p.Position.X / B, p.Position.Z / B
 		local c, gris = Vector2.new((x + z) / math.sqrt(2), (x - z) / math.sqrt(2)), p.Color
 		if c.Magnitude > 13.5 or gris.R < gris.B * 1.12 then continue end
+		if p.Position.Y > -12 and not workspace:Raycast(p.Position + V(0, p.Size.Y / 2 + 0.1, 0), V(0, 40, 0), rayo) then continue end -- a cielo abierto: es el fondo del cauce, no la cueva
 		if c:Dot(boca) < 0 then c *= -1 end
 		local rumbo = (boca - pie).Unit
 		local d = c - pie

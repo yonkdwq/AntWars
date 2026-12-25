@@ -1209,22 +1209,34 @@ P.Presa = { radio = 66, alto = 46, uso = "SOLO orilla: presa de castor que tapa 
 	end
 end }
 
-P.TroncoPuente = { radio = 42, alto = 6, uso = "tronco tirado de orilla a orilla: largo 84 sobre Z; se camina encima sin bajar al cauce", dibujar = function(pon, r)
-	-- "y = 0" es la orilla de arriba: casi todo el tronco queda abajo, y por eso no tapa
-	for n = -3, 3 do
-		local z, g = n * 11.7, 8.6 - (n + 3) * 0.3
-		pon(V(g, 5.2, 12), C(math.sin(n) * 0.4, -1.6, z), if n % 2 == 0 then PALO2 else PALO3, S)
-		pon(V(g * 0.68, 6.6, 11.9), C(math.sin(n) * 0.4, -1.5, z), if n % 2 == 0 then PALO3 else PALO2, S)
+P.PuenteTroncos = { radio = 54, alto = 20, uso = "puente de tres troncos pelados amarrados: largo 104 sobre Z, 15 de ancho. Se camina encima y se pasa por debajo", dibujar = function(pon, r)
+	-- "y = 0" es la orilla de arriba. La madera va clara para que se vea de lejos sobre la tierra
+	local CUERDA, HOJA, HOJA2 = hex(0x6B4A33), hex(0x7C9440), hex(0x9DB050)
+	for n = -1, 1 do
+		local c, c2 = if n == 0 then PELADO2 else PELADO, if n == 0 then PELADO else PELADO2
+		for m = -1, 1 do
+			pon(V(5.1, 2.4, 28.2), C(n * 5, 2.2, m * 28), if m == 0 then c else c2, S)
+			pon(V(3.6, 3.1, 28.1), C(n * 5, 2.2, m * 28), if m == 0 then c2 else c, S)
+		end
+		for s = -1, 1, 2 do -- la bajada: el tronco se clava en la tierra
+			pon(V(5.1, 2.4, 14), C(n * 5, 0.5, s * 47.4) * A(s * 0.3, 0, 0), c, S)
+		end
+	end
+	for _, z in { -38, -13, 13, 38 } do -- amarres
+		pon(V(15.8, 0.5, 1.8), C(0, 3.75, z), CUERDA, N)
+		for s = -1, 1, 2 do pon(V(0.6, 3.4, 1.8), C(s * 7.8, 2.2, z), CUERDA, N) end
 	end
 	for s = -1, 1, 2 do
-		pon(V(6.4, 4.4, 3), C(0, -1.4, s * 42.4), PELADO, S)
-		pon(V(3.6, 2.6, 2.6), C(0, -1.4, s * 44.8), PELADO2, N)
+		for k = -1, 1, 2 do -- postes en las dos entradas: dicen de lejos "aquí se cruza". Delgados, no tapan
+			local b = C(k * 9.2, 0, s * 38) * A(0, 0, -k * 0.08)
+			pon(V(2.6, 20, 2.6), b * C(0, 5, 0), PALO3, S)
+			pon(V(2, 2.6, 2), b * C(0, 16.2, 0), PELADO2, N)
+			pon(V(1, 1.6, 1), b * C(0, 18.2, 0), PELADO2, N)
+			pon(V(3.2, 1.2, 3.2), b * C(0, 12.6, 0), CUERDA, N)
+			for m = 0, 2 do pon(V(1.6, 0.4, 5.4), b * C(0, 12.4, 0) * A(0, m * 2.1 + k, 0) * C(0, 0, 3.2) * A(-0.5, 0, 0), if m == 1 then HOJA2 else HOJA, N) end -- retoños: el palo sigue vivo
+		end
+		for k = -1, 1, 2 do pon(V(2.4, 14, 2.4), C(k * 5.2, -5.4, s * 17) * A(0, 0, k * 0.1), PALO2, S) end -- patas
 	end
-	for n, q in { { -24, 1 }, { 5, -1 }, { 27, 1 } } do -- muñones de rama, hacia abajo y a los lados
-		viga(pon, V(q[2] * 3, -1.4, q[1]), V(q[2] * 8.4, -0.4, q[1] + 3), 2.2, 2.2, PALO2)
-	end
-	pon(V(3, 0.3, 9), C(1, 1.9, -12), hex(0x7C8A48), N)
-	pon(V(2.2, 0.3, 6), C(-1.2, 1.9, 19), hex(0x7C8A48), N)
 end }
 
 P.PezSeco = { radio = 25, alto = 9, uso = "esqueleto de pescado acostado en el cauce: largo 48 sobre Z; bajito, se ve entre las espinas", dibujar = function(pon, r)
@@ -1266,25 +1278,6 @@ P.PalosRoidos = { radio = 12, alto = 8, uso = "cobertura baja: montón de palos 
 		local l, g = 23 - n * 1.5, 2.6 - n * 0.08
 		pon(V(g, g, l), b, if n % 2 == 0 then PALO2 else PALO3)
 		for s = -1, 1, 2 do pon(V(g * 0.6, g * 0.6, 2.4), b * C(0, 0, s * (l / 2 + 0.9)), if n % 3 == 0 then PELADO2 else PELADO, N) end
-	end
-end }
-
-P.Flotador = { radio = 16, alto = 66, uso = "SOLO orilla: flotador de pesca que se quedó en seco", dibujar = function(pon, r)
-	local b = C(0, 13, 0) * A(0.16, 0, -0.36)
-	for n, q in { { -13, 13, 5 }, { -8.5, 21, 5 }, { -3, 26, 7 }, { 3.6, 26, 6.6 }, { 9.4, 21, 5.4 }, { 14, 13, 4.4 } } do
-		local c = if n == 3 then hex(0xE7E1D2) elseif n < 3 then hex(0xD6CFBF) else hex(0xA8403C)
-		for k = 0, 1 do
-			pon(V(q[2], q[3], q[2] * 0.42), b * C(0, q[1], 0) * A(0, k * math.pi / 2, 0), c, S)
-			pon(V(q[2] * 0.78, q[3], q[2] * 0.78), b * C(0, q[1], 0) * A(0, k * math.pi / 4, 0), c, S)
-		end
-	end
-	pon(V(3.4, 27, 3.4), b * C(0, 29, 0), hex(0xC9A777))
-	pon(V(4.6, 5, 4.6), b * C(0, 42, 0), hex(0xA8403C))
-	pon(V(2.6, 9, 2.6), b * C(0, -19, 0), hex(0x8E9290))
-	local a = b * V(0, -23, 0)
-	for n, q in { V(11, 1.2, -13), V(24, 0.8, -9), V(33, 0.8, -20) } do -- el hilo, suelto
-		viga(pon, V(a.X, math.max(a.Y, 0.8), a.Z), q, 0.7, 0.7, hex(0xDAD6CA), N)
-		a = q
 	end
 end }
 

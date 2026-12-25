@@ -1,6 +1,6 @@
 -- Mapa "Río seco": un cauce ancho y bajito cruza el mapa de lado a lado, en S, entre las dos colonias. Formato de LEEME.md.
 -- Se secó porque un castor lo tapó: de un lado (v > 0) está la presa, con el agua atrapada detrás; del otro el cauce sigue vacío hasta perderse.
--- Se baja al fondo y se vuelve a subir por donde sea: mide poco más que una hormiga. Lo alto se queda en la orilla.
+-- Se baja al fondo y se vuelve a subir por donde sea, o se cruza por los dos puentes de los lados. Lo alto se queda en la orilla.
 -- El terreno es el mismo girado 180 grados; lo que se ve en cada lado, no.
 -- u = de un nido al otro (negativo = colonia 1), v = hacia los lados, en bloques desde el centro.
 return function(Config, P)
@@ -17,8 +17,8 @@ return function(Config, P)
 	local RIO = {
 		curva = 6.4, -- qué tanto se abre la S
 		medio = 4, -- mitad del ancho del fondo
-		hondo = 0.75, vado = 0.5, -- bloques que baja; en el centro menos, porque abajo está la cueva
-		borde = 0.5, -- lo que sube la orilla junto al cauce: así se nota sin tener que escarbar más
+		hondo = 1, vado = 0.5, -- bloques que baja; en el centro menos, porque abajo está la cueva
+		borde = 0.6, -- lo que sube la orilla junto al cauce: así se nota sin tener que escarbar más
 	}
 	-- u del centro del cauce: abre hasta la curva y de ahí se endereza poco a poco hasta salir del mapa
 	local function cauce(v)
@@ -37,7 +37,7 @@ return function(Config, P)
 		local ancho = 2.4 + g * (if d > 0 then -1 else 1.4)
 		return 1 - suave(math.abs(d) + ruido(u, v, 0.23, 2.9) * 0.5, RIO.medio, RIO.medio + ancho), d
 	end
-	local function hondura(v) return RIO.vado + (RIO.hondo - RIO.vado) * suave(math.abs(v), 6, 8) end
+	local function hondura(v) return RIO.vado + (RIO.hondo - RIO.vado) * suave(math.abs(v), 7.5, 10.5) end
 	-- lo último de agua: un charco en cada curva, del lado de afuera
 	local POZA = { u = 8.3, v = 10.6, ru = 2.1, rv = 3 }
 	local function poza(u, v)
@@ -75,8 +75,8 @@ return function(Config, P)
 	local PASTO, PASTO2, VERDE, PISADA = rgb(0x9DA256), rgb(0xB4AD66), rgb(0x86974C), rgb(0xBD9D6C)
 	local CAMINOS = {
 		{ puntos = { { -28, 0 }, { -7, 0 } }, medio = 2.3 },
-		{ puntos = { { -24, 5 }, { -17, 12 }, { -9, 14.2 }, { -1, 14.4 } }, medio = 1.5 },
-		{ puntos = { { -24, -5 }, { -17.5, -11 }, { -12, -13.8 } }, medio = 1.5 },
+		{ puntos = { { -24, 5 }, { -17, 12 }, { -9, 14.4 }, { -2, 14.6 } }, medio = 1.5 },
+		{ puntos = { { -24, -5 }, { -17.5, -11 }, { -14, -14.4 } }, medio = 1.5 },
 		{ puntos = { { -20.5, 4 }, { -14.5, 8 } }, medio = 1.2 }, -- a la cueva
 	}
 	local function enCamino(u, v)
@@ -96,7 +96,7 @@ return function(Config, P)
 	-- dónde el barro se partió en placas
 	local function cuarteado(u, v)
 		local d = math.abs(alCauce(u, v))
-		return d < 3.5 and math.abs(v) > 8.6 and poza(u, v) < -0.35 and ruido(u, v, 0.16, 6.6) > -0.22
+		return d < 3.5 and math.abs(v) > 10.8 and poza(u, v) < -0.35 and ruido(u, v, 0.16, 6.6) > -0.22
 	end
 	local function tonoSuelo(u, v)
 		local l, d = lecho(u, v)
@@ -188,21 +188,21 @@ return function(Config, P)
 			local q = P(-21.4, -13.4)
 			return { "PastoAlto", q[1], q[2], 0, tam = 0.8 }
 		end)() },
-		PULGONES = { P(-15.6, -16.6, 0), P(-19.5, 13.6, 0), P(-9, 18.6, 0), P(-9.4, -14.8, 0), P(-15.5, -7.6, 0) },
+		PULGONES = { P(-15.6, -16.6, 0), P(-19.5, 13.6, 0), P(-9, 18.6, 0), P(-12.4, -18.4, 0), P(-15.5, -7.6, 0) },
 		PULGON_TRONCO = P(0, 0, 0), -- en medio del vado
 		ESCARABAJOS = { P(-3.4, 17.6, 0) },
 		ACORAZADOS = { P(-14.4, 17.6, 0) },
 		PASOS = {
 			{ P(-13, -1), P(0, 0), P(13, 1), peso = 4 },
-			{ P(-18, 10.4), P(-9, 14.2), P(4.5, 14.4), P(13, 13.6), P(17.5, 9.6), peso = 2 },
-			{ P(-17.5, -9.6), P(-13, -13.6), P(-4.5, -14.4), P(9, -14.2), P(18, -10.4), peso = 2 },
+			{ P(-18, 10.4), P(-6, 14.6), P(5.6, 14.6), P(15.4, 14.4), P(18.4, 10.4), peso = 2 },
+			{ P(-18.4, -10.4), P(-15.4, -14.4), P(-5.6, -14.6), P(6, -14.6), P(18, -10.4), peso = 2 },
 		},
-		LIBRES = { { 0, 0, 10 }, { 5.4, 16.4, 10 } },
+		LIBRES = { { 0, 0, 10 }, { 5.6, 14.6, 11 } },
 		-- hierbas solo cerca de la orilla y nunca adentro del cauce
 		libre = function(u, v) return (u / 27) ^ 2 + (v / 16.5) ^ 2 > 1 and lecho(u, v) < 0.02 end,
 		limpio = function(u, v) return lecho(u, v) > 0.3 end,
 		MUERTAS = { { 9.5, 3, "Formica", 40 }, { -14, -3, "Atta", 200 }, { 2.6, -8.6, "Camponotus", 110 } }, -- { u, v, especie, giro }
-		APARTADOS = { { 3, 29, 14 }, { -3, -29, 9 }, { 13, -28, 5 } }, -- { u, v, radio }: ahí no nacen árboles, son de la presa y del cauce
+		APARTADOS = { { 3, 29, 14 }, { -3, -29, 9 } }, -- { u, v, radio }: ahí no nacen árboles, son de la presa y del cauce
 		BORDE = { { "Alamo", 9, 8, 17, 6 }, { "PastoSeco", 18, 2.3, 7, 1.6 }, { "Tule", 6, 2.4, 6, 2 }, { "RocaRio", 5, 3, 7, 2 } },
 		RELLENO = { PastoCorto = 16, HojaSeca = 5 },
 		-- { pieza, u, v, giro en grados, tamaño, semilla }
@@ -213,11 +213,10 @@ return function(Config, P)
 			-- lado por donde se iba el agua: piedras que cierran el paso, y el cauce sigue
 			{ "PezSeco", -4.8, -20.4, 20, 1, 1, solo = true },
 			{ "RocaRio", -8, -25.2, 10, 1.5, 4, solo = true }, { "RocaRio", -3.4, -25.8, 60, 1.7, 5, solo = true }, { "RocaRio", 1.4, -25, 120, 1.4, 6, solo = true },
-			{ "Flotador", 13, -28, -45, 1, 1, solo = true },
 			-- en los dos lados
-			{ "TroncoPuente", 5.5, 16.4, 45, 1, 1, y = RIO.borde * B + 0.4 },
+			{ "PuenteTroncos", 5.6, 14.6, 45, 1, 1, y = RIO.borde * B },
 			{ "RocaRio", -14.2, -5.4, 30, 1, 1 }, { "RocaRio", 3.6, 9.8, 80, 0.9, 2 }, { "RocaRio", -17.6, 17, 130, 1.1, 3 },
-			{ "Cantos", 1.6, 3.4, 20, 1, 1 }, { "Cantos", 6.4, 6.8, 70, 1.1, 2 }, { "Cantos", 7, 14.2, 140, 1, 3 }, { "Cantos", -3, 1.8, 200, 0.9, 4 },
+			{ "Cantos", 1.6, 3.4, 20, 1, 1 }, { "Cantos", 6.4, 6.8, 70, 1.1, 2 }, { "Cantos", 6.6, 18.6, 140, 1, 3 }, { "Cantos", -3, 1.8, 200, 0.9, 4 },
 			{ "Cantos", 4, 23.6, 90, 1.2, 5 },
 		},
 	}
