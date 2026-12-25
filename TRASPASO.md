@@ -4,9 +4,11 @@ Mantén este archivo corto: borra lo que ya no aplique. Los números de cada hor
 
 ## Dónde vamos
 
-La sexta tanda está publicada. El código es el del commit `7a3ac8f` de `claude/superficie`; después solo hay documentos, herramientas y los seis modelos del PR 38, que aún no están publicados. Falta la opinión de la persona después de jugarla.
+La sexta tanda está publicada: es el commit `7a3ac8f` de `claude/superficie`.
 
-Trae: aguijones y boquilla sin la "vela", embestida de la Cabezona, escudo grande de la Tortuga con una sola barra, aviso de la Atta, brillo de la Bala, Legionaria, Mielera y Lasius nuevas, y rebalance de las 15.
+Después de esa hay una tanda nueva que ya está en Studio (commit `0db6b8a`, todos los scripts coinciden), **sin guardar, sin publicar y sin probar en Play**: los seis modelos del PR 38, Legionaria y Tejedora con más alcance, el Sacrificio sin estatua y cavar más rápido el túnel. Sigue que yona la guarde, la pruebe y la publique.
+
+La sexta trae: aguijones y boquilla sin la "vela", embestida de la Cabezona, escudo grande de la Tortuga con una sola barra, aviso de la Atta, brillo de la Bala, Legionaria, Mielera y Lasius nuevas, y rebalance de las 15.
 
 yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se prueba nada en Roblox Studio hasta que lo diga.
 
@@ -18,7 +20,9 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 ## Sin probar
 
 - Los seis modelos del PR 38 de Chat, ya juntados: Camponotus, Cephalotes, Colobopsis, Eciton, Formica y Oecophylla. Mirar las grietas sobre el disco nuevo de la Tortuga y la boquilla de la Formica.
-- Legionaria: marca con 11 studs libres entre los dos cuerpos. Tejedora: tiro más rápido, ancho y lejano, con hilo grueso y madeja. Falta pasarlas a Studio y verlas; vigilar si la Tejedora queda muy fuerte.
+- Legionaria: marca con 11 studs libres entre los dos cuerpos. Tejedora: tiro más rápido, ancho y lejano, con hilo grueso y madeja. Falta verlas; vigilar si la Tejedora queda muy fuerte.
+- Sacrificio: la Tortuga se queda plantada con el escudo cerrado y una pared invisible tapa las rendijas (cerca del 20 % del hueco). Mirar que se vea bien metida entre las rocas, que las rivales la alcancen a morder y que al cancelar salga sin atorarse.
+- Túnel de la araña: Major 66 s y Supermajor 71 s cavando solas (antes 92 y 129). Es tentativo.
 - Celular real y varias personas a la vez.
 - El brillo de la Bala y la Lasius invisible, vistos desde la pantalla de otra persona.
 - Una bot Legionaria usando su habilidad.
