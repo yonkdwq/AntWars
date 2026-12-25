@@ -1,6 +1,6 @@
 -- Mapa "Tocon": un claro de bosque donde talaron un árbol gigante. Formato de LEEME.md.
--- Se ve de lejos quién viene: donde se pelea todo es bajo y lo alto se queda en la orilla. El tocón del centro es el mirador:
--- se sube por las raíces. Caminos: por encima del tocón y uno por cada lado.
+-- Se ve de lejos quién viene: donde se pelea todo es bajo y lo alto se queda en la orilla. El tocón del centro está rajado en dos:
+-- por en medio se cruza y se ve de frente, y cada mitad es un mirador al que se sube por las raíces. Caminos: la rajada y uno por cada lado.
 -- u = de un nido al otro (negativo = colonia 1), v = hacia los lados, en bloques desde el centro. Se repite girado.
 return function(Config, P)
 	local ANCHO = 82
@@ -42,7 +42,7 @@ return function(Config, P)
 	local ASERRIN, ASERRIN2 = rgb(0xCBA672), rgb(0xB98F5E)
 	local function tonoSuelo(u, v)
 		local r = math.sqrt(u * u + v * v) + ruido(u, v, 0.35, 3.1) * 1.6
-		if r < 7 then return ASERRIN elseif r < 8.6 then return ASERRIN2 end
+		if r < 8.2 then return ASERRIN elseif r < 9.6 then return ASERRIN2 end
 		return nil
 	end
 	local function entrada(u, v, du, dv, extra)
@@ -74,7 +74,7 @@ return function(Config, P)
 			return { "PastoAlto", q[1], q[2], 0, tam = 0.8 }
 		end)() },
 		PULGONES = { P(-20.5, 15.5, 0), P(-11, 19.8, 0), P(3, 19.4, 0), P(-9.5, -19.4, 0), P(-17.5, -18, 0) },
-		PULGON_TRONCO = P(0, 0, -2.5), -- arriba del tocón
+		PULGON_TRONCO = P(0, 0, 0), -- en medio de la rajada
 		ESCARABAJOS = { P(-14.5, 16.5, 0) },
 		ACORAZADOS = { P(-6, 19, 0) },
 		PASOS = {
@@ -82,7 +82,7 @@ return function(Config, P)
 			{ P(-17, 9.8), P(-7, 13.4), P(0, 14.2), P(11, 15), P(18, 11.6), peso = 2 },
 			{ P(-18, -11.6), P(-11, -15), P(0, -14.2), P(7, -13.4), P(17, -9.8), peso = 2 },
 		},
-		LIBRES = { { 0, 0, 11 } },
+		LIBRES = { { 0, 0, 12 } },
 		MUERTAS = { { 9.4, -3.6, "Camponotus", 40 }, { -15, -2.6, "Formica", 200 }, { 14, -15.5, "Atta", 110 } }, -- { u, v, especie, giro }
 		APARTADOS = { { 3, 30, 7 }, { -4, -32, 10 } }, -- { u, v, radio }: ahí no nacen troncos, son del hacha y del árbol talado
 		-- { pieza, u, v, giro en grados, tamaño, semilla }
@@ -90,10 +90,10 @@ return function(Config, P)
 			{ "Tocon", 0, 0, 45, 1, 1, solo = true },
 			{ "RayoDeSol", 0, 0, 0, 1.4, 1 },
 			{ "RamaPuerta", -4.5, 13.7, 45, 1, 1 }, -- puerta calada del camino de afuera
-			{ "Lenos", -11.5, 8.2, 80, 1, 1 }, { "Seta", -14.6, -17, 0, 1, 1 }, { "Seta", -3.4, 17.6, 0, 0.85, 2 },
+			{ "Lenos", -14, 7.6, 80, 1, 1 }, { "Seta", -14.6, -17, 0, 1, 1 }, { "Seta", -3.4, 17.6, 0, 0.85, 2 },
 			{ "PiedraMusgo", -17.4, 17.4, 30, 1, 1 }, { "Bellota", -4.6, -17.4, 100, 1, 1 },
 			{ "FresaSilvestre", -21.6, 8.6, 200, 1, 1 },
-			{ "Astillas", -7.6, 5.4, 20, 1, 1 }, { "Astillas", -9.4, -3.6, 80, 0.8, 2 }, { "Astillas", 1.6, 9, 140, 0.8, 3 },
+			{ "Astillas", -9.8, 6.4, 20, 1, 1 }, { "Astillas", -12.6, -2.8, 80, 0.8, 2 }, { "Astillas", 1.6, 10.6, 140, 0.8, 3 },
 			{ "Hacha", 3, 30, 135, 1.1, 1, solo = true }, { "TroncoTalado", -4, -32, 70, 1, 1, solo = true },
 		},
 	}
