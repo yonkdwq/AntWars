@@ -843,8 +843,13 @@ local function hojaAgua(pon, radio, olas, piso, orilla, colores)
 	for k = 1, medio * 2 - 1 do
 		local ola = olas[(k - 1) % medio + 1]
 		local y = piso + ola * 0.1 + orilla[1]
-		pon(V(ancho + 0.2, y + 1.5 - ola * 0.02, orilla[2]), A(0, k * paso, 0) * C(0, (y - 1.5 + ola * 0.02) / 2, orilla[2] / 2 - radio), colores[2 + k % 2], S)
+		-- llega hasta el fondo del agua: antes las chicas se metían debajo de la orilla y ya no la trepaban
+		pon(V(ancho + 0.2, y + 2.5 - ola * 0.02, orilla[2]), A(0, k * paso, 0) * C(0, (y - 2.5 + ola * 0.02) / 2, orilla[2] / 2 - radio), colores[2 + k % 2], S)
 	end
+	-- subida lisa dentro de la muesca: en la punta, las chicas quedaban entre las dos paredes sin poder trepar
+	local dentro = ancho / 2 / math.sin(paso) - 0.5
+	local alto, largo = piso + 1.3, radio - dentro
+	pon(V(ancho + 1, 0.8, math.sqrt(alto * alto + largo * largo)), C(0, piso + 0.2 - alto / 2, -(radio + dentro) / 2) * A(-math.atan2(alto, largo), 0, 0) * C(0, -0.4, 0), colores[1], { solida = true, invisible = true })
 	return paso, ancho
 end
 
