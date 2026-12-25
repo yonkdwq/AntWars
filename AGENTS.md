@@ -37,7 +37,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Nidos.lua` | Script, ServerScriptService | Adorno de los hormigueros: entrada, rampa, raíces, cama de la reina. Nada choca |
 | `Crias.lua` | Script, ServerScriptService | Montones de huevos, larvas y capullos en la cría y junto a la reina (lista `MONTONES`) |
 | `mapas/` | ModuleScripts, ReplicatedStorage.Mapas | Un archivo por mapa distinto al clásico. Se escoge en Studio con las casillas de `ReplicatedStorage.ElegirMapa`; en el juego, con el botón MAPA; los servidores normales usan `Config.MAPA`. Ver [src/mapas/LEEME.md](src/mapas/LEEME.md) |
-| `ElegirHormiga.lua` | ModuleScript, ReplicatedStorage | Tarjetas para escoger especie (`crear`; las usan `Equipo`, `Renacer` y `Final`) y casta (`castas`; `Equipo` y `Renacer`) |
+| `ElegirHormiga.lua` | ModuleScript, ReplicatedStorage | Tarjetas para escoger especie (`crear`; las usan `Equipo`, `Renacer` y `Final`) y casta (`castas`; solo `Renacer`, porque al entrar siempre se nace Obrera) |
 | `Sacrificio.lua` | ModuleScript, ServerScriptService | Cephalotes Supermajor: se queda plantada y tapa el túnel de la araña de su nido |
 | `CambioMapa.lua` | Script, ServerScriptService | Botón MAPA: revisa que lo pida quien creó el juego y manda a todos a un servidor nuevo con ese mapa |
 | `SelectorMapa.lua` | LocalScript, StarterPlayerScripts | El botón MAPA, su menú y el letrero de cambio |
