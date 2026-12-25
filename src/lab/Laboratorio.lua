@@ -389,7 +389,7 @@ local function medir(j, n)
 end
 
 function A.curar(de, v, n, etiqueta)
-	if not A.viva(v) or (v.lab ~= true and v.reina) or v.tipo == "estatua" then return 0 end -- en la partida, a la reina no la curan las habilidades
+	if not A.viva(v) or (v.lab ~= true and v.reina) or v.tipo == "tapon" then return 0 end -- en la partida, a la reina no la curan las habilidades
 	local antes = v.hum.Health
 	v.hum.Health = math.min(v.hum.MaxHealth, antes + n)
 	local r = v.hum.Health - antes

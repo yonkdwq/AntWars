@@ -93,7 +93,7 @@ local function quien(asesino, x)
 end
 Murio.OnClientEvent:Connect(function(asesino, regreso, segundos, sacrificio, arma)
 	if RS:GetAttribute("Fase") == "fin" then return end
-	titulo.Text = if sacrificio then "Te hiciste piedra por tu colonia" elseif asesino then quien(asesino, arma) else "Moriste"
+	titulo.Text = if sacrificio then "Te sacrificaste por tu colonia" elseif asesino then quien(asesino, arma) else "Moriste"
 	extra = if regreso > 0 then ("  ·  te regresaron %g de lo que gastaste"):format(regreso) else ""
 	elegida, sale = nil, os.clock() + segundos
 	hormigas.elegida = yo:GetAttribute("Especie")

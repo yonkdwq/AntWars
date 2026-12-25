@@ -137,7 +137,7 @@ local terminar
 
 -- el cuerpo cae donde murió: ni sale volando ni estorba el paso
 local function tumbar(u)
-	if u.reina or u.tipo == "reina" or u.tipo == "estatua" or not u.raiz.Parent then return end
+	if u.reina or u.tipo == "reina" or not u.raiz.Parent then return end
 	local s = u.modelo:GetAttribute("Escala") or 1
 	local t = workspace:Raycast(u.raiz.Position, Vector3.new(0, -40, 0), rayoSuelo)
 	u.raiz.Anchored = true
@@ -217,7 +217,7 @@ local function alDanar(atacante, victima, cantidad, opc)
 	if not opc.tic then
 		atacante.vistaHasta, victima.vistaHasta = os.clock() + 2, os.clock() + 2 -- pelear te descubre en el pasto
 		-- pelear siempre suma, aunque otro remate o te maten antes
-		if atacante.jugador and not opc.sigue and victima.tipo ~= "bicho" and victima.tipo ~= "estatua" and not victima.cria and cantidad > 0 then darADN(atacante.jugador, Config.ADN_MORDIDA) end
+		if atacante.jugador and not opc.sigue and victima.tipo ~= "bicho" and victima.tipo ~= "tapon" and not victima.cria and cantidad > 0 then darADN(atacante.jugador, Config.ADN_MORDIDA) end
 		if atacante.tipo == "bot" and not victima.cria and cantidad > 0 then atacante.adn = (atacante.adn or 0) + Config.ADN_MORDIDA end
 	end
 	if victima.tipo == "reina" and os.clock() - (victima.alerta or 0) > 12 then
@@ -264,7 +264,7 @@ local function morderTierra(u)
 		if u.jugador then avisar(u.colonia, "La araña cuida esta tierra: mátala primero", Color3.fromRGB(255, 180, 120), 4) end
 		return true
 	end
-	local rotos, abierto = Tierra.golpear(g, f.cava, u.raiz.Position)
+	local rotos, abierto = Tierra.golpear(g, if esTunel then Config.TIERRA_FLOJA.tunel.cava[u.forma] else f.cava, u.raiz.Position)
 	for n, r in rotos do
 		if n > 6 then break end
 		Rompio:FireAllClients(r[1], r[2])
@@ -761,7 +761,7 @@ local function elegirBlanco(u)
 	local B, ahora = Config.BOT, os.clock()
 	local mejor, mejorD, mejorP
 	for _, otra in unidades do
-		if otra.colonia == u.colonia or otra.tipo == "bicho" or otra.tipo == "estatua" or otra.lab ~= u.lab or otra.muerta or otra.hum.Health <= 0 or not otra.raiz.Parent then continue end
+		if otra.colonia == u.colonia or otra.tipo == "bicho" or otra.tipo == "tapon" or otra.lab ~= u.lab or otra.muerta or otra.hum.Health <= 0 or not otra.raiz.Parent then continue end
 		if otra == u.ignora and ahora < u.ignoraHasta then continue end
 		if (otra.raiz.Position - u.raiz.Position).Magnitude > B.ayuda + 20 then continue end
 		local desde, d = separacion(u, otra)

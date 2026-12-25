@@ -1,5 +1,5 @@
 # Junta el laboratorio con un Roblox de mentiras y una prueba, y la corre con Luau. Uso:
-#   LUAU=ruta/a/luau python herramientas/prueba-habilidades/correr.py especies   (o quijada, punteria)
+#   LUAU=ruta/a/luau python herramientas/prueba-habilidades/correr.py especies   (o quijada, punteria, sacrificio)
 import glob,os,subprocess,sys,tempfile
 AQUI=os.path.dirname(os.path.abspath(__file__))
 R=os.path.join(AQUI,'..','..','src','')
@@ -15,6 +15,8 @@ mod(R+"AnimacionesReina.lua","RSx","AnimacionesReina")
 mod(R+"CineReina.lua","RSx","CineReina")
 for n in ('Cuerpos','Moldes'): mod(R+n+'.lua','SSx',n)
 for n in ('Vestidor','Laboratorio'): mod(R+'lab/'+n+'.lua','SSx',n)
+out.append('do local m = nuevo("ModuleScript", "Tierra") m.Parent = SSx fuentes[m] = function() return TIERRA end end')
+mod(R+'Sacrificio.lua','SSx','Sacrificio')
 for p in sorted(glob.glob(R+'lab/especies/*.lua')): mod(p,'ESP',os.path.basename(p)[:-4])
 out.append('local function CARGAR_CLIENTE()\n'+open(R+'lab/LabCliente.lua',encoding='utf8').read()+'\nend')
 out.append(open(os.path.join(AQUI,'mundo.lua'),encoding='utf8').read())

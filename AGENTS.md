@@ -38,7 +38,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Crias.lua` | Script, ServerScriptService | Montones de huevos, larvas y capullos en la cría y junto a la reina (lista `MONTONES`) |
 | `mapas/` | ModuleScripts, ReplicatedStorage.Mapas | Un archivo por mapa distinto al clásico. Se escoge en Studio con las casillas de `ReplicatedStorage.ElegirMapa`; en el juego, con el botón MAPA; los servidores normales usan `Config.MAPA`. Ver [src/mapas/LEEME.md](src/mapas/LEEME.md) |
 | `ElegirHormiga.lua` | ModuleScript, ReplicatedStorage | Tarjetas para escoger especie; las usan `Equipo`, `Renacer` y `Final` |
-| `Sacrificio.lua` | ModuleScript, ServerScriptService | Cephalotes Supermajor: se hace piedra y tapa el túnel de la araña de su nido |
+| `Sacrificio.lua` | ModuleScript, ServerScriptService | Cephalotes Supermajor: se queda plantada y tapa el túnel de la araña de su nido |
 | `CambioMapa.lua` | Script, ServerScriptService | Botón MAPA: revisa que lo pida quien creó el juego y manda a todos a un servidor nuevo con ese mapa |
 | `SelectorMapa.lua` | LocalScript, StarterPlayerScripts | El botón MAPA, su menú y el letrero de cambio |
 | `lab/` | Ver [src/lab/LEEME.md](src/lab/LEEME.md) | Zona de pruebas de especies. Provisional. `Config.PRUEBAS.paraTodos`: `true` le sale a todos, `false` solo a quien creó el juego (o en Studio) |

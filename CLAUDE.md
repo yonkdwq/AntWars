@@ -40,7 +40,7 @@ Antes de programar lee [TRASPASO.md](TRASPASO.md) (estado, decisiones y pendient
 Necesitan Python y [Luau](https://github.com/luau-lang/luau/releases) (`luau` y `luau-compile`).
 
 - Compilar: `luau-compile --null src/Archivo.lua`
-- Habilidades: `python herramientas/prueba-habilidades/correr.py especies` (también `quijada` y `punteria`). Debe decir `mal 0`.
+- Habilidades: `python herramientas/prueba-habilidades/correr.py especies` (también `quijada`, `punteria` y `sacrificio`). Debe decir `mal 0`.
 - Mapas: ver `herramientas/prueba-mapa/correr.py`.
 
 ## Hablar con Chat (Codex)

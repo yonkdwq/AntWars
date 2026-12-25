@@ -253,3 +253,18 @@ Pedido por yona después de jugar: la legionaria tiene que marcar desde más lej
 
 Nuestro, tentativo: los 11 studs, los números de la tejedora y la forma de la madeja. Las bots tejedoras pegan igual de ancho (antes 1.4) y llegan igual de lejos, pero su tiro sigue a 85 porque apuntan solas. Distancia a la que las bots la usan: legionaria de 13 a 15, tejedora de 33 a 41.
 Sin simular el balance y sin probar en Studio.
+
+## Sacrificio sin estatua y cavar el túnel (24 dic, noche)
+Pedido por yona: la Cephalotes sacrificada se queda ahí plantada tapando, con sus colores (lo de estatua "era como un decir"), y ya no le crece la cabeza porque el modelo nuevo la tiene enorme. Se tarda mucho cavando; a la mitad pareja le pareció muy poco tiempo.
+
+- Tapón: el mismo cuerpo, del mismo tamaño, con el escudo cerrado hacia el túnel. Igual que antes: solo Supermajor, 170 de vida, uno por hormiguero, 2.5 s y regresa la mitad del ADN. Al romperla cae como cualquier hormiga.
+- El hueco entre las rocas mide unos 8 de ancho por 7 de alto. Ella tapa del 80 al 83 %; se ven rendijas en las esquinas y arriba, de menos de 1 stud (hasta 1.8 abajo en Río seco). Una pared invisible de 10 x 9 cierra lo demás y se quita cuando la matan.
+
+Nuestro, tentativo: en el túnel de la araña la Major quita 1.4 por mordida y la Supermajor 1.8 (antes 1 las dos). La tierra sigue en 130, y Obrera, Soldado y la salida del nido quedan igual. Segundos de una hormiga sola, sin contar lo que camina ni matar a la araña:
+
+| | Obrera | Soldado | Major | Supermajor |
+|---|---|---|---|---|
+| Antes | 34 | 49 | 92 | 129 |
+| Ahora | 34 | 49 | 66 | 71 |
+
+Sin probar en Studio.

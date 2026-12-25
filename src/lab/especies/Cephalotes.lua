@@ -344,7 +344,7 @@ return {
 				return if m.plato > 0 then SUELTA else ESPERA
 			end },
 		-- solo existe en la partida normal: el túnel está allá (ver Sacrificio.lua)
-		{ nombre = "Sacrificio", texto = "Solo Supermajor, dentro de tu hormiguero y junto a la salida del túnel de la araña. En 2.5 s le crece la cabeza hasta tapar el paso y se hace piedra para siempre. La estatua se puede romper. Te regresa la mitad del ADN que gastaste y vuelves a nacer con la hormiga que quieras.",
+		{ nombre = "Sacrificio", texto = "Solo Supermajor, dentro de tu hormiguero y junto a la salida del túnel de la araña. En 2.5 s se planta en el paso con el escudo cerrado y ahí se queda tapando. Las rivales la pueden romper a mordidas. Te regresa la mitad del ADN que gastaste y vuelves a nacer con la hormiga que quieras.",
 			desde = 4, soloPartida = true, espera = 3, ocupa = 3.5, repite = { estado = "plantada", texto = "CANCELAR" },
 			puede = function(A, u) return A.sacrificio.puede(u) end,
 			usar = function(A, u) return A.sacrificio.hacer(u) end },

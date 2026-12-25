@@ -1,17 +1,17 @@
 -- Sacrificio de la Cephalotes Supermajor. ModuleScript de ServerScriptService.
--- Se planta en el paso estrecho del túnel de la araña de su nido, le crece la cabeza hasta taparlo y se hace piedra.
--- La estatua es una unidad más (tipo "estatua"): nadie la controla, no se mueve y se rompe a mordidas.
-local TweenService = game:GetService("TweenService")
+-- Se planta en el paso estrecho del túnel de la araña de su nido, cierra el escudo y ahí se queda.
+-- El tapón es una unidad más (tipo "tapon"): nadie la controla, no se mueve y se rompe a mordidas.
 local Players = game:GetService("Players")
 local Config = require(game.ReplicatedStorage:WaitForChild("Config"))
 local Cuerpos = require(script.Parent.Cuerpos)
 local Tierra = require(script.Parent.Tierra)
+local Vestidor = require(script.Parent.Vestidor)
 local S = Config.SACRIFICIO
 local V = Vector3.new
 
 local Sacrificio = {}
 local P, A
-local tapones = {} -- [colonia] = la estatua que está puesta
+local tapones = {} -- [colonia] = la que está puesta
 
 local function avisar(colonia, texto, color)
 	for _, j in Players:GetPlayers() do
@@ -35,82 +35,54 @@ function Sacrificio.puede(u)
 	return motivo == nil
 end
 
-local CRECEN = { Cabeza = true, Disco = true, Grieta1 = true, Grieta2 = true, Grieta3 = true, MandibulaD = true, MandibulaI = true, AntenaD = true, AntenaI = true }
-local azar = Random.new()
-local function piedra() return Color3.fromRGB(150, 145, 136):Lerp(Color3.fromRGB(98, 93, 88), azar:NextNumber()) end
-
-local function copia(p, padre)
-	local q = Instance.new("Part")
-	q.Name, q.Anchored, q.CanCollide, q.CanQuery, q.CanTouch = "Piedra", true, false, false, false
-	q.TopSurface, q.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
-	q.Shape, q.Size, q.CFrame, q.Color, q.Material = p.Shape, p.Size, p.CFrame, p.Color, Enum.Material.SmoothPlastic
-	q.Parent = padre
-	return q
+-- dónde queda parada, viendo hacia el túnel. Metida, el escudo cerrado queda en la orilla de las rocas y el cuerpo atrás, en la despensa
+local function sitio(m, s, metida)
+	local p = m * V(0, 1.5 * s, if metida then -3.8 * s else -(4 * s + 3))
+	return CFrame.lookAt(p, p - m.LookVector)
 end
 
--- la planta frente al paso y le hace crecer la cabeza. Regresa las piezas nuevas, o nil si no terminó
-local function crecer(u, m, modelo)
+-- se planta en el hueco con el escudo cerrado. true si aguantó sin que la mataran ni cancelar
+local function plantar(u, m)
 	local s = A.escala(u)
-	local cabeza, cuerpo, plato = {}, {}, nil
-	-- la planta viendo hacia el túnel, a la distancia justa para que la cabeza llegue al hueco
-	local sitio = m * V(0, 1.5 * s, -(4 * s + 3))
 	u.raiz.Anchored = true
-	u.modelo:PivotTo(CFrame.lookAt(sitio, sitio - m.LookVector))
-	for _, p in u.modelo:GetChildren() do
-		local g = p:GetAttribute("Grupo")
-		if not g or p.Transparency >= 1 then continue end
-		if g == "Disco" and not plato then plato = p.CFrame end
-		if CRECEN[g] then
-			table.insert(cabeza, { p = p, alfa = p.Transparency, q = copia(p, modelo) })
-			p.Transparency = 1
-		else
-			table.insert(cuerpo, p)
-		end
-	end
-	-- el plato queda parado, tapando el hueco: su cara de arriba ve hacia el túnel
-	local hacia = -m.LookVector
-	local final = CFrame.fromMatrix(m * V(0, 4.8, -1.5), hacia:Cross(Vector3.yAxis), hacia, Vector3.yAxis)
-	local modo = TweenInfo.new(S.tarda, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
-	for _, x in cabeza do
-		local r = plato:ToObjectSpace(x.p.CFrame)
-		TweenService:Create(x.q, modo, { Size = x.p.Size * S.crece, CFrame = final * (r.Rotation + r.Position * S.crece), Color = piedra() }):Play()
-	end
-	A.sonido("cavar", u, 0.5)
+	u.modelo:PivotTo(sitio(m, s, true))
+	A.pose(u, "cerrar")
+	A.sonido("cavar", u, 0.7)
+	local cerrada = false
 	A.durante(u, S.tarda, 0.1, function(t)
 		if t < 0.4 then u.repetida = false end
+		if t >= 0.3 and not cerrada then
+			cerrada = true
+			A.pose(u, "puerta")
+		end
 		return u.repetida
 	end)
-	if u.repetida or not A.viva(u) or not A.tiene(u, "plantada") then
-		for _, x in cabeza do x.p.Transparency = x.alfa end
-		return false
-	end
-	for _, p in cuerpo do copia(p, modelo).Color = piedra() end
-	return true
+	return not u.repetida and A.viva(u) and A.tiene(u, "plantada")
 end
 
-local function estatua(u, m, modelo)
-	modelo.Name = "Estatua"
-	local base = Cuerpos.base("Estatua")
-	for _, h in modelo:GetChildren() do h.Parent = base end
-	modelo:Destroy()
-	base:SetAttribute("Escala", 3)
+-- la que se queda: el mismo cuerpo, con sus colores y su tamaño
+local function tapon(u, m)
+	local s = A.escala(u)
+	local base = Cuerpos.base("Tapon")
+	base:PivotTo(sitio(m, s, true))
+	Vestidor.vestir(base, u.especie, u.forma, s, Config.COLONIAS[u.colonia].color)
+	base:SetAttribute("Especie", u.especie.id)
 	base:SetAttribute("SinMarca", true)
-	local raiz = base.HumanoidRootPart
-	raiz.Anchored = true
-	raiz.CFrame = CFrame.lookAt(m * V(0, 4, -2), m * V(0, 4, 8))
-	-- lo que de verdad tapa: nadie pasa, ni las suyas
+	base.HumanoidRootPart.Anchored = true
+	-- entre el escudo y las rocas quedan rendijas: esta pared invisible, del tamaño del hueco, no deja pasar a nadie, ni a las suyas
 	local tapa = Instance.new("Part")
-	tapa.Name, tapa.Anchored, tapa.CanQuery, tapa.Transparency, tapa.Size, tapa.CFrame = "Tapa", true, false, 1, V(30, 40, 3), m * CFrame.new(0, 12, -2)
+	tapa.Name, tapa.Anchored, tapa.CanQuery, tapa.CastShadow, tapa.Transparency, tapa.Size, tapa.CFrame = "Tapa", true, false, false, 1, V(10, 9, 2), m * CFrame.new(0, 3.5, -2)
 	tapa.Parent = base
 	base.Parent = P.vivos
-	local e = P.registrar(base, { tipo = "estatua", colonia = u.colonia, nombre = "la estatua", valor = 0.5, fija = true })
+	local e = P.registrar(base, { tipo = "tapon", colonia = u.colonia, nombre = "la tortuga que tapaba", valor = 0.5, fija = true })
 	e.hum.MaxHealth, e.hum.Health = S.vida, S.vida
+	A.pose(e, "puerta")
 	tapones[u.colonia] = e
 	e.hum.Died:Once(function()
-		P.alMorir(e)
-		for _ = 1, 6 do P.Rompio:FireAllClients((m * CFrame.new(azar:NextNumber(-5, 5), azar:NextNumber(1, 8), azar:NextNumber(-6, 0))).Position, piedra()) end
-		base:Destroy()
-		avisar(e.colonia, "¡Rompieron la estatua! El túnel quedó abierto", Color3.fromRGB(255, 110, 80))
+		tapa:Destroy()
+		P.alMorir(e) -- cae como cualquier hormiga
+		game.Debris:AddItem(base, Config.CUERPO)
+		avisar(e.colonia, "¡Mataron a la tortuga que tapaba! El túnel quedó abierto", Color3.fromRGB(255, 110, 80))
 	end)
 end
 
@@ -118,29 +90,25 @@ function Sacrificio.hacer(u)
 	local m = Tierra.paso(u.colonia)
 	A.estado(u, "plantada", S.tarda + 1, 1, u)
 	A.ocupar(u, S.tarda + 1)
-	local modelo = Instance.new("Model")
-	modelo.Name = "Creciendo"
-	modelo.Parent = P.vivos
-	local si = crecer(u, m, modelo) and not puesto(u.colonia)
-	if not si then
-		modelo:Destroy()
+	if not plantar(u, m) or puesto(u.colonia) then
 		if A.viva(u) then
+			u.modelo:PivotTo(sitio(m, A.escala(u), false)) -- afuera del hueco: ahí no cabe suelta
 			u.raiz.Anchored = false
+			A.pose(u, "abrir")
 			A.quitar(u, "plantada")
 		end
 		return false
 	end
-	-- nadie la mató: su cuerpo desaparece y queda la estatua
+	-- nadie la mató: quien la jugaba la suelta y en su lugar queda el tapón
 	u.sacrificio, u.ultimo = true, nil
 	table.clear(u.golpes)
 	for _, p in u.modelo:GetDescendants() do
 		if p:IsA("BasePart") then p.Transparency = 1 end
 	end
-	A.fx("polvo", { pos = u.raiz.Position, n = 22, fuerza = 18, color = Color3.fromRGB(150, 145, 136) })
-	A.sonido("caida", m.Position + V(0, 4, 0), 0.5)
-	estatua(u, m, modelo)
-	avisar(u.colonia, ("%s se hizo piedra y tapó el túnel de tu nido"):format(u.nombre), Color3.fromRGB(190, 235, 180))
-	avisar(3 - u.colonia, "Taparon el túnel con una estatua: se rompe a mordidas", Color3.fromRGB(255, 190, 120))
+	A.sonido("caida", u, 0.6)
+	tapon(u, m)
+	avisar(u.colonia, ("%s se quedó tapando el túnel de tu nido"):format(u.nombre), Color3.fromRGB(190, 235, 180))
+	avisar(3 - u.colonia, "Una tortuga tapó el túnel: se rompe a mordidas", Color3.fromRGB(255, 190, 120))
 	u.hum.Health = 0
 	return nil
 end

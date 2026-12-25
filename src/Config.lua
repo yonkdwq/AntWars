@@ -134,8 +134,8 @@ Config.JUGABLES = {
 	{ id = "Carebara", corto = "Cargadora", hace = "Trae hermanitas en el lomo y las avienta a pelear. Desde Major, también aplana todo." },
 }
 Config.IGUALES = 3 -- cuántas de la misma especie caben por colonia. Las bots se quitan para dejarle lugar a una persona
--- sacrificio de la Cephalotes: queda hecha piedra tapando el túnel de la araña de su nido
-Config.SACRIFICIO = { tarda = 2.5, vida = 170, regreso = 0.5, cerca = 26, crece = 2.6 }
+-- sacrificio de la Cephalotes: se queda tapando el túnel de la araña de su nido
+Config.SACRIFICIO = { tarda = 2.5, vida = 170, regreso = 0.5, cerca = 26 }
 
 -- ADN que cuesta llegar a una forma desde obrera
 function Config.precio(forma)
@@ -318,11 +318,11 @@ Config.PULGON_TRONCO = P(0, -19.5, 0)
 Config.ESCARABAJOS = { solo(P(-2.5, 19.5, 0)), solo(P(2.5, 19.5, 0)) } -- montaña
 Config.ACORAZADOS = { solo(P(-3, -19.5, 0)), solo(P(3, -19.5, 0)) } -- tronco
 Config.ARANAS = { solo(P(0, 0, 5)) } -- cueva
--- Tierra que se rompe a mordidas (ver Tierra.lua). "vida" se gasta con el número "cava" de cada forma
+-- Tierra que se rompe a mordidas (ver Tierra.lua). "vida" se gasta con el número "cava" de cada forma; el túnel trae el suyo
 Config.TIERRA_FLOJA = {
 	-- "largo": studs de relleno a lo largo; "medio", "abajo" y "arriba": hasta dónde se busca hueco; "maximo": a los tantos segundos se abre sola
 	salida = { donde = 0.62, largo = 35, lado = 5, medio = 20, abajo = 24, arriba = 36, loma = true, vida = 340, porJugadora = 41, maximo = 60 },
-	tunel = { camino = { P(-6.4, 5.7), P(-14, 9.5), P(-24, 10), P(-28.4, 8.9) }, lado = 6, medio = 12, abajo = 12, arriba = 14, vida = 130, estrecho = P(-25.5, 9.9), sale = P(-29.5, 8.6) },
+	tunel = { camino = { P(-6.4, 5.7), P(-14, 9.5), P(-24, 10), P(-28.4, 8.9) }, lado = 6, medio = 12, abajo = 12, arriba = 14, vida = 130, cava = { 2, 1.5, 1.4, 1.8 }, estrecho = P(-25.5, 9.9), sale = P(-29.5, 8.6) },
 }
 Config.LUCES_NEUTRALES = { P(-4.5, 3, 5), P(2, 5.5, 5), P(-7, 17, 0) }Config.RADIO_PASTO = 15 -- studs desde el centro de cada mata donde una hormiga queda escondida
 -- por donde caminan los bots, y donde el tutorial pone las luces guía (el tercer número es la capa)
@@ -402,6 +402,10 @@ end
 
 -- punto del cuerpo más cercano a "desde". La reina es larga: cuenta también su abdomen
 function Config.puntoCercano(raiz, tipo, escala, desde)
+	if tipo == "tapon" then -- la tortuga que tapa el túnel: por enfrente se le muerde el escudo, que queda lejos de su centro
+		local frente = raiz.CFrame.LookVector
+		return raiz.Position + frente * math.clamp((desde - raiz.Position):Dot(frente), 0, 3.3 * escala)
+	end
 	if tipo ~= "reina" then return raiz.Position end
 	local atras = -raiz.CFrame.LookVector
 	return raiz.Position + atras * math.clamp((desde - raiz.Position):Dot(atras), 0, 5.5 * escala)
