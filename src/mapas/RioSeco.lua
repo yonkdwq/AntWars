@@ -177,9 +177,10 @@ return function(Config, P)
 		FRENTE_NIDO = P(-20.5, 0),
 		TIERRA_NIDO = { Color3.fromHex("6C6054"), Color3.fromHex("85786A") }, -- la tierra del hormiguero por dentro: pared y piso
 		CUEVA = { -- Un río subterráneo en S. Ya casi no trae agua: una capita que solo se ve, no frena. En medio vive la araña; por la orilla se rodea
-			estilo = "poza", salas = { { 0, 0, 5, 3.9, alto = 3.5 }, { 0, 0, 5.8, 5, alto = 2.9 } },
-			galerias = { { { -10.5, -4.6 }, { -7, -4 }, { -3.4, -2 }, { 0, 0 }, radio = 3, alto = 2.9 }, { { -1, 6.7 }, { -4, 4.4 }, { -7.4, 1.6 }, { -9.4, -3 }, radio = 2.4, alto = 2.9 }, { { -1, 6.9 }, { 3, 5.6 }, { 5.6, 3.4 }, radio = 2.5, alto = 2.9 } },
-			poza = { puntos = { { -10.5, -4.8 }, { -7, -4.2 }, { -3.4, -1.9 }, { 0, 0 } }, medio = 1.2, capa = true },
+			estilo = "poza",
+			salas = { { 0, 0, 5, 4.2, alto = 3.5 } },
+			galerias = { { { -11.6, -5.6 }, { -7.4, -4.4 }, { -3.4, -2 }, { 0, 0 }, radio = 3, alto = 2.9 }, { { -1, 6.7 }, { -4, 4.4 }, { -7.4, 1.6 }, { -10.4, -3 }, radio = 2.2, alto = 2.9 }, { { -1, 6.9 }, { 3, 5.8 }, { 5.6, 3.4 }, radio = 2.3, alto = 2.9 } },
+			poza = { puntos = { { -11.6, -5.8 }, { -7.4, -4.6 }, { -3.4, -1.9 }, { 0, 0 } }, medio = 1.2, capa = true },
 			pared = Color3.fromRGB(89, 96, 95), piso = Color3.fromRGB(106, 107, 96),
 		},
 		RAMPA_CUEVA = { a = P(-2, 6.9, 6), b = P(-12.6, 8, 0), medio = 2, alto = 3.8, hondo = 3, loma = 1.6 },

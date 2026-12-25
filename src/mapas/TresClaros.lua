@@ -108,13 +108,13 @@ return function(Config, P)
 		TIERRA_NIDO = { Color3.fromHex("624A30"), Color3.fromHex("74603C") }, -- la tierra del hormiguero por dentro: pared y piso
 		CUEVA = { -- Tres cuartos en fila, como los tres claros de arriba. La araña vive en el de en medio; por las orillas se le da la vuelta
 			estilo = "raices",
-			salas = { { 0, 0, 4.8, 4.6 }, { -10, -0.6, 4.3, 4.6 } },
-			galerias = { { { 0, 0 }, { -10, -0.6 }, radio = 2.8, alto = 4 }, { { -1, -7 }, { -3.4, -4.7 }, { -6.2, -3.4 }, { -9, -2 }, radio = 2.3, alto = 3.8 }, { { -0.6, -7.4 }, { 5, -6.8 }, { 8.6, -4.6 }, { 10, -1 }, radio = 2.3, alto = 3.8 } },
+			salas = { { 0, 0, 4.6, 4.4 }, { -11.2, -0.8, 4.4, 4.8 } },
+			galerias = { { { 0, 0 }, { -11.2, -0.8 }, radio = 2.3, alto = 4 }, { { -1, -7 }, { -3.4, -4.7 }, { -6.2, -3.4 }, { -9, -2 }, radio = 2.1, alto = 3.8 }, { { -0.6, -7.4 }, { 5, -7.4 }, { 9.4, -5.2 }, { 11.2, -1 }, radio = 2.2, alto = 3.8 } },
 			pared = Color3.fromRGB(80, 57, 45), piso = Color3.fromRGB(84, 72, 50),
 		},
 		RAMPA_CUEVA = { a = P(-2, -6.9, 6), b = P(-12.6, -8, 0), medio = 2, alto = 3.8, hondo = 3, loma = 1.9 }, -- loma baja: no tapa el centro
 		TUNELES_MAPA = { { P(-5, 5, 4.8), P(-14, 9.5, 4.8), P(-29.7, 10, 4.8), P(-35.2, 8.6, 4.8), radio = 1.5 } },
-		TIERRA_TUNEL = { camino = { P(-9.7, 7.3), P(-14, 9.5), P(-29.7, 10), P(-34.1, 8.9) }, estrecho = P(-31.2, 9.9), sale = P(-35.2, 8.6) },
+		TIERRA_TUNEL = { camino = { P(-10.5, 7.8), P(-14, 9.5), P(-29.7, 10), P(-34.1, 8.9) }, estrecho = P(-31.2, 9.9), sale = P(-35.2, 8.6) },
 		ENTRADAS = { cueva, solo(entrada(-6, -17, 1, 0)), solo(entrada(6, -17, -1, 0)) },
 		VEREDAS = { { P(-20.5, -4), P(-14.5, -8), cueva = true } },
 		DESVIOS = { cueva = Color3.fromRGB(90, 225, 205), montana = Color3.fromRGB(165, 140, 240), tronco = Color3.fromRGB(190, 235, 80) }, -- sin naranja: es del rival

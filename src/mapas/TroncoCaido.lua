@@ -226,12 +226,12 @@ return function(Config, P)
 		TIERRA_NIDO = { Color3.fromHex("744A32"), Color3.fromHex("86603E") }, -- la tierra del hormiguero por dentro: pared y piso
 		CUEVA = { -- Por dentro de un tronco enterrado: un tubo derecho. Por fuera corren galerías de escarabajo que le dan la vuelta
 			estilo = "madera",
-			galerias = { { { -11.4, -3.27 }, { 0, 0 }, radio = 4, alto = 4.4 }, { { -2.4, -6.4 }, { -1.2, -2.6 }, radio = 2.6 }, { { -1, -7 }, { 5.4, -6.6 }, { 10.4, -3.4 }, { 11, 1.6 }, radio = 2.3, alto = 3.2 } },
+			galerias = { { { -12, -3.44 }, { 0, 0 }, radio = 3.6, alto = 4.4 }, { { -2.4, -6.4 }, { -1.2, -2.6 }, radio = 2.5 }, { { -1, -7 }, { 5.4, -7.6 }, { 11, -4.8 }, { 12, 1.6 }, radio = 2.2, alto = 3.2 } },
 			pared = Color3.fromRGB(106, 74, 49), piso = Color3.fromRGB(123, 90, 60),
 		},
 		RAMPA_CUEVA = { a = P(-3, -5.8, 6), b = P(-12.8, -7.6, 0), medio = 2, alto = 3.8, hondo = 3, loma = 1.9 }, -- loma baja: no tapa el centro
 		TUNELES_MAPA = { { P(-5, 5, 4.8), P(-14, 9.5, 4.8), P(-29.7, 10, 4.8), P(-35.2, 8.6, 4.8), radio = 1.5 } }, -- el secreto de la araña a la despensa
-		TIERRA_TUNEL = { camino = { P(-9.7, 7.3), P(-14, 9.5), P(-29.7, 10), P(-34.1, 8.9) }, estrecho = P(-31.2, 9.9), sale = P(-35.2, 8.6) },
+		TIERRA_TUNEL = { camino = { P(-10.9, 8.0), P(-14, 9.5), P(-29.7, 10), P(-34.1, 8.9) }, estrecho = P(-31.2, 9.9), sale = P(-35.2, 8.6) },
 		VEREDAS = { { P(-19, -9.8), P(-13.8, -7.8), cueva = true } },
 		ENTRADAS = { (function()
 			local q, w = P(-12.5, -7.6), P(-2.7, -5.8)

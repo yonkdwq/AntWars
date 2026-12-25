@@ -51,16 +51,16 @@ return function(Config, P)
 		},
 		FRENTE_NIDO = P(-20.5, 0),
 		TIERRA_NIDO = { Color3.fromHex("A06E3E"), Color3.fromHex("B4864E"), Enum.Material.Sand }, -- la tierra del hormiguero por dentro: pared y piso
-		CUEVA = { -- Una grieta alta en zigzag, con un cuarto de cristales en cada punta
+		CUEVA = { -- Una grieta alta en zigzag, ancha para pelear, con un cuarto de cristales en cada punta
 			estilo = "cristales",
-			salas = { { -11, -2, 4, 4 }, { 0, 0, 4.4, 4.4, alto = 4.6 } },
-			galerias = { { { -11, -2 }, { -6.2, 3.4 }, { 0, 0 }, radio = 3, alto = 4.6 }, { { -0.8, -6.8 }, { -2.2, -5 }, { -5, -3.3 }, { -8, -2.6 }, { -11, -2 }, radio = 2.4, alto = 3.8 }, { { -1, -7.2 }, { 4, -6.4 }, { 6.2, -3.4 }, radio = 2.4, alto = 3.8 }, { { -6.4, 5.4 }, { -6.2, 3.4 }, radio = 2.2 }, { { -3, 4.6 }, { 0, 5.4 }, radio = 1.8, alto = 4.2 } },
-			pilares = { { -4.7, -1, 0.7 } },
+			salas = { { -12.4, -2.4, 4, 4 }, { 0, 0, 3.6, 3.6, alto = 4.6 } },
+			galerias = { { { -12.4, -2.4 }, { -6.8, 4.6 }, { 0, 0 }, radio = 2.5, alto = 4.6 }, { { -3.4, 5.6 }, { 0, 6 }, radio = 1.8, alto = 4 }, { { -0.8, -6.8 }, { -2.2, -5 }, { -5, -3.4 }, { -8, -2.8 }, { -12, -2.4 }, radio = 2.3, alto = 3.8 }, { { -1, -7.2 }, { 4.2, -7.4 }, { 6.8, -4.6 }, radio = 2.1, alto = 3.8 } },
+			pilares = { { -6.6, 0.4, 0.45, -5, -0.4 } },
 			pared = Color3.fromRGB(185, 132, 80), piso = Color3.fromRGB(208, 164, 104),
 		},
 		RAMPA_CUEVA = { a = P(-2, -6.9, 6), b = P(-12.6, -8, 0), medio = 2, alto = 3.8, hondo = 3, loma = 1.6 },
 		TUNELES_MAPA = { { P(-5, 5, 4.8), P(-14, 9.5, 4.8), P(-29.7, 10, 4.8), P(-35.2, 8.6, 4.8), radio = 1.5 } },
-		TIERRA_TUNEL = { camino = { P(-8.8, 6.9), P(-14, 9.5), P(-29.7, 10), P(-34.1, 8.9) }, estrecho = P(-31.2, 9.9), sale = P(-35.2, 8.6) },
+		TIERRA_TUNEL = { camino = { P(-8.9, 6.9), P(-14, 9.5), P(-29.7, 10), P(-34.1, 8.9) }, estrecho = P(-31.2, 9.9), sale = P(-35.2, 8.6) },
 		ENTRADAS = { entrada(-12.3, -8, 10, 1, { cueva = true, tam = 0.55 }) },
 		VEREDAS = { { P(-20.5, -4), P(-14.5, -8), cueva = true } },
 		DESVIOS = { cueva = Color3.fromRGB(90, 225, 205), montana = Color3.fromRGB(165, 140, 240), tronco = Color3.fromRGB(190, 235, 80) },

@@ -61,10 +61,10 @@ return function(Config, P)
 		CAMINOS = CAMINOS,
 		FRENTE_NIDO = P(-20.5, 0),
 		TIERRA_NIDO = { Color3.fromHex("6A4A2C"), Color3.fromHex("82663C") }, -- la tierra del hormiguero por dentro: pared y piso
-		CUEVA = { -- Debajo del tocón: un cuarto redondo y amplio con una raíz gruesa de cada lado, que sirve para cubrirse de la araña
+		CUEVA = { -- Debajo del tocón: cuatro raíces bajan como muros y parten la orilla en gajos. En medio y alrededor queda amplio
 			estilo = "micelio",
 			salas = { { 0, 0, 10.2, 8.8 } },
-			pilares = { { -4.3, 0.8, 0.5, -5, 1.1 } },
+			pilares = { { -4.4, -0.3, 0.4, -5.7, -0.5 }, { -3, 3.2, 0.4, -3.9, 4.2 } },
 			pared = Color3.fromRGB(104, 76, 56), piso = Color3.fromRGB(122, 92, 66),
 		},
 		RAMPA_CUEVA = { a = P(-2, -6.9, 6), b = P(-12.6, -8, 0), medio = 2, alto = 3.8, hondo = 3, loma = 1.6 },
@@ -74,7 +74,7 @@ return function(Config, P)
 		VEREDAS = { { P(-20.5, -4), P(-14.5, -8), cueva = true } },
 		DESVIOS = { cueva = Color3.fromRGB(90, 225, 205), montana = Color3.fromRGB(165, 140, 240), tronco = Color3.fromRGB(190, 235, 80) },
 		PLANOS = { P(-20.5, 0, 5), P(-14, -8.1, 3) },
-		LUCES_NEUTRALES = { P(-7.2, -0.8, 5), P(3.2, -7.6, 5) },
+		LUCES_NEUTRALES = { P(-9, 1, 5), P(3.2, -7.6, 5) },
 		PIEZAS = { (function()
 			local q = P(-20.4, -15.4)
 			return { "PastoAlto", q[1], q[2], 0, tam = 0.8 }

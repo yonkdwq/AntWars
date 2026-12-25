@@ -672,7 +672,7 @@ function ESTILOS.micelio()
 	end
 	-- las raíces del tocón bajan por el lomo de cada muro y se meten al piso en la punta
 	local tonos = { RAIZ, RAIZ2, RAIZ3 }
-	for n, q in { { -4.3, 0.8, -5, 1.1 } } do
+	for n, q in { { -4.4, -0.3, -5.7, -0.5 }, { -3, 3.2, -3.9, 4.2 } } do
 		local du, dv = q[3] - q[1], q[4] - q[2]
 		raiz({ { q[1] - du * 0.9, q[2] - dv * 0.9, -13.5 }, { q[1] - du * 0.15, q[2] - dv * 0.15, -18 }, { q[1] - du * 0.12, q[2] - dv * 0.12, -28 }, { q[1] - du * 0.3, q[2] - dv * 0.3, -37.5 } }, 4.2, 2.6, n, tonos)
 		raiz({ { q[3] - du * 0.2, q[4] - dv * 0.2, -15 }, { q[3] + du * 0.12, q[4] + dv * 0.12, -21 }, { q[3] + du * 0.18, q[4] + dv * 0.18, -30 }, { q[3] + du * 0.45, q[4] + dv * 0.45, -38 } }, 3, 1.8, n + 3, tonos)
@@ -692,7 +692,7 @@ function ESTILOS.micelio()
 		end)
 	end
 	-- hongos pálidos que alumbran por debajo: uno grande y uno chico
-	for n, q in { { -9, 0.4, 8 }, { 4.6, -6, 5.5 } } do
+	for n, q in { { -9.2, -1.6, 8 }, { 4.6, -6, 5.5 } } do
 		enPiso("Hongos", q[1], q[2], function(pon, r)
 			for i = 0, 1 do
 				local h = q[3] * (1 - i * 0.48)
