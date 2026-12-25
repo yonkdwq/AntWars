@@ -100,9 +100,46 @@ local function capullo(pon, r)
 	end
 	for l = -1, 1, 2 do pon(V(0.3, 0.3, 1.9), C(l * 1.1, -largo - 2.4, -1) * A(0.5, l * 0.5, 0), hex(0x4A3428)) end -- se le salen las patas
 end
+-- Una obrera inmóvil de cada colonia, parcialmente envuelta en la seda de la pared.
+local function presa(pon, lado, t)
+	local base = C(0, -5.45 * t, 1.11) * A(0, 0, lado * 0.47)
+	local cuerpo = if lado == 1 then hex(0x78352D) else hex(0x423C50)
+	local oscuro = hex(0x291F26)
+	local function pieza(x, y, z, ancho, alto, fondo, giro, color)
+		pon(V(ancho, alto, fondo), base * C(x, y, z) * A(0, 0, giro), color)
+	end
+	pieza(0, 1.5, 0, 1.48, 1.66, 1.24, 0, oscuro)
+	pieza(0, 2.31, 0, 1.04, 0.36, 0.92, 0, oscuro)
+	pieza(0, 0.5, 0, 0.46, 0.67, 0.44, 0, cuerpo)
+	pieza(0, -0.25, 0, 0.93, 1.22, 0.85, 0, cuerpo)
+	pieza(0.1, -1.47, 0, 1.27, 1.3, 1.1, 0.13, cuerpo)
+	for s = -1, 1, 2 do
+		pieza(0.1 + s * 0.46, -1.51, 0.55, 0.24, 0.27, 0.15, 0, oscuro)
+		pieza(0.1 + s * 0.28, -2.19, 0.07, 0.21, 0.45, 0.23, -s * 0.25, oscuro)
+		pieza(0.1 + s * 0.85, -2, 0.26, 1.1, 0.11, 0.11, -s * 0.51, oscuro)
+		pieza(0.1 + s * 1.48, -2.55, 0.26, 0.12, 0.78, 0.12, s * 0.4, oscuro)
+		for j = -1, 1 do
+			local y = -0.23 + j * 0.53
+			local x = 0.8 + j * 0.12
+			pieza(s * x, y, 0.18, 1.05, 0.16, 0.18, s * j * 0.34, oscuro)
+			pieza(s * (x + 0.33), y + j * 0.17 - 0.19, 0.23, 0.15, 0.58, 0.15, -s * 0.7, oscuro)
+		end
+	end
+	pieza(0, 1.71, 0, 1.61, 0.46, 1.36, -0.12, SEDA2)
+	pieza(0, 0.08, 0, 1.33, 0.43, 1.01, 0.21, SEDA)
+	pieza(0, 0.65, 0.72, 3.85, 0.14, 0.11, -0.51, SEDA)
+	pieza(0, -0.45, 0.64, 3.48, 0.13, 0.1, 0.34, SEDA2)
+	-- Los cabos vuelven hasta la pared detrás de la red.
+	for s = -1, 1, 2 do
+		pieza(s * 1.64, 0.65 - s * 0.92, -0.23, 0.14, 0.14, 2, 0, SEDA)
+		pieza(s * 1.6, -0.45 + s * 0.57, -0.26, 0.13, 0.13, 1.9, 0, SEDA2)
+	end
+end
+
 -- telaraña de rincón, hecha de tiras
-local function tela(pon, r)
+local function tela(pon, r, lado)
 	local t = r:NextNumber(0.9, 1.25)
+	if lado then presa(pon, lado, t) end
 	for n = -2, 2 do pon(V(0.2, 8.5 * t, 0.2), A(0, 0, n * 0.36) * C(0, -4.2 * t, 0.6), SEDA, { alfa = 0.15 }) end
 	for f = 1, 3 do
 		for n = -2, 1 do pon(V(2.3 * f * 0.42 * t, 0.18, 0.18), A(0, 0, (n + 0.5) * 0.36) * C(0, -2.4 * f * t, 0.62), SEDA2, { alfa = 0.15 }) end
@@ -584,7 +621,13 @@ function Cuevas.vestir(padre, solidas)
 	rayo.FilterDescendantsInstances = { solidas, workspace.Terrain }
 	local ok = ESTILOS[Config.CUEVA.estilo]()
 	for n, q in ok.capullos do enTecho("Capullo", q[1], q[2], capullo, n) end
-	for n, g in ok.telas do enPared("Tela", g, 17, tela, n) end
+	local cantidad = 0
+	for n, g in ok.telas do
+		enPared("Tela", g, 17, function(pon, r)
+			cantidad += 1
+			tela(pon, r, if cantidad == 1 then 1 elseif cantidad == 2 then -1 else nil)
+		end, n)
+	end
 end
 
 return Cuevas
