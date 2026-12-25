@@ -50,7 +50,7 @@ local function ayuda(gui, tactil)
 	end
 	linea("Ganas al matar a la reina enemiga", true)
 	linea("Formas de juntar ADN", true)
-	linea("•  Muerde pulgones y escarabajos\n•  Pelea: cada golpe suma, aunque otro remate\n•  Defiende: matar cerca de tu reina da extra\n•  Daña a la reina enemiga")
+	linea("•  Muerde pulgones y " .. (if Config.TERMITAS then "termitas" else "escarabajos") .. "\n•  Pelea: cada golpe suma, aunque otro remate\n•  Defiende: matar cerca de tu reina da extra\n•  Daña a la reina enemiga")
 	linea("Tu hormiga", true)
 	linea("•  Al evolucionar ganas la habilidad de tu especie\n•  Al morir puedes cambiar de especie\n•  Caben 3 iguales por colonia")
 	linea("Trucos", true)

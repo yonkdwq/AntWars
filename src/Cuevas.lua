@@ -853,6 +853,65 @@ function ESTILOS.limo()
 	return { capullos = { { -5.6, -3.4 }, { 3.6, 0.6 } }, telas = { 163, 204 } }
 end
 
+-- Sabana: la parte de abajo del termitero. Jardines de hongo como panal, que es lo que cultivan las termitas, y galerías en la pared.
+-- Todo pegado a las orillas y nada choca. Ligera: menos de 350 piezas (con capullos y telas) y 6 luces
+function ESTILOS.termitas()
+	local PANAL, PANAL2, PANAL3 = hex(0xC9A874), hex(0xB48F5C), hex(0xDCC294)
+	local BLANCO, BLANCO2, LUZ = hex(0xF6F1E2), hex(0xE2D9C0), hex(0xF3E3A8)
+	local BARRO, BARRO2, BARRO3, HOYO = hex(0xA06A4E), hex(0x8A5842), hex(0xB88062), hex(0x2A1A15)
+	-- jardín: pisos de panal corridos, con hoyitos entre uno y otro y bolitas de hongo que alumbran
+	local function jardin(t, luz)
+		return function(pon, r)
+			for i = 0, 3 do
+				local a, y = (7.4 - i * 1.4) * t, (0.5 + i * 1.75) * t
+				local cf = C(r:NextNumber(-0.4, 0.4) * t, y, r:NextNumber(-0.3, 0.3) * t) * A(0, i * 0.55, 0)
+				pon(V(a, 1.3 * t, a * 0.72), cf, if i % 2 == 0 then PANAL else PANAL2)
+				pon(V(a * 0.72, 1.2 * t, a), cf, if i % 2 == 0 then PANAL2 else PANAL)
+				pon(V(a * 0.62, 0.7 * t, a * 0.62), cf * C(0, 0.95 * t, 0), HOYO)
+			end
+			for i = 1, 7 do
+				local g, piso = i * 2.4, i % 3
+				local d, b = (3.3 - piso * 0.75) * t, r:NextNumber(0.75, 1.15) * t
+				pon(V(b, b, b), C(math.cos(g) * d, (1.4 + piso * 1.75) * t, math.sin(g) * d) * A(0, g, 0), if i % 2 == 0 then BLANCO else BLANCO2, if i % 3 == 0 then { brilla = true } else nil)
+			end
+			pon(V(1.7, 1.5, 1.7) * t, C(0, 7.3 * t, 0) * A(0, 0.5, 0), LUZ, { brilla = true, luz = if luz then LUZ else nil, alcance = 38, fuerza = 1 })
+			pon(V(2.7, 0.8, 2.7) * t, C(0, 8.2 * t, 0) * A(0, 0.3, 0), PANAL3)
+		end
+	end
+	-- { u, v, tamaño, luz }
+	for n, q in { { -8.7, 0.6, 1.15, true }, { -7.2, -3.6, 0.95, true }, { -6.6, 3.1, 0.8, true }, { 2, -5.7, 0.7 } } do
+		enPiso("Jardin", q[1], q[2], jardin(q[3], q[4]), n)
+	end
+	-- galerías: tubos de barro que suben por la pared, con su boca negra
+	for n, q in { { 186, 5 }, { 216, 4 }, { 106, 4 }, { 150, 3 } } do
+		enPared("Galeria", q[1], 2, function(pon, r)
+			local x = 0
+			for i = 0, q[2] do
+				local y = i * 2.7
+				pon(V(2.6, 3, 2), C(x, y, 0) * A(0, 0, r:NextNumber(-0.2, 0.2)), if i % 2 == 0 then BARRO else BARRO3)
+				x += r:NextNumber(-0.9, 0.9)
+			end
+			local y = (q[2] + 1) * 2.7
+			pon(V(4.6, 4.2, 1.8), C(x, y, 0), BARRO2)
+			pon(V(2.4, 2.2, 0.5), C(x, y, -0.8), HOYO)
+		end, n)
+	end
+	-- arcos de barro en el techo, como costillas del termitero
+	for n, q in { { -4.6, -0.8 }, { -6.8, 1.6 }, { 1.4, -3.8 } } do
+		enTecho("Colmillo", q[1], q[2], function(pon) punta(pon, 0, 0, 6 + n, 2.8, -1, { BARRO, BARRO3, BARRO2 }) end, n)
+	end
+	-- montoncitos de huevos, alargados y pálidos
+	for n, q in { { -5.2, -4.4 }, { -3.4, 4.2 } } do
+		enPiso("Huevos", q[1], q[2], function(pon, r)
+			for i = 1, 8 do
+				local g, d = i * 2.4, if i < 6 then 1.6 else 0.6
+				pon(V(0.9, 0.85, 1.7), C(math.cos(g) * d, if i < 6 then 0.35 else 1, math.sin(g) * d) * A(0, r:NextNumber(0, 3), 0), if i % 2 == 0 then BLANCO else BLANCO2)
+			end
+		end, n)
+	end
+	return { capullos = { { -5.8, -2.2 }, { 3.6, 0.6 } }, telas = { 34, 166 } }
+end
+
 function Cuevas.vestir(padre, solidas)
 	mapa = Instance.new("Folder")
 	mapa.Name, solidos = "Cueva", solidas

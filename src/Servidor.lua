@@ -732,13 +732,26 @@ local function ajustarBots()
 end
 
 -- casa = punto donde vive: ahí nace, ahí pasea y ahí regresa. otraCasa = dónde vuelve a nacer (opcional)
-local function crearBicho(r, clase, casa, otraCasa)
+-- Config.NACEN: si el mapa la trae y va "camina", nace en uno de esos puntos y de ahí camina a su casa (las termitas del termitero)
+local ultimaSalida = 0
+local function crearBicho(r, clase, casa, otraCasa, camina)
 	if r ~= ronda then return end
+	if camina then -- de una en una, para que dos no nazcan encimadas en la misma boca
+		local turno = math.max(os.clock(), ultimaSalida + 2)
+		ultimaSalida = turno
+		if turno > os.clock() then task.wait(turno - os.clock()) end
+		if r ~= ronda then return end
+	end
 	local b = Config.BICHOS[clase]
-	local u = crearNPC("Bicho", "bicho", 1, b.escala, b.color, casa + Vector3.new(0, 3, 0),
+	local nace, sale
+	if camina then
+		local p = Config.NACEN[rng:NextInteger(1, #Config.NACEN)]
+		nace, sale = Mundo.piso(1, p[1], p[2], p[3]), Mundo.piso(1, p.sale[1], p.sale[2], p.sale[3])
+	end
+	local u = crearNPC("Bicho", "bicho", 1, b.escala, b.color, (nace or casa) + Vector3.new(0, 3, 0),
 		{ tipo = "bicho", colonia = 0, nombre = b.nombre, valor = b.valor, clase = clase, molde = b.molde, tinte = b.tinte })
 	u.raiz:SetNetworkOwner(nil)
-	u.casa = casa
+	u.casa, u.nace, u.sale, u.nacio = casa, nace, sale, os.clock()
 	u.dano = b.dano
 	u.f.velocidad = b.velocidad
 	u.hum.WalkSpeed = b.velocidad
@@ -750,21 +763,24 @@ local function crearBicho(r, clase, casa, otraCasa)
 		u.modelo:Destroy()
 		if b.unica then return end
 		task.wait(12)
-		crearBicho(r, clase, if otraCasa then otraCasa(casa) else casa, otraCasa)
+		crearBicho(r, clase, if otraCasa then otraCasa(casa) else casa, otraCasa, camina)
 	end)
 end
 
 local function poblar()
 	aranaViva = #Config.ARANAS > 0
-	for clase, lista in { escarabajo = Config.ESCARABAJOS, acorazado = Config.ACORAZADOS, arana = Config.ARANAS } do
+	for clase, lista in { escarabajo = Config.ESCARABAJOS, acorazado = Config.ACORAZADOS, arana = Config.ARANAS, termita = Config.TERMITAS, termitaSoldado = Config.TERMITAS_SOLDADO } do
 		for _, p in lista do
-			for c = 1, if p.solo then 1 else 2 do task.spawn(crearBicho, ronda, clase, Mundo.piso(c, p[1], p[2], p[3])) end
+			for c = 1, if p.solo then 1 else 2 do task.spawn(crearBicho, ronda, clase, Mundo.piso(c, p[1], p[2], p[3]), nil, clase == "termita" or clase == "termitaSoldado") end
 		end
 	end
 	-- pulgones: cada mitad del mapa tiene los suyos, en lugares al azar que no se repiten
 	for c = 1, 2 do
 		local libres = {}
-		for _, p in Config.PULGONES do table.insert(libres, Mundo.piso(c, p[1], p[2], p[3])) end
+		for _, p in Config.PULGONES do
+			local q = c == 2 and p.gemela or p -- "gemela": el punto que le toca a la otra colonia si no es el mismo girado
+			table.insert(libres, Mundo.piso(c, q[1], q[2], q[3]))
+		end
 		local function otra(vieja)
 			local nueva = table.remove(libres, rng:NextInteger(1, #libres))
 			if vieja then table.insert(libres, vieja) end
@@ -945,7 +961,7 @@ end
 local function presaCerca(u)
 	local mejor, menor = nil, Config.BOT.presa
 	for _, otra in unidades do
-		if otra.tipo ~= "bicho" or otra.muerta or not otra.raiz.Parent or (otra.clase ~= "pulgon" and not (otra.clase == "escarabajo" and u.forma >= 2)) then continue end
+		if otra.tipo ~= "bicho" or otra.muerta or not otra.raiz.Parent or (otra.clase ~= "pulgon" and not ((otra.clase == "escarabajo" or otra.clase == "termita") and u.forma >= 2)) then continue end
 		if otra == u.ignora and os.clock() < u.ignoraHasta then continue end
 		local d = otra.raiz.Position - u.raiz.Position
 		if d.Magnitude < menor and math.abs(d.Y) < 12 and despejado(u.raiz.Position, d) then mejor, menor = otra, d.Magnitude end
@@ -1185,13 +1201,25 @@ local function intrusa(u)
 end
 
 local function pensarBicho(u)
+	if u.sale then -- acaba de nacer: primero sale derecho de la boca
+		if plano(u.sale - u.raiz.Position).Magnitude > 3 and os.clock() - u.nacio < 5 then u.hum:MoveTo(u.sale) return end
+		u.nace, u.sale = u.sale, nil
+	end
 	local agresor, b = u.ultimo, Config.BICHOS[u.clase]
 	local zona, alcance = b.persigue or Config.ZONA_PERSIGUE, b.alcance or 6
-	local lejos = plano(u.raiz.Position - u.casa).Magnitude
+	local deCasa = plano(u.raiz.Position - u.casa).Magnitude
+	-- mientras va del termitero a su casa, su zona es todo ese camino: si la muerden a medias, se defiende
+	if u.nace and deCasa < Config.ZONA_PASEO then u.nace = nil end
+	local function deZona(p)
+		if not u.nace then return plano(p - u.casa).Magnitude end
+		local ab = plano(u.casa - u.nace)
+		return plano(p - u.nace - ab * math.clamp(plano(p - u.nace):Dot(ab) / math.max(ab:Dot(ab), 1), 0, 1)).Magnitude
+	end
+	local lejos = deZona(u.raiz.Position)
 	-- sigue a quien lo mordió desde la última vez que se calmó, o a quien se acercó; y no sale de su zona
 	if u.dano and not (agresor and not agresor.muerta and agresor.raiz.Parent and (u.golpes[agresor] or 0) > (u.calma or 0)) then agresor = intrusa(u) end
 	if agresor and u.dano then
-		if lejos < zona and plano(agresor.raiz.Position - u.casa).Magnitude < zona + 10 then
+		if lejos < zona and deZona(agresor.raiz.Position) < zona + 10 then
 			-- se para cuando su cabeza llega a la otra, y si la tiene encimada retrocede
 			local d = plano(agresor.raiz.Position - u.raiz.Position)
 			local casco = u.modelo:FindFirstChild("Casco")
@@ -1206,7 +1234,7 @@ local function pensarBicho(u)
 		end
 		u.calma, u.paseo = os.clock(), 0
 	end
-	if lejos > Config.ZONA_PASEO + 4 then
+	if deCasa > Config.ZONA_PASEO + 4 then
 		u.hum:MoveTo(u.casa)
 	elseif os.clock() > (u.paseo or 0) then
 		u.paseo = os.clock() + rng:NextNumber(3, 7)

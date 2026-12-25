@@ -602,6 +602,7 @@ local biomas = {
 	Tocon = { rgb(118, 168, 74), rgb(178, 134, 90) },
 	RioSeco = { rgb(138, 146, 75), rgb(158, 118, 81) },
 	Pantano = { rgb(112, 132, 72), rgb(139, 122, 92) },
+	Sabana = { rgb(190, 168, 102), rgb(176, 138, 100) },
 }
 local paleta = biomas[Config.MAPA] or biomas.clasico
 local grava, orilla = rgb(160, 148, 130), rgb(150, 122, 90)
@@ -1148,7 +1149,8 @@ local function plantas(padre)
 	end
 	for _, p in Config.PULGONES do -- la casa de los pulgones
 		for c = 1, 2 do
-			local base = CFrame.new(Mundo.piso(c, p[1], p[2], 1 - ALTO) - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, if c == 2 then math.pi else 0, 0)
+			local q = c == 2 and p.gemela or p
+			local base = CFrame.new(Mundo.piso(c, q[1], q[2], 1 - ALTO) - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, if c == 2 then math.pi else 0, 0)
 			planta("Trebol", base * CFrame.new(-5, 0, 0), 1.3)
 			planta("Trebol", base * CFrame.new(4, 0, 4) * CFrame.Angles(0, 2, 0), 1)
 		end

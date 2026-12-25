@@ -6,7 +6,7 @@ dentro de una carpeta `Mapas` en ReplicatedStorage.
 
 ## Escoger mapa en Studio, sin tocar código
 En Explorer: ReplicatedStorage > `ElegirMapa`. En Properties, abajo, en Attributes, palomea `TresClaros`, `RioSeco`,
-`TroncoCaido`, `Desierto`, `Picnic`, `Tocon` o `Pantano` y dale Play. Sin palomitas se juega el de siempre. Solo funciona en Studio: el juego publicado ignora las casillas.
+`TroncoCaido`, `Desierto`, `Picnic`, `Tocon`, `Pantano` o `Sabana` y dale Play. Sin palomitas se juega el de siempre. Solo funciona en Studio: el juego publicado ignora las casillas.
 En el juego publicado, quien lo creó tiene un botón MAPA: abre un servidor nuevo con ese mapa y se lleva a todos. Un mapa nuevo
 se agrega también a `Config.MAPAS`.
 `ElegirMapa` es un Configuration con un atributo boolean por mapa, con el mismo nombre que su ModuleScript.
@@ -56,6 +56,8 @@ Plantilla que ya se arma: `herramientas/prueba-mapa/Ejemplo.lua`. El archivo dev
 - `AGUA`: `{ { u, v, ru, rv, nivel, tono = { medio, orilla }, espuma = } }`, óvalos de agua poco honda que no choca y donde se camina más lento. Los colores son opcionales; `hojas = false` quita las hojitas que flotan y `reflejos = false`, los brillos; `antes = true` pone el agua antes que el `BOSQUE`, para que la espuma no se suba a los lirios. El hoyo lo hace `altura`.
 - `macizos(dentro)`: cubos propios, `{ tamaño, CFrame, color, choca, transparencia, sombra }`, en studs desde el centro. `dentro(u, v)` da la distancia a la orilla, negativa afuera. Aquí van los dos lados.
 - `MUERTAS`: `{ { u, v, especie, giro } }`, hormigas muertas de adorno. Pocas: cada una es una figura completa.
+- `TERMITAS`, `TERMITAS_SOLDADO` y `NACEN`: las termitas van en lugar de `ESCARABAJOS` y `ACORAZADOS` (que se dejan en `{}`) y valen lo mismo. Nacen en un punto al azar de `NACEN` (`{ i, k, capa, sale = P(u, v, 0) }`), salen derecho hasta `sale` y de ahí caminan en línea recta hasta su lugar.
+- `gemela` en un punto de `PULGONES`: el que le toca a la colonia 2 si no es el mismo girado. Sirve cuando los dos lados del mapa son distintos.
 - `limpio(u, v)`: `true` donde no van hierbas ni piedritas (el mantel del Picnic).
 - `APARTADOS`: `{ { u, v, radio } }`, lugares de la orilla donde no nacen troncos, para poner ahí otra cosa.
 - `TEMA`: `{ suelo = { claro, oscuro }, seco = Color3 }` para mapas sin pasto (Desierto): lo verde se pinta seco, la orilla y el fondo son de piedra.

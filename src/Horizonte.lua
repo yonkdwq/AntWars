@@ -46,6 +46,45 @@ local function horizonte(padre)
 		return tono(a):Lerp(tono(b),entre(0,1))
 	end
 
+	-- La sabana: llanura dorada, acacias que se van perdiendo, termiteros lejanos y un cerro de cumbre plana
+	if Config.MAPA == "Sabana" then
+		local BRUMA = tono("E3D2AA")
+		for nivel = 1, 3 do -- llanura en anillos, cada vez más pálida
+			local radio, n = ({ 600, 460, 350 })[nivel], ({ 26, 22, 20 })[nivel]
+			for i = 1, n do
+				local a = 2 * math.pi * i / n + nivel
+				local h = ({ 26, 12, 3 })[nivel] + 5 * math.sin(a * 4 + nivel)
+				pieza("Llano", R(0, a, 0) * F(0, h / 2 - 20, -radio), V(2 * math.pi * radio / n * 1.5, h + 36, 150), matiz(({ "D8C08C", "CDB276", "C2A666" })[nivel], ({ "DDC898", "D4BB82", "CBB272" })[nivel]))
+			end
+		end
+		-- el cerro: queda de lado, para que ningún nido lo tenga de frente
+		local cerro = R(0, math.pi / 4, 0) * F(0, 0, -640)
+		for k = 0, 6 do
+			pieza("Cerro", cerro * R(0, 0, 0) * F(k * 3, 16 + k * 25, 0), V(520 - k * 58, 26, 90 - k * 6), tono(if k < 5 then "9E98A0" else "EFE9DE"):Lerp(BRUMA, 0.42 - k * 0.02))
+		end
+		for i = 1, 26 do -- acacias
+			local a, d = 2 * math.pi * i / 26 + entre(-0.08, 0.08), entre(400, 570)
+			local b, h, p = R(0, a, 0) * F(0, 0, -d) * R(0, entre(0, 3), 0), entre(72, 120), (d - 330) / 330
+			local tronco, copa = tono("6A5140"):Lerp(BRUMA, p), matiz("74853E", "8C994C"):Lerp(BRUMA, p)
+			pieza("Silueta", b * R(0, 0, entre(-0.12, 0.12)) * F(0, h / 2, 0), V(8, h, 8), tronco)
+			pieza("Silueta", b * F(0, h, 0), V(entre(80, 120), 10, 60), copa)
+			pieza("Silueta", b * F(entre(-12, 12), h + 10, 0), V(entre(48, 70), 8, 44), copa:Lerp(tono("E8DDA8"), 0.15))
+		end
+		for i = 1, 7 do -- otros termiteros, muy lejos
+			local a, d, h = 2 * math.pi * i / 7 + 0.5 + entre(-0.2, 0.2), entre(430, 540), entre(50, 95)
+			local b = R(0, a, 0) * F(0, 0, -d)
+			for k = 0, 3 do pieza("Silueta", b * R(0, k * 0.4, 0) * F(0, h * (k + 0.5) / 4, 0), V(h * (0.52 - k * 0.12), h / 4 + 1, h * (0.46 - k * 0.1)), tono(if k % 2 == 0 then "A97C60" else "B8896B"):Lerp(BRUMA, 0.42)) end
+		end
+		for i = 1, 9 do -- nubes tendidas y ralas
+			local n = R(0, i * 0.7 + entre(-0.2, 0.2), 0) * F(0, entre(230, 330), -entre(500, 590))
+			local s = entre(0.8, 1.4)
+			for _, x in { { 0, 0, 130, 9, 0.2 }, { -26, 8, 78, 9, 0.5 }, { 30, 7, 50, 8, 0.6 } } do
+				pieza("Nube", n * F(x[1] * s, x[2] * s, 0), V(x[3], x[4], 40) * s, tono("EAD9B8"):Lerp(tono("FFF8E8"), x[5]))
+			end
+		end
+		fondo.Parent = padre
+		return
+	end
 	-- El desierto lleva su propio fondo: dunas y peñones de capas, nada de verde
 	if Config.TEMA then
 		for nivel = 1, 3 do

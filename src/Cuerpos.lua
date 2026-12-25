@@ -94,7 +94,7 @@ end
 
 -- Moldes hechos a mano (modelos/*.rbxmx)
 local MOLDE_POR_FORMA = { "Obrera", "Soldado", "Major", "Supermajor" }
-local ESCALA_MOLDE = { Obrera = 1, Soldado = 1.4, Major = 2, Supermajor = 2.8, ReinaRoja = 3, ReinaAzul = 3, Pulgon = 0.9, Escarabajo = 1.7, Arana = 3.2 } -- con la que vienen hechos
+local ESCALA_MOLDE = { Obrera = 1, Soldado = 1.4, Major = 2, Supermajor = 2.8, ReinaRoja = 3, ReinaAzul = 3, Pulgon = 0.9, Escarabajo = 1.7, Arana = 3.2, Termita = 1.7, TermitaSoldado = 2.1 } -- con la que vienen hechos
 
 local function pintar(original, color)
 	if not color or color == Config.COLONIAS[1].color then return original end -- los moldes ya son de la colonia roja

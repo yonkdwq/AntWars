@@ -947,6 +947,200 @@ P.HuevosRana = { radio = 5.5, alto = 3.4, uso = "adorno a la orilla del agua; se
 	end
 end }
 
+---------------------------------------------------------------- sabana
+local BARRO, BARRO2, BARRO3, BARRO4 = hex(0x9A6248), hex(0xAD7356), hex(0xBF8667), hex(0x7D4C39) -- rojizo apagado: el naranja vivo es del rival
+local BOCA, BOCA2 = hex(0x2A1A15), hex(0x4A2D24)
+local GRANITO, GRANITO2, GRANITO3 = hex(0x8E8376), hex(0xA2978A), hex(0xB8AE9F)
+local PLATA, PLATA2, PLATA3, VETA = hex(0x9C8F7D), hex(0xB1A592), hex(0xC6BCA8), hex(0x73675A)
+local ACACIA, ACACIA2, COPA, COPA2, COPA3 = hex(0x6A5140), hex(0x80634D), hex(0x5F7034), hex(0x74853E), hex(0x8C994C)
+local PAJA, PAJA2, PAJA3 = hex(0xB99A4E), hex(0xCDB067), hex(0xDDC68A)
+
+-- El termitero gigante. Mira hacia -Z. Las tres bocas quedan a ras del piso y se entra poquito: de ahí salen las termitas (NACEN, en el mapa)
+P.Termitero = { radio = 62, alto = 172, uso = "SOLO orilla: termitero enorme; sus tres bocas (x = -20, 0 y 20) quedan en z = -40", dibujar = function(pon, r)
+	-- cono chueco: cada piso son dos bloques cruzados a 45 grados (ocho lados), más angosto que el de abajo y corrido un poco
+	local tonos = { BARRO, BARRO2, BARRO, BARRO3, BARRO2 }
+	local function cono(x, z, ancho, alto, pisos, desde, chueco)
+		local y = desde
+		for n = 1, pisos do
+			local t = (n - 1) / pisos
+			local h, w = alto / pisos * (1.2 - t * 0.4), ancho * (1 - t ^ 0.95 * 0.84) * (1 + math.sin(n * 2.4 + x) * 0.05)
+			local b = C(x + math.sin(n * 0.9 + x) * chueco, y + h / 2, z + math.cos(n * 1.1 + x) * chueco) * A(0, n * 0.11 + x * 0.1, 0)
+			pon(V(w, h + 0.6, w * 0.72), b, tonos[n % 5 + 1])
+			pon(V(w * 0.72, h + 0.4, w), b, tonos[n % 5 + 1])
+			pon(V(w * 0.86, h + 0.2, w * 0.86), b * A(0, math.pi / 4, 0), tonos[(n + 2) % 5 + 1])
+			y += h
+		end
+		pon(V(ancho * 0.12, alto * 0.07, ancho * 0.11), C(x, y + alto * 0.015, z) * A(0, 0.5, 0.1), BARRO3)
+	end
+	cono(0, 15, 78, 160, 19, 2, 1.6)
+	cono(-32, 3, 46, 100, 13, 2, 1.2)
+	cono(31, 6, 50, 118, 14, 2, 1.3)
+	cono(-14, -14, 34, 80, 11, 14, 1)
+	cono(17, -15, 30, 62, 9, 14, 1)
+	cono(-52, 12, 26, 44, 8, -2, 0.8)
+	cono(52, 14, 24, 52, 8, -2, 0.8)
+	-- el pie: muro macizo atrás, y entre boca y boca, pilares. Aquí sí se choca
+	pon(V(112, 24, 40), C(0, 8, -8), BARRO4, S)
+	pon(V(92, 13, 44), C(0, 23, -6), BARRO, S)
+	for n, x in { -36, -10, 10, 36 } do
+		local w = if math.abs(x) > 20 then 22 else 8.4
+		pon(V(w, 18, 13), C(x, 5, -33.5), if n % 2 == 0 then BARRO2 else BARRO, S)
+		pon(V(w * 0.72, 9, 9), C(x, 17, -31) * A(0.12, 0, 0), BARRO3, S)
+		pon(V(w * 0.7, 5, 3.4), C(x, 0.4, -40) * A(-0.2, 0, 0), BARRO2, S) -- la falda, para que no arranque a plomo
+	end
+	for _, x in { -20, 0, 20 } do -- cada boca: arco de barro y lo negro de adentro
+		pon(V(13.6, 7, 13), C(x, 18.4, -33), if x == 0 then BARRO3 else BARRO2, S)
+		for s = -1, 1, 2 do
+			pon(V(3, 5, 14), C(x + s * 5, 14, -33.6) * A(0, 0, s * 0.75), BARRO4)
+			pon(V(1.8, 13, 2), C(x + s * 6.2, 6, -40.2) * A(0, 0, -s * 0.1), BARRO3) -- el reborde
+		end
+		pon(V(10.6, 2, 2.4), C(x, 15.2, -40.4), BARRO3)
+		pon(V(12, 15, 0.6), C(x, 7, -36.6), BOCA, N) -- se atraviesa: las termitas nacen atrás de lo negro y se asoman
+		pon(V(11, 0.4, 5), C(x, 0.25, -38.8), BOCA2, N)
+	end
+	-- costillas y surcos que bajan de las puntas: lo que lo hace ver de barro escurrido
+	for n = 0, 10 do
+		local x = -46 + n * 9.2
+		local alto = 78 - math.abs(x) * 0.7 + r:NextNumber(-9, 12)
+		if math.abs(math.abs(x) - 20) < 5 or n == 5 then alto *= 0.6 end
+		pon(V(r:NextNumber(3, 5), alto, 7), C(x * 0.86, alto / 2 + 12, -17 + math.abs(x) * 0.2) * A(0.24, 0, x * 0.005), if n % 3 == 0 then BARRO4 elseif n % 3 == 1 then BARRO3 else BARRO2)
+	end
+	-- respiraderos: hoyitos negros arriba
+	for _, q in { { -26, 44, -14 }, { 9, 58, -19 }, { 31, 40, -13 }, { -7, 37, -27.5 }, { 21, 32, -24 } } do
+		pon(V(5, 6, 5), C(q[1], q[2], q[3]) * A(0.2, 0, 0), BARRO4)
+		pon(V(3, 3.8, 0.6), C(q[1], q[2] + 0.2, q[3] - 2.7) * A(0.2, 0, 0), BOCA, N)
+	end
+	for n, q in { { -47, -30, 9 }, { 46, -31, 8 }, { -55, -18, 11 }, { 56, -15, 10 } } do -- terrones caídos
+		pon(V(q[3], q[3] * 0.8, q[3]), C(q[1], q[3] * 0.25, q[2]) * A(0.1, n, 0.12), if n % 2 == 0 then BARRO3 else BARRO, S)
+	end
+end }
+
+P.Chimenea = { radio = 8, alto = 8.4, uso = "cobertura baja: termitero chico; se trepa y se ve por encima", dibujar = function(pon, r)
+	local b = A(0, r:NextNumber(-0.3, 0.3), 0)
+	for n = 0, 2 do
+		pon(V(14.6, 3.6 + n * 0.2, 8.6), b * C(0, 0.6, 0) * A(0, n * math.pi / 3, 0), BARRO, S)
+		pon(V(10.4, 2.4 + n * 0.2, 6), b * C(-0.6, 3.4, 0.3) * A(0, 0.4 + n * math.pi / 3, 0), BARRO2, S)
+	end
+	pon(V(6.4, 2.6, 5.4), b * C(-1, 5.5, 0.4) * A(0, 0.7, 0), BARRO3, S)
+	pon(V(3.4, 1.6, 3), b * C(-1.2, 7.3, 0.5) * A(0, 0.2, 0.06), BARRO2, S)
+	for n, q in { { 0.4, 3.4, -5.6 }, { 2.4, 1.6, -7.6 }, { 4.3, 3.3, -5.6 } } do
+		pon(V(2, 1.8, 0.5), b * A(0, q[1], 0) * C(0, q[2], q[3]), BOCA, N)
+	end
+end }
+
+P.Penasco = { radio = 8, alto = 8.4, uso = "cobertura baja: piedras redondas de sabana; mide lo mismo que la Chimenea", dibujar = function(pon, r)
+	local b = A(0, r:NextNumber(-0.3, 0.3), 0)
+	for n = 0, 2 do
+		pon(V(14.6, 3.6 + n * 0.2, 8.6), b * C(0, 0.6, 0) * A(0, n * math.pi / 3, 0), GRANITO, S)
+		pon(V(10.8, 3 + n * 0.2, 6.2), b * C(0.7, 3.5, -0.2) * A(0, 0.5 + n * math.pi / 3, 0), GRANITO2, S)
+	end
+	pon(V(7, 2.8, 5.4), b * C(1, 6.2, -0.3) * A(0, 0.4, 0), GRANITO3, S)
+	pon(V(5.4, 2.8, 7), b * C(1, 6.1, -0.3) * A(0, 0.4, 0), GRANITO3, S)
+	pon(V(3.6, 0.4, 2), b * C(-4.6, 2.6, 2.6) * A(0, 0.6, 0), PAJA2, N) -- liquen seco
+	pon(V(2, 0.4, 3), b * C(4.2, 5.2, -2.4) * A(0, 1, 0), PAJA, N)
+end }
+
+P.Lajas = { radio = 12, alto = 1.4, uso = "piedra plana para cruzar el agua en seco; se camina encima", dibujar = function(pon, r)
+	-- apenas sale del agua, y su orilla baja en dos escalones para que cualquiera suba caminando
+	for n = 0, 2 do
+		pon(V(22.6, 5 + n * 0.02, 13), C(0, -2.1, 0) * A(0, n * math.pi / 3, 0), GRANITO, S)
+		pon(V(19, 1 + n * 0.02, 10.9), C(0.3, 0.75, 0) * A(0, n * math.pi / 3, 0), if n == 1 then GRANITO3 else GRANITO2, S)
+	end
+	pon(V(9, 0.12, 0.6), C(-1.5, 1.32, 2) * A(0, r:NextNumber(0, 3), 0), GRANITO, N) -- grietas
+	pon(V(6, 0.12, 0.5), C(3.4, 1.33, -2) * A(0, r:NextNumber(0, 3), 0), GRANITO, N)
+end }
+
+P.TroncoPlateado = { radio = 30, alto = 24, uso = "medio túnel de tronco seco: largo 46, paso de 28 de ancho y 19 de alto, rajado por arriba", dibujar = function(pon, r)
+	local eje = 6 -- abajo de aquí las paredes bajan derechas
+	local function tabla(g, radio, grueso, z1, z2, color, op, ancho)
+		pon(V(ancho or 2 * (radio + grueso / 2) * math.tan(math.pi / 12), grueso, z2 - z1),
+			C(-math.cos(g) * radio, eje + math.sin(g) * radio, (z1 + z2) / 2) * A(0, 0, math.pi / 2 - g), color, op)
+	end
+	for s = -1, 1, 2 do -- con ventanas: desde afuera se ve quién va adentro
+		for _, z in { { -23, -9 }, { -1.5, 9.5 }, { 17, 23 } } do
+			pon(V(2.8, 10.2, z[2] - z[1]), C(s * 16, 2.9, s * (z[1] + z[2]) / 2), if z[1] == -1.5 then PLATA2 else PLATA, S)
+		end
+		pon(V(2.6, 3, 46), C(s * 16.1, 0, 0), VETA, S)
+		pon(V(2.4, 2.6, 46), C(s * 15.9, 7.9, 0), PLATA3, S)
+	end
+	for n, q in { { 0.5, -23, 23 }, { 1.5, -22, 21 }, { 2.5, -23, -8 }, { 2.5, 9, 22 }, { 3.5, -21, -11 }, { 3.5, 6, 23 }, { 4.5, -21, 22 }, { 5.5, -23, 23 } } do
+		tabla(q[1] * math.pi / 6, 15.6, 2.4, q[2], q[3], ({ PLATA, PLATA2, PLATA3 })[n % 3 + 1], S)
+	end
+	for _, q in { { 0.8, -14, 6 }, { 1.2, 2, 19 }, { 4.8, -18, -4 }, { 5.2, 3, 18 }, { 1.7, -20, -9 } } do -- vetas
+		tabla(q[1] * math.pi / 6, 17, 0.5, q[2], q[3], VETA, N, 0.9)
+	end
+	for n, q in { { 0.5, -26, 4 }, { 1.6, -25.4, 3.4 }, { 4.5, -25, 4.6 }, { 1.4, 25, 4.4 }, { 4.6, 26, 3.6 }, { 5.5, 25.6, 4 } } do -- astillas de las bocas
+		local z = q[2] - math.sign(q[2]) * 6
+		tabla(q[1] * math.pi / 6, 15.6, 1.6, math.min(z, q[2]), math.max(z, q[2]), if n % 2 == 0 then PLATA3 else PLATA2, nil, q[3])
+	end
+	-- dos ramas peladas, hacia afuera del mapa: nunca hacia la pelea
+	viga(pon, V(11, 16, -14), V(19, 27, -19), 4.4, 4.4, PLATA)
+	viga(pon, V(19, 27, -19), V(21, 41, -15), 3, 3, PLATA2)
+	viga(pon, V(19, 27, -19), V(30, 32, -25), 2.4, 2.4, PLATA2)
+	viga(pon, V(12, 15, 13), V(24, 21, 17), 3.6, 3.6, PLATA)
+	viga(pon, V(24, 21, 17), V(29, 32, 22), 2.4, 2.4, PLATA2)
+end }
+
+P.Kopje = { radio = 52, alto = 78, uso = "SOLO orilla: cerro de piedras redondas, contrapeso del termitero", dibujar = function(pon, r)
+	-- piedra redonda: panza ancha de ocho lados, y arriba y abajo más angosta
+	local function bola(x, y, z, t, choca)
+		local b, c = C(x, y, z) * A(r:NextNumber(-0.12, 0.12), r:NextNumber(0, 3), r:NextNumber(-0.12, 0.12)), r:NextInteger(1, 3)
+		local tonos, op = { GRANITO, GRANITO2, GRANITO3 }, if choca then S else nil
+		for n = 0, 1 do
+			local g = b * A(0, n * math.pi / 4, 0)
+			pon(V(t, t * (0.36 + n * 0.02), t * 0.72), g, tonos[c], op)
+			pon(V(t * 0.72, t * (0.37 + n * 0.02), t), g, tonos[c], op)
+			pon(V(t * 0.84, t * (0.62 + n * 0.02), t * 0.62), g, tonos[c], op)
+			pon(V(t * 0.6, t * (0.8 + n * 0.02), t * 0.56), g, tonos[c % 3 + 1])
+		end
+	end
+	bola(-26, 10, 2, 40, true) bola(8, 13, 4, 50, true) bola(38, 8, 4, 32, true)
+	bola(-10, 36, 8, 38) bola(22, 37, 10, 34) bola(-34, 30, 10, 22) bola(6, 60, 12, 30) bola(-16, 5, -20, 18, true) bola(24, 5, -21, 20, true)
+	for n = 0, 6 do pon(V(0.9, 14, 0.9), C(-6 + n * 2.2, 47, -8) * A(-0.2, 0, (n - 3) * 0.12), if n % 2 == 0 then PAJA else PAJA2) end -- pasto en la grieta
+end }
+
+P.Acacia = { radio = 60, alto = 176, uso = "SOLO orilla: acacia; la copa empieza arriba de 120, lejos de la cámara", dibujar = function(pon, r)
+	local alto = r:NextNumber(136, 160)
+	local h = alto * 0.52
+	local codo = V(r:NextNumber(-7, 7), h, 0)
+	viga(pon, V(0, -6, 0), codo, 11, 9, ACACIA, S)
+	viga(pon, V(0.5, -6, 0.6), codo * 0.7, 9, 12, ACACIA2, S)
+	for n = 0, 3 do viga(pon, A(0, n * 1.57 + 0.4, 0) * V(0, 11, -3), A(0, n * 1.57 + 0.4, 0) * V(0, -2, -14), 5, 5, if n % 2 == 0 then ACACIA else ACACIA2) end
+	-- ramas en abanico, y en cada punta una tabla de copa: plana por arriba
+	for n = 0, 4 do
+		local g = n * 1.257 + r:NextNumber(-0.2, 0.2)
+		local d = if n % 2 == 0 then 40 else 27
+		local p = V(math.sin(g) * d, alto - 5 + n % 3 * 5, math.cos(g) * d)
+		viga(pon, codo - V(0, n % 2 * 6, 0), p, 4.6, 4.6, if n % 2 == 0 then ACACIA2 else ACACIA)
+		local w = r:NextNumber(48, 62)
+		pon(V(w, 5.5, w * 0.72), C(p) * A(0, g, 0) * C(0, 4, 0), if n % 2 == 0 then COPA else COPA2)
+		pon(V(w * 0.66, 4.4, w * 0.5), C(p) * A(0, g + 0.4, 0) * C(0, 8.6, 0), if n % 2 == 0 then COPA2 else COPA3)
+	end
+	pon(V(62, 6, 54), C(0, alto + 9, 0) * A(0, 0.5, 0), COPA2)
+	pon(V(40, 4.6, 36), C(1, alto + 14, 0) * A(0, 0.2, 0), COPA3)
+end }
+
+P.PastoSeco = { radio = 9, alto = 34, uso = "orilla: pasto alto y seco con espigas; se atraviesa", dibujar = function(pon, r)
+	for n = 1, 9 do
+		local giro = A(0, n * 0.7 + r:NextNumber(-0.2, 0.2), 0)
+		local e = r:NextNumber(0.72, 1.1)
+		local a, b, c = V(0, -0.5, -1.4), V(0, 17, -3.6) * e, V(0, 27, -9) * e
+		viga(pon, giro * a, giro * b, 1.5, 0.5, if n % 3 == 0 then PAJA2 else PAJA)
+		viga(pon, giro * b, giro * c, 1.1, 0.45, if n % 3 == 0 then PAJA3 else PAJA2, N)
+		if n % 3 == 0 then -- espiga
+			pon(V(0.6, 31 * e, 0.6), giro * C(0, 15 * e, -1) * A(0.05, 0, 0), PAJA2)
+			pon(V(1.9, 6, 1.9), giro * C(0, 31 * e, -1.8) * A(0.2, 0.7, 0), PAJA3)
+		end
+	end
+end }
+
+P.PastoCorto = { radio = 4, alto = 6, uso = "relleno; se atraviesa y no esconde", dibujar = function(pon, r)
+	for n = 1, 6 do
+		local alto = r:NextNumber(3.4, 6)
+		pon(V(0.7, alto, 0.35), A(0, n * 1.05 + r:NextNumber(-0.2, 0.2), 0) * C(0, 0, -0.8) * A(-r:NextNumber(0.15, 0.55), 0, 0) * C(0, alto / 2 - 0.4, 0), if n % 3 == 0 then PAJA3 elseif n % 2 == 0 then PAJA2 else PAJA, N)
+	end
+end }
+
 -- lista de { tamaño, CFrame, color, opciones } con el piso en y = 0
 function Bosque.piezas(nombre, semilla)
 	local lista = {}

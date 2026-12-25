@@ -43,7 +43,14 @@ Config.BICHOS = { -- los dos escarabajos son para que una Obrera sola junte ADN:
 	acorazado = { nombre = "escarabajo acorazado", vida = 75, valor = 1, velocidad = 14, escala = 2.1, dano = 6, molde = "Escarabajo", tinte = Color3.fromRGB(74, 76, 40), color = Color3.fromRGB(74, 76, 40) },
 	-- cuida la cueva: hasta que muere, la tierra floja de los túneles no se puede romper. No vuelve en esa ronda
 	arana = { nombre = "la araña", vida = 420, valor = 2, velocidad = 17, escala = 3.2, dano = 18, espera = 1.3, alcance = 11, alerta = 28, persigue = 40, molde = "Arana", unica = true, color = Color3.fromRGB(74, 58, 54) },
-}Config.ZONA_ALERTA = 22 -- los que muerden atacan a la jugadora que se acerque a estos studs
+}
+-- las termitas son los escarabajos del mapa Sabana: mismo ADN, vida y daño, otra figura. Si cambian unos, cambian las otras
+for nueva, d in { termita = { "escarabajo", "termita", "Termita" }, termitaSoldado = { "acorazado", "termita soldado", "TermitaSoldado" } } do
+	local b = table.clone(Config.BICHOS[d[1]])
+	b.nombre, b.molde, b.tinte, b.color = d[2], d[3], nil, Color3.fromRGB(222, 200, 150)
+	Config.BICHOS[nueva] = b
+end
+Config.ZONA_ALERTA = 22 -- los que muerden atacan a la jugadora que se acerque a estos studs
 Config.ZONA_PASEO = 9 -- studs que pasea alrededor de su casa
 Config.ZONA_PERSIGUE = 40 -- studs de su casa hasta donde te sigue
 Config.COMIDA_ACTIVA = false -- apagada; se guarda para la especie que la use
@@ -156,7 +163,7 @@ Config.MARCAS = { rival = Color3.fromRGB(255, 138, 0), aliada = Color3.fromRGB(6
 -- Qué mapa se juega. "clasico" es el que está escrito en este archivo. Cualquier otro nombre es un ModuleScript
 -- de ReplicatedStorage.Mapas (en GitHub, src/mapas/) que cambia solo lo suyo. Ver src/mapas/LEEME.md
 Config.MAPA = "clasico"
-Config.MAPAS = { { "clasico", "El de siempre" }, { "TresClaros", "Tres claros" }, { "RioSeco", "Río seco" }, { "TroncoCaido", "Tronco caído" }, { "Desierto", "Desierto" }, { "Picnic", "Picnic" }, { "Tocon", "Claro del tocón" }, { "Pantano", "Pantano" } }
+Config.MAPAS = { { "clasico", "El de siempre" }, { "TresClaros", "Tres claros" }, { "RioSeco", "Río seco" }, { "TroncoCaido", "Tronco caído" }, { "Desierto", "Desierto" }, { "Picnic", "Picnic" }, { "Tocon", "Claro del tocón" }, { "Pantano", "Pantano" }, { "Sabana", "Sabana" } }
 -- El mapa se decide una sola vez, al arrancar el servidor. Quien creó el juego lo cambia con el botón MAPA
 -- (CambioMapa.lua), que manda a todos a un servidor nuevo: ese servidor lee aquí cuál le toca.
 -- En Studio también se escoge palomeando una casilla de ReplicatedStorage.ElegirMapa
