@@ -29,21 +29,21 @@ function AvisoKill.crear(gui, tactil)
 	local calavera = crear("Frame", { Name = "Calavera", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5) }, caja)
 	local golpe = crear("UIScale", {}, calavera)
 	Dibujitos.pintar("calavera", calavera)
-	local nombre = crear("TextLabel", { Name = "Especie", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Font = Enum.Font.GothamBold, TextColor3 = Config.MARCAS.rival, TextStrokeTransparency = 0.3, TextXAlignment = Enum.TextXAlignment.Right }, caja)
+	local nombre = crear("TextLabel", { Name = "Especie", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Font = Enum.Font.GothamBold, TextColor3 = Config.MARCAS.rival, TextStrokeTransparency = 0, TextXAlignment = Enum.TextXAlignment.Right }, caja)
 	local chico, ancho, alto, letra
 	local cuadros, cuantas, vez = {}, 0, 0
 
 	local function acomodar()
 		local pantalla = gui.AbsoluteSize
 		chico = tactil and pantalla.Y < 500
-		local lado = if chico then 39 else 52
+		local lado = if chico then 52 else 78
 		ancho, alto, letra = if chico then 56 else 84, if chico then 22 else 32, if chico then 13 else 19
-		local renglon = if chico then 18 else 26
+		local renglon = if chico then 18 else 28
 		-- en celular queda arriba de EVOLUCIONAR y de la barra de recurso, entre la misión y tu hormiga
 		caja.Size = UDim2.fromOffset((ancho + 4) * CABEN, lado + renglon + alto + 4)
 		caja.Position = if chico then UDim2.new(0.5, -pantalla.Y * 0.2, 1, -130) else UDim2.new(0.5, -pantalla.Y * 0.2, 0.76, 0)
 		calavera.Size, calavera.Position = UDim2.fromOffset(lado, lado), UDim2.new(1, -ancho / 2, 0, lado / 2)
-		nombre.Size, nombre.Position, nombre.TextSize = UDim2.new(1, 0, 0, renglon), UDim2.new(1, 0, 0, lado), if chico then 14 else 20
+		nombre.Size, nombre.Position, nombre.TextSize = UDim2.new(1, 0, 0, renglon), UDim2.new(1, 0, 0, lado), if chico then 14 else 22
 	end
 
 	local function cuadro()
