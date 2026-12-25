@@ -9,6 +9,7 @@ local rgb = Color3.fromRGB
 local climas = {
 	Desierto = { rgb(222,190,153), rgb(79,77,105), 1.12 },
 	RioSeco = { rgb(193,176,153), rgb(72,83,107), 1.18 },
+	Pantano = { rgb(168,184,164), rgb(48,72,92), 1.18 },
 	Picnic = { rgb(187,199,196), rgb(69,87,110), 1.25 },
 	Tocon = { rgb(201,203,176), rgb(66,84,104), 1.25 },
 	TroncoCaido = { rgb(152,173,165), rgb(55,74,94), 1.06 },

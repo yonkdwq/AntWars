@@ -86,6 +86,26 @@ local function horizonte(padre)
 		fondo.Parent = padre
 		return
 	end
+	-- El pantano: bosque inundado que se pierde en la neblina. Lo de cerca lo pone el mapa (macizos, en Pantano.lua)
+	if Config.MAPA == "Pantano" then
+		for nivel = 1, 2 do
+			local radio, n = ({ 590, 470 })[nivel], ({ 40, 46 })[nivel]
+			local tronco, copa = ({ "9FB2A2", "8A9F8C" })[nivel], ({ "A5B8A5", "8FA58C" })[nivel]
+			for i = 1, n do
+				local a = 2 * math.pi * i / n + nivel + entre(-0.05, 0.05)
+				local b, w, h = R(0, a, 0) * F(0, 0, -radio + entre(-22, 22)), entre(13, 24), entre(150, 230)
+				pieza("Silueta", b * R(0, 0, entre(-0.06, 0.06)) * F(0, h / 2 - 10, 0), V(w, h, w), tronco)
+				pieza("Silueta", b * F(0, 8, 0), V(w * 2.3, 34, w * 1.6), tronco)
+				pieza("Silueta", b * F(entre(-14, 14), h - 12, 0), V(w * 6, entre(10, 20), 60), copa)
+				pieza("Silueta", b * F(entre(-20, 20), h - entre(38, 60), 0), V(entre(5, 11), entre(40, 80), 3), copa)
+			end
+		end
+		for i = 1, 24 do -- la línea donde se juntan el agua y la neblina
+			pieza("Bruma", R(0, 2 * math.pi * i / 24, 0) * F(0, 4, -622), V(175, 46 + 16 * math.sin(i * 2.1), 20), "A9BCAA")
+		end
+		fondo.Parent = padre
+		return
+	end
 	-- Cordones superpuestos. Las siluetas varían por sector y se pierden en la neblina.
 	for nivel = 1,2 do
 		local radio = if nivel==1 then 628 else 448

@@ -750,6 +750,109 @@ function ESTILOS.micelio()
 	return { capullos = { { 3.6, -2.2 } }, telas = { 34 } }
 end
 
+-- Pantano: una cueva encharcada donde lo único que alumbra es el moho. Luz verde azulada, piedras de río y limo que escurre
+function ESTILOS.limo()
+	local ROCA, ROCA2, ROCA3 = hex(0x71807A), hex(0x5C6B64), hex(0x8A978B)
+	local MUSGO, MUSGO2 = hex(0x4F6B36), hex(0x71893F)
+	local MENTA, HUESO, HUESO2, BRILLO = hex(0x7DDCC2), hex(0xDCDCC2), hex(0xB9C0A2), hex(0xC4F2E2)
+	local LIMO, LIMO2 = hex(0x86B79A), hex(0x6A9C84)
+	local AGUA = hex(0x35574F)
+	local RAIZ, RAIZ2 = hex(0x2B2724), hex(0x3B342E)
+	-- moho mucilaginoso: dedos pálidos que salen juntos de una mancha y se abren; la yema es más gorda y alumbra
+	local function dedos(cuantos, alto, luz)
+		return function(pon, r)
+			pon(V(alto * 0.8, 1.3, alto * 0.62), C(0, -0.35, 0) * A(0, 0.4, 0), MUSGO:Lerp(LIMO2, 0.4))
+			for i = 1, cuantos do
+				local l = if i == 1 then alto else alto * (0.86 - i * 0.07) * r:NextNumber(0.92, 1.08)
+				local g = 0.75 + l * 0.09
+				local cf = A(0, i * 2.4, 0) * C(0, 0, if i == 1 then 0 else alto * 0.2) * A(if i == 1 then 0.05 else 0.24 + i * 0.05, 0, 0)
+				pon(V(g, l + 0.6, g), cf * C(0, l / 2 - 0.3, 0), if i % 2 == 0 then HUESO2 else HUESO)
+				pon(V(g * 1.3, g * 1.4, g * 1.3), cf * C(0, l + g * 0.4, 0) * A(-0.12, 0.3, 0), if i % 3 == 2 then MENTA else BRILLO, { brilla = true, luz = if luz and i == 1 then MENTA else nil, alcance = 36, fuerza = 1 })
+			end
+		end
+	end
+	-- canto rodado: tres cubos cruzados para que se vea redondo, y su gorro de musgo
+	local function canto(pon, x, y, z, t, giro, color, musgo, choca)
+		local cf = C(x, y, z) * A(giro * 0.3, giro, 0.12 - giro * 0.2)
+		pon(V(t * 1.3, t * 0.62, t * 0.82), cf, color, { choca = choca })
+		pon(V(t * 0.92, t * 0.68, t * 1.1), cf * C(0, 0.1, 0), color:Lerp(ROCA3, 0.3))
+		if t > 5 then pon(V(t * 0.94, t * 0.88, t * 0.8), cf * A(0, 0.1, 0), color:Lerp(ROCA3, 0.6)) end
+		if musgo then
+			pon(V(t * 0.98, 1.1, t * 0.84), cf * C(t * 0.03, t * 0.42, 0) * A(0, 0.35, 0), musgo)
+			if t < 5 then return end
+			pon(V(t * 0.34, t * 0.42, 0.8), cf * C(t * 0.12, t * 0.26, -t * 0.42) * A(0, 0.1, 0), musgo:Lerp(MUSGO, 0.5)) -- escurre por el frente
+		end
+	end
+	-- el montón del fondo, con moho creciendo encima, y otro más chico
+	enPiso("Cantos", -9.3, -2.3, function(pon, r)
+		canto(pon, -5.8, 2.2, 1.2, 6.6, 0.45, ROCA2, MUSGO, true)
+		canto(pon, 2.8, 2.5, 1.4, 7.8, -0.35, ROCA, nil, true)
+		canto(pon, -1.6, 7, 2.4, 5.8, 0.7, ROCA3, MUSGO2)
+		canto(pon, -1.8, 0.6, -3.4, 3.8, 0.9, ROCA3, MUSGO2)
+		dedos(5, 6.5, true)(function(tam, cf, color, op) pon(tam, C(3.4, 5.7, 0.8) * cf, color, op) end, r)
+	end)
+	enPiso("Cantos", -7.8, 1.1, function(pon)
+		canto(pon, 0, 1.6, 1, 6, 0.4, ROCA, MUSGO, true)
+		canto(pon, 4.4, 0.7, -0.6, 3.6, -0.5, ROCA2, MUSGO2)
+	end)
+	enPiso("Moho", -6.9, 2.2, dedos(5, 6.5, true))
+	enPared("Moho", 298, 13, function(pon, r) -- en la pared sale de lado
+		dedos(4, 5, true)(function(tam, cf, color, op) pon(tam, A(-math.pi / 2 + 0.35, 0, 0) * cf, color, op) end, r)
+	end)
+	-- velo de limo: tiras juntas de distinto largo, y dos hilos con su gota
+	for n, q in { { -7.6, -2.9 }, { -5.4, 0.9 }, { 1.4, -4.6 } } do
+		enTecho("Velo", q[1], q[2], function(pon, r)
+			for i = -2, 1 do
+				local l = 8.5 - math.abs(i + 0.8) * 2.4 + r:NextNumber(-0.6, 0.6)
+				pon(V(1.5, l, 0.35), C(i * 1.42 + 0.5, 0.3 - l / 2, (i % 2) * 0.4) * A(0, i * 0.12, 0), if i % 2 == 0 then LIMO else LIMO2, { alfa = 0.3 })
+			end
+			for l = -1, 1, 2 do
+				local h = 8.5 + l * 1.6
+				pon(V(0.22, h, 0.22), C(l * 1.9 - 0.4, -h / 2, 0.9), LIMO)
+				pon(V(0.8, 1.1, 0.8), C(l * 1.9 - 0.4, -h - 0.4, 0.9) * A(0, 0.5, 0), BRILLO, { brilla = true })
+			end
+		end, n)
+	end
+	-- raíces negras: bajan del techo dando vueltas y se clavan en el piso
+	local function raiz(u, v, u2, v2, grueso, vuelta, giros, partes)
+		for s = 1, -1, -2 do
+			local techo, piso = buscar(u * s, v * s, V(0, 30, 0)), buscar(u2 * s, v2 * s, V(0, -30, 0))
+			if not (techo and piso) then continue end
+			local function punto(t)
+				local a, d = vuelta + t * giros, math.sin(t * math.pi) * 1.5 + 0.3
+				return techo:Lerp(piso, t) + V(math.cos(a) * d * s, 1 - t * 2, math.sin(a) * d * s)
+			end
+			grupo("Raiz", C(), function(pon)
+				for i = 1, partes do
+					local a, b = punto((i - 1) / partes), punto(i / partes)
+					local g = grueso * (1.2 - math.sin(i / partes * math.pi) * 0.45)
+					pon(V(g, g * 0.94, (b - a).Magnitude + g * 0.45), CFrame.lookAt((a + b) / 2, b) * A(0, 0, i * 0.3), if i % 2 == 0 then RAIZ else RAIZ2)
+				end
+			end)
+		end
+	end
+	raiz(-8, -0.4, -8.6, -0.2, 2.5, 0, 6, 7)
+	raiz(-7.4, 0.3, -8, -0.7, 1.4, 2, 4, 5)
+	raiz(1.1, -6, 1.1, -6.5, 2.2, 1, 6, 6)
+	-- huevos de rana: gelatina con un punto oscuro adentro, amontonados contra la pared
+	enPiso("Huevos", 2.6, -5.4, function(pon, r)
+		for i, p in { { -3, 1, 0 }, { 0, 1.1, -1 }, { 3, 1, 0.1 }, { -1.5, 3.5, 1 }, { 1.6, 3.6, 0.7 }, { 0.1, 6, 1.4 } } do
+			local t, cf = r:NextNumber(2.4, 2.8), C(p[1], p[2], p[3]) * A(r:NextNumber(-0.15, 0.15), i * 0.5, 0)
+			pon(V(t, t, t), cf, if i % 2 == 0 then LIMO:Lerp(HUESO, 0.4) else LIMO, { alfa = 0.6 })
+			pon(V(1.5, 1.5, 1.5), cf * A(0, 0.4, 0), RAIZ, { luz = if i == 6 then LIMO else nil, alcance = 24, fuerza = 0.8 })
+		end
+	end)
+	-- charquitos: planos, no estorban
+	for n, q in { { -5.2, -0.6 }, { 2.2, -3.6 } } do
+		enPiso("Charco", q[1], q[2], function(pon)
+			pon(V(9, 0.3, 4.4), C(0, -0.03, 0), AGUA)
+			pon(V(5.6, 0.3, 7.4), C(0.7, -0.05, 0.3), AGUA)
+			pon(V(2.6, 0.06, 0.4), C(-1.6, 0.13, -0.8), BRILLO, { alfa = 0.4 })
+		end, n)
+	end
+	return { capullos = { { -5.6, -3.4 }, { 3.6, 0.6 } }, telas = { 163, 204 } }
+end
+
 function Cuevas.vestir(padre, solidas)
 	mapa = Instance.new("Folder")
 	mapa.Name, solidos = "Cueva", solidas

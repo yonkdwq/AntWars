@@ -18,6 +18,7 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 
 ## Sin probar
 
+- **Mapa nuevo "Pantano" (`Pantano`), ya junto en `claude/superficie` y en Studio, sin probar en Play.** yona no ha visto la última versión del lirio grande del centro. Mirar: luz y neblina, que las cuatro castas suban y bajen del lirio (sobre todo por la muesca) y fluidez en celular (unas 27,900 piezas; Desierto, 23,500).
 - **Mapa nuevo "Claro del tocón" (`Tocon`), ya junto en `claude/superficie` y en Studio, sin probar en Play:** archivos `src/mapas/Tocon.lua`, `Bosque.lua` (piezas nuevas), `Cuevas.lua` (estilo `micelio`), y una línea en `Config`, `Mundo` y `Cielo`. Fuera de Studio: las cuatro castas recorren los tres caminos y trepan el tocón. Está rajado a la mitad (lo pidió yona, para ver de frente). Mirar en Play: subir por las raíces, cruzar la rajada, la luz de la cueva y los FPS.
 - Tus estados (quemadura, ácido...) junto a tu vida: 56 px en compu y tablet y 42 en celular (antes 28). Con la pantalla parada van arriba de EVOLUCIONAR. Falta en Play.
 - Asistencias: misma ficha que la KILL, con pinzas y ASSIST, para quien la mordió en los últimos 15 s y no la remató. Solo hormigas rivales. Falta en Play con dos personas, o con un bot que remate.

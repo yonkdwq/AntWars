@@ -666,6 +666,287 @@ P.Tocon = { radio = 68, alto = 11, uso = "centro del claro: dos miradores bajos 
 	end
 end }
 
+---------------------------------------------------------------- pantano
+local CREMAHONGO = hex(0xC9B58C)
+local CIPRES, CIPRES2, CIPRES3 = hex(0x4F473E), hex(0x665B4E), hex(0x7E7160)
+local HENO, HENO2 = hex(0x87927A), hex(0xA0A98C)
+local OLIVA, OLIVA2, OLIVA3 = hex(0x4E5B2C), hex(0x6C7836), hex(0x8E9545)
+local LAMA, LAMA2 = hex(0x7F8038), hex(0xA19C4A) -- musgo amarillento
+local LIRIO, LIRIO2, LIRIO3 = hex(0x5F7F3C), hex(0x789548), hex(0xA9B76A)
+local VINO, VINO2 = hex(0x743F46), hex(0x8D545A)
+local CREMA, CREMA2 = hex(0xD9CBA4), hex(0xBFAE86)
+local LODO, LODO2, LODO3 = hex(0x352C26), hex(0x453A31), hex(0x574A3D)
+
+P.Cipres = { radio = 45, alto = 190, uso = "SOLO orilla: ciprés de pantano; el pie mide 31 de radio y las ramas empiezan arriba de 85", dibujar = function(pon, r)
+	local alto = r:NextNumber(174, 189)
+	-- fuste en tres tramos que se adelgazan; cada uno es una cruz de dos bloques
+	for n, t in { { 19, 14, -4, 72 }, { 15.4, 11, 68, 128 }, { 12, 8.4, 124, alto - 4 } } do
+		local h, y = t[4] - t[3], (t[3] + t[4]) / 2
+		pon(V(t[1], h, t[2]), C(0, y, 0), CIPRES, S)
+		pon(V(t[2], h + 3, t[1]), C(0, y, 0), CIPRES2, S)
+	end
+	-- contrafuertes: aletas que bajan en tres escalones y se abren hacia el lodo
+	for n = 0, 5 do
+		local giro = A(0, (n + 0.5) * math.pi / 3 + r:NextNumber(-0.12, 0.12), 0)
+		local e = r:NextNumber(0.85, 1.15)
+		local a, b, c, d = V(0, 82 * e, -5), V(0, 38 * e, -10.5), V(0, 15 * e, -16.5), V(0, -1.5, -27)
+		viga(pon, giro * a, giro * b, 6, 7, CIPRES2, S)
+		viga(pon, giro * b, giro * c, 7.2, 9, CIPRES3, S)
+		viga(pon, giro * c, giro * d, 6, 7.4, if n % 2 == 0 then CIPRES2 else CIPRES3, S)
+	end
+	-- rodillas: muñones que salen del lodo entre un contrafuerte y otro
+	for n, q in { { 0, 14, 5.6, 25 }, { 0.92, 9, 4.6, 27 }, { -1.02, 11, 5, 26 }, { 0.25, 6, 3.8, 30 }, { -1.3, 5, 3.4, 30 } } do
+		local h, g = q[2], q[3]
+		local b = A(0, q[1], 0) * C(0, 0, -q[4]) * A(0, r:NextNumber(-0.3, 0.3), 0)
+		pon(V(g, h * 0.62 + 2, g), b * C(0, h * 0.31 - 1, 0), CIPRES2, S)
+		if n < 4 then pon(V(g * 0.7, h * 0.46, g * 0.7), b * C(0, h * 0.75, 0), CIPRES3, S) end
+	end
+	pon(V(8, 26, 1), C(-1, 23, -9.9), LAMA, N)
+	-- ramas altas con barbas de heno
+	for n, q in { { -1, 128, 33, -6 }, { 1, 148, 29, -9 } } do
+		local a, b = V(0, q[2], 0), V(q[1] * q[3], q[2] + 10, q[4])
+		viga(pon, a, b, 4.4, 4, CIPRES2)
+		pon(V(25, 5, 20), C(b) * C(-q[1] * 3, 4, 0), OLIVA)
+		for m, d in { { 0.98, 42, 6.5 }, { 0.72, 27, 5 }, { 0.45, 17, 3.6 } } do
+			local p, l = a + (b - a) * d[1], d[2] * r:NextNumber(0.85, 1.12)
+			pon(V(d[3], l, 1.8), C(p) * C(0, 1 - l / 2, 0) * A(0, m * 0.5, 0), if m % 2 == 1 then HENO else HENO2)
+		end
+	end
+	pon(V(34, 6, 28), C(0, alto - 5, 0) * A(0, 0.3, 0), OLIVA)
+	pon(V(22, 5, 20), C(1, alto - 1, 0) * A(0, -0.2, 0), OLIVA2)
+end }
+
+P.Tule = { radio = 14, alto = 42, uso = "orilla: mata de espadañas; se atraviesa", dibujar = function(pon, r)
+	for n, q in { { 0, -0.6, 39 }, { -2.6, 1.6, 33 }, { 2.8, 1, 35.5 } } do
+		local alto = q[3] + r:NextNumber(-1, 1.5)
+		local b = C(q[1], 0, q[2]) * A(r:NextNumber(-0.05, 0.05), 0, -q[1] * 0.025)
+		pon(V(0.8, alto - 6, 0.8), b * C(0, (alto - 6) / 2 - 0.5, 0), OLIVA3)
+		pon(V(2.5, 8, 2.5), b * C(0, alto - 7, 0), hex(0x5E4030))
+		pon(V(0.6, 4, 0.6), b * C(0, alto - 1.2, 0), CREMA2, N)
+	end
+	for n = 1, 6 do -- hojas: suben derechas, se abren y las largas se doblan en la punta
+		local giro = A(0, n * math.pi / 3 + r:NextNumber(-0.3, 0.3), 0)
+		local e = r:NextNumber(0.88, 1.12)
+		local p = { V(0, -0.5, -1.3), V(0, 17, -3), V(0, 29, -6.6), V(0, 27, -12) }
+		if n > 4 then p[2], p[3] = V(0, 12, -3.4), V(0, 21, -7.5) end
+		for m = 1, if n > 4 then 2 else 3 do
+			viga(pon, giro * (p[m] * e), giro * (p[m + 1] * e), ({ 2, 1.7, 1.2 })[m], 0.45, ({ if n % 2 == 0 then OLIVA else OLIVA2, OLIVA2, OLIVA3 })[m], if m == 3 then N else nil)
+		end
+	end
+end }
+
+-- Hoja redonda: diámetros cruzados (cada uno 0.1 más alto que otro) y una orilla por lado.
+-- El lado que falta, hacia -Z, es la muesca. "olas": orden de alturas para que dos vecinos casi no se noten
+local function hojaAgua(pon, radio, olas, piso, orilla, colores)
+	local medio = #olas
+	local paso = math.pi / medio
+	local ancho = 2 * radio * math.tan(paso / 2)
+	for k, ola in olas do
+		local y = piso + ola * 0.1
+		local largo = if k == medio then radio - 0.5 else radio * 2 - 1
+		pon(V(ancho, y + 1.3 + ola * 0.02, largo), A(0, k * paso, 0) * C(0, (y - 1.3 - ola * 0.02) / 2, if k == medio then -largo / 2 else 0), colores[1], S)
+	end
+	for k = 1, medio * 2 - 1 do
+		local ola = olas[(k - 1) % medio + 1]
+		local y = piso + ola * 0.1 + orilla[1]
+		pon(V(ancho + 0.2, y + 1.5 - ola * 0.02, orilla[2]), A(0, k * paso, 0) * C(0, (y - 1.5 + ola * 0.02) / 2, orilla[2] / 2 - radio), colores[2 + k % 2], S)
+	end
+	return paso, ancho
+end
+
+P.Mangle = { radio = 34, alto = 150, uso = "SOLO orilla: mangle parado en sus raíces, con el pie en el agua", dibujar = function(pon, r)
+	local alto = r:NextNumber(112, 128)
+	pon(V(13, alto - 26, 9.6), C(0, (alto + 26) / 2, 0), CIPRES, S)
+	pon(V(9.6, alto - 22, 13), C(0, (alto + 26) / 2, 0), CIPRES2, S)
+	-- raíces de zanco: salen del tronco, se arquean y bajan al agua
+	for n = 0, 7 do
+		local giro, e = A(0, n * math.pi / 4 + r:NextNumber(-0.16, 0.16), 0), r:NextNumber(0.85, 1.15)
+		local a, b, c, d = V(0, 40 + n % 3 * 7, -4), V(0, 35 * e + n % 2 * 5, -14), V(0, 20 * e, -23 * e), V(0, -7, -28 * e)
+		viga(pon, giro * a, giro * b, 4.6, 5, CIPRES2, S)
+		viga(pon, giro * b, giro * c, 4.2, 4.6, if n % 2 == 0 then CIPRES3 else CIPRES2, S)
+		viga(pon, giro * c, giro * d, 3.6, 4, if n % 2 == 0 then CIPRES2 else CIPRES, S)
+		if n % 3 == 0 then pon(V(5, 1.2, 9), giro * C(0, 38 * e + n % 2 * 5, -10), OLIVA2, N) end
+	end
+	-- ramas abiertas con copa aplanada, raíces que cuelgan y barbas de heno
+	for n = 0, 3 do
+		local giro = A(0, n * math.pi / 2 + r:NextNumber(-0.3, 0.3), 0)
+		local a, b = giro * V(0, alto - 14, 0), giro * V(0, alto + 4 + n % 2 * 9, -27)
+		viga(pon, a, b, 5, 5, CIPRES2)
+		pon(V(38, 7, 32), C(b) * giro * C(0, 5, 0), if n % 2 == 0 then OLIVA else OLIVA2)
+		pon(V(24, 5, 22), C(b) * giro * C(3, 10, -2), if n % 2 == 0 then OLIVA2 else OLIVA)
+		for m = 1, 3 do
+			local l = r:NextNumber(24, 58)
+			pon(V(if m == 2 then 1.4 else 5, l, 1.4), C(b) * giro * C(m * 9 - 18, 2 - l / 2, (m % 2) * 8 - 2), if m == 2 then CIPRES3 elseif n % 2 == 0 then HENO else HENO2)
+		end
+	end
+end }
+
+P.TroncoSeco = { radio = 20, alto = 104, uso = "SOLO orilla: árbol muerto y quebrado, con heno colgando", dibujar = function(pon, r)
+	local lado = if r:NextNumber() < 0.5 then -1 else 1
+	local pie, medio, punta = V(0, -7, 0), V(lado * 3, 44, 0), V(lado * 11, r:NextNumber(82, 96), 2)
+	viga(pon, pie, medio, 13, 11, CIPRES3, S)
+	viga(pon, medio, punta, 9.6, 8.4, CIPRES2, S)
+	for n = 0, 4 do -- pie abierto
+		local giro = A(0, n * math.pi * 0.4 + 0.3, 0)
+		viga(pon, giro * V(0, 20, -4), giro * V(0, -5, -16), 5, 6, if n % 2 == 0 then CIPRES2 else CIPRES3, S)
+	end
+	for n, d in { { 2.4, 13 }, { -2.2, 8 }, { 0.6, 5 } } do pon(V(3, d[2], 3.4), C(punta) * C(d[1], d[2] / 2, n - 2), CIPRES3) end -- astillas de donde se quebró
+	for n, q in { { 62, -1, 25 }, { 50, 1, 18 }, { 74, 1, 15 } } do -- ramas peladas
+		local a = V(lado * (3 + (q[1] - 44) * 0.18), q[1], 0)
+		local b = a + V(q[2] * lado * q[3], 9, n * 3 - 6)
+		viga(pon, a, b, 3.2, 3, CIPRES2)
+		viga(pon, b, b + V(q[2] * lado * 6, 9, 2), 2, 2, CIPRES3)
+		for m = 1, 2 do
+			local p, l = a:Lerp(b, m * 0.42), r:NextNumber(16, 34)
+			pon(V(4.4 - m, l, 1.3), C(p) * C(0, 1 - l / 2, 0), if m == 1 then HENO else HENO2)
+		end
+	end
+	for n = 1, 3 do pon(V(10 - n * 1.6, 1.5, 7), C(lado * -3, 18 + n * 7, -7), CREMAHONGO) end
+	pon(V(8, 20, 1), C(lado * 1, 20, -7.2), LAMA, N)
+end }
+
+P.Lirio = { radio = 11, alto = 1.2, uso = "flota: se camina encima; muesca hacia -Z", dibujar = function(pon, r)
+	local paso = hojaAgua(pon, 10.7, { 0, 2, 4, 5, 3, 1 }, 0.2, { 0.45, 1.1 }, { LIRIO, LIRIO3, LIRIO3 })
+	for k = 2, 10, 2 do
+		pon(V(0.45, 0.4, 8.6), A(0, k * paso, 0) * C(0, 0.6, -5), LIRIO2, N)
+	end
+end }
+
+P.LirioGigante = { radio = 33, alto = 1.5, uso = "flota en el centro del mapa: plataforma que casi llena su charco; muesca hacia -Z", dibujar = function(pon, r)
+	local radio = 33
+	local paso, ancho = hojaAgua(pon, radio, { 0, 2, 4, 6, 7, 5, 3, 1 }, 0.1, { 0.7, 1.6 }, { LIRIO, VINO, VINO2 })
+	for k = 2, 14, 2 do
+		pon(V(0.9, 0.4, radio - 2.6), A(0, k * paso, 0) * C(0, 0.72, -radio / 2 + 0.1), LIRIO2, N)
+	end
+	pon(V(5, 0.4, 5), C(0, 0.84, 0), LIRIO3, N)
+	-- la orilla se mete por los dos lados de la muesca
+	for s, k in { [-1] = 15, [1] = 1 } do
+		pon(V(0.8, 2.6 - k * 0.01, radio * 0.45), A(0, k * paso, 0) * C(s * (ancho / 2 - 0.2), -0.65, -radio * 0.72), VINO2, N)
+	end
+	-- bajo la muesca, apenas hundida: un escalón para que nadie se quede atorado ahí
+	pon(V(ancho + 3, 0.8, radio * 0.8), C(0, -1, -radio * 0.56), LIRIO:Lerp(Color3.new(), 0.35), S)
+end }
+
+P.FlorLirio = { radio = 7, alto = 7, uso = "adorno sobre el agua; se atraviesa", dibujar = function(pon, r)
+	local g = r:NextNumber(0, 1)
+	-- corona de pétalos: cada uno es una tabla con la punta girada 45 grados
+	local function corona(cuantos, giro, sube, abre, ancho, largo, color, punta)
+		for n = 1, cuantos do
+			local b = A(0, g + giro + n * math.pi * 2 / cuantos, 0) * C(0, sube, -0.4) * A(abre + n % 2 * 0.12, 0, 0)
+			pon(V(ancho, 0.5, largo), b * C(0, 0, -largo / 2), color)
+			pon(V(ancho * 0.7, 0.28, ancho * 0.7), b * C(0, 0, -largo) * A(0, math.pi / 4, 0), punta, N)
+		end
+	end
+	corona(6, 0, 0.3, 0.2, 3.5, 4.8, hex(0xE3BFC0), hex(0xD29DA4))
+	corona(5, 0.4, 0.6, 0.92, 3, 5.6, hex(0xF1EBDD), hex(0xEAD5D0))
+	pon(V(2.6, 4.2, 2.6), A(0, g, 0) * C(0, 1.7, 0), hex(0xC9A94E))
+	pon(V(1.6, 0.7, 1.6), A(0, g + 0.8, 0) * C(0, 4.1, 0), hex(0xDCC478), N)
+end }
+
+P.TroncoMusgo = { radio = 27, alto = 25, uso = "medio túnel de tronco hueco: largo 40, paso de 28 de ancho y 19 de alto, con dos hoyos arriba", dibujar = function(pon, r)
+	local eje = 6 -- abajo de aquí las paredes bajan derechas
+	-- tablón de cáscara: "g" su ángulo en el arco, de z1 a z2
+	local function tabla(g, radio, grueso, z1, z2, color, op, ancho)
+		pon(V(ancho or 2 * (radio + grueso / 2) * math.tan(math.pi / 12), grueso, z2 - z1),
+			C(-math.cos(g) * radio, eje + math.sin(g) * radio, (z1 + z2) / 2) * A(0, 0, math.pi / 2 - g), color, op)
+	end
+	for s = -1, 1, 2 do
+		pon(V(1.6, 10.3, 39.4), C(s * 14.9, 3, s * 0.4), CREMA2, S)
+		pon(V(2.6, 10, 37), C(s * 17, 2.7, s * -0.7), CIPRES2, S)
+	end
+	for n = 0, 5 do
+		local g = (n + 0.5) * math.pi / 6
+		local corre = r:NextNumber(0.6, 1.4) * (if n % 2 == 0 then 1 else -1)
+		if n == 2 or n == 3 then -- los dos de arriba van en tres pedazos: quedan dos hoyos
+			local d = if n == 2 then 1.4 else -1.4
+			for _, z in { { -19.6, -14 + d }, { -3 + d, 4 + d }, { 15 + d, 19.6 } } do
+				tabla(g, 14.4, 1.6, z[1] - d * 0.15, z[2] - d * 0.15, CREMA2, S)
+				tabla(g, 16.4, 2.6, z[1] + 1.2 + d * 0.08, z[2] - 0.6 + d * 0.2, if n == 2 then CIPRES2 else CIPRES3, S)
+			end
+		else
+			tabla(g, 14.4, 1.6, -19.9 + corre * 0.3, 19.9 + corre * 0.3, CREMA2, S)
+			tabla(g, 16.4, 2.6, -18.3 - corre * 0.7, 18.3 - corre * 0.7, if n % 2 == 0 then CIPRES3 else CIPRES2, S)
+		end
+	end
+	-- vetas de la cáscara
+	for _, q in { { 0.3, -17, 4.7 }, { 0.75, 3, 17 }, { 1.3, -9, 11 }, { 4.7, -6, 15 }, { 5.3, -16, 2 }, { 5.75, 1, 17 } } do
+		tabla(q[1] * math.pi / 6, 17.8, 0.9, q[2], q[3], CIPRES, N, 1.5)
+	end
+	-- musgo: manto a los lados de los hoyos y colgajos que escurren
+	for n, q in { { 1.5, -17, -3, 7.5 }, { 1.5, 5, 15, 7 }, { 0.62, -14, -8, 6 }, { 0.7, 8, 12, 5 }, { 2.5, -1, 3.8, 7 }, { 3.5, 15.5, 18.2, 7 }, { 4.5, -15, 1, 7.5 }, { 4.5, 9, 17, 6.5 }, { 5.4, -8, -3, 6 } } do
+		tabla(q[1] * math.pi / 6, 18, 1.3 + n % 2 * 0.2, q[2], q[3], if n % 3 == 0 then LAMA2 else LAMA, N, q[4])
+	end
+	-- astillas en las dos bocas: el tronco se quebró, no lo cortaron
+	for n, q in { { 0.5, -21.2, 4.8 }, { 1.62, -22.2, 4 }, { 4.4, -21.4, 5 }, { 1.4, 21.3, 5 }, { 4.6, 22.3, 4.2 }, { 5.5, 21.2, 4.8 } } do
+		local z = q[2] - math.sign(q[2]) * 7
+		tabla(q[1] * math.pi / 6, 15.4, 1.9, math.min(z, q[2]), math.max(z, q[2]), if n % 3 == 2 then CIPRES3 else CREMA2, nil, q[3])
+	end
+	-- muñón de rama quebrada
+	viga(pon, V(12, 15, 5), V(20, 21, 7), 5, 5, CIPRES2, S)
+	pon(V(3.4, 3.4, 0.6), CFrame.lookAt(V(21, 21.8, 7.25), V(29, 27.8, 9.25)), CREMA2, N)
+	-- repisas de hongo
+	for n, q in { { -1, 6.5, 0, 7 }, { -1, 9.5, 2.5, 5 }, { -1, 4, 4, 5 }, { 1, 7, -9, 7 }, { 1, 9.8, -6, 5 } } do
+		pon(V(5.4, 1.2, q[4]), C(q[1] * 18.6, q[2], q[3]), CREMA)
+		pon(V(3.6, 0.9, q[4] - 2), C(q[1] * 18.4, q[2] - 0.9, q[3]), CREMA2, N)
+	end
+end }
+
+P.RocaMusgo = { radio = 9, alto = 7.6, uso = "cobertura baja; se trepa por los escalones", dibujar = function(pon, r)
+	local b = A(0, r:NextNumber(-0.25, 0.25), 0)
+	-- tres losas cruzadas a 60 grados hacen un piso de seis lados; el de arriba va girado y corrido
+	for n = 0, 2 do
+		pon(V(15.4, 4.2 + n * 0.25, 8.9), b * C(0, 0.5, 0) * A(0, n * math.pi / 3, 0), ROCA, S)
+		pon(V(12.2, 2.8 + n * 0.25, 7), b * C(0.7, 3.6, 0.4) * A(0, 0.5 + n * math.pi / 3, 0), ROCA2, S)
+		pon(V(9.8, 1.7 + n * 0.25, 5.6), b * C(1, 5.8, 0.5) * A(0, 0.1 + n * math.pi / 3, 0), LAMA, S)
+	end
+	pon(V(4.8, 0.9, 4), b * C(1.7, 7.15, 0.9) * A(0, 0.4, 0), LAMA2, N)
+	-- el musgo se derrama por dos lados
+	pon(V(5, 3.6, 2), b * C(0.7, 3.6, 0.4) * A(0, 0.5, 0) * C(-1, 0.3, -5.2), LAMA, N)
+	pon(V(4.2, 3, 2), b * C(0.7, 3.6, 0.4) * A(0, 0.5 + math.pi / 3, 0) * C(0.6, 0.7, -5.1), LAMA2, N)
+	pon(V(4.6, 0.5, 3), b * C(-5.3, 2.75, 2.2) * A(0, 0.4, 0), LAMA, N)
+	pon(V(4, 2.6, 3.4), b * C(4.6, 0.5, -5.2) * A(0, 0.7, 0), ROCA2, S)
+end }
+
+P.RaizLodo = { radio = 20, alto = 4, uso = "borde bajo que guía sin tapar; largo 36", dibujar = function(pon, r)
+	local f = r:NextNumber(-0.3, 0.3)
+	local antes = V(1.5, 0.4, -18)
+	for n, q in { { -2.8, 2.2, -11.5 }, { -2.2, 0.9, -4 }, { 3, 2.2, 1.5 }, { 2.6, 0.8, 8 }, { -1.8, 1.4, 13 }, { -2.2, -0.2, 18 } } do
+		local b = V(q[1] + f * n * 0.5, q[2], q[3])
+		local g = ({ 2.8, 3.7, 3.9, 3.3, 2.6, 1.8 })[n]
+		viga(pon, antes, b, g, g * 0.88, if n % 2 == 0 then LODO2 else LODO3, S)
+		antes = b
+	end
+	viga(pon, V(-1.6, 1.2, -5), V(-7, -0.4, 0.5), 2, 1.9, LODO, S)
+	viga(pon, V(2.4, 1.6, 3), V(8, -0.4, -1), 2.1, 2, LODO, S)
+	viga(pon, V(1.8, 1, 9), V(6.6, -0.4, 14), 1.7, 1.6, LODO, S)
+	viga(pon, V(-2.4, 1.8, -11), V(-7.5, -0.4, -14.5), 1.9, 1.8, LODO, S)
+	viga(pon, V(-2.8, 2.6, -11), V(-1.2, 2.2, -4.5), 1.5, 2, LODO, S) -- hebra enredada encima
+	viga(pon, V(-1.2, 2.2, -4.5), V(2.2, 2.9, 1), 1.4, 1.6, LODO, S)
+end }
+
+P.Cana = { radio = 3, alto = 9, uso = "relleno; se atraviesa y no esconde", dibujar = function(pon, r)
+	for n = 1, 5 do
+		local alto = r:NextNumber(6.4, 9.2)
+		local b = A(0, n * 1.257 + r:NextNumber(-0.3, 0.3), 0) * C(0, 0, -0.7) * A(-r:NextNumber(0.05, 0.3), 0, 0)
+		pon(V(0.5, alto, 0.5), b * C(0, alto / 2 - 0.4, 0), if n % 2 == 0 then OLIVA2 else OLIVA3, N)
+		if n == 1 then pon(V(1, 2, 1), b * C(0, alto - 1.6, 0), hex(0x6B4A38), N) end
+	end
+end }
+
+P.HuevosRana = { radio = 5.5, alto = 3.4, uso = "adorno a la orilla del agua; se atraviesa", dibujar = function(pon, r)
+	pon(V(8, 1, 7.4), C(0, 0.2, 0), hex(0x8FA07A), N)
+	for n = 1, 11 do
+		local g = n * (if n < 8 then math.pi * 2 / 7 else math.pi * 2 / 3) + r:NextNumber(-0.15, 0.15)
+		local d, y, t = 3.4, 0.6, r:NextNumber(2, 2.5)
+		if n > 7 then d, y = 1.5, 1.6 end
+		if n == 11 then d, y, t = 0.1, 2, 2.2 end
+		-- el eje -Z del huevo mira hacia afuera y arriba: ahí se asoma el centro oscuro
+		local b = A(0, g, 0) * C(0, y, -d) * A(if n == 11 then 1.4 else 0.6, 0, r:NextNumber(-0.3, 0.3))
+		pon(V(t, t, t), b, if n % 2 == 0 then hex(0xB9C89A) else hex(0xCBD6AE))
+		pon(V(t * 0.5, t * 0.5, 0.6), b * C(0, 0, -t / 2), hex(0x2E3324), N)
+	end
+end }
+
 -- lista de { tamaño, CFrame, color, opciones } con el piso en y = 0
 function Bosque.piezas(nombre, semilla)
 	local lista = {}

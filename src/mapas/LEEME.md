@@ -6,7 +6,7 @@ dentro de una carpeta `Mapas` en ReplicatedStorage.
 
 ## Escoger mapa en Studio, sin tocar código
 En Explorer: ReplicatedStorage > `ElegirMapa`. En Properties, abajo, en Attributes, palomea `TresClaros`, `RioSeco`,
-`TroncoCaido`, `Desierto`, `Picnic` o `Tocon` y dale Play. Sin palomitas se juega el de siempre. Solo funciona en Studio: el juego publicado ignora las casillas.
+`TroncoCaido`, `Desierto`, `Picnic`, `Tocon` o `Pantano` y dale Play. Sin palomitas se juega el de siempre. Solo funciona en Studio: el juego publicado ignora las casillas.
 En el juego publicado, quien lo creó tiene un botón MAPA: abre un servidor nuevo con ese mapa y se lleva a todos. Un mapa nuevo
 se agrega también a `Config.MAPAS`.
 `ElegirMapa` es un Configuration con un atributo boolean por mapa, con el mismo nombre que su ModuleScript.
@@ -45,11 +45,16 @@ Plantilla que ya se arma: `herramientas/prueba-mapa/Ejemplo.lua`. El archivo dev
 - `colorDesvio(pos, cueva)`: color de los hongos de cada desvío.
 - `alturaCompleta = true`: `altura` ya trae los planos y las lomas de la orilla; el juego no agrega los suyos.
 - `libre(u, v)`: `false` donde no se ponen plantas.
-- `BOSQUE`: `{ { pieza, u, v, giro en grados, tamaño, semilla, solo = } }`, con piezas de `Bosque.lua`.
+- `BOSQUE`: `{ { pieza, u, v, giro en grados, tamaño, semilla, solo =, y = } }`, con piezas de `Bosque.lua`. `y` = altura fija en studs, para lo que flota.
+- `BORDE`: `{ { pieza, cuántas, distancia mínima, máxima, hueco } }`, lo que crece afuera de la pared invisible en lugar de los troncos de siempre.
+- `RELLENO`: `{ Pieza = cuántas }`, adornos chicos regados en lugar de los de siempre.
+- `orilla(u, v, fuera, h)`: altura de la orilla según qué tan afuera está el punto, en lugar de la loma alta. Atrás de los nidos debe quedar arriba del suelo: abajo están sus cámaras.
+- `FONDO = false`: sin los troncos y copas de siempre detrás de la orilla; el mapa pone los suyos en `macizos` y, lo más lejano, en `Horizonte.lua`.
+- `LOMA`: `{ húmeda, seca }`, color de la tierra de los hormigueros por fuera.
 - `CUEVA`: `{ estilo, salientes = { { grados, bloques que crece, ancho en grados } }, pilares = { { u, v, radio } }, poza = { ru, rv }, pared, piso }`. Forma y colores de la cueva de la araña; el `estilo` es una función de `Cuevas.lua`. Todo se repite girado. Sin `CUEVA`, queda la de siempre.
 - `HONGOS`: `{ { u, v, tamaño, tono } }`, hongos grandes que van una sola vez.
-- `AGUA`: `{ { u, v, ru, rv, nivel } }`, óvalos de agua poco honda que no choca. El hoyo lo hace `altura`.
-- `macizos()`: cubos propios, `{ tamaño, CFrame, color, choca }`, en studs desde el centro. Aquí van los dos lados.
+- `AGUA`: `{ { u, v, ru, rv, nivel, tono = { medio, orilla }, espuma = } }`, óvalos de agua poco honda que no choca y donde se camina más lento. Los colores son opcionales; `hojas = false` quita las hojitas que flotan y `reflejos = false`, los brillos; `antes = true` pone el agua antes que el `BOSQUE`, para que la espuma no se suba a los lirios. El hoyo lo hace `altura`.
+- `macizos(dentro)`: cubos propios, `{ tamaño, CFrame, color, choca, transparencia, sombra }`, en studs desde el centro. `dentro(u, v)` da la distancia a la orilla, negativa afuera. Aquí van los dos lados.
 - `MUERTAS`: `{ { u, v, especie, giro } }`, hormigas muertas de adorno. Pocas: cada una es una figura completa.
 - `limpio(u, v)`: `true` donde no van hierbas ni piedritas (el mantel del Picnic).
 - `APARTADOS`: `{ { u, v, radio } }`, lugares de la orilla donde no nacen troncos, para poner ahí otra cosa.

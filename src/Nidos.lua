@@ -395,7 +395,7 @@ local function ambientar(mapa, mundo, detalles)
 		if v.Y > 0.5 then
 			-- la loma: seca y clara en la punta, húmeda abajo. El pasto se queda como está
 			if dBoca > 80 or p.Color.G > p.Color.R then return end
-			base = PARED:Lerp(SECA, math.clamp(0.25 + v.Y / 42 + mancha * 0.45, 0, 1))
+			base = (if Config.LOMA then Config.LOMA[1] else PARED):Lerp(if Config.LOMA then Config.LOMA[2] else SECA, math.clamp(0.25 + v.Y / 42 + mancha * 0.45, 0, 1))
 		elseif v.Y > -52 and (sendero and dBoca < 78 or v.Y < -3 and (x - sala.X) ^ 2 + (z - sala.Z) ^ 2 < 100 ^ 2) then
 			local arribaT = math.clamp((v.Y + 32) / 24, 0, 1)
 			if sendero then base = PISO:Lerp(FINA, 0.15 + mancha * 0.3)
