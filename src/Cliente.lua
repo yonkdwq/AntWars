@@ -145,8 +145,8 @@ do
 		if not h or vida <= 0 or not gui.Enabled or (vida > 0.5 and intensidad == 0) then return end
 		local peligro = math.clamp((0.5 - vida) / 0.4, 0, 1)
 		local pulso = math.clamp((0.3 - vida) / 0.15, 0, 1)
-		-- a la mitad ya se nota de golpe; de ahí sube, y con muy poca vida late
-		local meta = if vida > 0.5 then 0 else 0.28 + 0.32 * peligro + pulso * 0.12 * (0.5 - 0.5 * math.cos(os.clock() * 5))
+		-- empieza a la mitad y entre menos vida, más roja; con muy poca, late
+		local meta = if vida > 0.5 then 0 else 0.1 + 0.55 * peligro ^ 0.8 + pulso * 0.12 * (0.5 - 0.5 * math.cos(os.clock() * 5))
 		intensidad += (meta - intensidad) * (1 - math.exp(-math.min(dt, 0.05) * 9))
 		if meta == 0 and intensidad < 0.003 then intensidad = 0 end
 		local valor = math.round(intensidad * 255)
