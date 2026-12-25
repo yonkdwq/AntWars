@@ -622,10 +622,6 @@ local function rampas(adorno)
 						if not r.abierta then -- a la cueva: del camino de afuera al piso de adentro, sin manchas que parezcan un hoyo
 							local _, camino = acabado(CAMINO, Config.TIPOS[CAMINO].color, p.Material)
 							local arriba = if y > -5 and tipo == PASTO then camino:Lerp(paleta[1], 0.5) else camino
-							if Config.MAPA == "Picnic" then -- la tela baja por la rampa y se pierde en lo oscuro
-								local tela = Config.tonoSuelo(diagonal(px / B + W / 2 - 0.5, pz / B + W / 2 - 0.5))
-								if tela then _, arriba = acabado(tela, tela, p.Material) end
-							end
 							p.Color = arriba:Lerp(Config.TIPOS[CUEVA_PISO].color, suave(1 - s / llano + veta * 0.12, 0.25, 0.8)):Lerp(Color3.new(), 0.02 + rng:NextNumber(0, 0.1))
 						end
 						p.Parent = adorno
@@ -883,8 +879,9 @@ local function apilar()
 	local function vestir(pos, tam, tipo)
 		local techo = pos.Y + tam.Y / 2
 		if (tipo == TIERRA or tipo == PIEDRA) and pielDeLoma(pos.X, techo, pos.Z) then tipo = PASTO end
-		-- Picnic: alrededor de la bajada a la cueva no se ve tierra, la tela sigue hacia adentro
-		if Config.MAPA == "Picnic" and tipo ~= PASTO and tipo ~= CAMINO and techo >= -10 and juntoABajada(pos.X, pos.Z) then tipo = PASTO end
+		-- Picnic: alrededor de la bajada a la cueva, el bloque de hasta arriba es tela; de ahí para abajo, tierra
+		if Config.MAPA == "Picnic" and tipo ~= PASTO and tipo ~= CAMINO and techo >= -0.5 and juntoABajada(pos.X, pos.Z)
+			and alturas[math.floor(pos.X / B + W / 2) + math.floor(pos.Z / B + W / 2) * W] * B - techo < 4.6 then tipo = PASTO end
 		if tipo ~= PASTO and tipo ~= CAMINO or techo < (if contorno then -10 else -0.5) then bloque(pos, tam, tipo) return end
 		if tam.X <= L then bloque(pos, tam, tonoSuelo(pos.X, pos.Z)) return end
 		local t = {}
