@@ -1030,7 +1030,7 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	vidaBarra.BackgroundColor3 = colorVida(vida)
 	local cura = yo.Character and yo.Character:GetAttribute("Curando")
 	vidaCura.Transparency = if cura then 0.35 + 0.35 * math.sin(os.clock() * 6) else 1
-	vidaTexto.Text = if h then (if cura then "+  %d / %d" else "%d / %d"):format(math.ceil(h.Health), h.MaxHealth) else "Sin vida"
+	vidaTexto.Text = if h then (if cura then "+  %d / %d" else "%d / %d"):format(math.ceil(h.Health), h.MaxHealth) elseif RS:GetAttribute("Siguiente") then "Empieza en "..RS:GetAttribute("Siguiente") else "Sin vida"
 	for c = 1, 2 do
 		local v = RS:GetAttribute("Reina" .. c) or 1
 		reinaBarra[c].Size = UDim2.fromScale(v, 1)
