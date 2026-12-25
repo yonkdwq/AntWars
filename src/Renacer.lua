@@ -76,6 +76,17 @@ hormigas = ElegirHormiga.crear(caja, { Position = UDim2.fromOffset(12, 56), Size
 end })
 castas = ElegirHormiga.castas(caja, { Visible = false, Position = hormigas.marco.Position, Size = hormigas.marco.Size }, { alTocar = elegir })
 seguir.Activated:Connect(function() irA(2) end)
+-- celular acostado: la caja usa toda la pantalla y lo que sobra es para las tarjetas
+local function acomodarCelular()
+	if UIS.PreferredInput ~= Enum.PreferredInput.Touch or workspace.CurrentCamera.ViewportSize.Y >= 560 then return end
+	caja.Size = UDim2.new(1, -8, 1, -4)
+	titulo.Position, titulo.Size = UDim2.fromOffset(12, 4), UDim2.new(1, -24, 0, 22)
+	cuenta.Position = UDim2.fromOffset(0, 26)
+	hace.Position, hace.TextScaled = UDim2.new(0, 14, 1, -84), true
+	if not hace:FindFirstChildOfClass("UITextSizeConstraint") then crear("UITextSizeConstraint", { MaxTextSize = 14 }, hace) end
+	for _, m in { hormigas.marco, castas.marco } do m.Position, m.Size = UDim2.fromOffset(12, 48), UDim2.new(1, -18, 1, -134) end
+	volver.Size, seguir.Size = UDim2.fromOffset(130, 44), UDim2.fromOffset(140, 44)
+end
 volver.Activated:Connect(function() irA(1) end)
 local TECLAS = { [Enum.KeyCode.One] = 1, [Enum.KeyCode.Two] = 2, [Enum.KeyCode.Three] = 3, [Enum.KeyCode.Four] = 4 }
 UIS.InputBegan:Connect(function(i, procesado)
@@ -100,6 +111,7 @@ Murio.OnClientEvent:Connect(function(asesino, regreso, segundos, sacrificio, arm
 	extra = if regreso > 0 then ("  ·  te regresaron %g de lo que gastaste"):format(regreso) else ""
 	elegida, sale = nil, os.clock() + segundos
 	hormigas.elegida = yo:GetAttribute("Especie")
+	acomodarCelular()
 	gui.Enabled = true
 	irA(1)
 	while gui.Enabled do

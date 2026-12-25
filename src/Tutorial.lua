@@ -30,8 +30,18 @@ local function panel(props, padre)
 end
 
 local function ayuda(gui, tactil)
-	local tarjeta = panel({ Name = "Ayuda", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.48), Size = UDim2.new(0.9, 0, 0, 0), BackgroundTransparency = 0.05, Visible = false, ZIndex = 20 }, gui)
-	crear("UISizeConstraint", { MaxSize = Vector2.new(430, math.huge) }, tarjeta)
+	local celular = tactil and gui.AbsoluteSize.Y < 500
+	local marco = gui
+	if celular then -- no cabía a lo alto: ocupa casi toda la pantalla, se recorre con el dedo y va encima de las habilidades
+		local suya = crear("ScreenGui", { Name = "AyudaCelular", ResetOnSpawn = false, DisplayOrder = 7 }, gui.Parent)
+		marco = crear("ScrollingFrame", { Name = "Recorre", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 4), Size = UDim2.new(1, -124, 1, -8), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+			ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 6, BackgroundColor3 = FONDO, BackgroundTransparency = 0.05, BorderSizePixel = 0, Active = true, Visible = false }, suya)
+		crear("UICorner", { CornerRadius = UDim.new(0, 10) }, marco)
+	end
+	local tarjeta = panel({ Name = "Ayuda", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.48), Size = UDim2.new(0.9, 0, 0, 0), BackgroundTransparency = 0.05, Visible = false, ZIndex = 20 }, marco)
+	if celular then
+		tarjeta.AnchorPoint, tarjeta.Position, tarjeta.Size, tarjeta.BackgroundTransparency, tarjeta.Visible = Vector2.zero, UDim2.new(), UDim2.new(1, -8, 0, 0), 1, true
+	else crear("UISizeConstraint", { MaxSize = Vector2.new(430, math.huge) }, tarjeta) end
 	local orden = 0
 	local function linea(t, titulo)
 		orden += 1
@@ -45,12 +55,24 @@ local function ayuda(gui, tactil)
 	linea("•  Al evolucionar ganas la habilidad de tu especie\n•  Al morir puedes cambiar de especie\n•  Caben 3 iguales por colonia")
 	linea("Trucos", true)
 	linea("•  Muerde por la espalda: haces más daño\n•  Siendo chica le pegas más fuerte a las grandes\n•  El pasto alto te esconde hasta que muerdas\n•  Sigue los hongos que brillan: dorado, montaña con escarabajos; verde, tronco con acorazados; azul, cueva de la araña\n•  Mata a la araña y muerde la tierra clara de la cueva: abre un túnel al nido enemigo. La Supermajor no cabe\n•  En tu nido te curas, si llevas 5 segundos sin que te peguen\n•  Si mueres pierdes tu forma, pero no tu ADN, y solo te regresan la cuarta parte de lo gastado")
-	linea(if tactil then "Toca ? para cerrar" else "H o ? para cerrar")
+	if not celular then linea(if tactil then "Toca ? para cerrar" else "H o ? para cerrar") end
 	local boton = crear("TextButton", { Name = "BotonAyuda", Text = "?", Position = UDim2.new(1, -14, 0, 42), AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(40, 40),
 		BackgroundColor3 = FONDO, BackgroundTransparency = 0.25, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 20, ZIndex = 22 }, gui)
 	crear("UICorner", { CornerRadius = UDim.new(1, 0) }, boton)
-	local function alternar() tarjeta.Visible = not tarjeta.Visible end
+	local abre = if celular then marco else tarjeta
+	local cerrar
+	local function alternar()
+		abre.Visible = not abre.Visible
+		if cerrar then cerrar.Visible = abre.Visible end
+	end
 	boton.Activated:Connect(alternar)
+	if celular then
+		boton.Position, boton.Size = UDim2.new(1, -10, 0, 2), UDim2.fromOffset(44, 44) -- en la esquina: MAPA va debajo
+		cerrar = boton:Clone() -- la X queda justo donde estaba el "?"
+		cerrar.Name, cerrar.Text, cerrar.BackgroundTransparency, cerrar.Visible = "Cerrar", "X", 0, false
+		cerrar.Parent = marco.Parent
+		cerrar.Activated:Connect(alternar)
+	end
 	UIS.InputBegan:Connect(function(i, procesado)
 		if not procesado and i.KeyCode == Enum.KeyCode.H then alternar() end
 	end)
@@ -86,7 +108,8 @@ function Tutorial.iniciar(jugador, gui)
 	local mision = panel({ Name = "Mision", Position = UDim2.new(0, 10, 0, 42), Size = UDim2.new(0.2, 0, 0, 0), BackgroundTransparency = 0.45 }, gui)
 	crear("UISizeConstraint", { MinSize = Vector2.new(140, 0), MaxSize = Vector2.new(210, math.huge) }, mision)
 	local titulo = texto({ Size = UDim2.fromScale(1, 0), AutomaticSize = Enum.AutomaticSize.Y, Font = Enum.Font.GothamBold, TextSize = 10, TextColor3 = Color3.fromRGB(255, 205, 110), LayoutOrder = 1 }, mision)
-	local cuerpo = texto({ Size = UDim2.fromScale(1, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 2, TextSize = 12 }, mision)
+	local cuerpo = texto({ Size = UDim2.fromScale(1, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 2, TextSize = if tactil then 13 else 12 }, mision)
+	if tactil then titulo.TextSize = 11 end
 
 	local function raiz()
 		local h = jugador.Character and jugador.Character:FindFirstChildOfClass("Humanoid")

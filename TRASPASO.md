@@ -14,10 +14,11 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 
 ## Sigue
 
-1. En celulares de pantalla muy bajita, un aviso largo se encima con EVOLUCIONAR (`src/Cliente.lua`). Idea: bajar el renglón de avisos.
-2. Los letreros de rivales se enciman si están muy amontonadas.
+1. Los letreros de rivales se enciman si están muy amontonadas.
 
 ## Sin probar
+
+- **Interfaz en celular** (`Cliente`, `Tutorial`, `SelectorMapa`, `Equipo`, `Renacer`, `Final`): EVOLUCIONAR va pegado arriba de la barra de ADN y tapa el nombre de la casta mientras se puede usar; los avisos largos bajan de renglón; "?" en la esquina y MAPA debajo; la ayuda se recorre con el dedo; el menú de mapas va en dos columnas; elegir y morir caben en pantallas muy bajitas. Revisado con dibujos hechos desde el código en 568x262, 750x311 y 1140x742, NO en Studio ni en un celular. En computadora con ventana normal no cambia. Mirar: recorrer la ayuda con el dedo, tocar EVOLUCIONAR peleando y la barra de recurso (Atta, Mielera) arriba de EVOLUCIONAR.
 
 - **Una pasada en Play (Tres claros, una persona en computadora), después de juntar los PR 40 a 43:** bien las dos pantallas al entrar (la de casta al entrar ya se quitó después) y al morir, los candados, el botón de regresar, renacer cobrando ADN, las barras, y que el rojo se apague al acabar la partida con poca vida (fue una derrota; ganar usa el mismo código). Falta: celular, dos personas, FPS y los otros mapas en Play. Después de esa pasada se agrandaron los dibujos de las castas, y eso no se ha visto en Play. En Tres claros las dos obreras en seda parecen quedar tapadas por un pilar; no se cambió.
 
