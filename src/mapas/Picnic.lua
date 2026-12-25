@@ -1,46 +1,80 @@
--- Mapa "Picnic": un mantel tendido en el pasto, casi plano y abierto, con la comida que dejaron. Formato de LEEME.md.
--- La rebanada de sandía es el túnel, el tenedor es el puente para subirse al sándwich y el plato marca el centro.
--- u = de un nido al otro (negativo = colonia 1), v = hacia los lados, en bloques desde el centro. Se repite girado.
+-- Mapa "Picnic": un mantel de cuadros tendido en el pasto de un parque, casi plano y abierto. Formato de LEEME.md.
+-- El mantel va en rombo: una punta hacia cada nido y las otras dos debajo de lo grande. Así sus cuadros siguen la cuadrícula del piso y salen parejos.
+-- Los dos lados son distintos a la vista (v > 0 la canasta, v < 0 la sandía) pero miden lo mismo; lo demás se repite girado.
+-- El centro queda libre y bajo a propósito: un plato y nada más.
+-- u = de un nido al otro (negativo = colonia 1), v = hacia los lados, en bloques desde el centro.
 return function(Config, P)
 	local ANCHO = 82
 	local C, R2 = (ANCHO - 1) / 2, math.sqrt(2)
 	local function rgb(n) return Color3.fromRGB(n // 65536, n // 256 % 256, n % 256) end
 	-- cuadros claros: las dos colonias y sus marcas se distinguen encima
-	local CREMA, ROSA, ROJO, FILO = rgb(0xEFE5D0), rgb(0xE3B9AB), rgb(0xCF8B7E), rgb(0xF6EFE0)
+	local CREMA, ROSA, ROJO, FILO = rgb(0xF8F0DE), rgb(0xEBB3A6), rgb(0xD67C70), rgb(0xFFF8EA)
+	local PASTO, CLARO, TIERRA, TIERRA2 = rgb(0x83B552), rgb(0x95C25E), rgb(0xA57E5C), rgb(0x997352)
 	local function suave(x, a, b)
 		local t = math.clamp((x - a) / (b - a), 0, 1)
 		return t * t * (3 - 2 * t)
 	end
 	local function ruido(u, v, f, s) return math.noise(u * f, v * f, s) + math.noise(-u * f, -v * f, s) end
-	-- cuánto falta para salirse del mantel, en bloques
-	local function mantel(u, v) return math.min(19.5 + v * 0.06 * math.sign(u) - math.abs(u), 17 - u * 0.05 * math.sign(v) - math.abs(v)) end
+	local MEDIO = 21 -- medio lado del mantel: diez cuadros de cuatro bloques y uno de orilla
+	-- distancia a la tierra regada frente a cada nido: negativa encima de ella
+	local function monton(u, v) return math.sqrt((math.abs(u) - 30.5) ^ 2 + v * v) - 10.4 - ruido(u, v, 0.35, 4.4) * 1.3 end
+	-- cuánto falta para salirse del mantel, en bloques. Junto a los nidos lo tapa la tierra que han sacado
+	local function mantel(u, v)
+		local tela = MEDIO - math.max(math.abs(u + v), math.abs(u - v)) / R2
+		return math.min(tela, monton(u, v))
+	end
 	local function altura(i, k)
 		local u, v = (i + k - 2 * C) / R2, (i - k) / R2
-		local h = math.clamp(0.3 + ruido(u, v, 0.12, 6.3) * 0.9, 0, 1.1) * suave(-mantel(u, v), 0.5, 3.5)
-		return h * suave(math.abs(v), 3.5, 7)
+		if mantel(u, v) > 0 then return 0 end
+		return math.clamp(ruido(u, v, 0.12, 6.3) * 0.7, 0, 0.6) * suave(-mantel(u, v), 0.8, 3)
+	end
+	-- la orilla: en la tela, un pliegue; en el pasto, un bordo y otro más alto atrás. Frente a lo grande baja para que se vea.
+	-- Atrás de los nidos sigue siendo loma: abajo están sus cámaras
+	local function orilla(u, v, fuera, h)
+		if fuera < -1.5 then return h end
+		local nido = suave(math.abs(u), 23, 28) * (1 - suave(math.abs(v), 17, 21))
+		local pie = 0.35 + 0.65 * suave(math.abs(u), 8, 12)
+		local bordo = math.clamp(1.4 + ruido(u, v, 0.17, 3.9), 0.8, 2) * pie
+		local segundo = (3.2 + ruido(u, v, 0.13, 6.1) * 0.9) * suave(math.abs(u), 10, 14) * suave(fuera, 2.6, 4.6)
+		local plano = 0.4
+		local alto = math.max(bordo + (plano - bordo) * suave(fuera, 2, 3.2) * 0.7, segundo + (plano - segundo) * suave(fuera, 6.5, 10))
+		alto += (5.5 - alto) * nido
+		return math.max(h * (1 - suave(fuera, -1.5, 1)), alto * suave(fuera, -1.5, 1.2))
 	end
 	local function tonoSuelo(u, v)
 		local m = mantel(u, v)
-		if m < 0 then return nil end
-		if m < 0.7 then return FILO end
-		-- los cuadros van con la cuadrícula del piso: así se arma con menos piezas
-		local i, k = C + (u + v) / R2 + 0.5, C + (u - v) / R2 + 0.5
-		local a, b = i // 4 % 2, k // 4 % 2
-		return if a + b == 2 then ROJO elseif a + b == 1 then ROSA else CREMA
+		if m > 0 then
+			-- los cuadros van con la cuadrícula del piso: así se arma con menos piezas
+			local x, z = (u + v) / R2, (u - v) / R2
+			if math.max(math.abs(x), math.abs(z)) > MEDIO - 1 then return FILO end
+			local a, b = (x + 20) // 4 % 2, (z + 20) // 4 % 2
+			return if a + b == 2 then ROJO elseif a + b == 1 then ROSA else CREMA
+		end
+		-- la tierra sacada solo se riega hacia el mapa; la loma del nido conserva sus propios tonos
+		if math.abs(u) < 26 and monton(u, v) < 0 then return if ruido(u, v, 0.4, 2.7) > 0.05 then TIERRA else TIERRA2 end
+		return if ruido(u, v, 0.13, 8.4) > 0.1 then CLARO else PASTO
 	end
 	local function entrada(u, v, du, dv, extra)
 		local a, b = P(u, v), P(u + du, v + dv)
 		extra[1], extra[2], extra[3], extra[4] = a[1], a[2], b[1] - a[1], b[2] - a[2]
 		return extra
 	end
+	-- de día, sol limpio de parque
+	local D, N = Config.CIELO.deDia, Config.CIELO.deNoche
+	D.lejos, D.aire, D.fondo, D.tinte = rgb(0xB4D2D6), rgb(0xDDEBDC), rgb(0xBCD6B4), rgb(0xFFFBEE)
+	N.aire, N.fondo = rgb(0x5E7690), rgb(0x46607A)
 	return {
 		ANCHO = ANCHO, NIDO = { 0, 0 },
-		tonoSuelo = tonoSuelo, altura = altura,
-		limpio = function(u, v) return mantel(u, v) > -0.6 end,
+		tonoSuelo = tonoSuelo, altura = altura, orilla = orilla, FONDO = false,
+		-- ni en la tela ni encima del sándwich
+		limpio = function(u, v)
+			local s = if u < 0 then 1 else -1
+			return mantel(u, v) > -0.6 or math.sqrt((u * s + 15.5) ^ 2 + (v * s + 16.4) ^ 2) < 4.2
+		end,
 		libre = function(u, v) return mantel(u, v) < -1.2 end,
 		CONTORNO = {
-			{ -38, 0 }, { -36.8, 5 }, { -33.6, 9.6 }, { -28.5, 13.6 }, { -24.5, 18.5 }, { -19, 22 }, { -12, 23.6 }, { -5, 22.4 },
-			{ 1, 21.4 }, { 7, 22.6 }, { 13, 24.4 }, { 19.5, 22.8 }, { 25, 17.6 }, { 29.5, 12.6 }, { 34.2, 8.8 }, { 37.2, 4.4 },
+			{ -38.2, 0 }, { -37, 5 }, { -33.8, 9.6 }, { -29, 13 }, { -24.5, 17 }, { -18.5, 20.4 }, { -11.5, 21.8 }, { -4, 21.4 },
+			{ 4, 21.4 }, { 11.5, 21.8 }, { 18.5, 20.4 }, { 24.5, 17 }, { 29, 13 }, { 33.8, 9.6 }, { 37, 5 },
 		},
 		CAMINOS = { { puntos = { { -28, 0 }, { -20, 0 } }, medio = 3 }, { puntos = { { -24, 5 }, { -19.5, 9 } }, medio = 1.6 } },
 		FRENTE_NIDO = P(-20.5, 0),
@@ -61,25 +95,46 @@ return function(Config, P)
 			local q = P(-22.6, -13.4)
 			return { "PastoAlto", q[1], q[2], 0, tam = 0.8 }
 		end)() },
-		PULGONES = { P(-22, 13.5, 0), P(-12, 20.5, 0), P(3, 19.6, 0), P(-22.5, -9.5, 0), P(-6, -20, 0) },
+		PULGONES = { P(-22, 13.5, 0), P(-10.8, 20, 0), P(10.8, 20, 0), P(-22.5, -9.5, 0), P(-22, -14.6, 0) },
 		PULGON_TRONCO = P(0, 0, 0),
 		ESCARABAJOS = { P(-14.5, 14.5, 0) },
-		ACORAZADOS = { P(-10, 18.6, 0) },
+		ACORAZADOS = { P(-6.6, 18, 0) },
 		PASOS = {
 			{ P(-13, -2), P(-4, 0), P(4, 0), P(13, 2), peso = 4 },
-			{ P(-17.5, 9), P(-10, 13), P(-4, 13), P(6, 12.6), P(18, 9), peso = 2 },
-			{ P(-18, -9), P(-6, -12.6), P(4, -13), P(10, -13), P(17.5, -9), peso = 2 },
+			{ P(-17.5, 9), P(-10, 13), P(-3.6, 13.2), P(3.4, 13.2), P(6, 12.8), P(18, 9), peso = 2 },
+			{ P(-18, -9), P(-6, -12.8), P(-3.4, -13.2), P(3.6, -13.2), P(10, -13), P(17.5, -9), peso = 2 },
 		},
-		LIBRES = { { 0, 0, 10 } },
+		LIBRES = { { 0, 0, 10 }, { -15.5, -16.4, 4.5 } },
 		MUERTAS = { { 8, 4, "Oecophylla", 40 }, { -7, -2.5, "Solenopsis", 200 }, { 15, -13, "Pheidole", 110 } }, -- { u, v, especie, giro }
-		APARTADOS = { { -4, 30, 7 }, { 21, 29, 4 } }, -- { u, v, radio }: ahí no nacen troncos, son de la canasta y la manzana
+		APARTADOS = { { 0, 29, 12 }, { 0, -29, 12 }, { -18.5, 25.5, 4 } }, -- { u, v, radio }: ahí no nace nada, son de lo grande
+		-- la orilla: pasto alto y margaritas, todo afuera de la pared invisible
+		BORDE = { { "Margarita", 11, 4.5, 9, 3.4 }, { "Briznas", 46, 2.4, 10, 1.7 } },
+		RELLENO = { FlorChica = 16, Hierba = 16 },
+		-- los flecos del mantel, tirados en el pasto
+		macizos = function(dentro)
+			local lista, B = {}, Config.BLOQUE
+			for n = -MEDIO, MEDIO - 1 do
+				for lado = 0, 3 do
+					local g = CFrame.Angles(0, lado * math.pi / 2, 0)
+					local p = g * CFrame.new((n + 0.5) * B, 0.15, -MEDIO * B - 1.9)
+					local u, v = (p.X + p.Z) / R2 / B, (p.X - p.Z) / R2 / B
+					if dentro(u, v) > 1.6 and monton(u, v) > 0.4 then
+						table.insert(lista, { Vector3.new(1.5, 0.4, 4), p * CFrame.Angles(0, n % 3 * 0.12 - 0.12, 0), if n % 2 == 0 then FILO else ROSA, false, 0, false })
+					end
+				end
+			end
+			return lista
+		end,
 		-- { pieza, u, v, giro en grados, tamaño, semilla }
 		BOSQUE = {
 			{ "Plato", 0, 0, 0, 1, 1, solo = true },
-			{ "Sandia", -4, 13, 45, 1, 1 }, -- medio túnel del camino de afuera
+			-- los dos medios túneles: mismo largo, mismo ancho y a la misma distancia de los dos nidos
+			{ "Sandia", 0, 13.4, 45, 1, 1, solo = true }, { "QuesoTunel", 0, -13.4, 45, 1, 1, solo = true },
+			-- lo grande de cada lado, afuera de la pared
+			{ "Canasta", 0, 29, 135, 1, 1, solo = true }, { "SandiaGrande", 0, -27.6, -45, 1, 1, solo = true },
+			{ "Manzana", -18.5, 25.5, 160, 1.1, 1 },
 			{ "Sandwich", -15.5, -16.4, 135, 0.9, 1 },
 			{ "Queso", -9, 5.4, 20, 1, 1 }, { "Uvas", -16.8, 5.2, 0, 1, 2 },
-			{ "Canasta", -4, 29.5, 135, 1.1, 1 }, { "Manzana", 21, 28, 160, 1.2, 1 },
 		},
 	}
 end

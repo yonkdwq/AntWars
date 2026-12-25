@@ -261,7 +261,7 @@ local function generar()
 				local t = AIRE
 				if lleno >= 0.5 then
 					local arriba = h + capa - 1 < 0.5
-					t = if arriba then (if camino then CAMINO elseif monte > 0.55 + ruido(math.min(i, W - 1 - i), math.min(k, W - 1 - k), 3) * 1.1 then TIERRA else PASTO) elseif capa <= 4 then TIERRA else HONDA
+					t = if arriba then (if camino then CAMINO elseif (Config.MAPA ~= "Picnic" or monte > 0.75) and monte > 0.55 + ruido(math.min(i, W - 1 - i), math.min(k, W - 1 - k), 3) * 1.1 then TIERRA else PASTO) elseif capa <= 4 then TIERRA else HONDA
 					if capa == Config.PROFUNDO then t = MADRE
 					elseif capa > 1 and rng:NextNumber() < capa * 0.008 then t = PIEDRA end
 				end
@@ -452,7 +452,7 @@ local biomas = {
 	clasico = { rgb(99, 152, 67), rgb(159, 114, 75) },
 	TresClaros = { rgb(69, 137, 77), rgb(153, 111, 72) },
 	TroncoCaido = { rgb(103, 132, 58), rgb(147, 95, 62) },
-	Picnic = { rgb(103, 159, 79), rgb(171, 127, 86) },
+	Picnic = { rgb(122, 176, 76), rgb(171, 127, 86) },
 	Tocon = { rgb(118, 168, 74), rgb(178, 134, 90) },
 	RioSeco = { rgb(138, 146, 75), rgb(158, 118, 81) },
 	Pantano = { rgb(112, 132, 72), rgb(139, 122, 92) },
@@ -881,7 +881,8 @@ local function apilar()
 	end
 	local function escalon(i, k, c, a)
 		local pos = Vector3.new((i + a / 2) * L - medio, ALTO * B - (c + 0.75) * L, (k + a / 2) * L - medio)
-		vestir(pos, Vector3.new(a, 0.5, a) * L, tipoDe(pos.X, pos.Y - L, pos.Z))
+		-- en el Picnic se mira el escalón mismo: un bloque abajo ya es tierra y dejaba parches cafés en el mantel
+		vestir(pos, Vector3.new(a, 0.5, a) * L, tipoDe(pos.X, if Config.MAPA == "Picnic" then pos.Y else pos.Y - L, pos.Z))
 	end
 	for c = 0, pisos - 1, 2 do
 		for k = 0, n - 1, 2 do

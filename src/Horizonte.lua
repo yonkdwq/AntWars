@@ -123,6 +123,37 @@ local function horizonte(padre)
 		fondo.Parent = padre
 		return
 	end
+	-- El picnic: un parque. Pasto en lomitas, árboles redondos que se van perdiendo y nubes gordas
+	if Config.MAPA == "Picnic" then
+		local BRUMA = tono("CFE2DA")
+		for nivel = 1, 3 do
+			local radio, n = ({ 610, 480, 365 })[nivel], ({ 26, 22, 20 })[nivel]
+			for i = 1, n do
+				local a = 2 * math.pi * i / n + nivel
+				local h = ({ 58, 30, 8 })[nivel] + ({ 22, 12, 5 })[nivel] * math.sin(a * 3 + nivel * 2)
+				pieza("Loma", R(0, a, 0) * F(0, h / 2 - 20, -radio), V(2 * math.pi * radio / n * 1.5, h + 36, 130), matiz(({ "A4C99A", "94C277", "86B85C" })[nivel], ({ "B0D0A2", "A0CB82", "93C266" })[nivel]))
+			end
+		end
+		for i = 1, 30 do -- árboles
+			local fila = i % 2
+			local a = 2 * math.pi * i / 30 + entre(-0.06, 0.06)
+			local b, h = R(0, a, 0) * F(0, 0, -({ 425, 545 })[fila + 1] + entre(-16, 16)) * R(0, entre(0, 1.5), 0), entre(120, 185)
+			local p, w = 0.12 + fila * 0.26, entre(74, 104)
+			pieza("Silueta", b * F(0, h * 0.3, 0), V(w * 0.17, h * 0.7, w * 0.17), tono("7A5A44"):Lerp(BRUMA, p))
+			local copa = matiz("4F8F4A", "7DAE4C"):Lerp(BRUMA, p)
+			for k, q in { { 0.62, 1, 0.3 }, { 0.8, 1.16, 0.26 }, { 0.98, 0.86, 0.24 } } do -- copa redonda, en tres pisos
+				for g = 0, 1 do pieza("Silueta", b * F(0, h * q[1] - g, 0) * R(0, g * math.pi / 4, 0), V(w * q[2], h * q[3], w * q[2]), copa:Lerp(tono("DDEB9C"), (k - 1) * 0.1)) end
+			end
+			pieza("Silueta", b * F(w * 0.44, h * 0.66, w * 0.2), V(w * 0.52, h * 0.26, w * 0.52), copa:Lerp(tono("2F6A48"), 0.12))
+		end
+		for i = 1, 10 do -- nubes
+			local n = R(0, i * 0.63 + entre(-0.1, 0.1), 0) * F(0, entre(250, 350), -600)
+			local s = entre(0.8, 1.35)
+			for _, x in { { 0, 0, 150, 22 }, { -22, 18, 84, 26 }, { 30, 14, 60, 22 } } do pieza("Nube", n * F(x[1] * s, x[2] * s, 0), V(x[3], x[4], 50) * s, matiz("EEF5F4", "FFFFFF")) end
+		end
+		fondo.Parent = padre
+		return
+	end
 	-- El desierto lleva su propio fondo: dunas y peñones de capas, nada de verde
 	if Config.TEMA then
 		for nivel = 1, 3 do
