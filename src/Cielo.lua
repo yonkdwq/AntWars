@@ -13,8 +13,6 @@ local climas = {
 	Sabana = { rgb(220,199,156), rgb(76,74,108), 1.2 },
 	Picnic = { rgb(199,220,214), rgb(69,87,110), 1.25 },
 	Tocon = { rgb(201,203,176), rgb(66,84,104), 1.25 },
-	TroncoCaido = { rgb(152,173,165), rgb(55,74,94), 1.06 },
-	TresClaros = { rgb(164,183,178), rgb(59,77,101), 1.1 },
 }
 local clima = climas[Config.MAPA] or { rgb(175,185,186), rgb(65,78,99), 1.14 }
 local alcance = Config.ANCHO * Config.BLOQUE * clima[3]

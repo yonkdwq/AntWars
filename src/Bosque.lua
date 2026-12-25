@@ -1,6 +1,6 @@
 -- ModuleScript en ServerScriptService. Piezas de bosque vistas desde el tamaño de una hormiga, para el mapa nuevo.
 -- No toca el mapa actual: nadie lo llama todavía. Ejemplo:
---   Bosque.poner(padre, solidos, "RaizTunel", CFrame.new(piso) * CFrame.Angles(0, giro, 0), { tam = 1, semilla = 3 })
+--   Bosque.poner(padre, solidos, "Bellota", CFrame.new(piso) * CFrame.Angles(0, giro, 0), { tam = 1, semilla = 3 })
 -- padre = workspace.Mapa (adorno que se atraviesa); solidos = workspace.Mundo (lo que choca: ahí lo ven los rayos).
 -- El piso de cada pieza está en y = 0 y su largo corre sobre Z. La misma semilla da siempre la misma pieza,
 -- así las dos mitades del mapa salen iguales.
@@ -49,46 +49,10 @@ P.HojaSeca = { radio = 9, alto = 1, uso = "tirada en el piso; se camina encima",
 	pon(V(0.5, 0.35, 21), C(0, 0.35, 2), t[1]:Lerp(Color3.new(), 0.3), N)
 end }
 
-P.HojaEnrollada = { radio = 17, alto = 15, uso = "medio túnel corto; paso de 23 de ancho", dibujar = function(pon, r)
-	local t = { hex(0x797C36), hex(0xA59B45) }
-	-- Pliegues de la lámina y una nervadura clara que recorre el lomo.
-	for i, p in { { -13.8, 3, 1.5, 9, 24 }, { -12.6, 9.3, 1.6, 4.4, 30 },
-		{ -10.4, 11.9, 5.8, 1.4, 28 }, { -7.5, 13.4, 3.5, 1.8, 26 },
-		{ -3, 14.7, 7.2, 1.4, 27 }, { 2.9, 14, 5, 1.3, 20 }, { 6, 12.5, 1.4, 2.1, 13 } } do
-		pon(V(p[3], p[4], p[5]), C(p[1], p[2], 0), t[i % 2 + 1], S)
-	end
-	pon(V(1.5, 0.7, 29), C(-3, 15.6, 0), hex(0xD7B361), N)
-	for _, z in { -6, 5 } do pon(V(0.75, 7, 0.8), C(-12.7, 7.9, z), t[1], N) end
-end }
-
 P.RaizArco = { radio = 18, alto = 18, uso = "puerta sobre una vereda; paso de 26 de ancho", dibujar = function(pon, r)
 	arco(pon, 0, 17, 3.6)
 	pon(V(8, 1, 4), C(-2, 18.8, 0), MUSGO2, N)
 	pon(V(4, 0.8, 3), C(-3, 19.5, 0), MUSGO3, N)
-end }
-
-P.RaizTunel = { radio = 27, alto = 18, uso = "medio túnel de costillas; largo 44, paso de 26", dibujar = function(pon, r)
-	for n = 0, 3 do
-		local z = -19.5 + 13 * n
-		arco(pon, z, 15 + n % 2 * 2, 3.2)
-		if n % 2 == 0 then pon(V(7, 1, 4), C(-3, 16.55, z), MUSGO2, N) end
-	end
-	pon(V(3.4, 2.8, 43), C(1.3, 16.4, 0), CORTEZA2, S)
-	for s = -1, 1, 2 do
-		pon(V(3, 3.4, 43), C(s * 15.4, 0.8, 0), CORTEZA3, S)
-		pon(V(2.3, 2, 41), C(s * 13, 10.7, 0), RAIZ, S)
-	end
-end }
-
-P.RaizSuelo = { radio = 20, alto = 3, uso = "borde bajo que guía sin tapar; largo 38", dibujar = function(pon, r)
-	local antes = V(0, 0.2, -19)
-	for n = 1, 5 do
-		local b = V(math.sin(n * 1.7 + r:NextNumber()) * 3, 1.2 - math.abs(n - 2.5) * 0.35, -19 + n * 7.6)
-		local g = 4.4 - n * 0.5
-		viga(pon, antes, b, g, g * 0.9, if n % 2 == 0 then RAIZ else RAIZ2, S)
-		if n == 2 then pon(V(2.6, 0.5, 5), CFrame.lookAt(antes, b) * C(0.3, g * 0.45 + 0.1, -4), MUSGO2, N) end -- pegado a la raíz
-		antes = b
-	end
 end }
 
 P.Hongos = { radio = 5, alto = 8, uso = "racimo opaco: los que brillan siguen marcando desvíos", dibujar = function(pon, r)
@@ -139,14 +103,6 @@ P.PiedraMusgo = { radio = 8, alto = 8, uso = "cobertura; se puede trepar", dibuj
 	pon(V(3, 3.4, 0.6), C(-3, 3.2, -5.4) * A(0, 0.2, 0), MUSGO, N)
 end }
 
-P.Ramita = { radio = 16, alto = 4, uso = "estorbo bajo; se brinca o se trepa", dibujar = function(pon)
-	viga(pon, V(-1, 1, -15), V(0.6, 1.5, 1), 2.4, 2.4, CORTEZA3, S)
-	viga(pon, V(0.6, 1.5, 1), V(-0.8, 1, 14), 1.9, 1.9, CORTEZA2, S)
-	viga(pon, V(0.4, 1.4, -1), V(6.5, 3.4, 6), 1.1, 1.1, CORTEZA3, S)
-	pon(V(1.7, 1.7, 0.3), CFrame.lookAt(V(-1.1, 1, -15.7), V(-2.7, 0.5, -31.7)), MADERA, N)
-	pon(V(3.6, 0.3, 2.2), C(7.5, 3.9, 6.9) * A(0.3, 0.8, 0.2), VERDES[2], N)
-end }
-
 P.Bellota = { radio = 6, alto = 8, uso = "cobertura chica acostada", dibujar = function(pon)
 	local b = C(0, 3.4, 0) * A(0.12, 0, 0)
 	pon(V(6.6, 5, 7), b * C(0, 0, -1.6), hex(0x8D6B42), S)
@@ -157,16 +113,6 @@ P.Bellota = { radio = 6, alto = 8, uso = "cobertura chica acostada", dibujar = f
 	pon(V(6, 7.8, 2.6), b * C(0, 0, 3), hex(0x6E573F), S)
 	pon(V(5, 5, 1.4), b * C(0, 0, 5.2), hex(0x5F4A36))
 	pon(V(1, 1, 3), b * C(0, 0.3, 7) * A(0.3, 0, 0), hex(0x4B392B), N)
-end }
-
-P.Pina = { radio = 9, alto = 11, uso = "piña de pino acostada; cobertura grande", dibujar = function(pon)
-	local b = C(0, 4.4, 0) * A(-0.08, 0, 0)
-	pon(V(5.6, 5.6, 15), b, hex(0x4A372B), S)
-	for n, w in { 6.4, 8.6, 9.8, 9.4, 7.6, 5 } do -- escamas: anillos cruzados que se abren hacia la punta
-		local z = 7 - n * 2.5
-		pon(V(w, w * 0.62, 1.3), b * C(0, 0, z), if n % 2 == 0 then hex(0x86664A) else hex(0x9A7A58), if n % 2 == 0 then S else nil)
-		pon(V(w * 0.62, w, 1.2), b * C(0, 0, z - 0.5), if n % 2 == 0 then hex(0x9A7A58) else hex(0x86664A))
-	end
 end }
 
 P.Hierba = { radio = 4, alto = 7, uso = "relleno; se atraviesa y no esconde", dibujar = function(pon, r)
@@ -201,22 +147,6 @@ P.TroncoGigante = { radio = 38, alto = 120, uso = "SOLO límite del mapa; mira h
 	for n = 1, 3 do -- repisas de hongo
 		pon(V(11 - n * 2, 1.6, 6), C(13 - n * 2, 24 + n * 7, -14), hex(0xC9B58C))
 	end
-end }
-
-P.TroncoCaido = { radio = 40, alto = 22, uso = "límite bajo de los lados; largo 78", dibujar = function(pon)
-	pon(V(24, 14, 76), C(0, 7, 0), CORTEZA, S)
-	pon(V(16, 21, 75), C(0, 8, 0), CORTEZA2, S)
-	for s = -1, 1, 2 do
-		pon(V(20, 11, 0.8), C(0, 7, s * 38.3), MADERA)
-		pon(V(12, 15, 1), C(0, 8, s * 38.33), hex(0xCEA36F))
-		pon(V(7, 7, 0.45), C(0, 7.5, s * 39), hex(0xA37047))
-		pon(V(1.2, 3.1, 45), C(11.8 * s, 8, s * 8), CORTEZA3, N)
-	end
-	pon(V(12, 1.4, 30), C(-1, 18.8, -14), MUSGO, N)
-	pon(V(7, 1.2, 15), C(1, 19.8, -10), MUSGO2, N)
-	pon(V(9, 1.2, 16), C(0, 18.7, 22), MUSGO, N)
-	pon(V(10, 5, 6), C(12, 14.5, 11), CORTEZA2, S)
-	pon(V(6, 8, 5.5), C(16, 18, 10), CORTEZA3, S)
 end }
 
 -- rayo de sol que baja entre las copas. Puesto en los claros, ayuda a ubicarse

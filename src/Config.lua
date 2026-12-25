@@ -163,7 +163,7 @@ Config.MARCAS = { rival = Color3.fromRGB(255, 138, 0), aliada = Color3.fromRGB(6
 -- Qué mapa se juega. "clasico" es el que está escrito en este archivo. Cualquier otro nombre es un ModuleScript
 -- de ReplicatedStorage.Mapas (en GitHub, src/mapas/) que cambia solo lo suyo. Ver src/mapas/LEEME.md
 Config.MAPA = "clasico"
-Config.MAPAS = { { "clasico", "El de siempre" }, { "TresClaros", "Tres claros" }, { "RioSeco", "Río seco" }, { "TroncoCaido", "Tronco caído" }, { "Desierto", "Desierto" }, { "Picnic", "Picnic" }, { "Tocon", "Claro del tocón" }, { "Pantano", "Pantano" }, { "Sabana", "Sabana" } }
+Config.MAPAS = { { "clasico", "El de siempre" }, { "RioSeco", "Río seco" }, { "Desierto", "Desierto" }, { "Picnic", "Picnic" }, { "Tocon", "Claro del tocón" }, { "Pantano", "Pantano" }, { "Sabana", "Sabana" } }
 -- El mapa se decide una sola vez, al arrancar el servidor. Quien creó el juego lo cambia con el botón MAPA
 -- (CambioMapa.lua), que manda a todos a un servidor nuevo: ese servidor lee aquí cuál le toca.
 -- En Studio también se escoge palomeando una casilla de ReplicatedStorage.ElegirMapa

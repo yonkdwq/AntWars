@@ -5,8 +5,8 @@ Cualquier otro nombre es un archivo de esta carpeta (`Nombre.lua`). En Studio: u
 dentro de una carpeta `Mapas` en ReplicatedStorage.
 
 ## Escoger mapa en Studio, sin tocar código
-En Explorer: ReplicatedStorage > `ElegirMapa`. En Properties, abajo, en Attributes, palomea `TresClaros`, `RioSeco`,
-`TroncoCaido`, `Desierto`, `Picnic`, `Tocon`, `Pantano` o `Sabana` y dale Play. Sin palomitas se juega el de siempre. Solo funciona en Studio: el juego publicado ignora las casillas.
+En Explorer: ReplicatedStorage > `ElegirMapa`. En Properties, abajo, en Attributes, palomea `RioSeco`,
+`Desierto`, `Picnic`, `Tocon`, `Pantano` o `Sabana` y dale Play. Sin palomitas se juega el de siempre. Solo funciona en Studio: el juego publicado ignora las casillas.
 En el juego publicado, quien lo creó tiene un botón MAPA: abre un servidor nuevo con ese mapa y se lleva a todos. Un mapa nuevo
 se agrega también a `Config.MAPAS`.
 `ElegirMapa` es un Configuration con un atributo boolean por mapa, con el mismo nombre que su ModuleScript.
