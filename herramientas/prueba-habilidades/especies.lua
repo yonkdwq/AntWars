@@ -67,4 +67,18 @@ for f = 2, 4 do for _, lejos in { 45, 60 } do
 	ver(tope <= 25, "piezas de seda", f, tope)
 	print("seda", f, lejos, "dano", h - v.hum.Health, "piezas", tope, "medio ancho", ancho, "hilo", grueso)
 end end
+-- al morir se le quitan los estados: ni cuerpo invisible ni dibujitos encima
+do
+	limpiar()
+	local u = nacer("Lasius", 4, v3(0, 0, 0)) avanzar(0.3)
+	local v = otra("Messor", 4, v3(0, 0, -9)) avanzar(0.1)
+	A.estado(v, "rastreada", 5, 1, u) A.estado(v, "invisible", 5, 1, v) avanzar(0.1)
+	ver(v.modelo:GetAttribute("Estados") == "invisible,rastreada", "con estados", v.modelo:GetAttribute("Estados"))
+	v.hum.Health = 0 avanzar(0.2)
+	ver(v.modelo:GetAttribute("Estados") == "" and next(v.estados) == nil, "muerta sin estados", v.modelo:GetAttribute("Estados"))
+	-- la bot legionaria no intenta marcar a la reina ni a los bichos
+	local puede = require(RS6.Especies.Eciton).habilidades[1].cuando
+	ver(puede(A, { blanco = { forma = 4, estados = {} } }), "marca hormigas")
+	ver(not puede(A, { blanco = { forma = 4, fija = true, estados = {} } }) and not puede(A, { blanco = { estados = {} } }), "a la reina no")
+end
 print("ok", ok, "mal", bad)

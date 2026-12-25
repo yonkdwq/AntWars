@@ -7,6 +7,7 @@ local Mundo = require(script.Parent.Mundo)
 local Tierra = require(script.Parent.Tierra)
 local Lab = require(script.Parent.Laboratorio) -- especies y habilidades, de la partida y de la zona de pruebas
 local Sacrificio = require(script.Parent.Sacrificio)
+local Progreso = require(script.Parent.Progreso) -- guarda lo de cada persona y mide; no cambia la partida
 
 Players.CharacterAutoLoads = false
 
@@ -160,9 +161,13 @@ local function alMorir(u)
 	if u.ultimo and (u.tipo == "bot" or u.tipo == "jugador") and not u.prueba and u.ultimo.colonia ~= u.colonia then merito(u.ultimo, "bajas", 1) end
 	local reina = reinas[3 - u.colonia]
 	if asesino and u.forma and reina and (reina.raiz.Position - u.raiz.Position).Magnitude < 60 then valor += Config.ADN_DEFENSA end
-	if asesino and asesino.Parent and (u.tipo == "bot" or u.tipo == "jugador") and not u.prueba then asesino.leaderstats.Bajas.Value += 1 end
+	if asesino and asesino.Parent and (u.tipo == "bot" or u.tipo == "jugador") and not u.prueba then
+		asesino.leaderstats.Bajas.Value += 1
+		if u.ultimo.colonia ~= u.colonia then Progreso.baja(asesino, u.ultimo.especie.id) end
+	end
 	for quien, cuando in if u.cria then {} else u.golpes do -- las hermanitas y el pulgón no dan ADN
 		if quien.jugador and quien.jugador.Parent and os.clock() - cuando < 15 then
+			if u.tipo == "bicho" and not quien.prueba then Progreso.paso(quien.jugador, Progreso.PASOS.come) end
 			if quien.jugador == asesino then
 				darADN(asesino, valor, u.nombre)
 			else
@@ -457,6 +462,7 @@ function aparecer(jugador)
 	local u = registrar(modelo, { tipo = "jugador", colonia = colonia, jugador = jugador, nombre = jugador.DisplayName, forma = 1, prueba = prueba })
 	aplicarForma(jugador, u, jugador:GetAttribute("Forma"))
 	pasos[jugador] = "se creó, pero ya no está"
+	if not prueba then Progreso.nace(jugador, u.especie.id, u.forma) end
 	local nacio = ronda
 	u.hum.Died:Once(function() -- Once: al mover el cuerpo muerto, Roblox avisa otra vez
 		if nacio ~= ronda then return end -- es el cuerpo de la partida anterior, que se borró al empezar esta
@@ -515,13 +521,14 @@ end)
 
 Evolucionar.OnServerEvent:Connect(function(jugador)
 	local u = jugador.Character and unidades[jugador.Character]
-	if not u or u.muerta or u.hum.Health <= 0 or not u.raiz.Parent then return end
+	if not u or u.muerta or not jugando or u.hum.Health <= 0 or not u.raiz.Parent then return end -- en los premios ya no se crece
 	local sig = Config.FORMAS[u.forma + 1]
 	local adn = jugador:GetAttribute("ADN")
 	if not sig or adn < sig.costo then return end
 	jugador:SetAttribute("ADN", math.round((adn - sig.costo) * 100) / 100)
 	aplicarForma(jugador, u, u.forma + 1)
 	if u.prueba then return end
+	Progreso.paso(jugador, Progreso.PASOS.evoluciona)
 	avisarTodos(("%s evolucionó a %s"):format(jugador.DisplayName, sig.nombre), Config.COLONIAS[u.colonia].brillo)
 end)
 
@@ -546,6 +553,7 @@ Elegir.OnServerEvent:Connect(function(jugador, c, pruebas)
 	if pruebas == true then
 		if not jugador:GetAttribute("PuedeProbar") then return end
 		jugador:SetAttribute("Pruebas", true)
+		Progreso.zonaPruebas(jugador)
 		jugador:SetAttribute("Forma", 2) -- para tener el aguijón desde el principio
 		-- se reparten solas en los dos bandos para que se puedan pegar; ahí mismo hay un botón para cambiarse
 		local cuantas = { 0, 0 }
@@ -567,6 +575,7 @@ Elegir.OnServerEvent:Connect(function(jugador, c, pruebas)
 		for _, x in Config.JUGABLES do if escoger(jugador, c, x.id) then break end end
 	end
 	jugador:SetAttribute("Colonia", c)
+	Progreso.paso(jugador, Progreso.PASOS.elige)
 	if jugando then aparecer(jugador) end
 end)
 
@@ -1294,6 +1303,7 @@ function terminar(ganadora, motivo, caida)
 	local c = Config.COLONIAS[ganadora]
 	avisarTodos(if c then ("%s  GANA %s"):format(motivo, c.nombre:upper()) else "EMPATE", if c then c.brillo else Color3.new(1, 1, 1))
 	RS:SetAttribute("Ganadora", ganadora)
+	Progreso.termina(ganadora, coloniaDe)
 end
 
 -- suelta y borra la hormiga de la partida pasada (quedó anclada al caer la reina) antes de crear la nueva, igual que al renacer
@@ -1377,6 +1387,7 @@ local function nuevaRonda()
 		end
 	end)
 	fin = os.clock() + Config.DURACION_PARTIDA
+	Progreso.empieza()
 	jugando = true
 	RS:SetAttribute("Tiempo", Config.DURACION_PARTIDA)
 	RS:SetAttribute("Ganadora", nil)
@@ -1492,6 +1503,7 @@ local function segundo()
 				u.avisoEstrecho = os.clock() + 6
 				Aviso:FireClient(u.jugador, "Muy estrecho para una Supermajor", Color3.fromRGB(255, 180, 120))
 			end
+			if u.jugador and not u.prueba and not u.muerta then Progreso.segundo(u.jugador, u.especie.id) end
 			if u.forma and u.lab == "partida" and not u.cria then
 				local vida = u.hum.Health
 				if vida < (u.vidaAntes or vida) - 0.01 then u.golpeada = os.clock() end -- venga de donde venga el golpe

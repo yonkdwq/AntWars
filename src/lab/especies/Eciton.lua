@@ -154,7 +154,7 @@ return {
 	habilidades = {
 		{ nombre = "¡A la caza!", texto = "Marca con tu olor a la rival que tengas enfrente, aunque haya un cuerpo de Supermajor entre las dos, sin morderla: 3 / 4 / 5 s. Tú y tus aliadas dan un acelerón hacia ella y luego corren 20 % más rápido, pero solo hacia ella. No se acumula con otra legionaria ni hace que las mordidas le duelan más. Recarga 10 s, aunque la marcada se muera.",
 			espera = ESPERA, carga = 0.25, pose = "untar", rango = 15,
-			cuando = function(A, u) return u.blanco ~= nil and not A.tiene(u.blanco, "rastreada") end,
+			cuando = function(A, u) return u.blanco ~= nil and u.blanco.forma ~= nil and not u.blanco.fija and not u.blanco.reina and not A.tiene(u.blanco, "rastreada") end,
 			aviso = function(A, u) A.sonido("alerta", u, 1.7) end,
 			usar = function(A, u, n)
 				local v, ya = alFrente(A, u)
