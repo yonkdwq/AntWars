@@ -29,6 +29,21 @@ for f = 1, 4 do
 		limpiar()
 	end
 end
+-- cualquier Obrera le gana sola a un escarabajo, aunque muerda 30 % más lento de lo que puede
+for _, x in Config.JUGABLES do
+	limpiar()
+	local u = nacer(x.id, 1, v3(0, 0, 0)) avanzar(0.3)
+	local t = {}
+	for _, clase in { "escarabajo", "acorazado" } do
+		local b = Config.BICHOS[clase]
+		local mordidas = math.ceil(b.vida / u.f.dano)
+		local tarda = (mordidas - 1) * u.f.espera * 1.3
+		local queda = u.f.vida - (math.floor(tarda / (b.espera or 1)) + 1) * b.dano
+		ver(queda > 0, "obrera contra", clase, x.id, queda)
+		table.insert(t, ("%s: %d mordidas, %.1f s, queda %d %%"):format(clase, mordidas, tarda, queda / u.f.vida * 100))
+	end
+	print("obrera", x.id, table.concat(t, " | "))
+end
 -- la legionaria marca con 11 studs libres entre los dos cascos, y con 12 ya no
 for f = 2, 4 do for g = 2, 4 do for _, hueco in { 10.5, 12 } do
 	limpiar()

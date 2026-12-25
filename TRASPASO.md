@@ -18,6 +18,7 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 
 ## Sin probar
 
+- Escarabajos para Obreras, tentativo: normal 55 de vida y 5 de daño (antes 110 y 11); acorazado 75 y 6 (antes 200 y 14). El ADN que dan no cambió.
 - Curación más rápida, tentativa: en el nido 20 % de la vida por segundo (antes 13 %) y afuera 5 % (antes 2 %), tras 3 s sin golpes. Partidas de 8 contra 8 con bots (antes 10). El cupo del servidor en Roblox debe ser 16: se cambia en la configuración del lugar, no en el código.
 - Evolucionar cura solo una parte (`Config.CURA_EVOLUCION`), también a las bots. Pantalla roja más fuerte desde la mitad de la vida. Corona y ATACA/DEFIENDE en el letrero de cada nido, ya no sobre la reina. Botones de celular más separados. Falta en Play.
 - Barras de vida y ADN (anchas, mismo tamaño, todo escrito adentro) y botones de celular con dibujo y palabra (`Botones.lua`): están en Studio, vistos solo en Edit con una maqueta de las mismas medidas. Falta en Play: ganar ADN, evolucionar, espera de habilidades, tablet y pantallas muy bajitas.

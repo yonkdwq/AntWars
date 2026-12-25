@@ -36,11 +36,11 @@ Config.BOT = {
 	cansancio = 7, -- segundos persiguiendo a alguien sin morderla antes de dejarla ir
 }
 -- presas. Cada una vive en su zona: si te alejas, deja de seguirte y regresa
-Config.BICHOS = {
+Config.BICHOS = { -- los dos escarabajos son para que una Obrera sola junte ADN: cualquiera de las 15 les gana
 	pulgon = { nombre = "pulgón", vida = 20, valor = 0.2, velocidad = 9, escala = 0.9, color = Color3.fromRGB(125, 170, 70) },
-	escarabajo = { nombre = "escarabajo", vida = 110, valor = 0.75, velocidad = 15, escala = 1.7, dano = 11, color = Color3.fromRGB(190, 135, 40) },
+	escarabajo = { nombre = "escarabajo", vida = 55, valor = 0.75, velocidad = 15, escala = 1.7, dano = 5, color = Color3.fromRGB(190, 135, 40) },
 	-- vive en el tronco: más grande, oscuro y difícil de matar
-	acorazado = { nombre = "escarabajo acorazado", vida = 200, valor = 1, velocidad = 14, escala = 2.1, dano = 14, molde = "Escarabajo", tinte = Color3.fromRGB(74, 76, 40), color = Color3.fromRGB(74, 76, 40) },
+	acorazado = { nombre = "escarabajo acorazado", vida = 75, valor = 1, velocidad = 14, escala = 2.1, dano = 6, molde = "Escarabajo", tinte = Color3.fromRGB(74, 76, 40), color = Color3.fromRGB(74, 76, 40) },
 	-- cuida la cueva: hasta que muere, la tierra floja de los túneles no se puede romper. No vuelve en esa ronda
 	arana = { nombre = "la araña", vida = 420, valor = 2, velocidad = 17, escala = 3.2, dano = 18, espera = 1.3, alcance = 11, alerta = 28, persigue = 40, molde = "Arana", unica = true, color = Color3.fromRGB(74, 58, 54) },
 }Config.ZONA_ALERTA = 22 -- los que muerden atacan a la jugadora que se acerque a estos studs
