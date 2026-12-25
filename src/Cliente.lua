@@ -113,7 +113,6 @@ crear("Frame", { Name = "MisEstados", AnchorPoint = Vector2.new(1, 0.5), Positio
 local vidaCura = crear("UIStroke", { Color = Color3.fromRGB(130, 255, 120), Thickness = 3, Transparency = 1 }, vidaFondo)
 local adnBarra, adnTexto, adnFondo = barra(UDim2.new(0.5, 0, 1, -20), UDim2.new(0.28, 0, 0, 30), Vector2.new(0.5, 1), Color3.fromRGB(165, 105, 230), 8)
 adnTexto.TextSize, adnTexto.TextStrokeTransparency = 16, 0.18
-crear("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(175, 165, 190), Color3.new(1, 1, 1)) }, adnBarra)
 for _, f in { vidaFondo, adnFondo } do
 	f.BackgroundColor3, f.BackgroundTransparency = Color3.fromRGB(34, 27, 22), 0.15
 	crear("UISizeConstraint", { MinSize = Vector2.new(if soloTactil then 0 else 320, 0), MaxSize = Vector2.new(560, math.huge) }, f)
@@ -231,7 +230,7 @@ do
 		borde.Transparency = math.min(1, (ahora - listo) / 0.55)
 	end
 end
--- lo que no cabe en la barra: en celular la especie, y si estás escondida
+-- solo sale mientras estás escondida: lo demás va dentro de la barra
 local formaTexto = texto({ Position = UDim2.new(0.5, 0, 1, if soloTactil then -62 else -92), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(300, 18), TextSize = 14 })
 local function especieCorta()
 	for _, x in Config.JUGABLES do if x.id == yo:GetAttribute("Especie") then return x.corto end end
@@ -493,27 +492,26 @@ if soloTactil then
 		if alSubir then b.InputEnded:Connect(alSubir) end
 		return b
 	end
-	local morderBoton = boton("", UDim2.new(1, -96, 1, -12), 100, function() mordiendo = true end, function() mordiendo = false end)
-	local morderBorde = require(RS:WaitForChild("Botones")).vestir(morderBoton).borde
-	Dibujitos.pintar("pinzas", crear("Frame", { Name = "Pinzas", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 12), Size = UDim2.fromOffset(48, 48) }, morderBoton))
-	local morderTexto = texto({ Text = "MORDER", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -16), Size = UDim2.fromOffset(90, 20), TextSize = 17, TextStrokeTransparency = 0.4, TextColor3 = Color3.fromRGB(245, 236, 218) }, morderBoton)
+	local morderBoton = boton("", UDim2.new(1, -96, 1, -14), 92, function() mordiendo = true end, function() mordiendo = false end)
+	local morderCara = require(RS:WaitForChild("Botones")).vestir(morderBoton)
+	morderCara.pon("Morder")
 	task.spawn(function() -- LAB: apagado mientras trae el pulgón en la boca, como una habilidad que no está lista
 		while task.wait(0.1) do
 			local llena = yo.Character ~= nil and yo.Character:GetAttribute("BocaLlena") == true
 			morderBoton.BackgroundTransparency = if llena then 0.7 else 0.1
-			morderTexto.TextTransparency, morderBorde.Transparency = if llena then 0.6 else 0, if llena then 0.8 else 0
+			morderCara.borde.Transparency = if llena then 0.8 else 0
 		end
 	end)
 	local ponerBoton = if Config.EXCAVAR then boton("PONER", UDim2.new(1, -196, 1, -30), 66, poner) else nil
 	-- en tablet el botón de saltar de Roblox es más grande: MORDER y EVOLUCIONAR se recorren a su izquierda
 	local function acomodar()
 		local corre = if math.min(gui.AbsoluteSize.X, gui.AbsoluteSize.Y) > 500 then 80 else 0
-		morderBoton.Position = UDim2.new(1, -96 - corre, 1, -12)
+		morderBoton.Position = UDim2.new(1, -96 - corre, 1, -14)
 		aguijon.boton.Position = UDim2.new(1, -204 - corre, 1, -30)
 		if ponerBoton then ponerBoton.Position = UDim2.new(1, -204 - corre, 1, -30) end
 		-- con la pantalla parada no caben al centro: las barras se recorren a la izquierda de MORDER
 		local ancho = gui.AbsoluteSize.X
-		local libre = ancho - 96 - corre - 100 - 10 -- hasta dónde pueden llegar
+		local libre = ancho - 96 - corre - 92 - 10 -- hasta dónde pueden llegar
 		local chica = math.clamp(libre - 8, 0, 190)
 		local mitad = math.clamp(ancho * 0.35, chica, 420) / 2
 		local centro = math.min(ancho / 2, libre - mitad)
@@ -524,14 +522,14 @@ if soloTactil then
 		vidaTexto.TextSize, adnTexto.TextSize = if corre > 0 then 17 else 15, if corre > 0 then 15 else 13
 		formaTexto.Position = UDim2.new(0, centro, 1, -20 - alto * 2)
 		if corre > 0 then -- tablet: arriba de la habilidad, junto al pulgar
-			botonEvo.AnchorPoint, botonEvo.Position, botonEvo.Size = Vector2.new(1, 1), UDim2.new(1, -180, 1, -218), UDim2.fromOffset(230, 40)
+			botonEvo.AnchorPoint, botonEvo.Position, botonEvo.Size = Vector2.new(1, 1), UDim2.new(1, -180, 1, -206), UDim2.fromOffset(230, 40)
 		else -- celular: pegado arriba de la barra de ADN, en el lugar del nombre de la casta. Arriba chocaba con los avisos
 			botonEvo.AnchorPoint, botonEvo.Position, botonEvo.Size = Vector2.new(0.5, 1), UDim2.new(0, centro, 1, -62), UDim2.fromOffset(math.max(mitad * 2, math.min(200, libre - 8)), 40)
 		end
 		-- los avisos caben entre la misión y los botones de la derecha; si no, bajan de renglón
 		local mision = math.clamp(ancho * 0.2, 140, 210) + 10
 		if gui.AbsoluteSize.Y < 300 then -- tan bajita que la habilidad sube hasta los avisos: se recorren entre ella y la misión
-			avisos.Position, avisos.Size = UDim2.new(0, (mision + ancho - 194) / 2, 0, 40), UDim2.fromOffset(math.max(160, ancho - 194 - mision - 16), 200)
+			avisos.Position, avisos.Size = UDim2.new(0, (mision + ancho - 186) / 2, 0, 40), UDim2.fromOffset(math.max(160, ancho - 186 - mision - 16), 200)
 		else
 			avisos.Position, avisos.Size = UDim2.new(0.5, 0, 0, 40), UDim2.fromOffset(math.clamp(ancho - 2 * (mision + 8), 160, 600), 200)
 		end
@@ -1047,8 +1045,7 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	local f, sig = Config.FORMAS[forma], Config.FORMAS[forma + 1]
 	sentirADN(adn, forma, sig, dtCuadro)
 	local corta = especieCorta()
-	local escondida = yo.Character and yo.Character:GetAttribute("Escondida")
-	formaTexto.Text = if soloTactil and corta then corta:upper() .. (if escondida then "  ·  ESCONDIDA" else "") elseif escondida then "ESCONDIDA" else ""
+	formaTexto.Text = if yo.Character and yo.Character:GetAttribute("Escondida") then "ESCONDIDA" else ""
 	local quien = (if corta and not soloTactil then corta .. "  ·  " else "") .. f.nombre
 	formaTexto.TextColor3 = miColor()
 	formaTexto.Visible = not (soloTactil and botonEvo.Visible and botonEvo.AnchorPoint.X == 0.5) -- en celular el botón va en su lugar

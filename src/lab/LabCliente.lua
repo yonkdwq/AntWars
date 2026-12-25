@@ -974,9 +974,9 @@ UIS.InputEnded:Connect(function(i)
 	end
 end)
 for n = 1, 2 do
-	local tam = if tactil then (if n == 1 then 88 else 82) elseif n == 1 then 92 else 78 -- en celular van arriba de MORDER y de saltar, sin tapar la vida
+	local tam = if tactil then (if n == 1 then 80 else 74) elseif n == 1 then 92 else 78 -- en celular van arriba de MORDER y de saltar, sin tapar la vida
 	local b = redondo(crear("TextButton", { Name = "Habilidad" .. n, Text = "", AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(tam, tam), BackgroundColor3 = CAFE, BorderSizePixel = 0, AutoButtonColor = false,
-		Position = if tactil then (if n == 1 then UDim2.new(1, -102, 1, -120) else UDim2.new(1, -14, 1, -96)) else (if n == 1 then UDim2.new(1, -20, 1, -20) else UDim2.new(1, -124, 1, -24)) }, gui), 99)
+		Position = if tactil then (if n == 1 then UDim2.new(1, -102, 1, -114) else UDim2.new(1, -20, 1, -96)) else (if n == 1 then UDim2.new(1, -20, 1, -20) else UDim2.new(1, -124, 1, -24)) }, gui), 99)
 	local t = letra({ Size = UDim2.new(1, -8, 1, 0), Position = UDim2.fromOffset(4, 0), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 12 }, b)
 	local borde = crear("UIStroke", { Color = BLANCO, Thickness = 2, Transparency = 0.4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
 	local ropa = if tactil then require(RS:WaitForChild("Botones")).vestir(b, borde) else nil
@@ -1053,8 +1053,8 @@ local function ajustar()
 	if tactil then
 		-- en tablet el botón de saltar de Roblox es más grande y queda donde irían estos: se recorren a su izquierda
 		local tablet = math.min(gui.AbsoluteSize.X, gui.AbsoluteSize.Y) > 500
-		botones[1].b.Position = if tablet then UDim2.new(1, -186, 1, -122) else UDim2.new(1, -102, 1, -120)
-		botones[2].b.Position = if tablet then UDim2.new(1, -284, 1, -122) else UDim2.new(1, -14, 1, -96)
+		botones[1].b.Position = if tablet then UDim2.new(1, -182, 1, -114) else UDim2.new(1, -102, 1, -114)
+		botones[2].b.Position = if tablet then UDim2.new(1, -270, 1, -114) else UDim2.new(1, -20, 1, -96)
 	end
 	acomodar()
 end
@@ -1211,12 +1211,17 @@ task.spawn(function()
 				local queda = h.gasta and tonumber((yo:GetAttribute("LabRecurso") or ""):match("|(.-)|"))
 				local lista = forma >= desde and falta <= 0 and not (queda and queda < h.gasta) -- sin hojas se ve apagado
 				x.t.Text = if otra then h.repite.texto .. (if tactil then "" else "\n[" .. teclas[n] .. "]") elseif forma < desde then h.nombre .. "\ndesde " .. BASE[desde].nombre elseif falta > 900 then "MUERDE PARA\nRECARGAR" elseif falta > 0 then ("%.0f"):format(math.ceil(falta)) else h.nombre .. (if tactil then "" else "\n[" .. teclas[n] .. "]")
-				x.t.TextSize = if falta > 0 and falta <= 900 and forma >= desde then (if tactil then 34 else 26) elseif tactil and lista then 14 else 12
+				x.t.TextSize = if falta > 0 and falta <= 900 and forma >= desde then 26 else 12
 				x.b.BackgroundColor3 = colorRol(e.rol)
 				x.b.BackgroundTransparency = if lista then 0.1 else 0.6
 				x.borde.Transparency = if lista then 0.1 else 0.8
-				if x.ropa and lista and x.lista == false then x.ropa.brincar() end -- volvió a estar lista
-				x.lista = lista
+				if x.ropa then -- en celular: dibujo y una palabra
+					x.t.Text = ""
+					x.ropa.pon(h.nombre, if forma >= desde and falta > 0 and falta <= 900 then math.ceil(falta) else nil,
+						if otra then h.repite.texto elseif forma < desde then "Desde " .. BASE[desde].nombre elseif falta > 900 then "MUERDE" else nil)
+					if lista and x.lista == false then x.ropa.brincar() end -- volvió a estar lista
+					x.lista = lista
+				end
 			end
 		end
 		for n = 1, 4 do misFormas["Forma" .. n].BackgroundColor3 = if n == forma then Color3.fromRGB(80, 150, 75) else CAFE end
