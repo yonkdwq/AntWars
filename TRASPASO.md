@@ -6,7 +6,7 @@ Mantén este archivo corto: borra lo que ya no aplique. Los números de cada hor
 
 La sexta tanda está publicada: es el commit `7a3ac8f` de `claude/superficie`.
 
-Después de esa hay una tanda nueva que ya está en Studio (commit `0db6b8a`, más el `Cielo.lua` del PR 39), **sin guardar, sin publicar y sin probar en Play**: los seis modelos del PR 38, Legionaria y Tejedora con más alcance, el Sacrificio sin estatua y cavar más rápido el túnel, y la luz del PR 39. Sigue que yona la guarde, la pruebe y la publique.
+Después de esa hay una tanda nueva que ya está en Studio (commit `0db6b8a`, más el `Cielo.lua` del PR 39, el arreglo de la partida siguiente y las hojas de la Atta; comparados todos los scripts, Studio es igual al commit `5223856`), **sin guardar, sin publicar y sin probar en Play**: los seis modelos del PR 38, Legionaria y Tejedora con más alcance, el Sacrificio sin estatua y cavar más rápido el túnel, y la luz del PR 39. Sigue que yona la guarde, la pruebe y la publique.
 
 La sexta trae: aguijones y boquilla sin la "vela", embestida de la Cabezona, escudo grande de la Tortuga con una sola barra, aviso de la Atta, brillo de la Bala, Legionaria, Mielera y Lasius nuevas, y rebalance de las 15.
 
@@ -19,7 +19,7 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 
 ## Sin probar
 
-- **En el repo, falta pasarlo a Studio:** hojas de la espalda de la Atta al 75 % de transparencia para quien la juega y 55 % para sus aliadas; las rivales las ven normales. Archivos: `src/lab/LabCliente.lua` y `src/lab/especies/Atta.lua` (van juntos). Falta verlo con dos personas.
+- **Ya en Studio (24 dic), sin guardar ni publicar:** hojas de la espalda de la Atta al 75 % de transparencia para quien la juega y 55 % para sus aliadas; las rivales las ven normales. Archivos: `src/lab/LabCliente.lua` y `src/lab/especies/Atta.lua` (van juntos). Falta verlo con dos personas.
 - **Sin hormiga al empezar la partida siguiente: arreglado y probado en Studio con una persona** (24 dic), sin guardar ni publicar. La hormiga sí nacía; la cámara se quedaba con la anterior, ya borrada, junto a la reina enemiga, porque Roblox no la cambia si la nueva nace con la cámara en `Scriptable` (pantalla de premios). `Final.lua` ahora se la pasa. Además, si truena una parte de `nuevaRonda` queda un `warn` ("Ronda N: falló ...") y la partida sigue. Falta con dos personas reales y con un tapón de Sacrificio puesto.
 - **Luz y niebla por mapa (PR 39 de Chat), ya junto**, con un arreglo: el rayo de sol sí se apaga de noche. Solo cambia `Cielo.lua`; quita la `Atmosphere` y usa `Fog*`. Mirar la boca de la cueva y del nido desde adentro, la salida, y si los colores de afuera quedaron apagados (la viveza bajó de 0.14 a 0.064 y yona los quería más vivos).
 - Los seis modelos del PR 38 de Chat, ya juntados: Camponotus, Cephalotes, Colobopsis, Eciton, Formica y Oecophylla. Mirar las grietas sobre el disco nuevo de la Tortuga y la boquilla de la Formica.
