@@ -14,7 +14,7 @@ return function(Config, P)
 	end
 	local function ruido(u, v, f, s) return math.noise(u * f, v * f, s) + math.noise(-u * f, -v * f, s) end
 	-- charcos: { u, v, radio u, radio v, hondo }. El de en medio existe una vez; los demás se repiten girados
-	local NIVEL, CHARCOS = -0.2, { { 0, 0, 6.6, 6.6, 0.5 }, { -6.6, 14.8, 9.4, 5, 0.45 }, { 18.6, 14.6, 3.6, 2.6, 0.45 }, { -14.2, 3.6, 2.6, 1.6, 0.45 } }
+	local NIVEL, CHARCOS = -0.2, { { 0, 0, 6.6, 5.7, 0.5 }, { -6.6, 14.8, 9.4, 5, 0.45 }, { 18.6, 14.6, 3.6, 2.6, 0.45 }, { -14.2, 3.6, 2.6, 1.6, 0.45 } }
 	-- 1 en medio del charco, 0 en su orilla, negativo afuera
 	local function agua(u, v)
 		local mejor, hondo = -9, 0
@@ -120,7 +120,7 @@ return function(Config, P)
 	local AGUA = {}
 	for n, c in CHARCOS do
 		for s = 1, if n == 1 then 1 else -1, -2 do
-			table.insert(AGUA, { u = c[1] * s, v = c[2] * s, ru = c[3], rv = c[4], nivel = NIVEL, hojas = false, antes = true, reflejos = n > 1, tono = { rgb(0x3E7468), rgb(0x64937C) }, espuma = rgb(0xA6BC9C) })
+			table.insert(AGUA, { u = c[1] * s, v = c[2] * s, ru = c[3], rv = c[4], nivel = NIVEL, hojas = false, antes = true, tono = { rgb(0x3E7468), rgb(0x64937C) }, espuma = rgb(0xA6BC9C) })
 		end
 	end
 	local tipos = table.clone(Config.TIPOS)
