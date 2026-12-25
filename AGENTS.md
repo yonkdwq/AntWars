@@ -24,6 +24,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Progreso.lua` | ModuleScript, ServerScriptService | Guarda por persona (partidas, victorias, bajas y uso por especie) y manda los eventos de medición. Lo llama `Servidor`; sin él, `Servidor` no arranca. `Progreso.de(jugador)` da lo que lleva, o nil si no cargó |
 | `Dibujitos.lua` | ModuleScript, ReplicatedStorage | Dibujitos de 12 x 12: estados sobre la cabeza y corona de la reina (`Cliente.lua`, `LabCliente.lua`), estrellas del mareo (`Pheidole.lua`) |
 | `AvisoKill.lua` | ModuleScript, ReplicatedStorage | Aviso al matar a una hormiga rival: especie y una fichita de tierra con calavera y KILL por cada una. `Servidor` manda el remoto `Kill` y `Cliente` lo enciende |
+| `Botones.lua` | ModuleScript, ReplicatedStorage | Aro, sombra y rebote de los botones redondos de celular (`Cliente`, `LabCliente`) |
 | `Sonidos.lua` | ModuleScript, ReplicatedStorage | Efectos de sonido; los toca `Cliente.lua` |
 | `PruebasMundo.lua` | ModuleScript, ServerScriptService | Pruebas de `Mundo` en modo Edit |
 | `Cliente.lua` | LocalScript, StarterPlayerScripts | Controles, interfaz, sonido y animación |

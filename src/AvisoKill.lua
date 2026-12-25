@@ -40,7 +40,7 @@ function AvisoKill.crear(gui, tactil)
 		-- celular: la más nueva empieza donde termina el recuadro de la misión (Tutorial: 10 + 20 % del ancho, de 140 a 210) y debajo de sus renglones
 		-- compu: siempre arriba de vida, ADN y EVOLUCIONAR
 		caja.Position = if chico then UDim2.fromOffset(10 + math.clamp(pantalla.X * 0.2, 140, 210) + ancho, 178)
-			else UDim2.new(0.5, -pantalla.Y * 0.2, 0, math.min(pantalla.Y * 0.78, pantalla.Y - 150))
+			else UDim2.new(0.5, -pantalla.Y * 0.2, 0, math.min(pantalla.Y * 0.78, pantalla.Y - 165))
 		nombre.Size, nombre.TextSize = UDim2.new(1, 0, 0, renglon - 4), if chico then 13 else 22
 	end
 

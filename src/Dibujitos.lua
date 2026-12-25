@@ -9,6 +9,20 @@ local PINTURA = {
 	y = 0xFDE047, h = 0xF5ECDA,
 }
 local HECHOS = {
+	pinzas = {
+		"............",
+		"..hhh..hhh..",
+		".hhh....hhh.",
+		"hhh......hhh",
+		"hhh.h..h.hhh",
+		"hhhh....hhhh",
+		".hhh....hhh.",
+		".hhhh..hhhh.",
+		"..hhhhhhhh..",
+		"...hhhhhh...",
+		"....hhhh....",
+		"............",
+	},
 	calavera = {
 		"hhh......hhh",
 		"..h......h..",
