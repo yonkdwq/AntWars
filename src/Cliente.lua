@@ -257,7 +257,8 @@ R.Aviso.OnClientEvent:Connect(function(t, color)
 		if vez == motivoVez then TweenService:Create(motivo, TweenInfo.new(0.4), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play() end
 		return
 	end
-	local l = texto({ Size = UDim2.new(1, 0, 0, if soloTactil then 18 else 20), Text = t, TextColor3 = color, TextSize = if soloTactil then 13 else 15 }, avisos)
+	local l = texto({ Size = UDim2.new(1, 0, 0, if soloTactil then 18 else 20), Text = t, TextColor3 = color, TextSize = if soloTactil then 14 else 15,
+		TextWrapped = soloTactil, AutomaticSize = if soloTactil then Enum.AutomaticSize.Y else Enum.AutomaticSize.None }, avisos)
 	local filas = {}
 	for _, h in avisos:GetChildren() do if h:IsA("TextLabel") then table.insert(filas, h) end end
 	if #filas > (if soloTactil then 2 else 3) then filas[1]:Destroy() end
@@ -467,8 +468,9 @@ end)
 
 if soloTactil then
 	ayuda.Visible = false
-	-- arriba de las habilidades, para no tapar a tu hormiga en pantallas chicas
-	botonEvo.AnchorPoint, botonEvo.Position, botonEvo.Size, botonEvo.TextSize = Vector2.new(1, 1), UDim2.new(1, -10, 1, -208), UDim2.fromOffset(200, 38), 13
+	botonEvo.TextScaled = true
+	crear("UITextSizeConstraint", { MaxTextSize = 14 }, botonEvo)
+	crear("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }, botonEvo)
 	local function boton(t, pos, tam, alBajar, alSubir)
 		local b = redondo(crear("TextButton", { Text = t, Position = pos, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(tam, tam), BackgroundColor3 = Color3.fromRGB(30, 26, 24), BackgroundTransparency = 0.35, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 14 }), 99)
 		b.InputBegan:Connect(alBajar)
@@ -489,8 +491,6 @@ if soloTactil then
 		local corre = if math.min(gui.AbsoluteSize.X, gui.AbsoluteSize.Y) > 500 then 80 else 0
 		morderBoton.Position = UDim2.new(1, -100 - corre, 1, -30)
 		aguijon.boton.Position = UDim2.new(1, -194 - corre, 1, -30)
-		-- en pantallas bajitas chocaría con MAPA y "?", que cuelgan de arriba: se recorre a su izquierda
-		botonEvo.Position = UDim2.new(1, if corre > 0 then -180 elseif gui.AbsoluteSize.Y < 345 then -134 else -10, 1, -208)
 		if ponerBoton then ponerBoton.Position = UDim2.new(1, -196 - corre, 1, -30) end
 		-- con la pantalla parada no caben al centro: las barras se recorren a la izquierda de MORDER
 		local ancho = gui.AbsoluteSize.X
@@ -500,6 +500,18 @@ if soloTactil then
 		local centro = math.min(ancho / 2, libre - mitad)
 		for _, f in { vidaFondo, adnFondo } do f.UISizeConstraint.MinSize = Vector2.new(chica, 0) end
 		for _, x in { vidaFondo, adnFondo, formaTexto } do x.Position = UDim2.new(0, centro, 1, x.Position.Y.Offset) end
+		if corre > 0 then -- tablet: arriba de la habilidad, junto al pulgar
+			botonEvo.AnchorPoint, botonEvo.Position, botonEvo.Size = Vector2.new(1, 1), UDim2.new(1, -180, 1, -208), UDim2.fromOffset(230, 40)
+		else -- celular: pegado arriba de la barra de ADN, en el lugar del nombre de la casta. Arriba chocaba con los avisos
+			botonEvo.AnchorPoint, botonEvo.Position, botonEvo.Size = Vector2.new(0.5, 1), UDim2.new(0, centro, 1, -62), UDim2.fromOffset(math.max(mitad * 2, math.min(200, libre - 8)), 40)
+		end
+		-- los avisos caben entre la misión y los botones de la derecha; si no, bajan de renglón
+		local mision = math.clamp(ancho * 0.2, 140, 210) + 10
+		if gui.AbsoluteSize.Y < 300 then -- tan bajita que la habilidad sube hasta los avisos: se recorren entre ella y la misión
+			avisos.Position, avisos.Size = UDim2.new(0, (mision + ancho - 182) / 2, 0, 40), UDim2.fromOffset(math.max(160, ancho - 182 - mision - 16), 200)
+		else
+			avisos.Position, avisos.Size = UDim2.new(0.5, 0, 0, 40), UDim2.fromOffset(math.clamp(ancho - 2 * (mision + 8), 160, 600), 200)
+		end
 	end
 	acomodar()
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(acomodar)
@@ -1013,6 +1025,7 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	sentirADN(adn, forma, sig, dtCuadro)
 	formaTexto.Text = (especieCorta() or "") .. f.nombre:upper() .. (if yo.Character and yo.Character:GetAttribute("Escondida") then "  ·  ESCONDIDA" else "")
 	formaTexto.TextColor3 = miColor()
+	formaTexto.Visible = not (soloTactil and botonEvo.Visible and botonEvo.AnchorPoint.X == 0.5) -- en celular el botón va en su lugar
 	if sig then
 		adnTexto.Text = ("ADN %d / %d"):format(math.floor(adn), sig.costo)
 		botonEvo.Text = "EVOLUCIONAR A " .. sig.nombre:upper() .. (if soloTactil then "" else "  [T]")
@@ -1034,7 +1047,9 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	for c = 1, 2 do
 		local v = RS:GetAttribute("Reina" .. c) or 1
 		reinaBarra[c].Size = UDim2.fromScale(v, 1)
-		reinaTexto[c].Text = (if yo:GetAttribute("Colonia") == c then "Tu reina " else "Reina enemiga ") .. miles(math.ceil(v * Config.VIDA_REINA - 0.01)) .. " / " .. miles(Config.VIDA_REINA)
+		local queda = miles(math.ceil(v * Config.VIDA_REINA - 0.01))
+		reinaTexto[c].Text = if soloTactil and gui.AbsoluteSize.Y < 500 then (if yo:GetAttribute("Colonia") == c then "Tu reina " else "Enemiga ") .. queda -- completo quedaba en letra de hormiga
+			else (if yo:GetAttribute("Colonia") == c then "Tu reina " else "Reina enemiga ") .. queda .. " / " .. miles(Config.VIDA_REINA)
 		reinaBorde[c].Transparency = if c == yo:GetAttribute("Colonia") and os.clock() - reinaHerida < 2 then 0.5 + 0.5 * math.sin(os.clock() * 14) else 1
 	end
 	local t = RS:GetAttribute("Tiempo") or 0

@@ -25,6 +25,11 @@ end
 
 local gui = crear("ScreenGui", { Name = "Equipo", ResetOnSpawn = false, DisplayOrder = 10 }, yo:WaitForChild("PlayerGui"))
 local bajo = gui.AbsoluteSize.Y < 500 -- celular acostado
+-- lo que se encoge en pantallas muy bajitas, para que las colonias no se metan bajo las tarjetas
+local ALTO = if bajo then math.clamp(gui.AbsoluteSize.Y - 164, 96, 124) else 190 -- las dos filas de hormigas
+local ARRIBA = if not bajo then 104 elseif ALTO < 124 then 42 else 48
+local ALTO_COLONIA = if bajo then math.clamp((gui.AbsoluteSize.Y - ALTO - 20 - ARRIBA - 14) // 2, 36, 50) else 76
+local ANCHO_JUGAR = if not bajo then 200 elseif gui.AbsoluteSize.X < 700 then 104 else 128
 
 -- el nombre del juego, hecho de cuadritos como todo lo demás. Cada letra mide 5 x 7
 local LETRAS = {
@@ -80,25 +85,24 @@ do -- empieza en la que tenga menos gente
 	colonia = if n[1] == n[2] then math.random(2) elseif n[1] < n[2] then 1 else 2
 end
 for c, col in Config.COLONIAS do
-	local alto = if bajo then 50 else 76
-	local b = crear("TextButton", { Name = "Colonia" .. c, Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(if bajo then 14 else 30, (if bajo then 48 else 104) + (c - 1) * (alto + 8)), Size = UDim2.fromOffset(ANCHO, alto), BackgroundColor3 = col.color, BorderSizePixel = 0 }, gui)
+	local alto = ALTO_COLONIA
+	local b = crear("TextButton", { Name = "Colonia" .. c, Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(if bajo then 14 else 30, ARRIBA + (c - 1) * (alto + 8)), Size = UDim2.fromOffset(ANCHO, alto), BackgroundColor3 = col.color, BorderSizePixel = 0 }, gui)
 	crear("UICorner", { CornerRadius = UDim.new(0, 6) }, b)
 	botones[c] = { boton = b, borde = crear("UIStroke", { Color = CREMA, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b) }
 	texto({ Text = col.nombre, Position = UDim2.new(0, 14, 0.14, 0), Size = UDim2.new(1, -20, 0.42, 0), Font = Enum.Font.GothamBold, TextSize = if bajo then 16 else 22 }, b)
-	cuentas[c] = texto({ Position = UDim2.new(0, 14, 0.55, 0), Size = UDim2.new(1, -20, 0.32, 0), TextSize = if bajo then 11 else 14 }, b)
+	cuentas[c] = texto({ Position = UDim2.new(0, 14, 0.55, 0), Size = UDim2.new(1, -20, 0.32, 0), TextSize = if bajo then 12 else 14 }, b)
 	b.Activated:Connect(function() colonia = c pintar() end)
 end
 
 -- a la derecha: qué hace la que escogiste, y el botón para entrar
-local lado = crear("Frame", { Name = "Detalle", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, if bajo then -14 else -30, 0, if bajo then 48 else 104), Size = UDim2.fromOffset(ANCHO, if bajo then 108 else 160), BackgroundColor3 = TIERRA, BackgroundTransparency = 0.25, BorderSizePixel = 0 }, gui)
+local lado = crear("Frame", { Name = "Detalle", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, if bajo then -14 else -30, 0, ARRIBA), Size = UDim2.fromOffset(ANCHO, ALTO_COLONIA * 2 + 8), BackgroundColor3 = TIERRA, BackgroundTransparency = 0.25, BorderSizePixel = 0 }, gui)
 crear("UICorner", { CornerRadius = UDim.new(0, 6) }, lado)
 local nombre = texto({ Position = UDim2.fromOffset(12, 8), Size = UDim2.new(1, -24, 0, if bajo then 20 else 28), Font = Enum.Font.GothamBold, TextSize = if bajo then 17 else 24, TextColor3 = DORADO }, lado)
 local hace = texto({ Position = UDim2.fromOffset(12, if bajo then 30 else 42), Size = UDim2.new(1, -24, 1, if bajo then -36 else -50), TextSize = if bajo then 12 else 16, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top }, lado)
 
 -- abajo: todas las hormigas
-local ALTO = if bajo then 124 else 190 -- dos filas
 local tira = crear("Frame", { Name = "Tira", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, ALTO + 20), BackgroundColor3 = TIERRA, BackgroundTransparency = 0.25, BorderSizePixel = 0 }, gui)
-jugar = crear("TextButton", { Name = "Jugar", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, if bajo then -14 else -30, 0.5, 0), Size = UDim2.fromOffset(if bajo then 128 else 200, if bajo then 82 else 110), BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = if bajo then 19 else 30, TextColor3 = Color3.new(1, 1, 1), AutoButtonColor = true }, tira)
+jugar = crear("TextButton", { Name = "Jugar", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, if bajo then -14 else -30, 0.5, 0), Size = UDim2.fromOffset(ANCHO_JUGAR, if bajo then 82 else 110), BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = if bajo then 19 else 30, TextColor3 = Color3.new(1, 1, 1), AutoButtonColor = true }, tira)
 crear("UICorner", { CornerRadius = UDim.new(0, 6) }, jugar)
 
 -- la que escogiste, parada en el mapa de verdad
@@ -117,7 +121,7 @@ local function mostrar(id)
 	parar(id)
 	pintar()
 end
-hormigas = ElegirHormiga.crear(tira, { Position = UDim2.fromOffset(if bajo then 14 else 30, 10), Size = UDim2.new(1, if bajo then -164 else -266, 0, ALTO + 6) }, { columnas = 8, alTocar = mostrar })
+hormigas = ElegirHormiga.crear(tira, { Position = UDim2.fromOffset(if bajo then 14 else 30, 10), Size = UDim2.new(1, if bajo then -36 - ANCHO_JUGAR else -266, 0, ALTO + 6) }, { columnas = 8, alTocar = mostrar })
 
 jugar.Activated:Connect(function()
 	if esperando or lleno then return end
