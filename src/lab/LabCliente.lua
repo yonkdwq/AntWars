@@ -853,14 +853,14 @@ local function escoger(m, orden, cuantos)
 	return lista
 end
 -- pone los dibujitos en "b". Solo lo vuelve a armar si cambió algo
-local function pintarEn(b, lista, escala)
+local function pintarEn(b, lista, escala, fondo)
 	local t = table.concat(lista, ",") .. (escala or "")
 	if b:GetAttribute("Lleva") == t then return end
 	b:SetAttribute("Lleva", t)
 	for _, x in b:GetChildren() do if x:IsA("Frame") then x:Destroy() end end
 	for k, n in lista do
 		local f = icono(n)
-		f.LayoutOrder = k
+		f.LayoutOrder, f.BackgroundTransparency = k, fondo or f.BackgroundTransparency
 		if escala then
 			local z = Instance.new("UIScale")
 			z.Scale = escala
@@ -878,7 +878,7 @@ local function pintarMios(m)
 		l.FillDirection, l.HorizontalAlignment, l.VerticalAlignment, l.Padding, l.SortOrder = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Center, UDim.new(0, 3), Enum.SortOrder.LayoutOrder
 		l.Parent = b
 	end
-	pintarEn(b, if m and m:GetAttribute("Estados") then escoger(m, EN_MI, MIOS) else {}, b.Size.Y.Offset / LADO) -- el tamaño lo pone Cliente
+	pintarEn(b, if m and m:GetAttribute("Estados") then escoger(m, EN_MI, MIOS) else {}, b.Size.Y.Offset / LADO, 0.6) -- el tamaño lo pone Cliente; el fondo, más transparente que en las demás
 end
 task.spawn(function()
 	while true do
