@@ -1,14 +1,14 @@
--- ModuleScript en ReplicatedStorage. El aviso de kill: calavera de hormiga, la especie que mataste y un cuadrito KILL por cada una.
--- Va abajo y a la izquierda del centro, para no tapar a tu hormiga ni a la que muerdes. Lo enciende Cliente cuando el servidor manda "Kill".
--- Los cuadritos se alinean a la derecha y crecen hacia la izquierda. Sin sonido (yona lo verá después).
+-- ModuleScript en ReplicatedStorage. El aviso de kill: arriba la especie que mataste y una fichita de tierra con calavera de hormiga por cada una.
+-- Mismos cafés y dorado que las tarjetas de escoger hormiga. Lo enciende Cliente cuando el servidor manda "Kill".
+-- En compu va centrado debajo de tu hormiga; en celular a la izquierda, porque abajo está EVOLUCIONAR. Sin sonido (yona lo verá después).
 local RS = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Config = require(RS:WaitForChild("Config"))
 local Dibujitos = require(RS:WaitForChild("Dibujitos"))
 
 local DURA = 1.5 -- segundos desde la última kill
-local CABEN = 4 -- cuadritos a la vista; de ahí en adelante el último dice KILL x2, x3...
-local HUESO, OSCURO, DORADO = Color3.fromRGB(245, 239, 224), Color3.fromRGB(28, 24, 22), Color3.fromRGB(255, 197, 40)
+local CABEN = 4 -- fichas a la vista; de ahí en adelante la última dice x2, x3...
+local CAFE, CREMA, DORADO = Color3.fromRGB(58, 48, 42), Color3.fromRGB(245, 236, 218), Color3.fromRGB(255, 205, 110)
 
 local AvisoKill = {}
 
@@ -25,39 +25,47 @@ end
 -- gui: un ScreenGui solo para esto. tactil: si se juega con el dedo. Regresa { kill(id de la especie), quitar() }
 function AvisoKill.crear(gui, tactil)
 	local r = {}
-	local caja = crear("Frame", { Name = "Aviso", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Visible = false }, gui)
-	local calavera = crear("Frame", { Name = "Calavera", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5) }, caja)
-	local golpe = crear("UIScale", {}, calavera)
-	Dibujitos.pintar("calavera", calavera)
-	local nombre = crear("TextLabel", { Name = "Especie", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Font = Enum.Font.GothamBold, TextColor3 = Config.MARCAS.rival, TextStrokeTransparency = 0, TextXAlignment = Enum.TextXAlignment.Right }, caja)
-	local chico, ancho, alto, letra
-	local cuadros, cuantas, vez = {}, 0, 0
+	local caja = crear("Frame", { Name = "Aviso", BackgroundTransparency = 1, Visible = false }, gui)
+	local nombre = crear("TextLabel", { Name = "Especie", BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextColor3 = Config.MARCAS.rival, TextStrokeTransparency = 0 }, caja)
+	local chico, ancho, alto, paso
+	local fichas, cuantas, vez = {}, 0, 0
 
 	local function acomodar()
 		local pantalla = gui.AbsoluteSize
 		chico = tactil and pantalla.Y < 500
-		local lado = if chico then 52 else 78
-		ancho, alto, letra = if chico then 56 else 84, if chico then 22 else 32, if chico then 13 else 19
-		local renglon = if chico then 18 else 28
-		-- en celular queda arriba de EVOLUCIONAR y de la barra de recurso, entre la misión y tu hormiga
-		caja.Size = UDim2.fromOffset((ancho + 4) * CABEN, lado + renglon + alto + 4)
-		caja.Position = if chico then UDim2.new(0.5, -pantalla.Y * 0.2, 1, -130) else UDim2.new(0.5, -pantalla.Y * 0.2, 0.76, 0)
-		calavera.Size, calavera.Position = UDim2.fromOffset(lado, lado), UDim2.new(1, -ancho / 2, 0, lado / 2)
-		nombre.Size, nombre.Position, nombre.TextSize = UDim2.new(1, 0, 0, renglon), UDim2.new(1, 0, 0, lado), if chico then 14 else 22
+		ancho, alto = if chico then 48 else 72, if chico then 52 else 78
+		paso = ancho + (if chico then 6 else 10)
+		local renglon = if chico then 20 else 30
+		caja.AnchorPoint = Vector2.new(if chico then 1 else 0.5, 1)
+		caja.Size = UDim2.fromOffset(paso * CABEN, renglon + alto)
+		caja.Position = if chico then UDim2.new(0.5, -pantalla.Y * 0.2, 1, -132) else UDim2.fromScale(0.5, 0.8)
+		nombre.Size, nombre.TextSize = UDim2.new(1, 0, 0, renglon - 4), if chico then 14 else 22
+		nombre.TextXAlignment = if chico then Enum.TextXAlignment.Right else Enum.TextXAlignment.Center
 	end
 
-	local function cuadro()
-		local c = crear("Frame", { Name = "Kill", AnchorPoint = Vector2.new(1, 1), BackgroundColor3 = OSCURO, BackgroundTransparency = 0.1, BorderSizePixel = 0, ClipsDescendants = true }, caja)
-		crear("Frame", { Name = "Raya", BackgroundColor3 = DORADO, BorderSizePixel = 0, Size = UDim2.new(0, if chico then 4 else 6, 1, 0) }, c)
-		crear("TextLabel", { Name = "Texto", Text = "KILL", BackgroundTransparency = 1, Position = UDim2.fromOffset(if chico then 4 else 6, 0), Size = UDim2.new(1, if chico then -4 else -6, 1, 0), Font = Enum.Font.GothamBold, TextSize = letra, TextColor3 = HUESO }, c)
-		return c
+	-- dónde va el centro de la ficha n: en compu la fila queda centrada, en celular pegada a la derecha
+	local function lugar(n)
+		if chico then return UDim2.new(1, -ancho / 2 - (#fichas - n) * paso, 1, -alto / 2) end
+		return UDim2.new(0.5, (n - (#fichas + 1) / 2) * paso, 1, -alto / 2)
+	end
+
+	local function ficha()
+		local f = crear("Frame", { Name = "Kill", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(ancho, alto), BackgroundColor3 = CAFE, BackgroundTransparency = 0.1, BorderSizePixel = 0 }, caja)
+		crear("UICorner", { CornerRadius = UDim.new(0, 8) }, f)
+		crear("UIStroke", { Color = DORADO, Thickness = 2 }, f)
+		crear("UIScale", { Name = "Golpe" }, f)
+		local lado = if chico then 36 else 48 -- múltiplos de 12, para que los cuadritos salgan parejos
+		local c = crear("Frame", { Name = "Calavera", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, if chico then 2 else 6), Size = UDim2.fromOffset(lado, lado) }, f)
+		Dibujitos.pintar("calavera", c)
+		crear("TextLabel", { Name = "Texto", Text = "KILL", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, if chico then 0 else -2), Size = UDim2.new(1, 0, 0, if chico then 14 else 22), Font = Enum.Font.GothamBold, TextSize = if chico then 12 else 17, TextColor3 = CREMA }, f)
+		return f
 	end
 
 	function r.quitar()
 		vez += 1
 		caja.Visible, cuantas = false, 0
-		for _, c in cuadros do c:Destroy() end
-		table.clear(cuadros)
+		for _, f in fichas do f:Destroy() end
+		table.clear(fichas)
 	end
 
 	function r.kill(id)
@@ -68,28 +76,22 @@ function AvisoKill.crear(gui, tactil)
 		nombre.Text = "Hormiga"
 		for _, x in Config.JUGABLES do if x.id == id then nombre.Text = x.corto end end
 		if cuantas <= CABEN then
-			for n, c in cuadros do -- las de antes se recorren para hacerle lugar
-				mover(c, 0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { Position = UDim2.new(1, -(#cuadros - n + 1) * (ancho + 4), 1, 0) })
+			table.insert(fichas, ficha())
+			for n, f in fichas do -- las de antes se recorren para hacerle lugar
+				if n == #fichas then f.Position = lugar(n) else mover(f, 0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { Position = lugar(n) }) end
 			end
-			local c = cuadro()
-			c.Position, c.Size = UDim2.fromScale(1, 1), UDim2.fromOffset(0, alto)
-			mover(c, 0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out, { Size = UDim2.fromOffset(ancho, alto) })
-			table.insert(cuadros, c)
 		else
-			cuadros[CABEN].Texto.Text = "KILL x" .. cuantas - CABEN + 1
-			cuadros[CABEN].Texto.TextSize = letra - (if chico then 2 else 3)
+			fichas[CABEN].Texto.Text = "KILL x" .. cuantas - CABEN + 1
 		end
-		local nuevo = cuadros[#cuadros] -- destello dorado que se apaga
-		nuevo.BackgroundColor3 = DORADO
-		mover(nuevo, 0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In, { BackgroundColor3 = OSCURO })
+		local nueva = fichas[#fichas] -- cae de golpe, con un destello dorado que se apaga
+		nueva.BackgroundColor3, nueva.Rotation, nueva.Golpe.Scale = DORADO, -10, 1.6
+		mover(nueva, 0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In, { BackgroundColor3 = CAFE })
+		mover(nueva, 0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out, { Rotation = 0 })
+		mover(nueva.Golpe, 0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out, { Scale = 1 })
 		caja.Visible = true
-		golpe.Scale, calavera.Rotation = 1.7, -14
-		mover(golpe, 0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out, { Scale = 1 })
-		mover(calavera, 0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out, { Rotation = 0 })
 		task.delay(DURA, function()
 			if vez ~= esta then return end -- cayó otra: el aviso sigue
-			mover(golpe, 0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.In, { Scale = 0 })
-			for _, c in cuadros do mover(c, 0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.In, { Size = UDim2.fromOffset(0, alto) }) end
+			for _, f in fichas do mover(f.Golpe, 0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.In, { Scale = 0 }) end
 			task.wait(0.15)
 			if vez == esta then r.quitar() end
 		end)

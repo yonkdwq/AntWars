@@ -1,5 +1,4 @@
 -- Dibujitos de 12 x 12 cuadritos: los estados sobre la cabeza, la corona de la reina y las estrellas del mareo.
--- La calavera de hormiga del aviso de kill es más grande: 26 x 26.
 -- Cada letra es un color; el punto es vacío. ModuleScript en ReplicatedStorage.
 local Dibujitos = { LADO = 12 }
 local PINTURA = {
@@ -7,36 +6,22 @@ local PINTURA = {
 	P = 0x7E22CE, R = 0x991B1B, Y = 0xEAB308, a = 0xB45309, b = 0xD97706, c = 0x38BDF8,
 	d = 0x475569, g = 0xCBD5E1, i = 0xBAE6FD, k = 0x14171C, l = 0xA3E635, m = 0x94A3B8,
 	n = 0xFEF9C3, o = 0xF97316, p = 0xC084FC, r = 0xEF4444, s = 0xE2E8F0, w = 0xFFFFFF,
-	y = 0xFDE047, h = 0xF5EFE0, j = 0xBFB49C,
+	y = 0xFDE047, h = 0xF5ECDA,
 }
 local HECHOS = {
 	calavera = {
-		"....kkk............kkk....",
-		"...khhhkk........kkhhhk...",
-		"..khhkhhhk......khhhkhhk..",
-		"..khk.kkhhk....khhkk.khk..",
-		".khhk...khhk..khhk...khhk.",
-		".khk.....khhkkhhk.....khk.",
-		".khk.....kkhkkhkk.....khk.",
-		"..k...kkkhhhhhhhhkkk...k..",
-		".....khhhhhhhhhhhhhhk.....",
-		"....khhhhhhhhhhhhhhhhk....",
-		"....khhhhhhhhhhhhhhhhk....",
-		"....khkkhhhhhhhhhhkkhk....",
-		"....khkkkkhhhhhhkkkkhk....",
-		"....khkkkkkhhhhkkkkkhk....",
-		"....kjhkkkkhhhhkkkkhjk....",
-		".....kjhkkhhhhhhkkhjk.....",
-		".....kjjhhhhhhhhhhjjk.....",
-		"...kkkkjjhhhhhhhhjjkkkk...",
-		"..khhhkkjhkhkkhkhjkkhhhk..",
-		".khhhk.kjhkhkkhkhjk.khhhk.",
-		".khhk...kkkkkkkkkk...khhk.",
-		".khhk.k.khk....khk.k.khhk.",
-		".khhhkhkhhk....khhkhkhhhk.",
-		"..khhhhhhhhk..khhhhhhhhk..",
-		"...khhhhhkk....kkhhhhhk...",
-		"....kkkkk........kkkkk....",
+		"h..........h",
+		"hh........hh",
+		".hh......hh.",
+		"..hhhhhhhh..",
+		".hhhhhhhhhh.",
+		".hkkhhhhkkh.",
+		".hkkkhhkkkh.",
+		".hhkkhhkkhh.",
+		"..hhhhhhhh..",
+		".hh.h..h.hh.",
+		".hh......hh.",
+		"..hhh..hhh..",
 	},
 	ardor = {
 		".....r......",
