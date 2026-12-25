@@ -15,6 +15,10 @@ local r = hacer(u) avanzar(1) ver(u.raiz.Anchored and A.tiene(u, "plantada"), "p
 ver(r[1] == false and not u.raiz.Anchored and not A.tiene(u, "plantada") and not tapon(), "cancela", r[1])
 -- la matan antes de terminar
 r = hacer(u) avanzar(1) Lab.danar(otra("Messor", 4, v3(0, 0, 9)), u, 9999, nil, {}) avanzar(3) ver(not tapon(), "muerta no tapa") limpiar()
+-- la aturden mientras se planta: se cancela, no queda el tapón al instante
+u = nacer("Cephalotes", 4, v3(0, 0, 0)) avanzar(0.3)
+r = hacer(u) avanzar(0.8) A.estado(u, "aturdida", 0.8, nil, nil) ver(A.tiene(u, "aturdida"), "aturdida") avanzar(0.4)
+ver(r[1] == false and not tapon() and A.viva(u) and not u.raiz.Anchored and not A.tiene(u, "plantada"), "aturdida: se cancela", r[1]) avanzar(3) ver(not tapon(), "y no tapa") limpiar()
 -- completo
 u = nacer("Cephalotes", 4, v3(0, 0, 0)) avanzar(0.3)
 r = hacer(u) avanzar(K.tarda - 0.3) ver(not tapon(), "antes de tiempo") avanzar(0.6)

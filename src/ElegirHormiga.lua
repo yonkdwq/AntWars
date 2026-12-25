@@ -88,7 +88,18 @@ function ElegirHormiga.crear(padre, props, opc)
 			borde = crear("UIStroke", { Color = DORADO, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b),
 			cuenta = crear("TextLabel", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -5, 0, 3), Size = UDim2.fromOffset(50, 14), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = DORADO, ZIndex = 2 }, b),
 		}
-		b.Activated:Connect(function() if r.poner(x.id) and opc.alTocar then opc.alTocar(x.id) end end)
+		b.Activated:Connect(function()
+			if not r.poner(x.id) or not opc.alTocar then return end
+			opc.alTocar(x.id)
+			if not opc.alPerder then return end
+			task.wait(1)
+			local mia = Players.LocalPlayer:GetAttribute("Especie")
+			if r.elegida == x.id and mia ~= x.id then -- alguien le ganó el último lugar: la pantalla regresa a la que sí trae
+				r.elegida = mia
+				r.pintar()
+				opc.alPerder()
+			end
+		end)
 	end
 	for _, o in marco:GetDescendants() do if o:IsA("GuiObject") then o.ZIndex += opc.z or 0 end end
 	r.pintar()

@@ -54,6 +54,8 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 - Una bot Legionaria usando su habilidad.
 - La Tortuga Supermajor tapada empujó menos de lo escrito (2.2 studs contra 5.5) con un muñeco; no se sabe la causa.
 
+- **Errores con varias personas (25 dic), ver con dos o más:** alguien se sale peleando; dos piden a la vez el último lugar de una especie (a quien llega tarde le avisa y regresa a escoger); aturdir a la tortuga mientras hace el Sacrificio (ahora se cancela); una bot que cae al vacío se repone. Cambian `Servidor`, `Sacrificio`, `ElegirHormiga`, `Renacer` y `Final`.
+
 ## Decidido por la persona
 
 - **15 hormigas**, abiertas desde el inicio, máximo 3 iguales por colonia. La obrera no tiene habilidad y mejora por casta. Las demás de la zona de pruebas no están en el juego, pero no se borran.

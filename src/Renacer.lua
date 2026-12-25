@@ -73,7 +73,7 @@ end
 hormigas = ElegirHormiga.crear(caja, { Position = UDim2.fromOffset(12, 56), Size = UDim2.new(1, -18, 1, -142) }, { columnas = 8, alTocar = function(id)
 	Renacer:FireServer(nil, id)
 	pintar()
-end })
+end, alPerder = function() if gui.Enabled then irA(1) end end })
 castas = ElegirHormiga.castas(caja, { Visible = false, Position = hormigas.marco.Position, Size = hormigas.marco.Size }, { alTocar = elegir })
 seguir.Activated:Connect(function() irA(2) end)
 -- celular acostado: la caja usa toda la pantalla y lo que sobra es para las tarjetas

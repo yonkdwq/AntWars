@@ -2,7 +2,8 @@
 -- Se planta en el paso estrecho del túnel de la araña de su nido, cierra el escudo y ahí se queda.
 -- El tapón es una unidad más (tipo "tapon"): nadie la controla, no se mueve y se rompe a mordidas.
 local Players = game:GetService("Players")
-local Config = require(game.ReplicatedStorage:WaitForChild("Config"))
+local RS = game:GetService("ReplicatedStorage")
+local Config = require(RS:WaitForChild("Config"))
 local Cuerpos = require(script.Parent.Cuerpos)
 local Tierra = require(script.Parent.Tierra)
 local Vestidor = require(script.Parent.Vestidor)
@@ -41,14 +42,14 @@ local function sitio(m, s, metida)
 	return CFrame.lookAt(p, p - m.LookVector)
 end
 
--- se planta en el hueco con el escudo cerrado. true si aguantó sin que la mataran ni cancelar
+-- se planta en el hueco con el escudo cerrado. true si aguantó todo el tiempo: ni la mataron, ni la aturdieron, ni canceló, ni acabó la partida
 local function plantar(u, m)
 	local s = A.escala(u)
 	u.raiz.Anchored = true
 	u.modelo:PivotTo(sitio(m, s, true))
 	A.pose(u, "cerrar")
 	A.sonido("cavar", u, 0.7)
-	local cerrada = false
+	local cerrada, t0 = false, os.clock()
 	A.durante(u, S.tarda, 0.1, function(t)
 		if t < 0.4 then u.repetida = false end
 		if t >= 0.3 and not cerrada then
@@ -57,7 +58,7 @@ local function plantar(u, m)
 		end
 		return u.repetida
 	end)
-	return not u.repetida and A.viva(u) and A.tiene(u, "plantada")
+	return not u.repetida and A.viva(u) and A.tiene(u, "plantada") and os.clock() - t0 >= S.tarda
 end
 
 -- la que se queda: el mismo cuerpo, con sus colores y su tamaño
@@ -93,7 +94,7 @@ function Sacrificio.hacer(u)
 	if not plantar(u, m) or puesto(u.colonia) then
 		if A.viva(u) then
 			u.modelo:PivotTo(sitio(m, A.escala(u), false)) -- afuera del hueco: ahí no cabe suelta
-			u.raiz.Anchored = false
+			u.raiz.Anchored = RS:GetAttribute("ReinaCaida") ~= nil -- si cayó una reina, todas siguen quietas
 			A.pose(u, "abrir")
 			A.quitar(u, "plantada")
 		end

@@ -66,6 +66,12 @@ servicio("DataStoreService").__p.GetDataStore = function() return {
 servicio("AnalyticsService").__p.LogOnboardingFunnelStepEvent = function(_, j, n) table.insert(eventos, j.Name .. " paso " .. n) end
 servicio("AnalyticsService").__p.LogCustomEvent = function(_, j, que, valor, c) table.insert(eventos, table.concat({ j.Name, que, valor, c.CustomField01, c.CustomField02 }, " ")) end
 local function cuantosEventos(t) local n = 0 for _, e in eventos do if e == t then n += 1 end end return n end
+local todasLasUnidades -- la tabla de hormigas del servidor, para revisarla desde aquí
+do
+	local S = require(game:GetService("ServerScriptService").Sacrificio)
+	local iniciar = S.iniciar
+	S.iniciar = function(p) todasLasUnidades = p.unidades iniciar(p) end
+end
 local guion = nuevo("Script", "Servidor") guion.Parent = game:GetService("ServerScriptService")
 task.spawn(CARGAR_SERVIDOR, guion)
 avanzar(1)
@@ -189,6 +195,83 @@ do
 	end
 	table.sort(salio)
 	ver(table.concat(salio, ", ") == "j1 ASSIST " .. especie .. ", j3 KILL " .. especie, "kill y asistencia", table.concat(salio, ", "))
+end
+-- varias personas a la vez
+do
+	local function pegada(x, q, lejos) -- x queda enfrente de q, viéndola
+		local p = q.Position + q.CFrame.LookVector * (lejos or 5)
+		x.Character.HumanoidRootPart.CFrame = CFrame.lookAt(p, q.Position)
+	end
+	local function morir(j) j.Character.Humanoid.Health = 0 avanzar(6) R.Renacer.OnServerEvent:Fire(j, 1) avanzar(1) end
+	-- muerde, muere, renace y remata a la misma: cobra una vez, no dos
+	otraPartida(false, true) avanzar(4)
+	local a, b, c = gente[1], gente[2], gente[3]
+	local q = b.Character.HumanoidRootPart
+	pegada(a, q) R.Morder.OnServerEvent:Fire(a) avanzar(0.6)
+	morir(a)
+	q = b.Character.HumanoidRootPart
+	b.Character.Humanoid.Health = 0.5
+	pegada(a, q)
+	local antes = a:GetAttribute("Juntado")
+	R.Morder.OnServerEvent:Fire(a) avanzar(0.6)
+	local gano = a:GetAttribute("Juntado") - antes
+	ver(not viva(b) and gano > 0 and gano <= Config.ADN_MATAR[1] + Config.ADN_DEFENSA + Config.ADN_MORDIDA + Config.ADN_TIEMPO + 0.01, "la misma muerte se cobra una vez", gano)
+	R.Renacer.OnServerEvent:Fire(b, 1) avanzar(6) R.Renacer.OnServerEvent:Fire(b, 1) avanzar(1)
+	ver(viva(b), "la víctima regresa")
+	-- se queda sin lugar la especie que pidió: no renace con otra sin avisarle
+	local id = Config.JUGABLES[5].id
+	local tope = Config.IGUALES
+	Config.IGUALES = 1
+	c:SetAttribute("Especie", id)
+	a.Character.Humanoid.Health = 0 avanzar(6)
+	R.Renacer.OnServerEvent:Fire(a, 1, id) avanzar(1)
+	ver(not viva(a) and a:GetAttribute("Especie") ~= id, "último lugar ganado: espera a que escoja otra")
+	R.Renacer.OnServerEvent:Fire(a, 1, Config.JUGABLES[6].id) avanzar(1)
+	ver(viva(a) and a:GetAttribute("Especie") == Config.JUGABLES[6].id, "y renace con la que sí hay")
+	Config.IGUALES = tope
+	-- se sale con un golpe en camino: el golpe entra, mata a la reina y la partida acaba igual
+	local reina
+	for _, m in workspace.Vivos:GetChildren() do if m.Name == "Reina" and m:GetAttribute("Colonia") == 2 then reina = m end end
+	reina.Humanoid.Health = 0.5
+	local vieja = todasLasUnidades[c.Character]
+	table.remove(gente, 3) game.Players.PlayerRemoving:Fire(c) c:Destroy()
+	require(game:GetService("ServerScriptService").Laboratorio).danar(vieja, todasLasUnidades[reina], 5, "GOTA", {})
+	avanzar(0.5)
+	ver(RS:GetAttribute("Fase") == "fin", "la reina cae aunque se haya salido quien le tiró")
+	local limite = T.now + 60
+	while RS:GetAttribute("Fase") ~= "jugando" and T.now < limite do avanzar(0.25) end
+	avanzar(4)
+	-- se sale mientras Roblox le crea el cuerpo: no queda una hormiga sin nadie
+	local d = nuevo("Player", "j4")
+	d.UserId, d.DisplayName, d.Parent = 4, "j4", game.Players
+	table.insert(gente, d)
+	game.Players.PlayerAdded:Fire(d) avanzar(0.5)
+	R.Elegir.OnServerEvent:Fire(d, 1) avanzar(0.1)
+	table.remove(gente, 3) game.Players.PlayerRemoving:Fire(d) d:Destroy() avanzar(1)
+	local sola = false
+	for _, u in todasLasUnidades do if u.jugador == d then sola = true end end
+	ver(not sola, "no queda hormiga fantasma")
+	-- un servidor lento que se brinca segundos no se come el ADN por tiempo
+	local espera = task.wait
+	local junto = a:GetAttribute("Juntado")
+	task.wait = function(s) return espera(if s == 1 then 2 else s) end
+	avanzar(Config.ADN_CADA * 4 + 1)
+	task.wait = espera
+	local van = (a:GetAttribute("Juntado") - junto) / Config.ADN_TIEMPO
+	ver(van > 3.5 and van < 5.5, "ADN por tiempo completo", van)
+	-- las bots que caen al vacío se reponen
+	Config.HORMIGAS_POR_COLONIA = 3
+	avanzar(30)
+	local function bots() local n = 0 for _, u in todasLasUnidades do if u.tipo == "bot" and u.raiz.Parent then n += 1 end end return n end
+	ver(bots() >= 2, "hay bots", bots())
+	for _, u in table.clone(todasLasUnidades) do if u.tipo == "bot" then u.raiz:Destroy() end end
+	avanzar(6) ver(bots() >= 3, "las bots que cayeron se reponen", bots()) -- puede faltar una: entre ellas también se matan
+	Config.HORMIGAS_POR_COLONIA = 2
+	local e = nuevo("Player", "j3")
+	e.UserId, e.DisplayName, e.Parent = 3, "j3", game.Players
+	table.insert(gente, e)
+	game.Players.PlayerAdded:Fire(e) avanzar(1)
+	R.Elegir.OnServerEvent:Fire(e, 1) avanzar(2)
 end
 -- quien se sale y vuelve a entrar empieza de cero: ni ADN ni casta
 do

@@ -82,6 +82,7 @@ local function suelo(p)
 end
 
 local function darADN(jugador, cantidad, motivo)
+	if not jugador.Parent then return end -- se salió con un golpe en camino: ese golpe cuenta, pero ya no cobra
 	-- redondeado a centésimas: sumando 0.08 y 0.1 quedaban 1.9999
 	jugador:SetAttribute("ADN", math.min(Config.ADN_TOPE, math.round((jugador:GetAttribute("ADN") + cantidad) * 100) / 100))
 	-- la tabla de jugadores enseña lo juntado en la partida, solo en enteros
@@ -169,16 +170,17 @@ local function alMorir(u)
 			Kill:FireClient(asesino, u.especie.id)
 		end
 	end
-	local avisadas = {} -- quien murió y volvió a morderla sale dos veces en la lista
+	local pagadas = {} -- quien murió y volvió a morderla sale dos veces en la lista: se cobra y se avisa una vez
 	for quien, cuando in if u.cria then {} else u.golpes do -- las hermanitas y el pulgón no dan ADN
 		if quien.jugador and quien.jugador.Parent and os.clock() - cuando < 15 then
+			if pagadas[quien.jugador] then continue end
+			pagadas[quien.jugador] = true
 			if u.tipo == "bicho" and not quien.prueba then Progreso.paso(quien.jugador, Progreso.PASOS.come) end
 			if quien.jugador == asesino then
 				darADN(asesino, valor, u.nombre)
 			else
 				darADN(quien.jugador, Config.ADN_ASISTENCIA, "asistencia")
-				if (u.tipo == "bot" or u.tipo == "jugador") and not u.prueba and quien.colonia ~= u.colonia and not avisadas[quien.jugador] then
-					avisadas[quien.jugador] = true
+				if (u.tipo == "bot" or u.tipo == "jugador") and not u.prueba and quien.colonia ~= u.colonia then
 					Kill:FireClient(quien.jugador, u.especie.id, true)
 				end
 			end
@@ -429,8 +431,13 @@ end
 local eleccion = setmetatable({}, { __mode = "k" }) -- [jugador] = forma con la que quiere renacer, o false si no ha elegido o se regresó; solo existe mientras espera
 Renacer.OnServerEvent:Connect(function(jugador, forma, especie)
 	if eleccion[jugador] == nil and (jugando or not coloniaDe(jugador)) then return end -- entre partidas también se puede cambiar
-	if especie ~= nil and especie ~= jugador:GetAttribute("Especie") then escoger(jugador, coloniaDe(jugador), especie) end
+	local lista = especie == nil or especie == jugador:GetAttribute("Especie") or escoger(jugador, coloniaDe(jugador), especie)
 	if eleccion[jugador] == nil then return end
+	if not lista then -- alguien le ganó el último lugar: que no renazca con otra sin querer
+		eleccion[jugador] = false
+		Aviso:FireClient(jugador, "Esa hormiga ya se llenó: escoge otra", Color3.fromRGB(255, 200, 130))
+		return
+	end
 	if forma == 0 then eleccion[jugador] = false return end -- regresó a escoger especie: todavía no renace
 	if not table.find({ 1, 2, 3, 4 }, forma) then return end
 	if jugador:GetAttribute("ADN") >= Config.precio(forma) then eleccion[jugador] = forma end
@@ -466,6 +473,10 @@ function aparecer(jugador)
 	jugador.RespawnLocation = if prueba then Lab.preparar(colonia) else workspace.Mapa["Aparicion" .. (if sitio > 1 then sitio .. "_" else "") .. colonia]
 	pasos[jugador] = "LoadCharacter no terminó"
 	jugador:LoadCharacter()
+	if not jugador.Parent then -- se salió mientras se creaba: que no quede una hormiga sin nadie
+		if jugador.Character then jugador.Character:Destroy() end
+		return
+	end
 	if turnos[jugador] ~= turno then return end
 	pasos[jugador] = "LoadCharacter no dejó personaje"
 	local modelo = jugador.Character
@@ -711,6 +722,15 @@ end
 
 -- si alguien entra o se va, los bots emparejan. El que sobra se va cuando nadie lo ve
 local function ajustarBots()
+	-- la que cayó al vacío se quedó sin cuerpo y sin avisar que murió: deja su lugar para otra
+	for modelo, u in table.clone(unidades) do
+		if u.tipo == "bot" and not u.muerta and not u.raiz.Parent then
+			u.muerta, u.retirado = true, true
+			unidades[modelo] = nil
+			modelo:Destroy()
+			cupos[u.colonia] -= 1
+		end
+	end
 	for c = 1, 2 do
 		local tocan = botsQueTocan(c)
 		if cupos[c] < tocan then
@@ -1328,7 +1348,7 @@ local function revisarComida(jugador, u)
 end
 
 ---------------------------------------------------------------- ronda
-local fin, pagado = 0, nil
+local fin = 0
 
 -- caida: colonia de la reina que murió, o nil si se acabó el tiempo
 function terminar(ganadora, motivo, caida)
@@ -1532,8 +1552,7 @@ local function segundo()
 		end
 		ajustarBots()
 		-- ADN por seguir jugando: quien se queda atrás siempre puede remontar
-		if queda % Config.ADN_CADA == 0 and queda ~= pagado then
-			pagado = queda
+		if math.ceil(antes / Config.ADN_CADA) > math.ceil(queda / Config.ADN_CADA) then -- así se paga aunque el reloj se brinque ese segundo
 			for _, u in unidades do
 				if u.jugador and not u.muerta then darADN(u.jugador, Config.ADN_TIEMPO) end
 			end
