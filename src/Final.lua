@@ -240,6 +240,14 @@ local function tapar(si, orillas)
 end
 
 ---------------------------------------------------------------- función
+-- Roblox no pasa la cámara a la hormiga nueva si nace mientras la cámara está en Scriptable, como aquí: se quedaba con la
+-- anterior, ya borrada, donde murió la reina. Se hace al nacer y también al cerrar esta pantalla, porque puede llegar antes una u otra
+local function seguir(m)
+	local h = m and m:WaitForChild("Humanoid", 10)
+	if h and yo.Character == m then workspace.CurrentCamera.CameraSubject = h end
+end
+yo.CharacterAdded:Connect(seguir)
+
 local vez = 0 -- cambia al empezar y al terminar: lo que venía corriendo se detiene
 local limpiar
 local function funcion()
@@ -276,6 +284,7 @@ local function funcion()
 		pantalla.Enabled, telon.Enabled, saltar.Visible = false, false, false
 		tira.Position = UDim2.new(0, 0, 1, ALTO + 40)
 		camara.FieldOfView, camara.CameraType = 70, Enum.CameraType.Custom
+		task.spawn(seguir, yo.Character)
 	end
 	hormigas.elegida = yo:GetAttribute("Especie")
 	hormigas.pintar(yo:GetAttribute("Colonia"))

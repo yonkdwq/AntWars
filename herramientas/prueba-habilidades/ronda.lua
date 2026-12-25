@@ -31,7 +31,8 @@ end end
 nuevo("Terrain", "Terrain").Parent = workspace
 local nada = function() end
 local function modulo(n, t) local m = nuevo("ModuleScript", n) m.Parent = game:GetService("ServerScriptService") fuentes[m] = function() return t end end
-modulo("Mundo", { construir = nada, restaurar = nada, endurecerHongos = nada, centro = function() return v3() end, piso = function(c, i, k, y) return Config.punto(c, i, k, y) end, indiceDe = nada, golpear = nada, tipo = nada, poner = nada })
+MUNDO = { construir = nada, restaurar = nada, endurecerHongos = nada, centro = function() return v3() end, piso = function(c, i, k, y) return Config.punto(c, i, k, y) end, indiceDe = nada, golpear = nada, tipo = nada, poner = nada }
+modulo("Mundo", MUNDO)
 TIERRA = { armar = nada, abrir = function() return {} end, viva = function() return false end, cerca = nada, enEstrecho = function() return false end, limpiarTelarana = nada, paso = nada, golpear = function() return {}, false end }
 
 -- jugadoras. "modo" dice cómo falla el siguiente LoadCharacter de cada quien
@@ -108,6 +109,20 @@ for _, m in { "truena", "nunca", "borra" } do
 	otraPartida() avanzar(7)
 	for _, j in gente do ver(viva(j), "el seguro la regresa", m, j.Name) end
 	ver(avisos("sin hormiga") == antes + 2, "y avisa", m, avisos("sin hormiga") - antes)
+end
+-- si truena una parte de la ronda, todas nacen igual y el reloj sigue
+do
+	local function truena() error("parte de mentiras") end
+	local r, h, t = MUNDO.restaurar, MUNDO.endurecerHongos, TIERRA.armar
+	MUNDO.restaurar, MUNDO.endurecerHongos, TIERRA.armar = truena, truena, truena
+	otraPartida(false, true) avanzar(3)
+	for _, j in gente do ver(viva(j), "nace aunque truene el mapa", j.Name) end
+	for _, x in { "restaurar el mapa", "los hongos", "la tierra floja" } do ver(avisos("falló " .. x) == 1, "avisa qué tronó", x) end
+	local antes = RS:GetAttribute("Tiempo")
+	avanzar(3) ver(RS:GetAttribute("Tiempo") < antes, "el reloj sigue")
+	MUNDO.restaurar, MUNDO.endurecerHongos, TIERRA.armar = r, h, t
+	otraPartida() avanzar(3)
+	for _, j in gente do ver(viva(j), "y la que sigue sale normal", j.Name) end
 end
 for _, e in ipairs(errores) do if not e:find("sin hormiga", 1, true) and not e:find("de mentiras", 1, true) then bad += 1 end print(errores[e], e:sub(1, 260)) end
 print("bien", ok, "mal", bad)

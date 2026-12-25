@@ -1318,26 +1318,40 @@ local function revisarHormigas(r)
 	end
 end
 
+-- una parte que truena se anota y lo demás sigue: ni la ronda se queda a medias ni se muere el reloj
+local fallas = {} -- cada falla se avisa una sola vez por ronda
+local function parte(nombre, f, ...)
+	local ok, e = xpcall(f, function(m) return debug.traceback(tostring(m), 2) end, ...)
+	if ok then return end
+	local clave = ronda .. nombre .. tostring(e)
+	if fallas[clave] then return end
+	fallas[clave] = true
+	warn(("Ronda %d: falló %s: %s"):format(ronda, nombre, tostring(e)))
+end
+
 local function nuevaRonda()
 	ronda += 1
+	table.clear(fallas)
 	bajas = { 0, 0 }
 	table.clear(meritos)
-	for _, u in unidades do
-		if u.tipo ~= "jugador" then u.modelo:Destroy() end
-	end
-	vivos:ClearAllChildren()
-	comidas:ClearAllChildren()
+	parte("limpiar", function()
+		for _, u in unidades do
+			if u.tipo ~= "jugador" then u.modelo:Destroy() end
+		end
+		vivos:ClearAllChildren()
+		comidas:ClearAllChildren()
+	end)
 	table.clear(unidades)
-	Mundo.restaurar()
+	parte("restaurar el mapa", Mundo.restaurar)
 	-- los adornos se colocan con rayos: que terminen antes de tapar la salida
 	for _, n in { "InteriorNidos", "Crias" } do workspace.Mapa:WaitForChild(n, 4) end
-	Mundo.endurecerHongos()
+	parte("los hongos", Mundo.endurecerHongos)
 	local cuantas = { 0, 0 }
 	for _, j in Players:GetPlayers() do
 		local c = coloniaDe(j)
 		if c then cuantas[c] += 1 end
 	end
-	Tierra.armar(cuantas)
+	parte("la tierra floja", Tierra.armar, cuantas)
 	task.delay(Config.TIERRA_FLOJA.salida.maximo, function(r)
 		if r ~= ronda then return end
 		for c = 1, 2 do
@@ -1348,16 +1362,18 @@ local function nuevaRonda()
 			end
 		end
 	end, ronda)
-	crearReina(1)
-	crearReina(2)
-	if Config.COMIDA_ACTIVA then for _ = 1, Config.COMIDAS do crearComida() end end
-	poblar()
-	for c = 1, 2 do
-		cupos[c] = botsQueTocan(c)
-		for i = 1, cupos[c] do
-			task.delay(i * 1.5, crearBot, c, ronda)
+	parte("la reina 1", crearReina, 1)
+	parte("la reina 2", crearReina, 2)
+	if Config.COMIDA_ACTIVA then parte("la comida", function() for _ = 1, Config.COMIDAS do crearComida() end end) end
+	parte("los bichos", poblar)
+	parte("las bots", function()
+		for c = 1, 2 do
+			cupos[c] = botsQueTocan(c)
+			for i = 1, cupos[c] do
+				task.delay(i * 1.5, crearBot, c, ronda)
+			end
 		end
-	end
+	end)
 	fin = os.clock() + Config.DURACION_PARTIDA
 	jugando = true
 	RS:SetAttribute("Tiempo", Config.DURACION_PARTIDA)
@@ -1365,7 +1381,7 @@ local function nuevaRonda()
 	RS:SetAttribute("ReinaCaida", nil)
 	RS:SetAttribute("Fase", "jugando")
 	for _, j in Players:GetPlayers() do
-		j.leaderstats.ADN.Value, j.leaderstats.Bajas.Value = 0, 0
+		parte("el marcador de " .. j.Name, function() j.leaderstats.ADN.Value, j.leaderstats.Bajas.Value = 0, 0 end)
 		j:SetAttribute("ADN", 0)
 		j:SetAttribute("Juntado", 0)
 		j:SetAttribute("Tierra", 0)
@@ -1450,8 +1466,7 @@ task.spawn(function()
 	end
 end)
 
-while true do
-	task.wait(1)
+local function segundo()
 	if jugando then
 		if soloPruebas() then fin += 1 end -- LAB: el reloj no corre
 		local queda = math.max(0, math.ceil(fin - os.clock()))
@@ -1500,4 +1515,8 @@ while true do
 		RS:SetAttribute("Siguiente", nil)
 		nuevaRonda()
 	end
+end
+while true do
+	task.wait(1)
+	parte("el reloj", segundo)
 end
