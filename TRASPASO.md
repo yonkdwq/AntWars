@@ -18,6 +18,7 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 
 ## Sin probar
 
+- Barras de vida y ADN (anchas, mismo tamaño, todo escrito adentro) y botones de celular con dibujo y palabra (`Botones.lua`): están en Studio, vistos solo en Edit con una maqueta de las mismas medidas. Falta en Play: ganar ADN, evolucionar, espera de habilidades, tablet y pantallas muy bajitas.
 - Aviso de KILL (`AvisoKill.lua`): está en Studio y se vio en Edit (compu y iPhone 7 con botones de muestra); falta matar a una rival en Play. Sin sonido: se decide después.
 - **Pasada en Play del 24 dic con el emulador (mapa de siempre, una persona), Studio igual al repo, sin guardar ni publicar:** celular bajito (iPhone 7) completo; iPhone 16 Pro y iPad solo entrada corta. Bien: elegir, EVOLUCIONAR (funciona al tocarlo), avisos largos, ayuda, menú de mapas, las dos pantallas al morir, premios y ganar con poca vida sin rojo. Bien también: Lasius invisible y hormiga marcada quedan sin estados al morir, no se evoluciona en los premios, la bot legionaria muerde a la reina sin querer marcarla. El aviso falso de la tortuga al empezar ronda no salió, pero no se probó con un tapón de verdad puesto: solo que `Died` no suena al borrar un cuerpo vivo. El guardado no se puede probar en Studio sin permiso de API; hay que verlo publicado (almacén `Progreso`). Falta: celular real, dos personas, FPS, recorrer la ayuda con el dedo y la barra de recurso arriba de EVOLUCIONAR.
 
