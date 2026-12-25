@@ -308,107 +308,271 @@ local CASCARA, CASCARA2, BLANCA = hex(0x3F6B3A), hex(0x5C8C48), hex(0xE4E8CC)
 local PULPA, PULPA2, PAN, CORTEZAPAN = hex(0xC94F4B), hex(0xD9645C), hex(0xE3C894), hex(0xB9854E)
 local METAL, METAL2 = hex(0xB9BDC0), hex(0x9CA2A8)
 
-P.Sandia = { radio = 24, alto = 24, uso = "rebanada de sandía ya comida por dentro: túnel de 26 de ancho", dibujar = function(pon, r)
+local SEMILLA, QUESO, QUESO2, HOYO, COSTRA = hex(0x2F2622), hex(0xF0CC62), hex(0xE6BD50), hex(0xBE9032), hex(0xC58F3C)
+local MIMBRE, MIMBRE2, MIMBRE3 = hex(0xC08C4E), hex(0x9C6C38), hex(0xD6A668)
+local TELA, TELA2, TELA3 = hex(0xF6EEDC), hex(0xE2A093), hex(0xC9615A)
+
+-- disco parado de dieciséis lados, con su cara hacia -Z: ocho tablas cruzadas, cada una un pelo más delgada para que no parpadeen
+local function rueda(pon, marco, radio, grueso, color, color2, op)
 	for n = 0, 7 do
-		local a, b = math.pi * n / 8, math.pi * (n + 1) / 8
-		local m = (a + b) / 2
-		local function capa(radio, grueso, largo, color, op)
+		pon(V(radio * 2, radio * 2 * math.tan(math.pi / 16), grueso - n * 0.05), marco * A(0, 0, n * math.pi / 8), if n % 2 == 0 then color else color2 or color, op)
+	end
+end
+-- bola de tres cubos cruzados; solo choca el de en medio
+local function bola(pon, marco, d, color, op)
+	pon(V(d, d * 0.72, d * 0.72), marco, color, N)
+	pon(V(d * 0.72, d, d * 0.72), marco, color, N)
+	pon(V(d * 0.74, d * 0.74, d), marco, color, op)
+end
+
+P.Sandia = { radio = 24, alto = 24, uso = "rebanada de sandía mordida: túnel de 26 de ancho, abierto por arriba", dibujar = function(pon, r)
+	for n = 0, 7 do
+		local m = math.pi * (n + 0.5) / 8
+		-- la mordida: arriba, en medio, para que entre luz y se vea quién va adentro
+		local hueco = ({ [2] = 5, [3] = 13, [4] = 15, [5] = 7 })[n] or 0
+		local function capa(radio, grueso, largo, color, op, z)
 			local ancho = 2 * radio * math.sin(math.pi / 16) + grueso * 0.42
-			pon(V(ancho, grueso, largo), C(-math.cos(m) * radio, math.sin(m) * radio * 1.06 - 1, 0) * A(0, 0, math.pi / 2 - m), color, op)
+			local base = C(-math.cos(m) * radio, math.sin(m) * radio * 1.06 - 1, 0) * A(0, 0, math.pi / 2 - m)
+			if hueco == 0 then pon(V(ancho, grueso, largo), base, color, op) return end
+			local l = (largo - hueco - (z or 0)) / 2
+			for s = -1, 1, 2 do pon(V(ancho, grueso, l), base * C(0, 0, s * (largo - l) / 2), color, op) end
 		end
-		capa(15.2, 3.4, 30, if n % 2 == 0 then PULPA else PULPA2, S)
-		capa(17.6, 1.6, 31, BLANCA, S)
-		capa(19.2, 1.8, 32, if n % 2 == 0 then CASCARA else CASCARA2, S)
-		for _, l in { -1, 1 } do -- semillas en las dos caras y por dentro
-			pon(V(0.8, 1.3, 0.4), C(-math.cos(m) * 15.4, math.sin(m) * 16.2 - 1, l * 15.1) * A(0, 0, math.pi / 2 - m), hex(0x2F2622), N)
+		capa(15.2, 3.4, 30 + n % 3 * 0.7, if n % 2 == 0 then PULPA else PULPA2, S)
+		capa(17.6, 1.6, 31.6, BLANCA, S, -1.6)
+		capa(19.2, 1.8, 32.6, CASCARA2, S, -2.6)
+		-- la raya oscura de la cáscara, quebrada
+		local lomo = C(-math.cos(m) * 20.2, math.sin(m) * 20.2 * 1.06 - 1, 0) * A(0, 0, math.pi / 2 - m)
+		for k = -2, 2 do
+			if math.abs(k) * 6.4 + 3 > hueco / 2 + 3 or hueco == 0 then pon(V(3.6 + (k + n) % 2 * 1.4, 0.4, 6.5), lomo * C(if k % 2 == 0 then 0.7 else -0.7, 0, k * 6.5), CASCARA, N) end
 		end
-		pon(V(0.8, 0.4, 1.3), C(-math.cos(m) * 13.5, math.sin(m) * 14.3 - 1, r:NextNumber(-11, 11)) * A(0, 0, math.pi / 2 - m), hex(0x2F2622), N)
+		for _, l in { -1, 1 } do -- semillas en las dos caras
+			pon(V(0.9, 1.6, 0.4), C(-math.cos(m) * 15.4, math.sin(m) * 16.2 - 1, l * 15.9) * A(0, 0, math.pi / 2 - m), SEMILLA, N)
+		end
+		for _, z in { -11.5 + n % 2 * 2, 10 - n % 3 * 1.5 } do
+			pon(V(0.8, 0.4, 1.5), C(-math.cos(m) * 13.5, math.sin(m) * 14.3 - 1, z) * A(0, 0, math.pi / 2 - m), SEMILLA, N)
+		end
 	end
 end }
 
-P.Sandwich = { radio = 16, alto = 12, uso = "plataforma: se sube por el tenedor", dibujar = function(pon, r)
-	pon(V(27, 3.2, 27), C(0, 1.1, 0), PAN, S)
-	pon(V(28, 2.4, 28), C(0, 1.1, 0), CORTEZAPAN, S)
-	for n = 0, 7 do -- lechuga que se asoma
-		local g = n * math.pi / 4
-		pon(V(10, 0.7, 6), A(0, g, 0) * C(0, 3.1 + n % 2 * 0.2, 13) * A(r:NextNumber(-0.05, 0.3), 0, 0), VERDES[3 + n % 2], N)
+P.QuesoTunel = { radio = 27, alto = 25, uso = "queso con un hoyo que lo cruza: túnel de 26 de ancho como la Sandia, con ventanas y abierto por arriba", dibujar = function(pon, r)
+	for s = -1, 1, 2 do
+		local x, afuera = s * 16.6, s * 20.3
+		pon(V(7.2, 5, 32), C(x, 1.5, 0), QUESO, S)
+		pon(V(7.2, 6.5, 32), C(x, 14.2, 0), QUESO, S)
+		for _, q in { { -13.4, 5.2 }, { 0.8, 7 }, { 13.6, 4.8 } } do pon(V(7.2, 7, q[2]), C(x, 7.5, q[1]), QUESO2, S) end
+		for _, z in { -10.2, -3.3, 5, 10.6 } do for _, y in { 4.6, 10.4 } do pon(V(7, 1.6, 1.6), C(x, y, z), QUESO2, N) end end -- redondea las ventanas
+		pon(V(6.4, 6, 32), C(s * 11.6, 17.4, 0) * A(0, 0, s * -0.7), QUESO2, S)
+		pon(V(1, 3, 32.6), C(afuera, 0.6, 0), COSTRA, N) -- costra
+		pon(V(7, 1, 32.8), C(s * 17, 17.9, 0), COSTRA, S)
+		for _, h in { { 14.6, -8, 1.5 }, { 14, 3, 1.9 }, { 1.9, 8, 1.3 }, { 2, -4, 1.1 } } do -- hoyos que no pasan
+			for k = 0, 1 do pon(V(0.5 - k * 0.04, h[3] * (2.2 - k * 0.8), h[3] * (1.4 + k * 0.8)), C(s * 20.1, h[1], h[2]), HOYO, N) end
+		end
+		for _, z in { -16.1, 16.1 } do
+			for k = 0, 1 do pon(V(4 - k * 1.4, 2.6 + k * 1.4, 0.5 - k * 0.04), C(s * 16.8, 11 + s * 2, z), HOYO, N) end
+		end
 	end
-	pon(V(26.4, 1.2, 26.4), C(0, 3.4, 0), hex(0xE8C860), S)
-	pon(V(25, 1.6, 25), C(0, 4.7, 0) * A(0, 0.05, 0), hex(0xC27C6E), S)
-	pon(V(27, 3.4, 27), C(0, 7.1, 0) * A(0, 0.04, 0), PAN, S)
-	pon(V(28, 2.5, 28), C(0, 7.1, 0) * A(0, 0.04, 0), CORTEZAPAN, S)
+	-- techo con dos hoyos de lado a lado
+	for _, q in { { -13.2, 5.6 }, { 0.6, 5 }, { 13.4, 5.2 } } do pon(V(22, 5, q[2] + 0.4), C(0, 20.4, q[1]), QUESO, S) end
+	for _, z in { -6.2, 7 } do for s = -1, 1, 2 do
+		pon(V(6, 5, 8.6), C(s * 8, 20.35, z), QUESO2, S)
+		for l = -1, 1, 2 do pon(V(2.4, 4.8, 2.4), C(s * 4.4, 20.3, z + l * 3.2), QUESO2, N) end
+	end end
+	pon(V(23, 0.8, 5), C(0, 23.2, -14), COSTRA, S)
+	pon(V(23, 0.8, 5), C(0, 23.2, 14), COSTRA, S)
+end }
+
+P.Sandwich = { radio = 16, alto = 12, uso = "plataforma: se sube por el tenedor", dibujar = function(pon, r)
+	local MIGA, JAMON, TOMATE = hex(0xF0DCAE), hex(0xDB948A), hex(0xC24A40)
+	local function rebanada(y, alto) -- pan de esquinas redondas: orilla dorada y miga clara
+		pon(V(28, alto - 0.5, 23), C(0, y, 0), CORTEZAPAN, S)
+		pon(V(23, alto - 0.55, 28), C(0, y, 0), CORTEZAPAN, S)
+		for g = 0, 3 do pon(V(3.6, alto - 0.6, 3.6), A(0, g * math.pi / 2, 0) * C(11.4, y, 11.4) * A(0, math.pi / 4, 0), CORTEZAPAN, N) end
+		pon(V(25.6, alto, 21), C(0, y, 0), MIGA, S)
+		pon(V(21, alto - 0.05, 25.6), C(0, y, 0), MIGA, S)
+	end
+	rebanada(1.1, 3)
+	for n = 0, 11 do -- lechuga ondulada
+		local g = n * math.pi / 6
+		pon(V(8, 0.7, 5), A(0, g, 0) * C(0, 3 + n % 2 * 0.5, 12.6 + n % 4 // 2 * 1.3) * A(r:NextNumber(0, 0.4), 0, (n % 2 - 0.5) * 0.3), VERDES[3 + n % 2], N)
+	end
+	pon(V(27, 1, 27), C(0, 3.9, 0) * A(0, 0.12, 0), QUESO, S)
+	for g = 0, 3 do pon(V(4.6, 3, 0.8), A(0, g * math.pi / 2 + 0.12, 0) * C(5 - g * 2.4, 2.8, 13.7), QUESO, N) end -- queso que escurre
+	for g = 0, 3 do for k = 0, 1 do -- jitomate que se asoma
+		pon(V(9.6, 1, 9.6), A(0, g * math.pi / 2, 0) * C(5.4, 4.7 - k * 0.04, 10) * A(0, k * math.pi / 4, 0), TOMATE, N)
+	end end
+	pon(V(26, 1.2, 26), C(0, 5.5, 0) * A(0, -0.06, 0), JAMON, S)
+	rebanada(7.3, 3)
+	for n = 1, 5 do pon(V(1.2, 0.2, 1.2), C(r:NextNumber(-9, 9), 8.85, r:NextNumber(-9, 9)) * A(0, n, 0), hex(0xD9BC86), N) end
 	-- tenedor recargado: es la rampa
 	local arriba, abajo = V(2, 9.2, 4), V(6, 0.4, 58)
 	local marco, l = CFrame.lookAt(abajo, arriba), (arriba - abajo).Magnitude
 	pon(V(6.4, 1.1, l * 0.62), marco * C(0, 0, -l * 0.31), METAL, S)
+	pon(V(3.6, 0.3, l * 0.4), marco * C(0, 0.6, -l * 0.24), METAL2, N)
 	pon(V(8, 1.05, 6), marco * C(0, 0, -l * 0.65), METAL2, S)
 	pon(V(10.4, 1.1, 8), marco * C(0, 0, -l * 0.74), METAL, S)
 	for x = -1.5, 1.5 do pon(V(1.7, 0.9, l * 0.24), marco * C(x * 2.9, 0, -l * 0.89), METAL2, S) end
 end }
 
-P.Plato = { radio = 18, alto = 1, uso = "plano: se camina encima", dibujar = function(pon, r)
-	-- Siete franjas por nivel, sin caras superpuestas.
-	for nivel = 0, 1 do
-		local radio = 17 - nivel * 1.6
-		for i = -3, 3 do
-			local largo = ({ 1, 0.96, 0.8, 0.51 })[math.abs(i) + 1]
-			pon(V(radio * 2 * largo, 0.48, radio * 2 / 7), C(0, 0.04 + nivel * 0.47, i * radio * 2 / 7),
-				if nivel == 0 then hex(0x80A897) else hex(0xF0E6CE), S)
-		end
+P.Plato = { radio = 27, alto = 1.2, uso = "plano: se camina encima", dibujar = function(pon, r)
+	local LOZA, LOZA2, RAYA = hex(0xF7F1E2), hex(0xE9E0CB), hex(0x6FA08E)
+	local acostado = A(-math.pi / 2, 0, 0)
+	rueda(pon, C(0, 0.05, 0) * acostado, 21, 1, LOZA, nil, S)
+	rueda(pon, C(0, 0.1, 0) * acostado, 9.5, 1.2, LOZA2, nil, N) -- la marca del fondo
+	rueda(pon, C(0, 0.12, 0) * acostado, 8.6, 1.28, LOZA, nil, N)
+	for n = 0, 15 do -- el borde, un escaloncito más alto, con su raya
+		local g = A(0, n * math.pi / 8, 0)
+		pon(V(10.9, 1.2, 6.6), g * C(0, 0.4 + n % 2 * 0.03, 23.4), LOZA, S)
+		pon(V(10.3, 0.2, 1.3), g * C(0, 1 + n % 2 * 0.03, 25), RAYA, N)
+		pon(V(3, 0.2, 1.5), g * C(0, 1.02, 22.4) * A(0, math.pi / 4, 0), RAYA, N)
 	end
-	for i = 1, 6 do
-		local a, d, t = r:NextNumber(0, 6.28), r:NextNumber(3, 12), r:NextNumber(1.1, 1.9)
-		pon(V(t, t * 0.7, t), C(math.cos(a) * d, 0.74 + t * 0.35, math.sin(a) * d), if t > 1.1 then PAN else CORTEZAPAN, N)
+	for _ = 1, 9 do
+		local a, d, t = r:NextNumber(0, 6.28), r:NextNumber(11, 19), r:NextNumber(1, 2)
+		pon(V(t, t * 0.7, t * 1.2), C(math.cos(a) * d, 0.5 + t * 0.35, math.sin(a) * d) * A(0, a, 0), if t > 1.4 then PAN else CORTEZAPAN, N)
 	end
 end }
 
 P.Queso = { radio = 9, alto = 8, uso = "cobertura baja; se puede trepar", dibujar = function(pon, r)
-	local q, q2 = hex(0xE3BC4E), hex(0xC99A34)
-	for n = 0, 4 do pon(V(16 - n * 3, 7.4 - n * 0.02, 3.7), C(0, 3, -7 + n * 3.6), if n % 2 == 0 then q else hex(0xEAC860), S) end
-	for _, h in { { -8, 4, -7 }, { 8, 2.4, -7 }, { 3, 6.6, -5 }, { -2.5, 6.6, 0 } } do
-		pon(if h[2] > 6 then V(2.6, 0.5, 2.6) else V(0.5, 2.6, 2.2), C(h[1], h[2], h[3]), q2, N)
+	for n = 0, 7 do pon(V(16.4 - n * 1.9, 7.4 - n * 0.02, 2.4), C(0, 3, -7.6 + n * 2.1), if n % 2 == 0 then QUESO else QUESO2, S) end
+	pon(V(16.8, 7.7, 0.9), C(0, 3, -9), COSTRA, S)
+	pon(V(16.6, 0.4, 2), C(0, 6.8, -8), COSTRA, N)
+	for _, h in { { 3.4, 6.7, -4.6, 1.5 }, { -2.6, 6.7, -1, 1.2 }, { 0.6, 6.7, 3.4, 0.9 } } do
+		for k = 0, 1 do pon(V(h[4] * (2.2 - k * 0.8), 0.3 - k * 0.04, h[4] * (1.4 + k * 0.8)), C(h[1], h[2], h[3]), HOYO, N) end
 	end
+	for s = -1, 1, 2 do for _, h in { { 4.4, -5.2, 1.3 }, { 2.4, 0.6, 1.5 }, { 4.8, 4.6, 0.9 } } do
+		local x = (16.4 - (h[2] + 7.6) / 2.1 * 1.9) / 2 + 0.55
+		for k = 0, 1 do pon(V(0.5 - k * 0.04, h[3] * (2.2 - k * 0.8), h[3] * (1.4 + k * 0.8)), C(s * x, h[1], h[2]) * A(0, s * -0.42, 0), HOYO, N) end
+	end end
 end }
 
-P.Uvas = { radio = 8, alto = 8, uso = "cobertura chica", dibujar = function(pon, r)
-	local tonos = { hex(0x714479), hex(0x925B92), hex(0x50365D) }
-	for i, p in { { -4.8, 0, 0 }, { 0, 0, 0 }, { 4.8, 0, 0 }, { -2.4, 0, -4.7 },
-		{ 2.4, 0, -4.7 }, { 0, 0, 4.7 }, { -2.5, 4.5, 1 }, { 2.35, 4.5, -1.5 } } do
-		local color = tonos[i % 3 + 1]
-		local base = C(p[1], p[2] + 2.1, p[3])
-		pon(V(4.62, 4.5, 4.56), base, color, S)
-		if i ~= 2 then pon(V(1.3, 0.25, 1.3), base * C(-0.83, 2.24, -0.8), color:Lerp(hex(0xF9C8EA), 0.34), N) end
+P.Uvas = { radio = 8, alto = 9, uso = "cobertura chica", dibujar = function(pon, r)
+	local tonos = { hex(0x74447E), hex(0x8E5792), hex(0x5C3C6C) }
+	for i, p in { { -5, 2.2, 0.4 }, { 0, 2.2, 0 }, { 5, 2.2, -0.4 }, { -2.5, 2.2, -4.7 }, { 2.6, 2.2, -4.9 }, { 0.2, 2.2, 4.9 },
+		{ -4.6, 2, 5 }, { 4.8, 2, 4.6 }, { -2.4, 6, 1.6 }, { 2.4, 6, 1 }, { 0, 6, -2.8 } } do
+		local color, base = tonos[i % 3 + 1], C(p[1], p[2], p[3]) * A(0, i * 0.5, 0)
+		bola(pon, base, 5.6, color, S)
+		pon(V(1.3, 0.3, 1.3), base * C(-0.8, 2.75, -0.7), color:Lerp(hex(0xF9C8EA), 0.45), N)
 	end
-	pon(V(1, 3.1, 1), C(-1, 9.85, 0), CORTEZA3, N)
-	pon(V(4.6, 0.85, 2.9), C(0.8, 10.6, 0), MUSGO2, N)
+	viga(pon, V(0, 8, 0), V(-1.4, 12, 0.6), 1.1, 1.1, CORTEZA3, N)
+	pon(V(5.4, 0.6, 4), C(2.6, 9.6, 1) * A(0, 0.5, -0.25), MUSGO2, N)
+	pon(V(3.4, 0.6, 5.6), C(3, 9.7, 1) * A(0, 0.5, -0.25), MUSGO3, N)
 end }
 
-P.Canasta = { radio = 34, alto = 70, uso = "SOLO orilla: canasta de mimbre", dibujar = function(pon, r)
-	local a, b = hex(0xA9773F), hex(0x8C5F31)
-	for n = 0, 4 do pon(V(62 + n * 1.6, 8.2, 38 + n * 1.4), C(0, 2 + n * 8, 0), if n % 2 == 0 then a else b, S) end
-	for x = -3, 3 do for _, z in { -1, 1 } do pon(V(3.4, 40, 1), C(x * 9.4, 18, z * 22.3), hex(0xBE8C50), nil) end end
-	pon(V(72, 4, 47), C(0, 40, 0), hex(0xBE8C50), S)
-	pon(V(40, 1.4, 50), C(-6, 42.4, -1), hex(0xF0E6D2), N)
-	pon(V(18, 1.5, 51), C(-6, 42.5, -1), hex(0xCF8478), N)
-	pon(V(38, 16, 1.4), C(-6, 34.6, -24.6), hex(0xF0E6D2))
-	pon(V(18, 16.1, 1.6), C(-6, 34.6, -24.6), hex(0xCF8478))
-	local antes = V(-36, 38, 0)
-	for n = 1, 6 do
-		local g = math.pi * n / 6
-		local p = V(-math.cos(g) * 36, 38 + math.sin(g) * 34, 0)
-		viga(pon, antes, p, 5, 3.4, if n % 2 == 0 then a else b)
+P.Canasta = { radio = 58, alto = 100, uso = "SOLO orilla: canasta de mimbre con pan, manzana y su servilleta; mira hacia -Z", dibujar = function(pon, r)
+	local ANCHO, FONDO, FILA, FILAS = 104, 56, 7.4, 6
+	pon(V(ANCHO - 4, FILA * FILAS - 2, FONDO - 4), C(0, FILA * FILAS / 2 - 3, 0), MIMBRE2, S)
+	-- tejido: cuadros que salen y se meten, como tablero
+	local function pared(marco, ancho, columnas)
+		local w = ancho / columnas
+		for f = 0, FILAS - 1 do for c = 0, columnas - 1 do
+			local sale = (f + c) % 2 == 0
+			pon(V(w + 0.2, FILA - 0.7, 3), marco * C(-ancho / 2 + (c + 0.5) * w, (f + 0.5) * FILA - 2, if sale then -1 else 0), if sale then MIMBRE else MIMBRE2, N)
+		end end
+		for c = 0, columnas do pon(V(1.7, FILA * FILAS, 1.7), marco * C(-ancho / 2 + c * w, FILA * FILAS / 2 - 2, -1.7), MIMBRE3, N) end
+	end
+	pared(C(0, 0, -FONDO / 2), ANCHO, 11)
+	for s = -1, 1, 2 do pared(C(s * ANCHO / 2, 0, 0) * A(0, -s * math.pi / 2, 0), FONDO, 6) end
+	pon(V(ANCHO, FILA * FILAS, 3), C(0, FILA * FILAS / 2 - 2, FONDO / 2), MIMBRE2)
+	-- borde trenzado
+	local alto = FILA * FILAS - 1
+	for n = 0, 11 do pon(V(10, 4.8, 5.6), C(-ANCHO / 2 + (n + 0.5) * ANCHO / 12, alto, -FONDO / 2 - 0.6) * A(0, 0, (n % 2 - 0.5) * 0.22), if n % 2 == 0 then MIMBRE3 else MIMBRE, N) end
+	for s = -1, 1, 2 do for n = 0, 5 do pon(V(5.6, 4.8, 10), C(s * (ANCHO / 2 + 0.6), alto, -FONDO / 2 + (n + 0.5) * FONDO / 6) * A((n % 2 - 0.5) * 0.22, 0, 0), if n % 2 == 0 then MIMBRE3 else MIMBRE, N) end end
+	pon(V(ANCHO + 4, 4.8, 5), C(0, alto, FONDO / 2), MIMBRE)
+	-- asa
+	local antes
+	for n = 0, 12 do
+		local g = math.pi * n / 12
+		local p = V(-math.cos(g) * (ANCHO / 2 - 1), alto - 2 + math.sin(g) * 52, 6)
+		if antes then viga(pon, antes, p, 6.4, 4.4, if n % 2 == 0 then MIMBRE else MIMBRE3) end
 		antes = p
 	end
+	-- servilleta de cuadros colgada del borde
+	for x = 0, 5 do for y = 0, 3 do
+		local suma = x % 2 + y % 2
+		if y == 3 and (x == 0 or x == 5) then continue end
+		pon(V(6.1, 6.1, 1), C(-31 + x * 6, alto + 0.6 - y * 6, -FONDO / 2 - 4.4 - (x % 2) * 0.5), if suma == 2 then TELA3 elseif suma == 1 then TELA2 else TELA, N)
+	end end
+	for x = 0, 5 do pon(V(6.1, 1, 16), C(-31 + x * 6, alto + 3.4 + x % 2 * 0.3, -FONDO / 2 + 3.4), if x % 2 == 0 then TELA else TELA2, N) end
+	-- lo de adentro: dos panes largos y una manzana
+	for n, q in { { 14, 0.4, 0.2 }, { 31, 0.24, -0.1 } } do
+		local m = C(q[1], alto + 12, 4) * A(0, 0, -q[2]) * A(q[3], 0, 0) * A(0, n * 0.4, 0)
+		for k, d in { { 66, 6.8 }, { 73, 5.2 }, { 78, 3 } } do -- redondo y con las puntas más angostas
+			for g = 0, 3 do pon(V(d[2] * 2, d[1] - g * 0.06, d[2] * 0.828), m * A(0, g * math.pi / 4, 0), if k == 1 then hex(0xCB9854) else hex(0xDDB06C), N) end
+		end
+		for k = -1, 2 do pon(V(7.4, 2, 1), m * A(0, -n * 0.4, 0) * C(0, k * 12 + 4, -6.7) * A(0, 0, 0.42), hex(0xF2DFB4), N) end
+	end
+	P.Manzana.dibujar(function(t, m, color) pon(t * 0.72, C(-19, alto - 7, 2) * (m.Rotation + m.Position * 0.72), color) end, r)
 end }
 
-P.Manzana = { radio = 16, alto = 34, uso = "SOLO orilla: manzana mordida", dibujar = function(pon, r)
-	local m, m2 = hex(0xB84A42), hex(0xA33E3A)
-	pon(V(30, 20, 22), C(0, 13, 0), m, S)
-	pon(V(22, 20, 30), C(0, 13, 0), m2, S)
-	pon(V(24, 26, 24), C(0, 13, 0), m, S)
-	pon(V(11, 14, 7), C(3, 14, -13), hex(0xEFE0B4), N)
-	viga(pon, V(0, 24, 0), V(3, 34, 1), 1.8, 1.8, CORTEZA2)
-	pon(V(9, 0.7, 5), C(8, 31, 1) * A(0, 0.3, 0.3), VERDES[2], N)
+P.Manzana = { radio = 18, alto = 42, uso = "SOLO orilla: manzana mordida; la mordida mira hacia -Z", dibujar = function(pon, r)
+	local ROJA, ROJA2, CARNE = hex(0xC24A40), hex(0xAE3F3A), hex(0xF3E6BE)
+	for k, radio in { 9.5, 14, 16.8, 17.6, 16.8, 14.6, 10.5 } do
+		for n = 0, 3 do pon(V(radio * 2, 5.1 - n * 0.04, radio * 0.828), C(0, k * 4.9 - 3, 0) * A(0, n * math.pi / 4, 0), if (k + n) % 5 == 0 then ROJA2 else ROJA, S) end
+	end
+	for k, q in { { 9.4, 6 }, { 13, 6 }, { 12.4, 6 }, { 8, 5 } } do -- la mordida, por gajos
+		pon(V(q[1], q[2], 5), C(6 + (k % 2) * 1.4, 7 + k * 5, -15.6 + math.abs(k - 2.5) * 0.5) * A(0, -0.35, 0), if k % 2 == 0 then CARNE else hex(0xE8D7A8), N)
+	end
+	pon(V(3, 10, 1), C(-9, 21, -13.7) * A(0, 0.6, 0), hex(0xE58A78), N)
+	pon(V(7, 1, 7), C(0, 33.4, 0), hex(0x7E4A34), N)
+	viga(pon, V(0, 32, 0), V(3, 43, 1), 2, 2, CORTEZA2)
+	pon(V(8, 0.8, 6), C(7, 38.6, 1) * A(0, 0.3, 0.35), VERDES[2], N)
+	pon(V(7, 0.8, 4), C(12.6, 40.2, 1) * A(0, 0.3, 0.05), VERDES[3], N)
+end }
+
+P.SandiaGrande = { radio = 52, alto = 82, uso = "SOLO orilla: media sandía parada en el pasto, con lo rojo hacia -Z", dibujar = function(pon, r)
+	local m = C(0, 32, 0) * A(0.14, 0, 0)
+	for k = 0, 4 do -- la cáscara, por rodajas cada vez más chicas hacia atrás
+		local radio = 50 * math.sqrt(1 - (k * 9.6 / 50) ^ 2)
+		rueda(pon, m * C(0, 0, 5 + k * 9.4), radio, 10, CASCARA, CASCARA2, if k == 0 then S else nil)
+	end
+	rueda(pon, m * C(0, 0, -0.6), 47.4, 2.6, BLANCA, nil, N)
+	rueda(pon, m * C(0, 0, -1), 44.4, 3, hex(0xDF7A6C), nil, N)
+	rueda(pon, m * C(0, 0, -1.4), 42, 3.6, PULPA2, nil, N)
+	rueda(pon, m * C(0, 0, -1.8), 22, 4.2, PULPA, nil, N)
+	for anillo, q in { { 15, 6 }, { 27, 11 }, { 36, 16 } } do
+		for n = 1, q[2] do
+			local g = (n + anillo * 0.37) / q[2] * 2 * math.pi
+			if math.sin(g) * q[1] < -29 then continue end
+			local s = m * A(0, 0, g) * C(q[1], 0, -4.1)
+			pon(V(4.4, 2.2, 1), s, SEMILLA, N)
+			pon(V(1.6, 0.8, 1.1), s * C(0.4, 0.4, -0.06), hex(0x6B5A50), N)
+		end
+	end
+end }
+
+P.Briznas = { radio = 11, alto = 70, uso = "orilla: mata de pasto alto que se dobla; se atraviesa", dibujar = function(pon, r)
+	local tonos = { hex(0x4F8F3E), hex(0x66A646), hex(0x82BC50), hex(0x9CCB5E) }
+	for n = 1, 6 do
+		local alto, w = r:NextNumber(26, 58) * (if n == 1 then 1.2 else 1), r:NextNumber(3.4, 5.4)
+		local m = A(0, n * 1.05 + r:NextNumber(-0.3, 0.3), 0) * C(0, 0, -r:NextNumber(2, 7)) * A(-r:NextNumber(0.03, 0.14), 0, 0)
+		local tono = r:NextInteger(1, 2)
+		for k = 0, 2 do
+			local l = alto * ({ 0.45, 0.35, 0.28 })[k + 1]
+			pon(V(w * (1 - k * 0.27), l + 1, 0.9), m * C(0, l / 2 - (if k == 0 then 1.5 else 0), 0), tonos[tono + k], N)
+			m = m * C(0, l - 0.6, 0) * A(-r:NextNumber(0.16, 0.4), 0, 0)
+		end
+	end
+end }
+
+P.Margarita = { radio = 14, alto = 74, uso = "orilla: margarita gigante; se atraviesa", dibujar = function(pon, r)
+	local alto, ladeo = r:NextNumber(44, 72), r:NextNumber(-0.12, 0.12)
+	local medio, punta = V(ladeo * 30, alto * 0.55, 2), V(ladeo * 60, alto, -1)
+	viga(pon, V(0, -2, 0), medio, 2.2, 2.2, VERDES[2], N)
+	viga(pon, medio, punta, 1.8, 1.8, VERDES[3], N)
+	for s = -1, 1, 2 do pon(V(11, 0.7, 4), C(medio) * A(0, s * 0.6 + 0.4, 0) * A(0, 0, 0.5) * C(5, 0, 0), VERDES[3], N) end
+	local cara = C(punta) * A(-0.75, r:NextNumber(-0.5, 0.5), 0) -- la flor se asoma hacia -Z
+	for n = 0, 9 do pon(V(4.6, 0.8, 10), cara * A(0, n * math.pi / 5, 0) * C(0, n % 2 * 0.3, 7.6) * A(-0.12, 0, 0), if n % 2 == 0 then hex(0xFBF6E8) else hex(0xEEE6D4), N) end
+	for k = 0, 1 do pon(V(6.6, 2.4 - k * 0.1, 6.6), cara * C(0, 0.9, 0) * A(0, k * math.pi / 4, 0), hex(0xE9BE46), N) end
+	pon(V(4, 1, 4), cara * C(0, 2.3, 0), hex(0xD9A238), N)
+end }
+
+P.FlorChica = { radio = 4, alto = 5, uso = "relleno: florecita del pasto; se atraviesa y no esconde", dibujar = function(pon, r)
+	for n = 1, 2 do
+		local b = C(n * 3.4 - 5, 0, r:NextNumber(-2, 2)) * A(0, r:NextNumber(0, 3), 0)
+		local h = r:NextNumber(2.4, 4.4)
+		pon(V(0.5, h, 0.5), b * C(0, h / 2, 0), VERDES[3], N)
+		for k = 0, 1 do pon(V(3.4, 0.4, 1.3), b * C(0, h + k * 0.05, 0) * A(0, k * math.pi / 2, 0), hex(0xFBF6E8), N) end
+		pon(V(1.1, 0.7, 1.1), b * C(0, h + 0.2, 0), hex(0xE9BE46), N)
+	end
 end }
 
 ---------------------------------------------------------------- tocón

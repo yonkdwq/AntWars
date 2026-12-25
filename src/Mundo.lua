@@ -261,7 +261,7 @@ local function generar()
 				local t = AIRE
 				if lleno >= 0.5 then
 					local arriba = h + capa - 1 < 0.5
-					t = if arriba then (if camino then CAMINO elseif monte > 0.55 + ruido(math.min(i, W - 1 - i), math.min(k, W - 1 - k), 3) * 1.1 then TIERRA else PASTO) elseif capa <= 4 then TIERRA else HONDA
+					t = if arriba then (if camino then CAMINO elseif (Config.MAPA ~= "Picnic" or monte > 0.75) and monte > 0.55 + ruido(math.min(i, W - 1 - i), math.min(k, W - 1 - k), 3) * 1.1 then TIERRA else PASTO) elseif capa <= 4 then TIERRA else HONDA
 					if capa == Config.PROFUNDO then t = MADRE
 					elseif capa > 1 and rng:NextNumber() < capa * 0.008 then t = PIEDRA end
 				end
@@ -452,7 +452,7 @@ local biomas = {
 	clasico = { rgb(99, 152, 67), rgb(159, 114, 75) },
 	TresClaros = { rgb(69, 137, 77), rgb(153, 111, 72) },
 	TroncoCaido = { rgb(103, 132, 58), rgb(147, 95, 62) },
-	Picnic = { rgb(103, 159, 79), rgb(171, 127, 86) },
+	Picnic = { rgb(122, 176, 76), rgb(171, 127, 86) },
 	Tocon = { rgb(118, 168, 74), rgb(178, 134, 90) },
 	RioSeco = { rgb(138, 146, 75), rgb(158, 118, 81) },
 	Pantano = { rgb(112, 132, 72), rgb(139, 122, 92) },
@@ -733,6 +733,17 @@ local function tonoSuelo(x, z)
 	m += math.noise(x / 5.3, z / 5.3, 2.2) * 0.9
 	return if m > 1.7 then PISADA elseif m > 0.5 then CAMINO elseif m > -0.1 then ORILLA elseif m > -0.65 then MEZCLA else PASTO
 end
+-- cerca de la bajada a la cueva, sin llegar al cuarto de la araña
+local function juntoABajada(x, z)
+	local r = Config.RAMPAS[2]
+	for c = 1, 2 do
+		local a, b = Config.punto(c, r.a[1], r.a[2], 0), Config.punto(c, r.b[1], r.b[2], 0)
+		local d, dir = Vector3.new(x - a.X, 0, z - a.Z), ((b - a) * Vector3.new(1, 0, 1)).Unit
+		local s, lado = d:Dot(dir), math.abs(d.X * dir.Z - d.Z * dir.X)
+		if s > 12 and s < (b - a).Magnitude + 20 and lado < 30 then return true end
+	end
+	return false
+end
 -- true si es la pura piel de una loma con pasto: ahí un costado de tierra se veía como un parche cuadrado
 local function pielDeLoma(x, techo, z)
 	local i, k = math.floor(x / B + W / 2), math.floor(z / B + W / 2)
@@ -868,6 +879,9 @@ local function apilar()
 	local function vestir(pos, tam, tipo)
 		local techo = pos.Y + tam.Y / 2
 		if (tipo == TIERRA or tipo == PIEDRA) and pielDeLoma(pos.X, techo, pos.Z) then tipo = PASTO end
+		-- Picnic: alrededor de la bajada a la cueva, el bloque de hasta arriba es tela; de ahí para abajo, tierra
+		if Config.MAPA == "Picnic" and tipo ~= PASTO and tipo ~= CAMINO and techo >= -0.5 and juntoABajada(pos.X, pos.Z)
+			and alturas[math.floor(pos.X / B + W / 2) + math.floor(pos.Z / B + W / 2) * W] * B - techo < 4.6 then tipo = PASTO end
 		if tipo ~= PASTO and tipo ~= CAMINO or techo < (if contorno then -10 else -0.5) then bloque(pos, tam, tipo) return end
 		if tam.X <= L then bloque(pos, tam, tonoSuelo(pos.X, pos.Z)) return end
 		local t = {}
@@ -881,7 +895,8 @@ local function apilar()
 	end
 	local function escalon(i, k, c, a)
 		local pos = Vector3.new((i + a / 2) * L - medio, ALTO * B - (c + 0.75) * L, (k + a / 2) * L - medio)
-		vestir(pos, Vector3.new(a, 0.5, a) * L, tipoDe(pos.X, pos.Y - L, pos.Z))
+		-- en el Picnic se mira el escalón mismo: un bloque abajo ya es tierra y dejaba parches cafés en el mantel
+		vestir(pos, Vector3.new(a, 0.5, a) * L, tipoDe(pos.X, if Config.MAPA == "Picnic" then pos.Y else pos.Y - L, pos.Z))
 	end
 	for c = 0, pisos - 1, 2 do
 		for k = 0, n - 1, 2 do
