@@ -1359,6 +1359,8 @@ local function mojar(u)
 	for _, w in Config.AGUA do
 		if ((a - w.u) / w.ru) ^ 2 + ((b - w.v) / w.rv) ^ 2 < 1 and p.Y > w.nivel - 1.5 and p.Y < w.nivel + 0.9 * (u.f.escala or 1) then en = w end
 	end
+	-- encima de un lirio o de una piedra se cruza en seco, aunque abajo haya agua
+	if en and A.pies(u).Y > en.nivel * Config.BLOQUE + 0.15 then en = false end
 	if (en ~= false) ~= (u.mojada or false) then
 		u.mojada = en ~= false
 		aplicarPaso(u)

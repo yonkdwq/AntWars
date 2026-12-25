@@ -1505,6 +1505,26 @@ local function adornos(padre)
 			end
 			local p, q = en(s0), en(s1)
 			parte(padre, { Name = "Borde", Transparency = 1, CanCollide = true, Size = Vector3.new(4, 166, (q - p).Magnitude), CFrame = CFrame.lookAt(p:Lerp(q, 0.5), q) })
+			-- donde un cauce cruza la orilla, el piso queda abajo de esa pared: ahí se baja hasta el fondo, o se salen por debajo
+			local desde, fondo
+			for s = s0, s1 + 1 do
+				local bajo = 0
+				if s <= s1 then
+					local r = en(s)
+					for x = -1, 1 do for z = -1, 1 do -- también los vecinos: la pared mide 4 studs de ancho y va en diagonal
+						local i, k = math.floor(r.X / B + W / 2) + x, math.floor(r.Z / B + W / 2) + z
+						if i >= 0 and k >= 0 and i < W and k < W then bajo = math.min(bajo, alturas[i + k * W] * B) end
+					end end
+				end
+				if bajo < -5.5 then
+					desde, fondo = desde or s, math.min(fondo or 0, bajo)
+				elseif desde then
+					local c, d = en(math.max(s0, desde - 1)), en(math.min(s1, s))
+					local centro = Vector3.new((c.X + d.X) / 2, (fondo - 8) / 2, (c.Z + d.Z) / 2)
+					parte(padre, { Name = "Borde", Transparency = 1, CanCollide = true, Size = Vector3.new(4, 4 - fondo, (d - c).Magnitude), CFrame = CFrame.lookAt(centro, centro + d - c) })
+					desde, fondo = nil, nil
+				end
+			end
 		end
 	end
 	for _, s in if contorno then {} else { -1, 1 } do -- paredes invisibles a los lados

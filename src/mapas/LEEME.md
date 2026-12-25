@@ -56,7 +56,7 @@ Plantilla que ya se arma: `herramientas/prueba-mapa/Ejemplo.lua`. El archivo dev
   - `pilares = { { u, v, radio } }` o `{ u, v, radio, u2, v2 }` para un muro. `lisa = true` quita lo disparejo de las orillas.
   - `poza`: `{ ru, rv, isla =, vados = { { a, b, medio } } }` (ovalada) o `{ puntos =, medio = }` (cauce). Con `capa = true` no se cava: agua que solo moja el piso y no frena.
   - `estilo` es una función de `Cuevas.lua`; `pared` y `piso`, sus colores.
-  - Regla: debe quedar un paso a 28 studs o más de la araña entre las dos bajadas. `REVISAR=1` lo dice en "rodeo"; hoy en los 9 mapas pasa con 6 studs libres a cada lado, y yona pidió no hacerlos más angostos. Por el lado de adentro de la bajada, pasa cerca de `u 5, v 3.3`.
+  - Regla: debe quedar un paso a 28 studs o más de la araña entre las dos bajadas. `REVISAR=1` lo dice en "rodeo"; hoy en los 7 mapas pasa con 6 studs libres a cada lado, y yona pidió no hacerlos más angostos. Por el lado de adentro de la bajada, pasa cerca de `u 5, v 3.3`.
   - Si cambias la forma junto a la boca del túnel, vuelve a medir el primer punto de `TIERRA_TUNEL.camino`.
 - `TIERRA_NIDO`: `{ pared, piso, material opcional }`. Tiñe el hormiguero por dentro; la forma es la misma en todos.
 - `HONGOS`: `{ { u, v, tamaño, tono } }`, hongos grandes que van una sola vez.
