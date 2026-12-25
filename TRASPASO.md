@@ -19,6 +19,8 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 
 ## Sin probar
 
+- **Una pasada en Play (Tres claros, una persona en computadora), después de juntar los PR 40 a 43:** bien las dos pantallas al entrar y al morir, los candados, el botón de regresar, renacer cobrando ADN, las barras, y que el rojo se apague al acabar la partida con poca vida (fue una derrota; ganar usa el mismo código). Falta: celular, dos personas, FPS y los otros mapas en Play. Después de esa pasada se agrandaron los dibujos de las castas, y eso no se ha visto en Play. En Tres claros las dos obreras en seda parecen quedar tapadas por un pilar; no se cambió.
+
 - **PR 40 a 43 de Chat, ya juntos:** barras de vida y ADN animadas, golpes con retroceso y cuevas más oscuras (40); araña nueva y dos obreras atrapadas en seda (41); texturas por mapa (42); nueve objetos rediseñados (43). Dos arreglos nuestros: las patas de las costillas se corrieron 1.2 porque tapaban a la Supermajor en dos rutas de Desierto, y los bordes rojos (`VidaBaja`) se apagan al acabar la partida y no regresan prendidos después de los premios. En celular ya no sale de dónde vino el ADN, solo cuánto.
 
 - **Elegir en dos pantallas** (`ElegirHormiga`, `Equipo`, `Renacer`, `Servidor`): primero especie y luego casta, con botón para regresar. Las castas que el ADN no alcanza salen con candado y precio, así que al entrar solo se puede Obrera. El dibujo de las cuatro castas es la misma figura en distinto tamaño. Mirar que quepa en celular.

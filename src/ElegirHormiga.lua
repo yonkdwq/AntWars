@@ -158,7 +158,7 @@ function ElegirHormiga.castas(padre, props, opc)
 				t.gana.Text = gana(e, n)
 				if t.retrato then t.retrato:Destroy() end
 				-- la misma figura, más grande en cada casta
-				t.retrato = retrato(id, t.boton, { Position = UDim2.fromScale(0.46, 0.17), Size = UDim2.fromScale(0.52, 0.36), ZIndex = 1 + z }, 0.55 + 0.15 * n)
+				t.retrato = retrato(id, t.boton, { Position = UDim2.fromScale(0.44, 0.02), Size = UDim2.fromScale(0.55, 0.52), ZIndex = 1 + z }, 0.7 + 0.15 * n)
 			end
 		end
 		r.pintar()
