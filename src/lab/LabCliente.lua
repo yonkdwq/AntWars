@@ -854,7 +854,7 @@ local function escoger(m, orden, cuantos)
 end
 -- pone los dibujitos en "b". Solo lo vuelve a armar si cambió algo
 local function pintarEn(b, lista, escala)
-	local t = table.concat(lista, ",")
+	local t = table.concat(lista, ",") .. (escala or "")
 	if b:GetAttribute("Lleva") == t then return end
 	b:SetAttribute("Lleva", t)
 	for _, x in b:GetChildren() do if x:IsA("Frame") then x:Destroy() end end
@@ -878,7 +878,7 @@ local function pintarMios(m)
 		l.FillDirection, l.HorizontalAlignment, l.VerticalAlignment, l.Padding, l.SortOrder = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Center, UDim.new(0, 3), Enum.SortOrder.LayoutOrder
 		l.Parent = b
 	end
-	pintarEn(b, if m and m:GetAttribute("Estados") then escoger(m, EN_MI, MIOS) else {})
+	pintarEn(b, if m and m:GetAttribute("Estados") then escoger(m, EN_MI, MIOS) else {}, b.Size.Y.Offset / LADO) -- el tamaño lo pone Cliente
 end
 task.spawn(function()
 	while true do

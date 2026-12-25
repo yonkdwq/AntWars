@@ -109,7 +109,7 @@ end
 -- las dos barras van del mismo tamaño, anchas y con todo escrito adentro: vida arriba, tu hormiga y su ADN abajo. En celular las mide acomodar()
 local vidaBarra, vidaTexto, vidaFondo = barra(UDim2.new(0.5, 0, 1, -58), UDim2.new(0.28, 0, 0, 30), Vector2.new(0.5, 1), VERDE, 8)
 vidaTexto.TextSize = 18
-crear("Frame", { Name = "MisEstados", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0, -6, 0.5, 0), Size = UDim2.fromOffset(100, 28), BackgroundTransparency = 1 }, vidaFondo) -- aquí LabCliente pone tus estados
+crear("Frame", { Name = "MisEstados", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(0, -8, 1, 0), Size = UDim2.fromOffset(180, 56), BackgroundTransparency = 1 }, vidaFondo) -- aquí LabCliente pone tus estados, del alto de este cuadro
 local vidaCura = crear("UIStroke", { Color = Color3.fromRGB(130, 255, 120), Thickness = 3, Transparency = 1 }, vidaFondo)
 local adnBarra, adnTexto, adnFondo = barra(UDim2.new(0.5, 0, 1, -20), UDim2.new(0.28, 0, 0, 30), Vector2.new(0.5, 1), Color3.fromRGB(165, 105, 230), 8)
 adnTexto.TextSize, adnTexto.TextStrokeTransparency = 16, 0.18
@@ -526,6 +526,11 @@ if soloTactil then
 		for n, f in { adnFondo, vidaFondo } do
 			f.Size, f.Position = UDim2.fromOffset(mitad * 2, alto), UDim2.new(0, centro, 1, -12 - (n - 1) * (alto + 4))
 		end
+		-- tus estados: a la izquierda de la vida; si ahí no caben (pantalla parada), arriba de EVOLUCIONAR
+		local lado, caben = if corre > 0 then 56 else 42, vidaFondo.MisEstados
+		local arriba = centro - mitad < lado * 2 + 11
+		caben.Size, caben.AnchorPoint = UDim2.fromOffset(lado * 2 + 3, lado), Vector2.new(if arriba then 0 else 1, 1)
+		caben.Position = if arriba then UDim2.fromOffset(0, if corre > 0 then -24 else -48) else UDim2.new(0, -8, 1, 0)
 		vidaTexto.TextSize, adnTexto.TextSize = if corre > 0 then 17 else 15, if corre > 0 then 15 else 13
 		formaTexto.Position = UDim2.new(0, centro, 1, -20 - alto * 2)
 		if corre > 0 then -- tablet: arriba de la habilidad, junto al pulgar
