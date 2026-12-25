@@ -1141,6 +1141,172 @@ P.PastoCorto = { radio = 4, alto = 6, uso = "relleno; se atraviesa y no esconde"
 	end
 end }
 
+---------------------------------------------------------------- río seco
+local CANTO, CANTO2, CANTO3, MARCA = hex(0x7F837F), hex(0x969A94), hex(0xB1B2A8), hex(0x5F5B52) -- piedra lavada por el agua; MARCA = lo que quedó mojado
+local PALO, PALO2, PALO3, PELADO, PELADO2 = hex(0x6A513D), hex(0x86684E), hex(0xA2805F), hex(0xC9A777), hex(0xDDC193) -- PELADO = donde royó el castor
+local HUESO, HUESO2 = hex(0xD8CFB8), hex(0xBEB299)
+local AGUA1, AGUA2 = hex(0x5C98A0), hex(0x86B8B8)
+
+P.RocaRio = { radio = 9, alto = 7.6, uso = "cobertura baja: piedra redonda con la marca de hasta dónde llegaba el agua; se trepa y se ve por encima", dibujar = function(pon, r)
+	local b = A(0, r:NextNumber(-0.3, 0.3), 0)
+	for n = 0, 2 do
+		local g = b * A(0, n * math.pi / 3, 0)
+		pon(V(16, 3.2 + n * 0.1, 9.4), g * C(0, 0.4, 0), MARCA, S)
+		pon(V(13.6, 2.6 + n * 0.1, 8), g * C(0, 3, 0), CANTO, S)
+		pon(V(9.4, 2.4 + n * 0.1, 5.6), g * C(0.5, 5.2, 0), CANTO2, S)
+	end
+	pon(V(6, 1.3, 5), b * C(0.6, 6.9, 0) * A(0, 0.5, 0), CANTO3, S)
+end }
+
+P.Cantos = { radio = 8, alto = 2.4, uso = "piedras lisas del fondo del río; se atraviesan", dibujar = function(pon, r)
+	for n = 1, 6 do
+		local g, d, t = n * 1.05 + r:NextNumber(-0.3, 0.3), r:NextNumber(1.5, 7.5), r:NextNumber(1.8, 4)
+		local b = C(math.sin(g) * d, t * 0.12, math.cos(g) * d) * A(0, r:NextNumber(0, 3), 0)
+		local c = ({ CANTO, CANTO2, CANTO3 })[n % 3 + 1]
+		pon(V(t * 1.3, t * 0.5, t * 0.8), b, c, N)
+		pon(V(t * 0.9, t * 0.62, t * 1.05), b, c, N)
+	end
+end }
+
+-- La presa: por ella se secó el río. Mira hacia -Z; el agua se quedó del otro lado
+P.Presa = { radio = 66, alto = 46, uso = "SOLO orilla: presa de castor que tapa el cauce; largo 128", dibujar = function(pon, r)
+	local tonos = { PALO, PALO2, PALO3, PALO2, PALO }
+	local function alto(x) return 33 - (x / 64) ^ 2 * 13 + math.sin(x * 0.13) * 3 end
+	for n = -5, 5 do -- lodo macizo adentro
+		local x = n * 11.6
+		pon(V(12.4, alto(x), 26), C(x, alto(x) / 2 - 7, 5) * A(0.16, 0, 0), if n % 2 == 0 then hex(0x6A5341) else hex(0x5E4939), S)
+	end
+	for fila = 0, 5 do -- troncos atravesados, uno encima de otro y cada vez más atrás
+		for n = -2, 2 do
+			local x = n * 24 + (fila % 2) * 11 - 5 + r:NextNumber(-3, 3)
+			local y = fila * 5.1 - 1
+			if y > alto(x) + 1 or math.abs(x) > 60 then continue end
+			local g, l = r:NextNumber(5, 7.4), r:NextNumber(27, 36)
+			local b = C(x, y, -13.5 + fila * 2.6) * A(0, r:NextNumber(-0.14, 0.14), r:NextNumber(-0.13, 0.13))
+			pon(V(l, g, g * 0.7), b, tonos[(fila + n) % 5 + 1])
+			pon(V(l * 0.99, g * 0.7, g), b, tonos[(fila + n) % 5 + 1])
+			for s = -1, 1, 2 do -- puntas roídas: claras y en pico
+				pon(V(3.4, g * 0.66, g * 0.66), b * C(s * (l / 2 + 1.2), 0, 0), PELADO)
+				pon(V(2.6, g * 0.36, g * 0.36), b * C(s * (l / 2 + 3.6), 0, 0), PELADO2)
+			end
+		end
+	end
+	for n = 0, 12 do -- palos recargados en todas direcciones
+		local x = -55 + n * 9.2 + r:NextNumber(-1.6, 1.6)
+		local h = alto(x)
+		local a, b = V(x + (if n % 2 == 0 then 1 else -1) * r:NextNumber(8, 26), -3, -19 + r:NextNumber(-3, 2)), V(x, h * 0.86, -4 + r:NextNumber(-1, 3))
+		local punta = b + (b - a).Unit * r:NextNumber(3, 13)
+		local g = r:NextNumber(1.8, 3.2)
+		viga(pon, a, punta, g, g, tonos[n % 5 + 1])
+		viga(pon, punta - (punta - a).Unit * 0.4, punta + (punta - a).Unit * 2, g * 0.6, g * 0.6, PELADO2, N)
+	end
+	for _, q in { { -31, -13, 24 }, { 12, -14, 27 }, { 38, -12, 19 } } do -- hilitos de agua que todavía se cuelan
+		pon(V(2.6, q[3], 0.7), C(q[1], q[3] / 2 - 2, q[2] - 3.4) * A(0.32, 0, 0), AGUA2, N)
+		pon(V(1.2, q[3] * 0.8, 0.7), C(q[1] + 1.7, q[3] / 2 - 3, q[2] - 3.9) * A(0.32, 0, 0), AGUA1, N)
+	end
+	for n, x in { -46, -20, 26, 50 } do -- matas verdes: ahí sí hay agua
+		for k = 0, 3 do pon(V(1.3, 9, 0.6), C(x + k * 1.4, alto(x) + 1, 0) * A(0.2, k, (k - 1.5) * 0.24), if (n + k) % 2 == 0 then hex(0x67853B) else hex(0x83A048), N) end
+	end
+end }
+
+P.TroncoPuente = { radio = 42, alto = 6, uso = "tronco tirado de orilla a orilla: largo 84 sobre Z; se camina encima sin bajar al cauce", dibujar = function(pon, r)
+	-- "y = 0" es la orilla de arriba: casi todo el tronco queda abajo, y por eso no tapa
+	for n = -3, 3 do
+		local z, g = n * 11.7, 8.6 - (n + 3) * 0.3
+		pon(V(g, 5.2, 12), C(math.sin(n) * 0.4, -1.6, z), if n % 2 == 0 then PALO2 else PALO3, S)
+		pon(V(g * 0.68, 6.6, 11.9), C(math.sin(n) * 0.4, -1.5, z), if n % 2 == 0 then PALO3 else PALO2, S)
+	end
+	for s = -1, 1, 2 do
+		pon(V(6.4, 4.4, 3), C(0, -1.4, s * 42.4), PELADO, S)
+		pon(V(3.6, 2.6, 2.6), C(0, -1.4, s * 44.8), PELADO2, N)
+	end
+	for n, q in { { -24, 1 }, { 5, -1 }, { 27, 1 } } do -- muñones de rama, hacia abajo y a los lados
+		viga(pon, V(q[2] * 3, -1.4, q[1]), V(q[2] * 8.4, -0.4, q[1] + 3), 2.2, 2.2, PALO2)
+	end
+	pon(V(3, 0.3, 9), C(1, 1.9, -12), hex(0x7C8A48), N)
+	pon(V(2.2, 0.3, 6), C(-1.2, 1.9, 19), hex(0x7C8A48), N)
+end }
+
+P.PezSeco = { radio = 25, alto = 9, uso = "esqueleto de pescado acostado en el cauce: largo 48 sobre Z; bajito, se ve entre las espinas", dibujar = function(pon, r)
+	for n = 0, 8 do -- espinazo
+		local z = -11 + n * 3.7
+		pon(V(2.5, 2.4, 3), C(0, 1.7 - n * 0.08, z), if n % 2 == 0 then HUESO else HUESO2, S)
+		pon(V(0.9, 3 - n * 0.2, 1.2), C(0, 3.8 - n * 0.12, z) * A(0.4, 0, 0), HUESO)
+		if n < 7 then
+			local l = 9.4 - math.abs(n - 2) * 1.2
+			for s = -1, 1, 2 do -- cada espina sale, sube y se cierra
+				viga(pon, V(s, 1.8, z), V(s * l * 0.72, l * 0.55, z + 1.6), 1, 1, HUESO)
+				viga(pon, V(s * l * 0.72, l * 0.55, z + 1.6), V(s * l * 0.86, l * 0.95, z + 3.4), 0.8, 0.8, HUESO2)
+			end
+		end
+	end
+	-- cabeza: abierta hacia -Z
+	pon(V(8, 5.6, 7), C(0, 2.6, -15.6), HUESO, S)
+	pon(V(6, 6.8, 5.4), C(0, 3, -15), HUESO2, S)
+	pon(V(5.6, 2, 6), C(0, 5, -20.4) * A(-0.2, 0, 0), HUESO, S)
+	pon(V(5.6, 1.4, 6.4), C(0, 0.7, -20.4) * A(0.14, 0, 0), HUESO2, S)
+	for s = -1, 1, 2 do
+		pon(V(0.5, 2.6, 2.6), C(s * 4, 4, -16.6), hex(0x3A322B), N)
+		for k = 0, 2 do pon(V(0.6, 1.2, 0.6), C(s * 2.2, 3.7, -18.4 - k * 1.7), HUESO, N) end
+		viga(pon, V(0, 1.4, 21), V(0, 1.4 + (s + 1) * 4.2, 28), 1.3, 2.4, HUESO)
+		viga(pon, V(0, 1.4, 21), V(s * 4.6, 2.2, 27), 1.1, 1.8, HUESO2)
+	end
+end }
+
+P.PalosRoidos = { radio = 12, alto = 8, uso = "cobertura baja: montón de palos roídos por el castor; se trepa", dibujar = function(pon, r)
+	-- se choca con el montón de adentro, en escalones; los palos solo se ven
+	for n = 0, 2 do
+		local g = A(0, n * math.pi / 3, 0)
+		pon(V(15, 3.2 + n * 0.1, 8.8), g * C(0, 0.4, 0), PALO, S)
+		pon(V(12, 2.6 + n * 0.1, 7), g * C(0, 3, 0), PALO, S)
+		pon(V(8, 2.2 + n * 0.1, 4.8), g * C(0, 5.1, 0), PALO2, S)
+	end
+	for n = 0, 6 do
+		local b = C(r:NextNumber(-2.5, 2.5), 2.2 + n * 0.75, r:NextNumber(-2, 2)) * A(r:NextNumber(-0.1, 0.1), n * 0.93, 0)
+		local l, g = 23 - n * 1.5, 2.6 - n * 0.08
+		pon(V(g, g, l), b, if n % 2 == 0 then PALO2 else PALO3)
+		for s = -1, 1, 2 do pon(V(g * 0.6, g * 0.6, 2.4), b * C(0, 0, s * (l / 2 + 0.9)), if n % 3 == 0 then PELADO2 else PELADO, N) end
+	end
+end }
+
+P.Flotador = { radio = 16, alto = 66, uso = "SOLO orilla: flotador de pesca que se quedó en seco", dibujar = function(pon, r)
+	local b = C(0, 13, 0) * A(0.16, 0, -0.36)
+	for n, q in { { -13, 13, 5 }, { -8.5, 21, 5 }, { -3, 26, 7 }, { 3.6, 26, 6.6 }, { 9.4, 21, 5.4 }, { 14, 13, 4.4 } } do
+		local c = if n == 3 then hex(0xE7E1D2) elseif n < 3 then hex(0xD6CFBF) else hex(0xA8403C)
+		for k = 0, 1 do
+			pon(V(q[2], q[3], q[2] * 0.42), b * C(0, q[1], 0) * A(0, k * math.pi / 2, 0), c, S)
+			pon(V(q[2] * 0.78, q[3], q[2] * 0.78), b * C(0, q[1], 0) * A(0, k * math.pi / 4, 0), c, S)
+		end
+	end
+	pon(V(3.4, 27, 3.4), b * C(0, 29, 0), hex(0xC9A777))
+	pon(V(4.6, 5, 4.6), b * C(0, 42, 0), hex(0xA8403C))
+	pon(V(2.6, 9, 2.6), b * C(0, -19, 0), hex(0x8E9290))
+	local a = b * V(0, -23, 0)
+	for n, q in { V(11, 1.2, -13), V(24, 0.8, -9), V(33, 0.8, -20) } do -- el hilo, suelto
+		viga(pon, V(a.X, math.max(a.Y, 0.8), a.Z), q, 0.7, 0.7, hex(0xDAD6CA), N)
+		a = q
+	end
+end }
+
+P.Alamo = { radio = 26, alto = 200, uso = "SOLO orilla: álamo; la copa empieza arriba de 55 y es angosta", dibujar = function(pon, r)
+	local CORTEZA, CORTEZA2 = hex(0xA79F8C), hex(0x8B8272)
+	local COPAS = { hex(0x93A348), hex(0xAEB552), hex(0xCBC05C), hex(0xDCC968) }
+	local alto = r:NextNumber(150, 195)
+	for n = 0, 1 do pon(V(13, 80, 9), C(0, 32, 0) * A(0, n * 1.57, 0), if n == 0 then CORTEZA else CORTEZA2, S) end
+	pon(V(17, 12, 17), C(0, 1, 0) * A(0, 0.6, 0), CORTEZA2, S)
+	for n = 0, 4 do pon(V(5, 1.6, 13.6), C(r:NextNumber(-3, 3), 14 + n * 10, 0), hex(0x5E574C), N) end
+	for s = -1, 1, 2 do viga(pon, V(0, 52, 0), V(s * 13, 74, s * 5), 4, 4, CORTEZA2) end
+	local pisos = 6
+	for n = 0, pisos - 1 do -- copa en columna: más ancha abajo de la mitad
+		local t = n / (pisos - 1)
+		local w = 25 + 21 * math.sin((t * 0.86 + 0.14) * math.pi) - t * 7
+		local h = (alto - 56) / pisos
+		local b = C(r:NextNumber(-4, 4), 60 + (n + 0.5) * h, r:NextNumber(-4, 4)) * A(0, r:NextNumber(0, 1.5), 0)
+		pon(V(w, h + 5, w * 0.76), b, COPAS[math.min(4, 1 + n // 2 + r:NextInteger(0, 1))])
+		pon(V(w * 0.7, h + 9, w * 0.96), b * A(0, 0.3, 0), COPAS[math.min(4, 1 + n // 2)])
+	end
+end }
+
 -- lista de { tamaño, CFrame, color, opciones } con el piso en y = 0
 function Bosque.piezas(nombre, semilla)
 	local lista = {}

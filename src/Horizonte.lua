@@ -85,6 +85,44 @@ local function horizonte(padre)
 		fondo.Parent = padre
 		return
 	end
+	-- El río seco: valle de lomas doradas, álamos en hilera y, de donde venía el agua, una sierra azul con nieve
+	if Config.MAPA == "RioSeco" then
+		local BRUMA = tono("D3D6C8")
+		for nivel = 1, 3 do
+			local radio, n = ({ 610, 480, 365 })[nivel], ({ 26, 22, 20 })[nivel]
+			for i = 1, n do
+				local a = 2 * math.pi * i / n + nivel
+				local h = ({ 62, 34, 8 })[nivel] + ({ 20, 12, 5 })[nivel] * math.sin(a * 3 + nivel * 2)
+				pieza("Loma", R(0, a, 0) * F(0, h / 2 - 20, -radio), V(2 * math.pi * radio / n * 1.5, h + 36, 130), matiz(({ "A9B592", "AFAF76", "A8A45E" })[nivel], ({ "B7BC97", "BDB57E", "B6AC66" })[nivel]))
+			end
+		end
+		-- la sierra queda detrás de la presa (v positiva), a un lado de los dos nidos
+		for i, q in { { -0.62, 170, 190 }, { -0.36, 250, 230 }, { -0.08, 320, 270 }, { 0.2, 230, 220 }, { 0.46, 280, 240 }, { 0.72, 160, 190 } } do
+			local base = R(0, -math.pi / 4 + q[1], 0) * F(0, 0, -690 + i % 2 * 26)
+			for k = 0, 5 do
+				local t = k / 6
+				local color = if t > 0.6 then tono("F1F2EC") else tono("7388A0"):Lerp(BRUMA, 0.12 + t * 0.4)
+				pieza("Sierra", base * F(math.sin(i * 2 + k) * 7, q[2] * (t + 1 / 12) - 10, k * 3) * R(0, 0, math.sin(i + k) * 0.03), V(q[3] * (1 - t * 0.86), q[2] / 6 + 2, 80 - k * 8), color)
+			end
+		end
+		for i = 1, 44 do -- hileras de álamos
+			local fila = i % 2
+			local a = 2 * math.pi * i / 44 + entre(-0.05, 0.05)
+			local b, h = R(0, a, 0) * F(0, 0, -({ 420, 530 })[fila + 1] + entre(-18, 18)), entre(96, 150)
+			local p = 0.22 + fila * 0.24
+			pieza("Silueta", b * F(0, 22, 0), V(8, 60, 8), tono("8B8272"):Lerp(BRUMA, p))
+			local copa = matiz("93A348", "CBC05C"):Lerp(BRUMA, p)
+			for k, q in { { 0.24, 27 }, { 0.46, 36 }, { 0.68, 30 }, { 0.88, 20 } } do -- copa en huso
+				pieza("Silueta", b * F(entre(-3, 3), h * q[1] + 22, k) * R(0, k * 0.4, 0), V(q[2], h * 0.27, q[2] * 0.9), copa:Lerp(tono("E0CF7C"), k * 0.09))
+			end
+		end
+		for i = 1, 9 do -- nubes tendidas
+			local n = R(0, i * 0.7, 0) * F(entre(-40, 40), entre(230, 330), -600)
+			for _, x in { { 0, 0, 170, 13 }, { -30, 11, 100, 13 }, { 38, 9, 64, 11 } } do pieza("Nube", n * F(x[1], x[2], 0), V(x[3], x[4], 44), matiz("E9EAE2", "FBF8EE")) end
+		end
+		fondo.Parent = padre
+		return
+	end
 	-- El desierto lleva su propio fondo: dunas y peñones de capas, nada de verde
 	if Config.TEMA then
 		for nivel = 1, 3 do
