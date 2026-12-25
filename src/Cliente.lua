@@ -316,7 +316,7 @@ do
 		while true do
 			local c = yo:GetAttribute("Colonia")
 			local cuando, donde = c and RS:GetAttribute("Cavan" .. c), c and RS:GetAttribute("CavanDonde" .. c)
-			b.Enabled = cuando ~= nil and donde ~= nil and workspace:GetServerTimeNow() - cuando < DURA and RS:GetAttribute("Fase") == "jugando"
+			b.Enabled = cuando ~= nil and donde ~= nil and not yo:GetAttribute("Pruebas") and workspace:GetServerTimeNow() - cuando < DURA and RS:GetAttribute("Fase") == "jugando"
 			if b.Enabled then p.Position = donde + Vector3.new(0, 7, 0) end
 			task.wait(0.25)
 		end

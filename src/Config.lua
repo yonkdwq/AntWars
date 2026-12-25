@@ -199,7 +199,7 @@ do
 		local casillas = RS:FindFirstChild("ElegirMapa")
 		local elegidos = {}
 		for nombre, si in if estudio and casillas then casillas:GetAttributes() else {} do
-			if si == true then table.insert(elegidos, nombre) end
+			if si == true and valido(nombre) then table.insert(elegidos, nombre) end -- la casilla de un mapa borrado no cuenta: se quedaba esperándolo para siempre
 		end
 		table.sort(elegidos)
 		if #elegidos > 1 then warn("ElegirMapa: hay varias casillas palomeadas; se usa " .. elegidos[1]) end
