@@ -515,7 +515,7 @@ end)
 
 Evolucionar.OnServerEvent:Connect(function(jugador)
 	local u = jugador.Character and unidades[jugador.Character]
-	if not u or u.muerta or u.hum.Health <= 0 or not u.raiz.Parent then return end
+	if not u or u.muerta or not jugando or u.hum.Health <= 0 or not u.raiz.Parent then return end -- en los premios ya no se crece
 	local sig = Config.FORMAS[u.forma + 1]
 	local adn = jugador:GetAttribute("ADN")
 	if not sig or adn < sig.costo then return end

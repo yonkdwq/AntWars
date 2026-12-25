@@ -1261,6 +1261,10 @@ function Lab.alMorir(u)
 	Lab.soltarTodo(u)
 	if u.jugador then u.jugador:SetAttribute("LabZafar", nil) end
 	gancho(u, "alMorir", u.ultimo)
+	-- muerta ya no se le acaban solos: sin esto se queda invisible en el piso o con sus dibujitos encima
+	A.quitar(u, "invisible")
+	table.clear(u.estados)
+	anunciar(u)
 end
 
 local quienBatalla, ultimaBatalla = nil, -99
