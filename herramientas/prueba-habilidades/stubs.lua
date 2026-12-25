@@ -105,7 +105,7 @@ function Rm:NextNumber(a, b) return (a or 0) + math.random() * ((b or 1) - (a or
 function Rm:NextInteger(a, b) return math.random(a, math.max(a, b)) end
 local Random = { new = function() return setmetatable({}, Rm) end }
 -- instancias
-local Im, EVENTOS = {}, { Destroying = 1, Died = 1, OnServerEvent = 1, OnClientEvent = 1, InputBegan = 1, InputEnded = 1, Activated = 1, Triggered = 1, DescendantAdded = 1, Heartbeat = 1, Stepped = 1, RenderStepped = 1 }
+local Im, EVENTOS = {}, { Destroying = 1, Died = 1, OnServerEvent = 1, OnClientEvent = 1, InputBegan = 1, InputEnded = 1, Activated = 1, Triggered = 1, DescendantAdded = 1, PlayerAdded = 1, PlayerRemoving = 1, Heartbeat = 1, Stepped = 1, RenderStepped = 1 }
 local tags = {}
 local Inst = {}
 local function nuevo(clase, nombre)
@@ -191,8 +191,12 @@ local serv = {}
 local game = setmetatable({}, { __index = function(_, k) return serv[k] end })
 local function servicio(n) serv[n] = serv[n] or nuevo(n, n) return serv[n] end
 rawset(game, "GetService", function(_, n) return servicio(n) end)
+local alCerrar = {}
+rawset(game, "BindToClose", function(_, f) table.insert(alCerrar, f) end)
 rawset(game, "Debris", { AddItem = function(_, o, s) task.delay(s or 10, function() o:Destroy() end) end })
 servicio("ReplicatedStorage") servicio("ServerScriptService")
+local guias = 0
+servicio("HttpService").__p.GenerateGUID = function() guias += 1 return "guia" .. guias end
 local PS = servicio("PhysicsService") PS.__p.RegisterCollisionGroup = function() end PS.__p.CollisionGroupSetCollidable = function() end
 local CS = servicio("CollectionService")
 CS.__p.AddTag = function(_, o, t) tags[t] = tags[t] or {} tags[t][o] = true end

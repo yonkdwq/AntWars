@@ -57,6 +57,15 @@ for n = 1, 2 do
 end
 game.Players.GetPlayers = function() return table.clone(gente) end
 Config.HORMIGAS_POR_COLONIA = 1 -- sin bots
+-- guardado y medición de mentiras, para ver que el servidor avise lo que debe
+local guardado, eventos = {}, {}
+servicio("DataStoreService").__p.GetDataStore = function() return {
+	GetAsync = function(_, k) return guardado[k] end,
+	UpdateAsync = function(_, k, f) guardado[k] = f(guardado[k], nil) return guardado[k] end,
+} end
+servicio("AnalyticsService").__p.LogOnboardingFunnelStepEvent = function(_, j, n) table.insert(eventos, j.Name .. " paso " .. n) end
+servicio("AnalyticsService").__p.LogCustomEvent = function(_, j, que, valor, c) table.insert(eventos, table.concat({ j.Name, que, valor, c.CustomField01, c.CustomField02 }, " ")) end
+local function cuantosEventos(t) local n = 0 for _, e in eventos do if e == t then n += 1 end end return n end
 local guion = nuevo("Script", "Servidor") guion.Parent = game:GetService("ServerScriptService")
 task.spawn(CARGAR_SERVIDOR, guion)
 avanzar(1)
@@ -66,6 +75,8 @@ avanzar(2)
 local function viva(j) local c = j.Character return c ~= nil and c:IsDescendantOf(workspace) and c.Humanoid.Health > 0 and not c.HumanoidRootPart.Anchored end
 local function avisos(t) local n = 0 for _, e in ipairs(errores) do if e:find(t, 1, true) then n += errores[e] end end return n end
 for _, j in gente do ver(viva(j), "nace al entrar", j.Name) end
+for n = 1, 3 do ver(cuantosEventos("j1 paso " .. n) == 1, "embudo", n) end
+ver(cuantosEventos("j1 paso 4") == 0, "todavía no come")
 
 local function otraPartida(cambian, porTiempo)
 	if porTiempo then avanzar(Config.DURACION_PARTIDA + 2) else -- la primera muerde a la reina enemiga hasta tirarla
@@ -86,6 +97,10 @@ local function otraPartida(cambian, porTiempo)
 	while RS:GetAttribute("Fase") ~= "jugando" and T.now < limite do avanzar(0.25) end
 	ver(RS:GetAttribute("Fase") == "jugando", "empieza la siguiente")
 end
+-- la primera partida: más de un minuto, una evolución, y gana la 1
+avanzar(70)
+gente[1]:SetAttribute("ADN", 3) R.Evolucionar.OnServerEvent:Fire(gente[1])
+ver(cuantosEventos("j1 PrimeraVez 1 Primera evolucion") == 1 and cuantosEventos("j1 paso 5") == 0, "evolucionó sin comer: no se adelanta el embudo")
 for vuelta, cambian in { false, true, false } do
 	otraPartida(cambian, vuelta == 3) avanzar(3)
 	for n, j in gente do
@@ -95,6 +110,13 @@ for vuelta, cambian in { false, true, false } do
 	end
 	local antes = cuantos[gente[1]]
 	avanzar(10) ver(cuantos[gente[1]] == antes and avisos("sin hormiga") == 0, "el seguro no se mete si todo va bien")
+end
+do
+	local id = Config.JUGABLES[1].id
+	ver(cuantosEventos("j1 Partida 1 " .. id .. " Gana") == 1 and cuantosEventos("j2 Partida 0 " .. id .. " Pierde") == 1, "mide quién ganó y con qué")
+	local a, b = guardado.u_1, guardado.u_2
+	ver(a and b and a.victorias == 1 and b.victorias == 0 and a.partidas == b.partidas and a.especies[id].victorias == 1, "y lo guarda")
+	ver(a and a.partidas == 2, "la que duró segundos no cuenta", a and a.partidas) -- la primera y la que acabó por tiempo
 end
 -- alguien que ya estaba muerta cuando acabó también regresa
 gente[1].Character.Humanoid.Health = 0
