@@ -261,6 +261,26 @@ local function marcarMigajas(falta)
 		x.Parent = sombras
 	end
 end
+-- Miga desgarrada al frente y costra en un solo borde. La primera pieza centra la luz.
+local PAN_PICNIC = {
+	{ Vector3.new(3.15, 3.66, 3.34), CFrame.new(0, 1.83, 0), Color3.fromRGB(245, 211, 148) },
+	{ Vector3.new(1.24, 2.78, 3.24), CFrame.new(-1.98, 2.05, 0), Color3.fromRGB(245, 211, 148) },
+	{ Vector3.new(1.21, 2.04, 3.18), CFrame.new(1.96, 2.38, 0), Color3.fromRGB(245, 211, 148) },
+	{ Vector3.new(0.92, 1.1, 2.72), CFrame.new(2.65, 2.68, 0.02), Color3.fromRGB(245, 211, 148) },
+	{ Vector3.new(0.9, 0.92, 2.84), CFrame.new(1.65, 1.2, 0.04), Color3.fromRGB(245, 211, 148) },
+	{ Vector3.new(0.74, 1.65, 2.96), CFrame.new(-2.66, 2.12, 0), Color3.fromRGB(245, 211, 148) },
+	{ Vector3.new(3.34, 0.57, 3.46), CFrame.new(-0.03, 3.74, 0), Color3.fromRGB(224, 145, 60) },
+	{ Vector3.new(3.27, 0.43, 3.5), CFrame.new(-0.03, 4.09, 0), Color3.fromRGB(176, 85, 30) },
+	{ Vector3.new(1.92, 0.64, 3.38), CFrame.new(-2.19, 3.57, 0) * CFrame.Angles(0, 0, 0.39), Color3.fromRGB(224, 145, 60) },
+	{ Vector3.new(1.96, 0.45, 3.41), CFrame.new(-2.34, 3.96, 0) * CFrame.Angles(0, 0, 0.39), Color3.fromRGB(176, 85, 30) },
+	{ Vector3.new(1.33, 0.6, 3.24), CFrame.new(2.07, 3.6, 0) * CFrame.Angles(0, 0, -0.25), Color3.fromRGB(224, 145, 60) },
+	{ Vector3.new(1.42, 0.43, 3.27), CFrame.new(2.16, 4, 0) * CFrame.Angles(0, 0, -0.25), Color3.fromRGB(176, 85, 30) },
+	{ Vector3.new(0.59, 0.47, 3.37), CFrame.new(-0.78, 2.61, 0) * CFrame.Angles(0, 0, 0.14), Color3.fromRGB(204, 152, 89) },
+	{ Vector3.new(0.38, 0.31, 3.38), CFrame.new(0.83, 1.46, 0) * CFrame.Angles(0, 0, -0.2), Color3.fromRGB(204, 152, 89) },
+	{ Vector3.new(0.29, 0.26, 3.38), CFrame.new(-0.31, 0.69, 0) * CFrame.Angles(0, 0, 0.1), Color3.fromRGB(204, 152, 89) },
+	{ Vector3.new(0.36, 0.44, 3.21), CFrame.new(1.87, 2.73, 0) * CFrame.Angles(0, 0, -0.16), Color3.fromRGB(204, 152, 89) },
+	{ Vector3.new(0.26, 0.26, 3.27), CFrame.new(-1.98, 1.65, 0), Color3.fromRGB(204, 152, 89) },
+}
 local function soltarMigajas()
 	carpeta:ClearAllChildren()
 	table.clear(migajas)
@@ -270,10 +290,10 @@ local function soltarMigajas()
 		local base = CFrame.new(l.pos) * CFrame.Angles(0, rng:NextNumber(0, 6), 0)
 		local m = Instance.new("Model")
 		m.Name = "Migaja"
-		for n, q in { { Vector3.new(4.6, 3, 3.8), Vector3.new(0, 1.5, 0), Color3.fromRGB(240, 208, 142) }, { Vector3.new(3.2, 2.2, 5), Vector3.new(0.4, 1.3, 0.2), Color3.fromRGB(250, 226, 170) }, { Vector3.new(4.8, 1, 4), Vector3.new(0, 3.1, 0), Color3.fromRGB(186, 124, 66) } } do
+		for n, q in PAN_PICNIC do
 			local x = Instance.new("Part")
 			x.Name, x.Anchored, x.CanCollide, x.CanQuery, x.CanTouch, x.Material = "Pan", true, false, false, false, Enum.Material.SmoothPlastic
-			x.Size, x.CFrame, x.Color = q[1] * 1.45, base * CFrame.new(q[2] * 1.45) * CFrame.Angles(0, n * 0.35, 0), q[3]
+			x.Size, x.CFrame, x.Color = q[1], base * q[2], q[3]
 			x.Parent = m
 			if n == 1 then m.PrimaryPart = x end
 		end
