@@ -292,16 +292,22 @@ for c, col in Config.COLONIAS do
 	local p = Instance.new("Part")
 	p.Anchored, p.CanCollide, p.CanQuery, p.Transparency = true, false, false, 1
 	p.Size = Vector3.one
-	p.Position = Config.punto(c, Config.BOCA.i, Config.BOCA.k, 0) + Vector3.new(0, 50, 0)
+	p.Position = Config.punto(c, Config.BOCA.i, Config.BOCA.k, 0) + Vector3.new(0, 22, 0) -- a 50 se salía por arriba de la pantalla justo al acercarte
 	p.Parent = workspace
-	local b = crear("BillboardGui", { Name = "LetreroNido", Size = UDim2.fromOffset(160, 76), SizeOffset = Vector2.new(0, 0.34), AlwaysOnTop = true, LightInfluence = 0, Adornee = p }, p)
-	Dibujitos.pintar("corona", b, 3, 62, 0)
-	local toca = texto({ Position = UDim2.fromOffset(0, 32), Size = UDim2.new(1, 0, 0, 20), TextSize = 16, TextStrokeTransparency = 0.3 }, b)
-	local l = texto({ Position = UDim2.fromOffset(0, 52), Size = UDim2.new(1, 0, 0, 24), TextColor3 = col.brillo, TextSize = 15 }, b)
+	local b = crear("BillboardGui", { Name = "LetreroNido", Size = UDim2.fromOffset(170, 86), SizeOffset = Vector2.new(0, 0.34), AlwaysOnTop = true, LightInfluence = 0, Adornee = p }, p)
+	local f = crear("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.fromOffset(170, 86), BackgroundTransparency = 1 }, b)
+	local tam = crear("UIScale", {}, f)
+	Dibujitos.pintar("corona", f, 3, 67, 0)
+	-- el enemigo lleva placa roja y va más grande; el tuyo, sin placa y chico
+	local toca = redondo(texto({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 33), Size = UDim2.fromOffset(104, 27), BackgroundColor3 = Color3.fromRGB(205, 38, 30), BorderSizePixel = 0 }, f), 6)
+	local l = texto({ Position = UDim2.fromOffset(0, 62), Size = UDim2.new(1, 0, 0, 22), TextSize = 16, TextStrokeTransparency = 0.2 }, f)
 	local function poner()
 		local mia = yo:GetAttribute("Colonia") == c
 		l.Text = if mia then "▼ TU NIDO" else "▼ NIDO ENEMIGO"
-		toca.Text, toca.TextColor3 = if mia then "DEFIENDE" else "ATACA", if mia then Color3.fromRGB(110, 230, 120) else Color3.fromRGB(255, 85, 70)
+		l.TextColor3 = if mia then col.brillo else Color3.fromRGB(255, 110, 95)
+		toca.Text, toca.TextColor3 = if mia then "DEFIENDE" else "ATACA", if mia then Color3.fromRGB(110, 230, 120) else Color3.new(1, 1, 1)
+		toca.BackgroundTransparency, toca.TextSize, toca.TextStrokeTransparency = if mia then 1 else 0.1, if mia then 16 else 20, if mia then 0.3 else 0.7
+		tam.Scale = if mia then 0.8 else 1
 	end
 	poner()
 	yo:GetAttributeChangedSignal("Colonia"):Connect(poner)

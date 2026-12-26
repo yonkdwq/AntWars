@@ -420,6 +420,29 @@ tarde()
 local enJuego = game:GetService("RunService"):IsRunning()
 local padre = if enJuego then workspace else workspace.CurrentCamera
 horizonte(padre)
+-- Los hormigueros se salen de la orilla del mapa y el piso del paisaje llega muy abajo: en la Sabana se veía adentro de los dos
+-- nidos, tapando la pared del fondo. Cerca de un nido, el paisaje empieza justo abajo del suelo
+local CORTE, HOLGURA = -5, 12
+for _, p in padre[nombre]:GetChildren() do
+	local e = p.CFrame:VectorToObjectSpace(V(0, 1, 0))
+	local bajo = p.Position.Y - (math.abs(e.X) * p.Size.X + math.abs(e.Y) * p.Size.Y + math.abs(e.Z) * p.Size.Z) / 2
+	if bajo >= CORTE then continue end
+	local toca = false
+	for c = 1, 2 do
+		for cual, cam in Config.CAMARAS do
+			if cual == "cueva" then continue end
+			local q = Config.punto(c, cam.i, cam.k, 0)
+			local d = p.CFrame:PointToObjectSpace(V(q.X, p.Position.Y, q.Z))
+			local x, z = math.max(0, math.abs(d.X) - p.Size.X / 2), math.max(0, math.abs(d.Z) - p.Size.Z / 2)
+			toca = toca or math.sqrt(x * x + z * z) < math.max(cam.ri, cam.rk) * Config.BLOQUE + HOLGURA
+		end
+	end
+	if not toca then continue end
+	local quita = CORTE - bajo
+	if quita > p.Size.Y - 1 then p:Destroy() continue end
+	p.CFrame *= F(0, quita / 2, 0)
+	p.Size -= V(0, quita, 0)
+end
 if enJuego then
 	local tweens = game:GetService("TweenService")
 	local info = TweenInfo.new(82, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
