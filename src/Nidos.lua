@@ -322,16 +322,19 @@ local function camara(c, mundo, detalles, azar)
 			end
 		end
 	end
-	-- para reconocer la despensa: letrero colgado en su entrada, un caminito de semillas desde el pie de la rampa y un montón grande
+	-- para reconocer la despensa: letrero pegado a la pared del fondo, un caminito de semillas desde el pie de la rampa y un montón grande.
+	-- Colgado en la entrada quedaba entre la cámara y tu hormiga y tapaba la pantalla
 	local function lugar(i, k) return Config.punto(c, Config.NIDO.i + i, Config.NIDO.k + k, 4.5) end
 	local paso, sala = lugar(19.1, 11.9), lugar(15.6, 15.4)
-	local cuelga = CFrame.lookAt(paso + arriba * 6.5, V(sala.X, paso.Y + 6.5, sala.Z))
-	Tierra.letrero(detalles, cuelga, "DESPENSA", "semilla")
-	for x = -4.5, 4.5, 9 do
-		local p = (cuelga * F(x, 2, 0)).Position
-		local t = workspace:Raycast(p, arriba * 24, rayos)
-		if t then tramo(detalles, p, t.Position + arriba * 0.5, 0.45, "5B3B29") end
+	local mira = CFrame.lookAt(paso + arriba * 3.5, V(sala.X, paso.Y + 3.5, sala.Z)) * CFrame.Angles(0, math.rad(-5), 0) * F(-1, 0, 0)
+	local fondo = math.huge
+	for x = -6.5, 6.5, 1.3 do
+		for y = -2.3, 2.3, 2.3 do
+			local t = workspace:Raycast((mira * F(x, y, 0)).Position, -mira.LookVector * 60, rayos)
+			if t then fondo = math.min(fondo, t.Distance) end
+		end
 	end
+	if fondo < math.huge then Tierra.letrero(detalles, mira * F(0, 0, fondo - 0.3), "DESPENSA", "semilla") end
 	local function semilla(p, w, giro, tono)
 		local t = workspace:Raycast(p, -arriba * 20, rayos)
 		if not t then return end
@@ -341,9 +344,9 @@ local function camara(c, mundo, detalles, azar)
 	end
 	local camino = { lugar(15.6, 15.4), lugar(18.2, 13.6), lugar(19.4, 11.2), lugar(19.8, 9) }
 	for n = 1, 3 do
-		for k = 0, 3 do
+		for k = 0, 2, 2 do -- pocas y chicas: con doce se veía cargado
 			local p = camino[n]:Lerp(camino[n + 1], k / 4)
-			semilla(p + V(otro:NextNumber(-1.6, 1.6), 0, otro:NextNumber(-1.6, 1.6)), otro:NextNumber(0.9, 1.5), n * 2 + k * 1.3, k % 2)
+			semilla(p + V(otro:NextNumber(-1.6, 1.6), 0, otro:NextNumber(-1.6, 1.6)), otro:NextNumber(0.75, 1.15), n * 2 + k * 1.3, (n + k / 2) % 2)
 		end
 	end
 	do -- el montón: capas de semillas grandes, cada vez menos, recargadas en la pared

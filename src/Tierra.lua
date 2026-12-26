@@ -43,12 +43,6 @@ function Tierra.letrero(padre, cf, titulo, dibujo)
 		pieza(padre, "Grano", d * CFrame.new(0, -0.15, 0), V(1.7, 2, 0.4), Color3.fromHex("9A5A2C"), false)
 		pieza(padre, "Lomo", d * CFrame.new(0.2, 0, -0.15), V(0.8, 1.5, 0.4), Color3.fromHex("D09A4E"), false)
 		pieza(padre, "Germen", d * CFrame.new(0, 1.1, 0), V(0.9, 0.6, 0.4), Color3.fromHex("F2D48A"), false)
-	else
-		for _, l in { -1, 1 } do
-			pieza(padre, "Pinza", d * CFrame.new(l * 1, 0.6, 0) * CFrame.Angles(0, 0, l * 0.5), V(0.45, 1.5, 0.25), tinta, false)
-			pieza(padre, "Pinza", d * CFrame.new(l * 0.9, -0.6, 0) * CFrame.Angles(0, 0, l * -0.75), V(0.45, 1.3, 0.25), tinta, false)
-		end
-		pieza(padre, "Terron", d * CFrame.new(0, -0.1, 0), V(0.95, 0.95, 0.3), Color3.fromHex("7E5839"), false)
 	end
 	local g = Instance.new("SurfaceGui")
 	g.Face, g.SizingMode, g.PixelsPerStud, g.LightInfluence = Enum.NormalId.Front, Enum.SurfaceGuiSizingMode.PixelsPerStud, 30, 0.4
@@ -234,14 +228,6 @@ function Tierra.armar(jugadoras)
 				local tono = Color3.fromRGB(104, 92, 82):Lerp(Color3.fromRGB(70, 58, 50), azar:NextNumber())
 				pieza(rocas, "Roca", m * CFrame.new(q) * CFrame.Angles(0, azar:NextNumber(-0.12, 0.12), azar:NextNumber(-0.12, 0.12)), Vector3.one * azar:NextNumber(3.3, 4.2), tono, true)
 			end
-		end
-		-- desde la despensa: por aquí llegan los que cavan
-		local cuelga = m * CFrame.new(0, 10, -13)
-		Tierra.letrero(adorno, cuelga, "TÚNEL", "pinzas")
-		for x = -4.5, 4.5, 9 do
-			local p = (cuelga * CFrame.new(x, 2, 0)).Position
-			local t = workspace:Raycast(p, V(0, 24, 0), rayo)
-			if t then pieza(adorno, "Palito", CFrame.new(p:Lerp(t.Position, 0.5)), V(0.45, (t.Position - p).Magnitude + 0.6, 0.45), Color3.fromHex("5B3B29"), false) end
 		end
 		local filtro = pieza(adorno, "Filtro", m * CFrame.new(0, 8, 0), V(30, 40, 2), Color3.new(), true)
 		filtro.Transparency, filtro.CanQuery, filtro.CastShadow = 1, false, false
