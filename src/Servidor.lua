@@ -84,10 +84,11 @@ end
 
 local function darADN(jugador, cantidad, motivo)
 	if not jugador.Parent then return end -- se salió con un golpe en camino: ese golpe cuenta, pero ya no cobra
-	-- redondeado a centésimas: sumando 0.08 y 0.1 quedaban 1.9999
-	jugador:SetAttribute("ADN", math.min(Config.ADN_TOPE, math.round((jugador:GetAttribute("ADN") + cantidad) * 100) / 100))
+	cantidad *= Config.ADN_FORMA[jugador:GetAttribute("Forma") or 1]
+	-- redondeado: sumando 0.08 y 0.1 quedaban 1.9999. A cuatro decimales, que es lo que ocupa una mordida de Soldado (0.0575)
+	jugador:SetAttribute("ADN", math.min(Config.ADN_TOPE, math.round((jugador:GetAttribute("ADN") + cantidad) * 10000) / 10000))
 	-- la tabla de jugadores enseña lo juntado en la partida, solo en enteros
-	local junto = math.round(((jugador:GetAttribute("Juntado") or 0) + cantidad) * 100) / 100
+	local junto = math.round(((jugador:GetAttribute("Juntado") or 0) + cantidad) * 10000) / 10000
 	jugador:SetAttribute("Juntado", junto)
 	jugador.leaderstats.ADN.Value = math.floor(junto)
 	if motivo then Aviso:FireClient(jugador, (if cantidad % 1 == 0 then "+" .. cantidad .. " ADN  " else "+ADN  ") .. motivo, Color3.fromRGB(150, 255, 140)) end
@@ -165,6 +166,7 @@ local function alMorir(u)
 			Kill:FireClient(asesino, u.especie.id)
 		end
 	end
+	local ayuda = math.min(Config.ADN_ASISTENCIA, u.valor or math.huge) -- ayudar con un pulgón no puede dar más que comérselo
 	local pagadas = {} -- quien murió y volvió a morderla sale dos veces en la lista: se cobra y se avisa una vez
 	for quien, cuando in if u.cria then {} else u.golpes do -- las hermanitas y el pulgón no dan ADN
 		if quien.jugador and quien.jugador.Parent and os.clock() - cuando < 15 then
@@ -174,13 +176,13 @@ local function alMorir(u)
 			if quien.jugador == asesino then
 				darADN(asesino, valor, u.nombre)
 			else
-				darADN(quien.jugador, Config.ADN_ASISTENCIA, "asistencia")
+				darADN(quien.jugador, ayuda, "asistencia")
 				if (u.tipo == "bot" or u.tipo == "jugador") and not u.prueba and quien.colonia ~= u.colonia then
 					Kill:FireClient(quien.jugador, u.especie.id, true)
 				end
 			end
 		elseif quien.tipo == "bot" and not quien.muerta and os.clock() - cuando < 15 then -- las bots también juntan, para crecer
-			quien.adn = (quien.adn or 0) + (if quien == u.ultimo then valor else Config.ADN_ASISTENCIA)
+			quien.adn = (quien.adn or 0) + (if quien == u.ultimo then valor else ayuda) * Config.ADN_FORMA[quien.forma]
 		end
 	end
 	if u.tipo == "jugador" and u.ultimo and not u.prueba then
@@ -229,7 +231,7 @@ local function alDanar(atacante, victima, cantidad, opc)
 		atacante.vistaHasta, victima.vistaHasta = os.clock() + 2, os.clock() + 2 -- pelear te descubre en el pasto
 		-- pelear siempre suma, aunque otro remate o te maten antes
 		if atacante.jugador and not opc.sigue and victima.tipo ~= "bicho" and victima.tipo ~= "tapon" and not victima.cria and cantidad > 0 then darADN(atacante.jugador, Config.ADN_MORDIDA) end
-		if atacante.tipo == "bot" and not victima.cria and cantidad > 0 then atacante.adn = (atacante.adn or 0) + Config.ADN_MORDIDA end
+		if atacante.tipo == "bot" and not victima.cria and cantidad > 0 then atacante.adn = (atacante.adn or 0) + Config.ADN_MORDIDA * Config.ADN_FORMA[atacante.forma] end
 	end
 	if victima.tipo == "reina" and os.clock() - (victima.alerta or 0) > 12 then
 		victima.alerta = os.clock()
@@ -510,7 +512,7 @@ function aparecer(jugador)
 		if forma and r == ronda and jugando and jugador.Character == modelo then
 			local queda = jugador:GetAttribute("ADN") - Config.precio(forma)
 			if forma > 1 and queda >= 0 then
-				jugador:SetAttribute("ADN", math.round(queda * 100) / 100)
+				jugador:SetAttribute("ADN", math.round(queda * 10000) / 10000)
 				jugador:SetAttribute("Forma", forma)
 			end
 			-- se suelta el cuerpo para que se quede en el piso cuando reapareces
@@ -543,7 +545,7 @@ Evolucionar.OnServerEvent:Connect(function(jugador)
 	local sig = Config.FORMAS[u.forma + 1]
 	local adn = jugador:GetAttribute("ADN")
 	if not sig or adn < sig.costo then return end
-	jugador:SetAttribute("ADN", math.round((adn - sig.costo) * 100) / 100)
+	jugador:SetAttribute("ADN", math.round((adn - sig.costo) * 10000) / 10000)
 	local parte = u.hum.Health / u.hum.MaxHealth
 	aplicarForma(jugador, u, u.forma + 1)
 	if u.prueba then return end

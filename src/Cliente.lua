@@ -122,7 +122,7 @@ for _, f in { vidaFondo, adnFondo } do
 	f.BackgroundColor3, f.BackgroundTransparency = Color3.fromRGB(34, 27, 22), 0.15
 	crear("UISizeConstraint", { MinSize = Vector2.new(if soloTactil then 0 else 320, 0), MaxSize = Vector2.new(560, math.huge) }, f)
 end
--- el ADN lleva decimales por dentro, pero en pantalla solo se ven enteros (hacia abajo: si dice 2, ya tienes 2).
+-- el ADN lleva más decimales por dentro, pero en pantalla va de .25 en .25 (hacia abajo: si dice 2, ya tienes 2). De Supermajor, solo enteros.
 -- La vida real baja al instante. Solo se anima la porción perdida.
 -- La alerta depende de la vida restante, nunca del evento de golpe.
 local actualizarBordes
@@ -204,12 +204,13 @@ do
 		if etapa ~= forma or not previo or adn < previo then
 			mostrado, cuando, listo = meta, -9, -9
 		elseif adn > previo then
-			local gano = math.floor(adn) - math.floor(previo)
+			local paso = if sig then 4 else 1
+			local gano = (math.floor(adn * paso) - math.floor(previo * paso)) / paso
 			if gano > 0 then
 				if ahora - cuando >= 0.45 then inicio = mostrado end
 			suma = (if ahora - cuando < 0.45 then suma else 0) + gano
 				cuando = ahora
-				aviso.Text = "+" .. suma .. (if soloTactil then "" else " ADN") -- en celular va adentro de la barra, junto al número
+				aviso.Text = "+" .. Config.adnTexto(suma) .. (if soloTactil then "" else " ADN") -- en celular va adentro de la barra, junto al número
 			end
 			if sig and previo < sig.costo and adn >= sig.costo then listo = ahora end
 		end
@@ -1099,7 +1100,7 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	formaTexto.TextColor3 = miColor()
 	formaTexto.Visible = not (soloTactil and botonEvo.Visible and botonEvo.AnchorPoint.X == 0.5) -- en celular el botón va en su lugar
 	if sig then
-		adnTexto.Text = ("%s  ·  %d / %d ADN"):format(quien, math.floor(adn), sig.costo)
+		adnTexto.Text = ("%s  ·  %s / %d ADN"):format(quien, Config.adnTexto(adn), sig.costo)
 		botonEvo.Text = "EVOLUCIONAR A " .. sig.nombre:upper() .. (if soloTactil then "" else "  [T]")
 	else
 		adnTexto.Text = ("%s  ·  %d ADN%s"):format(quien, math.floor(adn), if soloTactil then "" else "  ·  Forma máxima")

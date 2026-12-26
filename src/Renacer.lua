@@ -45,7 +45,7 @@ local paso = 1 -- 1: especie. 2: casta
 local hormigas, castas
 local function adn() return yo:GetAttribute("ADN") or 0 end
 local function pintar()
-	cuenta.Text = ("Tienes %d ADN"):format(math.floor(adn())) .. extra
+	cuenta.Text = ("Tienes %s ADN"):format(Config.adnTexto(adn())) .. extra
 	hormigas.pintar(yo:GetAttribute("Colonia"))
 	local x = ElegirHormiga.datos(hormigas.elegida)
 	hace.Text = if x then x.corto:upper() .. ":  " .. x.hace else ""

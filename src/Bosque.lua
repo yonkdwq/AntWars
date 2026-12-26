@@ -399,38 +399,38 @@ P.Canasta = { radio = 58, alto = 100, uso = "SOLO orilla: canasta de mimbre con 
 			local sale = (f + c) % 2 == 0
 			pon(V(w + 0.2, FILA - 0.7, 3), marco * C(-ancho / 2 + (c + 0.5) * w, (f + 0.5) * FILA - 2, if sale then -1 else 0), if sale then MIMBRE else MIMBRE2, N)
 		end end
-		for c = 0, columnas do pon(V(1.7, FILA * FILAS, 1.7), marco * C(-ancho / 2 + c * w, FILA * FILAS / 2 - 2, -1.7), MIMBRE3, N) end
+		for c = 0, columnas do pon(V(1.7, FILA * FILAS, 1.7), marco * C(-ancho / 2 + c * w, FILA * FILAS / 2 - 2, -2.2), MIMBRE3, N) end
 	end
 	pared(C(0, 0, -FONDO / 2), ANCHO, 7)
-	for s = -1, 1, 2 do pared(C(s * ANCHO / 2, 0, 0) * A(0, -s * math.pi / 2, 0), FONDO, 4) end
+	for s = -1, 1, 2 do pared(C(s * ANCHO / 2, 0.15, 0) * A(0, -s * math.pi / 2, 0), FONDO, 4) end
 	pon(V(ANCHO, FILA * FILAS, 3), C(0, FILA * FILAS / 2 - 2, FONDO / 2), MIMBRE2)
-	-- borde trenzado
+	-- borde trenzado. Aquí y en el asa las vecinas van una más gruesa que la otra: del mismo grueso, sus caras parpadeaban
 	local alto = FILA * FILAS - 1
-	for n = 0, 11 do pon(V(10, 4.8, 5.6), C(-ANCHO / 2 + (n + 0.5) * ANCHO / 12, alto, -FONDO / 2 - 0.6) * A(0, 0, (n % 2 - 0.5) * 0.22), if n % 2 == 0 then MIMBRE3 else MIMBRE, N) end
-	for s = -1, 1, 2 do for n = 0, 5 do pon(V(5.6, 4.8, 10), C(s * (ANCHO / 2 + 0.6), alto, -FONDO / 2 + (n + 0.5) * FONDO / 6) * A((n % 2 - 0.5) * 0.22, 0, 0), if n % 2 == 0 then MIMBRE3 else MIMBRE, N) end end
+	for n = 0, 11 do pon(V(10, 4.8, 5.6 + n % 2 * 0.6), C(-ANCHO / 2 + (n + 0.5) * ANCHO / 12, alto, -FONDO / 2 - 0.6) * A(0, 0, (n % 2 - 0.5) * 0.22), if n % 2 == 0 then MIMBRE3 else MIMBRE, N) end
+	for s = -1, 1, 2 do for n = 0, 5 do pon(V(5.6 + n % 2 * 0.6, 4.8, 10), C(s * (ANCHO / 2 + 0.6), alto, -FONDO / 2 + (n + 0.5) * FONDO / 6) * A((n % 2 - 0.5) * 0.22, 0, 0), if n % 2 == 0 then MIMBRE3 else MIMBRE, N) end end
 	pon(V(ANCHO + 4, 4.8, 5), C(0, alto, FONDO / 2), MIMBRE)
 	-- asa
 	local antes
 	for n = 0, 12 do
 		local g = math.pi * n / 12
 		local p = V(-math.cos(g) * (ANCHO / 2 - 1), alto - 2 + math.sin(g) * 52, 6)
-		if antes then viga(pon, antes, p, 6.4, 4.4, if n % 2 == 0 then MIMBRE else MIMBRE3) end
+		if antes then viga(pon, antes, p, 6.4 - n % 2 * 0.6, 4.4 - n % 2 * 0.6, if n % 2 == 0 then MIMBRE else MIMBRE3) end
 		antes = p
 	end
 	-- servilleta de cuadros colgada del borde
 	for x = 0, 5 do for y = 0, 3 do
 		local suma = x % 2 + y % 2
 		if y == 3 and (x == 0 or x == 5) then continue end
-		pon(V(6.1, 6.1, 1), C(-31 + x * 6, alto + 0.6 - y * 6, -FONDO / 2 - 4.4 - (x % 2) * 0.5), if suma == 2 then TELA3 elseif suma == 1 then TELA2 else TELA, N)
+		pon(V(6.1, 6, 1), C(-31 + x * 6, alto + 0.6 - y * 6 - x % 2 * 0.15, -FONDO / 2 - 4.4 - (x % 2) * 0.5), if suma == 2 then TELA3 elseif suma == 1 then TELA2 else TELA, N)
 	end end
-	for x = 0, 5 do pon(V(6.1, 1, 16), C(-31 + x * 6, alto + 3.4 + x % 2 * 0.3, -FONDO / 2 + 3.4), if x % 2 == 0 then TELA else TELA2, N) end
+	for x = 0, 5 do pon(V(6.1, 1, 16 + x % 2 * 0.4), C(-31 + x * 6, alto + 3.4 + x % 2 * 0.3, -FONDO / 2 + 3.4), if x % 2 == 0 then TELA else TELA2, N) end
 	-- lo de adentro: dos panes largos y una manzana
 	for n, q in { { 14, 0.4, 0.2 }, { 31, 0.24, -0.1 } } do
-		local m = C(q[1], alto + 12, 4) * A(0, 0, -q[2]) * A(q[3], 0, 0) * A(0, n * 0.4, 0)
+		local m = C(q[1], alto + 12, 4) * A(0, 0, -q[2]) * A(q[3], 0, 0)
 		for k, d in { { 66, 6.8 }, { 73, 5.2 }, { 78, 3 } } do -- redondo y con las puntas más angostas
 			for g = 0, 3 do pon(V(d[2] * 2, d[1] - g * 0.06, d[2] * 0.828), m * A(0, g * math.pi / 4, 0), if k == 1 then hex(0xCB9854) else hex(0xDDB06C), N) end
 		end
-		for k = -1, 2 do pon(V(7.4, 2, 1), m * A(0, -n * 0.4, 0) * C(0, k * 12 + 4, -6.7) * A(0, 0, 0.42), hex(0xF2DFB4), N) end
+		for k = -1, 2 do pon(V(7.4, 2, 1), m * C(0, k * 12 + 4, -6.7) * A(0, 0, 0.42), hex(0xF2DFB4), N) end
 	end
 	P.Manzana.dibujar(function(t, m, color) pon(t * 0.72, C(-19, alto - 7, 2) * (m.Rotation + m.Position * 0.72), color) end, r)
 end }
@@ -438,12 +438,13 @@ end }
 P.Manzana = { radio = 18, alto = 42, uso = "SOLO orilla: manzana mordida; la mordida mira hacia -Z", dibujar = function(pon, r)
 	local ROJA, ROJA2, CARNE = hex(0xC24A40), hex(0xAE3F3A), hex(0xF3E6BE)
 	for k, radio in { 9.5, 14, 16.8, 17.6, 16.8, 14.6, 10.5 } do
-		for n = 0, 3 do pon(V(radio * 2, 5.1 - n * 0.04, radio * 0.828), C(0, k * 4.9 - 3, 0) * A(0, n * math.pi / 4, 0), if (k + n) % 5 == 0 then ROJA2 else ROJA, S) end
+		for n = 0, 3 do pon(V(radio * 2, 5.5 - n * 0.15, radio * 0.828), C(0, k * 4.9 - 3, 0) * A(0, n * math.pi / 4, 0), if (k + n) % 5 == 0 then ROJA2 else ROJA, S) end
 	end
-	for k, q in { { 9.4, 6 }, { 13, 6 }, { 12.4, 6 }, { 8, 5 } } do -- la mordida, por gajos
-		pon(V(q[1], q[2], 5), C(6 + (k % 2) * 1.4, 7 + k * 5, -15.6 + math.abs(k - 2.5) * 0.5) * A(0, -0.35, 0), if k % 2 == 0 then CARNE else hex(0xE8D7A8), N)
+	-- la mordida, por gajos: pegada a la cara plana de enfrente y más salida que lo rojo, para que ninguna esquina se le asome
+	for k, q in { { 9.4, 17.9 }, { 13, 18.2 }, { 12.4, 17.1 }, { 8, 14.9 } } do
+		pon(V(q[1], 5, 5), C((k % 2) * 1.4 - 0.7, 7 + k * 5, 2.5 - q[2]), if k % 2 == 0 then CARNE else hex(0xE8D7A8), N)
 	end
-	pon(V(3, 10, 1), C(-9, 21, -13.7) * A(0, 0.6, 0), hex(0xE58A78), N)
+	pon(V(3, 8, 1.3), A(0, math.pi / 4, 0) * C(0, 19, -17.2), hex(0xE58A78), N)
 	pon(V(7, 1, 7), C(0, 33.4, 0), hex(0x7E4A34), N)
 	viga(pon, V(0, 32, 0), V(3, 43, 1), 2, 2, CORTEZA2)
 	pon(V(8, 0.8, 6), C(7, 38.6, 1) * A(0, 0.3, 0.35), VERDES[2], N)

@@ -274,14 +274,28 @@ Sin probar en Studio.
 ## Reina (26 dic)
 Pedido por yona: que su mordida le pegue a todas las de enfrente. No la quiso con empuje. Nuestro: 30 de daño (antes 17 y a una sola), cada 1.8 s. Mordidas para matar: Obrera 3, Soldado 4, Major 7, Supermajor 11 (con la vida base; cada especie la cambia).
 
+## ADN (26 dic)
+Propuesto por nosotros y aprobado por yona:
+
+| | Antes | Ahora |
+|---|---|---|
+| Pulgón | 0.2 | 0.25 |
+| Acorazado y termita soldado | 1 | 1.25 |
+| Araña | 2 | 4 |
+| Migaja | 2 | 1 |
+| Asistencia | 0.25 | 0.4 |
+| Lo que rinde de Obrera / Soldado | igual que las demás | +30 % / +15 % |
+
+Lo demás no cambió, tampoco lo que regresa al morir. Nuestro: el +30 % y +15 % cuenta para todo (muertes, mordidas, tiempo y migajas) y también para los bots; el tope de 6 de la marcha ya lo incluye; ayudar con un bicho no paga más que comérselo (un pulgón da 0.25 de asistencia).
+
 ## Eventos de cada mapa (26 dic)
-Pedido por yona: partida de 15 min; eventos desde 7:30, unas 3 veces, con aviso de 20 s; migajas de 2 ADN; tormenta en la que no se vea nada unos segundos; termitas del evento un poco más duras y por oleadas (primero las pidió sin parar); que el río te regrese a tu orilla.
+Pedido por yona: partida de 15 min; eventos desde 7:30, unas 3 veces, con aviso de 20 s; migajas de 2 ADN (bajó a 1 el 26 dic, ver ADN); tormenta en la que no se vea nada unos segundos; termitas del evento un poco más duras y por oleadas (primero las pidió sin parar); que el río te regrese a tu orilla.
 
 Nuestro, tentativo (`Config.EVENTOS` y `Config.BICHOS`):
 
 | | Vida | Daño | ADN |
 |---|---|---|---|
-| Termita de siempre / soldado | 55 / 75 | 5 / 6 | 0.75 / 1 |
+| Termita de siempre / soldado | 55 / 75 | 5 / 6 | 0.75 / 1.25 |
 | Termita de la marcha / soldado | 80 / 120 | 8 / 12 | 0.5 / 0.75 |
 
 - Marcha: oleadas de 45 s a los 4:00, 6:30 y 9:00 (antes 7:30, 10:00 y 12:30; yona los pidió antes el 26 dic, el 4 es nuestro), una termita cada 2 s, 12 a la vez, atacan a 9 studs. Cada persona les saca hasta 6 ADN por partida; luego 0.1 por termita.
