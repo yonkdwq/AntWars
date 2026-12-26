@@ -832,14 +832,14 @@ end
 local function plano(v) return Vector3.new(v.X, 0, v.Z) end
 
 -- igual que las jugadoras: abre las pinzas y pega al cerrarlas, si el blanco sigue ahí
-local function morderNPC(u, blanco, espera, alcance, dano)
+local function morderNPC(u, blanco, espera, alcance)
 	if os.clock() < u.proxima or not Lab.puedeMorder(u) then return end
 	u.proxima = os.clock() + espera
 	senalMordida(u)
 	task.delay(Config.CIERRE, function()
 		if u.muerta or blanco.muerta or not jugando or not u.raiz.Parent or not blanco.raiz.Parent then return end
 		if (blanco.raiz.Position - u.raiz.Position).Magnitude - radio(blanco) > alcance + 2 then return end
-		danar(u, blanco, dano or u.dano)
+		danar(u, blanco, u.dano)
 	end)
 end
 
@@ -1332,12 +1332,21 @@ local function pensarReina(u)
 		if cuantas > mejor then mejor, u.mira = cuantas, suma.Unit end
 	end
 	if os.clock() < u.proxima then return end
-	local blanco, menor
+	local enfrente = {}
 	for _, a in cerca do
-		local dist = a.dist - radio(a.u)
-		if dist < 14 and (not menor or dist < menor) and Config.deFrente(u.raiz, a.dir * a.dist, 3, radio(a.u), false) then blanco, menor = a.u, dist end
+		if a.dist - radio(a.u) < 14 and Config.deFrente(u.raiz, a.dir * a.dist, 3, radio(a.u), false) then table.insert(enfrente, a.u) end
 	end
-	if blanco then morderNPC(u, blanco, 1.8, 14, Config.DANO_REINA) end
+	if #enfrente == 0 or not Lab.puedeMorder(u) then return end
+	u.proxima = os.clock() + 1.8
+	senalMordida(u)
+	task.delay(Config.CIERRE, function() -- a todas las que tenía enfrente y no se alejaron, completo y sin empujarlas
+		for _, otra in enfrente do
+			if u.muerta or not jugando or not u.raiz.Parent then return end
+			if otra.muerta or not otra.raiz.Parent or otra.lab ~= u.lab then continue end
+			if (otra.raiz.Position - u.raiz.Position).Magnitude - radio(otra) > 16 then continue end
+			Lab.danar(u, otra, Config.DANO_REINA, nil, { mordida = true, empuje = 0 })
+		end
+	end)
 end
 Eventos.iniciar({
 	unidades = unidades, rayoSuelo = rayoSuelo, Aviso = Aviso, Lab = Lab, crearNPC = crearNPC, alMorir = alMorir, darADN = darADN,

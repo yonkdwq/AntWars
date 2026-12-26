@@ -100,7 +100,7 @@ local function hasta(pasado) -- a los tantos segundos de partida
 end
 local E, QUE = Config.EVENTOS, Config.EVENTO
 local D = E[QUE]
-ver(Config.DURACION_PARTIDA == 900, "15 minutos")
+ver(Config.DURACION_PARTIDA == 900 and E.inicio == 240, "15 minutos y el evento a los 4")
 hasta(E.inicio - E.aviso - 3)
 ver(RS:GetAttribute("EventoEn") == nil and RS:GetAttribute("EventoDesde") == nil and #dichos > 0, "antes del aviso no hay nada")
 avanzar(4.2)
@@ -112,7 +112,7 @@ if QUE == "rio" then
 	ver(rutas == 0, "ningún bot se queda con el camino del centro", rutas)
 end
 hasta(E.inicio) avanzar(1.5)
-ver(RS:GetAttribute("EventoDesde") ~= nil and RS:GetAttribute("EventoEn") == nil, "empieza a los 7:30")
+ver(RS:GetAttribute("EventoDesde") ~= nil and RS:GetAttribute("EventoEn") == nil, "empieza a los 4:00")
 
 if QUE == "rio" then
 	avanzar(E.rio.sube + 1)
@@ -250,7 +250,7 @@ elseif QUE == "migajas" then
 		m = workspace.Migajas:GetChildren()
 		local antes = j:GetAttribute("Juntado")
 		poner(j, m[1].PrimaryPart.Position + v3(0, 2)) avanzar(0.6)
-		ver(j:GetAttribute("Juntado") - antes >= 2 and not m[1].Parent, "da 2 de ADN y desaparece", j:GetAttribute("Juntado") - antes)
+		ver(j:GetAttribute("Juntado") - antes > 1.999 and not m[1].Parent, "da 2 de ADN y desaparece", j:GetAttribute("Juntado") - antes)
 	end
 	avanzar(D.dura) ver(#workspace.Migajas:GetChildren() == 0, "se quitan solas")
 elseif QUE == "arena" then

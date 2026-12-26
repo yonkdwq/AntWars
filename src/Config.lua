@@ -58,7 +58,7 @@ for nueva, d in { termitaMarcha = { "termita", 80, 8, 0.5 }, termitaMarchaSoldad
 end
 -- Eventos de cada mapa (EventosMapa.lua en el servidor, EventoCliente.lua en pantalla). El mapa dice cuál le toca con EVENTO
 Config.EVENTOS = {
-	inicio = 450, cada = 150, aviso = 20, -- segundos de partida en que empieza, cada cuánto se repite y con cuánta anticipación se avisa
+	inicio = 240, cada = 150, aviso = 20, -- segundos de partida en que empieza, cada cuánto se repite y con cuánta anticipación se avisa
 	rio = { veces = 1, sube = 12, hondo = 2.5, ola = 5, -- segundos que tarda en crecer, studs de agua en que ya nadas y segundos que tarda la ola en recorrer el cauce
 		nado = 0.5, jala = 5, gana = 9 }, -- parte de tu paso al nadar, studs/s de la corriente pegada a tu orilla, y cuánto más rápido que tú va lejos de ella
 	termitas = { veces = 3, dura = 45, cadaUna = 2, tope = 12, alerta = 9, seAleja = 15, -- por oleadas: segundos que salen en cada una, una cada tantos segundos, cuántas a la vez, a cuántos studs atacan y cuánto se salen de su camino
@@ -129,7 +129,7 @@ Config.ZONA_PERSIGUE = 40 -- studs de su casa hasta donde te sigue
 Config.COMIDA_ACTIVA = false -- apagada; se guarda para la especie que la use
 Config.COMIDAS = 22
 Config.VIDA_REINA = 1500
-Config.DANO_REINA = 17 -- cada mordida de la reina
+Config.DANO_REINA = 30 -- cada mordida de la reina, a todas las que tenga enfrente
 Config.REINA_FINAL = { segundos = 300, dano = 2 } -- en el último tramo de la partida las dos reinas reciben este tanto más de daño (1 = igual que siempre)
 -- cuando cae una reina, antes de los premios (CineReina.lua). Segundos desde la última mordida
 Config.CINE_REINA = {

@@ -285,6 +285,35 @@ do
 	R.Elegir.OnServerEvent:Fire(otra, 1) avanzar(2)
 	ver(viva(otra) and otra:GetAttribute("ADN") < 1 and otra:GetAttribute("Forma") == 1, "vuelve a entrar sin ADN", otra:GetAttribute("ADN"), otra:GetAttribute("Forma"))
 end
+-- la mordida de la reina: completa a todas las de enfrente, a ninguna de atrás, y sin empujar
+do
+	for _, u in todasLasUnidades do if u.tipo == "bot" then u.raiz.CFrame = CFrame.new(0, 500, 0) end end
+	local reina
+	for _, u in todasLasUnidades do if u.tipo == "reina" and u.colonia == 2 then reina = u end end
+	local dos = { gente[1], gente[3] }
+	local golpes, danar = {}, require(game:GetService("ServerScriptService").Laboratorio).danar
+	local L = require(game:GetService("ServerScriptService").Laboratorio)
+	L.danar = function(a, v, n, e, opc) if a == reina and v.jugador then table.insert(golpes, { v.jugador, danar(a, v, n, e, opc), opc.empuje, os.clock() }) return 0 end return danar(a, v, n, e, opc) end
+	local function poner(lugares)
+		for n, j in dos do
+			local r = j.Character.HumanoidRootPart
+			j.Character.Humanoid.MaxHealth, j.Character.Humanoid.Health = 1e5, 1e5
+			r.CFrame = CFrame.new(reina.raiz.Position + reina.raiz.CFrame.LookVector * lugares[n][1] + reina.raiz.CFrame.RightVector * lugares[n][2])
+		end
+	end
+	ver(viva(dos[1]) and viva(dos[2]) and dos[1]:GetAttribute("Colonia") == 1 and dos[2]:GetAttribute("Colonia") == 1, "dos rivales de la reina 2")
+	poner({ { 9, -4 }, { 9, 4 } }) avanzar(3)
+	local cuenta, bien = { [dos[1]] = 0, [dos[2]] = 0 }, true
+	for _, g in golpes do cuenta[g[1]] += 1 if g[2] < Config.DANO_REINA or g[3] ~= 0 then bien = false end end
+	ver(cuenta[dos[1]] >= 1 and cuenta[dos[1]] == cuenta[dos[2]], "la reina muerde a las dos a la vez", cuenta[dos[1]], cuenta[dos[2]])
+	ver(bien and #golpes > 0, "daño completo a cada una y sin empujar")
+	table.clear(golpes) reina.proxima = 0
+	poner({ { 9, 0 }, { -12, 0 } }) avanzar(1)
+	cuenta = { [dos[1]] = 0, [dos[2]] = 0 }
+	for _, g in golpes do cuenta[g[1]] += 1 end
+	ver(cuenta[dos[1]] == 1 and cuenta[dos[2]] == 0, "a la de atrás no", cuenta[dos[1]], cuenta[dos[2]])
+	L.danar = danar
+end
 -- premios: uno por persona
 do
 	local function m(n, dano, bajas, defensa, bot) return { n = n, dano = dano, bajas = bajas, defensa = defensa, bot = bot == true } end
