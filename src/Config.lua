@@ -91,8 +91,8 @@ function Config.nadar(raiz, c, escala, paso, quiere, t, ya, filtro)
 		if (sigue.X - sigue.Z) * v * (if deLado > 1.2 then -1 else 1) > 0 then sigue = -sigue end
 		vel = sigue * 20 + orilla * math.clamp((lejos - 7.6) * 6, -14, 14)
 		sube = math.min(sube, math.clamp((RIO.puente.techo - 1.6 * escala - p.Y) * 5, -14, 12) + 1.6) -- por abajo de los troncos
-	elseif fuera < 1.5 then -- recién salida del puente: que se aleje, o la corriente la vuelve a meter
-		vel += Vector3.new(1, 0, -1).Unit * math.sign(v) * math.sign(deLado) * 10
+	elseif fuera < 4 then -- recién salida del puente: que se aleje, cada vez menos. Si se corta de golpe se queda pegada ahí
+		vel += Vector3.new(1, 0, -1).Unit * math.sign(v) * math.sign(deLado) * 10 * (1 - fuera / 4)
 	end
 	local trepa = lejos < 5 and not bajoPuente and Config.subida(raiz, orilla, escala, filtro) -- al llegar se sale sola
 	return Vector3.new(vel.X, if trepa then math.max(sube, trepa) else sube, vel.Z)
