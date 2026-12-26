@@ -71,7 +71,7 @@ return function(Config, P)
 	---------------------------------------------------------------- la crecida, a media partida: el agua llena el cauce y se queda
 	local CRECE = {
 		abajo = -RIO.hondo * B - 0.6, arriba = 1.5, -- studs: de dónde sale y hasta dónde llega. El puente queda 6 studs arriba
-		puente = { u = 5.6, v = 14.6, medio = 2.2, largo = 9 }, -- el de la presa; el otro es este girado
+		puente = { u = 5.6, v = 14.6, medio = 2.2, largo = 9, techo = 0.6 }, -- el de la presa; el otro es este girado. techo = altura a la que se pasa por debajo
 		enAgua = function(u, v) return math.abs(v) < 27 and math.abs(alCauce(u, v)) < 7.6 and altura((u + v) / R2 + C, (u - v) / R2 + C) * B < 0.6 end,
 	}
 	-- hacia la orilla de cada colonia, derecho (du, dv), y a cuántos bloques queda

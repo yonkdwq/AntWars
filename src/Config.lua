@@ -80,18 +80,15 @@ function Config.nadar(raiz, c, escala, paso, quiere, t, ya, filtro)
 	local nada = math.min(paso, 32) * D.nado
 	local jala = D.jala + (math.max(nada, 11) + D.gana - D.jala) * math.clamp((lejos - 1) / 4, 0, 1)
 	local vel = orilla * jala + quiere * nada
-	-- debajo de un puente la orilla no tiene salida: primero te saca de lado
-	local deLado = v - math.sign(v) * RIO.puente.v
-	local bajoPuente = math.abs(deLado) < RIO.puente.medio + 0.3 * escala + 0.4 and lejos < 7
-	if bajoPuente then
-		local s = if v > 0 then -1 else 1 -- siempre hacia el centro del mapa: del otro lado del puente la orilla está muy parada
-		local sigue = Vector3.new(orilla.Z, 0, -orilla.X) -- a lo largo del río
-		if sigue.X - sigue.Z < 0 then sigue = -sigue end
-		-- caminar hacia la orilla no cuenta: la dejaba pegada a la pared
-		vel = sigue * (s * 14 + sigue:Dot(quiere) * nada * 0.3) + orilla * (if lejos < 5.5 then -8 else 0)
-	end
 	local sube = math.clamp((nivel - 0.35 + 0.5 * escala - p.Y) * 5, -14, 12) + 1.6 -- medio cuerpo adentro; lo que sobra compensa la gravedad de un cuadro
-	if bajoPuente and workspace:Raycast(p, Vector3.new(0, 1.7 * escala + 1, 0), filtro) then sube = math.min(sube, -2) end -- sin apretarla contra los troncos
+	-- debajo de un puente la orilla no tiene salida: por en medio del cauce te saca de lado, siempre hacia el centro del mapa, y ya libre te lleva
+	local bajoPuente = math.abs(v - math.sign(v) * RIO.puente.v) < RIO.puente.medio + 0.3 * escala + 0.4
+	if bajoPuente then
+		local sigue = Vector3.new(orilla.Z, 0, -orilla.X) -- a lo largo del río, hacia v = 0
+		if (sigue.X - sigue.Z) * v > 0 then sigue = -sigue end
+		vel = sigue * (18 + math.min(0, sigue:Dot(quiere)) * nada * 0.3) + orilla * math.clamp((lejos - 7.6) * 6, -14, 14)
+		sube = math.min(sube, math.clamp((RIO.puente.techo - 1.6 * escala - p.Y) * 5, -14, 12) + 1.6) -- por abajo de los troncos
+	end
 	local trepa = lejos < 5 and not bajoPuente and Config.subida(raiz, orilla, escala, filtro) -- al llegar se sale sola
 	return Vector3.new(vel.X, if trepa then math.max(sube, trepa) else sube, vel.Z)
 end

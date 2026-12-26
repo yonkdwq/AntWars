@@ -132,7 +132,7 @@ if QUE == "rio" then
 		local lugar, vel, s = en(cauce(v) + lado, v, -4), v3(), 0
 		local rival = (en(if c == 1 then 1 else -1, 0, 0)) .Unit
 		local sale
-		while s < 15 do
+		while s < 25 do -- quien sale junto a la presa y va en contra tarda en llegar
 			local a = Config.nadar({ Position = lugar, CFrame = CFrame.new(lugar) }, c, f.escala, f.velocidad, if terco then rival else v3(), 60, true, nil)
 			if not a then sale = true break end
 			vel = vel:Lerp(a - v3(0, 1.6), 1 - math.exp(-6 / 30))
