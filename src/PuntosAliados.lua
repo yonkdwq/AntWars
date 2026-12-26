@@ -47,7 +47,7 @@ local function actualizar()
 		local raiz = m:FindFirstChild("HumanoidRootPart")
 		local hum = m:FindFirstChildOfClass("Humanoid")
 		if not raiz or not hum or hum.Health <= 0 then continue end
-		if (Lighting:GetAttribute("Velo") or 0) > 0.5 then continue end -- en plena tormenta de arena no se ve nada
+		if (Lighting:GetAttribute("Velo") or 0) > Config.EVENTOS.arena.sinMarcas then continue end -- en la tormenta de arena no hay marcas
 		if (raiz.Position - camara).Magnitude < (if marcas[raiz] then DESAPARECE else APARECE) then continue end
 		local gui = marcas[raiz]
 		if not gui or not gui.Parent then gui = crearPunto(raiz) end

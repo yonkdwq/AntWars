@@ -268,7 +268,7 @@ elseif QUE == "arena" then
 	poner(gente[1], en(0, 0, -34)) avanzar(0.4)
 	ver(Ev.vista(u) == 1, "en la cueva sí")
 	ver(math.abs(va(1)) < 0.01, "en la cueva no frena", u.hum.WalkSpeed, paso)
-	poner(gente[1], en(0, 0)) avanzar(15)
+	poner(gente[1], en(0, 0)) avanzar(E.arena.densa + E.arena.sale + 1)
 	ver(Ev.vista(u) == 1, "y se acaba")
 	ver(math.abs(va(1)) < 0.01, "y vuelves a tu paso", u.hum.WalkSpeed, paso)
 	hasta(E.inicio + 2 * E.cada + 2) ver(dicho("¡Tormenta de arena!") == 3, "tres veces", dicho("¡Tormenta de arena!"))

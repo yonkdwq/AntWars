@@ -416,7 +416,7 @@ local function buscarObjetivo()
 	end
 	marcada = if modelo and modelo:FindFirstChild("Rival") then modelo else nil
 	marcaEnemigo.Adornee = if marcada then nil else modelo
-	marcaEnemigo.Enabled = modelo ~= nil and not marcada
+	marcaEnemigo.Enabled = modelo ~= nil and not marcada and (game.Lighting:GetAttribute("Velo") or 0) <= Config.EVENTOS.arena.sinMarcas
 	if objetivo then ultimoEnemigo = os.clock() end
 end
 
@@ -887,7 +887,7 @@ end)
 
 RunService.Stepped:Connect(function(_, dt)
 	local camara = workspace.CurrentCamera.CFrame.Position
-	local velo, yoLugar = game.Lighting:GetAttribute("Velo") or 0, workspace.CurrentCamera.Focus.Position
+	local sinMarcas = (game.Lighting:GetAttribute("Velo") or 0) > Config.EVENTOS.arena.sinMarcas
 	for m, d in cuerpos do
 		if d.reina then
 			if d.raiz.Parent and (d.raiz.Position - camara).Magnitude < 180 then moverReina(m, d, camara) end
@@ -1020,16 +1020,16 @@ RunService.Stepped:Connect(function(_, dt)
 			end
 		end
 		if d.vidaGui then d.vidaGui.Enabled = d.hum.Health > 0 and (not m:GetAttribute("Escondida") or m:GetAttribute("Colonia") == yo:GetAttribute("Colonia")) end
-		-- en plena tormenta de arena las marcas de quien ya no se ve tampoco se ven
-		if d.vidaGui and velo > 0.5 and (d.raiz.Position - yoLugar).Magnitude > 22 then d.vidaGui.Enabled = false end
+		-- en la tormenta de arena nadie trae barra, nombre ni contorno: hay que reconocerse de cerca
+		if d.vidaGui and sinMarcas then d.vidaGui.Enabled = false end
 		if d.nombreGui then d.nombreGui.Enabled = d.vidaGui.Enabled and (not d.rival or d.deCerca == true) end
 		if d.contorno then
 			-- escondida en el pasto o invisible no se delata, salvo que ya la tengas al alcance
-			d.contorno.Enabled = m == marcada or (d.vidaGui.Enabled and (d.raiz.Position - camara).Magnitude < 180)
 			local golpeada = os.clock() - (destellos[m] or 0) < 0.1
+			d.contorno.Enabled = if sinMarcas then golpeada else m == marcada or (d.vidaGui.Enabled and (d.raiz.Position - camara).Magnitude < 180) -- el destello blanco del golpe sí se queda
 			d.contorno.FillColor = if golpeada then Color3.new(1, 1, 1) else Config.MARCAS.rival
 			d.contorno.FillTransparency = if golpeada then 0.4 elseif m == marcada then 0.88 else 1
-			d.contorno.OutlineTransparency = if m == marcada then 0.1 else 0.5 -- tenue; se aviva solo la que ya tienes al alcance
+			d.contorno.OutlineTransparency = if sinMarcas then 1 elseif m == marcada then 0.1 else 0.5 -- tenue; se aviva solo la que ya tienes al alcance
 		end
 		if d.vida and d.hum.MaxHealth > 0 then d.vida.Size = UDim2.fromScale(math.clamp(d.hum.Health / d.hum.MaxHealth, 0, 1), 1) end
 	end
