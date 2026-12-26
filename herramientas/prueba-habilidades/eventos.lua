@@ -257,12 +257,20 @@ elseif QUE == "arena" then
 	local u for _, x in todas do if x.jugador then u = x end end
 	poner(gente[1], en(0, 0)) poner(gente[2], en(5, 0))
 	for _, x in todas do if x.jugador == gente[1] then u = x end end
+	local paso = u.f.velocidad * (u.paso or 1)
+	local function va(x) return u.hum.WalkSpeed / paso - x end
 	avanzar(E.arena.entra + 1)
 	ver(Ev.vista(u) < 0.4, "los bots casi no ven", Ev.vista(u))
-	poner(gente[1], en(0, 0, -34))
+	ver(math.abs(va(1 - E.arena.freno)) < 0.01, "afuera el viento frena", u.hum.WalkSpeed, paso)
+	local bots, frenados = 0, 0
+	for _, x in todas do if x.tipo == "bot" and x.raiz.Parent and x.raiz.Position.Y > -8 then bots += 1 if x.viento == E.arena.freno then frenados += 1 end end end
+	ver(bots == frenados, "a los bots también", bots, frenados)
+	poner(gente[1], en(0, 0, -34)) avanzar(0.4)
 	ver(Ev.vista(u) == 1, "en la cueva sí")
+	ver(math.abs(va(1)) < 0.01, "en la cueva no frena", u.hum.WalkSpeed, paso)
 	poner(gente[1], en(0, 0)) avanzar(15)
 	ver(Ev.vista(u) == 1, "y se acaba")
+	ver(math.abs(va(1)) < 0.01, "y vuelves a tu paso", u.hum.WalkSpeed, paso)
 	hasta(E.inicio + 2 * E.cada + 2) ver(dicho("¡Tormenta de arena!") == 3, "tres veces", dicho("¡Tormenta de arena!"))
 end
 -- la siguiente partida empieza limpia

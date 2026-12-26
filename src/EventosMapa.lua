@@ -315,10 +315,19 @@ function Eventos.migajaPara(u)
 	return mejor and mejor.pos
 end
 
----------------------------------------------------------------- arena: lo que se ve lo hace EventoCliente. Aquí, que los bots tampoco vean
-function Eventos.vista(u)
-	if QUE ~= "arena" or va == 0 or u.raiz.Position.Y < -8 then return 1 end
-	return 1 - (1 - D.bots) * Config.tormenta(os.clock() - empezo)
+---------------------------------------------------------------- arena: lo que se ve lo hace EventoCliente. Aquí, que los bots tampoco vean y que el viento frene
+local function tormentaEn(u) return if QUE ~= "arena" or va == 0 or u.raiz.Position.Y < -8 then 0 else Config.tormenta(os.clock() - empezo) end -- en nidos y cuevas no entra
+function Eventos.vista(u) return 1 - (1 - E.arena.bots) * tormentaEn(u) end
+-- a personas y bots, poco a poco conforme llega y se va
+local function soplar()
+	for _, u in P.unidades do
+		if not u.forma or u.reina or u.lab ~= "partida" or not u.raiz.Parent then continue end
+		local k = math.round(D.freno * tormentaEn(u) * 50) / 50
+		if k ~= (u.viento or 0) then
+			u.viento = k
+			P.Lab.paso(u)
+		end
+	end
 end
 
 ---------------------------------------------------------------- lo que llama el servidor
@@ -366,6 +375,6 @@ end
 -- cinco veces por segundo
 function Eventos.pensar()
 	if va == 0 then return end
-	if QUE == "rio" then alAgua() elseif QUE == "migajas" then recoger() end
+	if QUE == "rio" then alAgua() elseif QUE == "migajas" then recoger() elseif QUE == "arena" then soplar() end
 end
 return Eventos

@@ -202,7 +202,7 @@ function A.presa(u) return valor(u, "paralizada") or valor(u, "aturdida") or val
 local function aplicarPaso(u)
 	if not u.raiz.Parent then return end
 	if u.reina then return end
-	local v = u.f.velocidad * (u.paso or 1) * (1 + math.max(valor(u, "rapida") or 0, valor(u, "cazando") or 0)) * (1 - math.min(0.9, valor(u, "lenta") or 0)) * (1 - (valor(u, "pesada") or 0)) * (if u.mojada then 0.8 else 1)
+	local v = u.f.velocidad * (u.paso or 1) * (1 + math.max(valor(u, "rapida") or 0, valor(u, "cazando") or 0)) * (1 - math.min(0.9, valor(u, "lenta") or 0)) * (1 - (valor(u, "pesada") or 0)) * (if u.mojada then 0.8 else 1) * (1 - (u.viento or 0))
 	v = valor(u, "rodando") or v
 	if A.presa(u) or valor(u, "plantada") then v = 0 end
 	u.hum.WalkSpeed = v
