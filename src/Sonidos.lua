@@ -108,12 +108,37 @@ local CANCIONES = { 9043371780, 9042816010 } -- "Race to the Artifact (Perc)" y 
 local VOLUMEN_MUSICA = 0.26 -- de fondo: por debajo de mordidas y pasos
 local MENU = 9046485523 -- "Preparing the Burrow" (APM): suena mientras eliges colonia. 0 = sin canción
 local VOLUMEN_MENU = 0.32
+-- últimos minutos (Config.REINA_FINAL.segundos): la misma canción sube de a poco. De normal a lo más intenso
+local FINAL = {
+	tarda = 25, -- segundos que tarda en subir
+	guarda = 0.25, ultimo = 60, -- parte de la subida que se guarda para el último tramo, y segundos que dura ese tramo
+	volumen = 1.6, rapidez = 1.12, -- veces
+	graves = 6, agudos = 3, aprieta = 5, -- decibeles de más, y qué tan parejo y macizo pega el tambor (1 = nada)
+}
 local musica, cual = nil, 0
-local function musicalizar(k)
+local fuerza, ecualiza, comprime = 0, nil, nil
+local function intensidad(dt)
+	local RS = game.ReplicatedStorage
+	local queda, desde = RS:GetAttribute("Tiempo"), require(RS.Config).REINA_FINAL.segundos
+	if RS:GetAttribute("Fase") == "fin" then return end -- se va apagando tal como iba
+	local meta = 0
+	if queda and queda <= desde then meta = 1 - FINAL.guarda * math.clamp(queda / FINAL.ultimo, 0, 1) end
+	fuerza = if meta == 0 then 0 else math.min(meta, fuerza + dt / FINAL.tarda)
+	musica.PlaybackSpeed = 1 + (FINAL.rapidez - 1) * fuerza
+	ecualiza.LowGain, ecualiza.HighGain = FINAL.graves * fuerza, FINAL.agudos * fuerza
+	comprime.Ratio = 1 + (FINAL.aprieta - 1) * fuerza
+	ecualiza.Enabled, comprime.Enabled = fuerza > 0, fuerza > 0
+end
+local function musicalizar(k, dt)
 	if not musica then
 		musica = Instance.new("Sound")
 		musica.Name, musica.Volume = "Musica", 0
 		musica.Parent = SoundService
+		ecualiza, comprime = Instance.new("EqualizerSoundEffect"), Instance.new("CompressorSoundEffect")
+		ecualiza.LowGain, ecualiza.MidGain, ecualiza.HighGain, ecualiza.Priority = 0, 0, 0, 1
+		comprime.Threshold, comprime.Attack, comprime.Release, comprime.GainMakeup, comprime.Ratio = -24, 0.02, 0.15, 0, 1
+		ecualiza.Enabled, comprime.Enabled = false, false
+		ecualiza.Parent, comprime.Parent = musica, musica
 		local function otra()
 			cual = cual % #CANCIONES + 1
 			musica.SoundId = "rbxassetid://" .. CANCIONES[cual]
@@ -123,7 +148,8 @@ local function musicalizar(k)
 		musica.Ended:Connect(otra)
 		otra()
 	end
-	local meta = if game.ReplicatedStorage:GetAttribute("Fase") == "fin" then 0 else VOLUMEN_MUSICA * GENERAL
+	intensidad(dt)
+	local meta = if game.ReplicatedStorage:GetAttribute("Fase") == "fin" then 0 else VOLUMEN_MUSICA * GENERAL * (1 + (FINAL.volumen - 1) * fuerza)
 	musica.Volume += (meta - musica.Volume) * k
 end
 
@@ -152,7 +178,7 @@ function Sonidos.ambiente(dt, altura, rapidez, escala)
 		if require(game.ReplicatedStorage.Config).EVENTO == "arena" then silbido = continuo("Silbido", 9118747524) end -- el mismo viento, más agudo, encima del grave
 	end
 	local k = 1 - math.exp(-dt * 2.5)
-	musicalizar(k)
+	musicalizar(k, dt)
 	local afuera = math.clamp((altura + 14) / 12, 0, 1)
 	selva.Volume += ((0.05 + 0.5 * afuera) * GENERAL - selva.Volume) * k
 	-- tormenta de arena ("Viento") y crecida del río ("Rugido"), de 0 a 1: los pone EventoCliente. El mismo viento, fuerte y por ráfagas
