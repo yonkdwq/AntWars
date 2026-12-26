@@ -63,7 +63,7 @@ Config.EVENTOS = {
 		nado = 0.5, jala = 5, gana = 9 }, -- parte de tu paso al nadar, studs/s de la corriente pegada a tu orilla, y cuánto más rápido que tú va lejos de ella
 	termitas = { veces = 3, dura = 45, cadaUna = 2, tope = 12, alerta = 9, seAleja = 15, -- por oleadas: segundos que salen en cada una, una cada tantos segundos, cuántas a la vez, a cuántos studs atacan y cuánto se salen de su camino
 		junta = 6, luego = 0.1 }, -- ADN que cada persona puede sacarles por partida, y lo que da cada una después
-	arena = { veces = 3, entra = 4.5, densa = 10, sale = 4.5, ve = 22, bots = 0.25, freno = 0.4, sinMarcas = 0.15 }, -- segundos, studs que alcanzas a ver más allá de tu hormiga, parte de su vista que les queda a los bots, velocidad que pierde quien anda afuera, y desde qué tan densa se apagan los colores de equipo
+	arena = { veces = 3, entra = 8, densa = 17, sale = 5, ve = 22, bots = 0.25, freno = 0.4, sinMarcas = 0.15 }, -- segundos, studs que alcanzas a ver más allá de tu hormiga, parte de su vista que les queda a los bots, velocidad que pierde quien anda afuera, y desde qué tan densa se apagan los colores de equipo
 	migajas = { veces = 3, porLado = 3, valor = 2, cae = 1.4, sombra = 5, bots = 10, dura = 90 }, -- segundos: lo que tarda en caer, cuánto antes se ve su sombra, cuándo empiezan a buscarlas los bots y cuándo se quitan
 }
 -- nadar en el río crecido: flotas, avanzas despacio y la corriente te lleva a la orilla de la colonia "c". Pegada a ella jala poquito;
