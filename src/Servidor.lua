@@ -122,16 +122,10 @@ local function merito(u, que, cuanto)
 	m.nombre, m.especie, m.colonia = if u.jugador then u.jugador.DisplayName else "Bot", u.especie.id, u.colonia
 	m[que] += cuanto
 end
--- la mejor en cada cosa. Una bot solo gana si ninguna persona hizo nada de eso
 local function premios()
 	local r = {}
-	for _, que in { "dano", "bajas", "defensa" } do
-		local mejor
-		for _, m in meritos do
-			if m[que] <= 0 then continue end
-			if not mejor or (mejor.bot and not m.bot) or (mejor.bot == m.bot and (m[que] > mejor[que] or (m[que] == mejor[que] and m.dano > mejor.dano))) then mejor = m end
-		end
-		if mejor then r[que] = { nombre = mejor.nombre, especie = mejor.especie, colonia = mejor.colonia, persona = mejor.persona, cuanto = math.max(1, math.round(mejor[que])) } end
+	for que, m in Config.repartirPremios(meritos) do
+		r[que] = { nombre = m.nombre, especie = m.especie, colonia = m.colonia, persona = m.persona, cuanto = math.max(1, math.round(m[que])) }
 	end
 	return game:GetService("HttpService"):JSONEncode(r)
 end

@@ -285,5 +285,31 @@ do
 	R.Elegir.OnServerEvent:Fire(otra, 1) avanzar(2)
 	ver(viva(otra) and otra:GetAttribute("ADN") < 1 and otra:GetAttribute("Forma") == 1, "vuelve a entrar sin ADN", otra:GetAttribute("ADN"), otra:GetAttribute("Forma"))
 end
+-- premios: uno por persona
+do
+	local function m(n, dano, bajas, defensa, bot) return { n = n, dano = dano, bajas = bajas, defensa = defensa, bot = bot == true } end
+	local function caso(t, lista, dano, bajas, defensa)
+		local r = Config.repartirPremios(lista)
+		local function n(q) return if r[q] then r[q].n else "-" end
+		ver(n("dano") == dano and n("bajas") == bajas and n("defensa") == defensa, "premios: " .. t, n("dano"), n("bajas"), n("defensa"))
+	end
+	caso("cada quien ganó uno", { m("a", 900, 1, 5), m("b", 800, 6, 9), m("c", 100, 2, 300) }, "a", "b", "c")
+	caso("quien gana dos se queda con el que mejor hizo", { m("a", 1000, 9, 10), m("b", 900, 3, 20), m("c", 100, 1, 200) }, "b", "a", "c")
+	caso("quien gana los tres deja dos", { m("a", 1000, 4, 900), m("b", 900, 3, 100), m("c", 500, 2, 50) }, "b", "c", "a")
+	caso("dos personas, sin bots", { m("a", 1000, 5, 60), m("b", 700, 1, 50) }, "b", "a", "-")
+	caso("dos personas y bots: el tercero es de una bot", { m("a", 1000, 5, 60), m("b", 700, 1, 50), m("x", 5000, 9, 80, true), m("y", 10, 1, 90, true) }, "x", "a", "b")
+	caso("primero las personas, aunque la bot lo haga mejor", { m("a", 1000, 0, 0), m("b", 10, 0, 0), m("x", 5000, 9, 80, true) }, "a", "x", "-")
+	caso("si es la única que lo hizo, se queda con ese", { m("a", 1000, 1, 0), m("b", 900, 0, 0) }, "b", "a", "-")
+	caso("una persona sola", { m("a", 1000, 3, 0) , m("x", 500, 3, 40, true), m("y", 90, 1, 0, true) }, "a", "y", "x")
+	caso("nadie hizo nada", { m("a", 0, 0, 0) }, "-", "-", "-")
+	for _ = 1, 500 do -- al azar: nadie repite, nadie gana lo que no hizo y no queda vacío un premio que alguien sin premio sí hizo
+		local lista, bien = {}, true
+		for k = 1, math.random(1, 10) do lista[k] = m(k, math.random(0, 5) * 100, math.random(0, 4), math.random(0, 3) * 50, math.random() < 0.4) end
+		local r, visto = Config.repartirPremios(lista), {}
+		for q, x in r do if visto[x] or x[q] <= 0 then bien = false end visto[x] = true end
+		for _, q in { "dano", "bajas", "defensa" } do if not r[q] then for _, x in lista do if not visto[x] and x[q] > 0 then bien = false end end end end
+		if not bien then ver(false, "premios al azar") break end
+	end
+end
 for _, e in ipairs(errores) do if not e:find("sin hormiga", 1, true) and not e:find("de mentiras", 1, true) then bad += 1 end print(errores[e], e:sub(1, 260)) end
 print("bien", ok, "mal", bad)

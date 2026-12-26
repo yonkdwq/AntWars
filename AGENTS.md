@@ -33,7 +33,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `MuerteHormiga.lua` | LocalScript, StarterPlayerScripts | Patas recogidas, sonido y desvanecimiento al morir. También calla los sonidos de fábrica de Roblox |
 | `Equipo.lua` | LocalScript, StarterPlayerScripts | Pantalla para elegir colonia al entrar. Sin elegir no apareces |
 | `Renacer.lua` | LocalScript, StarterPlayerScripts | Pantalla al morir: quién te mató, y en dos pasos la especie y la casta con que renaces |
-| `Final.lua` | LocalScript, StarterPlayerScripts | Al terminar: resultado, premios (más daño, más kills, mejor defensa de la reina) con las hormigas en 3D, y tarjetas para la siguiente. Los premios los cuenta `Servidor` (`merito`) y viajan en el atributo `Premios` |
+| `Final.lua` | LocalScript, StarterPlayerScripts | Al terminar: resultado, premios (más daño, más kills, mejor defensa de la reina) con las hormigas en 3D, y tarjetas para la siguiente. Los premios los cuenta `Servidor` (`merito`), los reparte `Config.repartirPremios` (uno por persona) y viajan en el atributo `Premios` |
 | `CineReina.lua` | ModuleScript, ReplicatedStorage | Cinemática de la reina que muere, antes de los premios. La llama `Final`; los tiempos están en `Config.CINE_REINA` |
 | `AnimacionesReina.lua` | ModuleScript, ReplicatedStorage | Poses de la reina (de Codex): `Cuerpos` la monta con 13 motores `Reina_*` y `Cliente` la mueve |
 | `PuntosAliados.lua` | LocalScript, StarterPlayerScripts | Punto azul (`Config.MARCAS.aliada`) sobre cada aliada; se ve tras las paredes |

@@ -559,4 +559,39 @@ function Config.cuesta(raiz, dir, escala, velocidad, filtro)
 	local altura = raiz.Position.Y - t.Position.Y - 1.6 * escala -- corrige poco a poco si flota o se hunde
 	return Vector3.new(v.X, -(t.Normal.X * v.X + t.Normal.Z * v.Z) / t.Normal.Y - altura * 8, v.Z)
 end
+
+-- premios del final: { dano, bajas, defensa } = a quién le toca. Una persona (o una bot) se lleva solo uno.
+-- Quien va primero en varios se queda con el que mejor hizo, donde más veces le gana a quien le sigue, y los otros pasan a la siguiente.
+-- Las bots solo ganan lo que ninguna persona sin premio hizo
+function Config.repartirPremios(meritos)
+	local r, tiene, faltan = {}, {}, { "dano", "bajas", "defensa" }
+	-- la mejor sin premio, sin contar a "menos". bots: si no hay ninguna persona, la mejor bot
+	local function mejor(que, menos, bots)
+		local a
+		for _, m in meritos do
+			if m[que] <= 0 or tiene[m] or m == menos or (m.bot and not bots) then continue end
+			if not a or (a.bot and not m.bot) or (a.bot == m.bot and (m[que] > a[que] or (m[que] == a[que] and m.dano > a.dano))) then a = m end
+		end
+		return a
+	end
+	local function ventaja(m, que, bots)
+		local otra = mejor(que, m, bots)
+		return if otra then m[que] / otra[que] else math.huge
+	end
+	repeat
+		local elige = {} -- [quién] = lo que mejor hizo de lo que va ganando
+		for _, que in faltan do
+			local m = mejor(que, nil, true)
+			if not m then continue end
+			local q = { que = que, a = ventaja(m, que, false), b = ventaja(m, que, true) }
+			local antes = elige[m]
+			if not antes or q.a > antes.a or (q.a == antes.a and q.b > antes.b) then elige[m] = q end
+		end
+		for m, q in elige do
+			r[q.que], tiene[m] = m, true
+			table.remove(faltan, table.find(faltan, q.que))
+		end
+	until next(elige) == nil
+	return r
+end
 return Config
