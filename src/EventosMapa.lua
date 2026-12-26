@@ -1,5 +1,5 @@
 -- ModuleScript en ServerScriptService. El evento de cada mapa: cuándo avisa, cuándo empieza y qué hace.
--- Config.EVENTO dice cuál le toca al mapa: "rio" (crece y se queda), "termitas" (marchan sin parar), "arena" (tormenta) o "migajas".
+-- Config.EVENTO dice cuál le toca al mapa: "rio" (crece y se queda), "termitas" (marchan por oleadas), "arena" (tormenta) o "migajas".
 -- Los números están en Config.EVENTOS. Lo que se ve lo dibuja EventoCliente.lua con los atributos EventoEn (segundos que faltan) y EventoDesde.
 local RS = game:GetService("ReplicatedStorage")
 local Config = require(RS.Config)
@@ -16,6 +16,7 @@ local AVISOS = {
 }
 local P -- lo que presta el servidor
 local va, avisado, empezo = 0, 0, 0 -- cuántos van, cuántos se han avisado y cuándo empezó el último
+local encima = false -- desde el aviso hasta que se acaba: los bots cambian de camino
 local rng = Random.new()
 
 local function aUV(p) return (p.X + p.Z) / R2 / B, (p.X - p.Z) / R2 / B end
@@ -89,16 +90,19 @@ function Eventos.cuidar(p, meta)
 	return deUV(a, math.clamp(b, centro - 1, centro + 1), meta.Y)
 end
 
----------------------------------------------------------------- termitas: del termitero al tronco y de ahí a su hoyo, sin parar
+---------------------------------------------------------------- termitas: del termitero al tronco y de ahí a su hoyo, por oleadas
 local marchan, cuenta, cobrado = {}, 0, setmetatable({}, { __mode = "k" })
 local ultimaTermita = 0
-local function soltarTermita()
-	if os.clock() - ultimaTermita < D.cadaUna - 0.2 then return end
+local function quedan()
 	local n = 0
 	for u in marchan do
 		if u.muerta or not u.raiz.Parent then marchan[u] = nil else n += 1 end
 	end
-	if n >= D.tope then return end
+	return n > 0 and n
+end
+local function soltarTermita()
+	if os.clock() - ultimaTermita < D.cadaUna - 0.2 then return end
+	if (quedan() or 0) >= D.tope then return end
 	ultimaTermita = os.clock()
 	cuenta += 1
 	local clase = if cuenta % 3 == 0 then "termitaMarchaSoldado" else "termitaMarcha"
@@ -161,7 +165,7 @@ function Eventos.marchar(u)
 	if ahora - u.desde > 20 then quitar(u) return end -- se atoró: otra sale en su lugar
 	u.hum:MoveTo(meta)
 end
--- salen sin parar: a partir de cierto ADN por persona cada una da una pizca, para que no sean una mina
+-- son muchas: a partir de cierto ADN por persona cada una da una pizca, para que no sean una mina
 function Eventos.cobrar(jugador, valor)
 	local lleva = cobrado[jugador] or 0
 	local da = if lleva + valor <= E.termitas.junta then valor else E.termitas.luego
@@ -269,9 +273,9 @@ end
 ---------------------------------------------------------------- lo que llama el servidor
 function Eventos.iniciar(p) P = p end
 -- lo que pesa un camino para los bots: con el evento encima, "enEvento"
-function Eventos.peso(paso) return if avisado > 0 and paso.enEvento then paso.enEvento else paso.peso end
+function Eventos.peso(paso) return if encima and paso.enEvento then paso.enEvento else paso.peso end
 function Eventos.limpiar()
-	va, avisado, cuenta = 0, 0, 0
+	va, avisado, cuenta, encima = 0, 0, 0, false
 	table.clear(marchan)
 	table.clear(cobrado)
 	table.clear(migajas)
@@ -287,17 +291,23 @@ function Eventos.segundo(pasado)
 	if falta and falta > E.aviso then falta = nil end
 	RS:SetAttribute("EventoEn", falta)
 	if falta and avisado <= n then
-		avisado = n + 1
+		avisado, encima = n + 1, true
 		P.Aviso:FireAllClients(AVISOS[QUE][1], AVISOS[QUE][3])
 		P.rerutar()
 	end
 	if n > va then
-		va, avisado, empezo = n, math.max(avisado, n), os.clock()
+		va, avisado, empezo, encima = n, math.max(avisado, n), os.clock(), true
 		RS:SetAttribute("EventoDesde", workspace:GetServerTimeNow())
 		P.Aviso:FireAllClients(AVISOS[QUE][2], AVISOS[QUE][3])
 		if QUE == "migajas" then soltarMigajas() end
 	end
-	if QUE == "termitas" and va > 0 then soltarTermita() end
+	if QUE == "termitas" and va > 0 then
+		if os.clock() - empezo < D.dura then soltarTermita()
+		elseif encima and avisado == va and not quedan() then -- se fue la última: los bots regresan a sus caminos
+			encima = false
+			P.rerutar()
+		end
+	end
 end
 -- cinco veces por segundo
 function Eventos.pensar()

@@ -60,7 +60,7 @@ end
 Config.EVENTOS = {
 	inicio = 450, cada = 150, aviso = 20, -- segundos de partida en que empieza, cada cuánto se repite y con cuánta anticipación se avisa
 	rio = { veces = 1, sube = 12, hondo = 2.5 }, -- segundos que tarda en crecer y studs de agua que ya te arrastran
-	termitas = { veces = 1, cadaUna = 2, tope = 12, alerta = 9, seAleja = 15, -- una cada tantos segundos, cuántas a la vez, a cuántos studs atacan y cuánto se salen de su camino
+	termitas = { veces = 3, dura = 45, cadaUna = 2, tope = 12, alerta = 9, seAleja = 15, -- por oleadas: segundos que salen en cada una, una cada tantos segundos, cuántas a la vez, a cuántos studs atacan y cuánto se salen de su camino
 		junta = 6, luego = 0.1 }, -- ADN que cada persona puede sacarles por partida, y lo que da cada una después
 	arena = { veces = 3, entra = 4.5, densa = 6, sale = 4.5, bots = 0.35 }, -- segundos, y parte de su vista que les queda a los bots
 	migajas = { veces = 3, porLado = 3, valor = 2, cae = 1.4, bots = 10, dura = 90 }, -- segundos: lo que tarda en caer, cuándo empiezan a buscarlas los bots y cuándo se quitan

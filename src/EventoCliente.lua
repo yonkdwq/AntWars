@@ -104,7 +104,7 @@ if QUE == "arena" then
 	local A, AVISO = Config.EVENTOS.arena, Config.EVENTOS.aviso
 	local DURA = A.entra + A.densa + A.sale
 	local CLARO, MEDIO, OSCURO = Color3.fromRGB(226, 188, 134), Color3.fromRGB(205, 162, 108), Color3.fromRGB(178, 134, 88)
-	local frente, caja, cortinas, aire, azar = nil, nil, nil, nil, Random.new(7)
+	local frente, caja, cortinas, aire, bruma, azar = nil, nil, nil, nil, nil, Random.new(7)
 	local function armar()
 		frente, caja, cortinas = {}, {}, {}
 		for capa = 1, 3 do
@@ -128,6 +128,7 @@ if QUE == "arena" then
 			end
 		end
 		aire = pieza(carpeta, "Aire", Vector3.new(60, 26, 60), CLARO, 1)
+		bruma = pieza(carpeta, "Bruma", Vector3.new(80, 26, 20), CLARO, 1)
 		local viento = en(0.35, -1, 0).Unit
 		local grano = Instance.new("ParticleEmitter")
 		grano.Name, grano.Texture = "Grano", "rbxasset://textures/particles/sparkles_main.dds"
@@ -143,11 +144,11 @@ if QUE == "arena" then
 		humo.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.4, 0.72), NumberSequenceKeypoint.new(1, 1) })
 		humo.Rate, humo.Lifetime, humo.Rotation = 10, NumberRange.new(1, 1.5), NumberRange.new(0, 360)
 		humo.Speed, humo.Acceleration, humo.Enabled = NumberRange.new(0), viento * 60, false
-		humo.Parent = aire
+		humo.Parent = bruma
 	end
 	local function quitar()
 		carpeta:ClearAllChildren()
-		frente, caja, cortinas, aire = nil, nil, nil, nil
+		frente, caja, cortinas, aire, bruma = nil, nil, nil, nil, nil
 	end
 	local anterior, vista = nil, 0
 	RunService:BindToRenderStep("TormentaDeArena", Enum.RenderPriority.Camera.Value + 1, function()
@@ -195,8 +196,11 @@ if QUE == "arena" then
 		end
 		table.insert(partes, aire)
 		table.insert(cf, CFrame.new(ojo + camara.CFrame.LookVector * 22))
+		-- el humo va detrás de tu hormiga, nunca entre ella y la cámara
+		table.insert(partes, bruma)
+		table.insert(cf, camara.CFrame * CFrame.new(0, 0, -(camara.Focus.Position - ojo).Magnitude - 32))
 		workspace:BulkMoveTo(partes, cf, Enum.BulkMoveMode.FireCFrameChanged)
-		aire.Grano.Enabled, aire.Humo.Enabled = velo > 0.15, velo > 0.3
+		aire.Grano.Enabled, bruma.Humo.Enabled = velo > 0.15, velo > 0.3
 	end)
 end
 

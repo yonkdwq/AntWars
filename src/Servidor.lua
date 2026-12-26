@@ -677,6 +677,7 @@ end
 local function rerutar()
 	for _, u in unidades do
 		if u.tipo ~= "bot" or u.muerta or not u.raiz.Parent or not (u.punto <= 4 or Config.EVENTO == "rio") then continue end
+		if u.hondo and u.raiz.Position.Y < -3 and (u.raiz.Position * Vector3.new(1, 0, 1)).Magnitude < 112 then continue end -- ya va por la cueva: que la termine
 		local n, falta, primero = u.punto, #u.ruta - u.punto, u.ruta[1]
 		u.ruta, u.hondo = elegirRuta(u.colonia)
 		u.ruta[1], u.mejorD, u.progreso = primero, nil, os.clock()

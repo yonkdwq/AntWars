@@ -1021,7 +1021,7 @@ RunService.Stepped:Connect(function(_, dt)
 		end
 		if d.vidaGui then d.vidaGui.Enabled = d.hum.Health > 0 and (not m:GetAttribute("Escondida") or m:GetAttribute("Colonia") == yo:GetAttribute("Colonia")) end
 		-- en plena tormenta de arena las marcas de quien ya no se ve tampoco se ven
-		if d.vidaGui and velo > 0.5 and (d.raiz.Position - yoLugar).Magnitude > 30 then d.vidaGui.Enabled = false end
+		if d.vidaGui and velo > 0.5 and (d.raiz.Position - yoLugar).Magnitude > 22 then d.vidaGui.Enabled = false end
 		if d.nombreGui then d.nombreGui.Enabled = d.vidaGui.Enabled and (not d.rival or d.deCerca == true) end
 		if d.contorno then
 			-- escondida en el pasto o invisible no se delata, salvo que ya la tengas al alcance

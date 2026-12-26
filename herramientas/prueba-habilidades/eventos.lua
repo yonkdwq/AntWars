@@ -124,7 +124,10 @@ if QUE == "rio" then
 		local p = j.Character.HumanoidRootPart.Position
 		local u, w = aUV(p)
 		if Config.RIO_CRECE.enAgua(u, w) or (u < cauce(w)) ~= (n == 1) or math.abs(w - v) > 9 then mal += 1 print("  ", n, v, u, w) end
-		if j.Character.Humanoid.Health < h then mal += 1 end
+		-- si un bot o un bicho anda junto, la mordida es suya y no del río
+		local solo = true
+		for _, x in todas do if x.jugador ~= j and x.raiz.Parent and (x.raiz.Position - p).Magnitude < 25 then solo = false end end
+		if solo and j.Character.Humanoid.Health < h then mal += 1 end
 	end end
 	ver(mal == 0, "te regresa a tu orilla", mal)
 	poner(gente[1], en(5.6, 14.6, 9)) avanzar(1)
@@ -157,20 +160,36 @@ elseif QUE == "termitas" then
 	local hoyo = Config.MARCHA[#Config.MARCHA]
 	hoyo = Config.punto(1, hoyo[1], hoyo[2], 0)
 	table.clear(porCueva)
+	local ultima = 0
 	avanzar(120, function()
 		local n = 0
 		for _, u in todas do if u.marcha then
 			n += 1
-			if not vistas[u] then vistas[u] = true sale += 1 end
+			if not vistas[u] then vistas[u] = true sale += 1 ultima = T.now end
 			if ((u.raiz.Position - hoyo) * PL).Magnitude < 8 and vistas[u] == true then vistas[u] = 1 fin += 1 end
 			if math.abs((aUV(u.raiz.Position))) > 9 then vistas.lejos = u end
 		end end
 		mas = math.max(mas, n)
 	end)
-	ver(sale > 25 and mas <= D.tope and mas >= 5, "salen sin parar y con tope", sale, mas)
-	ver(fin > 15, "llegan al hoyo", fin)
+	ver(sale >= 15 and sale <= D.dura / D.cadaUna + 1 and mas <= D.tope and mas >= 5, "salen por oleada y con tope", sale, mas)
+	ver(T.now - ultima > 60, "dejan de salir", T.now - ultima)
+	local quedan = 0 for _, u in todas do if u.marcha then quedan += 1 end end
+	ver(quedan == 0, "se vacía el camino entre oleadas", quedan)
+	ver(fin > 10, "llegan al hoyo", fin)
 	ver(not vistas.lejos, "no se van de su camino")
-	local bots, cueva = 0, 0
+	local function cuantos() local b, c = 0, 0 for _, u in todas do if u.tipo == "bot" and not u.muerta then b += 1 if u.hondo then c += 1 end end end return b, c end
+	hasta(E.inicio + E.cada - E.aviso - 2)
+	local bots, cueva = cuantos()
+	print(("   entre oleadas, por la cueva %d de %d"):format(cueva, bots))
+	ver(cueva < bots * 0.5, "entre oleadas regresan a sus caminos", cueva, bots)
+	for vuelta = 2, 3 do
+		hasta(E.inicio + (vuelta - 1) * E.cada - 4) ver(RS:GetAttribute("EventoEn") ~= nil, "avisa la vuelta", vuelta)
+		avanzar(35)
+		local n = 0 for _, u in todas do if u.marcha then n += 1 end end
+		ver(n > 0, "vuelven a salir", vuelta, n)
+	end
+	ver(dicho("¡Salen las termitas!") == 3, "tres oleadas", dicho("¡Salen las termitas!"))
+	bots, cueva = 0, 0
 	for _, u in todas do if u.tipo == "bot" then bots += 1 if u.hondo then cueva += 1 end end end
 	ver(cueva >= bots * 0.5, "la mayoría de los bots va por la cueva", cueva, bots)
 	local c = 0 for _ in porCueva do c += 1 end

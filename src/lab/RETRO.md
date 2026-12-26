@@ -272,7 +272,7 @@ Nuestro, tentativo: en el túnel de la araña la Major quita 1.4 por mordida y l
 Sin probar en Studio.
 
 ## Eventos de cada mapa (26 dic)
-Pedido por yona: partida de 15 min; eventos desde 7:30, unas 3 veces, con aviso de 20 s; migajas de 2 ADN; tormenta en la que no se vea nada unos segundos; termitas del evento un poco más duras y sin parar; que el río te regrese a tu orilla.
+Pedido por yona: partida de 15 min; eventos desde 7:30, unas 3 veces, con aviso de 20 s; migajas de 2 ADN; tormenta en la que no se vea nada unos segundos; termitas del evento un poco más duras y por oleadas (primero las pidió sin parar); que el río te regrese a tu orilla.
 
 Nuestro, tentativo (`Config.EVENTOS` y `Config.BICHOS`):
 
@@ -281,6 +281,6 @@ Nuestro, tentativo (`Config.EVENTOS` y `Config.BICHOS`):
 | Termita de siempre / soldado | 55 / 75 | 5 / 6 | 0.75 / 1 |
 | Termita de la marcha / soldado | 80 / 120 | 8 / 12 | 0.5 / 0.75 |
 
-- Marcha: una cada 2 s, 12 a la vez, atacan a 9 studs. Cada persona les saca hasta 6 ADN por partida; luego 0.1 por termita.
-- Río: tarda 12 s en subir. Tormenta: 4.5 s entra, 6 s tapada, 4.5 s se va; los bots ven 35 %.
+- Marcha: oleadas de 45 s a los 7:30, 10:00 y 12:30, una termita cada 2 s, 12 a la vez, atacan a 9 studs. Cada persona les saca hasta 6 ADN por partida; luego 0.1 por termita.
+- Río: tarda 12 s en subir. Tormenta: 4.5 s entra, 6 s tapada, 4.5 s se va; tu hormiga siempre se ve y lo demás se pierde unos 20 studs más allá de ella; los bots ven 35 %.
 - Migajas: 3 por lado, los bots esperan 10 s, se quitan a los 90 s.

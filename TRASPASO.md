@@ -18,10 +18,10 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 
 ## Sin probar
 
-- **Eventos de cada mapa y partida de 15 min (26 dic).** Pedido por yona. Empiezan a los 7:30, avisan 20 s antes; tormenta y migajas se repiten a los 10:00 y 12:30. Reglas en `EventosMapa.lua` (servidor), lo que se ve en `EventoCliente.lua`, números en `Config.EVENTOS`, y cada mapa dice el suyo con `EVENTO`. Probado fuera de Studio con `correr.py eventos <Mapa>` y caminando las rutas nuevas con las cuatro castas.
+- **Eventos de cada mapa y partida de 15 min (26 dic).** Pedido por yona. Empiezan a los 7:30, avisan 20 s antes; tormenta, migajas y termitas se repiten a los 10:00 y 12:30. Reglas en `EventosMapa.lua` (servidor), lo que se ve en `EventoCliente.lua`, números en `Config.EVENTOS`, y cada mapa dice el suyo con `EVENTO`. Probado fuera de Studio con `correr.py eventos <Mapa>` y caminando las rutas nuevas con las cuatro castas.
   - Río seco: el agua sube y se queda, regresa a tu orilla sin daño, puentes de 27 studs (eran 21), bots por los puentes y la cueva.
-  - Sabana: sin charca; las termitas marchan sin parar del termitero al tronco y se van por un hoyo detrás de la pared invisible (grupo de choque `Orilla`). Tope de 12 a la vez y de 6 ADN por persona; después dan 0.1.
-  - Desierto: tormenta de 15 s, 6 casi sin ver. No entra a nidos ni cuevas; desde adentro se ve en la boca.
+  - Sabana: sin charca; las termitas marchan por oleadas de 45 s (los bots usan la cueva mientras duran) del termitero al tronco y se van por un hoyo detrás de la pared invisible (grupo de choque `Orilla`). Tope de 12 a la vez y de 6 ADN por persona; después dan 0.1.
+  - Desierto: tormenta de 15 s, 6 casi sin ver nada, salvo tu hormiga, que siempre se ve clara (pedido por yona). No entra a nidos ni cuevas; desde adentro se ve en la boca.
   - Picnic: 6 migajas de 2 ADN. Pantano: cielo y niebla verde café.
   - Para no esperar: en Studio, en Play, ponle a ReplicatedStorage el atributo `AdelantarReloj` (número) con los segundos que quieras saltar.
   - Falta: celular real, FPS y varias personas.
