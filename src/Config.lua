@@ -84,12 +84,15 @@ function Config.nadar(raiz, c, escala, paso, quiere, t, ya, filtro)
 	-- debajo de un puente la orilla no tiene salida: por en medio del cauce te saca de lado y ya libre te lleva.
 	-- Hacia el centro del mapa; si ya ibas saliendo del lado de la presa, por ahí
 	local deLado = math.abs(v) - RIO.puente.v
-	local bajoPuente = math.abs(deLado) < RIO.puente.medio + 0.3 * escala + 0.4
+	local fuera = math.abs(deLado) - (RIO.puente.medio + 0.3 * escala + 0.4)
+	local bajoPuente = fuera < 0
 	if bajoPuente then
 		local sigue = Vector3.new(orilla.Z, 0, -orilla.X) -- a lo largo del río
 		if (sigue.X - sigue.Z) * v * (if deLado > 1.2 then -1 else 1) > 0 then sigue = -sigue end
 		vel = sigue * 20 + orilla * math.clamp((lejos - 7.6) * 6, -14, 14)
 		sube = math.min(sube, math.clamp((RIO.puente.techo - 1.6 * escala - p.Y) * 5, -14, 12) + 1.6) -- por abajo de los troncos
+	elseif fuera < 1.5 then -- recién salida del puente: que se aleje, o la corriente la vuelve a meter
+		vel += Vector3.new(1, 0, -1).Unit * math.sign(v) * math.sign(deLado) * 10
 	end
 	local trepa = lejos < 5 and not bajoPuente and Config.subida(raiz, orilla, escala, filtro) -- al llegar se sale sola
 	return Vector3.new(vel.X, if trepa then math.max(sube, trepa) else sube, vel.Z)
