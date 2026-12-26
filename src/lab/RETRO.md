@@ -1,0 +1,289 @@
+# Retro de las especies (zona de pruebas)
+
+Lo que dijo la persona dueña al probarlas. Lo de **Trece aprobadas** ya está programado en la zona de pruebas, y falta que lo pruebe en Studio. **Lo demás no está aprobado para programar:** primero se discute especie por especie. No se borra ninguna hormiga.
+
+## Reglas para todas (23 dic 2026)
+
+- Una sola habilidad por hormiga. Dos es demasiado; hay que simplificar. (El cómo se discute.)
+- Nada automático: que picar el botón no haga que la hormiga corra sola a hacer su habilidad.
+- Que se entienda qué hace con solo verla.
+- Que no aparezcan cosas de la nada (hojas, hormiguitas).
+- Cuidado con repetir "agarrar a alguien": ya hay muchas así.
+
+- La obrera no tiene habilidad. Cada casta cambia la misma habilidad.
+- Los aventones, moderados. Aventar a varias a la vez está roto.
+
+## Trece aprobadas (programadas el 23 dic 2026, por probar)
+
+"Pedido" es lo que dijo la persona dueña. "Tentativo" lo propuso Claude y se ajusta al probar.
+
+| Hormiga | Pedido | Tentativo |
+|---|---|---|
+| Fuego (Solenopsis) | Un piquete, recarga y vuelve a picar en cadena | Hasta 3 sobre la misma, recarga 4 s, ventana 6 s |
+| Explosiva (Colobopsis) | Explotar no siempre mata; más grande, más radio y más charco | Con 10 mordidas atinadas el abdomen se rehace, de casi nada a entero y de menos a más (24 dic, yona), y vuelve a explotar (yona, 23 dic; antes era una vez por vida); corre 20 % más mientras se infla. Mientras, quien la controla (y nadie más) ve en el piso hasta dónde va a llegar (24 dic, yona). Queda con 20 % de vida y lenta 2 s (antes 4 y 1.33; 23 dic yona lo subió a 2) |
+| Espinosa (Polyrhachis) | Rodar sin frenarse con hormigas (como Wrecking Ball). 23 dic: va bien, pero las vueltas se sentían artificiales; después, que siguen algo extrañas y que se imagine como una esfera | 4.5 s y siempre arranque gradual, 1.2 s para agarrar vuelo (24 dic, yona; antes 3 s y se escogía); chocar con un muro solo la para, sin castigo; gira lo que avanza y sobre su centro, se recarga en la curva y al pedirle ir para atrás frena hasta la mitad y da la vuelta cerrada |
+| Cabezona (Pheidole) | Si falla, se queda aturdida. 23 dic: no pegaba de frente y se quedaba corta | Avanza 7 por escala (antes 4) y mide de cuerpo a cuerpo (`A.topa`); al fallar queda parada a 90 grados con la cabeza en el piso, 1.5 s (`ATURDE`). Animación rehecha de corrido (se veía cortada): cabezazo, impacto o clavada, levanta |
+| Odontomachus | Saltito a donde miras; avienta a una; si falla recarga antes | Brinco de 34 / 38 / 42 studs en 0.7 s (antes 17 / 19 / 21; 23 dic yona lo pidió mucho más largo); recarga 9 s o 7 s (antes 6 y 4: 23 dic yona la pidió más lenta); daño extra contra muro en Supermajor |
+| Formica | Chorro recto, buen alcance, muerde flojo y poca vida | 54 studs (24 dic, yona lo sintió corto; antes 42 y 30); 24 dic, balance: 36, 48 o 62 cada 3.5 s (antes 24, 28 o 33 cada 5) y se frena menos al tirar (35 %, antes 70) |
+| Bala (Paraponera) | Cargar la mandíbula y a carga llena picar 1, 2 o 3 veces | 1.5 s de carga, aguanta 2 s |
+| Cephalotes | Le gustó la puerta, dudó de la embestida. 23 dic: puerta más larga, que se abra cuando quieras y que se rompa con 400 de daño en Supermajor | Solo puerta, sin embestida. Hasta 6, 8 o 10 s (antes 3, 4 o 5); se abre con el mismo botón; aguanta 180, 290 o 400 de daño de frente (Soldado y Major los propuso Claude); espera 12 s para volver a cerrarla (antes 8) y se le ven grietas al 75, 50 y 25 % |
+| Camponotus | Agarra alzando la cabeza, máximo por casta, se puede mover | 3 s o 6 clics (26 dic: yona pidió menos de 10, el 6 lo pusimos nosotros; antes 12; al inicio 2 s u 8), aprieta 2, 3 o 4 de vida por segundo y camina 10 % más lento (antes 20: 24 dic, yona) |
+| Tejedora (Oecophylla) | Seda que solo frena, sin paralizar (23 dic; antes pegaba al piso) | 50 % por 2, 2.5 o 3 s, sin clics. Alcance 38 studs (24 dic, yona lo sintió corto; antes 28 y 20). Una segunda seda antes de 4 s libre frena 25 % |
+| Legionaria (Eciton) | Marcar presa (24 dic, yona; antes aceleraba a 2, 3 o 4 aliadas): muerde con los garfios y la presa queda marcada 3, 4 o 5 s; ella y sus aliadas corren 20 % más solo hacia ella. Recarga 10 s si atina, 5 si falla. Sin daño extra y sin acumularse | La mordida que marca pega 1.25 veces la normal: 25, 37 o 56 (24 dic: yona pidió más, el número salió del balance). Una presa ya marcada no se puede volver a marcar hasta que se le quite, y eso cuenta como falla. A la reina no se le marca |
+| Lasius | Un pulgón que las enemigas pueden matar, no en la sala de la reina. 23 dic: con el pulgón en la boca no muerde hasta dejarlo, sin mensaje; con el mismo botón lo pone y, si está junto a él, lo recoge con su gota y mordidas. En el suelo, tras 20 s sin ataques, se cura una mordida cada 5 s; en la boca la cuenta se pausa | Aguanta 2, 3 o 4 mordidas, y las de lado de la Supermajor no cuentan. 24 dic, pedido por yona: una sola gota a la vez y cura más, sobre todo en Soldado. Tentativo: 24 / 32 / 42 (antes 16 / 20 / 26); simulado, gana cerca de la mitad |
+| Mielera (Myrmecocystus) | Se achica el gáster y saca la bolita; otra la pica para curarse | Guarda 1, 2 o 3 gotas |
+
+De la de lodo y la plateada del Sahara le gustan los diseños, no las habilidades: quiere aprovecharlos después.
+
+## Balance (yona, 23 dic: "que sea balanceado pero que siga siendo padre ocupar una hormiga antes que otra")
+
+Números tentativos, sacados de una simulación; falta jugarlos. Para moverlos: `vida` y `dano` están en la línea `stats` de cada especie (1 = la hormiga normal) y lo de la habilidad en las constantes de arriba de su archivo.
+
+| Hormiga | Vida, antes y ahora | Mordida, antes y ahora | Lo que solo ella hace bien |
+|---|---|---|---|
+| Fuego | 0.88, igual | 0.85, igual | Cadena de piquetes sobre una sola |
+| Explosiva | 1.22 → 0.95 | 1 → 0.86 | Daño a todo un grupo. La Soldado lleva 190 de vida y 21 de mordida (`formas`): no tiene cabeza de tapón |
+| Espinosa | 1.06, igual | 0.84 → 0.86 | Cruzar una pelea rodando |
+| Cabezona | 1.08 → 1.04 | 1.02 → 0.92 | Pegar fuerte de frente |
+| Odontomachus | 0.95 → 0.92 | 1.08 → 1 | Entrar y salir de un brinco |
+| Bala | 1.22 → 1.05 | 1.2 → 1.05 | El golpe cargado |
+| Formica | 0.72 → 0.92 | 0.65, igual | Pegar de lejos |
+| Cephalotes | 1.25 → 1.22 | 0.78 → 0.74 | La que más aguanta, y tapa el paso |
+| Camponotus | 1.3 → 1.2 | 0.85 → 0.82 | Llevarse a una rival |
+| Tejedora | 0.92 → 0.96 | 0.94 → 1.04 | Alcanzar a la que huye |
+| Legionaria | 0.85 → 0.98 | 0.84 → 0.98 | Que todo el equipo alcance a una |
+| Lasius | 0.68 → 0.95 | 0.68 → 0.8 | Un punto de cura fijo |
+| Mielera | 1.02 → 1.04 | 0.7 → 0.84 | La cura más fuerte de un jalón |
+| Atta | 0.98 → 1.1 | 0.68 → 0.94 | Cubrir a las de atrás. Nace con 1 hoja; cada aliada solo puede estar cubierta 3.5 s de cada 10 |
+| Carebara | 1.18 → 1.12 | 1.02 → 0.88 | Pelear acompañada |
+
+## Una por una (primera tanda)
+
+| Hormiga | Veredicto | Qué dijo |
+|---|---|---|
+| Cortadora de hojas (Atta) | Idea sí, ejecución no | La hoja sale de la nada. Que recoja hojas que estén en el suelo. 23 dic, después de jugar: fue la que más le gustó. Acordado: trae hasta 3 hojas en la espalda, sale una cada 12 s, la sombrilla gasta 1 y el jardín 2, 4 s entre sombrillas; ya no junta pedacitos al morder |
+| Argentina (Linepithema) | Idea sí, no se entiende | No le queda claro qué hace la carretera de olor. No le gusta que salgan hormiguitas |
+| Matabele (Megaponera) | Idea sí, ejecución no | Cargar aliadas o presas está bien; aventarse sola y tan automático, no |
+| Mielera (Myrmecocystus) | Idea sí, ejecución no | Quiere: picas el botón, se le achica el gáster y saca una bolita de miel en la boca; otra hormiga la pica para curarse |
+| Loca (Nylanderia) | No se entendió | Ninguna de sus habilidades |
+| De lodo (Basiceros) | Descartada de momento | Se entiende, pero está muy OP. Quizá con algo visual que delate que se mueve. (Dictó "hormiga lobo") |
+| Plateada del Sahara (Cataglyphis) | Muy OP | Parece teletransporte. El zigzag no se entiende |
+| Saltadora de la India (Harpegnathos) | Le gusta | El salto que levanta a la presa está padre. El duelo de antenas sobra |
+| Drácula (Mystrium) | Decente | Sin cambios pedidos |
+| Trampa diminuta (Strumigenys) | Decente | Solo entendió "Levantar y picar"; la otra no. Duda porque ya hay muchas que agarran |
+
+## Retro después de jugar (23 dic, 21:28)
+
+Pedido por yona. Los números marcados con * son tentativos nuestros.
+
+- Atta: carga 1 / 2 / 3 hojas (Soldado / Major / Supermajor), huerto cuesta 2 y sigue siendo desde Major, cuenta regresiva de la sombrilla, hueco de la nuca más chico sin taparlo.
+- Rivales: mismo naranja, contorno más tenue; se aviva solo la que ya tienes al alcance. Pantalla roja gradual desde 60 % de vida* con todas.
+- Explosiva: el círculo vuelve a ser de cubitos sueltos. Legionaria: el rastro dura 6 s*. Bala: aguanta llena 4 s*, mismo daño.
+- Formica: quema 2 / 2.5 / 3 s, mismo daño por segundo. Espinosa: un poco más de lomo.
+- Pheidole: si atina corre 20 % más por 1 s; si falla deja un hoyito con terrones (antes un asterisco); las grietas en la presa ya no son blancas.
+- Tejedora: la seda son cubitos que llegan girando y se aprietan.
+- Saltar no avanza más rápido que caminar.
+- Nombres nuevos de habilidades y dibujitos de 7 x 7 cuadritos en lugar de emojis.
+- Mapas: raíces y hojas enrolladas chocan completas, piezas que flotaban o parpadeaban, escarabajos fuera del agua y del centro.
+- Todavía NO: hormigas muertas de adorno, mapas más abiertos, entradas de la araña, fondos, rayo de sol y agua.
+
+## Teclas (23 dic)
+
+Pedido por yona: morder con clic o Q, habilidad con E, la segunda con F, zafarse de la Camponotus saltando.
+Tentativo nuestro: evolucionar pasó de E a T, el aguijón de la partida de Q a E, y los clics siguen zafando.
+
+## Notas de la segunda tanda
+
+Explosiva 10, espinosa 9, cabezona 9, Cephalotes 7 a 8, Odontomachus 7 (se le bugueaban las mandíbulas), Lasius 7, gigante sin reina 6 a 7, ojos gigantes 5, bulldog 5 (se parece a Odontomachus), africana 5, merodeadora 5, amazona 4, Messor 4, cornezuelo 2. Acróbata: no la entendió. Pogonomyrmex: le gusta la hormiga, no sus habilidades.
+
+## Plan para beta testers (24 dic): los 8 pasos programados y probados en Studio (c1033ea)
+Pedido por yona: 8 especies en la partida, máximo 3 iguales, 18 minutos, cuenta regresiva, bots con especie, sacrificio de la Cephalotes, HUD más limpio, mapas más abiertos, tapa de piedra y tierra en el túnel, desierto.
+Tentativo nuestro: bots que acompañan (2 por persona), retroceden, comen y evolucionan; charco 20 % más lento; niebla de los mapas nuevos a 60 %; tierra del túnel 130; habilidades de bots a 70 %.
+Pendiente chico: un bot de vez en cuando va y viene cerca de su nido o se encima con quien acompaña.
+Sin probar: celular real, otra persona conectada, partida completa de 18 minutos.
+
+## Cuevas distintas y reina frágil al final (24 dic)
+Pedido por yona: que la cueva de la araña no sea siempre la misma, y que las reinas reciban más daño en los últimos 5 minutos.
+Tentativo nuestro: clásico igual; Tres claros raíces, Río seco poza (frena 20 %), Tronco caído madera podrida, Desierto cristales y huesos, Picnic sobras. Reinas: el doble de daño (`Config.REINA_FINAL`), con un aviso y el reloj en rojo claro.
+Sin probar en Studio todavía: la araña persiguiendo entre los arcos de raíces y dentro de la poza, y cuadros por segundo.
+Hormigueros (pedido por yona: "afínalo tantito", mismo modelo): cama de hojas para la reina, vetas en las paredes, raíces que suben por la pared, despensa con más comida y una raíz que enmarca la entrada. Todo es adorno sin choque; plano, rutas y medidas iguales.
+
+## Castas nuevas de Chat (24 dic)
+Aprobadas por yona: diez especies con cuerpo distinto por casta (codex/castas-1, 2 y 3). Mielera y explosiva, como las hizo Chat. Legionaria: desde el PR 38, el modelo de Chat tal cual.
+
+## Atta (24 dic)
+Pedido por yona: sus hojas de la espalda le tapaban la vista (ahora solo ella las ve transparentes) y el hojazo se veía chico (la hoja crece al azotar y pega más lejos).
+Tentativo nuestro: 55 % de transparencia, hoja 30 % más grande, alcance 20 % mayor. El daño es el mismo: 18 / 26 / 38.
+Pedido por yona después: las hojas de la espalda más transparentes para quien la juega, y también para sus compañeras de colonia. Las rivales las ven normales.
+Tentativo nuestro: 75 % para quien la juega (antes 55) y 55 % para las aliadas (antes normales). Solo cambia lo que se ve en cada pantalla. Sin probar en Studio.
+
+## Puntería de tejedora y Formica (24 dic)
+Pedido por yona: en la tejedora no se podía apuntar durante la animación y era muy difícil darle a algo en movimiento; en la Formica, poder corregir tantito mientras dispara.
+Hecho: mientras preparan el tiro, el cuerpo gira hacia donde ve la cámara (`A.apuntar`; lo gira LabCliente). Solo personas: las bots disparan como antes.
+Tentativo nuestro: tejedora prepara 0.3 s (antes 0.45), hilo a 110 (antes 85) y grosor 1.8 (antes 1.4). Formica suelta 4 partes en 0.4 s que suman lo mismo (36 / 48 / 62) y puede girar 110 grados por segundo; la quemadura se renueva, no se suma.
+Simulado: tejedora de 48 a 62 % en duelos y 50 a 56 % en equipo. Formica, si la puntería mejora 20 %, 66 a 76 % en duelos a campo abierto y 34 a 36 % en equipo: vigilar los duelos; si molesta, bajar DANO.
+Corregido tras probar en Studio: el tiro salía desviado porque el servidor ve el cuerpo con retraso. Ahora el aparato manda hacia dónde ve la cámara (`LabPide` "mira") y el tiro sale hacia ahí (`A.punteria`).
+
+## Dibujitos y detalles (24 dic)
+Aprobados por yona: los 25 dibujitos de 12 x 12 (`src/Dibujitos.lua`). El letrero mide 230 pixeles: caben 7.
+Corregido: la casa de la araña quedaba 34 studs corrida en los mapas nuevos (se medía con el ancho del clásico); semillas de la despensa que se metían en la pared o flotaban; pinzas de la legionaria que tocaban el piso al atacar.
+
+## Retro en celular y PC (24 dic): curarse y crecer más rápido
+Pedido por yona: curarse aburría por lento, costaba juntar ADN y crecer, y las enemigas aguantaban muchas mordidas. Decidió: Supermajor sigue en 16 ADN, matar una Obrera da 0.75 y al morir regresa 25 %.
+Tentativo nuestro:
+
+| | Antes | Ahora |
+|---|---|---|
+| Curarse en el nido | 6 % por segundo, tras 5 s sin golpes | 13 %, tras 3 s (de 35 % a llena: 16 a 8 s) |
+| Curarse afuera (personas) | 1 % por segundo | 2 % |
+| Vida base por forma | 90 / 140 / 250 / 430 | 70 / 105 / 190 / 320 |
+| Mordidas entre iguales | 7 / 7 / 9 / 10 | 6 / 6 / 7 / 7 |
+| ADN por matar | 0.5 / 0.75 / 1 / 2 | 0.75 / 1.1 / 1.5 / 3 |
+| ADN por mordida | 0.04 | 0.05 (ahora caben menos por pelea) |
+| Daño de escarabajo, acorazado, araña y reina | 14 / 18 / 24 / 22 | 11 / 14 / 18 / 17 (igual de peligrosos con menos vida) |
+
+Se bajó la vida y no se subió la mordida: así las habilidades valen más, no menos, y la reina, la araña y los bichos aguantan las mismas mordidas de siempre. La explosiva sigue en 10 mordidas.
+Simulado: el orden de las especies casi no cambia. Sube la Formica Soldado (60 a 71 % en duelos) y baja la Explosiva Soldado (41 a 24 %): vigilarlas.
+
+## Que se entienda la pelea (24 dic)
+Pedido por yona: no sabía contra qué hormiga peleaba, con muchas juntas no se veía la explosión y pasaban cosas sin enterarse.
+Hecho: letrero con especie y forma sobre las rivales más cercanas, también las bots (antes solo salía en personas); al morir dice qué hormiga te mató y con qué; la explosiva truena con destello, onda hasta donde pega y goterones que suben, y le mueve más la cámara a quien le toca.
+Tentativo nuestro: letreros de las 5 rivales más cercanas (3 en celular) a menos de 45 studs; desde 6 hormigas cerca los efectos chicos bajan poco a poco hasta un tercio de los cubitos, menos los que pasan pegados a ti. Tope de 300 cubitos en celular.
+Sin probar en Studio.
+
+## Luz, textura y salida del nido (24 dic)
+Pedido por yona: cuevas un poquito más apagadas, colores más vivos, tantita textura sin que explote todo, y que la salida vista desde adentro no parezca una pantalla lisa ni que al salir cargue todo de golpe. El sol más marcado NO le gusta: se queda como estaba.
+Hecho: la sombra de afuera baja un poco (antes Ambient la tapaba), una sola niebla que se adelgaza bajo tierra y cambia con la altura de la cámara, sin telón. Números en `Config.CIELO`; materiales en `Config.TEXTURA`.
+
+## Símbolos y ajuste de dos Soldados (24 dic)
+Pedido por yona: los símbolos salen mucho y tapan la pantalla, al menos en celular. Los dibujos no cambiaron: ya estaban aprobados.
+Tentativo nuestro: los tuyos van abajo, junto a tu vida (3, o 2 en celular). Sobre las demás sale solo el más importante, a la derecha de su barra y no encima, y solo de cerca (rivales 45 studs, aliadas 25; en celular 35 y 18, y 30 % más chico); la presa marcada se sigue viendo de lejos. Un estado que se renueva ya no parpadea. Menos cruces de curación y más chicas, números de daño más chicos y avisos que no se repiten.
+Para compensar el cambio de vida, solo en Soldado: Formica 82 de vida (le tocaban 97) y Explosiva muerde 25 (antes 21).
+Simulado, duelos y equipo: Formica 73 a 61 % y 29 a 28 %; Explosiva 23 a 41 % y 36 a 41 %.
+Sin probar en Studio.
+
+## Sentir el daño (24 dic)
+Pedido por yona: la orilla roja un poquito más visible al recibir daño y con poca vida, y que la barra de vida no baje de golpe, que se sienta punzante.
+Tentativo nuestro: la orilla empieza a 65 % de vida (antes 60) y es algo más fuerte (a 35 %, de 0.16 a 0.23), se enciende un momento con cada mordida y late despacio debajo de 30 %. En la barra, lo que perdiste se queda claro 0.35 s y luego se vacía, con un piquete y un temblorcito. Las quemaduras casi no la mueven.
+Sin probar en Studio.
+
+## Aguijón de la Solenopsis (24 dic)
+Pedido por yona: parecía que traía una vela atrás. Era una barra clara, recta y con punta negra. Ahora es café oscuro, se afina y se curva hacia abajo. En reposo sigue asomando en Soldado, Major y Supermajor; al picar sale igual que antes.
+Misma pasada, también pedido por yona: la bala traía la misma "vela" (mismo arreglo) y la Formica una corona clara en cruz en la boquilla del ácido; ahora la boquilla es del color del abdomen. Revisadas las demás con punta atrás: la legionaria ya la tiene oscura y la explosiva conserva su punta amarilla, que es del diseño.
+Cabezona aturdida (yona: las estrellitas quedaban atrás de ella): giraban a una altura fija sobre el centro del cuerpo, y al clavarse ahí queda el abdomen. Ahora siguen la pieza de la cabeza.
+
+## Embestida de la Cabezona (24 dic)
+Pedido por yona: que se aviente como toro, sin poder girar, tan lejos como la Aplanadora; que se detenga en la primera que tope y la aturda 0.8 s si es de su tamaño o menor. Daño 28 / 38 / 49 (antes 32 / 45 / 60).
+Tentativo nuestro: 45 studs en 1.2 s, 0.4 s agachada como aviso antes de salir, espera 10 s (antes 6), la bot la usa desde 30 studs. Conserva lo de antes: avienta, corre 20 % más por 1 s si atina, y si no le da a nadie se clava 1.5 s. A la reina le pega, pero no la mueve ni la aturde.
+La que ya quedó aturdida, aventada o atrapada no se puede volver a controlar por 4 s (regla de todas).
+Tras verla en Studio: agacha menos la cabeza mientras más grande es (la Supermajor corría sin pisar), se clava en cuanto se detiene y la bot corre lo mismo que una jugadora.
+Simulado: duelos 51 a 55 % (antes 51 a 56) y equipo 46 a 50 % (antes 48 a 50).
+Sin probar en Studio.
+
+## Golpe con escudo de la Cephalotes (24 dic)
+Pedido por yona: con el escudo puesto se veía el golpe pero no hacía daño. Ahora sí pega, con el mismo empujón hacia adelante y sin mover las mandíbulas.
+Pedido por yona: que empuje poquito, unos 2 o 3 pasos, para que pueda ir avanzando.
+Tentativo nuestro: empuja 3.5 / 4.3 / 5.5 studs (a las más grandes que ella, la mitad; a la reina y a los bichos nada) y ella da un pasito de hasta 2 / 2.6 / 3.3 al pegar. No gasta la inmunidad de control. Media mordida de su forma, con la espera normal de la mordida. No aturde ni excava mientras tapa. Bots, reina y bichos igual.
+Simulado con un tercio: si le dan la vuelta (30 % de las mordidas por atrás), duelos de 12 a 18 % a 31 a 39 %; si todas le pegan de frente, 87 a 93 %.
+Sin probar en Studio.
+
+## Avisos de la Bala y la Atta (24 dic)
+Pedido por yona: que el amarillo de la Bala sea progresivo, tenue mientras carga y mucho más visible a carga llena, que siga encendido y que lo vean todas; y que la Atta vaya echando la cabeza hacia atrás poco a poco durante todo el conteo de la hoja, hasta llegar a 0 y azotar.
+Bala: antes solo brillaba un segundo al llenarse; ahora salen cubitos chicos y tenues que van aumentando durante la carga, y ya llena salen más, más grandes y opacos hasta que suelta o se cansa (4 s). Atta: la cabeza sube de 4 a 48 grados en los 3.5 s. Tiempos y daño, iguales.
+Sin probar en Studio.
+
+## Escudo grande de la Cephalotes (24 dic)
+Modelo de Chat (PR 37): plato de 2.59 / 2.95 / 3.3 de ancho, plano, que queda vertical al cerrar. No cambia el casco con el que choca ni los números.
+
+## Quién pega en área (24 dic)
+Pedido por yona: solo Odontomachus, legionaria y la tortuga con el escudo puesto; las demás muerden a una sola, también de Supermajor. El chasquido de la Odontomachus le pega a todas las que queden dentro de la boca. Las habilidades que ya pegaban en área siguen igual, y la Cabezona a una.
+Nuestro: Odontomachus y legionaria muerden en área solo de Supermajor, como antes, y a las demás les toca la mitad. En el chasquido, completo a la primera (la única que avienta) y la mitad a las otras. No se subió vida a nadie.
+Simulado: una Supermajor sola contra 3 Soldados al azar ganaba 0 a 24 %; sin área gana 0 a 6 %, y Odontomachus y legionaria se quedan en 20 a 23 %. Contra 4 Soldados ya perdía antes. En equipo casi todas cambian 6 puntos o menos; suben Odontomachus (53 a 64 %), legionaria (57 a 68 %) y tortuga (42 a 49 %).
+Sin probar en Studio.
+
+## Rebalance de las 15 (24 dic)
+Pedido por yona: volver a balancearlas porque bajamos la vida, sin que ninguna quede inservible. Vio que un chorro de Formica Supermajor mataba a una Obrera.
+Todo tentativo nuestro. No se tocó lo que dictó yona ni la Carebara. En las habilidades va Soldado / Major / Supermajor.
+
+| Hormiga | Qué cambia | Antes | Ahora |
+|---|---|---|---|
+| Formica | Ácido | 36 / 48 / 62 | 30 / 40 / 50 |
+| Formica | Vida y mordida (Soldado: vida 82 a 98) | 0.92 y 0.65 | 1 y 0.8 |
+| Bala | Aguijón | 34 / 46 / 62 | 30 / 40 / 54 |
+| Bala | Cada punzada | 12 / 14 / 16 | 10 / 12 / 13 |
+| Bala | Mordida cargada, casi llena | 34 / 46 / 62 | 30 / 40 / 54 |
+| Bala | Vida | 1.05 | 1.08 |
+| Camponotus | Vida y mordida (Soldado: vida 144) | 1.2 y 0.82 | 1.28 y 0.94 |
+| Atta | Mordida | 0.94 | 1.02 |
+| Explosiva | Vida, y mordida de la Soldado | 0.95 y 25 | 0.96 y 27 |
+| Lasius | Mordida | 0.8 | 0.82 |
+| Espinosa | Vida y mordida | 1.06 y 0.86 | 1.03 y 0.85 |
+| Tortuga | Vida | 1.22 | 1.18 |
+| Legionaria | Mordida de la Supermajor | 45 | 43 |
+| Cabezona | Vida de la Obrera | 58 | 62 |
+
+Simulado (promedio de duelos y equipo, tres castas): antes de 34 a 61 %, ahora de 40 a 60 %. Abajo queda la Formica (duelos 48 a 60 %, equipo 22 a 32 %) y arriba la Carebara (55 a 60 %), que yona pidió no mover. En el simulador la Formica huye en equipo, y ahí sale peor de lo que probablemente es.
+Sin probar en Studio.
+
+## Legionaria, tortuga, mielera y Lasius (24 dic)
+Pedido por yona: aprobó las cuatro propuestas; que la legionaria no recupere la habilidad si se muere la marcada; que la Lasius se vuelva invisible y corra más un momento, y que en ese tiempo alcance a moverse lo que salta la Odontomachus.
+
+- Legionaria: marca sin morder a la rival de enfrente, a 16 studs de centro a centro y 45 grados a cada lado, por 3 / 4 / 5 s. Recarga 10 s siempre. Si no hay nadie enfrente cobra 1 s.
+- Tortuga: el tiempo y los golpes gastan la misma barra. Si la abre antes puede cerrar a los 2.5 s con lo que lleve; si llega a 0, 12 s.
+- Mielera: escupe la gota hacia la cámara. Aliada herida: 38 / 46 / 58 de vida. Rival: pegajosa. Si falla se queda en el piso.
+- Lasius: invisible 34 / 38 / 42 studs; las rivales no la ven nada, ella y sus aliadas la ven transparente. El pulgón pasa al segundo botón: solo lo pone si lo trae en la boca, lo recoge estando junto, y si se lo matan espera 30 s.
+
+Nuestro, tentativo: acelerón de 45 % por 1.2 s; barra que se llena sola en 12 s; gota de 30 studs, 40 % más lenta por 1.5 s, 10 s en el piso; Lasius invisible 0.9 / 1 / 1.1 s con recarga de 10 s, y morder o usar el pulgón la descubre. Ojo: ya corre 26 a 30 studs por segundo, así que con esa distancia no puede durar más de 1 s y a la vez correr más.
+Balance: Legionaria vida 0.98 a 1.03 (perdió la mordida que marcaba). Lasius vida 0.95 a 0.93 y mordida 0.82 a 0.78.
+
+Simulado, duelos / equipo en % (antes, y ahora):
+
+| Hormiga | Soldado | Major | Supermajor |
+|---|---|---|---|
+| Legionaria | 53/53, 52/51 | 48/53, 52/55 | 46/65, 43/61 |
+| Tortuga | 61/56, 58/54 | 55/52, 55/53 | 50/49, 55/46 |
+| Mielera | 44/56, 42/49 | 32/60, 30/56 | 34/58, 28/57 |
+| Lasius | 44/48, 53/59 | 43/51, 52/57 | 52/47, 52/55 |
+
+Sin probar en Studio.
+
+## Legionaria y Tejedora: alcance (24 dic, noche)
+Pedido por yona después de jugar: la legionaria tiene que marcar desde más lejos (en Supermajor casi había que estar encima; que quepa un cuerpo de Supermajor entre las dos). La tejedora es muy difícil de atinar, su hilo se ve delgadito y feo, y alcanza poco.
+
+- Legionaria: ya no se mide de centro a centro. Marca si quedan hasta 11 studs libres entre los dos cuerpos, en todas las formas. Contra una Messor de su talla son unos 17.5 / 19.4 / 22.4 de centro a centro (antes 16). Mismos 45 grados, duración y recarga.
+- Tejedora: alcance 38 a 46, tiro de 110 a 143 y radio de golpe de 1.8 a 2 / 2.5 / 3. Hilo de 0.5 / 0.65 / 0.8 studs con nuditos, y una madeja girando en la punta del mismo ancho que pega, que se embarra al pegar. Daño, freno y recarga iguales.
+
+Nuestro, tentativo: los 11 studs, los números de la tejedora y la forma de la madeja. Las bots tejedoras pegan igual de ancho (antes 1.4) y llegan igual de lejos, pero su tiro sigue a 85 porque apuntan solas. Distancia a la que las bots la usan: legionaria de 13 a 15, tejedora de 33 a 41.
+Sin simular el balance y sin probar en Studio.
+
+## Sacrificio sin estatua y cavar el túnel (24 dic, noche)
+Pedido por yona: la Cephalotes sacrificada se queda ahí plantada tapando, con sus colores (lo de estatua "era como un decir"), y ya no le crece la cabeza porque el modelo nuevo la tiene enorme. Se tarda mucho cavando; a la mitad pareja le pareció muy poco tiempo.
+
+- Tapón: el mismo cuerpo, del mismo tamaño, con el escudo cerrado hacia el túnel. Igual que antes: solo Supermajor, 170 de vida, uno por hormiguero, 2.5 s y regresa la mitad del ADN. Al romperla cae como cualquier hormiga.
+- El hueco entre las rocas mide unos 8 de ancho por 7 de alto. Ella tapa del 80 al 83 %; se ven rendijas en las esquinas y arriba, de menos de 1 stud (hasta 1.8 abajo en Río seco). Una pared invisible de 10 x 9 cierra lo demás y se quita cuando la matan.
+
+Nuestro, tentativo: en el túnel de la araña la Major quita 1.4 por mordida y la Supermajor 1.8 (antes 1 las dos). La tierra sigue en 130, y Obrera, Soldado y la salida del nido quedan igual. Segundos de una hormiga sola, sin contar lo que camina ni matar a la araña:
+
+| | Obrera | Soldado | Major | Supermajor |
+|---|---|---|---|---|
+| Antes | 34 | 49 | 92 | 129 |
+| Ahora | 34 | 49 | 66 | 71 |
+
+Sin probar en Studio.
+
+## Reina (26 dic)
+Pedido por yona: que su mordida le pegue a todas las de enfrente. No la quiso con empuje. Nuestro: 30 de daño (antes 17 y a una sola), cada 1.8 s. Mordidas para matar: Obrera 3, Soldado 4, Major 7, Supermajor 11 (con la vida base; cada especie la cambia).
+
+## Eventos de cada mapa (26 dic)
+Pedido por yona: partida de 15 min; eventos desde 7:30, unas 3 veces, con aviso de 20 s; migajas de 2 ADN; tormenta en la que no se vea nada unos segundos; termitas del evento un poco más duras y por oleadas (primero las pidió sin parar); que el río te regrese a tu orilla.
+
+Nuestro, tentativo (`Config.EVENTOS` y `Config.BICHOS`):
+
+| | Vida | Daño | ADN |
+|---|---|---|---|
+| Termita de siempre / soldado | 55 / 75 | 5 / 6 | 0.75 / 1 |
+| Termita de la marcha / soldado | 80 / 120 | 8 / 12 | 0.5 / 0.75 |
+
+- Marcha: oleadas de 45 s a los 4:00, 6:30 y 9:00 (antes 7:30, 10:00 y 12:30; yona los pidió antes el 26 dic, el 4 es nuestro), una termita cada 2 s, 12 a la vez, atacan a 9 studs. Cada persona les saca hasta 6 ADN por partida; luego 0.1 por termita.
+- Río: tarda 12 s en subir; la ola recorre el cauce en 5 s. Nadas a la mitad de tu paso; la corriente jala 5 studs/s junto a tu orilla y, desde 5 bloques adentro, 9 más de lo que nadas (números nuestros). Sombra de las migajas: 5 s antes. Tormenta: 4.5 s entra, 6 s tapada, 4.5 s se va; tu hormiga siempre se ve y lo demás se pierde unos 38 studs más allá de ella; los bots ven 35 %.
+- Migajas: 3 por lado, los bots esperan 10 s, se quitan a los 90 s.

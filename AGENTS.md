@@ -11,17 +11,49 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | Archivo en `src/` | Clase y lugar en Studio | Responsabilidad |
 |---|---|---|
 | `Config.lua` | ModuleScript, ReplicatedStorage | Balance, tipos de cubo, plano de los hormigueros, rutas de bots |
-| `Mundo.lua` | ModuleScript, ServerScriptService | Cuadrícula de cubos: construir, golpear, poner, restaurar |
+| `Mundo.lua` | ModuleScript, ServerScriptService | Genera el mapa en una cuadrícula y lo dibuja como cubos de tres tamaños (o terreno suave); plantas y piezas |
 | `Cuerpos.lua` | ModuleScript, ServerScriptService | Modelos de hormigas, reina y bichos |
 | `Moldes.lua` | ModuleScript, ServerScriptService | Generado desde `modelos/` con `herramientas/GenerarMoldes.ps1`. No editar a mano |
+| `Piezas.lua` | ModuleScript, ServerScriptService | Generado igual que `Moldes.lua`: pasto, tronco, piedra, flor, hongo y trébol. No editar a mano |
+| `Hongos.lua` | ModuleScript, ServerScriptService | Los dos diseños de hongo que brilla (`grande` y `chico`); los usan `Mundo`, `Nidos` y `Tierra` con el color de su lugar |
+| `Bosque.lua` | ModuleScript, ServerScriptService | Piezas de bosque de los mapas nuevos; el clásico no lo carga |
+| `Cuevas.lua` | ModuleScript, ServerScriptService | Adornos de la cueva de la araña, un estilo por mapa, también el clásico |
+| `Tierra.lua` | ModuleScript, ServerScriptService | Tierra floja: tapón de cada salida, túneles de la cueva a las despensas, telaraña y paso estrecho |
+| `Tutorial.lua` | ModuleScript, ReplicatedStorage | Misiones, luces guía y tarjeta de ayuda |
 | `Servidor.lua` | Script, ServerScriptService | Rondas, combate, ADN, jugadores, bots, reinas |
+| `EventosMapa.lua` | ModuleScript, ServerScriptService | El evento a media partida de cada mapa: avisos, río que crece, marcha de termitas, migajas. Lo llama `Servidor`; sin él, `Servidor` no arranca |
+| `EventoCliente.lua` | LocalScript, StarterPlayerScripts | Lo que se ve del evento: cuenta regresiva, agua, tormenta de arena, migajas. La niebla de la tormenta la pone `Cielo` (atributo `Velo` de Lighting) |
+| `Progreso.lua` | ModuleScript, ServerScriptService | Guarda por persona (partidas, victorias, bajas y uso por especie) y manda los eventos de medición. Lo llama `Servidor`; sin él, `Servidor` no arranca. `Progreso.de(jugador)` da lo que lleva, o nil si no cargó |
+| `Dibujitos.lua` | ModuleScript, ReplicatedStorage | Dibujitos de 12 x 12: estados sobre la cabeza y corona del letrero de cada nido (`Cliente.lua`, `LabCliente.lua`), estrellas del mareo (`Pheidole.lua`) |
+| `AvisoKill.lua` | ModuleScript, ReplicatedStorage | Aviso al matar a una hormiga rival: especie y una fichita de tierra con calavera y KILL por cada una; si solo ayudaste, con pinzas y ASSIST. `Servidor` manda el remoto `Kill` y `Cliente` lo enciende |
+| `Botones.lua` | ModuleScript, ReplicatedStorage | Botones redondos de celular (`Cliente`, `LabCliente`): dibujo, palabra corta, aro y rebote. Una habilidad nueva se agrega en `CARAS` |
 | `Sonidos.lua` | ModuleScript, ReplicatedStorage | Efectos de sonido; los toca `Cliente.lua` |
 | `PruebasMundo.lua` | ModuleScript, ServerScriptService | Pruebas de `Mundo` en modo Edit |
 | `Cliente.lua` | LocalScript, StarterPlayerScripts | Controles, interfaz, sonido y animación |
+| `MuerteHormiga.lua` | LocalScript, StarterPlayerScripts | Patas recogidas, sonido y desvanecimiento al morir. También calla los sonidos de fábrica de Roblox |
+| `Equipo.lua` | LocalScript, StarterPlayerScripts | Pantalla para elegir colonia al entrar. Sin elegir no apareces |
+| `Renacer.lua` | LocalScript, StarterPlayerScripts | Pantalla al morir: quién te mató, y en dos pasos la especie y la casta con que renaces |
+| `Final.lua` | LocalScript, StarterPlayerScripts | Al terminar: resultado, premios (más daño, más kills, mejor defensa de la reina) con las hormigas en 3D, y tarjetas para la siguiente. Los premios los cuenta `Servidor` (`merito`), los reparte `Config.repartirPremios` (uno por persona) y viajan en el atributo `Premios` |
+| `CineReina.lua` | ModuleScript, ReplicatedStorage | Cinemática de la reina que muere, antes de los premios. La llama `Final`; los tiempos están en `Config.CINE_REINA` |
+| `AnimacionesReina.lua` | ModuleScript, ReplicatedStorage | Poses de la reina (de Codex): `Cuerpos` la monta con 13 motores `Reina_*` y `Cliente` la mueve |
+| `PuntosAliados.lua` | LocalScript, StarterPlayerScripts | Punto azul (`Config.MARCAS.aliada`) sobre cada aliada; se ve tras las paredes |
+| `Cielo.lua` | LocalScript, StarterPlayerScripts | Día y noche según `Tiempo`, luz pareja y niebla solo en el exterior (`Config.CIELO`) |
+| `Horizonte.lua` | LocalScript, StarterPlayerScripts | Paisaje lejano, solo visual (de Codex, PR 15). En los mapas con orilla propia recorre sus setos hacia afuera |
+| `Nidos.lua` | Script, ServerScriptService | Adorno de los hormigueros: entrada, rampa, raíces, cama de la reina. Nada choca |
+| `Crias.lua` | Script, ServerScriptService | Montones de huevos, larvas y capullos en la cría y junto a la reina (lista `MONTONES`) |
+| `mapas/` | ModuleScripts, ReplicatedStorage.Mapas | Un archivo por mapa distinto al clásico. Se escoge en Studio con las casillas de `ReplicatedStorage.ElegirMapa`; en el juego, con el botón MAPA; los servidores normales usan `Config.MAPA`. Ver [src/mapas/LEEME.md](src/mapas/LEEME.md) |
+| `ElegirHormiga.lua` | ModuleScript, ReplicatedStorage | Tarjetas para escoger especie (`crear`; las usan `Equipo`, `Renacer` y `Final`) y casta (`castas`; solo `Renacer`, porque al entrar siempre se nace Obrera) |
+| `Sacrificio.lua` | ModuleScript, ServerScriptService | Cephalotes Supermajor: se queda plantada y tapa el túnel de la araña de su nido |
+| `CambioMapa.lua` | Script, ServerScriptService | Botón MAPA: revisa que lo pida quien creó el juego y manda a todos a un servidor nuevo con ese mapa |
+| `SelectorMapa.lua` | LocalScript, StarterPlayerScripts | El botón MAPA, su menú y el letrero de cambio |
+| `lab/` | Ver [src/lab/LEEME.md](src/lab/LEEME.md) | Zona de pruebas de especies. Provisional. `Config.PRUEBAS.paraTodos`: `true` le sale a todos, `false` solo a quien creó el juego (o en Studio) |
 | `ConstruirMapa.lua` | No va en el juego | Se ejecuta una vez en modo Edit: iluminación y vista previa |
 
 También debe existir un LocalScript vacío llamado `Animate` en StarterCharacterScripts. Evita que
-Roblox cargue la animación humana.
+Roblox cargue la animación humana. En StarterPlayerScripts hay otro vacío, `RbxCharacterSounds`.
+
+En celular y tablet el juego va solo en horizontal: `StarterGui.ScreenOrientation = LandscapeSensor`. Es una
+propiedad del lugar, no de un script, así que hay que ponerla a mano si se arma el lugar desde cero.
 
 ### Comunicación
 
@@ -32,22 +64,57 @@ RemoteEvents en `ReplicatedStorage.Remotos`, creados por `Servidor.lua`:
 | `Morder` | cliente a servidor | ninguno |
 | `Evolucionar` | cliente a servidor | ninguno |
 | `Cavar`, `Poner` | cliente a servidor | `Vector3`, centro del cubo. El servidor los ignora con `Config.EXCAVAR = false` |
+| `Elegir` | cliente a servidor | 1 o 2, la colonia, y la especie (`Config.JUGABLES`) o `true` para la zona de pruebas. Solo cuenta la primera vez y si hay lugar |
+| `CambiarMapa` | cliente a servidor | nombre del mapa (`Config.MAPAS`). Solo cuenta si lo pide quien creó el juego |
+| `Murio` | servidor a cliente | nombre de quien mató (o nil), ADN que regresa, segundos de espera, si fue sacrificio |
+| `Renacer` | cliente a servidor | forma de 1 a 4 (0 = se regresó a escoger especie, o nil) y especie. Solo cuenta mientras espera y si le alcanza. Sin elegir no renace |
 | `Aviso` | servidor a cliente | texto, `Color3` |
-| `Golpe` | servidor a cliente | modelo, cantidad, jugador que pegó (o nil), `Vector3` de quien pegó |
+| `LabPide`, `LabFx`, `LabMover` | zona de pruebas | menú (cliente a servidor), efectos y empujones (servidor a cliente) |
+| `Golpe` | servidor a cliente | modelo, cantidad, jugador que pegó (o nil), `Vector3` de quien pegó, si fue por la espalda |
 | `Rompio` | servidor a cliente | `Vector3`, `Color3` |
 
 Atributos que el cliente puede leer. Solo el servidor los escribe:
 
-- **Player:** `ADN`, `Forma` (1 a 4), `Colonia` (1 o 2), `Tierra`, `Carga`
-- **ReplicatedStorage:** `Fase` ("jugando" o "fin"), `Tiempo`, `Ganadora`, `Reina1` y `Reina2` (de 0 a 1)
-- **Modelos con la etiqueta `Hormiga`:** `Colonia` (0 = bicho), `Tipo`, `Forma`, `Escala`, `Mordida` (contador)
+- **Player:** `ADN`, `Juntado` (total de la partida), `Forma` (1 a 4), `Colonia` (1 o 2), `Tierra`, `Carga`
+- **ReplicatedStorage:** `Fase` ("jugando" o "fin"), `Tiempo`, `Ganadora`, `ReinaCaida` (colonia de la reina que murió; nil si acabó por tiempo. Se pone antes que `Fase`), `Reina1` y `Reina2` (de 0 a 1), `Mapa` (el cliente espera a tenerlo para cargar `Config`), `CambiandoMapa`, `EventoEn` (segundos que faltan para el evento; nil si no se ha avisado), `EventoDesde` (hora del servidor en que empezó el último)
+- **Modelos con la etiqueta `Hormiga`:** `Colonia` (0 = bicho), `Tipo`, `Forma`, `Escala`, `Mordida` (contador), `Escondida`, `SinMarca` (sin naranja ni azul)
 
 ### Cosas que ya nos mordieron
 
 - `Humanoid.MoveDirection` vale cero en los NPC que usan `MoveTo`. Usa `WalkToPoint`.
-- Para detectar paredes usa `Config.hayPared`, que revisa el centro y los hombros. Con un solo rayo se atoran.
+- Para subir escalones y muros usa `Config.subida`, que revisa el centro y los hombros. El rayo bajo va por debajo de la panza; si va más arriba, la hormiga se atora.
+- Las rampas (`Config.RAMPAS`) son un piso liso invisible con cubitos de adorno encima. En cuestas, `Config.cuesta` fija la velocidad: la física sola frenaba a las chicas.
+- `PASOS`, `PULGONES` y otras listas pueden llevar campos con nombre (`peso`, `solo`): recórrelas con `ipairs` si solo quieres los puntos.
+- El servidor ancla el cuerpo muerto (`tumbar`) y lo borra a los `Config.CUERPO` segundos. Para la muerte usa `Died:Once`: al mover un cuerpo muerto, Roblox avisa otra vez.
+- El suavizado de altura va en `BindToRenderStep` y mueve `C0`. En `Stepped` pelea con la física y vibra.
 - `Mundo` guarda todas las celdas en un `buffer`, pero solo crea las piezas que tocan aire. Nunca borres
   ni crees cubos a mano: usa `Mundo.golpear` y `Mundo.poner`.
+- Los rayos que buscan piso o pared incluyen `workspace.Mundo` y `workspace.Terrain`. Las piezas sólidas van en `Mundo`.
+- Los desvíos (cueva, montaña, tronco) usan `Config.DESVIOS` para su color y `solo(...)` para lo que existe una sola vez. Lo escrito con `P(u, v)` se mide desde el centro: al cambiar `Config.ANCHO` solo se mueven los nidos.
+- La tierra floja (piezas `Floja`, dentro de `workspace.Mundo`) es lo único que se rompe, con la misma mordida. `Config.subida` la ignora para que nadie la trepe, y `nuevaRonda` la arma después de `Nidos` y `Crias`, porque ellos colocan adornos con rayos.
+- Los túneles no se rompen mientras viva la araña (`Config.ARANAS`). Las Supermajors usan los grupos de colisión `Grande1` y `Grande2`, que chocan con `Estrecho`.
+- Los insectos son sólidos: cada cuerpo choca con el `Casco` (caja invisible) de los demás, menos con el de su propia colonia, para no tapar los túneles. Después de `Cuerpos.vestir` hay que llamar `Cuerpos.agrupar`. El casco llega hasta el piso: si queda un hueco, las chicas se cuelan por debajo.
+- La salida va rellena de tierra a lo hondo (`rellenar`) y se desprende capa por capa, pareja. No cavarla donde se muerde: se probó y los bots se atoraban.
+- El último 5 % de la tierra floja cae junto: si quedaba un terrón suelto en una esquina, nadie lo mordía y nunca se abría.
+- `Config.subida` no trepa muros altos: antes, al rozar la pared de la cueva, la hormiga subía hasta el techo.
+- `Cielo` reaplica la luz seguido porque `Horizonte` también la cambia al entrar.
+- Los hongos se vuelven sólidos al final, con `Mundo.endurecerHongos`, y pasan a `workspace.Mundo`.
+- Cada colonia tiene `Config.HORMIGAS_POR_COLONIA` hormigas entre personas y bots; `ajustarBots` empareja si alguien entra o se va. El criterio de los bots está en `Config.BOT` y `pensarBot`: recorren `u.ruta` al derecho para atacar y al revés para curarse o defender.
+- Las bots con `u.asalto` van por la reina y no regresan a defender; las demás pelean en medio. Tres de cada cuatro bots usan el camino principal (`peso` en `PASOS`).
+- `pensarBot` mueve con `ir`, que rodea estorbos, y `perdida` revisa la altura: la ruta va en plano, y una bot sobre la loma creía estar dentro del nido.
+- Se nace en `Config.APARICIONES` (atrás de la reina o en la cría), donde haya menos enemigas. `Aparicion2` se crea al final porque `Nidos` y `Crias` la esperan.
+- Dos caras en el mismo plano parpadean: los adornos van unas centésimas más anchos que los muros que tocan.
+- `Cielo` usa la misma `Atmosphere` afuera y bajo tierra; abajo la adelgaza (`Config.CIELO.abajo`) según la altura de la cámara, para que por la boca se vea el cielo y al subir no brinque nada.
+- El ADN lleva decimales: redondéalo a centésimas al sumar. En pantalla solo van enteros, con `math.floor`. `Config.precio(forma)` es lo que cuesta llegar desde obrera. Al morir se pierde la forma y regresa `Config.REGRESO` (una cuarta parte) de ese precio.
+- El camino se pinta con `tonoSuelo` en cuadros de 3 studs (`TONOS`): solo cambia el color, no la forma ni las celdas.
+- Afuera de las bocas la rampa deja piso invisible: `rampas` busca hoyos con un rayo y los tapa con un cubo de adorno.
+- Lo que se mueva a mano dentro de `workspace.Mundo` o `Mapa` se pierde al dar Play. Lo que quede suelto en `workspace` sí se publica.
+- Para saber si es celular usa `UIS.PreferredInput`. Con `MouseEnabled` no salía el botón MORDER.
+- Las capturas de Studio no muestran los `BillboardGui` con `AlwaysOnTop`: que falten en la foto no es un error.
+- No muevas propiedades de la interfaz en cada cuadro si está escondida.
+- Los escarabajos atacan a la jugadora que se acerca (`Config.ZONA_ALERTA`); a los bots no.
+- Nada flota: `Hongos` busca piso parejo antes de plantar y `apoyar` (en `Mundo`) baja o quita matas, piedritas y restos en orillas. Los cubitos de rampa (`Tierra`) no los ven los rayos.
+- La zona de pruebas (`Config.PRUEBAS`) vive en `src/lab`. Lo que la conecta con el juego lleva la marca `LAB`: para borrarla quita la carpeta y esas líneas. Mientras todas las personas están ahí no hay bots ni corre el reloj.
 - La capa 1 es la superficie y el número crece hacia abajo.
 - El plano se escribe para la colonia 1. La colonia 2 es el mismo girado 180 grados.
 - Si la PC se suspende durante un playtest, el jugador se desconecta. No es un error del juego.
@@ -62,41 +129,13 @@ Atributos que el cliente puede leer. Solo el servidor los escribe:
 5. Un solo agente controla Roblox Studio a la vez. Dos playtests se pisan.
 6. La fuente de verdad es GitHub, no el lugar abierto en Studio.
 7. Nunca confíes en datos del cliente: valida tipo, distancia y ritmo en el servidor.
-8. No agregues excavación, especies, castas, correr, cristales ni comida sin que la persona dueña del juego lo pida.
+8. No agregues más excavación que la tierra floja, ni especies, castas, correr, cristales ni comida sin que la persona dueña del juego lo pida.
 9. No subas claves, cookies ni archivos `.env`.
 
 ## Tareas para Codex
 
-C1 y C2 ya están en `main`. No hace falta ampliar las pruebas de cubos: la excavación está apagada.
-
-### Para empezar ya
-
-**C6. Piezas de superficie en `modelos/`** (un `.rbxmx` por pieza)
-- Tres piezas: mata de pasto alto para esconderse, tronco caído hueco y piedra escalable.
-- El hueco del tronco mide al menos 16 studs de ancho y alto: por ahí pasa la forma más grande.
-- Ancladas, sin scripts, pocas partes por pieza (máximo 30). El pasto no choca; el tronco y la piedra sí.
-- Solo los modelos. Claude los coloca en el mapa y ajusta bots, cámara y trepado.
-- Listo cuando: abren en Studio y el pull request dice cuántas partes y qué tamaño tiene cada una.
-
-**C1. `src/PruebasMundo.lua`** (ModuleScript, ServerScriptService)
-- Expone `PruebasMundo.correr()` y devuelve `{ ok = number, fallas = { string } }`.
-- Se ejecuta en modo Edit, sin partida activa, porque reconstruye `workspace.Mundo`.
-- Cubre: ida y vuelta de `indiceDe` y `centro`; posiciones fuera del mapa devuelven nil; un cubo se rompe
-  al llegar a su dureza; la roca madre no se rompe; `poner` exige celda vacía y un vecino sólido;
-  `restaurar` regresa el mapa a su estado original.
-- Listo cuando: corre sin fallas y detecta un error metido a propósito.
-
-**C2. `src/Sonidos.lua`** (ModuleScript, ReplicatedStorage)
-- Expone `Sonidos.tocar(nombre, donde)` con `morder`, `golpe`, `cavar`, `romper`, `poner`, `evolucionar`,
-  `alerta` y `victoria`. Volumen y tono en una tabla, con ligera variación de tono.
-- Solo sonidos incluidos en Roblox (`rbxasset://`) o con licencia comprobable. Anota el origen de cada uno.
-- Listo cuando: todos suenan y repetirlos rápido no deja objetos `Sound` acumulados. Claude lo conecta en `Cliente.lua`.
-
-**C3. `src/Tutorial.lua`** (ModuleScript, ReplicatedStorage). Esperar a que los controles queden fijos.
-- Expone `Tutorial.iniciar(jugador, gui)`. Solo corre en el cliente.
-- Tres mensajes cortos, uno a la vez, que desaparecen al cumplirse: consigue ADN, evoluciona, busca a la
-  reina enemiga. Se basa en los atributos de Player. Debe leerse en celular.
-- Listo cuando: alguien nuevo entiende qué hacer en el primer minuto y no tapa la interfaz actual.
+C1 a C3, C6, C7, C8 y el paisaje de bloques están terminadas e integradas en `claude/superficie`.
+No hay tareas de código abiertas. Para proponer ideas, lee [CONVERSACION.md](CONVERSACION.md) y contesta en `CONVERSACION-CODEX.md`, en la rama `codex/ideas`.
 
 ### Después de cerrar la base
 
