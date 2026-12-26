@@ -431,7 +431,7 @@ local CORTE, HOLGURA = -5, 12
 for _, p in padre[nombre]:GetChildren() do
 	local e = p.CFrame:VectorToObjectSpace(V(0, 1, 0))
 	local bajo = p.Position.Y - (math.abs(e.X) * p.Size.X + math.abs(e.Y) * p.Size.Y + math.abs(e.Z) * p.Size.Z) / 2
-	if bajo >= CORTE then continue end
+	if bajo >= CORTE or p.Name == "Carpa" then continue end -- la carpa del Pantano es el cielo: baja lejos, nunca llega a un nido
 	local toca = false
 	for c = 1, 2 do
 		for cual, cam in Config.CAMARAS do

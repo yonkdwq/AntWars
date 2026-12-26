@@ -97,7 +97,7 @@ while true do
 	L.FogColor = rgb(99, 82, 75):Lerp(rgb(73, 76, 95), cueva):Lerp(clima[1]:Lerp(clima[2], n), sale)
 	L.FogStart = 98 - 38 * sale
 	L.FogEnd = alcance * (1.65 - 0.65 * sale)
-	-- tormenta de arena: la niebla empieza justo detrás de tu hormiga, que siempre se ve entera, y lo demás lo tapan las nubes de arena de EventoCliente. Bajo tierra no entra
+	-- tormenta de arena: la niebla empieza justo detrás de tu hormiga, que siempre se ve entera, y lo demás se pierde a unos 30 studs. El polvo lo pone EventoCliente. Bajo tierra no entra
 	if Config.EVENTO == "arena" then
 		local desde = RS:GetAttribute("EventoDesde")
 		velo = if desde and RS:GetAttribute("Fase") == "jugando" then Config.tormenta(workspace:GetServerTimeNow() - desde) * sale else 0
@@ -106,8 +106,8 @@ while true do
 		if velo > 0 then
 			local yoM = game.Players.LocalPlayer.Character
 			local cerca = (camara.Focus.Position - ojo).Magnitude + 3 * (yoM and yoM:GetAttribute("Escala") or 1)
-			L.FogColor = L.FogColor:Lerp(rgb(188, 142, 92):Lerp(rgb(96, 80, 76), n), math.min(1, velo * 1.6))
-			L.FogEnd = 1 / ((1 - velo) / L.FogEnd + velo / (cerca + 40))
+			L.FogColor = L.FogColor:Lerp(rgb(166, 120, 74):Lerp(rgb(96, 80, 76), n), math.min(1, velo * 1.6))
+			L.FogEnd = 1 / ((1 - velo) / L.FogEnd + velo / (cerca + 30 * (1 + 0.12 * math.sin(os.clock() * 2.1))))
 			L.FogStart = math.min(L.FogStart * (1 - velo) + cerca * velo, L.FogEnd - 10)
 			L.Brightness *= 1 - 0.2 * velo
 		end

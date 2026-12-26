@@ -99,23 +99,26 @@ end
 
 ---------------------------------------------------------------- arena
 -- Se arma con pocas piezas: un frente de 27 cubos que se acerca, 6 tablas alrededor de la cámara que tapan el cielo,
--- 28 nubes de humo (una calcomanía cada una) que giran alrededor de tu hormiga en tres anillos, 40 rachas de arena que pasan volando,
--- cortinas en las bocas para verla desde adentro, y un emisor de unas 15 partículas
+-- 44 rachas de arena que pasan volando, una pared en la boca de los nidos para verla desde adentro,
+-- y tres emisores de polvo (oscuro, medio y claro) que entre todos no pasan de unas 55 partículas, siempre detrás de tu hormiga
 if QUE == "arena" then
 	local A, AVISO = Config.EVENTOS.arena, Config.EVENTOS.aviso
 	local DURA = A.entra + A.densa + A.sale
 	local CLARO, MEDIO, OSCURO = Color3.fromRGB(226, 188, 134), Color3.fromRGB(205, 162, 108), Color3.fromRGB(178, 134, 88)
-	local frente, caja, cortinas, nubes, rachas, bruma, azar = nil, nil, nil, nil, nil, nil, Random.new(7)
+	local frente, caja, cortinas, rachas, polvo, azar = nil, nil, nil, nil, nil, Random.new(7)
 	local VIENTO = en(0.35, -1, 0).Unit
-	local TONOS = { Color3.fromRGB(222, 178, 118), Color3.fromRGB(190, 143, 90), Color3.fromRGB(160, 116, 72), Color3.fromRGB(132, 94, 60) }
-	-- studs hasta tu hormiga, nubes, tamaño, qué tanto tapan y vueltas (radianes por segundo)
-	local ANILLOS = { { r = 21, n = 8, ancho = 36, alto = 24, tapa = 0.55, gira = 0.7 }, { r = 33, n = 10, ancho = 46, alto = 40, tapa = 0.8, gira = 0.45 }, { r = 47, n = 10, ancho = 64, alto = 66, tapa = 0.95, gira = 0.28 } }
+	-- color, cuántas por segundo, tamaño al nacer y al irse, transparencia y velocidad
+	local POLVO = {
+		{ Color3.fromRGB(79, 52, 30), 15, 28, 48, 0, 60 },
+		{ Color3.fromRGB(147, 97, 47), 13, 30, 52, 0, 50 },
+		{ Color3.fromRGB(239, 207, 156), 8, 20, 38, 0.4, 72 },
+	}
 	local function armar()
 		frente, caja, cortinas = {}, {}, {}
 		for capa = 1, 3 do
 			for c = -4, 4 do
 				local tam = Vector3.new(azar:NextNumber(100, 135), azar:NextNumber(150, 215) + capa * 22, 34)
-				table.insert(frente, { p = pieza(carpeta, "Frente", tam, ({ MEDIO, OSCURO, OSCURO:Lerp(Color3.new(), 0.16) })[capa], ({ 0.4, 0.2, 0.05 })[capa]), u = c * 14.5 + azar:NextNumber(-2, 2), atras = (capa - 1) * 5.5 + azar:NextNumber(0, 2.5), alto = tam.Y / 2 - 22, fase = azar:NextNumber(0, 6) })
+				table.insert(frente, { p = pieza(carpeta, "Frente", tam, ({ MEDIO, OSCURO, OSCURO:Lerp(Color3.new(), 0.16) })[capa], ({ 0.4, 0.2, 0.05 })[capa]), alfa = ({ 0.4, 0.2, 0.05 })[capa], u = c * 14.5 + azar:NextNumber(-2, 2), atras = (capa - 1) * 5.5 + azar:NextNumber(0, 2.5), alto = tam.Y / 2 - 22, fase = azar:NextNumber(0, 6) })
 			end
 		end
 		for _, d in { Vector3.xAxis, -Vector3.xAxis, Vector3.yAxis, -Vector3.yAxis, Vector3.zAxis, -Vector3.zAxis } do
@@ -126,40 +129,32 @@ if QUE == "arena" then
 			for c = 1, 2 do
 				local abajo, arriba = Config.punto(c, r.a[1], r.a[2], 0), Config.punto(c, r.b[1], r.b[2], 0)
 				local dir = (arriba - abajo).Unit
-				for n = 1, 3 do
-					local pos = arriba + dir * (n * 7) + Vector3.new(0, 10, 0)
-					table.insert(cortinas, { p = pieza(carpeta, "Cortina", Vector3.new(64, 46, 2), ({ MEDIO, CLARO, OSCURO })[n], 1), cf = CFrame.lookAt(pos, pos + dir), n = n })
-				end
+				local pos = arriba + dir * 34 + Vector3.new(0, 24, 0)
+				table.insert(cortinas, { p = pieza(carpeta, "Cortina", Vector3.new(170, 130, 2), Color3.fromRGB(142, 101, 62), 1), cf = CFrame.lookAt(pos, pos + dir), boca = arriba, dir = dir })
 			end
 		end
-		nubes, rachas = {}, {}
-		for _, a in ANILLOS do
-			for n = 1, a.n do
-				local ancho, alto = a.ancho * azar:NextNumber(0.85, 1.25), a.alto * azar:NextNumber(0.75, 1.3)
-				local p = pieza(carpeta, "Nube", Vector3.new(ancho, alto, 0.2), CLARO, 1)
-				local d = Instance.new("Decal")
-				d.Texture, d.Face, d.Color3, d.Transparency = "rbxasset://textures/particles/smoke_main.dds", Enum.NormalId.Back, TONOS[azar:NextInteger(1, #TONOS)], 1 -- la cara que ve a tu hormiga
-				d.Parent = p
-				table.insert(nubes, { p = p, d = d, a = a, ang = (n + azar:NextNumber(-0.3, 0.3)) / a.n * 2 * math.pi, y = alto * 0.3, fase = azar:NextNumber(0, 6) })
-			end
+		rachas = {}
+		for n = 1, 44 do
+			local grueso = azar:NextNumber(0.06, 0.15)
+			table.insert(rachas, { p = pieza(carpeta, "Racha", Vector3.new(grueso, grueso, azar:NextNumber(7, 18)), if n % 2 == 0 then Color3.fromRGB(239, 206, 154) else Color3.fromRGB(207, 172, 125), 1), x = azar:NextNumber(-50, 50), y = azar:NextNumber(0, 1) ^ 1.4 * 30 - 1, z = azar:NextNumber(0, 120), vel = azar:NextNumber(120, 190), fase = azar:NextNumber(0, 6) })
 		end
-		for n = 1, 40 do
-			local grueso = azar:NextNumber(0.12, 0.34)
-			table.insert(rachas, { p = pieza(carpeta, "Racha", Vector3.new(grueso, grueso, azar:NextNumber(3, 9)), TONOS[n % 4 + 1]:Lerp(Color3.new(1, 0.95, 0.82), 0.35), 1), x = azar:NextNumber(-45, 45), y = azar:NextNumber(0, 1) ^ 1.6 * 26 - 1, z = azar:NextNumber(0, 110), vel = azar:NextNumber(85, 140), fase = azar:NextNumber(0, 6) })
+		polvo = pieza(carpeta, "Polvo", Vector3.new(150, 36, 34), POLVO[2][1], 1)
+		for n, q in POLVO do
+			local e = Instance.new("ParticleEmitter")
+			e.Name, e.Texture = "Polvo" .. n, "rbxasset://textures/particles/smoke_main.dds"
+			e.Color, e.LightEmission, e.LightInfluence = ColorSequence.new(q[1]), 0, 0.6
+			e.Rate, e.Lifetime, e.Size = q[2], NumberRange.new(1.3, 1.7), NumberSequence.new(q[3], q[4])
+			e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, q[5]), NumberSequenceKeypoint.new(0.65, q[5]), NumberSequenceKeypoint.new(1, 1) })
+			e.Squash = NumberSequence.new(-0.8) -- alargadas a lo ancho, como las arrastra el viento
+			e.Rotation, e.RotSpeed = NumberRange.new(-14, 14), NumberRange.new(-10, 10)
+			e.EmissionDirection, e.SpreadAngle, e.Speed = Enum.NormalId.Right, Vector2.new(4, 4), NumberRange.new(q[6] * 0.8, q[6] * 1.2)
+			e.Enabled = false
+			e.Parent = polvo
 		end
-		bruma = pieza(carpeta, "Bruma", Vector3.new(80, 26, 20), CLARO, 1)
-		local humo = Instance.new("ParticleEmitter")
-		humo.Name, humo.Texture = "Humo", "rbxasset://textures/particles/smoke_main.dds"
-		humo.Color, humo.LightInfluence = ColorSequence.new(CLARO), 0.7
-		humo.Size = NumberSequence.new(9, 16)
-		humo.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.4, 0.72), NumberSequenceKeypoint.new(1, 1) })
-		humo.Rate, humo.Lifetime, humo.Rotation = 10, NumberRange.new(1, 1.5), NumberRange.new(0, 360)
-		humo.Speed, humo.Acceleration, humo.Enabled = NumberRange.new(0), VIENTO * 60, false
-		humo.Parent = bruma
 	end
 	local function quitar()
 		carpeta:ClearAllChildren()
-		frente, caja, cortinas, nubes, rachas, bruma = nil, nil, nil, nil, nil, nil
+		frente, caja, cortinas, rachas, polvo = nil, nil, nil, nil, nil
 	end
 	local anterior, vista, vivas = nil, 0, false
 	RunService:BindToRenderStep("TormentaDeArena", Enum.RenderPriority.Camera.Value + 1, function()
@@ -182,8 +177,12 @@ if QUE == "arena" then
 				for _, f in frente do f.p:Destroy() end
 			else
 				local v = if t < 0 then 36 - t / AVISO * 62 else 36 - t / A.entra * 70
+				local a, b = camara.Focus.Position, ojo
+				local cerca = math.max(a.X - a.Z, b.X - b.Z) / math.sqrt(2) / Config.BLOQUE
 				for n, f in frente do
 					partes[n] = f.p
+					-- se deshace antes de llegar a tu hormiga o a la cámara: si no, un cubo le pasaba por encima
+					f.p.Transparency = 1 - (1 - f.alfa) * math.clamp(((v + f.atras - cerca) * Config.BLOQUE - 24) / 50, 0, 1)
 					cf[n] = CFrame.new(en(f.u, v + f.atras, f.alto + math.sin(t * 1.3 + f.fase) * 5)) * CFrame.Angles(0, -math.pi / 4 + math.sin(t * 0.7 + f.fase) * 0.09, math.sin(t + f.fase) * 0.05)
 				end
 			end
@@ -197,43 +196,38 @@ if QUE == "arena" then
 				table.insert(cf, CFrame.new(ojo + q.d))
 			end
 		end
+		local yo, mira = camara.Focus.Position, camara.CFrame.LookVector * Vector3.new(1, 0, 1)
+		mira = if mira.Magnitude > 0.05 then mira.Unit else Vector3.zAxis
+		local dentro, boca = k * math.clamp(adentro * 1.6 - 0.3, 0, 1), nil
 		for _, q in cortinas do
-			local deja = 1 - k * math.clamp(adentro * 1.6 - 0.3, 0, 1) * ({ 0.45, 0.6, 0.95 })[q.n]
-			q.p.Transparency = deja
-			if deja < 1 then
+			q.p.Transparency = 1 - dentro
+			if dentro > 0 then
 				table.insert(partes, q.p)
-				table.insert(cf, q.cf * CFrame.new(math.sin(t * 2.2 + q.n * 2) * 5, math.sin(t * 3.1 + q.n) * 2, 0))
+				table.insert(cf, q.cf)
+				if not boca or (q.boca - ojo).Magnitude < (boca.boca - ojo).Magnitude then boca = q end
 			end
 		end
-		-- nubes de arena que giran alrededor de tu hormiga, en tres anillos de tonos distintos. Las que quedan entre ella y la cámara no se ven
 		if tapa > 0 or vivas then
 			vivas = tapa > 0 -- un cuadro más después de apagarse, para que ninguna se quede a medias
-			local yo, mira = camara.Focus.Position, camara.CFrame.LookVector * Vector3.new(1, 0, 1)
-			mira = if mira.Magnitude > 0.05 then mira.Unit else Vector3.zAxis
-			for _, q in nubes do
-				local ang = q.ang + t * q.a.gira
-				local hacia = Vector3.new(math.cos(ang), 0, math.sin(ang))
-				local rafaga = 0.86 + 0.14 * math.sin(t * 2.3 + q.fase)
-				q.d.Transparency = 1 - q.a.tapa * rafaga * tapa * math.clamp((hacia:Dot(mira) + 0.3) / 0.4, 0, 1)
-				local pos = yo + hacia * (q.a.r + math.sin(t * 1.1 + q.fase) * 2.5) + Vector3.new(0, q.y + math.sin(t * 1.7 + q.fase) * 3, 0)
-				table.insert(partes, q.p)
-				table.insert(cf, CFrame.lookAt(pos, pos + hacia) * CFrame.Angles(0, 0, math.sin(t * 0.9 + q.fase) * 0.25))
-			end
 			-- arena que pasa volando con el viento
 			local lado = VIENTO:Cross(Vector3.yAxis)
 			for _, q in rachas do
-				local z = (q.z + t * q.vel) % 110
-				q.p.Transparency = 1 - 0.75 * tapa * math.min(1, z / 20, (110 - z) / 20)
-				local pos = yo + VIENTO * (z - 55) + lado * (q.x + math.sin(t * 3 + q.fase) * 1.5) + Vector3.new(0, q.y + math.sin(t * 5 + q.fase) * 0.8, 0)
+				local z = (q.z + t * q.vel) % 120
+				q.p.Transparency = 1 - 0.45 * tapa * math.min(1, z / 20, (120 - z) / 20)
+				local pos = yo + VIENTO * (z - 60) + lado * (q.x + math.sin(t * 3 + q.fase) * 1.5) + Vector3.new(0, q.y + math.sin(t * 5 + q.fase) * 0.8, 0)
 				table.insert(partes, q.p)
 				table.insert(cf, CFrame.lookAt(pos, pos + VIENTO + Vector3.new(0, math.cos(t * 5 + q.fase) * 0.08, 0)))
 			end
 		end
-		-- el humo va detrás de tu hormiga, nunca entre ella y la cámara
-		table.insert(partes, bruma)
-		table.insert(cf, camara.CFrame * CFrame.new(0, 0, -(camara.Focus.Position - ojo).Magnitude - 32))
+		-- el polvo cruza la pantalla con el viento, detrás de tu hormiga y nunca entre ella y la cámara. Adentro, frente a la boca más cercana
+		local frenteA, desde = mira, yo + mira * 25
+		if dentro > 0.3 and boca then frenteA, desde = (boca.dir * Vector3.new(1, 0, 1)).Unit, boca.boca + boca.dir * 17 end
+		local lado = frenteA:Cross(Vector3.yAxis)
+		if lado:Dot(VIENTO) < 0 then lado = -lado end
+		table.insert(partes, polvo)
+		table.insert(cf, CFrame.fromMatrix(desde - lado * 35 + Vector3.new(0, 14, 0), lado, Vector3.yAxis))
 		workspace:BulkMoveTo(partes, cf, Enum.BulkMoveMode.FireCFrameChanged)
-		bruma.Humo.Enabled = velo > 0.3
+		for _, e in polvo:GetChildren() do e.Enabled = velo > 0.2 or dentro > 0.3 end
 	end)
 end
 
