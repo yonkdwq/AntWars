@@ -282,5 +282,5 @@ Nuestro, tentativo (`Config.EVENTOS` y `Config.BICHOS`):
 | Termita de la marcha / soldado | 80 / 120 | 8 / 12 | 0.5 / 0.75 |
 
 - Marcha: oleadas de 45 s a los 7:30, 10:00 y 12:30, una termita cada 2 s, 12 a la vez, atacan a 9 studs. Cada persona les saca hasta 6 ADN por partida; luego 0.1 por termita.
-- Río: tarda 12 s en subir. Tormenta: 4.5 s entra, 6 s tapada, 4.5 s se va; tu hormiga siempre se ve y lo demás se pierde unos 38 studs más allá de ella; los bots ven 35 %.
+- Río: tarda 12 s en subir; la ola recorre el cauce en 5 s. Sombra de las migajas: 5 s antes. Tormenta: 4.5 s entra, 6 s tapada, 4.5 s se va; tu hormiga siempre se ve y lo demás se pierde unos 38 studs más allá de ella; los bots ven 35 %.
 - Migajas: 3 por lado, los bots esperan 10 s, se quitan a los 90 s.

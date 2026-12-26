@@ -50,13 +50,14 @@ local function orillaLibre(c, v)
 	return Mundo.piso(c, Config.FRENTE_NIDO[1], Config.FRENTE_NIDO[2], 0)
 end
 local function arrastrar()
-	local nivel, ahora = Config.crecida(os.clock() - empezo), os.clock()
+	local ahora = os.clock()
+	local nivel, ola = Config.crecida(ahora - empezo), Config.ola(ahora - empezo)
 	for _, u in table.clone(P.unidades) do
 		if u.lab ~= "partida" or u.fija or u.muerta or not u.raiz.Parent or u.hum.Health <= 0 then continue end
 		local p, s = u.raiz.Position, u.modelo:GetAttribute("Escala") or 1
 		if p.Y - 1.5 * s > nivel - D.hondo or p.Y < -14 then continue end -- más abajo ya es la cueva, que no se inunda
 		local a, b = aUV(p)
-		if not RIO.enAgua(a, b) then continue end
+		if b < ola or not RIO.enAgua(a, b) then continue end -- la ola todavía no llega ahí
 		P.Lab.soltarTodo(u)
 		local q = if u.tipo == "bicho" then u.casa else orillaLibre(u.colonia, b)
 		q += Vector3.new(0, 1.5 * s + 0.6, 0)
@@ -178,6 +179,10 @@ local carpeta = Instance.new("Folder")
 carpeta.Name = "Migajas"
 carpeta.Parent = workspace
 local migajas = {}
+local sombras = Instance.new("Folder")
+sombras.Name = "SombrasMigajas"
+sombras.Parent = workspace
+local elegidos -- los lugares, desde que se ve la sombra hasta que caen
 local FRENTE = 20.5
 -- tres por lado: una cerca, una a medio camino y una casi al centro. A cada una le toca su par del otro lado, a los mismos pasos de su nido pero en otro rumbo
 function Eventos.lugares()
@@ -214,10 +219,23 @@ function Eventos.lugares()
 	end
 	return lista
 end
+-- unos segundos antes se marca en el piso dónde va a caer cada una. EventoCliente la hace crecer
+local function marcarMigajas(falta)
+	elegidos = Eventos.lugares()
+	for _, l in elegidos do
+		local x = Instance.new("Part")
+		x.Name, x.Anchored, x.CanCollide, x.CanQuery, x.CanTouch, x.CastShadow, x.Material = "Sombra", true, false, false, false, false, Enum.Material.SmoothPlastic
+		x.Size, x.CFrame, x.Color, x.Transparency = Vector3.new(7, 0.1, 7), CFrame.new(l.pos + Vector3.new(0, 0.12, 0)), Color3.fromRGB(38, 22, 22), 1
+		x:SetAttribute("Cae", workspace:GetServerTimeNow() + falta + D.cae)
+		x.Parent = sombras
+	end
+end
 local function soltarMigajas()
 	carpeta:ClearAllChildren()
 	table.clear(migajas)
-	for _, l in Eventos.lugares() do
+	local lista = elegidos or Eventos.lugares()
+	elegidos = nil
+	for _, l in lista do
 		local base = CFrame.new(l.pos) * CFrame.Angles(0, rng:NextNumber(0, 6), 0)
 		local m = Instance.new("Model")
 		m.Name = "Migaja"
@@ -234,7 +252,9 @@ local function soltarMigajas()
 end
 local function recoger()
 	local pasa = os.clock() - empezo
-	if #migajas == 0 or pasa < D.cae then return end
+	if pasa < D.cae then return end
+	if not elegidos and #sombras:GetChildren() > 0 then sombras:ClearAllChildren() end
+	if #migajas == 0 then return end
 	for n = #migajas, 1, -1 do
 		local g, mejor, menor = migajas[n], nil, nil
 		for _, u in P.unidades do
@@ -280,6 +300,8 @@ function Eventos.limpiar()
 	table.clear(cobrado)
 	table.clear(migajas)
 	carpeta:ClearAllChildren()
+	sombras:ClearAllChildren()
+	elegidos = nil
 	RS:SetAttribute("EventoEn", nil)
 	RS:SetAttribute("EventoDesde", nil)
 end
@@ -295,6 +317,7 @@ function Eventos.segundo(pasado)
 		P.Aviso:FireAllClients(AVISOS[QUE][1], AVISOS[QUE][3])
 		P.rerutar()
 	end
+	if QUE == "migajas" and falta and falta <= D.sombra and not elegidos then marcarMigajas(falta) end
 	if n > va then
 		va, avisado, empezo, encima = n, math.max(avisado, n), os.clock(), true
 		RS:SetAttribute("EventoDesde", workspace:GetServerTimeNow())

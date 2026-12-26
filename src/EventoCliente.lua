@@ -1,4 +1,4 @@
--- LocalScript en StarterPlayerScripts. Lo que se ve del evento de cada mapa: la cuenta regresiva, el río crecido, la tormenta de arena y las migajas.
+-- LocalScript en StarterPlayerScripts. Lo que se ve del evento de cada mapa: la cuenta regresiva, la presa y el río, el termitero, la tormenta de arena y las migajas.
 -- Las reglas las lleva EventosMapa.lua en el servidor; aquí solo se dibuja. La niebla de la tormenta la pone Cielo.lua (atributo "Velo" de Lighting).
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
@@ -22,6 +22,36 @@ local function pasa()
 	local desde = RS:GetAttribute("EventoDesde")
 	return if desde and RS:GetAttribute("Fase") == "jugando" then workspace:GetServerTimeNow() - desde else nil
 end
+-- lo mismo, pero durante el aviso cuenta hacia atrás: -20 cuando se avisa, 0 al empezar. nil si no hay evento
+local anterior, vista = nil, 0
+local function reloj()
+	local falta = RS:GetAttribute("EventoEn")
+	if not falta or RS:GetAttribute("Fase") ~= "jugando" then return pasa() end
+	-- EventoEn cambia una vez por segundo: entre uno y otro se cuenta aquí
+	if falta ~= anterior then anterior, vista = falta, os.clock() end
+	return -falta + math.min(1, os.clock() - vista)
+end
+-- las piezas sueltas y las macizas de un adorno del mapa, con el lugar que les toca
+local function adorno(nombre, base)
+	local lista = {}
+	for _, m in workspace:GetDescendants() do
+		if m:IsA("Model") and m.Name == nombre then
+			for _, p in m:GetChildren() do
+				if p:IsA("BasePart") then table.insert(lista, { p = p, cf = p.CFrame, tr = p.Transparency, l = base:PointToObjectSpace(p.Position), macizo = p.CanCollide }) end
+			end
+		end
+	end
+	return lista
+end
+-- sacudidas durante el aviso, cada vez más seguidas y más fuertes. 0 = quieto
+local function temblor(t)
+	if t >= 0 then return 0 end
+	local fuerza = 0.25 + 0.75 * ((t + 20) / 20) ^ 2
+	if t > -4 then return fuerza end
+	local dentro = (t + 20) % 4
+	return if dentro < 1.3 then fuerza * math.sin(dentro / 1.3 * math.pi) else 0
+end
+local Sonidos = require(RS:WaitForChild("Sonidos"))
 local carpeta = Instance.new("Folder")
 carpeta.Name = "Evento"
 carpeta.Parent = workspace
@@ -47,53 +77,264 @@ do
 	poner()
 end
 
----------------------------------------------------------------- río: tablas de agua que suben juntas, y espuma que corre
+---------------------------------------------------------------- río: la presa cruje, se rompe, baja la ola y el agua se queda
 if QUE == "rio" then
-	local tablas, sitios, espuma = {}, {}, {}
+	local RIO = Config.EVENTOS.rio
 	local tiras, cauce = Config.RIO_CRECE.tiras()
 	local giro = CFrame.Angles(0, math.pi / 4, 0)
-	local azar = Random.new(4)
-	local function llenar()
-		for n, q in tiras do
-			table.insert(tablas, pieza(carpeta, "Agua", Vector3.new(q[4] * B, 0.5, q[3] * B), if n % 2 == 0 then Color3.fromRGB(82, 148, 156) else Color3.fromRGB(88, 156, 163), 0.16))
-			sitios[n] = q
+	local base = CFrame.new(en(3.4, 27.6, -4)) * CFrame.Angles(0, math.rad(135), 0) -- la "Presa" de RioSeco.lua: su frente ve al cauce
+	local FONDO, HUECO = Config.RIO_CRECE.abajo, 20 -- studs a cada lado del centro que se lleva el agua
+	local AGUA, AGUA2, HONDA, BLANCA = Color3.fromRGB(82, 148, 156), Color3.fromRGB(88, 156, 163), Color3.fromRGB(58, 118, 130), Color3.fromRGB(205, 232, 228)
+	local presa, tablas, espuma, chorros, ola, gotas, caida, azar
+
+	local function alCauce(v) -- hacia dónde corre el agua ahí
+		return giro * CFrame.Angles(0, -math.atan(cauce(v + 0.5) - cauce(v - 0.5)), 0)
+	end
+	local function armar()
+		azar = Random.new(4)
+		tablas, espuma, chorros, ola, gotas = {}, {}, {}, {}, {}
+		presa = {}
+		for _, q in adorno("Presa", base) do
+			if math.abs(q.l.X) < (if q.macizo then HUECO - 4 else HUECO) then
+				q.sale = Vector3.new(azar:NextNumber(-16, 16) + q.l.X * 0.5, azar:NextNumber(14, 36), azar:NextNumber(-85, -38))
+				q.gira = Vector3.new(azar:NextNumber(-5, 5), azar:NextNumber(-3, 3), azar:NextNumber(-5, 5))
+				q.fase, q.tarda = azar:NextNumber(0, 6), azar:NextNumber(0, 0.25)
+				q.agua = q.p.Size.Z < 0.75 -- los hilitos que ya se colaban: al romperse solo se quitan
+				table.insert(presa, q)
+			end
 		end
-		for n = 1, 16 do
-			table.insert(espuma, { p = pieza(carpeta, "Espuma", Vector3.new(azar:NextNumber(5, 14), 0.2, azar:NextNumber(0.6, 1.3)), Color3.fromRGB(205, 232, 228), 0.4), v = azar:NextNumber(-36, 24), lado = azar:NextNumber(-3.8, 3.8), corre = azar:NextNumber(1.1, 1.9) })
+		for n, q in { { -12, 9, -17 }, { 14, 15, -12 }, { 2, 6, -7 }, { -4, 18, -4 } } do -- x, altura y segundo del aviso en que se abre cada fuga
+			chorros[n] = { p = pieza(carpeta, "Chorro", Vector3.new(1.6, 0.9, 1), AGUA2, 1), pie = pieza(carpeta, "Chorro", Vector3.new(4, 1, 3), BLANCA, 1), x = q[1], y = q[2], abre = q[3] }
 		end
 	end
-	local quieta, ultima = false, 0
-	RunService.Heartbeat:Connect(function()
-		local t = pasa()
-		if not t then
-			if #tablas > 0 then
-				carpeta:ClearAllChildren()
-				table.clear(tablas)
-				table.clear(espuma)
-				quieta = false
+	local function romper()
+		for n, q in tiras do
+			tablas[n] = pieza(carpeta, "Agua", Vector3.new(q[4] * B, 0.5, q[3] * B), if n % 2 == 0 then AGUA else AGUA2, 0.16)
+		end
+		for n = 1, 16 do
+			table.insert(espuma, { p = pieza(carpeta, "Espuma", Vector3.new(azar:NextNumber(5, 14), 0.2, azar:NextNumber(0.6, 1.3)), BLANCA, 0.4), v = azar:NextNumber(-36, 24), lado = azar:NextNumber(-3.8, 3.8), corre = azar:NextNumber(1.1, 1.9) })
+		end
+		-- la ola: cuatro filas de siete bloques, la de adelante de pura espuma, y encima una cresta blanca
+		for f, q in { { 0, -4.2, 6, BLANCA, 0.12 }, { 0.9, 0, 8, HONDA, 0.05 }, { 2.2, -1.6, 9, AGUA, 0.1 }, { 3.6, -3.4, 10, AGUA2, 0.16 }, { 0.6, 0.9, 5, BLANCA, 0.05 } } do
+			for j = -3, 3 do
+				table.insert(ola, { p = pieza(carpeta, "Ola", Vector3.new(q[3], if f == 5 then 1.6 else 14, 12.8), q[4], q[5]), atras = q[1], baja = q[2] - (j / 3) ^ 2 * 3.5, j = j * 2.05, mitad = if f == 5 then 0.8 else 7, fase = azar:NextNumber(0, 6) })
 			end
+		end
+		for n = 1, 16 do
+			local t = azar:NextNumber(1, 2.6)
+			table.insert(gotas, { p = pieza(carpeta, "Gota", Vector3.new(t, t, t), if n % 3 == 0 then AGUA2 else BLANCA, 0.1), j = azar:NextNumber(-6, 6), fase = azar:NextNumber(0, 1), alto = azar:NextNumber(3, 9), lejos = azar:NextNumber(-1.6, 1) })
+		end
+		-- por el hueco sigue bajando agua toda la partida
+		caida = { p = pieza(carpeta, "Caida", Vector3.new(HUECO * 2 - 5, 1.6, 40), AGUA2, 0.1), rayas = {} }
+		for n = 1, 7 do
+			caida.rayas[n] = { p = pieza(carpeta, "Espuma", Vector3.new(azar:NextNumber(1, 2.4), 0.3, azar:NextNumber(6, 12)), BLANCA, 0.25), x = (n - 4) * 4.7, fase = n * 0.37 % 1 }
+		end
+	end
+	-- al terminar la partida la presa vuelve a estar entera
+	local function quitar()
+		for _, q in presa do if q.p.Parent then q.p.CFrame, q.p.Transparency = q.cf, q.tr end end
+		carpeta:ClearAllChildren()
+		L:SetAttribute("Rugido", nil)
+		presa, caida = nil, nil
+	end
+
+	local quieta, rota, idos, ultima, crujio = false, false, false, 0, nil
+	RunService.Heartbeat:Connect(function()
+		local t = reloj()
+		if not t then
+			if presa then quitar() end
+			quieta, rota, idos = false, false, false
 			return
 		end
 		if os.clock() - ultima < 1 / 30 then return end
 		local dt = math.min(os.clock() - ultima, 0.2)
 		ultima = os.clock()
-		if #tablas == 0 then llenar() end
-		local nivel = Config.crecida(t)
-		if not quieta then -- al llegar arriba ya no se tocan
-			local cf = {}
-			for n, q in sitios do cf[n] = CFrame.new(en(q[1], q[2], nivel - 0.25)) * giro end
-			workspace:BulkMoveTo(tablas, cf, Enum.BulkMoveMode.FireCFrameChanged)
-			quieta = t > Config.EVENTOS.rio.sube
-		end
-		if workspace.CurrentCamera.CFrame.Position.Y < -12 then return end -- desde abajo no se ve
+		if not presa then armar() end
 		local partes, cf = {}, {}
-		for n, e in espuma do
-			e.v -= e.corre * dt * (if quieta then 1 else 2)
-			if e.v < -38 then e.v = 24 end
-			local pend = cauce(e.v + 0.5) - cauce(e.v - 0.5)
-			partes[n], cf[n] = e.p, CFrame.new(en(cauce(e.v) + e.lado, e.v, nivel + 0.08)) * giro * CFrame.Angles(0, -math.atan(pend), 0)
+		local function va(p, c) table.insert(partes, p) table.insert(cf, c) end
+		if t < 0 then
+			-- cruje, tiembla y se le abren fugas
+			local fuerza = temblor(t)
+			local cual = if t > -4 then -math.floor(-t / 1.3) else (t + 20) // 4 + 10
+			if fuerza > 0 and cual ~= crujio then
+				crujio = cual
+				Sonidos.tocar("cruje", nil, 0.36 + 0.1 * (t + 20) / 20)
+			end
+			for _, q in presa do
+				if q.macizo then continue end
+				local a = os.clock() * 34 + q.fase
+				va(q.p, q.cf * CFrame.Angles(math.sin(a * 0.9) * 0.02 * fuerza, 0, math.sin(a) * 0.03 * fuerza) + Vector3.new(math.sin(a) * 0.35, math.sin(a * 1.3) * 0.25, math.cos(a) * 0.35) * fuerza)
+			end
+			for _, q in chorros do
+				local k = math.clamp((t - q.abre) / 0.7, 0, 1)
+				q.p.Transparency, q.pie.Transparency = if k > 0 then 0.1 else 1, if k == 1 then 0.2 else 1
+				if k > 0 then
+					local crece = 1 + 1.2 * math.clamp((t - q.abre) / 12, 0, 1)
+					local a, z = Vector3.new(q.x, q.y, -16), Vector3.new(q.x, -4, -20 - q.y * 0.75)
+					local punta = a:Lerp(z, k)
+					q.p.Size = Vector3.new(1.6 * crece, 0.9 * crece, (punta - a).Magnitude)
+					va(q.p, base * CFrame.lookAt(a:Lerp(punta, 0.5), punta))
+					va(q.pie, base * CFrame.new(q.x, -3.4 + math.sin(t * 11 + q.x) * 0.5, z.Z) * CFrame.Angles(0, t * 3, 0))
+				end
+			end
+			workspace:BulkMoveTo(partes, cf, Enum.BulkMoveMode.FireCFrameChanged)
+			return
+		end
+		local nivel, frente = Config.crecida(t), Config.ola(t)
+		if not rota then
+			rota = true
+			romper()
+			for _, q in chorros do q.p:Destroy() q.pie:Destroy() end
+			if t < 3 then
+				Sonidos.tocar("cruje", nil, 0.3)
+				Sonidos.tocar("desplome", nil, 0.6)
+			end
+		end
+		-- los troncos salen volando; el lodo de adentro se hunde
+		if t < 4.5 or not idos then
+			idos = t >= 4.5
+			for _, q in presa do
+				local s = math.max(0, t - q.tarda)
+				if q.macizo then
+					q.p.Transparency = math.clamp(s / 0.5, 0, 1)
+					va(q.p, q.cf - Vector3.new(0, 30 * math.min(1, s / 0.6), 0))
+				else
+					q.p.Transparency = if q.agua then 1 else math.clamp((s - 2.2) / 1.2, 0, 1)
+					local lugar = base:PointToWorldSpace(q.l + q.sale * s - Vector3.new(0, 36 * s * s, 0))
+					local flota = nivel + 1 + math.sin(s * 5 + q.fase) * 0.8 -- al caer flotan y se los lleva la corriente
+					if lugar.Y < flota and s > 0.4 then lugar = Vector3.new(lugar.X, flota, lugar.Z) end
+					va(q.p, CFrame.new(lugar) * q.cf.Rotation * CFrame.Angles(q.gira.X * s, q.gira.Y * s, q.gira.Z * s))
+				end
+			end
+		end
+		L:SetAttribute("Rugido", if t < 9 then math.round(20 * math.min(1, t / 0.4, (9 - t) / 4)) / 20 else 0)
+		if not quieta then -- al llegar arriba ya no se tocan
+			for n, q in tiras do -- detrás de la ola, a su altura; delante, seco
+				local k = math.clamp((q[2] - frente) / 3, 0, 1)
+				va(tablas[n], CFrame.new(en(q[1], q[2], FONDO + (nivel - FONDO) * k - 0.25)) * giro)
+			end
+			quieta = t > RIO.sube
+		end
+		if #ola > 0 then
+			if t > RIO.ola + 0.3 then
+				for _, q in ola do q.p:Destroy() end
+				for _, q in gotas do q.p:Destroy() end
+				table.clear(ola)
+				table.clear(gotas)
+			else
+				local cresta = math.min(nivel + 9, 5)
+				local rumbo = alCauce(frente)
+				local cerca = CFrame.new(en(cauce(frente), frente, 0)) * rumbo -- X = río arriba, Z = de orilla a orilla
+				for _, q in ola do
+					local v = frente + q.atras
+					local alto = cresta + q.baja + math.sin(t * 9 + q.fase) * 0.7
+					va(q.p, CFrame.new(en(cauce(v), v, alto - q.mitad)) * alCauce(v) * CFrame.new(math.cos(t * 7 + q.fase) * 0.8, 0, q.j * B) * CFrame.Angles(0, 0, math.sin(t * 6 + q.fase) * 0.08))
+				end
+				for _, q in gotas do
+					local s = (t * 1.6 + q.fase) % 1
+					va(q.p, cerca * CFrame.new(q.lejos * B - s * 7, cresta - 1 + q.alto * 4 * s * (1 - s), q.j * B) * CFrame.Angles(s * 5, q.fase * 6, s * 4))
+				end
+			end
+		end
+		if workspace.CurrentCamera.CFrame.Position.Y >= -12 then -- desde abajo no se ve
+			local a, z = Vector3.new(0, 17.6, 14), Vector3.new(0, nivel + 3.6, -28)
+			local abre = math.min(1, t / 0.5)
+			local tabla = base * CFrame.lookAt(a:Lerp(z, 0.5), z)
+			caida.p.Size = Vector3.new((HUECO * 2 - 5) * abre, 1.6, (z - a).Magnitude)
+			va(caida.p, tabla)
+			for _, q in caida.rayas do
+				local s = (t * 1.1 + q.fase) % 1
+				va(q.p, tabla * CFrame.new(q.x * abre, 0.8, ((z - a).Magnitude - 12) * (0.5 - s)))
+			end
+			for _, e in espuma do
+				e.v -= e.corre * dt * (if quieta then 1 else 2)
+				if e.v < -38 then e.v = 24 end
+				va(e.p, CFrame.new(en(cauce(e.v) + e.lado, e.v, if e.v > frente + 3 then nivel + 0.08 else FONDO - 1)) * alCauce(e.v))
+			end
 		end
 		workspace:BulkMoveTo(partes, cf, Enum.BulkMoveMode.FireCFrameChanged)
+	end)
+end
+
+---------------------------------------------------------------- termitas: antes de salir, el termitero tiembla, suelta polvo y se le caen terrones
+if QUE == "termitas" then
+	local base = CFrame.new(en(0, 28.2, 0)) * CFrame.Angles(0, math.rad(135), 0) -- el "Termitero" de Sabana.lua: sus bocas ven al centro
+	local BARRO = Color3.fromRGB(196, 140, 96)
+	local cuerpo, polvos, terrones, sono, movido
+	local function armar()
+		local azar = Random.new(5)
+		cuerpo, polvos, terrones = {}, {}, {}
+		for _, q in adorno("Termitero", base) do if not q.macizo then table.insert(cuerpo, q) end end
+		-- x, y, z, ancho: las tres bocas y cuatro respiraderos
+		for _, q in { { -20, 5, -43, 10 }, { 0, 5, -43, 10 }, { 20, 5, -43, 10 }, { -26, 46, -18, 5 }, { 9, 60, -23, 5 }, { 31, 42, -17, 5 }, { 0, 150, 12, 9 } } do
+			local p = pieza(carpeta, "Polvo", Vector3.new(q[4], 4, 3), BARRO, 1)
+			p.CFrame = base * CFrame.new(q[1], q[2], q[3])
+			local e = Instance.new("ParticleEmitter")
+			e.Texture, e.Color, e.LightInfluence = "rbxasset://textures/particles/smoke_main.dds", ColorSequence.new(BARRO), 0.8
+			e.Size, e.Lifetime = NumberSequence.new(q[4] * 0.6, q[4] * 1.8), NumberRange.new(1.2, 2)
+			e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.2), NumberSequenceKeypoint.new(1, 1) })
+			e.EmissionDirection, e.Speed, e.SpreadAngle = Enum.NormalId.Front, NumberRange.new(5, 11), Vector2.new(25, 25)
+			e.Acceleration, e.Rotation, e.RotSpeed = Vector3.new(0, 2, 0), NumberRange.new(0, 360), NumberRange.new(-25, 25)
+			e.Rate, e.Enabled = 5, false
+			e.Parent = p
+			table.insert(polvos, e)
+		end
+		for n = 1, 12 do
+			local t = azar:NextNumber(1.4, 3.4)
+			table.insert(terrones, { p = pieza(carpeta, "Terron", Vector3.new(t, t * 0.8, t), if n % 2 == 0 then BARRO else Color3.fromRGB(150, 98, 66), 1), x = azar:NextNumber(-42, 42), alto = azar:NextNumber(28, 62), fase = azar:NextNumber(0, 1), gira = azar:NextNumber(3, 7) })
+		end
+	end
+	local function quieto()
+		for _, q in cuerpo do if q.p.Parent then q.p.CFrame = q.cf end end
+		movido = false
+	end
+	local function quitar()
+		if movido then quieto() end
+		carpeta:ClearAllChildren()
+		cuerpo = nil
+	end
+	local ultima = 0
+	RunService.Heartbeat:Connect(function()
+		local t = reloj()
+		if not t or t > 6 then
+			if cuerpo then quitar() end
+			return
+		end
+		if os.clock() - ultima < 1 / 30 then return end
+		ultima = os.clock()
+		if not cuerpo then armar() end
+		local fuerza = if t < 0 then temblor(t) else math.max(0, 1 - t / 1.2)
+		local cual = if t >= 0 then 0 elseif t > -4 then -10 - math.floor(-t / 1.3) else (t + 20) // 4 + 1
+		if fuerza > 0 and cual ~= sono then
+			sono = cual
+			Sonidos.tocar(if t >= 0 then "desplome" else "romper", nil, if t >= 0 then 0.6 else 0.62)
+		end
+		local partes, cf = {}, {}
+		if fuerza > 0 then
+			movido = true
+			-- todo junto, como un solo cerro: se ladea desde el pie
+			local a = os.clock() * 31
+			local mueve = base * CFrame.new(math.sin(a) * 0.35 * fuerza, 0, math.cos(a * 0.8) * 0.25 * fuerza) * CFrame.Angles(math.sin(a * 0.7) * 0.004 * fuerza, 0, math.sin(a) * 0.006 * fuerza) * base:Inverse()
+			for _, q in cuerpo do
+				table.insert(partes, q.p)
+				table.insert(cf, mueve * q.cf)
+			end
+		elseif movido then quieto() end
+		for _, q in terrones do -- ruedan por la ladera y se deshacen al pie
+			local s = t * 0.55 + q.fase
+			local ciclo = s % 1
+			local visible = t < 1 and t > -16 and (t > -6 or math.floor(s) % 2 == 0)
+			q.p.Transparency = if visible then math.clamp((ciclo - 0.85) / 0.15, 0, 1) else 1
+			if visible then
+				table.insert(partes, q.p)
+				table.insert(cf, base * CFrame.new(q.x, q.alto * (1 - ciclo * ciclo) + math.abs(math.sin(ciclo * 14)) * 2 * (1 - ciclo), -24 - 22 * ciclo) * CFrame.Angles(-ciclo * q.gira, q.fase * 6, ciclo * 2))
+			end
+		end
+		if #partes > 0 then workspace:BulkMoveTo(partes, cf, Enum.BulkMoveMode.FireCFrameChanged) end
+		for n, e in polvos do
+			e.Enabled = t < 4 and (fuerza > 0 or t > -4) and (n <= 3 or t < 1)
+			e.Rate = if t > -4 then 11 else 5
+		end
 	end)
 end
 
@@ -155,15 +396,12 @@ if QUE == "arena" then
 	local function quitar()
 		carpeta:ClearAllChildren()
 		frente, caja, cortinas, rachas, polvo = nil, nil, nil, nil, nil
+		L:SetAttribute("Viento", nil)
 	end
-	local anterior, vista, vivas = nil, 0, false
+	local vivas = false
 	RunService:BindToRenderStep("TormentaDeArena", Enum.RenderPriority.Camera.Value + 1, function()
-		local t, falta = pasa(), RS:GetAttribute("EventoEn")
-		if falta and RS:GetAttribute("Fase") == "jugando" then
-			-- EventoEn cambia una vez por segundo: entre uno y otro se cuenta aquí
-			if falta ~= anterior then anterior, vista = falta, os.clock() end
-			t = -falta + math.min(1, os.clock() - vista)
-		elseif not t or t > DURA then
+		local t = reloj()
+		if not t or t > DURA then
 			if frente then quitar() end
 			return
 		end
@@ -227,6 +465,8 @@ if QUE == "arena" then
 		table.insert(partes, polvo)
 		table.insert(cf, CFrame.fromMatrix(desde - lado * 35 + Vector3.new(0, 11, 0), lado, Vector3.yAxis))
 		workspace:BulkMoveTo(partes, cf, Enum.BulkMoveMode.FireCFrameChanged)
+		-- el viento se oye desde que el frente se acerca; adentro llega apagado. Lo toca Sonidos.ambiente
+		L:SetAttribute("Viento", math.round(40 * math.max(k, if t < 0 then 0.3 * ((t + AVISO) / AVISO) ^ 2 elseif t < A.entra then 0.3 else 0) * (1 - 0.65 * adentro)) / 40)
 		for _, e in polvo:GetChildren() do e.Enabled = velo > 0.2 or dentro > 0.3 end
 	end)
 end
@@ -255,14 +495,33 @@ if QUE == "migajas" then
 		for m, q in cayendo do
 			local s = math.min((os.clock() - q.desde) / CAE, 1)
 			if not m.Parent then cayendo[m] = nil continue end
-			-- cae acelerando y al tocar el piso da un brinquito
-			local alto = if s < 0.82 then ALTO * (1 - (s / 0.82) ^ 2) else 3 * math.sin((s - 0.82) / 0.18 * math.pi)
+			local alto = ALTO * (1 - s * s) -- cae acelerando y ahí se queda, sin rebotar
 			local cf = {}
 			for n, c in q.cf do cf[n] = c + Vector3.new(0, alto, 0) end
 			workspace:BulkMoveTo(q.partes, cf, Enum.BulkMoveMode.FireCFrameChanged)
 			if s == 1 then cayendo[m] = nil end
 		end
 	end)
+	-- la sombra: crece y se oscurece hasta que la migaja toca el piso
+	local sombras = {}
+	local ANTES = Config.EVENTOS.migajas.sombra + CAE
+	local function sombra(p)
+		if not p:IsA("BasePart") then return end
+		local otra = pieza(p, "Sombra", p.Size, p.Color, 1) -- la misma, girada: entre las dos se ve casi redonda
+		sombras[p] = { otra = otra, cf = p.CFrame, cae = p:GetAttribute("Cae") or 0 }
+	end
+	RunService.Heartbeat:Connect(function()
+		for p, q in sombras do
+			if not p.Parent then sombras[p] = nil continue end
+			local s = math.clamp(1 - (q.cae - workspace:GetServerTimeNow()) / ANTES, 0, 1)
+			local ancho = 3 + 7 * s + math.sin(os.clock() * 6) * 0.35
+			p.Size, p.Transparency = Vector3.new(ancho, 0.1, ancho), 0.8 - 0.4 * s
+			q.otra.Size, q.otra.Transparency, q.otra.CFrame = p.Size, p.Transparency, q.cf * CFrame.Angles(0, math.pi / 4, 0)
+		end
+	end)
+	local marcas = workspace:WaitForChild("SombrasMigajas")
+	marcas.ChildAdded:Connect(sombra)
+	for _, p in marcas:GetChildren() do sombra(p) end
 	local todas = workspace:WaitForChild("Migajas")
 	todas.ChildAdded:Connect(nueva)
 	for _, m in todas:GetChildren() do task.spawn(nueva, m) end

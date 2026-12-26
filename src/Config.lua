@@ -59,11 +59,11 @@ end
 -- Eventos de cada mapa (EventosMapa.lua en el servidor, EventoCliente.lua en pantalla). El mapa dice cuál le toca con EVENTO
 Config.EVENTOS = {
 	inicio = 450, cada = 150, aviso = 20, -- segundos de partida en que empieza, cada cuánto se repite y con cuánta anticipación se avisa
-	rio = { veces = 1, sube = 12, hondo = 2.5 }, -- segundos que tarda en crecer y studs de agua que ya te arrastran
+	rio = { veces = 1, sube = 12, hondo = 2.5, ola = 5 }, -- segundos que tarda en crecer, studs de agua que ya te arrastran y segundos que tarda la ola en recorrer el cauce
 	termitas = { veces = 3, dura = 45, cadaUna = 2, tope = 12, alerta = 9, seAleja = 15, -- por oleadas: segundos que salen en cada una, una cada tantos segundos, cuántas a la vez, a cuántos studs atacan y cuánto se salen de su camino
 		junta = 6, luego = 0.1 }, -- ADN que cada persona puede sacarles por partida, y lo que da cada una después
 	arena = { veces = 3, entra = 4.5, densa = 6, sale = 4.5, bots = 0.35 }, -- segundos, y parte de su vista que les queda a los bots
-	migajas = { veces = 3, porLado = 3, valor = 2, cae = 1.4, bots = 10, dura = 90 }, -- segundos: lo que tarda en caer, cuándo empiezan a buscarlas los bots y cuándo se quitan
+	migajas = { veces = 3, porLado = 3, valor = 2, cae = 1.4, sombra = 5, bots = 10, dura = 90 }, -- segundos: lo que tarda en caer, cuánto antes se ve su sombra, cuándo empiezan a buscarlas los bots y cuándo se quitan
 }
 -- qué tan tapado está todo a los "t" segundos de empezar la tormenta: 0 nada, 1 no se ve
 function Config.tormenta(t)
@@ -72,6 +72,8 @@ function Config.tormenta(t)
 	x = math.clamp(x, 0, 1)
 	return x * x * (3 - 2 * x)
 end
+-- por dónde va la ola del río a los "t" segundos de romperse la presa, en v: de la presa (28) al otro lado. Más adelante de ella sigue seco
+function Config.ola(t) return 28 - 70 * math.clamp(t / Config.EVENTOS.rio.ola, 0, 1) end
 -- altura del agua del río a los "t" segundos de empezar a crecer
 function Config.crecida(t)
 	local x = math.clamp(t / Config.EVENTOS.rio.sube, 0, 1)

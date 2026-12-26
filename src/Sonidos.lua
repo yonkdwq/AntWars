@@ -24,6 +24,7 @@ local efectos = {
 	cavar = { archivo = "action_get_up.mp3", volumen = 0.8, tono = 1.6 },
 	paso = { ids = { 9118770616 }, volumen = 0.05, tono = 2.4 }, -- tus patas en la tierra
 	romper = { ids = { 9118770616 }, volumen = 0.5, tono = 1.25 }, -- arena que cae
+	cruje = { ids = { 9113660777 }, volumen = 1.1, tono = 0.42 }, -- madera de la presa: el mismo crujido, muy grave
 	desplome = { ids = { 9114658416 }, volumen = 0.7, tono = 0.85 }, -- derrumbe de grava
 	poner = { archivo = "action_jump_land.mp3", volumen = 0.75, tono = 1.36 },
 	evolucionar = { archivo = "volume_slider.ogg", volumen = 0.4, notas = { 1.2, 1.5, 1.9 } },
@@ -99,7 +100,7 @@ local function continuo(nombre, id)
 	s:Play()
 	return s
 end
-local selva, cueva
+local selva, cueva, silbido
 local camino = 0
 
 -- música de fondo: una canción tras otra, del catálogo oficial de APM. Se calla al terminar la partida
@@ -148,13 +149,22 @@ end
 function Sonidos.ambiente(dt, altura, rapidez, escala)
 	if not selva then
 		selva, cueva = continuo("Selva", 9112749076), continuo("Cueva", 9118747524)
+		if require(game.ReplicatedStorage.Config).EVENTO == "arena" then silbido = continuo("Silbido", 9118747524) end -- el mismo viento, más agudo, encima del grave
 	end
 	local k = 1 - math.exp(-dt * 2.5)
 	musicalizar(k)
 	local afuera = math.clamp((altura + 14) / 12, 0, 1)
 	selva.Volume += ((0.05 + 0.5 * afuera) * GENERAL - selva.Volume) * k
-	local arena = game:GetService("Lighting"):GetAttribute("Velo") or 0 -- en la tormenta de arena el mismo viento sopla fuerte
-	cueva.Volume += ((0.1 * (1 - afuera) + 1.1 * arena) * GENERAL - cueva.Volume) * k
+	-- tormenta de arena ("Viento") y crecida del río ("Rugido"), de 0 a 1: los pone EventoCliente. El mismo viento, fuerte y por ráfagas
+	local L, t = game:GetService("Lighting"), os.clock()
+	local viento, rugido = L:GetAttribute("Viento") or 0, L:GetAttribute("Rugido") or 0
+	local rafaga = 0.5 + 0.3 * math.sin(t * 1.7) + 0.2 * math.sin(t * 4.1 + 1)
+	cueva.Volume += ((0.1 * (1 - afuera) + viento * (1.1 + 0.9 * rafaga) + 1.6 * rugido) * GENERAL - cueva.Volume) * math.min(1, k * 2)
+	cueva.PlaybackSpeed = 1 + viento * (0.25 * rafaga - 0.05) - 0.35 * rugido
+	if silbido then
+		silbido.Volume += (viento * (0.25 + 1.1 * rafaga) * GENERAL - silbido.Volume) * math.min(1, k * 3)
+		silbido.PlaybackSpeed = 1.5 + 0.35 * rafaga
+	end
 	camino += rapidez * dt
 	if camino > 7 * escala then
 		camino = 0
