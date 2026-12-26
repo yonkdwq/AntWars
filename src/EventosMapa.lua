@@ -45,6 +45,17 @@ local function suOrilla(u)
 	local a, b = aUV(u.casa)
 	return if select(3, RIO.corriente(1, a, b)) < select(3, RIO.corriente(2, a, b)) then 1 else 2
 end
+-- el bicho que vive en el cauce se muda a la orilla más cercana, o se la pasaría regresando al agua
+local function mudar(u)
+	local a, b = aUV(u.casa)
+	if not RIO.enAgua(a, b) then return end
+	local da, db = RIO.corriente(suOrilla(u), a, b)
+	for n = 1, 20 do
+		local x, y = a + da * n, b + db * n
+		local p = not RIO.enAgua(x, y) and pisoLibre(x + da, y + db, 9)
+		if p then u.casa, u.paseo = p, 0 return end
+	end
+end
 local function corriente(u, quiere) return Config.nadar(u.raiz, suOrilla(u), u.modelo:GetAttribute("Escala") or 1, u.hum.WalkSpeed, quiere, os.clock() - empezo, u.nada ~= nil, P.rayoSuelo) end
 local function alAgua()
 	local ahora = os.clock()
@@ -52,7 +63,7 @@ local function alAgua()
 		if u.lab ~= "partida" or u.fija or u.muerta or not u.raiz.Parent or u.hum.Health <= 0 then continue end
 		if not corriente(u, Vector3.zero) then
 			if u.nada and ahora - u.nada > 1 then
-				u.nada = nil
+				u.nada, u.nadando = nil, nil
 				if not u.jugador then u.raiz:SetAttribute("Nada", nil) end
 			end
 			continue
@@ -67,6 +78,7 @@ local function alAgua()
 			u.mojada = ahora
 		else
 			u.raiz:SetAttribute("Nada", true)
+			if u.tipo == "bicho" then mudar(u) end
 			if u.tipo == "bot" then
 				if u.blanco then u.ignora, u.ignoraHasta = u.blanco, ahora + 8 end
 				u.punto, u.mejorD = 4, nil
@@ -82,7 +94,9 @@ if QUE == "rio" then
 			if not u.nada or u.jugador or u.muerta or not u.raiz.Parent or u.raiz.Anchored or u.hum.Health <= 0 then continue end
 			local d = plano(u.hum.WalkToPoint - u.raiz.Position)
 			local vel = corriente(u, if d.Magnitude > 1 then d.Unit else Vector3.zero)
-			if vel then u.raiz.AssemblyLinearVelocity = u.raiz.AssemblyLinearVelocity:Lerp(vel, 1 - math.exp(-6 * dt)) end
+			-- se parte de la que ya llevaba, no de la que mide la física: la gravedad de cada cuadro la hundía
+			u.nadando = vel and (u.nadando or u.raiz.AssemblyLinearVelocity):Lerp(vel, 1 - math.exp(-6 * dt))
+			if vel then u.raiz.AssemblyLinearVelocity = u.nadando end
 		end
 	end)
 end

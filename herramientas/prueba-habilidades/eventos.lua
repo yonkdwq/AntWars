@@ -147,6 +147,9 @@ if QUE == "rio" then
 	ver(noSale == 0 and tarda < 9, "la corriente te saca por tu orilla", noSale, tarda)
 	ver(saltos == 0, "te lleva sin brincos", saltos)
 	print(("   de la orilla rival a la tuya, %.1f s"):format(tarda))
+	avanzar(1, function() for _, u in todas do if u.clase == "pulgon" and u.raiz.Parent and RIO.enAgua(aUV(u.raiz.Position)) then u.raiz.CFrame = CFrame.new(u.raiz.Position * PL + v3(0, -5)) end end end)
+	for _, u in todas do if u.clase == "pulgon" and u.casa and RIO.enAgua(aUV(u.casa)) then mal += 1 print("  casa en el agua", u.clase, aUV(u.casa)) end end
+	ver(mal == 0, "los bichos se mudan a la orilla", mal)
 	poner(gente[1], en(5.6, 14.6, 9)) avanzar(1)
 	ver((gente[1].Character.HumanoidRootPart.Position - en(5.6, 14.6, 9)).Magnitude < 1, "en el puente no")
 	poner(gente[1], en(0, 0, -34)) avanzar(1)

@@ -80,8 +80,18 @@ function Config.nadar(raiz, c, escala, paso, quiere, t, ya, filtro)
 	local nada = math.min(paso, 32) * D.nado
 	local jala = D.jala + (math.max(nada, 11) + D.gana - D.jala) * math.clamp((lejos - 1) / 4, 0, 1)
 	local vel = orilla * jala + quiere * nada
+	-- debajo de un puente la orilla no tiene salida: primero te saca de lado
+	local deLado = v - math.sign(v) * RIO.puente.v
+	local bajoPuente = math.abs(deLado) < RIO.puente.medio + 0.3 * escala + 0.4 and lejos < 7
+	if bajoPuente then
+		local s = if deLado < 0 then -1 else 1
+		local sigue = Vector3.new(orilla.Z, 0, -orilla.X) -- a lo largo del río
+		if sigue.X - sigue.Z < 0 then sigue = -sigue end
+		vel = sigue * s * 14 + quiere * nada * 0.3 + orilla * (if lejos < 4.5 then -4 else 0)
+	end
 	local sube = math.clamp((nivel - 0.35 + 0.5 * escala - p.Y) * 5, -14, 12) + 1.6 -- medio cuerpo adentro; lo que sobra compensa la gravedad de un cuadro
-	local trepa = lejos < 5 and Config.subida(raiz, orilla, escala, filtro) -- al llegar se sale sola
+	if bajoPuente and workspace:Raycast(p, Vector3.new(0, 1.7 * escala + 1, 0), filtro) then sube = math.min(sube, -2) end -- sin apretarla contra los troncos
+	local trepa = lejos < 5 and not bajoPuente and Config.subida(raiz, orilla, escala, filtro) -- al llegar se sale sola
 	return Vector3.new(vel.X, if trepa then math.max(sube, trepa) else sube, vel.Z)
 end
 -- qué tan tapado está todo a los "t" segundos de empezar la tormenta: 0 nada, 1 no se ve
