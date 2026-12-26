@@ -109,8 +109,8 @@ if QUE == "arena" then
 		frente, caja, cortinas = {}, {}, {}
 		for capa = 1, 3 do
 			for c = -4, 4 do
-				local tam = Vector3.new(azar:NextNumber(100, 135), azar:NextNumber(80, 130) + capa * 25, 34)
-				table.insert(frente, { p = pieza(carpeta, "Frente", tam, ({ CLARO, MEDIO, OSCURO })[capa], ({ 0.4, 0.2, 0.05 })[capa]), u = c * 14.5 + azar:NextNumber(-2, 2), atras = (capa - 1) * 5.5 + azar:NextNumber(0, 2.5), alto = tam.Y / 2 - 22, fase = azar:NextNumber(0, 6) })
+				local tam = Vector3.new(azar:NextNumber(100, 135), azar:NextNumber(150, 215) + capa * 22, 34)
+				table.insert(frente, { p = pieza(carpeta, "Frente", tam, ({ MEDIO, OSCURO, OSCURO:Lerp(Color3.new(), 0.16) })[capa], ({ 0.4, 0.2, 0.05 })[capa]), u = c * 14.5 + azar:NextNumber(-2, 2), atras = (capa - 1) * 5.5 + azar:NextNumber(0, 2.5), alto = tam.Y / 2 - 22, fase = azar:NextNumber(0, 6) })
 			end
 		end
 		for _, d in { Vector3.xAxis, -Vector3.xAxis, Vector3.yAxis, -Vector3.yAxis, Vector3.zAxis, -Vector3.zAxis } do
