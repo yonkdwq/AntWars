@@ -1037,6 +1037,7 @@ end)
 
 ---------------------------------------------------------------- refresco de la interfaz
 local formaCamara
+local nadando -- la velocidad que lleva en el río, o nil
 local brincando = false -- en el aire por un salto normal, no por un empujón ni una habilidad
 RunService.Heartbeat:Connect(function(dtCuadro)
 	buscarObjetivo()
@@ -1074,6 +1075,18 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 			llano = llano.Unit * yoH.WalkSpeed
 			yoR.AssemblyLinearVelocity = Vector3.new(llano.X, v.Y, llano.Z)
 		end
+	end
+	-- río crecido: flota y la corriente la lleva a su orilla. Le gana a cualquier embestida
+	local desde = Config.EVENTO == "rio" and RS:GetAttribute("EventoDesde")
+	local agua = if desde and yoM and yoH.Health > 0 and not yoR.Anchored and RS:GetAttribute("Fase") == "jugando"
+		then Config.nadar(yoR, yo:GetAttribute("Colonia") or 1, yoM:GetAttribute("Escala") or 1, yoH.WalkSpeed, yoH.MoveDirection, workspace:GetServerTimeNow() - desde, nadando ~= nil, rayoMundo) else nil
+	if agua then
+		if not nadando then yoR:SetAttribute("Nada", true) end
+		nadando = (nadando or yoR.AssemblyLinearVelocity):Lerp(agua, 1 - math.exp(-6 * dtCuadro))
+		yoR.AssemblyLinearVelocity = nadando
+	elseif nadando then
+		nadando = nil
+		if yoR then yoR:SetAttribute("Nada", nil) end
 	end
 	tierraTexto.Text = "Tierra " .. (yo:GetAttribute("Tierra") or 0) .. "/" .. Config.TIERRA_MAXIMA
 	local forma, adn = yo:GetAttribute("Forma") or 1, yo:GetAttribute("ADN") or 0

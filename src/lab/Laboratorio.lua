@@ -496,6 +496,7 @@ local function moverNPC(u, vel, dur, salto, caida)
 	local c
 	c = RunService.Heartbeat:Connect(function()
 		if ahora() > fin or u.vezMover ~= vez or not u.raiz.Parent or u.muerta then c:Disconnect() return end
+		if u.raiz:GetAttribute("Nada") then return end -- en el río manda la corriente
 		u.raiz.AssemblyLinearVelocity = Vector3.new(vel.X, if caida then vel.Y - caida * (ahora() - t0) else u.raiz.AssemblyLinearVelocity.Y, vel.Z)
 	end)
 end

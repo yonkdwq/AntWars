@@ -47,14 +47,15 @@ local function dicho(s) local n = 0 for _, d in dichos do if d.s:find(s, 1, true
 local rampas = {}
 for _, r in Config.RAMPAS do for c = 1, 2 do table.insert(rampas, { a = Config.punto(c, r.a[1], r.a[2], 0), b = Config.punto(c, r.b[1], r.b[2], 0) }) end end
 local PL = Vector3.new(1, 0, 1)
-local porCueva, mojadas = {}, 0
+local porCueva, nadaron = {}, 0
 local function mover(dt)
 	for _, u in table.clone(todas) do
 		local r, h = u.raiz, u.hum
 		if not r.Parent or r.Anchored or h.Health <= 0 or u.jugador then continue end
 		local p, meta = r.Position, h.__p.meta
 		local q = p
-		if meta then
+		if r:GetAttribute("Nada") then q = p + r.AssemblyLinearVelocity * PL * dt nadaron += 1
+		elseif meta then
 			local d = (meta - p) * PL
 			if d.Magnitude > 0.3 then q = p + d.Unit * math.min(d.Magnitude, h.WalkSpeed * dt) end
 		end
@@ -115,21 +116,37 @@ ver(RS:GetAttribute("EventoDesde") ~= nil and RS:GetAttribute("EventoEn") == nil
 
 if QUE == "rio" then
 	avanzar(E.rio.sube + 1)
-	-- cae una persona de cada colonia, en distintos lugares: regresa a SU orilla, viva
+	-- cae una persona de cada colonia, en distintos lugares: el servidor no la mueve, solo le avisa
+	local RIO, tiras, cauce = Config.RIO_CRECE, Config.RIO_CRECE.tiras()
 	local mal = 0
-	for n, j in gente do for v = -18, 18, 4 do
-		local tiras, cauce = Config.RIO_CRECE.tiras()
-		local h = j.Character.Humanoid.Health
-		poner(j, en(cauce(v), v, -5)) avanzar(0.5)
-		local p = j.Character.HumanoidRootPart.Position
-		local u, w = aUV(p)
-		if Config.RIO_CRECE.enAgua(u, w) or (u < cauce(w)) ~= (n == 1) or math.abs(w - v) > 9 then mal += 1 print("  ", n, v, u, w) end
-		-- si un bot o un bicho anda junto, la mordida es suya y no del río
-		local solo = true
-		for _, x in todas do if x.jugador ~= j and x.raiz.Parent and (x.raiz.Position - p).Magnitude < 25 then solo = false end end
-		if solo and j.Character.Humanoid.Health < h then mal += 1 end
-	end end
-	ver(mal == 0, "te regresa a tu orilla", mal)
+	for n, j in gente do
+		local p = en(cauce(4), 4, -5)
+		poner(j, p) avanzar(0.5)
+		if (j.Character.HumanoidRootPart.Position - p).Magnitude > 0.1 then mal += 1 end
+	end
+	ver(mal == 0 and dicho("La corriente te lleva a tu orilla") == 2, "no te teletransporta y avisa", mal, dicho("La corriente te lleva a tu orilla"))
+	-- lo que hace Cliente.lua: nadando con todo hacia el enemigo nadie cruza; sin tocar nada sales por tu lado
+	local cruza, tarda, noSale, saltos = 0, 0, 0, 0
+	for _, f in Config.FORMAS do for c = 1, 2 do for v = -24, 24, 3 do for lado = -6, 6, 3 do for _, terco in { true, false } do
+		local lugar, vel, s = en(cauce(v) + lado, v, -4), v3(), 0
+		local rival = (en(if c == 1 then 1 else -1, 0, 0)) .Unit
+		local sale
+		while s < 15 do
+			local a = Config.nadar({ Position = lugar, CFrame = CFrame.new(lugar) }, c, f.escala, f.velocidad, if terco then rival else v3(), 60, true, nil)
+			if not a then sale = true break end
+			vel = vel:Lerp(a - v3(0, 1.6), 1 - math.exp(-6 / 30))
+			if vel.Magnitude > 45 then saltos += 1 end
+			lugar += vel / 30 s += 1 / 30
+		end
+		local u, w = aUV(lugar)
+		local _, _, lejos = RIO.corriente(c, u, w)
+		if s > 0 and lejos > 6 then cruza += 1 end -- s = 0: ahí no había agua
+		if not terco then tarda = math.max(tarda, s) if not sale then noSale += 1 end end
+	end end end end end
+	ver(cruza == 0, "nadando no se cruza", cruza)
+	ver(noSale == 0 and tarda < 9, "la corriente te saca por tu orilla", noSale, tarda)
+	ver(saltos == 0, "te lleva sin brincos", saltos)
+	print(("   de la orilla rival a la tuya, %.1f s"):format(tarda))
 	poner(gente[1], en(5.6, 14.6, 9)) avanzar(1)
 	ver((gente[1].Character.HumanoidRootPart.Position - en(5.6, 14.6, 9)).Magnitude < 1, "en el puente no")
 	poner(gente[1], en(0, 0, -34)) avanzar(1)

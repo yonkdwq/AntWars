@@ -59,12 +59,31 @@ end
 -- Eventos de cada mapa (EventosMapa.lua en el servidor, EventoCliente.lua en pantalla). El mapa dice cuál le toca con EVENTO
 Config.EVENTOS = {
 	inicio = 450, cada = 150, aviso = 20, -- segundos de partida en que empieza, cada cuánto se repite y con cuánta anticipación se avisa
-	rio = { veces = 1, sube = 12, hondo = 2.5, ola = 5 }, -- segundos que tarda en crecer, studs de agua que ya te arrastran y segundos que tarda la ola en recorrer el cauce
+	rio = { veces = 1, sube = 12, hondo = 2.5, ola = 5, -- segundos que tarda en crecer, studs de agua en que ya nadas y segundos que tarda la ola en recorrer el cauce
+		nado = 0.5, jala = 5, gana = 9 }, -- parte de tu paso al nadar, studs/s de la corriente pegada a tu orilla, y cuánto más rápido que tú va lejos de ella
 	termitas = { veces = 3, dura = 45, cadaUna = 2, tope = 12, alerta = 9, seAleja = 15, -- por oleadas: segundos que salen en cada una, una cada tantos segundos, cuántas a la vez, a cuántos studs atacan y cuánto se salen de su camino
 		junta = 6, luego = 0.1 }, -- ADN que cada persona puede sacarles por partida, y lo que da cada una después
 	arena = { veces = 3, entra = 4.5, densa = 6, sale = 4.5, bots = 0.35 }, -- segundos, y parte de su vista que les queda a los bots
 	migajas = { veces = 3, porLado = 3, valor = 2, cae = 1.4, sombra = 5, bots = 10, dura = 90 }, -- segundos: lo que tarda en caer, cuánto antes se ve su sombra, cuándo empiezan a buscarlas los bots y cuándo se quitan
 }
+-- nadar en el río crecido: flotas, avanzas despacio y la corriente te lleva a la orilla de la colonia "c". Pegada a ella jala poquito;
+-- a unos pasos ya le gana a cualquiera, así que por el agua no se cruza. Lo usan el servidor (bots) y el cliente (tu hormiga).
+-- quiere = hacia dónde camina (0 a 1), t = segundos desde que creció, ya = venía nadando. Regresa la velocidad, o nil si no está en el agua
+function Config.nadar(raiz, c, escala, paso, quiere, t, ya, filtro)
+	local RIO, D, p, nivel = Config.RIO_CRECE, Config.EVENTOS.rio, raiz.Position, Config.crecida(t)
+	local pies = p.Y - 1.5 * escala
+	if p.Y < -14 or pies > nivel + (if ya then 2 else -D.hondo) then return nil end -- más abajo ya es la cueva, que no se inunda
+	local u, v = (p.X + p.Z) / math.sqrt(2) / Config.BLOQUE, (p.X - p.Z) / math.sqrt(2) / Config.BLOQUE
+	if v < Config.ola(t) or not RIO.enAgua(u, v) then return nil end -- la ola todavía no llega ahí
+	local a, b, lejos = RIO.corriente(c, u, v)
+	local orilla = Vector3.new((a + b) / math.sqrt(2), 0, (a - b) / math.sqrt(2))
+	local nada = math.min(paso, 32) * D.nado
+	local jala = D.jala + (math.max(nada, 11) + D.gana - D.jala) * math.clamp((lejos - 1) / 4, 0, 1)
+	local vel = orilla * jala + quiere * nada
+	local sube = math.clamp((nivel - 0.35 + 0.5 * escala - p.Y) * 5, -14, 12) + 1.6 -- medio cuerpo adentro; lo que sobra compensa la gravedad de un cuadro
+	local trepa = lejos < 5 and Config.subida(raiz, orilla, escala, filtro) -- al llegar se sale sola
+	return Vector3.new(vel.X, if trepa then math.max(sube, trepa) else sube, vel.Z)
+end
 -- qué tan tapado está todo a los "t" segundos de empezar la tormenta: 0 nada, 1 no se ve
 function Config.tormenta(t)
 	local A = Config.EVENTOS.arena

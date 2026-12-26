@@ -489,6 +489,7 @@ Mover.OnClientEvent:Connect(function(vel, dur, salto, recto, dir, caida)
 			if vez == vezMover then dejaEmbestir() end
 			return
 		end
+		if r:GetAttribute("Nada") then return end -- en el río manda la corriente
 		r.AssemblyLinearVelocity = Vector3.new(vel.X, if caida then vel.Y - caida * (os.clock() - t0) else r.AssemblyLinearVelocity.Y, vel.Z)
 	end)
 end)

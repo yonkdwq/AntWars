@@ -74,10 +74,11 @@ return function(Config, P)
 		puente = { u = 5.6, v = 14.6, medio = 2.2, largo = 9 }, -- el de la presa; el otro es este girado
 		enAgua = function(u, v) return math.abs(v) < 27 and math.abs(alCauce(u, v)) < 7.6 and altura((u + v) / R2 + C, (u - v) / R2 + C) * B < 0.6 end,
 	}
-	-- u de la orilla de cada colonia a esa altura del río, ya en seco
-	function CRECE.orilla(c, v)
-		local pend = cauce(v + 0.5) - cauce(v - 0.5)
-		return cauce(v) + (if c == 1 then -8.6 else 8.6) * math.sqrt(1 + pend * pend)
+	-- hacia la orilla de cada colonia, derecho (du, dv), y a cuántos bloques queda
+	function CRECE.corriente(c, u, v)
+		local pend, s = cauce(v + 0.5) - cauce(v - 0.5), if c == 1 then -1 else 1
+		local largo = math.sqrt(1 + pend * pend)
+		return s / largo, -s * pend / largo, 7.6 - s * (u - cauce(v)) / largo
 	end
 	-- el agua, en tablas de lado a lado: { u, v, ancho en u, largo en v }. EventoCliente las sube
 	function CRECE.tiras()

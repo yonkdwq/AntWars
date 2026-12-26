@@ -36,40 +36,55 @@ local function pisoLibre(u, v, alto)
 	return t.Position
 end
 
----------------------------------------------------------------- río: el agua sube y se queda. No hace daño: te regresa a tu orilla
+---------------------------------------------------------------- río: el agua sube y se queda. No hace daño: nadas y la corriente te lleva a tu orilla (Config.nadar)
 local RIO = Config.RIO_CRECE
 local function crecido() return QUE == "rio" and va > 0 end
-local function orillaLibre(c, v)
-	for _, dv in { 0, 1.5, -1.5, 3, -3, 4.5, -4.5, 6, -6, 8, -8 } do
-		for lejos = 0, 3, 1.5 do
-			local w = math.clamp(v + dv, -18, 18)
-			local p = pisoLibre(RIO.orilla(c, w) + (if c == 2 then lejos else -lejos), w, 9)
-			if p then return p end
-		end
-	end
-	return Mundo.piso(c, Config.FRENTE_NIDO[1], Config.FRENTE_NIDO[2], 0)
+-- a un bicho lo lleva hacia su casa
+local function suOrilla(u)
+	if u.tipo ~= "bicho" then return u.colonia end
+	local a, b = aUV(u.casa)
+	return if select(3, RIO.corriente(1, a, b)) < select(3, RIO.corriente(2, a, b)) then 1 else 2
 end
-local function arrastrar()
+local function corriente(u, quiere) return Config.nadar(u.raiz, suOrilla(u), u.modelo:GetAttribute("Escala") or 1, u.hum.WalkSpeed, quiere, os.clock() - empezo, u.nada ~= nil, P.rayoSuelo) end
+local function alAgua()
 	local ahora = os.clock()
-	local nivel, ola = Config.crecida(ahora - empezo), Config.ola(ahora - empezo)
 	for _, u in table.clone(P.unidades) do
 		if u.lab ~= "partida" or u.fija or u.muerta or not u.raiz.Parent or u.hum.Health <= 0 then continue end
-		local p, s = u.raiz.Position, u.modelo:GetAttribute("Escala") or 1
-		if p.Y - 1.5 * s > nivel - D.hondo or p.Y < -14 then continue end -- más abajo ya es la cueva, que no se inunda
-		local a, b = aUV(p)
-		if b < ola or not RIO.enAgua(a, b) then continue end -- la ola todavía no llega ahí
+		if not corriente(u, Vector3.zero) then
+			if u.nada and ahora - u.nada > 1 then
+				u.nada = nil
+				if not u.jugador then u.raiz:SetAttribute("Nada", nil) end
+			end
+			continue
+		end
+		local entra = not u.nada
+		u.nada = ahora
+		if u.tipo == "bot" then u.progreso = ahora end -- que no se crea atorada
+		if not entra then continue end
 		P.Lab.soltarTodo(u)
-		local q = if u.tipo == "bicho" then u.casa else orillaLibre(u.colonia, b)
-		q += Vector3.new(0, 1.5 * s + 0.6, 0)
-		u.raiz.AssemblyLinearVelocity = Vector3.zero
-		u.modelo:PivotTo(CFrame.lookAt(q, q + plano(p - q) * Vector3.new(1, 0, 1) + Vector3.new(0.01, 0, 0)))
-		u.mojada = ahora
-		if u.jugador then P.Aviso:FireClient(u.jugador, "El río te regresó a tu orilla", AVISOS.rio[3])
-		elseif u.tipo == "bot" then
-			if u.blanco then u.ignora, u.ignoraHasta = u.blanco, ahora + 8 end
-			u.punto, u.mejorD, u.progreso = 4, nil, ahora
+		if u.jugador then
+			if ahora - (u.mojada or -9) > 8 then P.Aviso:FireClient(u.jugador, "La corriente te lleva a tu orilla", AVISOS.rio[3]) end
+			u.mojada = ahora
+		else
+			u.raiz:SetAttribute("Nada", true)
+			if u.tipo == "bot" then
+				if u.blanco then u.ignora, u.ignoraHasta = u.blanco, ahora + 8 end
+				u.punto, u.mejorD = 4, nil
+			end
 		end
 	end
+end
+-- a las personas las mueve su propio juego (Cliente.lua); a las demás, el servidor
+if QUE == "rio" then
+	game:GetService("RunService").Heartbeat:Connect(function(dt)
+		if va == 0 then return end
+		for _, u in P.unidades do
+			if not u.nada or u.jugador or u.muerta or not u.raiz.Parent or u.raiz.Anchored or u.hum.Health <= 0 then continue end
+			local d = plano(u.hum.WalkToPoint - u.raiz.Position)
+			local vel = corriente(u, if d.Magnitude > 1 then d.Unit else Vector3.zero)
+			if vel then u.raiz.AssemblyLinearVelocity = u.raiz.AssemblyLinearVelocity:Lerp(vel, 1 - math.exp(-6 * dt)) end
+		end
+	end)
 end
 local function enPuente(u, v) return math.abs(math.abs(v) - RIO.puente.v) < RIO.puente.medio and math.abs(u * math.sign(v) - RIO.puente.u) < RIO.puente.largo end
 -- true si para ir derecho de un punto al otro hay que meterse al agua
@@ -335,6 +350,6 @@ end
 -- cinco veces por segundo
 function Eventos.pensar()
 	if va == 0 then return end
-	if QUE == "rio" then arrastrar() elseif QUE == "migajas" then recoger() end
+	if QUE == "rio" then alAgua() elseif QUE == "migajas" then recoger() end
 end
 return Eventos
