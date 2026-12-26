@@ -84,7 +84,7 @@ function Config.nadar(raiz, c, escala, paso, quiere, t, ya, filtro)
 	local deLado = v - math.sign(v) * RIO.puente.v
 	local bajoPuente = math.abs(deLado) < RIO.puente.medio + 0.3 * escala + 0.4 and lejos < 7
 	if bajoPuente then
-		local s = if deLado < 0 then -1 else 1
+		local s = if v > 0 then -1 else 1 -- siempre hacia el centro del mapa: del otro lado del puente la orilla está muy parada
 		local sigue = Vector3.new(orilla.Z, 0, -orilla.X) -- a lo largo del río
 		if sigue.X - sigue.Z < 0 then sigue = -sigue end
 		-- caminar hacia la orilla no cuenta: la dejaba pegada a la pared
