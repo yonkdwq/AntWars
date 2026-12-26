@@ -1083,10 +1083,11 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	if agua then
 		if not nadando then yoR:SetAttribute("Nada", true) end
 		nadando = (nadando or yoR.AssemblyLinearVelocity):Lerp(agua, 1 - math.exp(-6 * dtCuadro))
-		yoR.AssemblyLinearVelocity = nadando
+		Config.flotar(yoR, yoH, nadando, yoH.MoveDirection, dtCuadro)
 	elseif nadando then
 		nadando = nil
 		if yoR then yoR:SetAttribute("Nada", nil) end
+		if yoH and yoH.Health > 0 and yoH:GetState() == Enum.HumanoidStateType.Physics then yoH:ChangeState(Enum.HumanoidStateType.Freefall) end
 	end
 	tierraTexto.Text = "Tierra " .. (yo:GetAttribute("Tierra") or 0) .. "/" .. Config.TIERRA_MAXIMA
 	local forma, adn = yo:GetAttribute("Forma") or 1, yo:GetAttribute("ADN") or 0

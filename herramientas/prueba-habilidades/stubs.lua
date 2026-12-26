@@ -157,7 +157,7 @@ function Im:Clone() local c = nuevo(self.__p.ClassName, self.__p.Name) for k, v 
 function Im:PivotTo(cf) self.HumanoidRootPart.CFrame = cf end
 function Im:GetBoundingBox() return I, v3(5, 5, 5) end
 function Im:SetNetworkOwner(j) assert(not self.Anchored, "SetNetworkOwner en pieza anclada") self.__p.dueno = j end
-function Im:SetStateEnabled() end function Im:ChangeState() end
+function Im:SetStateEnabled() end function Im:ChangeState(e) self.__p.estado = e end function Im:GetState() return self.__p.estado end
 function Im:MoveTo(p) self.__p.meta = p self.__p.dir = nil end
 function Im:Move(d) self.__p.dir = d self.__p.meta = nil self.__p.MoveDirection = d end
 function Im:FireAllClients(...) self.OnClientEvent:Fire(...) end

@@ -93,10 +93,12 @@ if QUE == "rio" then
 		for _, u in P.unidades do
 			if not u.nada or u.jugador or u.muerta or not u.raiz.Parent or u.raiz.Anchored or u.hum.Health <= 0 then continue end
 			local d = plano(u.hum.WalkToPoint - u.raiz.Position)
-			local vel = corriente(u, if d.Magnitude > 1 then d.Unit else Vector3.zero)
+			local quiere = if d.Magnitude > 1 then d.Unit else Vector3.zero
+			local vel = corriente(u, quiere)
 			-- se parte de la que ya llevaba, no de la que mide la física: la gravedad de cada cuadro la hundía
 			u.nadando = vel and (u.nadando or u.raiz.AssemblyLinearVelocity):Lerp(vel, 1 - math.exp(-6 * dt))
-			if vel then u.raiz.AssemblyLinearVelocity = u.nadando end
+			if vel then Config.flotar(u.raiz, u.hum, u.nadando, quiere, dt)
+			elseif u.hum:GetState() == Enum.HumanoidStateType.Physics then u.hum:ChangeState(Enum.HumanoidStateType.Freefall) end
 		end
 	end)
 end
