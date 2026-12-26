@@ -249,8 +249,25 @@ elseif QUE == "migajas" then
 		avanzar(2)
 		m = workspace.Migajas:GetChildren()
 		local antes = j:GetAttribute("Juntado")
-		poner(j, m[1].PrimaryPart.Position + v3(0, 2)) avanzar(0.6)
-		ver(j:GetAttribute("Juntado") - antes > 1.999 and not m[1].Parent, "da 2 de ADN y desaparece", j:GetAttribute("Juntado") - antes)
+		local lugar = m[1].PrimaryPart.Position
+		poner(j, lugar + v3(0, 2)) avanzar(0.6)
+		ver(j:GetAttribute("Juntado") - antes < 1 and m[1].Parent ~= nil, "pasar por encima no la recoge", j:GetAttribute("Juntado") - antes)
+		local r = j.Character.HumanoidRootPart
+		local function muerde(de, mira) r.CFrame = CFrame.lookAt(de, Vector3.new(mira.X, de.Y, mira.Z)) R.Morder.OnServerEvent:Fire(j) avanzar(0.5) end
+		local lado = lugar + v3(7, 0) -- vacía de rivales, o la mordida se va con ellas
+		for _, u in todas do if u.tipo ~= "jugador" and (u.raiz.Position - lugar).Magnitude < 40 then u.raiz.CFrame = CFrame.new(0, 300, 0) end end
+		avanzar(0.5) muerde(lado, lado + v3(9, 0))
+		ver(m[1].Parent ~= nil, "de espaldas no la muerde")
+		antes = j:GetAttribute("Juntado")
+		avanzar(1) muerde(lado, lugar)
+		ver(j:GetAttribute("Juntado") - antes > 1.999 and not m[1].Parent, "se come de una mordida y da 2 de ADN", j:GetAttribute("Juntado") - antes)
+		local x for _, u in todas do if u.tipo == "bot" and u.raiz.Parent and not u.muerta then x = u break end end
+		m = workspace.Migajas:GetChildren()
+		if x and m[1] then
+			local tenia = x.adn or 0
+			x.raiz.CFrame = CFrame.new(m[1].PrimaryPart.Position + v3(6, 0))
+			ver(Ev.migajaCerca(x) ~= nil and Ev.morderMigaja(x) and x.adn - tenia > 1.999 and not m[1].Parent, "los bots también la muerden")
+		end
 	end
 	avanzar(D.dura) ver(#workspace.Migajas:GetChildren() == 0, "se quitan solas")
 elseif QUE == "arena" then

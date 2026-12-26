@@ -12,7 +12,7 @@ local AVISOS = {
 	rio = { "El río va a crecer: sal del cauce. Solo se cruzará por los puentes y la cueva", "¡Crece el río!", Color3.fromRGB(150, 215, 255) },
 	termitas = { "Las termitas van a marchar por el centro. La cueva es buen rodeo", "¡Salen las termitas!", Color3.fromRGB(255, 205, 150) },
 	arena = { "Se acerca una tormenta de arena. En nidos y cuevas no entra", "¡Tormenta de arena!", Color3.fromRGB(240, 205, 150) },
-	migajas = { "Van a caer migajas: junta las que puedas", "¡Caen migajas! Cada una da " .. E.migajas.valor .. " ADN", Color3.fromRGB(255, 240, 190) },
+	migajas = { "Van a caer migajas: muérdelas para comerlas", "¡Caen migajas! Muérdelas: cada una da " .. E.migajas.valor .. " ADN", Color3.fromRGB(255, 240, 190) },
 }
 local P -- lo que presta el servidor
 local va, avisado, empezo = 0, 0, 0 -- cuántos van, cuántos se han avisado y cuándo empezó el último
@@ -286,21 +286,32 @@ local function recoger()
 	if pasa < D.cae then return end
 	if not elegidos and #sombras:GetChildren() > 0 then sombras:ClearAllChildren() end
 	if #migajas == 0 then return end
-	for n = #migajas, 1, -1 do
-		local g, mejor, menor = migajas[n], nil, nil
-		for _, u in P.unidades do
-			if not u.forma or u.cria or u.lab ~= "partida" or u.muerta or u.hum.Health <= 0 or not u.raiz.Parent then continue end
-			if u.tipo == "bot" and pasa < D.bots then continue end
-			local d = u.raiz.Position - g.pos
-			local m = plano(d).Magnitude - P.radio(u)
-			if m < 3.5 and math.abs(d.Y) < 9 and (not menor or m < menor) then mejor, menor = u, m end
-		end
-		if mejor or pasa > D.dura then
-			table.remove(migajas, n)
-			g.modelo:Destroy()
-		end
-		if mejor and mejor.jugador then P.darADN(mejor.jugador, D.valor, "migaja") elseif mejor then mejor.adn = (mejor.adn or 0) + D.valor end
+	if pasa > D.dura then
+		table.clear(migajas)
+		carpeta:ClearAllChildren()
 	end
+end
+-- la migaja que "u" alcanza con su mordida, o nil. Las personas además tienen que verla de frente
+local GORDA = 3.3 -- medio ancho de una migaja
+function Eventos.migajaCerca(u)
+	if #migajas == 0 or u.lab ~= "partida" or os.clock() - empezo < D.cae then return nil end
+	local mejor, menor
+	for _, g in migajas do
+		local d = g.pos - u.raiz.Position
+		local m = plano(d).Magnitude - GORDA
+		if m < u.f.alcance + (if u.jugador then Config.MARGEN_MORDIDA else 0) and math.abs(d.Y) < 9 and (not menor or m < menor) and (not u.jugador or Config.deFrente(u.raiz, d, u.f.escala, GORDA, false)) then mejor, menor = g, m end
+	end
+	return mejor
+end
+-- se come de una mordida. Regresa true si había
+function Eventos.morderMigaja(u)
+	local g = Eventos.migajaCerca(u)
+	if not g then return false end
+	table.remove(migajas, table.find(migajas, g))
+	g.modelo:Destroy()
+	P.Rompio:FireAllClients(g.pos + Vector3.new(0, 2.5, 0), Color3.fromRGB(240, 208, 142))
+	if u.jugador then P.darADN(u.jugador, D.valor, "migaja") else u.adn = (u.adn or 0) + D.valor end
+	return true
 end
 -- la que le quede cerca a un bot. Les da unos segundos de ventaja a las personas
 function Eventos.migajaPara(u)

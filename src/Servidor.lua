@@ -315,8 +315,8 @@ Morder.OnServerEvent:Connect(function(jugador)
 			end
 		end
 	end
-	if #blancos == 0 then -- primero las enemigas; la tierra solo si no hay nadie
-		if not u.prueba and not Lab.A.tiene(u, "puerta") then morderTierra(u) end -- LAB: desde la zona de pruebas no se abren las salidas de la partida, y la Cephalotes tapada no excava
+	if #blancos == 0 then -- primero las enemigas; la migaja y la tierra solo si no hay nadie
+		if not u.prueba and not Lab.A.tiene(u, "puerta") and not Eventos.morderMigaja(u) then morderTierra(u) end -- LAB: desde la zona de pruebas no se abren las salidas de la partida, y la Cephalotes tapada no excava
 		return
 	end
 	table.sort(blancos, function(a, b) return a.d < b.d end)
@@ -1145,6 +1145,15 @@ local function pensarBot(u)
 	local migaja = not u.huye and not cauta and u.punto >= 3 and Eventos.migajaPara(u)
 	if migaja then
 		u.progreso, u.mejorD = ahora, nil
+		if Eventos.migajaCerca(u) then
+			u.hum:MoveTo(u.raiz.Position)
+			if ahora >= u.proxima and Lab.puedeMorder(u) then
+				u.proxima = ahora + math.max(0.9, u.f.espera)
+				senalMordida(u)
+				Eventos.morderMigaja(u)
+			end
+			return
+		end
 		ir(u, migaja)
 		return
 	end
@@ -1350,7 +1359,7 @@ local function pensarReina(u)
 end
 Eventos.iniciar({
 	unidades = unidades, rayoSuelo = rayoSuelo, Aviso = Aviso, Lab = Lab, crearNPC = crearNPC, alMorir = alMorir, darADN = darADN,
-	morder = morderNPC, despejado = despejado, radio = radio, rerutar = rerutar,
+	morder = morderNPC, Rompio = Rompio, despejado = despejado, radio = radio, rerutar = rerutar,
 })
 ---------------------------------------------------------------- comida
 local function crearComida()
