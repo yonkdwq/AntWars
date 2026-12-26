@@ -97,7 +97,7 @@ return function(Config, P)
 	---------------------------------------------------------------- colores
 	-- franjas que siguen la orilla, como las marcas que deja el agua al bajar: tierra, costra clara y barro
 	local CORTE, GRAVA = Color3.fromRGB(150, 122, 90), Color3.fromRGB(160, 148, 130) -- Mundo.lua les pone otra textura a estos dos
-	local COSTRA, ARENA, BARRO, GRIETA, MOJADO, VERDIN = rgb(0xD6C7A2), rgb(0xC3B08A), rgb(0xAE9774), rgb(0x7D674E), rgb(0x6B5A47), rgb(0x7C8455)
+	local COSTRA, ARENA, BARRO, MOJADO, VERDIN = rgb(0xD6C7A2), rgb(0xC3B08A), rgb(0xAE9774), rgb(0x6B5A47), rgb(0x7C8455)
 	local PASTO, PASTO2, VERDE, PISADA = rgb(0x9DA256), rgb(0xB4AD66), rgb(0x86974C), rgb(0xBD9D6C)
 	local CAMINOS = {
 		{ puntos = { { -28, 0 }, { -7, 0 } }, medio = 2.3 },
@@ -119,18 +119,12 @@ return function(Config, P)
 		end
 		return m
 	end
-	-- dónde el barro se partió en placas
-	local function cuarteado(u, v)
-		local d = math.abs(alCauce(u, v))
-		return d < 3.5 and math.abs(v) > 10.8 and poza(u, v) < -0.35 and ruido(u, v, 0.16, 6.6) > -0.22
-	end
 	local function tonoSuelo(u, v)
 		local l, d = lecho(u, v)
 		local w = poza(u, v)
 		if w > 0.05 then return MOJADO elseif w > -0.22 then return VERDIN elseif w > -0.4 then return MOJADO end
 		local n = ruido(u, v, 0.13, 8.4)
 		if l > 0.93 then
-			if cuarteado(u, v) then return GRIETA end
 			-- por donde corrió lo último: un hilo de grava
 			local hilo = d - 1.2 * math.sin(v * 0.45) * math.sign(v)
 			if math.abs(hilo) < 0.9 + n * 0.5 then return GRAVA end
@@ -142,26 +136,11 @@ return function(Config, P)
 		return if n > 0.36 then PASTO2 elseif n < -0.3 then VERDE else PASTO
 	end
 
-	---------------------------------------------------------------- cubos sueltos: barro cuarteado y el agua de la presa
+	---------------------------------------------------------------- cubos sueltos: el agua de la presa
 	local function macizos(dentro)
 		local lista, azar, V = {}, Random.new(19), Vector3.new
 		local function en(u, v, y) return V((u + v) / R2 * B, y, (u - v) / R2 * B) end
 		local giro = CFrame.Angles(0, math.pi / 4, 0)
-		-- placas: no chocan, son solo la costra. Mitad del mapa, y la otra es la misma girada
-		local piso, paso = -RIO.hondo * B, 1.12
-		for f = 8, 23 do
-			for c = -4, 4 do
-				local v = f * paso + azar:NextNumber(-0.09, 0.09)
-				local u = cauce(v) + (c + f % 2 * 0.5) * paso + azar:NextNumber(-0.09, 0.09)
-				local t, l, g, a = azar:NextNumber(5.1, 6.2), azar:NextNumber(5.1, 6.2), azar:NextNumber(-0.13, 0.13), azar:NextNumber(-0.035, 0.035)
-				if cuarteado(u, v) and lecho(u, v) > 0.97 then
-					local color = COSTRA:Lerp(BARRO, azar:NextNumber(0.1, 0.75))
-					for s = -1, 1, 2 do
-						table.insert(lista, { V(t, 0.5, l), CFrame.new(en(u * s, v * s, piso + 0.12)) * giro * CFrame.Angles(a, g + (if s < 0 then math.pi else 0), -a), color, false, 0, false })
-					end
-				end
-			end
-		end
 		-- río arriba: ahí sí hay agua
 		for f = 0, 15 do
 			local v = 28 + f * 2

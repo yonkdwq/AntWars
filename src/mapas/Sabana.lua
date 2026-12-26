@@ -1,4 +1,4 @@
--- Mapa "Sabana": pasto seco casi plano. En medio, tierra cuarteada y el camino de las termitas. Formato de LEEME.md.
+-- Mapa "Sabana": pasto seco casi plano. En medio, el camino de las termitas. Formato de LEEME.md.
 -- Los dos lados son distintos a la vista: de un lado (v > 0) el termitero enorme, del que salen las termitas; del otro, un tronco seco y rocas.
 -- Aquí NO se repite girado lo de los lados: va una sola vez, y reflejado en u. Así cada lado queda a la misma distancia de los dos nidos.
 -- u = de un nido al otro (negativo = colonia 1), v = hacia los lados, en bloques desde el centro.
@@ -9,7 +9,6 @@ return function(Config, P)
 	-- paja clara donde se pelea, para que las hormigas se distingan; tierra rojiza junto al termitero
 	local PAJA, CLARA, VERDE, PISADA = rgb(0xBCA665), rgb(0xCDB97B), rgb(0xA0994F), rgb(0xBE9A6C)
 	local BARRO, BARRO2 = rgb(0xA97C60), rgb(0xB58E6C)
-	local COSTRA, COSTRA2, GRIETA = rgb(0xCDB187), rgb(0xBE9E74), rgb(0x8C6B4E)
 	local function suave(x, a, b)
 		local t = math.clamp((x - a) / (b - a), 0, 1)
 		return t * t * (3 - 2 * t)
@@ -20,8 +19,6 @@ return function(Config, P)
 	local function senda(v) return if v < 19 and v > -11 then 2.5 * math.sin((v - 4) / 15 * math.pi) else 0 end
 	-- detrás del tronco, el hoyo por donde se van. La pared invisible queda antes: ellas pasan, las demás no
 	local HOYO = -27
-	-- 1 en medio de lo cuarteado, 0 en su orilla, negativo afuera
-	local function seco(u, v) return 1 - math.sqrt((u / 9) ^ 2 + (v / 6.6) ^ 2) - ruido(u, v, 0.3, 7.7) * 0.12 end
 	local function altura(i, k)
 		local u, v = (i + k - 2 * C) / R2, (i - k) / R2
 		local h = math.clamp(0.2 + ruido(u, v, 0.1, 5.3) * 0.8, 0, 0.9)
@@ -46,7 +43,6 @@ return function(Config, P)
 	local function tonoSuelo(u, v)
 		local n = ruido(u, v, 0.12, 8.4)
 		if v < 22 and v > HOYO - 1 and math.abs(u - senda(v)) < 1.5 then return BARRO end -- la tierra roja que han ido regando
-		if seco(u, v) > 0 then return GRIETA end
 		-- lo que las termitas han sacado y regado
 		local t = math.sqrt((u / 1.35) ^ 2 + (v - 24) ^ 2) + n * 2
 		if t < 8.4 then return BARRO elseif t < 10.4 then return BARRO2 end
@@ -60,7 +56,7 @@ return function(Config, P)
 		table.insert(BOSQUE, { pieza, -u, v, -90 - giro, tam, semilla, solo = true })
 	end
 	local function una(pieza, u, v, giro, tam, semilla, y) table.insert(BOSQUE, { pieza, u, v, giro, tam, semilla, solo = true, y = y }) end
-	-- centro: pasto seco alrededor de lo cuarteado. Todo se atraviesa y queda abajo de la vista; en el camino de las termitas, nada
+	-- centro: pasto seco a los lados. Todo se atraviesa y queda abajo de la vista; en el camino de las termitas, nada
 	for _, q in { { -6.8, 4.6 }, { -9.2, -2.6 }, { -5.6, -5.4 }, { -9.6, 1.8 } } do dos("PastoCorto", q[1], q[2], q[1] * 40, 0.9, 5) end
 	-- lado del termitero
 	una("Termitero", 0, 28.2, 135, 1, 1, 0)
@@ -75,24 +71,16 @@ return function(Config, P)
 	-- junto al camino del centro, una cobertura por colonia: mismas medidas, distinta pinta
 	una("Chimenea", -8.6, 5, 40, 0.9, 3)
 	una("Penasco", 8.6, -5, 220, 0.9, 3)
-	-- cubos sueltos: las placas del centro, el camino de tierra apisonada y sus piedritas a los lados. Nada choca
+	-- cubos sueltos: el camino de tierra apisonada y sus piedritas a los lados. Nada choca
 	local function macizos()
 		local lista, azar, B, V = {}, Random.new(23), Config.BLOQUE, Vector3.new
 		local function pon(tam, u, v, y, giro, color) table.insert(lista, { tam, CFrame.new((u + v) / R2 * B, y, (u - v) / R2 * B) * CFrame.Angles(0, math.pi / 4 + giro, 0), color, false, 0, false }) end
-		for f = -6, 6 do
-			for c = 0, 8 do
-				local v, u = f * 1.12 + azar:NextNumber(-0.1, 0.1), (c + f % 2 * 0.5) * 1.12 + 0.3 + azar:NextNumber(-0.1, 0.1)
-				local x, z, g, t = azar:NextNumber(4.4, 6.5), azar:NextNumber(4.4, 6.5), azar:NextNumber(-0.35, 0.35), azar:NextNumber()
-				for s = -1, 1, 2 do -- reflejado en u, como todo aquí
-					if seco(u * s, v) > 0.04 and math.abs(u * s - senda(v)) > 1.75 then pon(V(x, 0.5, z), u * s, v, 0.06 + t * 0.09, g * s, COSTRA:Lerp(COSTRA2, t)) end
-				end
-			end
-		end
 		for v = 20.4, -21, -0.95 do
 			local rumbo = math.atan2(senda(v - 0.4) - senda(v + 0.4), 0.8)
-			local n = math.floor(v * 10)
-			pon(V(13 + n % 3, 0.4, 7.2), senda(v), v, 0.06 + n % 2 * 0.05, -rumbo, if n % 3 == 0 then BARRO2 else BARRO)
-			if n % 2 == 0 then pon(V(4.5, 0.4, 6.4), senda(v) + azar:NextNumber(-0.4, 0.4), v, 0.19, -rumbo, rgb(0xC6A080)) end -- lo más pisado
+			-- cada tramo se encima un poco en el siguiente: cada uno a otra altura, porque a la misma parpadeaban
+			local n = math.round((20.4 - v) / 0.95)
+			pon(V(13 + n % 3, 0.4, 7.2), senda(v), v, n % 3 * 0.12, -rumbo, if n % 4 == 0 then BARRO2 else BARRO)
+			if n % 2 == 1 then pon(V(4.5, 0.4, 6.4), senda(v) + azar:NextNumber(-0.4, 0.4), v, 0.38, -rumbo, rgb(0xC6A080)) end -- lo más pisado
 			for s = -1, 1, 2 do
 				if v > 17 or (v < -10 and v > -18) or azar:NextNumber() < 0.35 then continue end -- ni en las bocas ni adentro del tronco
 				local t = azar:NextNumber(1.2, 2.9)
