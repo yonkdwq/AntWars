@@ -74,8 +74,8 @@ local function alAgua()
 		if not entra then continue end
 		P.Lab.soltarTodo(u)
 		if u.jugador then
-			if ahora - (u.mojada or -9) > 8 then P.Aviso:FireClient(u.jugador, "La corriente te lleva a tu orilla", AVISOS.rio[3]) end
-			u.mojada = ahora
+			if ahora - (u.avisoRio or -9) > 8 then P.Aviso:FireClient(u.jugador, "La corriente te lleva a tu orilla", AVISOS.rio[3]) end
+			u.avisoRio = ahora
 		else
 			u.raiz:SetAttribute("Nada", true)
 			if u.tipo == "bicho" then mudar(u) end

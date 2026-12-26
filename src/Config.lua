@@ -87,7 +87,8 @@ function Config.nadar(raiz, c, escala, paso, quiere, t, ya, filtro)
 		local s = if deLado < 0 then -1 else 1
 		local sigue = Vector3.new(orilla.Z, 0, -orilla.X) -- a lo largo del río
 		if sigue.X - sigue.Z < 0 then sigue = -sigue end
-		vel = sigue * s * 14 + quiere * nada * 0.3 + orilla * (if lejos < 4.5 then -4 else 0)
+		-- caminar hacia la orilla no cuenta: la dejaba pegada a la pared
+		vel = sigue * (s * 14 + sigue:Dot(quiere) * nada * 0.3) + orilla * (if lejos < 5.5 then -8 else 0)
 	end
 	local sube = math.clamp((nivel - 0.35 + 0.5 * escala - p.Y) * 5, -14, 12) + 1.6 -- medio cuerpo adentro; lo que sobra compensa la gravedad de un cuadro
 	if bajoPuente and workspace:Raycast(p, Vector3.new(0, 1.7 * escala + 1, 0), filtro) then sube = math.min(sube, -2) end -- sin apretarla contra los troncos

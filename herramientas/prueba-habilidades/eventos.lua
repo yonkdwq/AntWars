@@ -121,6 +121,7 @@ if QUE == "rio" then
 	local mal = 0
 	for n, j in gente do
 		local p = en(cauce(4), 4, -5)
+		for _, u in todas do if u.jugador == j then u.mojada = true end end -- venía de pisar un charco
 		poner(j, p) avanzar(0.5)
 		if (j.Character.HumanoidRootPart.Position - p).Magnitude > 0.1 then mal += 1 end
 	end
