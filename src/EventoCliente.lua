@@ -256,33 +256,13 @@ if QUE == "rio" then
 	end)
 end
 
----------------------------------------------------------------- termitas: antes de salir, el termitero tiembla, suelta polvo y se le caen terrones
+---------------------------------------------------------------- termitas: antes de salir, el termitero tiembla un poco
 if QUE == "termitas" then
 	local base = CFrame.new(en(0, 28.2, 0)) * CFrame.Angles(0, math.rad(135), 0) -- el "Termitero" de Sabana.lua: sus bocas ven al centro
-	local BARRO = Color3.fromRGB(196, 140, 96)
-	local cuerpo, polvos, terrones, sono, movido
+	local cuerpo, sono, movido
 	local function armar()
-		local azar = Random.new(5)
-		cuerpo, polvos, terrones = {}, {}, {}
+		cuerpo = {}
 		for _, q in adorno("Termitero", base) do if not q.macizo then table.insert(cuerpo, q) end end
-		-- x, y, z, ancho: las tres bocas y cuatro respiraderos
-		for _, q in { { -20, 5, -43, 10 }, { 0, 5, -43, 10 }, { 20, 5, -43, 10 }, { -26, 46, -18, 5 }, { 9, 60, -23, 5 }, { 31, 42, -17, 5 }, { 0, 150, 12, 9 } } do
-			local p = pieza(carpeta, "Polvo", Vector3.new(q[4], 4, 3), BARRO, 1)
-			p.CFrame = base * CFrame.new(q[1], q[2], q[3])
-			local e = Instance.new("ParticleEmitter")
-			e.Texture, e.Color, e.LightInfluence = "rbxasset://textures/particles/smoke_main.dds", ColorSequence.new(BARRO), 0.8
-			e.Size, e.Lifetime = NumberSequence.new(q[4] * 0.6, q[4] * 1.8), NumberRange.new(1.2, 2)
-			e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.2), NumberSequenceKeypoint.new(1, 1) })
-			e.EmissionDirection, e.Speed, e.SpreadAngle = Enum.NormalId.Front, NumberRange.new(5, 11), Vector2.new(25, 25)
-			e.Acceleration, e.Rotation, e.RotSpeed = Vector3.new(0, 2, 0), NumberRange.new(0, 360), NumberRange.new(-25, 25)
-			e.Rate, e.Enabled = 5, false
-			e.Parent = p
-			table.insert(polvos, e)
-		end
-		for n = 1, 12 do
-			local t = azar:NextNumber(1.4, 3.4)
-			table.insert(terrones, { p = pieza(carpeta, "Terron", Vector3.new(t, t * 0.8, t), if n % 2 == 0 then BARRO else Color3.fromRGB(150, 98, 66), 1), x = azar:NextNumber(-42, 42), alto = azar:NextNumber(28, 62), fase = azar:NextNumber(0, 1), gira = azar:NextNumber(3, 7) })
-		end
 	end
 	local function quieto()
 		for _, q in cuerpo do if q.p.Parent then q.p.CFrame = q.cf end end
@@ -290,13 +270,12 @@ if QUE == "termitas" then
 	end
 	local function quitar()
 		if movido then quieto() end
-		carpeta:ClearAllChildren()
 		cuerpo = nil
 	end
 	local ultima = 0
 	RunService.Heartbeat:Connect(function()
 		local t = reloj()
-		if not t or t > 6 then
+		if not t or t > 2 then
 			if cuerpo then quitar() end
 			return
 		end
@@ -304,37 +283,23 @@ if QUE == "termitas" then
 		ultima = os.clock()
 		if not cuerpo then armar() end
 		local fuerza = if t < 0 then temblor(t) else math.max(0, 1 - t / 1.2)
-		local cual = if t >= 0 then 0 elseif t > -4 then -10 - math.floor(-t / 1.3) else (t + 20) // 4 + 1
+		local cual = if t >= 0 then 0 else (t + 20) // 4 + 1
 		if fuerza > 0 and cual ~= sono then
 			sono = cual
 			Sonidos.tocar(if t >= 0 then "desplome" else "romper", nil, if t >= 0 then 0.6 else 0.62)
 		end
-		local partes, cf = {}, {}
 		if fuerza > 0 then
+			local partes, cf = {}, {}
 			movido = true
 			-- todo junto, como un solo cerro: se ladea desde el pie
 			local a = os.clock() * 31
-			local mueve = base * CFrame.new(math.sin(a) * 0.35 * fuerza, 0, math.cos(a * 0.8) * 0.25 * fuerza) * CFrame.Angles(math.sin(a * 0.7) * 0.004 * fuerza, 0, math.sin(a) * 0.006 * fuerza) * base:Inverse()
+			local mueve = base * CFrame.new(math.sin(a) * 0.14 * fuerza, 0, math.cos(a * 0.8) * 0.1 * fuerza) * CFrame.Angles(math.sin(a * 0.7) * 0.0015 * fuerza, 0, math.sin(a) * 0.0022 * fuerza) * base:Inverse()
 			for _, q in cuerpo do
 				table.insert(partes, q.p)
 				table.insert(cf, mueve * q.cf)
 			end
+			workspace:BulkMoveTo(partes, cf, Enum.BulkMoveMode.FireCFrameChanged)
 		elseif movido then quieto() end
-		for _, q in terrones do -- ruedan por la ladera y se deshacen al pie
-			local s = t * 0.55 + q.fase
-			local ciclo = s % 1
-			local visible = t < 1 and t > -16 and (t > -6 or math.floor(s) % 2 == 0)
-			q.p.Transparency = if visible then math.clamp((ciclo - 0.85) / 0.15, 0, 1) else 1
-			if visible then
-				table.insert(partes, q.p)
-				table.insert(cf, base * CFrame.new(q.x, q.alto * (1 - ciclo * ciclo) + math.abs(math.sin(ciclo * 14)) * 2 * (1 - ciclo), -24 - 22 * ciclo) * CFrame.Angles(-ciclo * q.gira, q.fase * 6, ciclo * 2))
-			end
-		end
-		if #partes > 0 then workspace:BulkMoveTo(partes, cf, Enum.BulkMoveMode.FireCFrameChanged) end
-		for n, e in polvos do
-			e.Enabled = t < 4 and (fuerza > 0 or t > -4) and (n <= 3 or t < 1)
-			e.Rate = if t > -4 then 11 else 5
-		end
 	end)
 end
 
