@@ -94,7 +94,7 @@ end
 -- por forma: Soldado, Major, Supermajor
 local DANO = { 14, 20, 28 }
 local APRIETA = { 2, 3, 4 } -- vida por segundo que le quita mientras la carga
-local AGUANTA, CLICS = 3, 10 -- segundos que la trae cargando, y clics con los que se zafa (cuentan 5 por segundo)
+local AGUANTA, CLICS = 3, 6 -- segundos que la trae cargando, y clics con los que se zafa (cuentan 5 por segundo)
 local FRENO = 0.1 -- velocidad que pierde mientras carga
 local ATINA, FALLA = 9, 4 -- segundos de recarga
 
@@ -115,7 +115,7 @@ return {
 	end,
 	poses = poses,
 	habilidades = {
-		{ nombre = "¡Al hombro!", texto = "Muerde (14 / 20 / 28), alza a la enemiga con la cabeza y se la lleva hasta 3 s, apretándola (2 / 3 / 4 de vida por segundo); tú sigues caminando, un poco más lento. La Soldado puede con obreras y soldados; la Major, también con majors; la Supermajor, con todas. Ella puede morderte, y se zafa con 10 saltos o clics.",
+		{ nombre = "¡Al hombro!", texto = "Muerde (14 / 20 / 28), alza a la enemiga con la cabeza y se la lleva hasta 3 s, apretándola (2 / 3 / 4 de vida por segundo); tú sigues caminando, un poco más lento. La Soldado puede con obreras y soldados; la Major, también con majors; la Supermajor, con todas. Ella puede morderte, y se zafa con 6 saltos o clics.",
 			espera = ATINA, carga = 0.25, ocupa = AGUANTA + 0.6, pose = "mordisco",
 			cuando = function(A, u) return u.blanco ~= nil and not u.blanco.fija and (u.blanco.forma or 9) <= u.forma end,
 			usar = function(A, u, n)

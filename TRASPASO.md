@@ -19,6 +19,7 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 ## Sin probar
 
 - **Un premio por persona al final (26 dic).** Pedido por yona: si ganas dos te quedas con el que mejor hiciste y el otro pasa a la siguiente persona; sin línea de "también". "Mejor" = donde más veces le ganas a quien le sigue (decidido por nosotros). Con dos personas y sin bots, el tercero sale "Nadie esta vez". Falta verlo con varias personas.
+- **Camponotus: 6 toques para zafarse (26 dic).** Yona sintió que 10 era demasiado; el 6 lo pusimos nosotros. Como cuentan 5 por segundo, lo más rápido es 1.2 s de los 3 que carga. Un bot (3 por segundo) ahora se zafa a los 2 s; con 10 nunca alcanzaba.
 - **Piso de la Sabana y del Río seco (26 dic).** Pedido por yona: fuera las losas claras de lodo seco en los dos mapas, y el camino de las termitas igual pero sin parpadeo (las tiras vecinas ya no quedan a la misma altura). Falta verlo en Play con la cámara en movimiento.
 - **Eventos de cada mapa y partida de 15 min (26 dic).** Pedido por yona. Empiezan a los 7:30, avisan 20 s antes; tormenta, migajas y termitas se repiten a los 10:00 y 12:30. Reglas en `EventosMapa.lua` (servidor), lo que se ve en `EventoCliente.lua`, números en `Config.EVENTOS`, y cada mapa dice el suyo con `EVENTO`. Probado fuera de Studio con `correr.py eventos <Mapa>` y caminando las rutas nuevas con las cuatro castas.
   - Río seco: el agua sube y se queda, la corriente te lleva nadando a tu orilla sin daño, puentes de 27 studs (eran 21), bots por los puentes y la cueva.
