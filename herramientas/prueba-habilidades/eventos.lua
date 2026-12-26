@@ -1,0 +1,235 @@
+-- El evento de cada mapa con el Servidor.lua de verdad: avisos a tiempo, reglas, y bots que siguen caminando.
+-- El piso es de mentiras (plano, con las rampas de la cueva); lo que se atora con piezas lo revisa prueba-mapa.
+local ok, bad = 0, 0
+local function ver(c, t, ...) if c then ok += 1 else bad += 1 print("  FALLA", MAPA, t, ...) end end
+local RS, SP, SS = game:GetService("ReplicatedStorage"), servicio("StarterPlayer"), game:GetService("ServerScriptService")
+game.CreatorType, game.CreatorId, SP.Name = 0, 0, "StarterPlayer"
+local Config = require(RS.Config)
+local B, R2 = Config.BLOQUE, math.sqrt(2)
+EVENTOS.PlayerAdded, EVENTOS.PlayerRemoving = 1, 1
+function Im:ClearAllChildren() for _, h in self:GetChildren() do h:Destroy() end end
+function Im:GetPivot() return self.HumanoidRootPart.CFrame end
+function Im:GetNetworkPing() return 0 end
+servicio("HttpService").__p.JSONEncode = function() return "{}" end
+OverlapParams = RaycastParams
+function Im:GetPartBoundsInBox() return {} end
+local rayoViejo = Im.Raycast
+function Im:Raycast(o, d) if d.Y < -30 then return { Position = v3(o.X, 0, o.Z), Normal = v3(0, 1) } end return rayoViejo(self, o, d) end
+local mapa = nuevo("Folder", "Mapa") mapa.Parent = workspace
+for _, n in { "InteriorNidos", "Crias" } do nuevo("Folder", n).Parent = mapa end
+for c = 1, 2 do for n = 1, #Config.APARICIONES do
+	local a = nuevo("Part", "Aparicion" .. (if n > 1 then n .. "_" else "") .. c)
+	a.CFrame = CFrame.new(Config.punto(c, Config.APARICIONES[n].i, Config.APARICIONES[n].k, 6)) a.Parent = mapa
+end end
+nuevo("Terrain", "Terrain").Parent = workspace
+local nada = function() end
+local function modulo(n, t) local m = nuevo("ModuleScript", n) m.Parent = SS fuentes[m] = function() return t end end
+modulo("Mundo", { construir = nada, restaurar = nada, endurecerHongos = nada, centro = function() return v3() end, piso = function(c, i, k, y) return Config.punto(c, i, k, y) end, indiceDe = nada, golpear = nada, tipo = nada, poner = nada })
+TIERRA = { armar = nada, abrir = function() return {} end, viva = function() return false end, cerca = nada, enEstrecho = function() return false end, limpiarTelarana = nada, paso = nada, golpear = function() return {}, false end }
+function Im:LoadCharacter() task.wait(0.2) local c = SP.StarterCharacter:Clone() c.Name, c.Parent, self.Character = self.Name, workspace, c end
+servicio("DataStoreService").__p.GetDataStore = function() local d = {} return { GetAsync = function(_, k) return d[k] end, UpdateAsync = function(_, k, f) d[k] = f(d[k], nil) return d[k] end } end
+servicio("AnalyticsService").__p.LogOnboardingFunnelStepEvent = nada servicio("AnalyticsService").__p.LogCustomEvent = nada
+local gente = {}
+for n = 1, 2 do local j = nuevo("Player", "j" .. n) j.UserId, j.DisplayName, j.Parent = n, "j" .. n, game.Players table.insert(gente, j) end
+game.Players.GetPlayers = function() return table.clone(gente) end
+
+local todas
+do local S = require(SS.Sacrificio) local f = S.iniciar S.iniciar = function(p) todas = p.unidades f(p) end end
+local guion = nuevo("Script", "Servidor") guion.Parent = SS
+task.spawn(CARGAR_SERVIDOR, guion)
+if not todas then print(errores[1]) end
+local R, Ev = RS.Remotos, require(SS.EventosMapa)
+local dichos = {}
+R.Aviso.OnClientEvent:Connect(function(t) table.insert(dichos, { t = T.now, s = t }) end)
+local function dicho(s) local n = 0 for _, d in dichos do if d.s:find(s, 1, true) then n += 1 end end return n end
+
+-- camina a todas: en plano, y por las rampas de verdad bajan a la cueva y al nido
+local rampas = {}
+for _, r in Config.RAMPAS do for c = 1, 2 do table.insert(rampas, { a = Config.punto(c, r.a[1], r.a[2], 0), b = Config.punto(c, r.b[1], r.b[2], 0) }) end end
+local PL = Vector3.new(1, 0, 1)
+local porCueva, mojadas = {}, 0
+local function mover(dt)
+	for _, u in table.clone(todas) do
+		local r, h = u.raiz, u.hum
+		if not r.Parent or r.Anchored or h.Health <= 0 or u.jugador then continue end
+		local p, meta = r.Position, h.__p.meta
+		local q = p
+		if meta then
+			local d = (meta - p) * PL
+			if d.Magnitude > 0.3 then q = p + d.Unit * math.min(d.Magnitude, h.WalkSpeed * dt) end
+		end
+		local y = if p.Y < -20 then -34 else 2
+		for _, x in rampas do
+			local l = (x.a - x.b) * PL
+			local s = (q - x.b):Dot(l) / l:Dot(l)
+			if s > 0 and s < 1 and ((q - x.b - l * s) * PL).Magnitude < 14 and math.abs(p.Y - (2 - 36 * s)) < 16 then y = 2 - 36 * s end
+		end
+		if y == -34 and (q * PL).Magnitude < 60 then porCueva[u] = true end
+		r.CFrame = CFrame.new(q.X, y, q.Z)
+	end
+end
+local function avanzar(s, cada)
+	local fin = T.now + s
+	while T.now < fin do
+		local hasta = math.min(fin, T.now + 0.1)
+		while true do
+			local n
+			for i, x in cola do if x.t <= hasta and (not n or x.t < cola[n].t) then n = i end end
+			if not n then break end
+			local x = table.remove(cola, n)
+			T.now = math.max(T.now, x.t)
+			x.f()
+		end
+		T.now = hasta
+		mover(0.1)
+		if cada then cada() end
+	end
+end
+local function en(u, v, y) return v3((u + v) / R2 * B, y or 2, (u - v) / R2 * B) end
+local function aUV(p) return (p.X + p.Z) / R2 / B, (p.X - p.Z) / R2 / B end
+local function poner(j, p) j.Character.HumanoidRootPart.CFrame = CFrame.new(p) end
+Config.HORMIGAS_POR_COLONIA = 6
+avanzar(1)
+for n, j in gente do R.Elegir.OnServerEvent:Fire(j, n) end
+avanzar(2)
+for _, j in gente do j.Character.Humanoid.MaxHealth, j.Character.Humanoid.Health = 1e6, 1e6 end
+local function hasta(pasado) -- a los tantos segundos de partida
+	for _, m in workspace.Vivos:GetChildren() do if m.Name == "Reina" then m.Humanoid.Health = m.Humanoid.MaxHealth end end
+	avanzar(math.max(0, RS:GetAttribute("Tiempo") - (Config.DURACION_PARTIDA - pasado)))
+end
+local E, QUE = Config.EVENTOS, Config.EVENTO
+local D = E[QUE]
+ver(Config.DURACION_PARTIDA == 900, "15 minutos")
+hasta(E.inicio - E.aviso - 3)
+ver(RS:GetAttribute("EventoEn") == nil and RS:GetAttribute("EventoDesde") == nil and #dichos > 0, "antes del aviso no hay nada")
+avanzar(4.2)
+ver((RS:GetAttribute("EventoEn") or 0) >= 17 and RS:GetAttribute("EventoEn") <= 20, "avisa 20 s antes", RS:GetAttribute("EventoEn"))
+local rutas = 0
+if QUE == "rio" then
+	for _, u in todas do if u.tipo == "bot" then for n = 4, #u.ruta - 1 do if Config.RIO_CRECE.enAgua(aUV(u.ruta[n])) and not u.hondo then
+		local _, v = aUV(u.ruta[n]) if math.abs(math.abs(v) - 14.6) > 1 then rutas += 1 end end end end end
+	ver(rutas == 0, "ningún bot se queda con el camino del centro", rutas)
+end
+hasta(E.inicio) avanzar(1.5)
+ver(RS:GetAttribute("EventoDesde") ~= nil and RS:GetAttribute("EventoEn") == nil, "empieza a los 7:30")
+
+if QUE == "rio" then
+	avanzar(E.rio.sube + 1)
+	-- cae una persona de cada colonia, en distintos lugares: regresa a SU orilla, viva
+	local mal = 0
+	for n, j in gente do for v = -18, 18, 4 do
+		local tiras, cauce = Config.RIO_CRECE.tiras()
+		local h = j.Character.Humanoid.Health
+		poner(j, en(cauce(v), v, -5)) avanzar(0.5)
+		local p = j.Character.HumanoidRootPart.Position
+		local u, w = aUV(p)
+		if Config.RIO_CRECE.enAgua(u, w) or (u < cauce(w)) ~= (n == 1) or math.abs(w - v) > 9 then mal += 1 print("  ", n, v, u, w) end
+		if j.Character.Humanoid.Health < h then mal += 1 end
+	end end
+	ver(mal == 0, "te regresa a tu orilla", mal)
+	poner(gente[1], en(5.6, 14.6, 9)) avanzar(1)
+	ver((gente[1].Character.HumanoidRootPart.Position - en(5.6, 14.6, 9)).Magnitude < 1, "en el puente no")
+	poner(gente[1], en(0, 0, -34)) avanzar(1)
+	ver(gente[1].Character.HumanoidRootPart.Position.Y == -34, "en la cueva no")
+	poner(gente[1], en(-30, 0)) poner(gente[2], en(30, 0))
+	table.clear(porCueva)
+	local cruzan, atoradas, lado = 0, 0, {}
+	for _ = 1, 4 do
+		for _, m in workspace.Vivos:GetChildren() do if m.Name == "Reina" then m.Humanoid.Health = m.Humanoid.MaxHealth end end
+		avanzar(45, function()
+			for _, u in todas do
+				if u.tipo ~= "bot" then continue end
+				local a = aUV(u.raiz.Position)
+				local suyo = a * (if u.colonia == 1 then -1 else 1) > 12
+				local otro = a * (if u.colonia == 1 then -1 else 1) < -12
+				if suyo then lado[u] = lado[u] or 1 elseif otro and lado[u] == 1 then lado[u] = 2 cruzan += 1 end
+			end
+		end)
+	end
+	local c = 0 for _ in porCueva do c += 1 end
+	ver(cruzan >= 6, "los bots cruzan con el río crecido", cruzan)
+	ver(c >= 2, "y algunos por la cueva", c)
+	ver(dicho("¡Crece el río!") == 1, "crece una sola vez")
+	print(("   cruzaron %d bots, %d por la cueva"):format(cruzan, c))
+elseif QUE == "termitas" then
+	for _, j in gente do poner(j, en(if j == gente[1] then -30 else 30, 0)) end
+	local mas, sale, vistas, fin = 0, 0, {}, 0
+	local hoyo = Config.MARCHA[#Config.MARCHA]
+	hoyo = Config.punto(1, hoyo[1], hoyo[2], 0)
+	table.clear(porCueva)
+	avanzar(120, function()
+		local n = 0
+		for _, u in todas do if u.marcha then
+			n += 1
+			if not vistas[u] then vistas[u] = true sale += 1 end
+			if ((u.raiz.Position - hoyo) * PL).Magnitude < 8 and vistas[u] == true then vistas[u] = 1 fin += 1 end
+			if math.abs((aUV(u.raiz.Position))) > 9 then vistas.lejos = u end
+		end end
+		mas = math.max(mas, n)
+	end)
+	ver(sale > 25 and mas <= D.tope and mas >= 5, "salen sin parar y con tope", sale, mas)
+	ver(fin > 15, "llegan al hoyo", fin)
+	ver(not vistas.lejos, "no se van de su camino")
+	local bots, cueva = 0, 0
+	for _, u in todas do if u.tipo == "bot" then bots += 1 if u.hondo then cueva += 1 end end end
+	ver(cueva >= bots * 0.5, "la mayoría de los bots va por la cueva", cueva, bots)
+	local c = 0 for _ in porCueva do c += 1 end
+	ver(c >= 2, "y sí bajan", c)
+	print(("   salieron %d, llegaron %d, a la vez %d; bots por la cueva %d de %d"):format(sale, fin, mas, cueva, bots))
+	-- muerde a quien se le pone enfrente
+	local j = gente[1]
+	j.Character.Humanoid.Health = 5000
+	j.Character.Humanoid.MaxHealth = 1e6
+	poner(j, en(0, 6)) avanzar(12)
+	ver(j.Character.Humanoid.Health < 5000 + 1e6 * 0.5, "muerden a quien estorba")
+	-- el ADN de la marcha tiene tope
+	local antes = j:GetAttribute("Juntado")
+	local da = 0
+	for _ = 1, 40 do da += Ev.cobrar(j, 0.75) end
+	ver(da <= D.junta + 40 * D.luego and da > D.junta - 0.8, "tope de ADN", da)
+elseif QUE == "migajas" then
+	local suma, peor = 0, 0
+	for vuelta = 1, 3 do
+		if vuelta > 1 then hasta(E.inicio + (vuelta - 1) * E.cada - 4) ver(RS:GetAttribute("EventoEn") ~= nil, "avisa la vuelta", vuelta) avanzar(6) end
+		local m = workspace.Migajas:GetChildren()
+		ver(#m == 6 or vuelta > 1 and #m >= 4, "caen seis", vuelta, #m)
+	end
+	for _ = 1, 200 do
+		local l = Ev.lugares()
+		ver(#l == 6, "seis lugares", #l)
+		local d = { 0, 0 }
+		for _, q in l do local c = if q.u < 0 then 1 else 2 d[c] += math.sqrt((math.abs(q.u) - 20.5) ^ 2 + q.v ^ 2) end
+		peor = math.max(peor, math.abs(d[1] - d[2]))
+	end
+	ver(peor < 2, "la misma caminata para las dos colonias", peor)
+	print(("   en 200 repartos, la mayor diferencia entre las tres de cada lado: %.1f studs"):format(peor * B))
+	local m = workspace.Migajas:GetChildren()
+	local j = gente[1]
+	if m[1] then
+		avanzar(2)
+		m = workspace.Migajas:GetChildren()
+		local antes = j:GetAttribute("Juntado")
+		poner(j, m[1].PrimaryPart.Position + v3(0, 2)) avanzar(0.6)
+		ver(j:GetAttribute("Juntado") - antes >= 2 and not m[1].Parent, "da 2 de ADN y desaparece", j:GetAttribute("Juntado") - antes)
+	end
+	avanzar(D.dura) ver(#workspace.Migajas:GetChildren() == 0, "se quitan solas")
+elseif QUE == "arena" then
+	local u for _, x in todas do if x.jugador then u = x end end
+	poner(gente[1], en(0, 0)) poner(gente[2], en(5, 0))
+	for _, x in todas do if x.jugador == gente[1] then u = x end end
+	avanzar(E.arena.entra + 1)
+	ver(Ev.vista(u) < 0.4, "los bots casi no ven", Ev.vista(u))
+	poner(gente[1], en(0, 0, -34))
+	ver(Ev.vista(u) == 1, "en la cueva sí")
+	poner(gente[1], en(0, 0)) avanzar(15)
+	ver(Ev.vista(u) == 1, "y se acaba")
+	hasta(E.inicio + 2 * E.cada + 2) ver(dicho("¡Tormenta de arena!") == 3, "tres veces", dicho("¡Tormenta de arena!"))
+end
+-- la siguiente partida empieza limpia
+hasta(899) avanzar(3)
+local limite = T.now + 90
+while RS:GetAttribute("Fase") ~= "jugando" and T.now < limite do avanzar(0.5) end
+avanzar(3)
+ver(RS:GetAttribute("Fase") == "jugando" and RS:GetAttribute("EventoDesde") == nil and RS:GetAttribute("EventoEn") == nil and #workspace.Migajas:GetChildren() == 0, "la siguiente partida empieza sin evento")
+for _, e in ipairs(errores) do if not e:find("sin hormiga", 1, true) then bad += 1 print(errores[e], e:sub(1, 500)) end end
+print(MAPA, "bien", ok, "mal", bad)

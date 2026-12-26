@@ -153,7 +153,8 @@ function Sonidos.ambiente(dt, altura, rapidez, escala)
 	musicalizar(k)
 	local afuera = math.clamp((altura + 14) / 12, 0, 1)
 	selva.Volume += ((0.05 + 0.5 * afuera) * GENERAL - selva.Volume) * k
-	cueva.Volume += (0.1 * (1 - afuera) * GENERAL - cueva.Volume) * k
+	local arena = game:GetService("Lighting"):GetAttribute("Velo") or 0 -- en la tormenta de arena el mismo viento sopla fuerte
+	cueva.Volume += ((0.1 * (1 - afuera) + 1.1 * arena) * GENERAL - cueva.Volume) * k
 	camino += rapidez * dt
 	if camino > 7 * escala then
 		camino = 0

@@ -7,6 +7,7 @@ local Mundo = require(script.Parent.Mundo)
 local Tierra = require(script.Parent.Tierra)
 local Lab = require(script.Parent.Laboratorio) -- especies y habilidades, de la partida y de la zona de pruebas
 local Sacrificio = require(script.Parent.Sacrificio)
+local Eventos = require(script.Parent.EventosMapa) -- el evento a media partida de cada mapa
 local Progreso = require(script.Parent.Progreso) -- guarda lo de cada persona y mide; no cambia la partida
 
 Players.CharacterAutoLoads = false
@@ -159,7 +160,7 @@ local function alMorir(u)
 	Lab.alMorir(u) -- LAB
 	if u.forma and not u.prueba and u.tipo ~= "maniqui" and u.ultimo and bajas[u.ultimo.colonia] then bajas[u.ultimo.colonia] += 1 end
 	local asesino = u.ultimo and u.ultimo.jugador
-	local valor = if u.cria then 0 elseif u.valor then u.valor elseif u.forma then Config.ADN_MATAR[u.forma] else Config.ADN_REINA
+	local valor = if u.cria then 0 elseif u.marcha and asesino then Eventos.cobrar(asesino, u.valor) elseif u.valor then u.valor elseif u.forma then Config.ADN_MATAR[u.forma] else Config.ADN_REINA
 	if u.ultimo and (u.tipo == "bot" or u.tipo == "jugador") and not u.prueba and u.ultimo.colonia ~= u.colonia then merito(u.ultimo, "bajas", 1) end
 	local reina = reinas[3 - u.colonia]
 	if asesino and u.forma and reina and (reina.raiz.Position - u.raiz.Position).Magnitude < 60 then valor += Config.ADN_DEFENSA end
@@ -650,21 +651,40 @@ local function crearReina(c)
 end
 
 -- ruta de los bots: su sala -> salida -> un paso de la cresta -> nido enemigo -> reina enemiga
+-- el segundo resultado es { primero, último } de los puntos que van dentro de la cueva, si le tocó ese paso
 local function elegirRuta(c)
-	local r = {}
+	local r, hondo = {}, nil
 	local function agregar(colonia, puntos)
 		for _, p in ipairs(puntos) do table.insert(r, Config.punto(colonia, p[1], p[2], 0)) end
 	end
 	agregar(c, Config.RUTA_SALIDA)
 	local total = 0
-	for _, p in Config.PASOS do total += p.peso end
+	for _, p in Config.PASOS do total += Eventos.peso(p) end
 	local suerte = rng:NextNumber() * total
 	for _, p in Config.PASOS do
-		suerte -= p.peso
-		if suerte <= 0 then agregar(c, p) break end
+		suerte -= Eventos.peso(p)
+		if suerte <= 0 and Eventos.peso(p) > 0 then
+			-- en un paso por la cueva, el segundo y el penúltimo son las bocas de sus rampas
+			if p.cueva then hondo = { #r + 3, #r + #p - 2 } end
+			agregar(c, p)
+			break
+		end
 	end
 	agregar(3 - c, Config.RUTA_ATAQUE)
-	return r
+	return r, hondo
+end
+-- cambió el mapa a media partida: los bots vuelven a escoger por dónde. Con el río crecido todos; si no, solo los que apenas van a salir
+local function rerutar()
+	for _, u in unidades do
+		if u.tipo ~= "bot" or u.muerta or not u.raiz.Parent or not (u.punto <= 4 or Config.EVENTO == "rio") then continue end
+		local n, falta, primero = u.punto, #u.ruta - u.punto, u.ruta[1]
+		u.ruta, u.hondo = elegirRuta(u.colonia)
+		u.ruta[1], u.mejorD, u.progreso = primero, nil, os.clock()
+		if n <= 4 then continue end
+		local p = u.raiz.Position
+		local suLado = (p.X + p.Z) * (if u.colonia == 1 then -1 else 1) > 0
+		u.punto = if falta <= 3 then #u.ruta - falta elseif suLado then 4 else #u.ruta - 3
+	end
 end
 -- bots que le tocan a cada colonia según cuántas personas tiene, y los que hay (vivos o por renacer)
 local cupos = { 0, 0 }
@@ -704,7 +724,7 @@ local function crearBot(c, r)
 	u.dano = u.f.dano * Config.BOT.dano
 	u.lado = if rng:NextNumber() < 0.5 then -1 else 1 -- por dónde rodea
 	u.asalto = rng:NextNumber() < Config.BOT.asalto
-	u.ruta = elegirRuta(c)
+	u.ruta, u.hondo = elegirRuta(c)
 	u.regresa = u.ruta[1] -- al volver a curarse entra a la sala de la reina, aunque haya nacido en la cría
 	u.ruta[1] = Config.punto(c, a.sale[1], a.sale[2], 0)
 	u.punto = 1
@@ -832,6 +852,7 @@ end
 -- y a la que la mordió; a la reina la deja al último si hay otras enfrente
 local function elegirBlanco(u)
 	local B, ahora = Config.BOT, os.clock()
+	local ve = Eventos.vista(u) -- en la tormenta de arena casi nada
 	local mejor, mejorD, mejorP
 	for _, otra in unidades do
 		if otra.colonia == u.colonia or otra.tipo == "bicho" or otra.tipo == "tapon" or otra.lab ~= u.lab or otra.muerta or otra.hum.Health <= 0 or not otra.raiz.Parent then continue end
@@ -842,14 +863,14 @@ local function elegirBlanco(u)
 		local peleando = ahora < (otra.vistaHasta or 0)
 		-- las de asalto pasan corriendo entre la pelea: solo muerden a la que tengan pegada, hasta que ven a la reina
 		if u.asalto and otra.tipo ~= "reina" and u.punto > 3 and m > 4 then continue end
-		if math.abs(d.Y) > 14 or m > (if peleando then B.ayuda else B.vista) or (otra.escondida and m > 9) then continue end
+		if math.abs(d.Y) > 14 or m > (if peleando then B.ayuda else B.vista) * ve or (otra.escondida and m > 9) then continue end
 		local p = m - 8 * (1 - otra.hum.Health / otra.hum.MaxHealth)
 		if otra.tipo == "reina" then p += if u.asalto then -12 else 12 end
 		if otra.cria then p += 8 end
 		if otra == u.blanco then p -= 4 end
 		if ahora - (u.golpes[otra] or -9) < 3 then p -= 5 end
 		if otra.ultimo and otra.ultimo.colonia == u.colonia and ahora - (otra.golpes[otra.ultimo] or -9) < 2 then p -= 3 end
-		if (not mejorP or p < mejorP) and despejado(desde, d) then mejor, mejorD, mejorP = otra, m, p end
+		if (not mejorP or p < mejorP) and not Eventos.cruza(desde, desde + d) and despejado(desde, d) then mejor, mejorD, mejorP = otra, m, p end
 	end
 	return mejor, mejorD
 end
@@ -891,6 +912,7 @@ local function ir(u, meta)
 		end
 	end
 	if abre.Magnitude > 0.1 and plano(meta - p).Magnitude > 3 then meta = p + plano(meta - p).Unit * 8 + abre.Unit * math.min(6, abre.Magnitude * 1.6) end
+	meta = Eventos.cuidar(p, meta)
 	local d = plano(meta - p)
 	if ahora - u.sitioDesde > 1 and d.Magnitude > 3 then
 		u.lado = -u.lado
@@ -900,7 +922,7 @@ local function ir(u, meta)
 		d = d.Unit
 		meta = p + (Vector3.new(-d.Z, 0, d.X) * u.lado + d * 0.25) * 9
 	end
-	u.hum:MoveTo(meta)
+	u.hum:MoveTo(Eventos.cuidar(p, meta))
 end
 
 -- da vueltas cerca de "centro" en lugar de quedarse parada: escoge a dónde ir y cambia de idea cada par de segundos
@@ -913,7 +935,7 @@ local function rondar(u, centro, cerca, lejos)
 		for _ = 1, 5 do
 			local a, r = angulo + rng:NextNumber(-1.6, 1.6), rng:NextNumber(cerca, lejos)
 			local q = Vector3.new(centro.X + math.cos(a) * r, p.Y, centro.Z + math.sin(a) * r)
-			if despejado(p, q - p) then u.paseoA = q break end
+			if despejado(p, q - p) and not Eventos.cruza(p, q) then u.paseoA = q break end
 		end
 		if not u.paseoA then u.paseoA = Vector3.new(centro.X, p.Y, centro.Z) end
 	end
@@ -934,6 +956,24 @@ local function perdida(u)
 			u.punto, u.mejorD, u.progreso = if propio then 4 else #u.ruta - 3, nil, os.clock()
 			return nil
 		end
+	elseif u.hondo then -- su camino va por la cueva: solo se corrige si le tocan los puntos de abajo y anda arriba
+		local a, b = u.hondo[1], u.hondo[2]
+		if n < a - 1 or n > b + 1 then
+			if p.Y > -12 or plano(p).Magnitude > 60 then return nil end
+			n = a -- quedó abajo con el turno de otro punto: retoma desde el más cercano
+			for i = a, b do if plano(u.ruta[i] - p).Magnitude < plano(u.ruta[n] - p).Magnitude then n = i end end
+			u.punto, u.mejorD, u.progreso = n, nil, os.clock()
+			return nil
+		end
+		if n < a or n > b or p.Y < -20 then return nil end
+		for _, q in { { u.ruta[a - 1], u.ruta[a] }, { u.ruta[b + 1], u.ruta[b] } } do
+			local largo = q[2] - q[1]
+			local s = math.clamp((p - q[1]):Dot(largo) / largo:Dot(largo), 0, 1)
+			if plano(p - q[1] - largo * s).Magnitude < 13 and p.Y < 16 - 36 * s then return nil end -- va bajando por la rampa
+		end
+		local suLado = (p.X + p.Z) * (if u.colonia == 1 then -1 else 1) > 0
+		u.punto, u.mejorD, u.progreso = if suLado then a - 1 else b + 1, nil, os.clock()
+		return nil
 	elseif p.Y < -12 and plano(p).Magnitude < 60 then
 		local q = Config.RAMPAS[2]
 		local mejor, menor
@@ -987,7 +1027,7 @@ local function presaCerca(u)
 		if otra.tipo ~= "bicho" or otra.muerta or not otra.raiz.Parent or (otra.clase ~= "pulgon" and not ((otra.clase == "escarabajo" or otra.clase == "termita") and u.forma >= 2)) then continue end
 		if otra == u.ignora and os.clock() < u.ignoraHasta then continue end
 		local d = otra.raiz.Position - u.raiz.Position
-		if d.Magnitude < menor and math.abs(d.Y) < 12 and despejado(u.raiz.Position, d) then mejor, menor = otra, d.Magnitude end
+		if d.Magnitude < menor and math.abs(d.Y) < 12 and despejado(u.raiz.Position, d) and not Eventos.cruza(u.raiz.Position, otra.raiz.Position) then mejor, menor = otra, d.Magnitude end
 	end
 	return mejor
 end
@@ -996,7 +1036,7 @@ local function aQuienSigue(u)
 	if u.asalto then return nil end
 	local v = u.sigue
 	local function sirve(j, lejos, hondo)
-		return j and j.jugador and not j.muerta and j.raiz.Parent and j.lab == u.lab and j.raiz.Position.Y > hondo and (j.raiz.Position - u.raiz.Position).Magnitude < lejos
+		return j and j.jugador and not j.muerta and j.raiz.Parent and j.lab == u.lab and j.raiz.Position.Y > hondo and (j.raiz.Position - u.raiz.Position).Magnitude < lejos and not Eventos.cruza(u.raiz.Position, j.raiz.Position)
 	end
 	-- se une de cerca y la suelta de lejos. Con el mismo límite para las dos cosas, se unía y se iba a cada rato
 	if sirve(v, 120, -14) then return v end
@@ -1014,6 +1054,8 @@ end
 local function retomar(u)
 	local mejor, menor
 	for n = 3, #u.ruta - 2 do
+		if u.hondo and n >= u.hondo[1] and n <= u.hondo[2] and u.raiz.Position.Y > -12 then continue end -- ese va por abajo
+		if Eventos.cruza(u.raiz.Position, u.ruta[n]) then continue end
 		local d = plano(u.ruta[n] - u.raiz.Position).Magnitude
 		if not menor or d < menor then mejor, menor = n, d end
 	end
@@ -1104,6 +1146,12 @@ local function pensarBot(u)
 			ir(u, meta)
 			return
 		end
+	end
+	local migaja = not u.huye and not cauta and u.punto >= 3 and Eventos.migajaPara(u)
+	if migaja then
+		u.progreso, u.mejorD = ahora, nil
+		ir(u, migaja)
+		return
 	end
 	-- la salida sigue tapada: ayuda a abrirla
 	if u.punto <= 3 and Tierra.viva("salida" .. u.colonia) then
@@ -1224,6 +1272,7 @@ local function intrusa(u)
 end
 
 local function pensarBicho(u)
+	if u.marcha then Eventos.marchar(u) return end
 	if u.sale then -- acaba de nacer: primero sale derecho de la boca
 		if plano(u.sale - u.raiz.Position).Magnitude > 3 and os.clock() - u.nacio < 5 then u.hum:MoveTo(u.sale) return end
 		u.nace, u.sale = u.sale, nil
@@ -1295,6 +1344,10 @@ local function pensarReina(u)
 	end
 	if blanco then morderNPC(u, blanco, 1.8, 14, Config.DANO_REINA) end
 end
+Eventos.iniciar({
+	unidades = unidades, rayoSuelo = rayoSuelo, Aviso = Aviso, Lab = Lab, crearNPC = crearNPC, alMorir = alMorir, darADN = darADN,
+	morder = morderNPC, despejado = despejado, radio = radio, rerutar = rerutar,
+})
 ---------------------------------------------------------------- comida
 local function crearComida()
 	local p = Instance.new("Part")
@@ -1416,6 +1469,7 @@ local function nuevaRonda()
 		comidas:ClearAllChildren()
 	end)
 	table.clear(unidades)
+	parte("limpiar el evento", Eventos.limpiar)
 	parte("restaurar el mapa", Mundo.restaurar)
 	-- los adornos se colocan con rayos: que terminen antes de tapar la salida
 	for _, n in { "InteriorNidos", "Crias" } do workspace.Mapa:WaitForChild(n, 4) end
@@ -1513,6 +1567,7 @@ task.spawn(function()
 	while true do
 		task.wait(0.2)
 		if jugando then
+			parte("el evento", Eventos.pensar)
 			for _, u in table.clone(unidades) do
 				if not u.muerta and u.raiz.Parent and u.hum.Health > 0 then
 					if u.forma then
@@ -1544,12 +1599,18 @@ end)
 local function segundo()
 	if jugando then
 		if soloPruebas() then fin += 1 end -- LAB: el reloj no corre
+		local brinco = game:GetService("RunService"):IsStudio() and RS:GetAttribute("AdelantarReloj") -- solo en Studio: segundos que se salta el reloj, para no esperar al evento
+		if brinco then
+			fin -= brinco
+			RS:SetAttribute("AdelantarReloj", nil)
+		end
 		local queda = math.max(0, math.ceil(fin - os.clock()))
 		local antes = RS:GetAttribute("Tiempo") or 0
 		RS:SetAttribute("Tiempo", queda)
 		if antes > Config.REINA_FINAL.segundos and queda <= Config.REINA_FINAL.segundos then
 			Aviso:FireAllClients("Últimos minutos: morder a la reina hace más daño", Color3.fromRGB(255, 170, 170))
 		end
+		parte("el evento", Eventos.segundo, Config.DURACION_PARTIDA - queda)
 		ajustarBots()
 		-- ADN por seguir jugando: quien se queda atrás siempre puede remontar
 		if math.ceil(antes / Config.ADN_CADA) > math.ceil(queda / Config.ADN_CADA) then -- así se paga aunque el reloj se brinque ese segundo

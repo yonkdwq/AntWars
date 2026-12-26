@@ -40,6 +40,8 @@ end)
 local SUENAN = {
 	{ "¡ATACAN A TU REINA!", "alerta" }, { "¡Cavan", "aviso" }, { "¡Muerdan", "inicio" }, { "+", "adn" },
 	{ "¡Salida abierta", "desplome" }, { "¡ABRIERON", "desplome" }, { "¡Túnel abierto", "desplome" }, { "¡Cayó la araña", "siseo" },
+	{ "El río va a crecer", "aviso" }, { "Las termitas van", "aviso" }, { "Se acerca una tormenta", "aviso" }, { "Van a caer", "aviso" }, -- eventos de cada mapa
+	{ "¡Crece el río", "desplome" }, { "¡Salen las termitas", "siseo" }, { "¡Tormenta de arena", "desplome" }, { "¡Caen migajas", "inicio" },
 }
 
 for _, t in { "Health", "Backpack", "EmotesMenu" } do
@@ -885,6 +887,7 @@ end)
 
 RunService.Stepped:Connect(function(_, dt)
 	local camara = workspace.CurrentCamera.CFrame.Position
+	local velo, yoLugar = game.Lighting:GetAttribute("Velo") or 0, workspace.CurrentCamera.Focus.Position
 	for m, d in cuerpos do
 		if d.reina then
 			if d.raiz.Parent and (d.raiz.Position - camara).Magnitude < 180 then moverReina(m, d, camara) end
@@ -1017,6 +1020,8 @@ RunService.Stepped:Connect(function(_, dt)
 			end
 		end
 		if d.vidaGui then d.vidaGui.Enabled = d.hum.Health > 0 and (not m:GetAttribute("Escondida") or m:GetAttribute("Colonia") == yo:GetAttribute("Colonia")) end
+		-- en plena tormenta de arena las marcas de quien ya no se ve tampoco se ven
+		if d.vidaGui and velo > 0.5 and (d.raiz.Position - yoLugar).Magnitude > 30 then d.vidaGui.Enabled = false end
 		if d.nombreGui then d.nombreGui.Enabled = d.vidaGui.Enabled and (not d.rival or d.deCerca == true) end
 		if d.contorno then
 			-- escondida en el pasto o invisible no se delata, salvo que ya la tengas al alcance

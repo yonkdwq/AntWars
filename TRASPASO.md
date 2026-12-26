@@ -18,6 +18,13 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 
 ## Sin probar
 
+- **Eventos de cada mapa y partida de 15 min (26 dic).** Pedido por yona. Empiezan a los 7:30, avisan 20 s antes; tormenta y migajas se repiten a los 10:00 y 12:30. Reglas en `EventosMapa.lua` (servidor), lo que se ve en `EventoCliente.lua`, números en `Config.EVENTOS`, y cada mapa dice el suyo con `EVENTO`. Probado fuera de Studio con `correr.py eventos <Mapa>` y caminando las rutas nuevas con las cuatro castas.
+  - Río seco: el agua sube y se queda, regresa a tu orilla sin daño, puentes de 27 studs (eran 21), bots por los puentes y la cueva.
+  - Sabana: sin charca; las termitas marchan sin parar del termitero al tronco y se van por un hoyo detrás de la pared invisible (grupo de choque `Orilla`). Tope de 12 a la vez y de 6 ADN por persona; después dan 0.1.
+  - Desierto: tormenta de 15 s, 6 casi sin ver. No entra a nidos ni cuevas; desde adentro se ve en la boca.
+  - Picnic: 6 migajas de 2 ADN. Pantano: cielo y niebla verde café.
+  - Para no esperar: en Studio, en Play, ponle a ReplicatedStorage el atributo `AdelantarReloj` (número) con los segundos que quieras saltar.
+  - Falta: celular real, FPS y varias personas.
 - **Nidos sin paisaje adentro y letreros de nido más bajos (25 dic), en Studio.** En la Sabana (yona le dice "troncón") el piso de `Horizonte` se metía en los dos nidos; ahora se corta cerca de ellos. Revisado por puntos en las tres cámaras de cada nido en los seis mapas: nada adentro. Letreros a 22 studs en vez de 50; el enemigo lleva placa roja con ATACA. Falta verlos en celular real.
 - **Letreros del hormiguero (25 dic), pedido por yona, en Studio y visto en Play en los seis mapas.** Se quitó el de TÚNEL de la despensa; el de DESPENSA pasó de colgar en la entrada (tapaba la cámara) a la pared del fondo; el camino de semillas bajó de 12 a 6, más chicas. Pendiente para el final: bajones de FPS en laptop media-baja, sobre todo en Río seco.
 - **Los 22 modelos y las termitas de Chat (PR 44), ya en `claude/superficie` y en Studio, probados en Play el 25 dic.** Cambian `Bosque` y `Moldes`. Puente de Río seco de 17 a 21 studs: 592 recorridos con cuatro tamaños (derecho, en diagonal, por abajo y por las orillas), nadie se queda atorado; no hubo que mover el terreno. Lirios de Pantano: 448 cruces sin fallas. Caídas al azar sobre los modelos nuevos de Sabana, Picnic, Desierto y Tocón: nadie atorado. Las dos termitas caminan, muerden y mueven las mandíbulas. Detalle: una mata de pasto se asoma por la orilla del puente ancho. Falta verlo en un celular real.
@@ -68,7 +75,7 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 ## Decidido por la persona
 
 - **15 hormigas**, abiertas desde el inicio, máximo 3 iguales por colonia. La obrera no tiene habilidad y mejora por casta. Las demás de la zona de pruebas no están en el juego, pero no se borran.
-- Partidas de 18 min. En celular, solo horizontal. Los mapas **no** se turnan: solo el botón MAPA.
+- Partidas de 15 min. En celular, solo horizontal. Los mapas **no** se turnan: solo el botón MAPA.
 - Supermajor cuesta 16 de ADN en total, matar una Obrera da 0.75 y al morir regresa 25 %.
 - **Cabezona:** embiste derecho como toro, sin girar, pega a una y ahí se detiene; 28 / 38 / 49; aturde 0.8 s a las de su tamaño o menores.
 - **Carebara:** no moverle nada. Piensa sacarla, pero todavía no.

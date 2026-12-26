@@ -1,7 +1,7 @@
 -- Todos los números de balance viven aquí. Cambia esto para probar.
 local Config = {}
 
-Config.DURACION_PARTIDA = 1080 -- segundos (18 minutos: tres ciclos completos de día y noche)
+Config.DURACION_PARTIDA = 900 -- segundos (15 minutos: dos ciclos y medio de día y noche, así que acaba de noche)
 Config.ENTRE_PARTIDAS = 32 -- segundos entre una partida y otra: los premios duran unos 14 y lo demás es para escoger hormiga
 -- Cielo.lua: cada "dia" segundos anochece, y la noche dura "noche". Todo lo que cambia entre los dos va aquí
 Config.CIELO = {
@@ -49,6 +49,33 @@ for nueva, d in { termita = { "escarabajo", "termita", "Termita" }, termitaSolda
 	local b = table.clone(Config.BICHOS[d[1]])
 	b.nombre, b.molde, b.tinte, b.color = d[2], d[3], nil, Color3.fromRGB(222, 200, 150)
 	Config.BICHOS[nueva] = b
+end
+-- las que marchan en el evento de la Sabana: más duras y bravas que las de siempre, y dan menos porque no se acaban
+for nueva, d in { termitaMarcha = { "termita", 80, 8, 0.5 }, termitaMarchaSoldado = { "termitaSoldado", 120, 12, 0.75 } } do
+	local b = table.clone(Config.BICHOS[d[1]])
+	b.vida, b.dano, b.valor = d[2], d[3], d[4]
+	Config.BICHOS[nueva] = b
+end
+-- Eventos de cada mapa (EventosMapa.lua en el servidor, EventoCliente.lua en pantalla). El mapa dice cuál le toca con EVENTO
+Config.EVENTOS = {
+	inicio = 450, cada = 150, aviso = 20, -- segundos de partida en que empieza, cada cuánto se repite y con cuánta anticipación se avisa
+	rio = { veces = 1, sube = 12, hondo = 2.5 }, -- segundos que tarda en crecer y studs de agua que ya te arrastran
+	termitas = { veces = 1, cadaUna = 2, tope = 12, alerta = 9, seAleja = 15, -- una cada tantos segundos, cuántas a la vez, a cuántos studs atacan y cuánto se salen de su camino
+		junta = 6, luego = 0.1 }, -- ADN que cada persona puede sacarles por partida, y lo que da cada una después
+	arena = { veces = 3, entra = 4.5, densa = 6, sale = 4.5, bots = 0.35 }, -- segundos, y parte de su vista que les queda a los bots
+	migajas = { veces = 3, porLado = 3, valor = 2, cae = 1.4, bots = 10, dura = 90 }, -- segundos: lo que tarda en caer, cuándo empiezan a buscarlas los bots y cuándo se quitan
+}
+-- qué tan tapado está todo a los "t" segundos de empezar la tormenta: 0 nada, 1 no se ve
+function Config.tormenta(t)
+	local A = Config.EVENTOS.arena
+	local x = if t < A.entra then t / A.entra elseif t < A.entra + A.densa then 1 else 1 - (t - A.entra - A.densa) / A.sale
+	x = math.clamp(x, 0, 1)
+	return x * x * (3 - 2 * x)
+end
+-- altura del agua del río a los "t" segundos de empezar a crecer
+function Config.crecida(t)
+	local x = math.clamp(t / Config.EVENTOS.rio.sube, 0, 1)
+	return Config.RIO_CRECE.abajo + (Config.RIO_CRECE.arriba - Config.RIO_CRECE.abajo) * (1 - (1 - x) ^ 2)
 end
 Config.ZONA_ALERTA = 22 -- los que muerden atacan a la jugadora que se acerque a estos studs
 Config.ZONA_PASEO = 9 -- studs que pasea alrededor de su casa

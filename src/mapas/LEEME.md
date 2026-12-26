@@ -29,7 +29,8 @@ Plantilla que ya se arma: `herramientas/prueba-mapa/Ejemplo.lua`. El archivo dev
 - `altura(i, k)`: altura del suelo en bloques. Negativa = zanja (hasta -3). Debe dar lo mismo en el punto girado. Las lomas de nidos y cueva se agregan solas.
 - `CAMINOS`: `{ { puntos = { { u, v }, ... }, medio = } }`. Pinta el camino y reparte su pasto.
 - `FRENTE_NIDO`: `P(u, v)` frente a la boca, donde se juntan los bots.
-- `PASOS`: rutas de los bots de un frente al otro, con `peso`. Se camina en línea recta entre puntos.
+- `PASOS`: rutas de los bots de un frente al otro, con `peso`. Se camina en línea recta entre puntos. `enEvento` es lo que pesa cuando ya se avisó el evento; `cueva = true` si va por abajo: su segundo y su penúltimo punto son las bocas de las rampas.
+- `EVENTO`: opcional, el evento a media partida: `"rio"` (pide `RIO_CRECE`, ver `RioSeco`), `"termitas"` (pide `MARCHA`, la lista de puntos de su camino; el último es el hoyo), `"arena"` o `"migajas"`.
 - `RAMPA_CUEVA`: `{ a = P(u, v, 6), b = P(u, v, 0), medio, alto, hondo, loma }`. La cueva de la araña siempre va en el centro.
 - `TUNELES_MAPA`: túneles propios, con el formato de `Config.TUNELES`. **El primero va de la cueva de la araña a la despensa** (i 19.6, k 7.6 más el corrimiento).
 - `TIERRA_TUNEL`: `{ camino, estrecho, sale }`: por dónde va la tierra floja de ese túnel, dónde se angosta y dónde sale a la despensa.

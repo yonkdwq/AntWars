@@ -49,7 +49,7 @@ return function(Config, P)
 		local lista, azar, V = {}, Random.new(31), Vector3.new
 		local function pon(tam, cf, color, alfa) table.insert(lista, { tam, cf, color, false, alfa or 0, false }) end
 		local B, y = Config.BLOQUE, NIVEL * Config.BLOQUE
-		local AGUA1, AGUA2, BRUMA = rgb(0x39584C), rgb(0x46695A), rgb(0xA3B8A4)
+		local AGUA1, AGUA2, BRUMA = rgb(0x3F5140), rgb(0x4C614A), rgb(0x8E9268)
 		-- el agua va en tiras y se corta donde empieza el mapa
 		local paso = 4
 		for n = -21, 20 do
@@ -129,8 +129,8 @@ return function(Config, P)
 	tipos[7] = { nombre = "Camino", dureza = 4, color = PISADO }
 	-- de día, luz verdosa entre los árboles; de noche, azul profundo
 	local D, N = Config.CIELO.deDia, Config.CIELO.deNoche
-	D.lejos, D.aire, D.fondo, D.tinte = rgb(0x9DB49C), rgb(0xC4D2B4), rgb(0x7E9A80), rgb(0xF8FFEE)
-	N.aire, N.fondo = rgb(0x3E6480), rgb(0x284A62)
+	D.lejos, D.aire, D.fondo, D.tinte = rgb(0x8E9268), rgb(0xBFC08E), rgb(0x7C8058), rgb(0xF6F8DC)
+	N.aire, N.fondo = rgb(0x4A5A4C), rgb(0x34443A)
 	local flota = NIVEL * Config.BLOQUE + 0.1
 	return {
 		ANCHO = ANCHO, NIDO = { 0, 0 },

@@ -1504,7 +1504,7 @@ local function adornos(padre)
 				return Vector3.new((u + v) / math.sqrt(2) * B, 77, (u - v) / math.sqrt(2) * B) -- empieza en y = -6: más abajo partiría los hormigueros, que se salen de la orilla
 			end
 			local p, q = en(s0), en(s1)
-			parte(padre, { Name = "Borde", Transparency = 1, CanCollide = true, Size = Vector3.new(4, 166, (q - p).Magnitude), CFrame = CFrame.lookAt(p:Lerp(q, 0.5), q) })
+			parte(padre, { Name = "Borde", Transparency = 1, CanCollide = true, CollisionGroup = if Config.MARCHA then "Orilla" else nil, Size = Vector3.new(4, 166, (q - p).Magnitude), CFrame = CFrame.lookAt(p:Lerp(q, 0.5), q) })
 			-- donde un cauce cruza la orilla, el piso queda abajo de esa pared: ahí se baja hasta el fondo, o se salen por debajo
 			local desde, fondo
 			for s = s0, s1 + 1 do

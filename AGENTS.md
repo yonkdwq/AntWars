@@ -21,6 +21,8 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Tierra.lua` | ModuleScript, ServerScriptService | Tierra floja: tapón de cada salida, túneles de la cueva a las despensas, telaraña y paso estrecho |
 | `Tutorial.lua` | ModuleScript, ReplicatedStorage | Misiones, luces guía y tarjeta de ayuda |
 | `Servidor.lua` | Script, ServerScriptService | Rondas, combate, ADN, jugadores, bots, reinas |
+| `EventosMapa.lua` | ModuleScript, ServerScriptService | El evento a media partida de cada mapa: avisos, río que crece, marcha de termitas, migajas. Lo llama `Servidor`; sin él, `Servidor` no arranca |
+| `EventoCliente.lua` | LocalScript, StarterPlayerScripts | Lo que se ve del evento: cuenta regresiva, agua, tormenta de arena, migajas. La niebla de la tormenta la pone `Cielo` (atributo `Velo` de Lighting) |
 | `Progreso.lua` | ModuleScript, ServerScriptService | Guarda por persona (partidas, victorias, bajas y uso por especie) y manda los eventos de medición. Lo llama `Servidor`; sin él, `Servidor` no arranca. `Progreso.de(jugador)` da lo que lleva, o nil si no cargó |
 | `Dibujitos.lua` | ModuleScript, ReplicatedStorage | Dibujitos de 12 x 12: estados sobre la cabeza y corona del letrero de cada nido (`Cliente.lua`, `LabCliente.lua`), estrellas del mareo (`Pheidole.lua`) |
 | `AvisoKill.lua` | ModuleScript, ReplicatedStorage | Aviso al matar a una hormiga rival: especie y una fichita de tierra con calavera y KILL por cada una; si solo ayudaste, con pinzas y ASSIST. `Servidor` manda el remoto `Kill` y `Cliente` lo enciende |
@@ -74,7 +76,7 @@ RemoteEvents en `ReplicatedStorage.Remotos`, creados por `Servidor.lua`:
 Atributos que el cliente puede leer. Solo el servidor los escribe:
 
 - **Player:** `ADN`, `Juntado` (total de la partida), `Forma` (1 a 4), `Colonia` (1 o 2), `Tierra`, `Carga`
-- **ReplicatedStorage:** `Fase` ("jugando" o "fin"), `Tiempo`, `Ganadora`, `ReinaCaida` (colonia de la reina que murió; nil si acabó por tiempo. Se pone antes que `Fase`), `Reina1` y `Reina2` (de 0 a 1), `Mapa` (el cliente espera a tenerlo para cargar `Config`), `CambiandoMapa`
+- **ReplicatedStorage:** `Fase` ("jugando" o "fin"), `Tiempo`, `Ganadora`, `ReinaCaida` (colonia de la reina que murió; nil si acabó por tiempo. Se pone antes que `Fase`), `Reina1` y `Reina2` (de 0 a 1), `Mapa` (el cliente espera a tenerlo para cargar `Config`), `CambiandoMapa`, `EventoEn` (segundos que faltan para el evento; nil si no se ha avisado), `EventoDesde` (hora del servidor en que empezó el último)
 - **Modelos con la etiqueta `Hormiga`:** `Colonia` (0 = bicho), `Tipo`, `Forma`, `Escala`, `Mordida` (contador), `Escondida`, `SinMarca` (sin naranja ni azul)
 
 ### Cosas que ya nos mordieron

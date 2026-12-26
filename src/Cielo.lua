@@ -9,7 +9,7 @@ local rgb = Color3.fromRGB
 local climas = {
 	Desierto = { rgb(222,190,153), rgb(79,77,105), 1.12 },
 	RioSeco = { rgb(193,176,153), rgb(72,83,107), 1.18 },
-	Pantano = { rgb(168,184,164), rgb(48,72,92), 1.18 },
+	Pantano = { rgb(142,146,104), rgb(52,64,54), 1.18 }, -- verde café sucio
 	Sabana = { rgb(220,199,156), rgb(76,74,108), 1.2 },
 	Picnic = { rgb(199,220,214), rgb(69,87,110), 1.25 },
 	Tocon = { rgb(201,203,176), rgb(66,84,104), 1.25 },
@@ -73,6 +73,7 @@ local n
 local sale -- 0 = adentro, 1 = afuera
 local dt = 0
 local antes -- dónde estaba la cámara
+local velo = 0 -- cuánto tapa la tormenta de arena a esta cámara
 while true do
 	local meta = oscuridad()
 	n = if n then n + (meta - n) * (1 - 0.97 ^ (dt * 10)) else meta
@@ -96,6 +97,20 @@ while true do
 	L.FogColor = rgb(99, 82, 75):Lerp(rgb(73, 76, 95), cueva):Lerp(clima[1]:Lerp(clima[2], n), sale)
 	L.FogStart = 98 - 38 * sale
 	L.FogEnd = alcance * (1.65 - 0.65 * sale)
+	-- tormenta de arena: la niebla se cierra hasta un poco más allá de tu hormiga. Bajo tierra no entra
+	if Config.EVENTO == "arena" then
+		local desde = RS:GetAttribute("EventoDesde")
+		velo = if desde and RS:GetAttribute("Fase") == "jugando" then Config.tormenta(workspace:GetServerTimeNow() - desde) * sale else 0
+		if velo ~= (L:GetAttribute("Velo") or 0) then L:SetAttribute("Velo", velo) end
+		if sale ~= L:GetAttribute("Afuera") then L:SetAttribute("Afuera", sale) end
+		if velo > 0 then
+			local lejos = (camara.Focus.Position - ojo).Magnitude
+			L.FogColor = L.FogColor:Lerp(rgb(214, 172, 116):Lerp(rgb(96, 80, 76), n), math.min(1, velo * 1.6))
+			L.FogEnd = 1 / ((1 - velo) / L.FogEnd + velo / (lejos + 24))
+			L.FogStart = math.min(L.FogStart * (1 - velo) + lejos * 0.55 * velo, L.FogEnd * 0.8)
+			L.Brightness *= 1 - 0.4 * velo
+		end
+	end
 	for b in rayos do
 		b.Brightness = 0.88 * (1 - n)
 		b.Enabled = n < 0.96
@@ -107,5 +122,5 @@ while true do
 	tinte.Brightness = 0.025 * n * sale - 0.018 * cueva * (1 - sale)
 	tinte.TintColor = rgb(247, 248, 255):Lerp(rgb(213, 226, 255), cueva):Lerp(D.tinte:Lerp(N.tinte, n), sale)
 	-- cada cuadro solo al cruzar la boca; lo demás cambia tan lento que basta con diez veces por segundo
-	dt = task.wait(if sale ~= fuera or (y > C.hondo - 2 and y < C.alto + 2) then 0 else 0.1)
+	dt = task.wait(if velo > 0 or sale ~= fuera or (y > C.hondo - 2 and y < C.alto + 2) then 0 else 0.1)
 end

@@ -1140,13 +1140,15 @@ P.Lajas = { radio = 12, alto = 1.4, uso = "piedra plana para cruzar el agua en s
 	pon(V(6, 0.12, 0.5), C(3.4, 1.33, -2) * A(0, r:NextNumber(0, 3), 0), GRANITO, N)
 end }
 
-P.TroncoPlateado = { radio = 30, alto = 24, uso = "medio túnel de tronco seco: largo 46, paso de 28 de ancho y 19 de alto, rajado por arriba", dibujar = function(pon, r)
+P.TroncoPlateado = { radio = 30, alto = 24, uso = "medio túnel de tronco seco: largo 46, paso de 28 de ancho y 19 de alto, rajado por arriba y roto en medio para cruzarlo", dibujar = function(pon, r)
 	for s = -1, 1, 2 do
-		for _, z in { { -23, -9 }, { -1.5, 9.5 }, { 17, 23 } } do
-			pon(V(3, 11, z[2]-z[1]), C(s * 16, 3, s * (z[1] + z[2])/2), PLATA, S)
+		for q = -1, 1, 2 do -- en medio queda abierto: por ahí cruzan las termitas
+			pon(V(3, 11, 7), C(s * 16, 3, q * 19.5), PLATA, S)
+			pon(V(3, 11, 4.5), C(s * 16, 3, q * 9.8), PLATA, S)
+			pon(V(3, 3, 15.5), C(s * 16, 0, q * 15.2), VETA, S)
+			pon(V(1.4, 5, 2.4), C(s * 16, 5, q * 7) * A(0, 0, q * 0.1), PLATA3, N) -- astillas
 		end
-		pon(V(3, 3, 46), C(s * 16, 0, 0), VETA, S)
-		pon(V(3.2, 6, 46), C(s * 16, 10, 0), PLATA2, S)
+		pon(V(3.2, 6, 46), C(s * 16, 11, 0), PLATA2, S)
 		pon(V(4.6, 5.6, 45), C(s * 13.6, 15, 0), PLATA, S)
 		pon(V(6.4, 3.8, 42), C(s * 9.4, 19, s * 2), PLATA3, S)
 		pon(V(5.6, 3, 31), C(s * 4.7, 21, s * 6), PLATA2, S)
@@ -1157,6 +1159,21 @@ P.TroncoPlateado = { radio = 30, alto = 24, uso = "medio túnel de tronco seco: 
 	viga(pon, V(19, 27, -19), V(30, 32, -25), 2.4, 2.4, PLATA2)
 	viga(pon, V(12, 15, 13), V(24, 21, 17), 3.6, 3.6, PLATA)
 	viga(pon, V(24, 21, 17), V(29, 32, 22), 2.4, 2.4, PLATA2)
+end }
+
+P.HoyoTermitas = { radio = 14, alto = 11, uso = "hoyo por donde se van las termitas; la boca (8 de ancho) mira a -Z y se entra caminando", dibujar = function(pon, r)
+	for s = -1, 1, 2 do
+		pon(V(5, 10, 11), C(s * 6.7, 3, 0), BARRO, S)
+		pon(V(5.6, 6, 8), C(s * 9.6, 1.4, 0.6) * A(0, s * 0.25, s * 0.12), BARRO2, S)
+		pon(V(4.4, 3.4, 5), C(s * 8, 0.6, -5.4) * A(0, s * 0.5, 0), BARRO3, N)
+	end
+	pon(V(17, 3.6, 10), C(0, 8.4, 0.6), BARRO2, S)
+	pon(V(12, 2.6, 7), C(0.6, 10.8, 1) * A(0, 0.2, 0), BARRO, S)
+	pon(V(9, 7.4, 1), C(0, 3, 4.6), BOCA, N) -- lo oscuro de adentro
+	pon(V(9, 0.4, 8.6), C(0, 0.1, 0.6), BOCA, N)
+	pon(V(0.4, 7, 8), C(-4.1, 3, 0.8), BOCA, N)
+	pon(V(0.4, 7, 8), C(4.1, 3, 0.8), BOCA, N)
+	pon(V(8.4, 0.4, 8), C(0, 6.4, 0.8), BOCA, N)
 end }
 
 P.Kopje = { radio = 52, alto = 78, uso = "SOLO orilla: cerro de granito, contrapeso del termitero", dibujar = function(pon, r)
@@ -1280,52 +1297,52 @@ P.Presa = { radio = 66, alto = 46, uso = "SOLO orilla: presa de castor que tapa 
 	end
 end }
 
-P.PuenteTroncos = { radio = 54, alto = 20, uso = "puente de tres troncos caídos: largo 104 sobre Z, 21 de ancho. Se camina encima y se pasa por debajo", dibujar = function(pon, r)
+P.PuenteTroncos = { radio = 54, alto = 20, uso = "puente de tres troncos caídos: largo 104 sobre Z, 27 de ancho. Se camina encima y se pasa por debajo", dibujar = function(pon, r)
 	-- Tres fustes encajados en el cauce. La superficie y las subidas conservan la cota anterior.
 	local clara, veta, astilla = hex(0xB37B49), hex(0x53382B), hex(0xD9A765)
 	for n = -1, 1 do
 		local d, largo, z = ({ 5.9, 6.5, 5.7 })[n + 2], ({ 88, 94, 85 })[n + 2], ({ 1.5, -1, -1.5 })[n + 2]
-		local b = C(n * 7, 3.9 - d / 2, z)
+		local b = C(n * 9, 3.9 - d / 2, z)
 		local piel = ({ CORTEZA2, CORTEZA3, CORTEZA })[n + 2]
-		pon(V(7, d, largo), b, piel, S)
-		pon(V(7.6, d * 0.65, largo - 0.5), b, veta, N)
+		pon(V(9, d, largo), b, piel, S)
+		pon(V(9.6, d * 0.65, largo - 0.5), b, veta, N)
 		for k = 0, 4 do
 			local lado = if k % 2 == 0 then 1 else -1
 			local musgo = (n + k) % 4 == 0
 			pon(V(if musgo then 2.7 else 0.66, 0.24, r:NextNumber(6, 14)),
-				b * C(lado * 1.2, d / 2, -33 + k * 16 + n * 2), if musgo then MUSGO else veta, N)
+				b * C(lado * 1.7, d / 2, -33 + k * 16 + n * 2), if musgo then MUSGO else veta, N)
 		end
 		for s = -1, 1, 2 do
-			local pie = C(n * 7, 0.2, s * 47) * A(s * 0.33, 0, 0)
+			local pie = C(n * 9, 0.2, s * 47) * A(s * 0.33, 0, 0)
 			local l = 17 + (n + s) % 2 * 2
-			pon(V(7, d * 0.9, l), pie, piel, S)
-			pon(V(4.3, 3.8, 0.5), pie * C(0, 0, s * l / 2), clara, N)
-			pon(V(2.3, 1.9, 0.6), pie * C(0, 0, s * l / 2), astilla, N)
+			pon(V(9, d * 0.9, l), pie, piel, S)
+			pon(V(5.6, 3.8, 0.5), pie * C(0, 0, s * l / 2), clara, N)
+			pon(V(3, 1.9, 0.6), pie * C(0, 0, s * l / 2), astilla, N)
 			pon(V(1.6, 0.25, 6 + n), pie * C(0.8, d * 0.45, -s), if s == n then MUSGO2 else clara, N)
 		end
 	end
 	for s = -1, 1, 2 do
-		pon(V(17, 1, 17), C(0, 0.2, s * 47) * A(s * 0.33, 0, 0) * C(0, 2.3, 0), veta, { solida = true, invisible = true })
-		local rama = C(s * 12, 1.6, s * 21 + 6) * A(0, -0.36, s * 0.38)
+		pon(V(22, 1, 17), C(0, 0.2, s * 47) * A(s * 0.33, 0, 0) * C(0, 2.3, 0), veta, { solida = true, invisible = true })
+		local rama = C(s * 15, 1.6, s * 21 + 6) * A(0, -0.36, s * 0.38)
 		pon(V(7.5, 3.4, 4), rama, CORTEZA2, N)
 		pon(V(3.2, 7, 3.4), rama * C(s * 2, 3.3, 0), CORTEZA3, N)
 		pon(V(2.6, 0.45, 2.8), rama * C(s * 2, 6.8, 0), astilla, N)
 		for j = 1, 3 do
-			pon(V(1.6, 1.2, 7.9), C(10.5 * s, 2.3 - j * 0.4, s * (12 - j * 8)), if j == 1 then MUSGO2 else CORTEZA3, N)
+			pon(V(1.6, 1.2, 7.9), C(13.5 * s, 2.3 - j * 0.4, s * (12 - j * 8)), if j == 1 then MUSGO2 else CORTEZA3, N)
 		end
 	end
 	for _, q in { { -45, -33 }, { 25, 45 } } do
-		pon(V(18, 11, q[2] - q[1] - 1), C(0, -4.6, (q[1] + q[2]) / 2 + math.sign(q[1]) * 0.5), CORTEZA, S)
+		pon(V(23, 11, q[2] - q[1] - 1), C(0, -4.6, (q[1] + q[2]) / 2 + math.sign(q[1]) * 0.5), CORTEZA, S)
 	end
 	for s = -1, 1, 2 do
 		local z = if s == 1 then 28 else -35
 		for k = -1, 1, 2 do
-			viga(pon, V(k*8, 1, z), V(k*12, -8, z+s*6), 4, 5, CORTEZA2, N)
-			pon(V(3.6, 2, 12), C(k*9, 3.45, z+s*3), MUSGO, N)
+			viga(pon, V(k*10.5, 1, z), V(k*14.5, -8, z+s*6), 4, 5, CORTEZA2, N)
+			pon(V(3.6, 2, 12), C(k*11.6, 3.45, z+s*3), MUSGO, N)
 		end
 	end
-	viga(pon, V(14, 6, 28), V(18, 9, 25), 2, 2, CORTEZA2, N)
-	pon(V(5, 1, 4), C(18, 9, 25), MUSGO2, N)
+	viga(pon, V(17, 6, 28), V(21, 9, 25), 2, 2, CORTEZA2, N)
+	pon(V(5, 1, 4), C(21, 9, 25), MUSGO2, N)
 end }
 
 P.PezSeco = { radio = 25, alto = 9, uso = "esqueleto de pescado acostado en el cauce: largo 48 sobre Z; bajito, se ve entre las espinas", dibujar = function(pon, r)

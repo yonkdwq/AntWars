@@ -1,4 +1,4 @@
--- Mapa "Sabana": pasto seco casi plano con una charca baja en medio. Formato de LEEME.md.
+-- Mapa "Sabana": pasto seco casi plano. En medio, tierra cuarteada y el camino de las termitas. Formato de LEEME.md.
 -- Los dos lados son distintos a la vista: de un lado (v > 0) el termitero enorme, del que salen las termitas; del otro, un tronco seco y rocas.
 -- Aquí NO se repite girado lo de los lados: va una sola vez, y reflejado en u. Así cada lado queda a la misma distancia de los dos nidos.
 -- u = de un nido al otro (negativo = colonia 1), v = hacia los lados, en bloques desde el centro.
@@ -8,22 +8,25 @@ return function(Config, P)
 	local function rgb(n) return Color3.fromRGB(n // 65536, n // 256 % 256, n % 256) end
 	-- paja clara donde se pelea, para que las hormigas se distingan; tierra rojiza junto al termitero
 	local PAJA, CLARA, VERDE, PISADA = rgb(0xBCA665), rgb(0xCDB97B), rgb(0xA0994F), rgb(0xBE9A6C)
-	local LODO, FONDO, BARRO, BARRO2 = rgb(0x84694F), rgb(0x5E5A48), rgb(0xA97C60), rgb(0xB58E6C)
+	local BARRO, BARRO2 = rgb(0xA97C60), rgb(0xB58E6C)
+	local COSTRA, COSTRA2, GRIETA = rgb(0xCDB187), rgb(0xBE9E74), rgb(0x8C6B4E)
 	local function suave(x, a, b)
 		local t = math.clamp((x - a) / (b - a), 0, 1)
 		return t * t * (3 - 2 * t)
 	end
 	-- igual para las dos colonias: reflejado en u, no girado
 	local function ruido(u, v, f, s) return math.noise(u * f, v * f, s) + math.noise(-u * f, v * f, s) end
-	local CHARCA, NIVEL = { 6.8, 5.4, hondo = 0.5 }, -0.2
-	-- 1 en medio de la charca, 0 en su orilla, negativo afuera
-	local function agua(u, v) return 1 - math.sqrt((u / CHARCA[1]) ^ 2 + (v / CHARCA[2]) ^ 2) - ruido(u, v, 0.3, 7.7) * 0.07 end
+	-- por donde marchan las termitas a media partida: del termitero al tronco, casi derecho, primero se abre a un lado y luego al otro
+	local function senda(v) return if v < 19 and v > -11 then 2.5 * math.sin((v - 4) / 15 * math.pi) else 0 end
+	-- detrás del tronco, el hoyo por donde se van. La pared invisible queda antes: ellas pasan, las demás no
+	local HOYO = -27
+	-- 1 en medio de lo cuarteado, 0 en su orilla, negativo afuera
+	local function seco(u, v) return 1 - math.sqrt((u / 9) ^ 2 + (v / 6.6) ^ 2) - ruido(u, v, 0.3, 7.7) * 0.12 end
 	local function altura(i, k)
 		local u, v = (i + k - 2 * C) / R2, (i - k) / R2
-		local w = agua(u, v)
-		if w > 0 then return -CHARCA.hondo * suave(w, 0, 0.16) end
 		local h = math.clamp(0.2 + ruido(u, v, 0.1, 5.3) * 0.8, 0, 0.9)
 		h *= suave(math.abs(v), 3.5, 7.5) * suave(math.sqrt(u * u + v * v), 7, 11)
+		h *= suave(math.abs(u - senda(v)), 2.4, 5) -- su camino va parejo
 		return h * suave(math.sqrt((u / 1.5) ^ 2 + (v - 21) ^ 2), 5, 9) -- parejo frente a las bocas del termitero
 	end
 	-- la orilla: un bordo bajo y, atrasito, otro un poco más alto, para que se entienda que por ahí no se pasa sin perder la llanura.
@@ -37,12 +40,13 @@ return function(Config, P)
 		local plano = 0.45 * pie
 		local alto = math.max(bordo + (plano - bordo) * suave(fuera, 2.2, 3.4) * 0.5, segundo + (plano - segundo) * suave(fuera, 6.5, 10))
 		alto += (5.5 - alto) * nido
+		if v < 0 then alto *= suave(math.abs(u), 2, 4.5) + (1 - suave(math.abs(u), 2, 4.5)) * suave(-v, 28, 31) end -- el paso a su hoyo
 		return math.max(h * (1 - suave(fuera, -1.5, 1)), alto * suave(fuera, -1.5, 1.2))
 	end
 	local function tonoSuelo(u, v)
-		local w, n = agua(u, v), ruido(u, v, 0.12, 8.4)
-		if w > 0.12 then return FONDO end
-		if w > -0.24 + n * 0.1 then return LODO end
+		local n = ruido(u, v, 0.12, 8.4)
+		if v < 22 and v > HOYO - 1 and math.abs(u - senda(v)) < 1.5 then return BARRO end -- la tierra roja que han ido regando
+		if seco(u, v) > 0 then return GRIETA end
 		-- lo que las termitas han sacado y regado
 		local t = math.sqrt((u / 1.35) ^ 2 + (v - 24) ^ 2) + n * 2
 		if t < 8.4 then return BARRO elseif t < 10.4 then return BARRO2 end
@@ -56,11 +60,8 @@ return function(Config, P)
 		table.insert(BOSQUE, { pieza, -u, v, -90 - giro, tam, semilla, solo = true })
 	end
 	local function una(pieza, u, v, giro, tam, semilla, y) table.insert(BOSQUE, { pieza, u, v, giro, tam, semilla, solo = true, y = y }) end
-	-- centro: tres piedras planas para cruzar en seco; todo queda abajo de la vista
-	local flota = NIVEL * Config.BLOQUE + 0.4
-	una("Lajas", 0, 0, 45, 1.12, 1, flota)
-	dos("Lajas", -4.7, 0, 60, 0.9, 2, flota)
-	BOSQUE[2].y, BOSQUE[3].y = flota, flota
+	-- centro: pasto seco alrededor de lo cuarteado. Todo se atraviesa y queda abajo de la vista; en el camino de las termitas, nada
+	for _, q in { { -6.8, 4.6 }, { -9.2, -2.6 }, { -5.6, -5.4 }, { -9.6, 1.8 } } do dos("PastoCorto", q[1], q[2], q[1] * 40, 0.9, 5) end
 	-- lado del termitero
 	una("Termitero", 0, 28.2, 135, 1, 1, 0)
 	dos("Chimenea", -9.6, 18.4, 20, 1, 1)
@@ -68,11 +69,38 @@ return function(Config, P)
 	-- lado del tronco seco y las rocas
 	una("TroncoPlateado", 0, -14, -135, 1, 1)
 	una("Kopje", 0, -30.5, -45, 1, 3)
+	una("HoyoTermitas", 0, HOYO, -45, 1, 1, 0)
 	dos("Penasco", -9.6, -18.6, 20, 1, 1)
 	dos("Penasco", -18.4, -13.4, 70, 0.85, 2)
 	-- junto al camino del centro, una cobertura por colonia: mismas medidas, distinta pinta
 	una("Chimenea", -8.6, 5, 40, 0.9, 3)
 	una("Penasco", 8.6, -5, 220, 0.9, 3)
+	-- cubos sueltos: las placas del centro, el camino de tierra apisonada y sus piedritas a los lados. Nada choca
+	local function macizos()
+		local lista, azar, B, V = {}, Random.new(23), Config.BLOQUE, Vector3.new
+		local function pon(tam, u, v, y, giro, color) table.insert(lista, { tam, CFrame.new((u + v) / R2 * B, y, (u - v) / R2 * B) * CFrame.Angles(0, math.pi / 4 + giro, 0), color, false, 0, false }) end
+		for f = -6, 6 do
+			for c = 0, 8 do
+				local v, u = f * 1.12 + azar:NextNumber(-0.1, 0.1), (c + f % 2 * 0.5) * 1.12 + 0.3 + azar:NextNumber(-0.1, 0.1)
+				local x, z, g, t = azar:NextNumber(4.4, 6.5), azar:NextNumber(4.4, 6.5), azar:NextNumber(-0.35, 0.35), azar:NextNumber()
+				for s = -1, 1, 2 do -- reflejado en u, como todo aquí
+					if seco(u * s, v) > 0.04 and math.abs(u * s - senda(v)) > 1.75 then pon(V(x, 0.5, z), u * s, v, 0.06 + t * 0.09, g * s, COSTRA:Lerp(COSTRA2, t)) end
+				end
+			end
+		end
+		for v = 20.4, -21, -0.95 do
+			local rumbo = math.atan2(senda(v - 0.4) - senda(v + 0.4), 0.8)
+			local n = math.floor(v * 10)
+			pon(V(13 + n % 3, 0.4, 7.2), senda(v), v, 0.06 + n % 2 * 0.05, -rumbo, if n % 3 == 0 then BARRO2 else BARRO)
+			if n % 2 == 0 then pon(V(4.5, 0.4, 6.4), senda(v) + azar:NextNumber(-0.4, 0.4), v, 0.19, -rumbo, rgb(0xC6A080)) end -- lo más pisado
+			for s = -1, 1, 2 do
+				if v > 17 or (v < -10 and v > -18) or azar:NextNumber() < 0.35 then continue end -- ni en las bocas ni adentro del tronco
+				local t = azar:NextNumber(1.2, 2.9)
+				pon(V(t * 1.3, t * 0.8, t), senda(v) + s * azar:NextNumber(1.55, 2), v, t * 0.2, azar:NextNumber(0, 3), rgb(if azar:NextNumber() < 0.5 then 0x8E8376 else 0xA2978A))
+			end
+		end
+		return lista
+	end
 	-- los bichos van en cualquiera de los dos lados: "gemela" es el punto que le toca a la otra colonia, reflejado y no girado
 	local function espejo(u, v)
 		local p, q = P(u, v, 0), P(u, -v, 0)
@@ -111,8 +139,15 @@ return function(Config, P)
 		ANCHO = ANCHO, NIDO = { 0, 0 },
 		LOMA = { rgb(0x8A5E44), rgb(0xB5835E) }, -- la tierra de los hormigueros por fuera, de húmeda a seca
 		TEMA = { suelo = { CLARA, VERDE }, seco = rgb(0xC2A75C) },
-		TIPOS = tipos, tonoSuelo = tonoSuelo, altura = altura, orilla = orilla, FONDO = false,
-		AGUA = { { u = 0, v = 0, ru = CHARCA[1], rv = CHARCA[2], nivel = NIVEL, hojas = false, antes = true, tono = { rgb(0x5F8078), rgb(0x86A096) }, espuma = rgb(0xB9A884) } },
+		TIPOS = tipos, tonoSuelo = tonoSuelo, altura = altura, orilla = orilla, macizos = macizos, FONDO = false,
+		EVENTO = "termitas",
+		-- { u, v }: nacen en la boca de en medio y se van por el hoyo
+		MARCHA = (function()
+			local r = { P(0, 22.1, 0), P(0, 19.2, 0) }
+			for v = 16, -8, -3 do table.insert(r, P(senda(v), v, 0)) end
+			for _, v in { -11, -18, -23, HOYO } do table.insert(r, P(0, v, 0)) end
+			return r
+		end)(),
 		CONTORNO = {
 			{ -38.2, 0 }, { -37, 5 }, { -33.8, 9.6 }, { -29, 13 }, { -24.5, 17 }, { -18.5, 20.4 }, { -11.5, 21.8 }, { -4, 21.4 },
 			{ 4, 21.4 }, { 11.5, 21.8 }, { 18.5, 20.4 }, { 24.5, 17 }, { 29, 13 }, { 33.8, 9.6 }, { 37, 5 },
@@ -150,9 +185,11 @@ return function(Config, P)
 		TERMITAS_SOLDADO = { solo(-4.6, 16.2), solo(4.6, 16.2) },
 		NACEN = { boca(-20 / 6), boca(0), boca(20 / 6) },
 		PASOS = {
-			{ P(-13, -1), P(-4.7, 0), P(4.7, 0), P(13, 1), peso = 4 },
-			{ P(-17.5, 9.6), P(-9, 14), P(0, 14), P(12.5, 14), P(17.5, 9.6), peso = 2 },
-			{ P(-17.5, -9.6), P(-12.5, -14), P(0, -14), P(9, -14), P(17.5, -9.6), peso = 2 },
+			-- "enEvento": lo que pesa cuando marchan las termitas. "cueva": uno por abajo, sin acercarse a la araña
+			{ P(-13, -1), P(-4.7, 0), P(4.7, 0), P(13, 1), peso = 4, enEvento = 0.6 },
+			{ P(-17.5, 9.6), P(-9, 14), P(0, 14), P(12.5, 14), P(17.5, 9.6), peso = 2, enEvento = 0.2 },
+			{ P(-17.5, -9.6), P(-12.5, -14), P(0, -14), P(9, -14), P(17.5, -9.6), peso = 2, enEvento = 0.4 },
+			{ P(-15.5, -8.3), P(-12.6, -8), P(-2, -6.9), P(-2.2, -5.1), P(-5, -3.5), P(-7.6, -3), P(-9.4, -1.2), P(-9.4, 2), P(-7, 6.4), P(-1.6, 8.4), P(2, 6.9), P(12.6, 8), P(15.5, 8.3), peso = 0, enEvento = 7, cueva = true },
 		},
 		LIBRES = { { 0, 0, 10 }, { 0, 14, 5 } },
 		-- hierbas solo cerca de la orilla, y nunca frente al termitero ni al tronco

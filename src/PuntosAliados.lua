@@ -3,6 +3,7 @@ local Coleccion = game:GetService("CollectionService")
 local yo = game:GetService("Players").LocalPlayer
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Config"))
 local Cine = require(game:GetService("ReplicatedStorage"):WaitForChild("CineReina"))
+local Lighting = game:GetService("Lighting")
 local marcas = {}
 local APARECE, DESAPARECE = 75, 65 -- studs desde tu cámara; la diferencia evita que parpadee en la orilla
 
@@ -46,6 +47,7 @@ local function actualizar()
 		local raiz = m:FindFirstChild("HumanoidRootPart")
 		local hum = m:FindFirstChildOfClass("Humanoid")
 		if not raiz or not hum or hum.Health <= 0 then continue end
+		if (Lighting:GetAttribute("Velo") or 0) > 0.5 then continue end -- en plena tormenta de arena no se ve nada
 		if (raiz.Position - camara).Magnitude < (if marcas[raiz] then DESAPARECE else APARECE) then continue end
 		local gui = marcas[raiz]
 		if not gui or not gui.Parent then gui = crearPunto(raiz) end

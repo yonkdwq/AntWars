@@ -77,6 +77,7 @@ return function(Config, P)
 			{ 4, 21.4 }, { 11.5, 21.8 }, { 18.5, 20.4 }, { 24.5, 17 }, { 29, 13 }, { 33.8, 9.6 }, { 37, 5 },
 		},
 		CAMINOS = { { puntos = { { -28, 0 }, { -20, 0 } }, medio = 3 }, { puntos = { { -24, 5 }, { -19.5, 9 } }, medio = 1.6 } },
+		EVENTO = "migajas",
 		FRENTE_NIDO = P(-20.5, 0),
 		TIERRA_NIDO = { Color3.fromHex("7E5A48"), Color3.fromHex("946E54") }, -- la tierra del hormiguero por dentro: pared y piso
 		CUEVA = { -- Una canasta enterrada: el único cuarto cuadrado, de paredes rectas. Los terrones de azúcar sirven para esconderse de la araña

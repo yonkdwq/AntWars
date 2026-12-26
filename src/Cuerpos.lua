@@ -17,6 +17,8 @@ PhysicsService:RegisterCollisionGroup("Estrecho")
 PhysicsService:CollisionGroupSetCollidable("Estrecho", GRUPO, false)
 PhysicsService:CollisionGroupSetCollidable("Estrecho", "Default", false)
 PhysicsService:CollisionGroupSetCollidable("Estrecho", "Muerta", false)
+PhysicsService:RegisterCollisionGroup("Orilla") -- la pared invisible en los mapas con marcha de termitas: solo ellas la cruzan, hacia su hoyo
+PhysicsService:CollisionGroupSetCollidable("Orilla", "Muerta", false)
 -- Insectos sólidos: cada quien choca con el casco de los demás, menos con el de su propia colonia (se taparían los túneles).
 -- Cuerpo = lo que camina y toca el mapa; Casco = caja invisible del tamaño del modelo, que no toca el mapa.
 -- El número es la colonia; 0 son los bichos.
@@ -32,6 +34,7 @@ for i, a in PROPIOS do
 	PhysicsService:CollisionGroupSetCollidable(a, "Muerta", false)
 	PhysicsService:CollisionGroupSetCollidable(a, "Estrecho", a:sub(1, 6) == "Grande")
 	if a:sub(1, 5) == "Casco" then PhysicsService:CollisionGroupSetCollidable(a, "Default", false) end
+	PhysicsService:CollisionGroupSetCollidable(a, "Orilla", a:sub(1, 5) ~= "Casco" and a ~= "Cuerpo0")
 end
 
 local function pieza(modelo, nombre, tam, cf, color, esfera)

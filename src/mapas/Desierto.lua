@@ -49,6 +49,7 @@ return function(Config, P)
 			{ puntos = { { -26, 0 }, { 0, 0 } }, medio = 2.4 },
 			{ puntos = { { -23, 5 }, { -14, 12 }, { 0, 14.5 }, { 14, 14 } }, medio = 1.6 },
 		},
+		EVENTO = "arena",
 		FRENTE_NIDO = P(-20.5, 0),
 		TIERRA_NIDO = { Color3.fromHex("A06E3E"), Color3.fromHex("B4864E"), Enum.Material.Sand }, -- la tierra del hormiguero por dentro: pared y piso
 		CUEVA = { -- Una grieta alta en zigzag, ancha para pelear, con un cuarto de cristales en cada punta

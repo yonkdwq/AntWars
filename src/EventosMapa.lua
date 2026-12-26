@@ -1,0 +1,307 @@
+-- ModuleScript en ServerScriptService. El evento de cada mapa: cuándo avisa, cuándo empieza y qué hace.
+-- Config.EVENTO dice cuál le toca al mapa: "rio" (crece y se queda), "termitas" (marchan sin parar), "arena" (tormenta) o "migajas".
+-- Los números están en Config.EVENTOS. Lo que se ve lo dibuja EventoCliente.lua con los atributos EventoEn (segundos que faltan) y EventoDesde.
+local RS = game:GetService("ReplicatedStorage")
+local Config = require(RS.Config)
+local Mundo = require(script.Parent.Mundo)
+
+local Eventos = {}
+local E, QUE, B, R2 = Config.EVENTOS, Config.EVENTO, Config.BLOQUE, math.sqrt(2)
+local D = QUE and E[QUE]
+local AVISOS = {
+	rio = { "El río va a crecer: sal del cauce. Solo se cruzará por los puentes y la cueva", "¡Crece el río!", Color3.fromRGB(150, 215, 255) },
+	termitas = { "Las termitas van a marchar por el centro. La cueva es buen rodeo", "¡Salen las termitas!", Color3.fromRGB(255, 205, 150) },
+	arena = { "Se acerca una tormenta de arena. En nidos y cuevas no entra", "¡Tormenta de arena!", Color3.fromRGB(240, 205, 150) },
+	migajas = { "Van a caer migajas: junta las que puedas", "¡Caen migajas! Cada una da " .. E.migajas.valor .. " ADN", Color3.fromRGB(255, 240, 190) },
+}
+local P -- lo que presta el servidor
+local va, avisado, empezo = 0, 0, 0 -- cuántos van, cuántos se han avisado y cuándo empezó el último
+local rng = Random.new()
+
+local function aUV(p) return (p.X + p.Z) / R2 / B, (p.X - p.Z) / R2 / B end
+local function deUV(u, v, y) return Vector3.new((u + v) / R2 * B, y or 0, (u - v) / R2 * B) end
+local function plano(v) return Vector3.new(v.X, 0, v.Z) end
+
+-- piso parejo y sin nada encima en ese punto, o nil
+local cajon
+local function pisoLibre(u, v, alto)
+	local t = workspace:Raycast(deUV(u, v, 60), Vector3.new(0, -80, 0), P.rayoSuelo)
+	if not t or t.Normal.Y < 0.85 or t.Position.Y < -1.5 or t.Position.Y > alto then return nil end
+	if not cajon then
+		cajon = OverlapParams.new()
+		cajon.FilterType, cajon.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Mundo }
+	end
+	if #workspace:GetPartBoundsInBox(CFrame.new(t.Position + Vector3.new(0, 5.5, 0)), Vector3.new(7, 7, 7), cajon) > 0 then return nil end
+	return t.Position
+end
+
+---------------------------------------------------------------- río: el agua sube y se queda. No hace daño: te regresa a tu orilla
+local RIO = Config.RIO_CRECE
+local function crecido() return QUE == "rio" and va > 0 end
+local function orillaLibre(c, v)
+	for _, dv in { 0, 1.5, -1.5, 3, -3, 4.5, -4.5, 6, -6, 8, -8 } do
+		for lejos = 0, 3, 1.5 do
+			local w = math.clamp(v + dv, -18, 18)
+			local p = pisoLibre(RIO.orilla(c, w) + (if c == 2 then lejos else -lejos), w, 9)
+			if p then return p end
+		end
+	end
+	return Mundo.piso(c, Config.FRENTE_NIDO[1], Config.FRENTE_NIDO[2], 0)
+end
+local function arrastrar()
+	local nivel, ahora = Config.crecida(os.clock() - empezo), os.clock()
+	for _, u in table.clone(P.unidades) do
+		if u.lab ~= "partida" or u.fija or u.muerta or not u.raiz.Parent or u.hum.Health <= 0 then continue end
+		local p, s = u.raiz.Position, u.modelo:GetAttribute("Escala") or 1
+		if p.Y - 1.5 * s > nivel - D.hondo or p.Y < -14 then continue end -- más abajo ya es la cueva, que no se inunda
+		local a, b = aUV(p)
+		if not RIO.enAgua(a, b) then continue end
+		P.Lab.soltarTodo(u)
+		local q = if u.tipo == "bicho" then u.casa else orillaLibre(u.colonia, b)
+		q += Vector3.new(0, 1.5 * s + 0.6, 0)
+		u.raiz.AssemblyLinearVelocity = Vector3.zero
+		u.modelo:PivotTo(CFrame.lookAt(q, q + plano(p - q) * Vector3.new(1, 0, 1) + Vector3.new(0.01, 0, 0)))
+		u.mojada = ahora
+		if u.jugador then P.Aviso:FireClient(u.jugador, "El río te regresó a tu orilla", AVISOS.rio[3])
+		elseif u.tipo == "bot" then
+			if u.blanco then u.ignora, u.ignoraHasta = u.blanco, ahora + 8 end
+			u.punto, u.mejorD, u.progreso = 4, nil, ahora
+		end
+	end
+end
+local function enPuente(u, v) return math.abs(math.abs(v) - RIO.puente.v) < RIO.puente.medio and math.abs(u * math.sign(v) - RIO.puente.u) < RIO.puente.largo end
+-- true si para ir derecho de un punto al otro hay que meterse al agua
+function Eventos.cruza(p, q)
+	if not crecido() or p.Y < -14 or q.Y < -14 then return false end
+	for n = 1, 5 do
+		local u, v = aUV(p:Lerp(q, n / 6))
+		if RIO.enAgua(u, v) and not enPuente(u, v) then return true end
+	end
+	return false
+end
+-- los bots que van por un puente no se arriman a la orilla
+function Eventos.cuidar(p, meta)
+	if not crecido() or p.Y < -14 then return meta end
+	local u, v = aUV(p)
+	if not enPuente(u, v) or not RIO.enAgua(u, v) then return meta end
+	local a, b = aUV(meta)
+	local centro = math.sign(v) * RIO.puente.v
+	return deUV(a, math.clamp(b, centro - 1, centro + 1), meta.Y)
+end
+
+---------------------------------------------------------------- termitas: del termitero al tronco y de ahí a su hoyo, sin parar
+local marchan, cuenta, cobrado = {}, 0, setmetatable({}, { __mode = "k" })
+local ultimaTermita = 0
+local function soltarTermita()
+	if os.clock() - ultimaTermita < D.cadaUna - 0.2 then return end
+	local n = 0
+	for u in marchan do
+		if u.muerta or not u.raiz.Parent then marchan[u] = nil else n += 1 end
+	end
+	if n >= D.tope then return end
+	ultimaTermita = os.clock()
+	cuenta += 1
+	local clase = if cuenta % 3 == 0 then "termitaMarchaSoldado" else "termitaMarcha"
+	local b, inicio = Config.BICHOS[clase], Config.MARCHA[1]
+	local pos = Mundo.piso(1, inicio[1], inicio[2], inicio[3] or 0)
+	local u = P.crearNPC("Bicho", "bicho", 1, b.escala, b.color, pos + Vector3.new(0, 3, 0), { tipo = "bicho", colonia = 0, nombre = b.nombre, valor = b.valor, clase = clase, molde = b.molde, tinte = b.tinte })
+	u.raiz:SetNetworkOwner(nil)
+	u.marcha, u.paso, u.desde, u.casa, u.dano = {}, 2, os.clock(), pos, b.dano
+	for i, p in Config.MARCHA do u.marcha[i] = Mundo.piso(1, p[1], p[2], p[3] or 0) end
+	u.f.velocidad = b.velocidad
+	u.hum.WalkSpeed, u.hum.MaxHealth, u.hum.Health = b.velocidad, b.vida, b.vida
+	marchan[u] = true
+	u.hum.Died:Connect(function()
+		P.alMorir(u)
+		task.wait(Config.CUERPO)
+		u.modelo:Destroy()
+	end)
+end
+local function quitar(u)
+	u.muerta, marchan[u] = true, nil
+	P.unidades[u.modelo] = nil
+	P.Lab.soltarTodo(u)
+	u.modelo:Destroy()
+end
+-- sigue su camino; muerde a quien se le ponga cerca, sin irse lejos
+function Eventos.marchar(u)
+	local ahora, p, b = os.clock(), u.raiz.Position, Config.BICHOS[u.clase]
+	local meta = u.marcha[u.paso]
+	if plano(meta - p).Magnitude < 4 then
+		if u.paso == #u.marcha then quitar(u) return end -- llegó al hoyo
+		u.paso += 1
+		u.desde, meta = ahora, u.marcha[u.paso]
+	end
+	local antes = u.marcha[u.paso - 1]
+	local tramo = plano(meta - antes)
+	local function delCamino(q) return plano(q - antes - tramo * math.clamp(plano(q - antes):Dot(tramo) / math.max(tramo:Dot(tramo), 1), 0, 1)).Magnitude end
+	local blanco, menor
+	if ahora > (u.calma or 0) then
+		for _, otra in P.unidades do
+			if not otra.forma or otra.lab ~= u.lab or otra.muerta or otra.escondida or not otra.raiz.Parent or otra.hum.Health <= 0 then continue end
+			local d = otra.raiz.Position - p
+			local m = d.Magnitude - P.radio(otra)
+			local provoca = ahora - (u.golpes[otra] or -9) < 3
+			if m < (if provoca then D.alerta * 2 else D.alerta) and (not menor or m < menor) and delCamino(otra.raiz.Position) < D.seAleja and P.despejado(p, d) then blanco, menor = otra, m end
+		end
+	end
+	if blanco then
+		u.pelea = u.pelea or ahora
+		if ahora - u.pelea > 6 then u.pelea, u.calma = nil, ahora + 3 end -- no la alcanzó o se tardó: que la fila no se detenga
+		local d = plano(blanco.raiz.Position - p)
+		if menor < 6 then
+			if d.Magnitude > 0.1 then u.raiz.CFrame = CFrame.lookAt(p, p + d) end
+			u.hum:MoveTo(p)
+			P.morder(u, blanco, b.espera or 1, 6)
+		else u.hum:MoveTo(blanco.raiz.Position) end
+		u.desde = ahora
+		return
+	end
+	u.pelea = nil
+	if ahora - u.desde > 20 then quitar(u) return end -- se atoró: otra sale en su lugar
+	u.hum:MoveTo(meta)
+end
+-- salen sin parar: a partir de cierto ADN por persona cada una da una pizca, para que no sean una mina
+function Eventos.cobrar(jugador, valor)
+	local lleva = cobrado[jugador] or 0
+	local da = if lleva + valor <= E.termitas.junta then valor else E.termitas.luego
+	cobrado[jugador] = lleva + valor
+	return da
+end
+
+---------------------------------------------------------------- migajas: lugares al azar, a la misma distancia del nido de cada colonia
+local carpeta = Instance.new("Folder")
+carpeta.Name = "Migajas"
+carpeta.Parent = workspace
+local migajas = {}
+local FRENTE = 20.5
+-- tres por lado: una cerca, una a medio camino y una casi al centro. A cada una le toca su par del otro lado, a los mismos pasos de su nido pero en otro rumbo
+function Eventos.lugares()
+	local lista = {}
+	local function sirve(u, v)
+		if math.abs(v) > 16.5 or math.abs(u) < 1.5 then return nil end
+		for _, q in lista do if (q.u - u) ^ 2 + (q.v - v) ^ 2 < 30 then return nil end end
+		return pisoLibre(u, v, 2)
+	end
+	local function lejos(u, v, c) return math.sqrt((u - (if c == 1 then -FRENTE else FRENTE)) ^ 2 + v * v) end
+	for n = 1, D.porLado do
+		local desde = 8 + (n - 1) * 3.6
+		for _ = 1, 400 do
+			local r, a = rng:NextNumber(desde, desde + 3.6), rng:NextNumber(-1.35, 1.35)
+			local u, v = -FRENTE + math.cos(a) * r, math.sin(a) * r
+			local p = u < 0 and sirve(u, v)
+			if not p then continue end
+			local suya
+			for _ = 1, 60 do
+				local g, k = rng:NextNumber(-1.35, 1.35), r + rng:NextNumber(-0.5, 0.5)
+				local u2, v2 = FRENTE - math.cos(g) * k, math.sin(g) * k
+				-- parejas también para quien las quiera robar, pero ni reflejadas ni giradas
+				if u2 > 0 and math.abs(lejos(u2, v2, 1) - lejos(u, v, 2)) < 3.5 and math.min((u2 + u) ^ 2 + (v2 - v) ^ 2, (u2 + u) ^ 2 + (v2 + v) ^ 2) > 5 and (u2 - u) ^ 2 + (v2 - v) ^ 2 > 30 then
+					local q = sirve(u2, v2)
+					if q then suya = { u = u2, v = v2, pos = q } break end
+				end
+			end
+			if suya then
+				table.insert(lista, { u = u, v = v, pos = p })
+				table.insert(lista, suya)
+				break
+			end
+		end
+	end
+	return lista
+end
+local function soltarMigajas()
+	carpeta:ClearAllChildren()
+	table.clear(migajas)
+	for _, l in Eventos.lugares() do
+		local base = CFrame.new(l.pos) * CFrame.Angles(0, rng:NextNumber(0, 6), 0)
+		local m = Instance.new("Model")
+		m.Name = "Migaja"
+		for n, q in { { Vector3.new(4.6, 3, 3.8), Vector3.new(0, 1.5, 0), Color3.fromRGB(240, 208, 142) }, { Vector3.new(3.2, 2.2, 5), Vector3.new(0.4, 1.3, 0.2), Color3.fromRGB(250, 226, 170) }, { Vector3.new(4.8, 1, 4), Vector3.new(0, 3.1, 0), Color3.fromRGB(186, 124, 66) } } do
+			local x = Instance.new("Part")
+			x.Name, x.Anchored, x.CanCollide, x.CanQuery, x.CanTouch, x.Material = "Pan", true, false, false, false, Enum.Material.SmoothPlastic
+			x.Size, x.CFrame, x.Color = q[1] * 1.45, base * CFrame.new(q[2] * 1.45) * CFrame.Angles(0, n * 0.35, 0), q[3]
+			x.Parent = m
+			if n == 1 then m.PrimaryPart = x end
+		end
+		m.Parent = carpeta
+		table.insert(migajas, { modelo = m, pos = l.pos })
+	end
+end
+local function recoger()
+	local pasa = os.clock() - empezo
+	if #migajas == 0 or pasa < D.cae then return end
+	for n = #migajas, 1, -1 do
+		local g, mejor, menor = migajas[n], nil, nil
+		for _, u in P.unidades do
+			if not u.forma or u.cria or u.lab ~= "partida" or u.muerta or u.hum.Health <= 0 or not u.raiz.Parent then continue end
+			if u.tipo == "bot" and pasa < D.bots then continue end
+			local d = u.raiz.Position - g.pos
+			local m = plano(d).Magnitude - P.radio(u)
+			if m < 3.5 and math.abs(d.Y) < 9 and (not menor or m < menor) then mejor, menor = u, m end
+		end
+		if mejor or pasa > D.dura then
+			table.remove(migajas, n)
+			g.modelo:Destroy()
+		end
+		if mejor and mejor.jugador then P.darADN(mejor.jugador, D.valor, "migaja") elseif mejor then mejor.adn = (mejor.adn or 0) + D.valor end
+	end
+end
+-- la que le quede cerca a un bot. Les da unos segundos de ventaja a las personas
+function Eventos.migajaPara(u)
+	if #migajas == 0 or os.clock() - empezo < D.bots then return nil end
+	local mejor, menor
+	for _, g in migajas do
+		local d = g.pos + Vector3.new(0, 3, 0) - u.raiz.Position
+		if g ~= u.sinMigaja and d.Magnitude < Config.BOT.presa and math.abs(d.Y) < 12 and (not menor or d.Magnitude < menor) and P.despejado(u.raiz.Position, d) then mejor, menor = g, d.Magnitude end
+	end
+	if mejor ~= u.migaja then u.migaja, u.migajaDesde = mejor, os.clock() end
+	if mejor and os.clock() - u.migajaDesde > 7 then u.sinMigaja = mejor return nil end
+	return mejor and mejor.pos
+end
+
+---------------------------------------------------------------- arena: lo que se ve lo hace EventoCliente. Aquí, que los bots tampoco vean
+function Eventos.vista(u)
+	if QUE ~= "arena" or va == 0 or u.raiz.Position.Y < -8 then return 1 end
+	return 1 - (1 - D.bots) * Config.tormenta(os.clock() - empezo)
+end
+
+---------------------------------------------------------------- lo que llama el servidor
+function Eventos.iniciar(p) P = p end
+-- lo que pesa un camino para los bots: con el evento encima, "enEvento"
+function Eventos.peso(paso) return if avisado > 0 and paso.enEvento then paso.enEvento else paso.peso end
+function Eventos.limpiar()
+	va, avisado, cuenta = 0, 0, 0
+	table.clear(marchan)
+	table.clear(cobrado)
+	table.clear(migajas)
+	carpeta:ClearAllChildren()
+	RS:SetAttribute("EventoEn", nil)
+	RS:SetAttribute("EventoDesde", nil)
+end
+-- una vez por segundo, con los segundos que lleva la partida
+function Eventos.segundo(pasado)
+	if not D then return end
+	local n = if pasado < E.inicio then 0 else math.min((pasado - E.inicio) // E.cada + 1, D.veces)
+	local falta = if n < D.veces then E.inicio + n * E.cada - pasado else nil
+	if falta and falta > E.aviso then falta = nil end
+	RS:SetAttribute("EventoEn", falta)
+	if falta and avisado <= n then
+		avisado = n + 1
+		P.Aviso:FireAllClients(AVISOS[QUE][1], AVISOS[QUE][3])
+		P.rerutar()
+	end
+	if n > va then
+		va, avisado, empezo = n, math.max(avisado, n), os.clock()
+		RS:SetAttribute("EventoDesde", workspace:GetServerTimeNow())
+		P.Aviso:FireAllClients(AVISOS[QUE][2], AVISOS[QUE][3])
+		if QUE == "migajas" then soltarMigajas() end
+	end
+	if QUE == "termitas" and va > 0 then soltarTermita() end
+end
+-- cinco veces por segundo
+function Eventos.pensar()
+	if va == 0 then return end
+	if QUE == "rio" then arrastrar() elseif QUE == "migajas" then recoger() end
+end
+return Eventos

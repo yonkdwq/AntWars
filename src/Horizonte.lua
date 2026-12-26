@@ -198,7 +198,7 @@ local function horizonte(padre)
 	if Config.MAPA == "Pantano" then
 		for nivel = 1, 2 do
 			local radio, n = ({ 590, 470 })[nivel], ({ 40, 46 })[nivel]
-			local tronco, copa = ({ "9FB2A2", "8A9F8C" })[nivel], ({ "A5B8A5", "8FA58C" })[nivel]
+			local tronco, copa = ({ "8E9270", "767C58" })[nivel], ({ "949A72", "7C845A" })[nivel]
 			for i = 1, n do
 				local a = 2 * math.pi * i / n + nivel + entre(-0.05, 0.05)
 				local b, w, h = R(0, a, 0) * F(0, 0, -radio + entre(-22, 22)), entre(13, 24), entre(150, 230)
@@ -209,8 +209,13 @@ local function horizonte(padre)
 			end
 		end
 		for i = 1, 24 do -- la línea donde se juntan el agua y la neblina
-			pieza("Bruma", R(0, 2 * math.pi * i / 24, 0) * F(0, 4, -622), V(175, 46 + 16 * math.sin(i * 2.1), 20), "A9BCAA")
+			pieza("Bruma", R(0, 2 * math.pi * i / 24, 0) * F(0, 4, -622), V(175, 46 + 16 * math.sin(i * 2.1), 20), "9A9C74")
 		end
+		-- el cielo: una carpa de nueve tablas que tapa el azul. La niebla la aclara hacia el horizonte y arriba queda más oscura y sucia
+		for i = 1, 8 do
+			pieza("Carpa", R(0, 2 * math.pi * i / 8, 0) * F(0, 200, -615) * R(math.rad(-37.7), 0, 0), V(760, 4, 730), if i % 2 == 0 then "8C8A58" else "87875A")
+		end
+		pieza("Carpa", F(0, 415, 0), V(760, 4, 760), "7F8053")
 		fondo.Parent = padre
 		return
 	end

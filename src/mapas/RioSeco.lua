@@ -68,6 +68,31 @@ return function(Config, P)
 		return math.max(h * (1 - suave(fuera, -1.5, 1)) , alto * suave(fuera, -1.5, 1.2)) * (1 - l) + (if l > 0 then -RIO.hondo * l else 0)
 	end
 
+	---------------------------------------------------------------- la crecida, a media partida: el agua llena el cauce y se queda
+	local CRECE = {
+		abajo = -RIO.hondo * B - 0.6, arriba = 1.5, -- studs: de dónde sale y hasta dónde llega. El puente queda 6 studs arriba
+		puente = { u = 5.6, v = 14.6, medio = 2.2, largo = 9 }, -- el de la presa; el otro es este girado
+		enAgua = function(u, v) return math.abs(v) < 27 and math.abs(alCauce(u, v)) < 7.6 and altura((u + v) / R2 + C, (u - v) / R2 + C) * B < 0.6 end,
+	}
+	-- u de la orilla de cada colonia a esa altura del río, ya en seco
+	function CRECE.orilla(c, v)
+		local pend = cauce(v + 0.5) - cauce(v - 0.5)
+		return cauce(v) + (if c == 1 then -8.6 else 8.6) * math.sqrt(1 + pend * pend)
+	end
+	-- el agua, en tablas de lado a lado: { u, v, ancho en u, largo en v }. EventoCliente las sube
+	function CRECE.tiras()
+		local lista, paso = {}, 1.5
+		for v = -40, 26, paso do
+			local c, a, b = cauce(v), 0, 0
+			-- hasta donde el fondo ya sube más que el agua
+			local function moja(u) return (lecho(u, v - paso / 2)) > 0.25 or (lecho(u, v + paso / 2)) > 0.25 end
+			while a < 12 and moja(c - a) do a += 0.25 end
+			while b < 12 and moja(c + b) do b += 0.25 end
+			table.insert(lista, { c + (b - a) / 2, v, a + b + 0.4, paso })
+		end
+		return lista, cauce
+	end
+
 	---------------------------------------------------------------- colores
 	-- franjas que siguen la orilla, como las marcas que deja el agua al bajar: tierra, costra clara y barro
 	local CORTE, GRAVA = Color3.fromRGB(150, 122, 90), Color3.fromRGB(160, 148, 130) -- Mundo.lua les pone otra textura a estos dos
@@ -169,6 +194,7 @@ return function(Config, P)
 		ANCHO = ANCHO, NIDO = { 0, 0 },
 		LOMA = { rgb(0x7E5C42), rgb(0xAE8759) }, -- la tierra de los hormigueros por fuera, de húmeda a seca
 		TIPOS = tipos, tonoSuelo = tonoSuelo, altura = altura, orilla = orilla, FONDO = false, AGUA = AGUA, macizos = macizos,
+		EVENTO = "rio", RIO_CRECE = CRECE,
 		CONTORNO = {
 			{ -38.2, 0 }, { -37, 5 }, { -33.8, 9.6 }, { -29, 13 }, { -24.5, 17 }, { -18.5, 20.4 }, { -11.5, 22 }, { -4, 21.8 },
 			{ 4, 21.8 }, { 11.5, 21.8 }, { 18.5, 20 }, { 24.5, 16.4 }, { 29, 12.6 }, { 33.8, 9.2 }, { 37, 5 },
@@ -200,11 +226,13 @@ return function(Config, P)
 		ESCARABAJOS = { P(-3.4, 17.6, 0) },
 		ACORAZADOS = { P(-14.4, 17.6, 0) },
 		PASOS = {
-			{ P(-13, -1), P(0, 0), P(13, 1), peso = 4 },
+			-- "enEvento": lo que pesa con el río crecido. "cueva": uno por abajo, sin acercarse a la araña
+			{ P(-13, -1), P(0, 0), P(13, 1), peso = 4, enEvento = 0 },
 			{ P(-18, 10.4), P(-6, 14.6), P(5.6, 14.6), P(15.4, 14.4), P(18.4, 10.4), peso = 2 },
 			{ P(-18.4, -10.4), P(-15.4, -14.4), P(-5.6, -14.6), P(6, -14.6), P(18, -10.4), peso = 2 },
+			{ P(-15.5, 8.3), P(-12.6, 8), P(-2, 6.9), P(-3.6, 4.6), P(-4.8, 2.6), P(-6.6, 0.2), P(-8.6, -2.2), P(-8.2, -4.2), P(-6, -5.4), P(-3.4, -6.4), P(1, -6.9), P(2, -6.9), P(12.6, -8), P(15.5, -8.3), peso = 0, enEvento = 3, cueva = true },
 		},
-		LIBRES = { { 0, 0, 10 }, { 5.6, 14.6, 11 } },
+		LIBRES = { { 0, 0, 10 }, { 5.6, 14.6, 12 } },
 		-- hierbas solo cerca de la orilla y nunca adentro del cauce
 		libre = function(u, v) return (u / 27) ^ 2 + (v / 16.5) ^ 2 > 1 and lecho(u, v) < 0.02 end,
 		limpio = function(u, v) return lecho(u, v) > 0.3 end,
