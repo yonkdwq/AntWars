@@ -100,7 +100,7 @@ end
 ---------------------------------------------------------------- arena
 -- Se arma con pocas piezas: un frente de 27 cubos que se acerca, 6 tablas alrededor de la cámara que tapan el cielo,
 -- 44 rachas de arena que pasan volando, una pared en la boca de los nidos para verla desde adentro,
--- y tres emisores de polvo (oscuro, medio y claro) que entre todos no pasan de unas 55 partículas, siempre detrás de tu hormiga
+-- y tres emisores de polvo (oscuro, medio y claro) que entre todos rondan las 65 partículas, siempre detrás de tu hormiga
 if QUE == "arena" then
 	local A, AVISO = Config.EVENTOS.arena, Config.EVENTOS.aviso
 	local DURA = A.entra + A.densa + A.sale
@@ -109,9 +109,9 @@ if QUE == "arena" then
 	local VIENTO = en(0.35, -1, 0).Unit
 	-- color, cuántas por segundo, tamaño al nacer y al irse, transparencia y velocidad
 	local POLVO = {
-		{ Color3.fromRGB(79, 52, 30), 15, 28, 48, 0, 60 },
-		{ Color3.fromRGB(147, 97, 47), 13, 30, 52, 0, 50 },
-		{ Color3.fromRGB(239, 207, 156), 8, 20, 38, 0.4, 72 },
+		{ Color3.fromRGB(62, 38, 20), 14, 18, 34, 0, 60 },
+		{ Color3.fromRGB(158, 102, 48), 11, 22, 40, 0.1, 50 },
+		{ Color3.fromRGB(250, 205, 138), 18, 12, 28, 0.1, 72 },
 	}
 	local function armar()
 		frente, caja, cortinas = {}, {}, {}
@@ -129,8 +129,8 @@ if QUE == "arena" then
 			for c = 1, 2 do
 				local abajo, arriba = Config.punto(c, r.a[1], r.a[2], 0), Config.punto(c, r.b[1], r.b[2], 0)
 				local dir = (arriba - abajo).Unit
-				local pos = arriba + dir * 34 + Vector3.new(0, 24, 0)
-				table.insert(cortinas, { p = pieza(carpeta, "Cortina", Vector3.new(170, 130, 2), Color3.fromRGB(142, 101, 62), 1), cf = CFrame.lookAt(pos, pos + dir), boca = arriba, dir = dir })
+				local pos = arriba + dir * 34 + Vector3.new(0, 54, 0)
+				table.insert(cortinas, { p = pieza(carpeta, "Cortina", Vector3.new(170, 190, 2), Color3.fromRGB(196, 146, 92), 1), cf = CFrame.lookAt(pos, pos + dir), boca = arriba, dir = dir })
 			end
 		end
 		rachas = {}
@@ -138,7 +138,7 @@ if QUE == "arena" then
 			local grueso = azar:NextNumber(0.06, 0.15)
 			table.insert(rachas, { p = pieza(carpeta, "Racha", Vector3.new(grueso, grueso, azar:NextNumber(7, 18)), if n % 2 == 0 then Color3.fromRGB(239, 206, 154) else Color3.fromRGB(207, 172, 125), 1), x = azar:NextNumber(-50, 50), y = azar:NextNumber(0, 1) ^ 1.4 * 30 - 1, z = azar:NextNumber(0, 120), vel = azar:NextNumber(120, 190), fase = azar:NextNumber(0, 6) })
 		end
-		polvo = pieza(carpeta, "Polvo", Vector3.new(150, 36, 34), POLVO[2][1], 1)
+		polvo = pieza(carpeta, "Polvo", Vector3.new(150, 30, 10), POLVO[2][1], 1)
 		for n, q in POLVO do
 			local e = Instance.new("ParticleEmitter")
 			e.Name, e.Texture = "Polvo" .. n, "rbxasset://textures/particles/smoke_main.dds"
@@ -220,12 +220,12 @@ if QUE == "arena" then
 			end
 		end
 		-- el polvo cruza la pantalla con el viento, detrás de tu hormiga y nunca entre ella y la cámara. Adentro, frente a la boca más cercana
-		local frenteA, desde = mira, yo + mira * 25
+		local frenteA, desde = mira, yo + mira * 12
 		if dentro > 0.3 and boca then frenteA, desde = (boca.dir * Vector3.new(1, 0, 1)).Unit, boca.boca + boca.dir * 17 end
 		local lado = frenteA:Cross(Vector3.yAxis)
 		if lado:Dot(VIENTO) < 0 then lado = -lado end
 		table.insert(partes, polvo)
-		table.insert(cf, CFrame.fromMatrix(desde - lado * 35 + Vector3.new(0, 14, 0), lado, Vector3.yAxis))
+		table.insert(cf, CFrame.fromMatrix(desde - lado * 35 + Vector3.new(0, 11, 0), lado, Vector3.yAxis))
 		workspace:BulkMoveTo(partes, cf, Enum.BulkMoveMode.FireCFrameChanged)
 		for _, e in polvo:GetChildren() do e.Enabled = velo > 0.2 or dentro > 0.3 end
 	end)
