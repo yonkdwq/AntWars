@@ -467,27 +467,43 @@ end
 if QUE == "migajas" then
 	local CAE, ALTO = Config.EVENTOS.migajas.cae, 110
 	local cayendo = {}
+	-- ya en el piso tapa el paso, para que se entienda que hay que morderla. Cada quien la vuelve maciza en su pantalla y solo para
+	-- su hormiga: así no hay retraso, y los bots, que mueve el servidor, no se quedan atorados en ella
+	local cajas = {}
+	RunService.Stepped:Connect(function()
+		local c = yo.Character
+		local raiz = c and c:FindFirstChild("HumanoidRootPart")
+		for m, q in cajas do
+			if not m.Parent then cajas[m] = nil continue end
+			if cayendo[m] then continue end
+			q.CanCollide = raiz ~= nil and Config.migajaTapa(q.CanCollide, raiz.Position, c:GetAttribute("Escala") or 1, q.CFrame, q.Size)
+		end
+	end)
 	local function nueva(m)
 		if not m:IsA("Model") then return end
 		task.wait() -- que terminen de llegar sus piezas
 		local t = pasa()
 		local base = m.PrimaryPart or m:FindFirstChildWhichIsA("BasePart")
 		if not base then return end
+		local cf, tam = m:GetBoundingBox() -- antes de subirla y de ponerle la luz
+		local caja = pieza(m, "Caja", tam * Vector3.new(0.88, 1, 0.88), base.Color, 1)
+		caja.CFrame = cf
 		local luz = pieza(m, "Luz", Vector3.new(2.2, 70, 2.2), Color3.fromRGB(255, 243, 200), 0.78)
 		luz.Material = Enum.Material.Neon
 		luz.CFrame = CFrame.new(base.Position + Vector3.new(0, 38, 0))
-		if not t or t > CAE then return end
+		if not t or t > CAE then cajas[m] = caja return end
 		local q = { partes = {}, cf = {}, desde = os.clock() - t }
 		for _, p in m:GetChildren() do
 			if p.Name == "Pan" then table.insert(q.partes, p) table.insert(q.cf, p.CFrame) end
 		end
 		cayendo[m] = q
+		cajas[m] = caja
 	end
 	RunService.Heartbeat:Connect(function()
 		for m, q in cayendo do
 			local s = math.min((os.clock() - q.desde) / CAE, 1)
 			if not m.Parent then cayendo[m] = nil continue end
-			local alto = ALTO * (1 - s * s) -- cae acelerando y ahí se queda, sin rebotar
+			local alto = ALTO * (1 - s ^ 1.4) -- acelera poquito y ahí se queda, sin rebotar
 			local cf = {}
 			for n, c in q.cf do cf[n] = c + Vector3.new(0, alto, 0) end
 			workspace:BulkMoveTo(q.partes, cf, Enum.BulkMoveMode.FireCFrameChanged)

@@ -243,9 +243,35 @@ elseif QUE == "migajas" then
 	end
 	ver(peor < 2, "la misma caminata para las dos colonias", peor)
 	print(("   en 200 repartos, la mayor diferencia entre las tres de cada lado: %.1f studs"):format(peor * B))
+	do -- el bloqueo: caja de 6 x 5 x 6 girada, con las cuatro escalas
+		local tapa, malos = Config.migajaTapa, 0
+		local cf, tam = CFrame.new(10, 2.5, 4) * CFrame.Angles(0, 0.6, 0), v3(6, 5, 6)
+		for _, f in Config.FORMAS do
+			local s = f.escala
+			local function a(x, z, y) return cf * v3(x, (y or 1.5 * s) - 2.5, z) end
+			if tapa(false, a(0, 0), s, cf, tam) then malos += 1 end -- le cae encima: blanda
+			if tapa(false, a(3 + s, 0), s, cf, tam) then malos += 1 end -- todavía la roza
+			if not tapa(false, a(3 + 1.6 * s + 0.7, 0), s, cf, tam) then malos += 1 end -- ya salió: maciza
+			for n = 0, 40 do -- pegada a un lado o a una esquina, sigue maciza
+				local g = n / 40 * math.pi / 2
+				if not tapa(true, a(3 + s * math.cos(g), 3 + s * math.sin(g)), s, cf, tam) or not tapa(true, a(-3 - s, -3 + 6 * n / 40), s, cf, tam) then malos += 1 end
+			end
+			if tapa(true, a(1, 1), s, cf, tam) then malos += 1 end -- aparece o crece adentro: se ablanda
+			if not tapa(true, a(0, 0, 5 + 1.5 * s), s, cf, tam) or not tapa(false, a(0, 0, 5 + 1.5 * s), s, cf, tam) then malos += 1 end -- parada arriba
+			-- caminando para salir nunca la vuelve a encerrar
+			local era = false
+			for paso = 0, 60 do local d = paso * 0.2 era = tapa(era, a(d, 0), s, cf, tam) if era and d < 3 + s then malos += 1 end end
+			if not era then malos += 1 end
+			-- a esa distancia la mordida sí llega
+			if 3 + 1.5 * s > f.alcance + Config.MARGEN_MORDIDA + 3.3 then malos += 1 end
+		end
+		ver(malos == 0, "la migaja tapa el paso sin atorar a nadie", malos)
+	end
 	local m = workspace.Migajas:GetChildren()
 	local j = gente[1]
 	if m[1] then
+		poner(j, m[1].PrimaryPart.Position + v3(0, 2))
+		for _, u in todas do if u.jugador == j then ver(Ev.migajaCerca(u) == nil, "en el aire todavía no se muerde") end end
 		avanzar(2)
 		m = workspace.Migajas:GetChildren()
 		local antes = j:GetAttribute("Juntado")

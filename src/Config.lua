@@ -64,7 +64,7 @@ Config.EVENTOS = {
 	termitas = { veces = 3, dura = 45, cadaUna = 2, tope = 12, alerta = 9, seAleja = 15, -- por oleadas: segundos que salen en cada una, una cada tantos segundos, cuántas a la vez, a cuántos studs atacan y cuánto se salen de su camino
 		junta = 6, luego = 0.1 }, -- ADN que cada persona puede sacarles por partida, y lo que da cada una después
 	arena = { veces = 3, entra = 8, densa = 17, sale = 5, ve = 22, bots = 0.25, freno = 0.4, sinMarcas = 0.15 }, -- segundos, studs que alcanzas a ver más allá de tu hormiga, parte de su vista que les queda a los bots, velocidad que pierde quien anda afuera, y desde qué tan densa se apagan los colores de equipo
-	migajas = { veces = 3, porLado = 3, valor = 2, cae = 1.4, sombra = 5, bots = 10, dura = 90 }, -- segundos: lo que tarda en caer, cuánto antes se ve su sombra, cuándo empiezan a buscarlas los bots y cuándo se quitan
+	migajas = { veces = 3, porLado = 3, valor = 2, cae = 3, sombra = 8, bots = 10, dura = 90 }, -- segundos: lo que tarda en caer, cuánto antes se ve su sombra, cuándo empiezan a buscarlas los bots y cuándo se quitan
 }
 -- nadar en el río crecido: flotas, avanzas despacio y la corriente te lleva a la orilla de la colonia "c". Pegada a ella jala poquito;
 -- a unos pasos ya le gana a cualquiera, así que por el agua no se cruza. Lo usan el servidor (bots) y el cliente (tu hormiga).
@@ -115,6 +115,14 @@ function Config.tormenta(t)
 	local x = if t < A.entra then t / A.entra elseif t < A.entra + A.densa then 1 else 1 - (t - A.entra - A.densa) / A.sale
 	x = math.clamp(x, 0, 1)
 	return x * x * (3 - 2 * x)
+end
+-- la migaja en el piso, ¿tapa el paso a esta hormiga? era = cómo estaba; p, s = lugar y escala de la hormiga; cf, tam = caja de la migaja.
+-- A quien le cae encima (o crece o aparece adentro) no la empuja ni la atora: para ella sigue blanda hasta que se salga
+function Config.migajaTapa(era, p, s, cf, tam)
+	local l = cf:PointToObjectSpace(p)
+	local x, z = math.max(0, math.abs(l.X) - tam.X / 2), math.max(0, math.abs(l.Z) - tam.Z / 2)
+	if math.abs(l.Y) > tam.Y / 2 + 0.5 * s then return true end -- pasa por arriba, o ya está parada en ella
+	return math.sqrt(x * x + z * z) > (if era then 0.5 * s else 1.5 * s + 0.6) -- el cuerpo que choca mide 1 de medio ancho
 end
 -- por dónde va la ola del río a los "t" segundos de romperse la presa, en v: de la presa (28) al otro lado. Más adelante de ella sigue seco
 function Config.ola(t) return 28 - 70 * math.clamp(t / Config.EVENTOS.rio.ola, 0, 1) end
