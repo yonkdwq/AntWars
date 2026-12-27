@@ -322,19 +322,15 @@ local function camara(c, mundo, detalles, azar)
 			end
 		end
 	end
-	-- para reconocer la despensa: letrero pegado a la pared del fondo, un caminito de semillas desde el pie de la rampa y un montón grande.
-	-- Colgado en la entrada quedaba entre la cámara y tu hormiga y tapaba la pantalla
+	-- Señal en el lado exterior del pasillo, antes de entrar a la despensa.
 	local function lugar(i, k) return Config.punto(c, Config.NIDO.i + i, Config.NIDO.k + k, 4.5) end
-	local paso, sala = lugar(19.1, 11.9), lugar(15.6, 15.4)
-	local mira = CFrame.lookAt(paso + arriba * 3.5, V(sala.X, paso.Y + 3.5, sala.Z)) * CFrame.Angles(0, math.rad(-5), 0) * F(-1, 0, 0)
-	local fondo = math.huge
-	for x = -6.5, 6.5, 1.3 do
-		for y = -2.3, 2.3, 2.3 do
-			local t = workspace:Raycast((mira * F(x, y, 0)).Position, -mira.LookVector * 60, rayos)
-			if t then fondo = math.min(fondo, t.Distance) end
-		end
+	local paso, sala = lugar(18.4, 13.6), lugar(15.6, 15.4)
+	local eje = CFrame.lookAt(paso, sala)
+	local suelo = workspace:Raycast(eje * V(-9, 3, 0), -arriba * 22, rayos)
+	if suelo then
+		local centro = suelo.Position + arriba * 4.3
+		Tierra.letrero(detalles, CFrame.lookAt(centro, V(sala.X, centro.Y, sala.Z)), c, false)
 	end
-	if fondo < math.huge then Tierra.letrero(detalles, mira * F(0, 0, fondo - 0.3), "DESPENSA", "semilla") end
 	local function semilla(p, w, giro, tono)
 		local t = workspace:Raycast(p, -arriba * 20, rayos)
 		if not t then return end
