@@ -1078,7 +1078,7 @@ local function plantas(padre)
 	local function planta(nombre, base, tam, tono)
 		base -= asentar(base.Position, 4 * tam, 5)
 		if nombre == "Hongo" and tono and Hongos.tonoExterior(Config.MAPA) then
-			return Hongos.exterior(padre, base, tam, Config.MAPA, Piezas.Hongo, macizos)
+			return Hongos.exterior(padre, base, tam, Config.MAPA, macizos)
 		end
 		local grupo = Instance.new("Model")
 		grupo.Name = nombre
@@ -1123,7 +1123,7 @@ local function plantas(padre)
 		local signo = if c == 1 then 1 else -1
 		local lado = Vector3.new(-dk, 0, di).Unit * signo
 		local centro = Config.punto(c, i, k, 0)
-		local tono = Config.colorDesvio(centro, cueva)
+		local tono = Hongos.tonoExterior(Config.MAPA) or Config.colorDesvio(centro, cueva) -- plantas, foco y luciérnagas del mismo tono
 		-- luciérnagas: se ven de lejos y dicen por dónde se entra
 		local aire = parte(padre, { Name = "Luciernagas", Size = Vector3.new(26, 20, 26), Transparency = 1, Position = Mundo.piso(c, i, k, 1 - ALTO) + Vector3.new(0, 11, 0) })
 		local chispas = Instance.new("ParticleEmitter")
@@ -1148,7 +1148,7 @@ local function plantas(padre)
 			end
 			local foco = parte(padre, { Name = "Brillo", Size = Vector3.one, Transparency = 1, Position = piso(0, 0) + Vector3.new(0, 7, 0) })
 			local luz = Instance.new("PointLight")
-			luz.Color, luz.Range, luz.Brightness = (Hongos.tonoExterior(Config.MAPA) or tono):Lerp(Color3.fromRGB(255, 205, 150), 0.45), 30, 1.3
+			luz.Color, luz.Range, luz.Brightness = tono:Lerp(Color3.fromRGB(255, 205, 150), 0.45), 30, 1.3
 			luz.Parent = foco
 		end
 	end
