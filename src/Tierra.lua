@@ -32,25 +32,80 @@ local function pieza(padre, nombre, cf, tam, color, solida)
 	return p
 end
 
--- letrero de astilla: el dibujo a la izquierda y el texto al lado. Se lee por su cara de enfrente
-function Tierra.letrero(padre, cf, titulo, dibujo)
-	local tinta = Color3.fromRGB(58, 40, 30)
-	local tabla = pieza(padre, "Astilla", cf, V(13, 3.8, 0.5), Color3.fromHex("C49A66"), false)
-	pieza(padre, "Astilla", cf * CFrame.new(0.4, 2, 0.05) * CFrame.Angles(0, 0, 0.03), V(12.6, 0.6, 0.7), Color3.fromHex("8C6442"), false)
-	pieza(padre, "Astilla", cf * CFrame.new(-0.3, -2, 0.05) * CFrame.Angles(0, 0, -0.03), V(12.8, 0.6, 0.7), Color3.fromHex("8C6442"), false)
-	local d = cf * CFrame.new(4.6, 0, -0.35) -- vista de frente, la izquierda es X positiva
-	if dibujo == "semilla" then
-		pieza(padre, "Grano", d * CFrame.new(0, -0.15, 0), V(1.7, 2, 0.4), Color3.fromHex("9A5A2C"), false)
-		pieza(padre, "Lomo", d * CFrame.new(0.2, 0, -0.15), V(0.8, 1.5, 0.4), Color3.fromHex("D09A4E"), false)
-		pieza(padre, "Germen", d * CFrame.new(0, 1.1, 0), V(0.9, 0.6, 0.4), Color3.fromHex("F2D48A"), false)
+-- Madera y pictogramas de píxeles. Solo se redibuja al cambiar el estado del paso.
+local iconos = {
+	arana = {"100000001","101111101","011111110","101111101","011222110","101111101","100111001","010000010"},
+	morder = {"110000011","010010010","010010010","101111101","100111001","010010010","011000110","001101100"},
+	abierto = {"000010000","000111000","001111100","011111110","000111000","000111000","000111000","000111000"},
+}
+function Tierra.letrero(padre, cf, c, tunel)
+	local col = Config.COLONIAS[c]
+	local largo, alto = if tunel then 8.4 else 6.2, if tunel then 3.35 else 3.2
+	local tabla = pieza(padre, if tunel then "Boca" .. c else "Despensa" .. c, cf, V(largo, alto, 0.48), Color3.fromHex("523426"), false)
+	local poste = pieza(padre,"Poste",cf * CFrame.new(0,-2.25,0.34),V(0.68,5.2,0.62),Color3.fromHex("74472B"),false)
+	poste.CastShadow = false
+	local function liston(x, y, ancho, h, color)
+		pieza(padre, "Corteza", cf * CFrame.new(x, y, 0.04), V(ancho,h,0.55), Color3.fromHex(color), false).CastShadow = false
 	end
-	local g = Instance.new("SurfaceGui")
-	g.Face, g.SizingMode, g.PixelsPerStud, g.LightInfluence = Enum.NormalId.Front, Enum.SurfaceGuiSizingMode.PixelsPerStud, 30, 0.4
-	local l = Instance.new("TextLabel")
-	l.BackgroundTransparency, l.Position, l.Size = 1, UDim2.fromScale(0.25, 0.12), UDim2.fromScale(0.72, 0.76)
-	l.Font, l.TextScaled, l.TextColor3, l.Text = Enum.Font.FredokaOne, true, tinta, titulo
-	l.Parent, g.Parent = g, tabla
+	liston(-0.35, alto/2, largo-0.5, 0.44, "B1804B")
+	liston(0.28, -alto/2, largo-0.4, 0.42, "89552F")
+	liston(largo/2, 0.16, 0.48, alto-0.48, "A77547")
+	if not tunel then
+		-- El mismo racimo en las dos despensas.
+		for i = -1, 1 do
+			local grano = cf * CFrame.new(i*1.48, if i == 0 then 0.37 else -0.34, -0.34) * CFrame.Angles(0,0,-i*0.42)
+			pieza(padre,"Semilla",grano,V(1.26,1.38,0.32),Color3.fromHex("E6A33F"),false).CastShadow = false
+			pieza(padre,"Punta",grano * CFrame.new(0,0.74,0),V(0.7,0.46,0.28),Color3.fromHex("FFE095"),false).CastShadow = false
+			pieza(padre,"Surco",grano * CFrame.new(0.17,0.12,-0.18),V(0.32,0.88,0.12),Color3.fromHex("FFD073"),false).CastShadow = false
+		end
+		return
+	end
+	local gui = Instance.new("SurfaceGui")
+	gui.Face, gui.SizingMode, gui.PixelsPerStud = Enum.NormalId.Front, Enum.SurfaceGuiSizingMode.PixelsPerStud, 32
+	gui.LightInfluence, gui.MaxDistance, gui.Parent = 0.28, 90, tabla
+	local function bloque(donde, x,y,w,h,color)
+		local b = Instance.new("Frame")
+		b.BorderSizePixel, b.BackgroundColor3 = 0,color
+		b.Position, b.Size, b.Parent = UDim2.fromScale(x,y), UDim2.fromScale(w,h), donde
+		return b
+	end
+	local crema, oro = Color3.fromHex("FFF0C5"), Color3.fromHex("FFD060")
+	local fondo = if c == 1 then Color3.fromHex("85362C") else Color3.fromHex("222336")
+	bloque(gui,0,0,1,0.52,fondo)
+	bloque(gui,0,0,0.024,1,col.brillo)
+	local sello = bloque(gui,0.046,0.13,0.22,0.74,Color3.fromHex("38231E"))
+	local function texto(y, color, valor)
+		local l = Instance.new("TextLabel")
+		l.Position,l.Size = UDim2.fromScale(0.29,y),UDim2.fromScale(0.68,0.43)
+		l.BackgroundTransparency,l.Font,l.TextScaled = 1,Enum.Font.GothamBold,true
+		l.TextColor3,l.Text,l.Parent = color,valor,gui
+		return l
+	end
+	texto(0.04,crema,string.upper(col.nombre))
+	local accion = texto(0.54,oro,"")
+	local function estado(icono, mensaje)
+		sello:ClearAllChildren()
+		accion.Text = mensaje
+		local tonos = {oro, if icono == "arana" then Color3.fromHex("EC5836") else crema, Color3.fromHex("9CC66C")}
+		for y, fila in iconos[icono] do
+			local x = 1
+			while x <= #fila do
+				local k, fin = fila:sub(x,x), x+1
+				while fila:sub(fin,fin) == k do fin += 1 end
+				if k ~= "0" then bloque(sello,x/11,y/10,(fin-x)/11,0.1,tonos[tonumber(k)]) end
+				x = fin
+			end
+		end
+	end
+	local function actualizar(abierto)
+		if not tabla.Parent then return end
+		if abierto then estado("abierto","PASO ABIERTO")
+		else estado("morder","MUERDE Y CAVA") end
+	end
+	estado("arana","MATA LA ARAÑA")
+	return actualizar
 end
+
 
 local function hayAire(p)
 	return #workspace:GetPartBoundsInBox(CFrame.new(p), Vector3.one * 0.4, op) == 0
@@ -194,7 +249,7 @@ function Tierra.armar(jugadoras)
 		local azar, brillo = Random.new(7), Config.COLONIAS[c].brillo
 		for n, lado in { -1, 1, -1 } do
 			local s = if n < 3 then 1.5 else 0.9
-			local q = piso(marco * V(lado * (9 + n), 4, 10 + n * 1.5))
+			local q = piso(marco * V(lado * (12 + n), 4, 8 + n * 0.8))
 			local copa, solidas = Hongos.grande(adorno, CFrame.new(q) * CFrame.Angles(0, lado * (0.18 + n * 0.37), 0), s, brillo)
 			if n < 3 then
 				table.move(solidas, 1, #solidas, #duros + 1, duros)
@@ -204,20 +259,9 @@ function Tierra.armar(jugadoras)
 			end
 		end
 
-		-- señal discreta: una astilla clavada, con unas pinzas mordiendo un terrón
-		do
-			local q = piso(marco * V(8, 4, 13))
-			local palo = CFrame.lookAt(q, q + marco:VectorToWorldSpace(V(-0.35, 0, 1))) * CFrame.Angles(-0.12, 0, 0.09)
-			pieza(adorno, "Palito", palo * CFrame.new(0, 1.3, 0.2), V(0.4, 3.2, 0.35), Color3.fromRGB(92, 66, 46), false)
-			local tabla = palo * CFrame.new(0, 3, 0)
-			pieza(adorno, "Astilla", tabla, V(3.1, 2.1, 0.35), Color3.fromRGB(126, 92, 62), false)
-			local tinta = Color3.fromRGB(58, 40, 30)
-			for _, l in { -1, 1 } do
-				pieza(adorno, "Pinza", tabla * CFrame.new(l * 0.88, 0.28, -0.2) * CFrame.Angles(0, 0, l * 0.5), V(0.24, 0.95, 0.12), tinta, false)
-				pieza(adorno, "Pinza", tabla * CFrame.new(l * 0.8, -0.4, -0.2) * CFrame.Angles(0, 0, l * -0.75), V(0.24, 0.8, 0.12), tinta, false)
-			end
-			pieza(adorno, "Terron", tabla * CFrame.new(0, -0.05, -0.22), V(0.62, 0.62, 0.16), CLARA, false)
-		end
+		local pie = piso(marco * V(-9.7, 4, 14))
+		local cartel = CFrame.lookAt(pie, pie + marco:VectorToWorldSpace(V(0.56,0,1)))
+		local actualizar = Tierra.letrero(adorno, cartel * CFrame.new(0,4.3,0), c, true)
 		-- paso estrecho: rocas a los lados y arriba. Una pared invisible solo detiene a las grandes
 		local e, luego = en(T.tunel.estrecho), en(T.tunel.sale)
 		local suelo = piso(e)
@@ -237,6 +281,7 @@ function Tierra.armar(jugadoras)
 		local hacia = plano(luego - e).Unit
 		ruta[#ruta] = e + hacia * 0.5
 		local g = rellenar(floja, "tunel" .. c, c, ruta, T.tunel, T.tunel.vida, CLARA, SECA)
+		g.actualizar = actualizar
 		for n = 1, 9 do -- terrones que se colaron por el hueco. Se van cuando el túnel se abre
 			local t = azar:NextNumber(0.9, 2.2)
 			local q = piso(m * V(azar:NextNumber(-5.5, 5.5), 4, -4 - n % 3 * 1.3))
@@ -276,6 +321,7 @@ function Tierra.abrir(nombre)
 	local g = grupos[nombre]
 	if not g or not Tierra.viva(nombre) then return {} end
 	g.vida = 0
+	if g.actualizar then g.actualizar(true) end
 	local rotos = quitar(g, #g.cubos, g.centros[1])
 	g.carpeta:Destroy()
 	return rotos
@@ -307,6 +353,9 @@ function Tierra.golpear(g, fuerza, desde)
 end
 
 function Tierra.limpiarTelarana()
+	for _, g in grupos do
+		if g.actualizar and g.vida > 0 then g.actualizar(false) end
+	end
 	for _, a in workspace.Mapa.Estrechos:GetChildren() do
 		if a.Name == "Telarana" then a:Destroy() end
 	end

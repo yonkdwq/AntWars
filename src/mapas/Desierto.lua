@@ -5,7 +5,7 @@ return function(Config, P)
 	local ANCHO = 82
 	local C, R2 = (ANCHO - 1) / 2, math.sqrt(2)
 	local function rgb(n) return Color3.fromRGB(n // 65536, n // 256 % 256, n % 256) end
-	local ARENA, CLARA, OSCURA, PISADA = rgb(0xD9B074), rgb(0xE6C48C), rgb(0xC79A5E), rgb(0xCDA468)
+	local ARENA, CLARA, OSCURA, PISADA = rgb(0xD9AF72), rgb(0xE1BA80), rgb(0xCD9E60), rgb(0xD1A367)
 	local function suave(x, a, b)
 		local t = math.clamp((x - a) / (b - a), 0, 1)
 		return t * t * (3 - 2 * t)

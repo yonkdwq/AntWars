@@ -8,7 +8,7 @@ return function(Config, P)
 	local C, R2 = (ANCHO - 1) / 2, math.sqrt(2)
 	local function rgb(n) return Color3.fromRGB(n // 65536, n // 256 % 256, n % 256) end
 	-- cuadros claros: las dos colonias y sus marcas se distinguen encima
-	local CREMA, ROSA, ROJO, FILO = rgb(0xF8F0DE), rgb(0xEBB3A6), rgb(0xD67C70), rgb(0xFFF8EA)
+	local CREMA, ROSA, ROJO, FILO = rgb(0xE4CBBE), rgb(0xDCA297), rgb(0xBD706D), rgb(0xEFDBCA)
 	local PASTO, CLARO, TIERRA, TIERRA2 = rgb(0x83B552), rgb(0x95C25E), rgb(0xA57E5C), rgb(0x997352)
 	local function suave(x, a, b)
 		local t = math.clamp((x - a) / (b - a), 0, 1)

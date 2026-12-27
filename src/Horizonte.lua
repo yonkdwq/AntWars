@@ -28,6 +28,8 @@ local function horizonte(padre)
 	fondo.Name = nombre
 	local azar = Random.new(4903)
 	local function entre(a,b) return azar:NextNumber(a,b) end
+	local relieve = { Cerro=true, Loma=true, Sierra=true, Duna=true, Penon=true, Cornisa=true, Cumbre=true }
+	local brumaAlta, sombraBaja = tono("C1C8CC"), tono("615965")
 	local function pieza(tipo, cf, tam, color)
 		local p = Instance.new("Part")
 		p.Name = tipo
@@ -36,6 +38,15 @@ local function horizonte(padre)
 		p.Material = Enum.Material.SmoothPlastic
 		p.Size, p.CFrame = tam, cf
 		p.Color = if typeof(color) == "Color3" then color else tono(color)
+		if relieve[tipo] then
+			-- Base más fría y cumbres veladas. Solo cambia el fondo sin colisión.
+			local alto = math.clamp((cf.Y + tam.Y * 0.35) / 155, 0, 1)
+			local escalon = math.floor(alto * 4) / 4
+			p.Color = p.Color:Lerp(sombraBaja:Lerp(brumaAlta, escalon), 0.16)
+			p.CFrame = cf * R(0, math.sin(cf.X * 0.018 + cf.Z * 0.013) * 0.045, 0)
+		elseif tipo == "Nube" then
+			p.Color = p.Color:Lerp(brumaAlta, 0.18)
+		end
 		p.Parent = fondo
 		return p
 	end

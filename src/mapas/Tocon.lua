@@ -39,7 +39,7 @@ return function(Config, P)
 		return m
 	end
 	-- alrededor del tocón quedó el aserrín de cuando lo cortaron
-	local ASERRIN, ASERRIN2 = rgb(0xCBA672), rgb(0xB98F5E)
+	local ASERRIN, ASERRIN2 = rgb(0xB98A56), rgb(0xA9774C)
 	local function tonoSuelo(u, v)
 		local r = math.sqrt(u * u + v * v) + ruido(u, v, 0.35, 3.1) * 1.6
 		if r < 8.2 then return ASERRIN elseif r < 9.6 then return ASERRIN2 end
