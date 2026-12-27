@@ -286,13 +286,13 @@ elseif QUE == "migajas" then
 		ver(m[1].Parent ~= nil, "de espaldas no la muerde")
 		antes = j:GetAttribute("Juntado")
 		avanzar(1) muerde(lado, lugar)
-		ver(j:GetAttribute("Juntado") - antes > 1.999 and not m[1].Parent, "se come de una mordida y da 2 de ADN", j:GetAttribute("Juntado") - antes)
+		ver(j:GetAttribute("Juntado") - antes > D.valor * Config.ADN_FORMA[j:GetAttribute("Forma")] - 0.001 and not m[1].Parent, "se come de una mordida y da su ADN", j:GetAttribute("Juntado") - antes)
 		local x for _, u in todas do if u.tipo == "bot" and u.raiz.Parent and not u.muerta then x = u break end end
 		m = workspace.Migajas:GetChildren()
 		if x and m[1] then
 			local tenia = x.adn or 0
 			x.raiz.CFrame = CFrame.new(m[1].PrimaryPart.Position + v3(6, 0))
-			ver(Ev.migajaCerca(x) ~= nil and Ev.morderMigaja(x) and x.adn - tenia > 1.999 and not m[1].Parent, "los bots también la muerden")
+			ver(Ev.migajaCerca(x) ~= nil and Ev.morderMigaja(x) and x.adn - tenia > D.valor * Config.ADN_FORMA[x.forma] - 0.001 and not m[1].Parent, "los bots también la muerden")
 		end
 	end
 	avanzar(D.dura) ver(#workspace.Migajas:GetChildren() == 0, "se quitan solas")

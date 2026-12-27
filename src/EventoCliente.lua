@@ -489,20 +489,40 @@ if QUE == "migajas" then
 			q.CanCollide = raiz ~= nil and Config.migajaTapa(q.CanCollide, raiz.Position, c:GetAttribute("Escala") or 1, q.CFrame, q.Size)
 		end
 	end)
+	-- el rayo que la señala: sale cuando ya tocó el piso y se dispara hacia arriba. Tan alto que la punta mide menos de un pixel
+	local ALTURA, SUBE = 1900, 0.6
+	local rayos = {}
+	local function rayo(m, desde, yaEstaba)
+		local p = pieza(m, "Luz", Vector3.new(2.2, 0.05, 2.2), Color3.fromRGB(255, 243, 200), 0.78)
+		p.Material = Enum.Material.Neon
+		p.CFrame = CFrame.new(desde)
+		rayos[m] = { p = p, desde = desde, t0 = if yaEstaba then -math.huge else os.clock() }
+	end
+	RunService.Heartbeat:Connect(function()
+		for m, q in rayos do
+			if not m.Parent then rayos[m] = nil continue end
+			local s = math.min((os.clock() - q.t0) / SUBE, 1)
+			local largo = math.max(0.05, ALTURA * s ^ 2.5)
+			q.p.Size, q.p.CFrame = Vector3.new(2.2, largo, 2.2), CFrame.new(q.desde + Vector3.new(0, largo / 2, 0))
+			if s == 1 then rayos[m] = nil end
+		end
+	end)
 	local function nueva(m)
 		if not m:IsA("Model") then return end
 		task.wait() -- que terminen de llegar sus piezas
 		local t = pasa()
 		local base = m.PrimaryPart or m:FindFirstChildWhichIsA("BasePart")
 		if not base then return end
-		local cf, tam = m:GetBoundingBox() -- antes de subirla y de ponerle la luz
+		local cf, tam = m:GetBoundingBox() -- antes de subirla y de ponerle el rayo
 		local caja = pieza(m, "Caja", tam * Vector3.new(0.88, 1, 0.88), base.Color, 1)
 		caja.CFrame = cf
-		local luz = pieza(m, "Luz", Vector3.new(2.2, 70, 2.2), Color3.fromRGB(255, 243, 200), 0.78)
-		luz.Material = Enum.Material.Neon
-		luz.CFrame = CFrame.new(base.Position + Vector3.new(0, 38, 0))
-		if not t or t > CAE then cajas[m] = caja return end
-		local q = { partes = {}, cf = {}, desde = os.clock() - t }
+		local alto = base.Position + Vector3.new(0, 3, 0)
+		if not t or t > CAE then
+			cajas[m] = caja
+			rayo(m, alto, true)
+			return
+		end
+		local q = { partes = {}, cf = {}, desde = os.clock() - t, alto = alto }
 		for _, p in m:GetChildren() do
 			if p.Name == "Pan" then table.insert(q.partes, p) table.insert(q.cf, p.CFrame) end
 		end
@@ -517,7 +537,10 @@ if QUE == "migajas" then
 			local cf = {}
 			for n, c in q.cf do cf[n] = c + Vector3.new(0, alto, 0) end
 			workspace:BulkMoveTo(q.partes, cf, Enum.BulkMoveMode.FireCFrameChanged)
-			if s == 1 then cayendo[m] = nil end
+			if s == 1 then
+				cayendo[m] = nil
+				rayo(m, q.alto)
+			end
 		end
 	end)
 	-- la sombra: crece y se oscurece hasta que la migaja toca el piso

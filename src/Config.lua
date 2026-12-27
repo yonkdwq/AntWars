@@ -37,12 +37,12 @@ Config.BOT = {
 }
 -- presas. Cada una vive en su zona: si te alejas, deja de seguirte y regresa
 Config.BICHOS = { -- los dos escarabajos son para que una Obrera sola junte ADN: cualquiera de las 15 les gana
-	pulgon = { nombre = "pulgón", vida = 20, valor = 0.2, velocidad = 9, escala = 0.9, color = Color3.fromRGB(125, 170, 70) },
+	pulgon = { nombre = "pulgón", vida = 20, valor = 0.25, velocidad = 9, escala = 0.9, color = Color3.fromRGB(125, 170, 70) },
 	escarabajo = { nombre = "escarabajo", vida = 55, valor = 0.75, velocidad = 15, escala = 1.7, dano = 5, color = Color3.fromRGB(190, 135, 40) },
 	-- vive en el tronco: más grande, oscuro y difícil de matar
-	acorazado = { nombre = "escarabajo acorazado", vida = 75, valor = 1, velocidad = 14, escala = 2.1, dano = 6, molde = "Escarabajo", tinte = Color3.fromRGB(74, 76, 40), color = Color3.fromRGB(74, 76, 40) },
+	acorazado = { nombre = "escarabajo acorazado", vida = 75, valor = 1.25, velocidad = 14, escala = 2.1, dano = 6, molde = "Escarabajo", tinte = Color3.fromRGB(74, 76, 40), color = Color3.fromRGB(74, 76, 40) },
 	-- cuida la cueva: hasta que muere, la tierra floja de los túneles no se puede romper. No vuelve en esa ronda
-	arana = { nombre = "la araña", vida = 420, valor = 2, velocidad = 17, escala = 3.2, dano = 18, espera = 1.3, alcance = 11, alerta = 28, persigue = 40, molde = "Arana", unica = true, color = Color3.fromRGB(74, 58, 54) },
+	arana = { nombre = "la araña", vida = 420, valor = 4, velocidad = 17, escala = 3.2, dano = 18, espera = 1.3, alcance = 11, alerta = 28, persigue = 40, molde = "Arana", unica = true, color = Color3.fromRGB(74, 58, 54) },
 }
 -- las termitas son los escarabajos del mapa Sabana: mismo ADN, vida y daño, otra figura. Si cambian unos, cambian las otras
 for nueva, d in { termita = { "escarabajo", "termita", "Termita" }, termitaSoldado = { "acorazado", "termita soldado", "TermitaSoldado" } } do
@@ -64,7 +64,7 @@ Config.EVENTOS = {
 	termitas = { veces = 3, dura = 45, cadaUna = 2, tope = 12, alerta = 9, seAleja = 15, -- por oleadas: segundos que salen en cada una, una cada tantos segundos, cuántas a la vez, a cuántos studs atacan y cuánto se salen de su camino
 		junta = 6, luego = 0.1 }, -- ADN que cada persona puede sacarles por partida, y lo que da cada una después
 	arena = { veces = 3, entra = 8, densa = 17, sale = 5, ve = 22, bots = 0.25, freno = 0.4, sinMarcas = 0.15 }, -- segundos, studs que alcanzas a ver más allá de tu hormiga, parte de su vista que les queda a los bots, velocidad que pierde quien anda afuera, y desde qué tan densa se apagan los colores de equipo
-	migajas = { veces = 3, porLado = 3, valor = 2, cae = 3, sombra = 8, bots = 10, dura = 90 }, -- segundos: lo que tarda en caer, cuánto antes se ve su sombra, cuándo empiezan a buscarlas los bots y cuándo se quitan
+	migajas = { veces = 3, porLado = 3, valor = 1, cae = 3, sombra = 8, bots = 10, dura = 90 }, -- segundos: lo que tarda en caer, cuánto antes se ve su sombra, cuándo empiezan a buscarlas los bots y cuándo se quitan
 }
 -- nadar en el río crecido: flotas, avanzas despacio y la corriente te lleva a la orilla de la colonia "c". Pegada a ella jala poquito;
 -- a unos pasos ya le gana a cualquiera, así que por el agua no se cruza. Lo usan el servidor (bots) y el cliente (tu hormiga).
@@ -167,9 +167,10 @@ Config.ADN_TOPE = 16 -- lo más que se puede guardar: justo lo que cuesta una Su
 Config.ADN_MORDIDA = 0.05 -- cada mordida que le entra a una hormiga o a la reina
 Config.ADN_MATAR = { 0.75, 1.1, 1.5, 3 } -- según la forma de la víctima
 Config.ADN_REINA = 2
-Config.ADN_ASISTENCIA = 0.25
+Config.ADN_ASISTENCIA = 0.4
 Config.ADN_DEFENSA = 0.25 -- extra por matar cerca de tu reina
 Config.ADN_TIEMPO, Config.ADN_CADA = 0.1, 15 -- por seguir en la partida: tanto cada tantos segundos
+Config.ADN_FORMA = { 1.3, 1.15, 1, 1 } -- cuánto te rinde todo lo que juntas según tu forma, para que las chicas crezcan más rápido. Lo que regresa al morir no cambia
 Config.ESPERA_MUERTE = 5 -- lo mínimo que esperas al morir; sin elegir forma no renaces
 Config.REGRESO = 0.25 -- parte del ADN gastado en tu forma que recuperas al morir
 
@@ -226,6 +227,11 @@ Config.IGUALES = 3 -- cuántas de la misma especie caben por colonia. Las bots s
 -- sacrificio de la Cephalotes: se queda tapando el túnel de la araña de su nido
 Config.SACRIFICIO = { tarda = 2.5, vida = 170, regreso = 0.5, cerca = 26 }
 
+-- el ADN como se lee en pantalla: de .25 en .25 y hacia abajo, para que nunca parezca que ya te alcanza
+function Config.adnTexto(adn)
+	local n = math.floor(adn * 4) / 4
+	return if n % 1 == 0 then tostring(math.floor(n)) else ("%.2f"):format(n)
+end
 -- ADN que cuesta llegar a una forma desde obrera
 function Config.precio(forma)
 	local n = 0
