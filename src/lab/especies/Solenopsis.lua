@@ -128,8 +128,7 @@ return {
 		local sigue = m.presa == v and os.clock() < (m.hasta or 0)
 		local van = if sigue then m.cadena + 1 else 1
 		if A.danar(u, v, DANO[van][n], "PIQUETE " .. van, { empuje = 0 }) <= 0 then return end -- se lo taparon
-		m.presa, m.hasta, m.pego = v, os.clock() + VENTANA, true
-		A.sonido("espada", u, FILO[van])
+		m.presa, m.hasta = v, os.clock() + VENTANA
 		A.sonido("golpe", v, 0.7 + 0.1 * van)
 		contar(A, u, van)
 		if A.viva(v) then
@@ -147,9 +146,8 @@ return {
 			usar = function(A, u)
 				u.proxima = 0
 				A.pose(u, "picar")
-				u.mem.pego = false
+				A.sonido("espada", u, FILO[math.min((u.mem.cadena or 0) + 1, 3)]) -- desde que saca el aguijón, pegue o no
 				A.picar(u)
-				if A.viva(u) and not u.mem.pego then A.sonido("tajo", u) end -- al aire: solo el silbido
 			end },
 	},
 }

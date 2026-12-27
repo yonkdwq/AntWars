@@ -18,8 +18,7 @@ local efectos = {
 	muerte = { ids = { 9113660777 }, volumen = 1.6, tono = 0.85 }, -- crujido de caparazón
 	caida = { archivo = "action_jump_land.mp3", volumen = 0.7, tono = 0.7 }, -- el cuerpo toca el piso después del saltito
 	aguijon = { ids = PINZAS, volumen = 0.5, tono = 1.7 }, -- piquete: más agudo que la mordida
-	espada = { ids = { 9119743392 }, volumen = 0.6, tono = 1 }, -- piquete de la hormiga de fuego
-	tajo = { ids = { 9126013292 }, volumen = 0.35, tono = 1.2 }, -- el mismo, cuando falla
+	espada = { ids = { 9119743392 }, volumen = 0.9, tono = 1 }, -- piquete de la hormiga de fuego, desde que saca el aguijón
 	siseo = { ids = { 9120049675, 9120049821 }, volumen = 0.8, tono = 1.35 }, -- araña
 	alas = { ids = { 9113974245 }, volumen = 2.5, tono = 0.9 }, -- escarabajos; la grabación viene muy bajita
 	adn = { ids = { 9119668978 }, volumen = 0.22, tono = 1.5 },
