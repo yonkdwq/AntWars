@@ -120,7 +120,7 @@ return function(Config, P)
 	local AGUA = { { u = -5.1, v = 0, ru = 1.6, rv = 3.7, nivel = -36.7 / 6, cueva = true }, { u = 5.1, v = 0, ru = 1.6, rv = 3.7, nivel = -36.7 / 6, cueva = true } } -- la de la cueva: solo frena, su agua la dibuja Cuevas.lua
 	for n, c in CHARCOS do
 		for s = 1, if n == 1 then 1 else -1, -2 do
-			table.insert(AGUA, { u = c[1] * s, v = c[2] * s, ru = c[3], rv = c[4], nivel = NIVEL, hojas = false, antes = true, tono = { rgb(0x3E7468), rgb(0x64937C) }, espuma = rgb(0xA6BC9C) })
+			table.insert(AGUA, { u = c[1] * s, v = c[2] * s, ru = c[3], rv = c[4], nivel = NIVEL, hojas = false, antes = true, reflejos = false, espumaLigera = true, transparencia = 0.7, brillo = 0.02, tono = { rgb(0x28695F), rgb(0x4B8271) }, espuma = rgb(0x729882) })
 		end
 	end
 	local tipos = table.clone(Config.TIPOS)
@@ -188,7 +188,7 @@ return function(Config, P)
 			{ "TroncoMusgo", 9.4, 16.6, 45, 1, 1 }, -- medio túnel del camino de afuera
 			{ "RocaMusgo", -8, 5, 20, 1, 1 }, { "RocaMusgo", 18.6, 11.6, 70, 1.1, 2 }, { "RocaMusgo", -18.4, 18.2, 130, 1.2, 3 },
 			{ "RaizLodo", -1.8, 9.6, 150, 1, 1 },
-			{ "HuevosRana", -7, 11.6, 0, 1, 1, y = flota },
+			{ "HuevosRana", -11.7, 12, 0, 1, 1, y = flota },
 			{ "RayoDeSol", 7, -14, 0, 1, 1 }, { "RayoDeSol", -7, 14, 0, 1, 1 },
 		},
 	}

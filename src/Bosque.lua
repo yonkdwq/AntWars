@@ -206,11 +206,11 @@ P.Costillas = { radio = 28, alto = 20, uso = "medio túnel de huesos: se ve entr
 		local z = -24 + n * 9.6
 		local ancho = 15 - math.abs(n - 2.5) * 0.8
 		local h = 18.6 - math.abs(n - 2.5) * 0.55
-		pon(V(4.6, 4.1, 3.8), C(0, 19.65, z), HUESO, S)
-		pon(V(ancho * 2 - 8, 2.8, 3.1), C(0, h, z), HUESO, S)
+		pon(V(4.6, 4.1, 3.8), C(0, 19.65, z), hex(0xC39E70), S)
+		pon(V(ancho * 2 - 8, 2.8, 3.1), C(0, h, z), if n == 0 or n == 5 then HUESO2 else hex(0xDBBF91), S)
 		for s = -1, 1, 2 do
 			pon(V(5.7, 3.8, 3), C(s * (ancho - 3.1), h - 2.7, z), HUESO, S)
-			pon(V(3, 6.9, 2.7), C(s * ancho, h - 6.7, z + 1.2), HUESO, S) -- 1.2 corridas: en z tapaban a la Supermajor en dos rutas de Desierto
+			pon(V(3, 6.9, 2.7), C(s * ancho, h - 6.7, z + 1.2), HUESO2, S) -- 1.2 corridas: en z tapaban a la Supermajor en dos rutas de Desierto
 			if n ~= 4 or s == 1 then
 				local alto = h - 8.8
 				pon(V(2.2, alto + 1, 2.3), C(s * (ancho - 0.75), (alto - 1) / 2, z + 1.2), HUESO2, S)
@@ -647,12 +647,12 @@ P.RamaPuerta = { radio = 20, alto = 25, uso = "puerta calada del camino lateral;
 	local p = { V(-17, -0.6, 0), V(-17.4, 8, 0), V(-15.4, 15.8, 0), V(-7, 19.8, -0.6), V(3, 20.6, 0), V(11, 18.8, 0), V(16.4, 13.6, 0), V(17.8, 6, 0), V(17.4, -0.6, 0) }
 	for n = 1, #p - 1 do
 		local g = 3.15 - n * 0.19
-		viga(pon, p[n], p[n + 1], g, g, if n % 2 == 0 then RAIZ else RAIZ2, if n < 3 or n > 6 then S else nil)
+		viga(pon, p[n], p[n + 1], g, g, if n == 4 then hex(0xA77545) elseif n <= 3 or n == 8 then RAIZ else RAIZ2, if n < 3 or n > 6 then S else nil)
 	end
 	pon(V(4.4, 1.6, 4), C(-17, 0.5, 0), RAIZ, S)
-	viga(pon, V(-7, 19.8, -0.6), V(-10.6, 23, -1.5), 0.9, 0.9, RAIZ2, N)
+	viga(pon, V(-7, 19.8, -0.6), V(-12, 25, -1.5), 1.2, 1.2, RAIZ2, N)
 	viga(pon, V(5, 20.4, 0), V(9, 23, 0.8), 0.8, 0.8, RAIZ2, N)
-	for n, d in { { -11.8, 23, -1.5, 0.5 }, { 10.6, 22.8, 0.8, -0.4 }, { 17.6, 14.4, 0.6, -0.9 } } do -- hojas dobladas por la nervadura
+	for n, d in { { -13, 25, -1.5, -0.45 }, { 10.6, 22.8, 0.8, -0.4 }, { 17.6, 14.4, 0.6, -0.9 } } do -- hojas dobladas por la nervadura
 		local m = C(d[1], d[2], d[3]) * A(0, 0, d[4]) * A(-0.9, 0, 0)
 		pon(V(5.1, 0.7, 3.2), m, VERDES[3], N)
 	end
@@ -695,7 +695,7 @@ end
 P.Tocon = { radio = 68, alto = 11, uso = "centro del claro: dos miradores bajos con un paso en medio", dibujar = function(poner, r)
 	local function pon(tam, marco, color, op) poner(tam, marco + V(0, -1.6, 0), color, op) end -- hundido: así las raíces salen de la tierra
 	local CLARA, MEDIA, ANILLO = hex(0xE0BF8A), hex(0xCFA870), hex(0x946537)
-	local VETA = { hex(0xB88B58), hex(0xC79C66), hex(0xA87A4A) } -- la madera rota por dentro
+	local VETA = { hex(0x976036), hex(0xC49258), hex(0x805031) } -- la madera rota por dentro
 	-- medio ancho de un ocho lados de "a" (medio diámetro) a la altura z
 	local function octagono(a, z)
 		z = math.abs(z)
@@ -1104,10 +1104,10 @@ P.Termitero = { radio = 62, alto = 172, uso = "SOLO orilla: termitero enorme; su
 	for _, x in { -20, 0, 20 } do -- cada boca: arco de barro y lo negro de adentro
 		pon(V(13.6, 7, 13), C(x, 18.4, -33), if x == 0 then BARRO3 else BARRO2, S)
 		for s = -1, 1, 2 do
-			pon(V(3, 5, 14), C(x + s * 5, 14, -33.6) * A(0, 0, s * 0.75), BARRO4)
-			pon(V(1.8, 13, 2), C(x + s * 6.2, 6, -40.2) * A(0, 0, -s * 0.1), BARRO3) -- el reborde
+			pon(V(3.6, 6.1, 14), C(x + s * 5.6, 14.6 + s * x / 32, -34.2) * A(0, 0, s * 0.61), BARRO)
+			pon(V(3.7, 11 + s * x / 10, 4.3), C(x + s * 7.7, 4.8, -40.2) * A(0, 0, -s * 0.23), BARRO4) -- el reborde
 		end
-		pon(V(10.6, 2, 2.4), C(x, 15.2, -40.4), BARRO3)
+		pon(V(6.4, 4.2, 3.7), C(x - x / 12, 16.6, -40.4) * A(0, 0, x / 115), BARRO2)
 		pon(V(12, 15, 0.6), C(x, 7, -36.6), BOCA, N) -- se atraviesa: las termitas nacen atrás de lo negro y se asoman
 		pon(V(11, 0.4, 5), C(x, 0.25, -38.8), BOCA2, N)
 	end
@@ -1331,17 +1331,17 @@ P.PuenteTroncos = { radio = 54, alto = 20, uso = "puente de tres troncos caídos
 		pon(V(9.6, d * 0.65, largo - 0.5), b, veta, N)
 		for k = 0, 4 do
 			local lado = if k % 2 == 0 then 1 else -1
-			local musgo = (n + k) % 4 == 0
-			pon(V(if musgo then 2.7 else 0.66, 0.24, r:NextNumber(6, 14)),
-				b * C(lado * 1.7, d / 2, -33 + k * 16 + n * 2), if musgo then MUSGO else veta, N)
+			local musgo = (n == -1 and k ~= 2) or (n == 0 and k == 1)
+			pon(V(if musgo then 3.8 else 0.94, 0.24, r:NextNumber(6, 14)),
+				b * C(lado * 1.24, d / 2, -32 + k * 16 + n * 2), if musgo then MUSGO else veta, N)
 		end
 		for s = -1, 1, 2 do
 			local pie = C(n * 9, 0.2, s * 47) * A(s * 0.33, 0, 0)
 			local l = 17 + (n + s) % 2 * 2
 			pon(V(9, d * 0.9, l), pie, piel, S)
-			pon(V(5.6, 3.8, 0.5), pie * C(0, 0, s * l / 2), clara, N)
-			pon(V(3, 1.9, 0.6), pie * C(0, 0, s * l / 2), astilla, N)
-			pon(V(1.6, 0.25, 6 + n), pie * C(0.8, d * 0.45, -s), if s == n then MUSGO2 else clara, N)
+			pon(V(3.6, 1.3, 12 + s * n), pie * C(-3.3, d * 0.45 - 0.57, s * 1.4) * A(0, 0.055 * s, 0.22), if n == -1 then MUSGO else veta, N)
+			pon(V(2.6, 1.15, 9 + n), pie * C(3.78, d * 0.45 - 0.45, -s * 2.2) * A(0, -0.08 * s, -0.28), if n == 1 then CORTEZA else CORTEZA2, N)
+			pon(V(0.84, 0.21, 8 + n * 3), pie * C(0.6, d * 0.45, -s) * A(0, 0.12 * s, 0), if n == -1 then MUSGO2 else clara, N)
 		end
 	end
 	for s = -1, 1, 2 do

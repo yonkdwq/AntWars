@@ -7,7 +7,7 @@ return function(Config, P)
 	local C, R2 = (ANCHO - 1) / 2, math.sqrt(2)
 	local function rgb(n) return Color3.fromRGB(n // 65536, n // 256 % 256, n % 256) end
 	-- paja clara donde se pelea, para que las hormigas se distingan; tierra rojiza junto al termitero
-	local PAJA, CLARA, VERDE, PISADA = rgb(0xBCA665), rgb(0xCDB97B), rgb(0xA0994F), rgb(0xBE9A6C)
+	local PAJA, CLARA, VERDE, PISADA = rgb(0xAD994F), rgb(0xCEB46B), rgb(0x878A48), rgb(0xB58156)
 	local BARRO, BARRO2 = rgb(0xA97C60), rgb(0xB58E6C)
 	local function suave(x, a, b)
 		local t = math.clamp((x - a) / (b - a), 0, 1)

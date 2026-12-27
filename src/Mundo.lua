@@ -451,7 +451,7 @@ local mat, rgb = Enum.Material, Color3.fromRGB
 local biomas = {
 	clasico = { rgb(99, 152, 67), rgb(159, 114, 75) },
 	Picnic = { rgb(122, 176, 76), rgb(171, 127, 86) },
-	Tocon = { rgb(118, 168, 74), rgb(178, 134, 90) },
+	Tocon = { rgb(99, 139, 65), rgb(162, 117, 76) },
 	RioSeco = { rgb(138, 146, 75), rgb(158, 118, 81) },
 	Pantano = { rgb(112, 132, 72), rgb(139, 122, 92) },
 	Sabana = { rgb(190, 168, 102), rgb(176, 138, 100) },
@@ -467,12 +467,13 @@ local function acabado(tipo, col, base)
 		return mat.Sand, col:Lerp(rgb(212, 143, 70), 0.22)
 	end
 	if typeof(tipo) == "Color3" then
+		if Config.MAPA == "Tocon" or Config.MAPA == "Sabana" then return mat.Concrete, col end
 		if Config.MAPA == "Picnic" then
 			-- El tejido de Fabric oscurece el mantel y oculta los cuadros.
 			return mat.SmoothPlastic, Color3.new(col.R, col.G * 0.88 + col.G ^ 4 * 0.12, col.B * 0.94)
 		end
 		if Config.MAPA == "RioSeco" then
-			if tipo == grava then return mat.Slate, rgb(133, 127, 115) end
+			if tipo == grava then return mat.Slate, rgb(156, 135, 107) end
 			if tipo == orilla then return mat.Concrete, rgb(129, 96, 72) end
 		end
 		return base, col
@@ -1314,19 +1315,19 @@ local function charco(padre, a)
 	for n = 0, 11 do
 		local f = (n + 0.5) / 6 - 1
 		local largo = 2 * a.ru * 1.08 * math.sqrt(1 - f ^ 2)
-		parte(padre, { Name = "Agua", Size = Vector3.new(a.rv * 1.08 / 6 * B, 0.4, largo * B), CFrame = en(a.u, a.v + a.rv * 1.08 * f), Color = (if a.tono then a.tono[1] else Color3.fromRGB(58, 116, 122)):Lerp(if a.tono then a.tono[2] else Color3.fromRGB(78, 138, 136), math.abs(f)), Transparency = 0.22, Reflectance = 0.12, CastShadow = false })
+		parte(padre, { Name = "Agua", Size = Vector3.new(a.rv * 1.08 / 6 * B, 0.4, largo * B), CFrame = en(a.u, a.v + a.rv * 1.08 * f), Color = (if a.tono then a.tono[1] else Color3.fromRGB(58, 116, 122)):Lerp(if a.tono then a.tono[2] else Color3.fromRGB(78, 138, 136), math.abs(f)), Transparency = a.transparencia or 0.22, Reflectance = a.brillo or 0.12, CastShadow = false })
 	end
 	for n = 1, if a.reflejos == false then 0 else 34 do -- reflejos alargados
 		local g, r = azar:NextNumber(0, 2 * math.pi), math.sqrt(azar:NextNumber()) * 0.86
 		parte(padre, { Name = "Reflejo", Size = Vector3.new(azar:NextNumber(0.5, 1.3), 0.12, azar:NextNumber(3, 11)), CFrame = en(a.u + math.cos(g) * a.ru * r, a.v + math.sin(g) * a.rv * r, 0.18 + n % 5 * 0.02), Color = Color3.fromRGB(168, 208, 198), Transparency = 0.55, CastShadow = false })
 	end
-	for n = 0, 71 do -- espuma: sale del centro y se detiene donde el piso asoma
+	for n = 0, 71, (if a.espumaLigera then 3 else 1) do -- espuma: sale del centro y se detiene donde el piso asoma
 		local g = n / 72 * 2 * math.pi
 		for r = 0.6, 1.15, 0.02 do
 			local u, v = a.u + math.cos(g) * a.ru * r, a.v + math.sin(g) * a.rv * r
 			if uvPiso(u, v).Y > y - 0.3 then
 				if uvPiso(u, v).Y < y + 8 then
-					parte(padre, { Name = "Espuma", Size = Vector3.new(azar:NextNumber(2, 3.4), 0.2, azar:NextNumber(3, 5.5)), CFrame = en(u, v, 0.24 + n % 3 * 0.03), Color = a.espuma or Color3.fromRGB(206, 226, 212), Transparency = 0.35, CastShadow = false })
+					parte(padre, { Name = "Espuma", Size = Vector3.new(azar:NextNumber(2, 3.4), 0.2, azar:NextNumber(3, 5.5)), CFrame = en(u, v, 0.24 + n % 3 * 0.03), Color = a.espuma or Color3.fromRGB(206, 226, 212), Transparency = if a.espumaLigera then 0.76 else 0.35, CastShadow = false })
 				end
 				break
 			end

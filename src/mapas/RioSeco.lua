@@ -127,7 +127,7 @@ return function(Config, P)
 		if l > 0.93 then
 			-- por donde corrió lo último: un hilo de grava
 			local hilo = d - 1.2 * math.sin(v * 0.45) * math.sign(v)
-			if math.abs(hilo) < 0.9 + n * 0.5 then return GRAVA end
+			if math.abs(hilo) < 0.85 + n * 0.83 then return GRAVA end
 			return if n > 0.1 then ARENA else BARRO
 		elseif l > 0.62 then return ARENA
 		elseif l > 0.3 then return COSTRA
