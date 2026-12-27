@@ -9,12 +9,28 @@ local rgb = Color3.fromRGB
 local climas = {
 	Desierto = { rgb(222,190,153), rgb(79,77,105), 1.12 },
 	RioSeco = { rgb(193,176,153), rgb(72,83,107), 1.18 },
-	Pantano = { rgb(142,146,104), rgb(52,64,54), 1.18 }, -- verde café sucio
+	Pantano = { rgb(122,164,146), rgb(48,82,85), 1.18 },
 	Sabana = { rgb(220,199,156), rgb(76,74,108), 1.2 },
 	Picnic = { rgb(199,220,214), rgb(69,87,110), 1.25 },
-	Tocon = { rgb(201,203,176), rgb(66,84,104), 1.25 },
+	Tocon = { rgb(138,167,147), rgb(60,83,125), 1.25 },
 }
 local clima = climas[Config.MAPA] or { rgb(175,185,186), rgb(65,78,99), 1.14 }
+-- El perfil solo afecta la superficie. Ajustar la cantidad sin tocar el movimiento.
+local perfiles = {
+	Pantano = {
+		dia = rgb(233,253,248), tarde = rgb(248,247,225), noche = rgb(211,249,247),
+		bruma = rgb(143,158,126), sombra = rgb(105,130,116), cielo = rgb(145,141,118),
+		luz = rgb(207,246,207), polvo = rgb(184,214,140), haz = 14, campo = 3,
+	},
+	Tocon = {
+		dia = rgb(248,255,244), tarde = rgb(255,244,229), noche = rgb(201,225,255),
+		bruma = rgb(188,166,137), sombra = rgb(99,119,124), cielo = rgb(133,136,130),
+		luz = rgb(255,214,135), polvo = rgb(238,193,119), haz = 20, campo = 4,
+	},
+}
+local perfil = perfiles[Config.MAPA]
+local cantidadSol = if perfil then perfil.haz else 24
+local cantidadCampo = if perfil then perfil.campo else 5
 local alcance = Config.ANCHO * Config.BLOQUE * clima[3]
 local a = Config.ARANAS[1]
 local centro = Config.punto(1, a[1], a[2], a[3])
@@ -32,7 +48,7 @@ local function momento()
 	local hora = D.hora + (T.hora - D.hora) * tarde + (C.ocaso - T.hora) * math.clamp((s - C.anochece[1]) / (mete - C.anochece[1]), 0, 1)
 	return tarde, pasar(s, C.anochece[1], C.anochece[2]), hora + (N.hora - C.ocaso) * pasar(s, mete, mete + C.luna)
 end
-local nieblaTarde = clima[1]:Lerp(T.niebla, T.cuanto)
+local nieblaTarde = if perfil then perfil.bruma else clima[1]:Lerp(T.niebla, T.cuanto)
 
 -- El cielo del atardecer: doce tableros en rueda, lejos, que siguen a la cámara. Solo existen en este cliente.
 -- Son SurfaceGui porque la niebla borra los Beam y las piezas a esa distancia. RADIO 640: más lejos no se dibujan con gráficos bajos
@@ -105,12 +121,13 @@ local function sembrar(e)
 	local grupo = {}
 	motas[caja] = grupo
 	local azar = Random.new(math.floor(caja.Position.X*123 + caja.Position.Z))
-	for i = 1, if sol then 24 else 5 do
+	for i = 1, if sol then cantidadSol else cantidadCampo do
 		local p = Instance.new("Part")
 		p.Name, p.Anchored, p.CastShadow = "Mota", true, false
 		p.CanTouch, p.CanCollide, p.CanQuery = false, false, false
 		p.Material = if sol then Enum.Material.Neon else Enum.Material.SmoothPlastic
 		p.Color = if sol then rgb(255,227,160) else rgb(237,207,150)
+		if perfil then p.Color = if sol then perfil.luz else perfil.polvo end
 		p.Size = Vector3.one * azar:NextNumber(0.13, if sol then 0.37 else 0.29)
 		p.Transparency, p.Parent = 1, caja
 		grupo[i] = {p=p, sol=sol, fase=azar:NextNumber(), ritmo=azar:NextNumber(0.09,0.17),
@@ -173,6 +190,7 @@ local function ver(l)
     if l:IsA('ParticleEmitter') and l.Parent then sembrar(l) end
 	suavizar(l)
 	if l:IsA("Beam") and l.Parent and l.Parent.Name == "RayoDeSol" then
+		if perfil then l.Color = ColorSequence.new(perfil.luz) end
 		local ancho = l.Width1
 		-- Franjas de luz separadas por huecos de la copa.
 		local lado = if ancho > 24 then -1 else 1
@@ -251,9 +269,9 @@ while true do
 	local radio = Vector3.new(ojo.X - centro.X, 0, ojo.Z - centro.Z).Magnitude
 	local cueva = 1 - pasar(radio, 44, 84)
 	local interior = rgb(112, 105, 102):Lerp(rgb(83, 85, 99), cueva)
-	local sombra = tono(D.sombra, T.sombra, N.sombra):Lerp(rgb(114, 125, 145), 0.45)
+	local sombra = tono(D.sombra, if perfil then perfil.sombra else T.sombra, N.sombra):Lerp(rgb(114, 125, 145), 0.45)
 	L.Ambient = interior:Lerp(sombra, sale)
-	L.OutdoorAmbient = interior:Lerp(tono(D.afuera, T.afuera, N.afuera), sale)
+	L.OutdoorAmbient = interior:Lerp(tono(D.afuera, if perfil then perfil.cielo else T.afuera, N.afuera), sale)
 	L.Brightness = (0.85 - 0.1 * cueva) * (1 - sale) + entre("sol") * 0.91 * sale
 	L.FogColor = rgb(99, 82, 75):Lerp(rgb(73, 76, 95), cueva):Lerp(tono(clima[1], nieblaTarde, clima[2]), sale)
 	L.FogStart = 98 - 38 * sale
@@ -283,7 +301,8 @@ while true do
 	tinte.Saturation = C.color * sale * 0.46 - (1 - sale) * (0.04 + 0.1 * cueva)
 	tinte.Contrast = C.contraste * sale * (0.78 - 0.72 * n)
 	tinte.Brightness = 0.025 * n * sale - 0.018 * cueva * (1 - sale)
-	tinte.TintColor = rgb(247, 248, 255):Lerp(rgb(213, 226, 255), cueva):Lerp(tono(D.tinte, T.tinte, N.tinte), sale)
+	local exterior = if perfil then tono(perfil.dia, perfil.tarde, perfil.noche) else tono(D.tinte, T.tinte, N.tinte)
+	tinte.TintColor = rgb(247, 248, 255):Lerp(rgb(213, 226, 255), cueva):Lerp(exterior, sale)
 	-- cada cuadro solo al cruzar la boca; lo demás cambia tan lento que basta con diez veces por segundo
 	dt = task.wait(if velo > 0 or sale ~= fuera or (y > C.hondo - 2 and y < C.alto + 2) then 0 else 0.1)
 end
