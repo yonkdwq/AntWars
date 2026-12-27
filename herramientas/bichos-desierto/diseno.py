@@ -1,10 +1,10 @@
-"""Bichos del Desierto (Pinacate y Cochinilla) y del Picnic (Mosca y LarvaMosca), hechos con cajas.
+"""Bichos del Desierto (Pinacate y Cochinilla), del Picnic (Mosca y LarvaMosca) y del Pantano (Zancudo y LarvaZancudo), hechos con cajas.
 
   python diseno.py                               escribe modelos/*.rbxmx; luego corre herramientas/GenerarMoldes.ps1
-  blender -b -P diseno.py -- <carpeta> [picnic]  dibuja las muestras
+  blender -b -P diseno.py -- <carpeta> [picnic | pantano]  dibuja las muestras
 
 Y hacia arriba, el frente es -Z y el piso está en y = 0. La primera pieza de cada grupo es su base.
-Choca la caja que encierra a los grupos Torax, Gaster y Cabeza: debe quedar como la del Escarabajo (o la del Pulgon; a la Cochinilla y a la LarvaMosca, que son bajitas, Cuerpos.lua les sube la caja). Lo que va en "Adorno" no cuenta.
+Choca la caja que encierra a los grupos Torax, Gaster y Cabeza: debe quedar como la del Escarabajo (o la del Pulgon; a la Cochinilla y a las larvas, que son bajitas, Cuerpos.lua les sube la caja). Lo que va en "Adorno" no cuenta.
 """
 import math, pathlib, sys
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
@@ -152,7 +152,49 @@ def larva():
         b.par(f"PataI{i}", "Pata", (0.42, 0.28, 0.4), (0.6, 0.14, zz), PANZA)
     return b
 
-BICHOS = {"Pinacate": pinacate(), "Cochinilla": cochinilla(), "Mosca": mosca(), "LarvaMosca": larva()}
+def zancudo():
+    """según fotos de Wikimedia Commons ("Mosquito Tasmania crop" y "Aedes aegypti CDC-Gathany"): jorobado, cabeza chica y baja, trompa larga, panza roja,
+    rodillas más altas que el cuerpo y puntas de las patas claras. Gordito y de alas grandes para que se vea en el lodo. El acorazado es este mismo, más grande"""
+    b = Bicho()
+    OSC, PARDO, CLARO, ROJO, ROJO2, ALA, z = "3D2B1C", "6B4E36", "D8C49A", "B8322A", "8E2A20", "DADCCB", (0, 0, 0)
+    b.caja("Torax", "Torax", (2.3, 2.2, 2.2), (0, 3.3, -1.1), PARDO)
+    b.caja("Torax", "Torax", (2.9, 1.5, 1.5), (0, 3.3, -1.1), PARDO)
+    b.caja("Torax", "Joroba", (1.6, 0.4, 1.5), (0, 4.5, -1.1), OSC)
+    b.par("Adorno", "Raya", (0.22, 0.1, 1.5), (0.4, 4.73, -1.1), CLARO)
+    f = ((0, 2.95, 1.45), (0.1, 0, 0))
+    for w, h, l, zz, c in ((2.6, 1.7, 1.0, -0.8, ROJO2), (3.5, 2.0, 1.4, 0.3, ROJO), (2.5, 1.5, 0.8, 1.3, ROJO2)):
+        b.caja("Gaster", "Panza", (w, h, l), (0, 0, zz), c, z, f)
+    b.caja("Gaster", "Punta", (1.3, 0.9, 0.5), (0, 0, 1.85), OSC, z, f)
+    b.caja("Cabeza", "Cabeza", (1.3, 1.2, 1.0), (0, 2.55, -2.65), PARDO)
+    b.par("OjoI", "Ojo", (0.5, 0.85, 0.75), (0.62, 2.7, -2.85), "1C120D")
+    b.par("OjoI", "Brillo", (0.2, 0.2, 0.1), (0.68, 2.92, -3.24), "FFF1DC")
+    b.linea("AntenaI", "Antena", (0.25, 3.05, -3.0), (1.0, 3.5, -4.2), 0.15, OSC)
+    b.linea("MandibulaI", "Trompa", (0.08, 2.3, -3.0), (0.08, 0.9, -4.7), 0.17, OSC)
+    for k in (-1, 1):
+        a = ((0.5 * k, 4.4, -0.5), (0.03, 0.48 * k, -0.1 * k))
+        b.caja("Adorno", "Ala", (1.35, 0.1, 3.5), (0.45 * k, 0, 1.9), ALA, z, a)
+        b.caja("Adorno", "Ala", (0.9, 0.1, 0.8), (0.55 * k, 0, 4.0), ALA, z, a)
+        b.caja("Adorno", "Vena", (0.16, 0.16, 3.7), (1.1 * k, 0, 2.4), OSC, z, a)
+    for i, q in ((1, ((0.9, 2.7, -1.6), (2.5, 4.3, -2.7), (3.3, 1.5, -3.6), (3.9, 0.12, -4.2))), (2, ((1.1, 2.7, -1.0), (2.9, 4.5, -0.9), (3.8, 1.5, -0.7), (4.5, 0.12, -0.5))), (3, ((0.9, 2.7, -0.4), (3.3, 4.7, 0.9), (4.0, 1.5, 2.6), (4.5, 0.12, 3.8)))):
+        for n, x, y, w, c in (("Femur", 0, 1, 0.3, OSC), ("Tibia", 1, 2, 0.26, OSC), ("Tarso", 2, 3, 0.24, CLARO)): b.linea(f"PataI{i}", n, q[x], q[y], w, c)
+    return b
+
+def larvazancudo():
+    'el maromero, según "Culex sp larvae" y el esquema de "Culex restuans" (Wikimedia Commons): dorado, cabeza y pecho anchos, cola delgada de anillos y el sifón parado'
+    b = Bicho()
+    ORO, ORO2, MIEL, CAFE = "E2B04A", "F0C96C", "C98F38", "8A5A2A"
+    b.caja("Torax", "Torax", (1.7, 1.15, 0.9), (0, 0.76, -0.4), ORO)
+    b.caja("Cabeza", "Cabeza", (1.2, 0.9, 0.7), (0, 0.72, -1.2), ORO2)
+    b.par("OjoI", "Ojo", (0.2, 0.24, 0.1), (0.34, 0.82, -1.58), "0E0B0A")
+    b.caja("Adorno", "Bigote", (0.7, 0.2, 0.25), (0, 0.42, -1.62), CAFE)
+    for zz, w, h, y, c in ((0.28, 1.2, 0.85, 0.68, ORO2), (0.76, 1.05, 0.76, 0.7, ORO), (1.22, 0.9, 0.68, 0.76, ORO2), (1.65, 0.75, 0.6, 0.86, ORO)):
+        b.caja("Gaster", "Anillo", (w, h, 0.5), (0, y, zz), c)
+    b.caja("Adorno", "Sifon", (0.36, 0.36, 1.5), (0, 1.5, 2.1), CAFE, (-0.95, 0, 0))
+    for i, x, zz, d in ((1, 0.8, -0.5, -0.25), (2, 0.55, 0.4, 0.1), (3, 0.42, 1.2, 0.3)):   # pelitos de los lados
+        b.linea(f"PataI{i}", "Pelo", (x, 0.62, zz), (x + 0.6, 0.1, zz + d), 0.13, MIEL)
+    return b
+
+BICHOS = {"Pinacate": pinacate(), "Cochinilla": cochinilla(), "Mosca": mosca(), "LarvaMosca": larva(), "Zancudo": zancudo(), "LarvaZancudo": larvazancudo()}
 
 def casco(piezas):
     a, z = [1e9] * 3, [-1e9] * 3
@@ -197,7 +239,7 @@ def dibujar(salida):
         M = Matrix([[*m[0], p[0]], [*m[1], p[1]], [*m[2], p[2]], [0, 0, 0, 1]])
         o.matrix_world = Matrix.Translation((dx, 0, 0)) @ Matrix.Rotation(math.pi / 2, 4, "X") @ Matrix.Scale(k, 4) @ M
     # en la muestra: el normal, el chico y el acorazado (con "picnic" al final, los del Picnic)
-    n, c = ("Mosca", "LarvaMosca") if "picnic" in sys.argv else ("Pinacate", "Cochinilla")
+    n, c = ("Mosca", "LarvaMosca") if "picnic" in sys.argv else ("Zancudo", "LarvaZancudo") if "pantano" in sys.argv else ("Pinacate", "Cochinilla")
     for b, dx, k in ((BICHOS[n], 0, 1), (BICHOS[c], -7, 1), (BICHOS[n], 11, 2.1 / 1.7)):
         for g, n, t, p, m, c in b.p: caja(t, p, m, c, dx, k)
     caja((60, 0.2, 60), (0, -0.1, 0), rot(), "D9B074", 0, 1)

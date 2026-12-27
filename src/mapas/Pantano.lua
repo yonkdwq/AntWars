@@ -127,12 +127,18 @@ return function(Config, P)
 	tipos[2] = { nombre = "Tierra", dureza = 4, color = rgb(0x6E5C48) }
 	tipos[3] = { nombre = "Tierra profunda", dureza = 4, color = rgb(0x564C40) }
 	tipos[7] = { nombre = "Camino", dureza = 4, color = PISADO }
+	-- los mismos bichos de siempre con otra figura y otro nombre: vida, daño, ADN y paso no cambian (Config.BICHOS)
+	for clase, d in { pulgon = { "larva", "LarvaZancudo", 0xE2B04A }, escarabajo = { "zancudo", "Zancudo", 0x6B4E36 }, acorazado = { "zancudo grande", "Zancudo", 0x6B4E36 } } do
+		local b = Config.BICHOS[clase]
+		b.nombre, b.molde, b.tinte, b.color = d[1], d[2], nil, rgb(d[3])
+	end
 	-- de día, luz verdosa entre los árboles; de noche, azul profundo
 	local D, N = Config.CIELO.deDia, Config.CIELO.deNoche
 	D.lejos, D.aire, D.fondo, D.tinte = rgb(0x8E9268), rgb(0xBFC08E), rgb(0x7C8058), rgb(0xF6F8DC)
 	N.aire, N.fondo = rgb(0x4A5A4C), rgb(0x34443A)
 	local flota = NIVEL * Config.BLOQUE + 0.1
 	return {
+		PRESAS = "larvas y zancudos", -- como los llama la ayuda
 		ANCHO = ANCHO, NIDO = { 0, 0 },
 		LOMA = { rgb(0x5F5441), rgb(0x968666) }, -- la tierra de los hormigueros por fuera, de húmeda a seca
 		TIPOS = tipos, tonoSuelo = tonoSuelo, altura = altura, orilla = orilla, AGUA = AGUA, macizos = macizos, FONDO = false,
