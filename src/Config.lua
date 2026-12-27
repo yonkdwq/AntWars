@@ -217,7 +217,7 @@ Config.JUGABLES = {
 	{ id = "Cephalotes", corto = "Tortuga", hace = "Tapa el paso con la cabeza. La Supermajor puede sacrificarse y cerrar el túnel de la araña." },
 	{ id = "Odontomachus", corto = "Trampa", de = "de quijada trampa", hace = "Brinca con las quijadas abiertas y las cierra en la primera que encuentre." },
 	{ id = "Myrmecocystus", corto = "Mielera", hace = "Escupe gotas de miel: curan a tus aliadas y embarran a las rivales." },
-	{ id = "Camponotus", corto = "Gigante", hace = "Muerde, carga a la enemiga y se la lleva a donde quiera." },
+	{ id = "Camponotus", corto = "Gigante", hace = "Se avienta, carga a la enemiga y la desgarra a mordidas mientras se la lleva." },
 	{ id = "Eciton", corto = "Legionaria", hace = "Marca a una enemiga con su olor: tu equipo corre más rápido hacia ella." },
 	{ id = "Formica", corto = "Ácida", hace = "Tira un chorro de ácido recto y de muy lejos. De cerca es débil." },
 	{ id = "Lasius", corto = "Pastora", hace = "Se escurre sin que la vean. Su pulgón da gotas que curan: cuídalo, se lo pueden matar." },

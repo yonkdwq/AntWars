@@ -454,11 +454,11 @@ P.Manzana = { radio = 18, alto = 42, uso = "SOLO orilla: manzana mordida; la mor
 			local borde = ({ 0, 0, 3, -3, -4, 2 })[k]
 			local fondo = -radio + mordida
 			bloque(-a, borde, -radio, fondo, piel)
-			pon(V(0.58, 4.76, mordida - 1), C(borde + 0.27, y, fondo - mordida / 2), hex(0xE6BA78), N)
+			pon(V(0.58, 4.5, mordida - 1), C(borde + 0.13, y, fondo - mordida / 2), hex(0xE6BA78), N)
 			bloque(a, radio, fondo + 3.9, a, piel)
 			bloque(borde, a, fondo - 0.65, fondo, if k == 4 or k == 5 then hex(0xF9DA98) else pulpa)
 			bloque(a, radio, fondo + 3.18, fondo + 3.9, pulpa)
-			pon(V(0.52, 4.78, 3.94), C(a - 0.24, y, fondo + 1.3), hex(0xF1C980), N)
+			pon(V(0.52, 4.5, 3.94), C(a - 0.1, y, fondo + 1.3), hex(0xF1C980), N)
 		end
 	end
 	for _, q in { { 3, 16, -0.31 }, { 6.5, 20.5, 0.4 } } do

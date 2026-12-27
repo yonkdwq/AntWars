@@ -2,6 +2,7 @@
 local DANO = { { 22, 30, 40 }, { 30, 42, 54 }, { 42, 58, 72 } } -- [piquete de la cadena][Soldado, Major, Supermajor]
 local ESPERA, VENTANA = 4, 6 -- segundos entre piquetes, y los que tienes para seguir la cadena
 local ARDOR, ARDE = 3, 2 -- vida por segundo y cuántos segundos
+local FILO = { 1, 1.16, 1.34 } -- tono de la espada en cada piquete: más aguda mientras más llevas
 local ROJO = Color3.fromRGB(255, 110, 60)
 
 local function contar(A, u, n)
@@ -127,7 +128,9 @@ return {
 		local sigue = m.presa == v and os.clock() < (m.hasta or 0)
 		local van = if sigue then m.cadena + 1 else 1
 		if A.danar(u, v, DANO[van][n], "PIQUETE " .. van, { empuje = 0 }) <= 0 then return end -- se lo taparon
-		m.presa, m.hasta = v, os.clock() + VENTANA
+		m.presa, m.hasta, m.pego = v, os.clock() + VENTANA, true
+		A.sonido("espada", u, FILO[van])
+		A.sonido("golpe", v, 0.7 + 0.1 * van)
 		contar(A, u, van)
 		if A.viva(v) then
 			A.estado(v, "ardor", ARDE, ARDOR, u)
@@ -144,8 +147,9 @@ return {
 			usar = function(A, u)
 				u.proxima = 0
 				A.pose(u, "picar")
+				u.mem.pego = false
 				A.picar(u)
-				if A.viva(u) then A.sonido("aguijon", u, 1) end
+				if A.viva(u) and not u.mem.pego then A.sonido("tajo", u) end -- al aire: solo el silbido
 			end },
 	},
 }

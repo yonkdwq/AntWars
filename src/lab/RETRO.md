@@ -274,6 +274,21 @@ Sin probar en Studio.
 ## Reina (26 dic)
 Pedido por yona: que su mordida le pegue a todas las de enfrente. No la quiso con empuje. Nuestro: 30 de daño (antes 17 y a una sola), cada 1.8 s. Mordidas para matar: Obrera 3, Soldado 4, Major 7, Supermajor 11 (con la vida base; cada especie la cambia).
 
+## Fuego, Explosiva, Camponotus y Lasius (26 dic)
+Pedido por yona: sonido tipo espada en el aguijón; opinar de la explosiva; Camponotus sin daño por cargar, que la mordida desgarre a la que trae, cargar 5 s y un saltito para agarrar; Lasius con la miel más fácil de tomar, que se note la casta en el pulgón, algo vistoso al escurrirse e invisible 1.3 s. No quiso que la gota vuele hacia ti. Los números de abajo son nuestros salvo los 5 s y 1.3 s; yona aprobó los de la explosiva y la mitad de daño.
+
+| | Antes | Ahora |
+|---|---|---|
+| Explosiva, daño pegada | 45 / 60 / 80 | 45 / 75 / 110 |
+| Camponotus, cargando | 2 / 3 / 4 por segundo | 0; cada mordida, la mitad de la normal |
+| Camponotus, carga | 3 s, 6 clics (cuentan 5 por segundo) | 5 s, 9 clics (cuentan 3 por segundo) |
+| Camponotus, saltito | no | 6 studs en 0.22 s |
+| Lasius, escurrirse | 0.9 / 1 / 1.1 s y 34 / 38 / 42 studs | 1.3 s y 46 / 50 / 54 studs |
+| Lasius, alcance de la gota | 5.5 | 10 |
+| Lasius, tamaño del pulgón | 1.12 / 1.24 / 1.36 | 1 / 1.4 / 1.8 |
+
+Ojo: en 3 s una Camponotus alcanza unas 5 mordidas a medias (Soldado, cerca de 45 de vida más los 14 de agarrar). Si se siente rota, bajar `DESGARRE` o `CLICS`.
+
 ## ADN (26 dic)
 Propuesto por nosotros y aprobado por yona:
 

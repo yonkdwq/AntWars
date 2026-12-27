@@ -290,13 +290,13 @@ function A.limpiar(u)
 	return n
 end
 
--- estado del que se puede zafar picando el botón de morder. Regresa false si no entró
-function A.atrapar(v, n, segs, clics, de)
+-- estado del que se puede zafar picando el botón de morder. ritmo: clics que cuentan por segundo, si no son los de siempre. Regresa false si no entró
+function A.atrapar(v, n, segs, clics, de, ritmo)
 	if not A.estado(v, n, segs, 1, de) then
 		if A.viva(v) and ahora() < (v.duroHasta or 0) then Fx:FireAllClients("texto", { pos = v.raiz.Position + Vector3.new(0, 3 * A.escala(v) + 1, 0), texto = "INMUNE", color = Color3.fromRGB(200, 215, 255) }) end
 		return false
 	end
-	v.zafe = { estado = n, lleva = 0, meta = clics }
+	v.zafe = { estado = n, lleva = 0, meta = clics, ritmo = ritmo }
 	if v.jugador then v.jugador:SetAttribute("LabZafar", "0|" .. clics) end
 	return true
 end
@@ -564,6 +564,7 @@ function liberar(v)
 	if not g then return end
 	v.agarre = nil
 	g.de.cargaA = nil
+	g.de.modelo:SetAttribute("Cargando", nil)
 	g.union:Destroy()
 	A.quitar(g.de, "pesada")
 	if v.raiz.Parent then
@@ -579,13 +580,14 @@ function liberar(v)
 end
 -- u levanta a v hasta "segs" segundos o hasta que se zafe con "clics". freno = fracción de velocidad que pierde u.
 -- Espera a que termine y regresa true; false si no la pudo agarrar
-function A.agarrar(u, v, segs, clics, freno)
-	if u.cargaA or u.agarre or v.cargaA or not A.atrapar(v, "agarrada", segs, clics, u) then return false end
+function A.agarrar(u, v, segs, clics, freno, ritmo)
+	if u.cargaA or u.agarre or v.cargaA or not A.atrapar(v, "agarrada", segs, clics, u, ritmo) then return false end
 	local s, sv = A.escala(u), A.escala(v)
 	local w = Instance.new("Weld")
 	w.Name, w.Part0, w.Part1 = "Agarre", u.raiz, v.raiz
 	w.C0 = CFrame.new(0, 1.3 * s, -(2.6 * s + 0.6 * sv)) * CFrame.Angles(0, math.rad(130), 0) -- ladeada, viendo a quien la carga: así la puede morder
 	v.agarre, u.cargaA = { de = u, union = w }, v
+	u.modelo:SetAttribute("Cargando", true) -- Cliente: al morder no se avienta contra la que trae en la boca
 	v.vezMover = (v.vezMover or 0) + 1 -- corta cualquier empujón que trajera
 	v.hum.PlatformStand = true
 	v.raiz.Massless = true
@@ -600,6 +602,17 @@ function A.agarrar(u, v, segs, clics, freno)
 		if valor(v, "agarrada") then A.quitar(v, "agarrada") else liberar(v) end
 	end
 	u.proxima = math.min(u.proxima, ahora() + 0.2)
+	return true
+end
+-- la mordida de quien trae a otra en la boca: es para la que carga, y su especie dice qué le hace (alMorderCarga). false si no carga a nadie
+function A.morderCarga(u)
+	local v = u.cargaA
+	if not v then return false end
+	if ahora() >= (u.proximoTiron or 0) and A.viva(v) then
+		u.proximoTiron = ahora() + u.f.espera * 0.9
+		P.senalMordida(u)
+		gancho(u, "alMorderCarga", v)
+	end
 	return true
 end
 -- suelta a quien cargue y a quien la cargue
@@ -1306,7 +1319,7 @@ local function pedir(jugador, que, v, rumbo)
 	elseif que == "zafar" then
 		-- cada clic cuenta, pero no más rápido que AJUSTES.clicsPorSegundo (con un margen por la red)
 		if ahora() < (u.proximoClic or 0) then return end
-		u.proximoClic = math.max(ahora() - 0.1, u.proximoClic or 0) + 1 / AJUSTES.clicsPorSegundo
+		u.proximoClic = math.max(ahora() - 0.1, u.proximoClic or 0) + 1 / (u.zafe and u.zafe.ritmo or AJUSTES.clicsPorSegundo)
 		zafar(u, 1)
 	elseif que == "especie" and type(v) == "string" then Lab.elegir(jugador, v)
 	elseif que == "forma" and forma and A.viva(u) then

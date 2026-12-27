@@ -91,10 +91,27 @@ for i=2,4 do
 		}
 	end
 end
+-- cada mordida con otra en la boca: sacude la cabeza de lado a lado y vuelve a como la traía cargando
+for i=2,4 do
+	for j=1,3 do
+		local quieta = poses["alzar"..i.."_"..j][4]
+		local pose = { suave=true, mantiene=true, entra=0.04 }
+		for n,q in { {0,0}, {0.08,24}, {0.19,-28}, {0.29,16}, {0.4,0} } do
+			local cuadro = table.clone(quieta)
+			cuadro[1] = q[1]
+			cuadro.Cabeza = {quieta.Cabeza[1],q[2],-q[2]*0.35}
+			cuadro.Cuerpo = table.clone(quieta.Cuerpo)
+			cuadro.Cuerpo[5] = -q[2]*0.25
+			pose[n] = cuadro
+		end
+		poses["desgarrar"..i.."_"..j] = pose
+	end
+end
 -- por forma: Soldado, Major, Supermajor
 local DANO = { 14, 20, 28 }
-local APRIETA = { 2, 3, 4 } -- vida por segundo que le quita mientras la carga
-local AGUANTA, CLICS = 3, 6 -- segundos que la trae cargando, y clics con los que se zafa (cuentan 5 por segundo)
+local DESGARRE = 0.5 -- parte de su mordida normal que hace cada una mientras la carga
+local BRINCO, VUELA = 6, 0.22 -- studs del saltito con el que se avienta a agarrarla, y lo que tarda
+local AGUANTA, CLICS, RITMO = 5, 9, 3 -- segundos que la trae cargando, clics con los que se zafa y cuántos cuentan por segundo
 local FRENO = 0.1 -- velocidad que pierde mientras carga
 local ATINA, FALLA = 9, 4 -- segundos de recarga
 
@@ -114,12 +131,56 @@ return {
 		return if u.hum.Health < u.hum.MaxHealth * 0.4 then n * 0.75 else n
 	end,
 	poses = poses,
+	-- muerde a la que trae cargando
+	alMorderCarga = function(A, u, v)
+		A.pose(u, "desgarrar"..u.forma.."_"..(u.mem.apertura or 2))
+		A.fxPropio(u, "desgarre", { de = u.modelo, a = v.modelo })
+		A.danar(u, v, u.f.dano * DESGARRE, "DESGARRE", { empuje = 0 })
+	end,
+	fx = {
+		-- la presa se sacude con la cabeza que la trae, le saltan cubitos de su color y le quedan tres rasguños un momento
+		desgarre = function(C, p)
+			local r, v = C.raiz(p.de), C.raiz(p.a)
+			if not r or not v then return end
+			local s, union = p.a:GetAttribute("Escala") or 1, r:FindFirstChild("Agarre")
+			if union then
+				local c0 = union.C0
+				C.cuadros(0.4, function(k) union.C0 = CFrame.Angles(0, math.sin(k * math.pi * 3) * 0.2 * (1 - k * 0.5), 0) * c0 end, function() union.C0 = c0 end)
+			end
+			local colores = {}
+			for _, x in p.a:GetChildren() do
+				if x:IsA("BasePart") and x:GetAttribute("Visual") and x.Transparency < 0.5 and #colores < 6 then table.insert(colores, x.Color) end
+			end
+			local hacia = CFrame.lookAt(v.Position, r.Position + Vector3.new(0, 1.2 * s, 0))
+			C.efectos.estallido({ pos = (hacia * CFrame.new(0, 0.3 * s, -0.8 * s)).Position, color = if #colores > 0 then colores else nil, n = 9, tam = 0.36 * s, fuerza = 15, dura = 0.45, fuerte = p.a == game:GetService("Players").LocalPlayer.Character })
+			C.sonido("romper", v.Position, 1.7)
+			local marco = v.CFrame:ToObjectSpace(hacia * CFrame.new(0, 0.9 * s, -0.5 * s) * CFrame.Angles(0, 0, 0.6))
+			for i = -1, 1 do
+				local q = C.pieza({ Size = Vector3.one * 0.05, Color = Color3.fromRGB(255, 244, 222), Material = Enum.Material.Neon, Position = v.Position })
+				C.cuadros(0.26, function(k)
+					local largo = 2.4 * s * math.min(1, k * 3)
+					q.Size = Vector3.new(0.17 * s * (1 - k * 0.7), largo, 0.1)
+					q.CFrame = v.CFrame * marco * CFrame.new(i * 0.55 * s, 1.2 * s - largo / 2, 0)
+					q.Transparency = k * k
+				end, function() q:Destroy() end)
+			end
+		end,
+	},
 	habilidades = {
-		{ nombre = "¡Al hombro!", texto = "Muerde (14 / 20 / 28), alza a la enemiga con la cabeza y se la lleva hasta 3 s, apretándola (2 / 3 / 4 de vida por segundo); tú sigues caminando, un poco más lento. La Soldado puede con obreras y soldados; la Major, también con majors; la Supermajor, con todas. Ella puede morderte, y se zafa con 6 saltos o clics.",
-			espera = ATINA, carga = 0.25, ocupa = AGUANTA + 0.6, pose = "mordisco",
+		{ nombre = "¡Al hombro!", texto = "Muerde (14 / 20 / 28), Da un saltito hacia enfrente, alza a la enemiga con la cabeza y se la lleva hasta 5 s. Mientras la cargas, cada mordida la desgarra con la mitad de tu daño. Tú sigues caminando, un poco más lento. La Soldado puede con obreras y soldados; la Major, también con majors; la Supermajor, con todas. Ella puede morderte, y se zafa con 9 saltos o clics (cuentan 3 por segundo).",
+			espera = ATINA, carga = 0.25, ocupa = AGUANTA + 0.9, mueve = true, pose = "mordisco",
 			cuando = function(A, u) return u.blanco ~= nil and not u.blanco.fija and (u.blanco.forma or 9) <= u.forma end,
+			aviso = function(A, u)
+				local cae, piso = A.frente(u, BRINCO), A.pies(u).Y
+				A.saltar(u, Vector3.new(cae.X, math.clamp(cae.Y, piso - 2, piso + 2), cae.Z), VUELA, nil, 1.2)
+			end,
 			usar = function(A, u, n)
-				local v = A.objetivo(u, u.f.alcance + 1, 90)
+				local v
+				for _ = 1, 4 do -- el cuerpo de quien la juega le llega tarde al servidor: se espera a que termine el saltito
+					v = A.objetivo(u, u.f.alcance + 1, 90)
+					if v or not A.esperar(u, 0.05) then break end
+				end
+				if not A.viva(u) then return end
 				A.sonido("morder", u, 0.6)
 				if not v then return FALLA end
 				A.danar(u, v, DANO[n], "PRESA", { empuje = 0 })
@@ -130,16 +191,19 @@ return {
 				end
 				local proporcion = A.escala(v) / A.escala(u)
 				local apertura = if proporcion < 0.55 then 1 elseif proporcion < 0.85 then 2 else 3
+				u.mem.apertura = apertura
 				A.pose(u, "alzar"..u.forma.."_"..apertura)
 				local serie = u.serie
-				task.spawn(function()
-					task.wait(0.5)
-					while A.viva(u) and A.viva(v) and v.agarre and v.agarre.de == u do
-						A.danar(u, v, APRIETA[n], nil, { tic = true, empuje = 0 })
-						task.wait(1)
-					end
-				end)
-				local cargo = A.agarrar(u, v, AGUANTA, CLICS, FRENO)
+				if not u.jugador then -- las bots también la muerden
+					task.spawn(function()
+						task.wait(0.5)
+						while A.viva(u) and u.cargaA == v do
+							A.morderCarga(u)
+							task.wait(u.f.espera * 1.25)
+						end
+					end)
+				end
+				local cargo = A.agarrar(u, v, AGUANTA, CLICS, FRENO, RITMO)
 				if A.viva(u) and u.serie == serie then A.pose(u, nil) end
 				return if cargo then ATINA else FALLA
 			end },
