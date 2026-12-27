@@ -7,16 +7,26 @@ local C = Config.CIELO
 local D, T, N = C.deDia, C.deTarde, C.deNoche
 local rgb = Color3.fromRGB
 local climas = {
-	Desierto = { rgb(222,190,153), rgb(79,77,105), 1.12 },
+	Desierto = { rgb(192,211,215), rgb(47,69,118), 1.12 },
 	RioSeco = { rgb(193,176,153), rgb(72,83,107), 1.18 },
 	Pantano = { rgb(122,164,146), rgb(48,82,85), 1.18 },
-	Sabana = { rgb(220,199,156), rgb(76,74,108), 1.2 },
+	Sabana = { rgb(195,175,119), rgb(88,63,108), 1.2 },
 	Picnic = { rgb(199,220,214), rgb(69,87,110), 1.25 },
 	Tocon = { rgb(138,167,147), rgb(60,83,125), 1.25 },
 }
 local clima = climas[Config.MAPA] or { rgb(175,185,186), rgb(65,78,99), 1.14 }
 -- El perfil solo afecta la superficie. Ajustar la cantidad sin tocar el movimiento.
 local perfiles = {
+	Desierto = {
+		dia = rgb(255,250,242), tarde = rgb(255,234,222), noche = rgb(186,216,255),
+		bruma = rgb(219,146,120), sombra = rgb(106,99,127), cielo = rgb(149,124,126),
+		luz = rgb(255,241,205), polvo = rgb(224,178,118), haz = 10, campo = 3, horizonte = 0.58,
+	},
+	Sabana = {
+		dia = rgb(255,247,223), tarde = rgb(255,228,210), noche = rgb(246,211,249),
+		bruma = rgb(200,126,95), sombra = rgb(106,77,91), cielo = rgb(145,95,83),
+		luz = rgb(255,215,139), polvo = rgb(202,145,74), haz = 12, campo = 3, horizonte = 0.44,
+	},
 	Pantano = {
 		dia = rgb(233,253,248), tarde = rgb(248,247,225), noche = rgb(211,249,247),
 		bruma = rgb(143,158,126), sombra = rgb(105,130,116), cielo = rgb(145,141,118),
@@ -295,7 +305,9 @@ while true do
 		b.Brightness = 0.88 * (1 - n)
 		b.Enabled = n < 0.96
 	end
-	pintar(sale * tarde * (1 - pasar(noche, 0.5, 1)))
+	-- En paisajes abiertos queda una franja tenue del degradado al anochecer.
+	local horizonte = if perfil then perfil.horizonte or 0 else 0
+	pintar(sale * tarde * (1 - (1 - horizonte) * pasar(noche, 0.5, 1)))
 	local bloom = L:FindFirstChildOfClass("BloomEffect")
 	if bloom then bloom.Intensity = 0.06 + 0.09 * sale end
 	tinte.Saturation = C.color * sale * 0.46 - (1 - sale) * (0.04 + 0.1 * cueva)
