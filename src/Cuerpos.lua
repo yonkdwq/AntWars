@@ -123,7 +123,7 @@ local function extremo(p, punto)
 end
 
 -- caja invisible alrededor de tórax, cabeza y abdomen: en ella chocan y se paran los demás
-local function ponerCasco(modelo, raiz, piezas, s)
+local function ponerCasco(modelo, raiz, piezas, s, alto)
 	local a, b = Vector3.one * math.huge, Vector3.one * -math.huge
 	for _, p in piezas do
 		local q = raiz.CFrame:ToObjectSpace(p.CFrame)
@@ -132,6 +132,7 @@ local function ponerCasco(modelo, raiz, piezas, s)
 		a, b = a:Min(q.Position - mitad), b:Max(q.Position + mitad)
 	end
 	a = Vector3.new(a.X, math.min(a.Y, -1.45 * s), a.Z) -- hasta el piso: que nadie camine por debajo de la panza
+	if alto then b = Vector3.new(b.X, math.max(b.Y, alto), b.Z) end
 	local tam, medio = (b - a) * Vector3.new(0.85, 1, 0.8), (a + b) / 2
 	local c = pieza(modelo, "Casco", tam, raiz.CFrame * CFrame.new(medio), Color3.new())
 	c.Transparency, c.CastShadow = 1, false
@@ -174,7 +175,7 @@ local function vestirMolde(modelo, molde, s, color)
 	for _, n in { "Torax", "Gaster", "Cabeza", "Caparazon" } do
 		for _, p in grupos[n] or {} do table.insert(macizo, p) end
 	end
-	ponerCasco(modelo, raiz, macizo, s)
+	ponerCasco(modelo, raiz, macizo, s, molde == "Cochinilla" and 2.313 * k - 1.5 * s) -- la cochinilla es planita, pero choca tan alto como el pulgón
 	if molde:match("^Reina") then
 		AnimacionesReina.montar(raiz, grupos, s, motor, soldar)
 		return

@@ -4,7 +4,7 @@
   blender -b -P diseno.py -- <carpeta>           dibuja las muestras
 
 Y hacia arriba, el frente es -Z y el piso está en y = 0. La primera pieza de cada grupo es su base.
-Choca la caja que encierra a los grupos Torax, Gaster y Cabeza: debe quedar como la del Escarabajo (o la del Pulgon). Lo que va en "Adorno" no cuenta.
+Choca la caja que encierra a los grupos Torax, Gaster y Cabeza: debe quedar como la del Escarabajo (o la del Pulgon; a la Cochinilla, que es planita, Cuerpos.lua le sube la caja). Lo que va en "Adorno" no cuenta.
 """
 import math, pathlib, sys
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
@@ -72,25 +72,23 @@ def pinacate(acorazado=False):
     return b
 
 def cochinilla():
-    "la grana del nopal: rojo carmín con su cera blanca encima"
+    "la grana del nopal como la de la foto que mandó yona: un óvalo afelpado de cera blanca, con surcos grises y flecos. Sin rojo ni ojos"
     b = Bicho()
-    ROJO, VINO, CERA, NATA = "A02432", "6A1A24", "F4EFE6", "DDD3C8"
-    b.caja("Torax", "Torax", (1.35, 0.62, 2.3), (0, 1.14, 0.25), VINO)
-    b.caja("Gaster", "Cuerpo", (1.5, 0.95, 2.75), (0, 1.42, 0.35), ROJO)
-    for z, w, h, t, c in ((-0.62, 1.42, 0.92, 0.44, NATA), (0.0, 1.76, 1.16, 0.5, CERA), (0.66, 1.76, 1.2, 0.5, CERA), (1.38, 1.44, 0.96, 0.52, NATA)):
-        b.caja("Gaster", "Cera", (w, h, t), (0, 1.1 + h / 2, z), c)
-    b.caja("Adorno", "Mota", (0.72, 0.2, 0.62), (0.1, 2.36, 0.4), "FFFDF8", (0, 0.5, 0))
-    b.par("Adorno", "Fleco", (0.36, 0.24, 0.26), (0.98, 1.3, 0.0), CERA, (0, 0.2, -0.3))
-    b.par("Adorno", "Fleco", (0.36, 0.24, 0.26), (0.98, 1.3, 0.66), CERA, (0, -0.2, -0.3))
-    b.par("Adorno", "Colita", (0.18, 0.18, 0.62), (0.36, 1.32, 1.85), CERA, (0.15, 0.25, 0))
-    b.caja("Cabeza", "Cabeza", (1.0, 0.74, 0.62), (0, 1.3, -1.03), ROJO)
-    b.caja("Cabeza", "Gorro", (0.84, 0.24, 0.5), (0, 1.75, -0.98), CERA)
-    b.par("OjoI", "Ojo", (0.24, 0.32, 0.26), (0.47, 1.38, -1.26), "24101C")
-    b.par("OjoI", "Luz", (0.06, 0.1, 0.1), (0.58, 1.46, -1.34), "FFF5EC")
-    b.linea("AntenaI", "Antena", (0.3, 1.6, -1.3), (0.68, 1.95, -1.8), 0.13, VINO)
-    for i, z, d in ((1, -0.6, -0.45), (2, 0.05, 0), (3, 0.7, 0.45)):
-        b.linea(f"PataI{i}", "Femur", (0.5, 1.12, z), (1.2, 1.1, z + d * 0.6), 0.2, ROJO)
-        b.linea(f"PataI{i}", "Tibia", (1.2, 1.1, z + d * 0.6), (1.5, 0.08, z + d), 0.16, VINO)
+    SURCO, CERA, NATA, PELO = "8C8482", "EFEBE7", "DFD9D6", "F7F4F0"
+    b.caja("Torax", "Torax", (1.62, 0.62, 2.4), (0, 0.61, 0.15), SURCO)
+    b.caja("Adorno", "Surco", (1.0, 0.46, 3.3), (0, 0.53, 0.15), SURCO)
+    # planita y ovalada (así la pidió yona). Los anillos de las puntas van en Adorno para que choque lo mismo de largo que el pulgón
+    for g, z, w, h, c in (("Adorno", -1.55, 0.86, 0.5, NATA), ("Gaster", -1.03, 1.5, 0.7, CERA), ("Gaster", -0.45, 1.9, 0.84, NATA), ("Gaster", 0.15, 2.0, 0.9, CERA),
+                          ("Gaster", 0.75, 1.9, 0.84, NATA), ("Gaster", 1.33, 1.5, 0.7, CERA), ("Adorno", 1.85, 0.86, 0.5, NATA)):
+        b.caja(g, "Cera", (w, h, 0.48), (0, 0.24 + h / 2, z), c)
+    for x, y, z, r in ((0.25, 0.98, -1.03, 0.5), (-0.4, 1.12, -0.45, -0.3), (0.38, 1.18, 0.15, 0.35), (-0.32, 1.12, 0.75, 0.6), (0.2, 0.98, 1.33, -0.4)):   # borlas de cera
+        b.caja("Adorno", "Borla", (0.6, 0.18, 0.4), (x, y, z), PELO, (0, r, 0))
+    for z, x, d in ((-1.1, 0.66, -0.3), (-0.17, 0.9, -0.08), (0.47, 0.9, 0.08), (1.4, 0.66, 0.3)):                 # flecos de la orilla
+        b.linea("Adorno", "Fleco", (x, 0.45, z), (x + 0.38, 0.24, z + d), 0.14, PELO)
+    b.linea("Adorno", "Filamento", (0.16, 0.45, 1.95), (0.3, 0.36, 2.8), 0.17, PELO)
+    b.linea("AntenaI", "Antena", (0.2, 0.42, -1.7), (0.42, 0.34, -2.1), 0.13, PELO)
+    for i, z, d in ((1, -0.63, -0.18), (2, 0.15, 0), (3, 0.93, 0.18)):                                          # patitas cortas, casi escondidas
+        b.linea(f"PataI{i}", "Pata", (0.7, 0.45, z), (1.25, 0.08, z + d), 0.15, NATA)
     return b
 
 BICHOS = {"Pinacate": pinacate(), "PinacateAcorazado": pinacate(True), "Cochinilla": cochinilla()}
