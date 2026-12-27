@@ -5,7 +5,7 @@ Config.DURACION_PARTIDA = 900 -- segundos (15 minutos: empieza de día, atardece
 Config.ENTRE_PARTIDAS = 32 -- segundos entre una partida y otra: los premios duran unos 14 y lo demás es para escoger hormiga
 -- Cielo.lua: un solo día por partida, con tres momentos que se quedan quietos. Todo lo que cambia entre ellos va aquí
 Config.CIELO = {
-	atardece = { 300, 420 }, anochece = { 540, 660 }, -- segundos de partida en que empieza y termina cada cambio; fuera de ahí la luz no se mueve
+	atardece = { 300, 420 }, anochece = { 540, 600 }, -- segundos de partida en que empieza y termina cada cambio; fuera de ahí la luz no se mueve
 	deDia = { lejos = Color3.fromRGB(104, 128, 150), hora = 14.2, sol = 2, afuera = Color3.fromRGB(134, 133, 134), sombra = Color3.fromRGB(116, 114, 114), niebla = 0.5, bruma = 3, aire = Color3.fromRGB(212, 206, 192), fondo = Color3.fromRGB(178, 170, 152), tinte = Color3.fromRGB(255, 251, 244) },
 	-- niebla = a qué color se va el horizonte de cada mapa, y cuánto. Durazno, no naranja vivo: ese es el contorno de las rivales
 	deTarde = { hora = 17.35, sol = 2.1, afuera = Color3.fromRGB(146, 120, 118), sombra = Color3.fromRGB(122, 104, 116), niebla = Color3.fromRGB(236, 146, 98), cuanto = 0.62, tinte = Color3.fromRGB(255, 230, 204), sombrea = 0.35 },
