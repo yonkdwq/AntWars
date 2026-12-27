@@ -6,7 +6,7 @@ local AMARILLO = { Color3.fromRGB(250, 208, 40), Color3.fromRGB(228, 168, 20), C
 local INFLA, IMPULSO = 1.5, 0.2 -- segundos inflándose (si la matan antes, no explota) y cuánto más rápido corre mientras
 local MORDIDAS = 10 -- mordidas atinadas para volver a explotar
 local BROTE, CURVA, CRECE = 0.05, 1.3, 0.3 -- el abdomen sale casi de la nada y crece de menos a más (10 % a la 1ª, 44 % a la 5ª, 76 % a la 8ª); segundos que tarda cada estirón
-local RADIO, DANO = { 9, 11.5, 14 }, { 45, 60, 80 } -- el daño es para la que está pegada; mientras más lejos, menos (hasta la mitad)
+local RADIO, DANO = { 9, 11.5, 14 }, { 45, 75, 110 } -- el daño es para la que está pegada; mientras más lejos, menos (hasta la mitad)
 local QUEDA, LENTA, FRENO = 0.2, 2, 0.45 -- vida que le queda, y cuánto tiempo y qué tan lenta anda después
 local CHARCO, CHARCO_RADIO = { 3, 4, 5 }, { 7, 9.5, 12 }
 local CHARCO_FRENO, CHARCO_DANO = 0.35, 4 -- fracción de velocidad y vida por segundo; no se suma con otro charco
@@ -252,7 +252,7 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "¡Kabum!", texto = "Se infla 1.5 s (corres 20 % más; si te matan antes, no explota) y truena: 45 / 60 / 80 a la que está pegada y menos a las que están lejos. Deja un charco que frena y quema poquito a las enemigas 3 / 4 / 5 s. Mientras más grande, más radio y más charco. No te mueres: quedas con 20 % de vida, lenta 2 s y sin abdomen. Cada mordida que atinas a una enemiga lo rehace un poco: con 10 vuelves a explotar.",
+		{ nombre = "¡Kabum!", texto = "Se infla 1.5 s (corres 20 % más; si te matan antes, no explota) y truena: 45 / 75 / 110 a la que está pegada y menos a las que están lejos. Deja un charco que frena y quema poquito a las enemigas 3 / 4 / 5 s. Mientras más grande, más radio y más charco. No te mueres: quedas con 20 % de vida, lenta 2 s y sin abdomen. Cada mordida que atinas a una enemiga lo rehace un poco: con 10 vuelves a explotar.",
 			espera = 9999, -- no se recarga con tiempo: la regresa rehacer()
 			cortada = 2, carga = INFLA, rango = 6,
 			puede = function(A, u)

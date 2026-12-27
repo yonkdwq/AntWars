@@ -300,7 +300,7 @@ end
 
 Morder.OnServerEvent:Connect(function(jugador)
 	local u = jugador.Character and unidades[jugador.Character]
-	if not u or u.muerta or not jugando or os.clock() < u.proxima or not Lab.puedeMorder(u) then return end
+	if not u or u.muerta or not jugando or not Lab.puedeMorder(u) or Lab.A.morderCarga(u) or os.clock() < u.proxima then return end
 	local f = u.f -- los números de su especie
 	u.proxima = os.clock() + f.espera * 0.9
 	senalMordida(u)

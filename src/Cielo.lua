@@ -4,7 +4,7 @@ local RS = game:GetService("ReplicatedStorage")
 local L = game:GetService("Lighting")
 local Config = require(RS:WaitForChild("Config"))
 local C = Config.CIELO
-local D, N = C.deDia, C.deNoche
+local D, T, N = C.deDia, C.deTarde, C.deNoche
 local rgb = Color3.fromRGB
 local climas = {
 	Desierto = { rgb(222,190,153), rgb(79,77,105), 1.12 },
@@ -24,10 +24,55 @@ local function pasar(x, a, b)
 	return t * t * (3 - 2 * t)
 end
 
--- 0 = de día, 1 = de noche
-local function oscuridad()
+-- cuánto lleva de atardecer y cuánto de noche, de 0 a 1 cada uno
+local function momento()
 	local s = Config.DURACION_PARTIDA - (RS:GetAttribute("Tiempo") or Config.DURACION_PARTIDA)
-	return (1 - math.cos(s / C.ciclo * 2 * math.pi)) / 2
+	-- El azul se vuelve negro entre las 17.8 y las 18.2: si el reloj corriera parejo hasta medianoche, eso pasaría en 6 segundos
+	local tarde, mete = pasar(s, C.atardece[1], C.atardece[2]), C.anochece[2] - 10
+	local hora = D.hora + (T.hora - D.hora) * tarde + (C.ocaso - T.hora) * math.clamp((s - C.anochece[1]) / (mete - C.anochece[1]), 0, 1)
+	return tarde, pasar(s, C.anochece[1], C.anochece[2]), hora + (N.hora - C.ocaso) * pasar(s, mete, mete + C.luna)
+end
+local nieblaTarde = clima[1]:Lerp(T.niebla, T.cuanto)
+
+-- El cielo del atardecer: doce tableros en rueda, lejos, que siguen a la cámara. Solo existen en este cliente.
+-- Son SurfaceGui porque la niebla borra los Beam y las piezas a esa distancia. RADIO 640: más lejos no se dibujan con gráficos bajos
+local LADOS, RADIO = 12, 640
+local ALTO = RADIO * 1.36
+local carpa = Instance.new("Folder")
+carpa.Name = "Atardecer"
+local lados = {}
+for i = 1, LADOS do
+	local p = Instance.new("Part")
+	p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
+	p.Transparency, p.Size = 1, Vector3.new(2 * RADIO * math.tan(math.pi / LADOS), ALTO, 1)
+	local g = Instance.new("SurfaceGui")
+	g.Face, g.LightInfluence, g.MaxDistance, g.CanvasSize, g.Enabled = Enum.NormalId.Front, 0, 0, Vector2.new(64, 512), false
+	local f = Instance.new("Frame")
+	f.Size, f.BorderSizePixel, f.BackgroundColor3 = UDim2.fromScale(1, 1), 0, Color3.new(1, 1, 1)
+	local u = Instance.new("UIGradient")
+	u.Rotation = -90 -- de abajo hacia arriba
+	u.Parent, f.Parent, g.Parent, p.Parent = f, g, p, carpa
+	lados[i] = { pieza = p, gui = g, color = u, va = CFrame.Angles(0, i / LADOS * 2 * math.pi, 0) * CFrame.new(0, ALTO / 2 - RADIO * 0.04, RADIO) }
+end
+carpa.Parent = workspace
+local pintado = "no" -- con qué se pintó la última vez, para no repetirlo
+game:GetService("RunService"):BindToRenderStep("Atardecer", Enum.RenderPriority.Camera.Value + 1, function()
+	if pintado == "no" then return end
+	local ojo = CFrame.new(workspace.CurrentCamera.CFrame.Position)
+	for _, l in lados do l.pieza.CFrame = ojo * l.va end
+end)
+local function pintar(cuanto)
+	local ve = cuanto > 0.005
+	local clave = if ve then ("%.3f %s"):format(cuanto, L.FogColor:ToHex()) else "no"
+	if clave == pintado then return end
+	pintado = clave
+	local color, tapas = ColorSequence.new(L.FogColor), {}
+	for i, k in C.cielo do tapas[i] = NumberSequenceKeypoint.new(k[1], 1 - k[2] * cuanto) end
+	local tapa = NumberSequence.new(tapas)
+	for _, l in lados do
+		l.gui.Enabled = ve
+		if ve then l.color.Color, l.color.Transparency = color, tapa end
+	end
 end
 
 -- Atmosphere anula FogStart y FogEnd. Horizonte puede crearla después de iniciar este script.
@@ -72,8 +117,60 @@ local function sembrar(e)
 			x=azar:NextNumber(-0.39,0.39)*caja.Size.X, z=azar:NextNumber(-0.4,0.4)*caja.Size.Z, y=azar:NextNumber(0,4)}
 	end
 end
+-- Cada desvío conserva el color de sus hongos. Los cubitos solo existen en este cliente.
+local entradas = {}
+local function luciernagas(emisor)
+	if entradas[emisor] then return end
+	emisor.Enabled = false
+	emisor:Clear()
+	local grupo = { aire = emisor.Parent, luces = {} }
+	entradas[emisor] = grupo
+	local tono = emisor.Color.Keypoints[1].Value
+	for i = 1, 9 do
+		local p = Instance.new("Part")
+		p.Name = "Luciernaga"
+		p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
+		p.Material = Enum.Material.Neon
+		p.Color = tono:Lerp(rgb(255, 246, 201), (i % 3) * 0.13)
+		p.Size = Vector3.one * (0.31 + (i % 3) * 0.09)
+		p.Transparency = 1
+		p.Parent = grupo.aire
+		grupo.luces[i] = p
+	end
+end
+local espera = 0
+game:GetService("RunService").Heartbeat:Connect(function(dt)
+	espera += dt
+	if espera < 1 / 24 or not workspace.CurrentCamera then return end
+	espera = 0
+	local ojo, t = workspace.CurrentCamera.CFrame.Position, os.clock()
+	for emisor, grupo in entradas do
+		local aire = grupo.aire
+		if emisor.Parent ~= aire or not aire:IsDescendantOf(workspace) then
+			for _, p in grupo.luces do p:Destroy() end
+			entradas[emisor] = nil
+			continue
+		end
+		local centro = aire.Position
+		local cerca = math.clamp((155 - (centro - ojo).Magnitude) / 35, 0, 1)
+		if cerca == 0 and not grupo.visible then continue end
+		grupo.visible = cerca > 0
+		for i, p in grupo.luces do
+			local fase = i * 2.4
+			local altura = (t * (0.09 + i * 0.003) + i * 0.618) % 1
+			local pulso = math.sin(altura * math.pi) * (0.68 + 0.2 * math.sin(t * 2 + fase))
+			p.Transparency = 1 - pulso * cerca
+			p.Position = centro + Vector3.new(math.cos(fase) * 9 + math.sin(t + fase) * 1.6,
+				altura * 15 - 8, math.sin(fase) * 9 + math.cos(t * 0.8 + fase) * 1.4)
+		end
+	end
+end)
 local function ver(l)
-	if l:IsA('ParticleEmitter') and l.Parent then sembrar(l) end
+	if l:IsA("ParticleEmitter") and l.Parent and l.Parent.Name == "Luciernagas" then
+		luciernagas(l)
+		return
+	end
+    if l:IsA('ParticleEmitter') and l.Parent then sembrar(l) end
 	suavizar(l)
 	if l:IsA("Beam") and l.Parent and l.Parent.Name == "RayoDeSol" then
 		local ancho = l.Width1
@@ -101,7 +198,7 @@ if workspace:FindFirstChild("Mapa") then vigilar(workspace.Mapa) end
 
 -- La bruma comienza más allá de las peleas cercanas.
 L.ShadowSoftness = 0.65
-local n
+local tarde, noche, hora
 local sale -- 0 = adentro, 1 = afuera
 local ultimoPolen = 0
 game:GetService("RunService").Heartbeat:Connect(function()
@@ -112,7 +209,7 @@ game:GetService("RunService").Heartbeat:Connect(function()
 		if not caja:IsDescendantOf(workspace) then motas[caja] = nil continue end
 		local luz = math.clamp((155 - (cam.CFrame.Position-caja.Position).Magnitude)/36,0,1) * (sale or 0)
 		for _, m in grupo do
-			local a = luz * (if m.sol then (1-(n or 0))*0.78 else 0.61)
+			local a = luz * (if m.sol then (1-(noche or 0))*0.78 else 0.61)
 			if a < 0.01 then
 				if m.p.Transparency < 1 then m.p.Transparency = 1 end
 				continue
@@ -130,9 +227,18 @@ local dt = 0
 local antes -- dónde estaba la cámara
 local velo = 0 -- cuánto tapa la tormenta de arena a esta cámara
 while true do
-	local meta = oscuridad()
-	n = if n then n + (meta - n) * (1 - 0.97 ^ (dt * 10)) else meta
-	local function entre(k) return D[k] + (N[k] - D[k]) * n end
+	local metaT, metaN, metaH = momento()
+	local paso = 1 - 0.97 ^ (dt * 10)
+	if tarde and metaT < tarde - 0.5 then tarde, noche, hora = nil, nil, nil end -- otra partida: de día de una vez, sin atardecer al revés
+	tarde = if tarde then tarde + (metaT - tarde) * paso else metaT
+	noche = if noche then noche + (metaN - noche) * paso else metaN
+	hora = if hora then hora + (metaH - hora) * paso else metaH
+	local n = noche + (1 - noche) * tarde * T.sombrea -- qué tan oscuro está: 0 de día, 1 de noche
+	local function entre(k)
+		local v = D[k] + (T[k] - D[k]) * tarde
+		return v + (N[k] - v) * noche
+	end
+	local function tono(d, t, m) return d:Lerp(t, tarde):Lerp(m, noche) end
 	local camara = workspace.CurrentCamera
 	local y = if camara then camara.CFrame.Position.Y else 0
 	local fuera = pasar(y, C.hondo, C.alto)
@@ -141,15 +247,15 @@ while true do
 	local ojo = if camara then camara.CFrame.Position else Vector3.zero
 	if antes and (ojo - antes).Magnitude > 40 then sale = fuera end
 	antes = ojo
-	L.ClockTime = entre("hora") % 24
+	L.ClockTime = hora % 24
 	local radio = Vector3.new(ojo.X - centro.X, 0, ojo.Z - centro.Z).Magnitude
 	local cueva = 1 - pasar(radio, 44, 84)
 	local interior = rgb(112, 105, 102):Lerp(rgb(83, 85, 99), cueva)
-	local sombra = D.sombra:Lerp(N.sombra, n):Lerp(rgb(114, 125, 145), 0.45)
+	local sombra = tono(D.sombra, T.sombra, N.sombra):Lerp(rgb(114, 125, 145), 0.45)
 	L.Ambient = interior:Lerp(sombra, sale)
-	L.OutdoorAmbient = interior:Lerp(D.afuera:Lerp(N.afuera, n), sale)
+	L.OutdoorAmbient = interior:Lerp(tono(D.afuera, T.afuera, N.afuera), sale)
 	L.Brightness = (0.85 - 0.1 * cueva) * (1 - sale) + entre("sol") * 0.91 * sale
-	L.FogColor = rgb(99, 82, 75):Lerp(rgb(73, 76, 95), cueva):Lerp(clima[1]:Lerp(clima[2], n), sale)
+	L.FogColor = rgb(99, 82, 75):Lerp(rgb(73, 76, 95), cueva):Lerp(tono(clima[1], nieblaTarde, clima[2]), sale)
 	L.FogStart = 98 - 38 * sale
 	L.FogEnd = alcance * (1.65 - 0.65 * sale)
 	-- tormenta de arena: la niebla empieza justo detrás de tu hormiga, que siempre se ve entera, y lo demás se pierde a unos 22 studs (Config.EVENTOS.arena.ve). El polvo lo pone EventoCliente. Bajo tierra no entra
@@ -171,12 +277,13 @@ while true do
 		b.Brightness = 0.88 * (1 - n)
 		b.Enabled = n < 0.96
 	end
+	pintar(sale * tarde * (1 - pasar(noche, 0.5, 1)))
 	local bloom = L:FindFirstChildOfClass("BloomEffect")
 	if bloom then bloom.Intensity = 0.06 + 0.09 * sale end
 	tinte.Saturation = C.color * sale * 0.46 - (1 - sale) * (0.04 + 0.1 * cueva)
 	tinte.Contrast = C.contraste * sale * (0.78 - 0.72 * n)
 	tinte.Brightness = 0.025 * n * sale - 0.018 * cueva * (1 - sale)
-	tinte.TintColor = rgb(247, 248, 255):Lerp(rgb(213, 226, 255), cueva):Lerp(D.tinte:Lerp(N.tinte, n), sale)
+	tinte.TintColor = rgb(247, 248, 255):Lerp(rgb(213, 226, 255), cueva):Lerp(tono(D.tinte, T.tinte, N.tinte), sale)
 	-- cada cuadro solo al cruzar la boca; lo demás cambia tan lento que basta con diez veces por segundo
 	dt = task.wait(if velo > 0 or sale ~= fuera or (y > C.hondo - 2 and y < C.alto + 2) then 0 else 0.1)
 end

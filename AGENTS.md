@@ -37,7 +37,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `CineReina.lua` | ModuleScript, ReplicatedStorage | Cinemática de la reina que muere, antes de los premios. La llama `Final`; los tiempos están en `Config.CINE_REINA` |
 | `AnimacionesReina.lua` | ModuleScript, ReplicatedStorage | Poses de la reina (de Codex): `Cuerpos` la monta con 13 motores `Reina_*` y `Cliente` la mueve |
 | `PuntosAliados.lua` | LocalScript, StarterPlayerScripts | Punto azul (`Config.MARCAS.aliada`) sobre cada aliada; se ve tras las paredes |
-| `Cielo.lua` | LocalScript, StarterPlayerScripts | Día y noche según `Tiempo`, luz pareja y niebla solo en el exterior (`Config.CIELO`) |
+| `Cielo.lua` | LocalScript, StarterPlayerScripts | Día, atardecer y noche según `Tiempo`, luz pareja y niebla solo en el exterior (`Config.CIELO`) |
 | `Horizonte.lua` | LocalScript, StarterPlayerScripts | Paisaje lejano, solo visual (de Codex, PR 15). En los mapas con orilla propia recorre sus setos hacia afuera |
 | `Nidos.lua` | Script, ServerScriptService | Adorno de los hormigueros: entrada, rampa, raíces, cama de la reina. Nada choca |
 | `Crias.lua` | Script, ServerScriptService | Montones de huevos, larvas y capullos en la cría y junto a la reina (lista `MONTONES`) |

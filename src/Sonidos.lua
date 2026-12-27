@@ -18,6 +18,7 @@ local efectos = {
 	muerte = { ids = { 9113660777 }, volumen = 1.6, tono = 0.85 }, -- crujido de caparazón
 	caida = { archivo = "action_jump_land.mp3", volumen = 0.7, tono = 0.7 }, -- el cuerpo toca el piso después del saltito
 	aguijon = { ids = PINZAS, volumen = 0.5, tono = 1.7 }, -- piquete: más agudo que la mordida
+	espada = { ids = { 9119076600 }, volumen = 0.9, tono = 1, desde = 0.09, listo = true }, -- "Shing Ringy 2", como al desenfundar: piquete de la hormiga de fuego, desde que saca el aguijón
 	siseo = { ids = { 9120049675, 9120049821 }, volumen = 0.8, tono = 1.35 }, -- araña
 	alas = { ids = { 9113974245 }, volumen = 2.5, tono = 0.9 }, -- escarabajos; la grabación viene muy bajita
 	adn = { ids = { 9119668978 }, volumen = 0.22, tono = 1.5 },
@@ -84,6 +85,7 @@ function Sonidos.tocar(nombre, donde, tono, sube)
 	end)
 	sonido.Ended:Once(function() objeto:Destroy() end)
 	Debris:AddItem(objeto, efecto.dura or if efecto.exacto then 14 else 5) -- Respaldo si el audio no carga o no emite Ended.
+	if efecto.desde then sonido.TimePosition = efecto.desde end -- segundos de silencio que trae la grabación al inicio
 	sonido:Play()
 	if sube then
 		sonido.Volume = 0
@@ -205,6 +207,7 @@ task.spawn(function()
 		for _, id in e.ids or {} do
 			local s = Instance.new("Sound")
 			s.SoundId = "rbxassetid://" .. id
+			if e.listo then s.Name, s.Volume, s.Parent = "Listo", 0, SoundService end -- guardado: si no, Roblox lo suelta y al volver a usarlo tarda 0.28 s
 			table.insert(lista, s)
 		end
 	end

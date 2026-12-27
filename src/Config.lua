@@ -1,12 +1,17 @@
 -- Todos los números de balance viven aquí. Cambia esto para probar.
 local Config = {}
 
-Config.DURACION_PARTIDA = 900 -- segundos (15 minutos: dos ciclos y medio de día y noche, así que acaba de noche)
+Config.DURACION_PARTIDA = 900 -- segundos (15 minutos: empieza de día, atardece y acaba de noche)
 Config.ENTRE_PARTIDAS = 32 -- segundos entre una partida y otra: los premios duran unos 14 y lo demás es para escoger hormiga
--- Cielo.lua: cada "dia" segundos anochece, y la noche dura "noche". Todo lo que cambia entre los dos va aquí
+-- Cielo.lua: un solo día por partida, con tres momentos que se quedan quietos. Todo lo que cambia entre ellos va aquí
 Config.CIELO = {
-	ciclo = 360, -- segundos de un mediodía al siguiente: oscurece durante la mitad y aclara la otra mitad, sin saltos
+	atardece = { 300, 420 }, anochece = { 540, 600 }, -- segundos de partida en que empieza y termina cada cambio; fuera de ahí la luz no se mueve
 	deDia = { lejos = Color3.fromRGB(104, 128, 150), hora = 14.2, sol = 2, afuera = Color3.fromRGB(134, 133, 134), sombra = Color3.fromRGB(116, 114, 114), niebla = 0.5, bruma = 3, aire = Color3.fromRGB(212, 206, 192), fondo = Color3.fromRGB(178, 170, 152), tinte = Color3.fromRGB(255, 251, 244) },
+	-- niebla = a qué color se va el horizonte de cada mapa, y cuánto. Durazno, no naranja vivo: ese es el contorno de las rivales
+	deTarde = { hora = 17.1, sol = 2.1, afuera = Color3.fromRGB(146, 120, 118), sombra = Color3.fromRGB(122, 104, 116), niebla = Color3.fromRGB(230, 148, 118), cuanto = 0.55, tinte = Color3.fromRGB(255, 230, 204), sombrea = 0.35 },
+	-- El azul de Roblox no se pinta de atardecer: se tapa con el color de la niebla. { altura: 0 = horizonte y 1 = casi arriba de ti, cuánto tapa }
+	cielo = { { 0, 1 }, { 0.08, 1 }, { 0.2, 0.82 }, { 0.35, 0.6 }, { 0.55, 0.34 }, { 0.78, 0.12 }, { 1, 0 } },
+	ocaso = 18.3, luna = 50, -- el reloj del cielo llega a "ocaso" 10 segundos antes de que acabe de anochecer; la luna sube en los siguientes "luna"
 	deNoche = { lejos = Color3.fromRGB(26, 40, 84), hora = 24, sol = 1.3, afuera = Color3.fromRGB(106, 120, 164), sombra = Color3.fromRGB(96, 108, 148), niebla = 0.42, bruma = 2.3, aire = Color3.fromRGB(98, 108, 138), fondo = Color3.fromRGB(70, 80, 112), tinte = Color3.fromRGB(240, 243, 255) },
 	-- "afuera" es la luz de la sombra al aire libre y "sombra" la de lo tapado. Entre más bajas, más volumen; nunca más bajas de noche que lo que deja ver
 	adentro = Color3.fromRGB(134, 124, 114), -- luz pareja de nidos y cuevas; no cambia de noche
@@ -217,7 +222,7 @@ Config.JUGABLES = {
 	{ id = "Cephalotes", corto = "Tortuga", hace = "Tapa el paso con la cabeza. La Supermajor puede sacrificarse y cerrar el túnel de la araña." },
 	{ id = "Odontomachus", corto = "Trampa", de = "de quijada trampa", hace = "Brinca con las quijadas abiertas y las cierra en la primera que encuentre." },
 	{ id = "Myrmecocystus", corto = "Mielera", hace = "Escupe gotas de miel: curan a tus aliadas y embarran a las rivales." },
-	{ id = "Camponotus", corto = "Gigante", hace = "Muerde, carga a la enemiga y se la lleva a donde quiera." },
+	{ id = "Camponotus", corto = "Gigante", hace = "Se avienta, carga a la enemiga y la desgarra a mordidas mientras se la lleva." },
 	{ id = "Eciton", corto = "Legionaria", hace = "Marca a una enemiga con su olor: tu equipo corre más rápido hacia ella." },
 	{ id = "Formica", corto = "Ácida", hace = "Tira un chorro de ácido recto y de muy lejos. De cerca es débil." },
 	{ id = "Lasius", corto = "Pastora", hace = "Se escurre sin que la vean. Su pulgón da gotas que curan: cuídalo, se lo pueden matar." },

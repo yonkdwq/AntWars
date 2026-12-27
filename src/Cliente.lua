@@ -964,6 +964,7 @@ RunService.Stepped:Connect(function(_, dt)
 				abre = -0.15 + v * 0.27
 				avance = (1 - v) * 0.9 * s
 			end
+			if m:GetAttribute("Cargando") then avance = 0 end
 			if impulsos[m] and t >= C and d.clac ~= impulsos[m] then
 				d.clac = impulsos[m] -- un solo clac por mordida
 				if t < C + 0.2 and (d.raiz.Position - camara).Magnitude < 90 then 
@@ -997,7 +998,8 @@ RunService.Stepped:Connect(function(_, dt)
 				if d.cola then d.cola.Transform = CFrame.Angles(0, cola, 0) end
 				if desde and v >= A and d.pico ~= desde then
 					d.pico = desde
-					if v < A + 0.2 and (d.raiz.Position - camara).Magnitude < 90 then Sonidos.tocar("aguijon", d.raiz) end
+					-- el de la hormiga de fuego suena a espada y lo toca su especie: cambia de tono según el piquete que va
+					if v < A + 0.2 and m:GetAttribute("Especie") ~= "Solenopsis" and (d.raiz.Position - camara).Magnitude < 90 then Sonidos.tocar("aguijon", d.raiz) end
 				end
 			end
 			if m:GetAttribute("Paralizada") and not muerta then vuelta += math.sin(os.clock() * 70) * 0.06 end -- tiembla

@@ -6,12 +6,15 @@ local MIEL = Color3.fromRGB(240, 172, 52)
 -- por forma: Soldado, Major, Supermajor
 local CADA, CURA = 5, { 24, 32, 42 } -- segundos que tarda cada gota, y vida que da
 local AGUANTA, GOTA = { 2, 3, 4 }, { 1, 1.3, 1.6 } -- mordidas que aguanta el pulgón y tamaño de su gota
--- escurrirse: lo que dura y lo que alcanza a recorrer (lo mismo que salta la Odontomachus)
-local OCULTA, RECORRE = { 0.9, 1, 1.1 }, { 34, 38, 42 }
+-- escurrirse: segundos que dura y lo que alcanza a recorrer
+local OCULTA, RECORRE = 1.3, { 46, 50, 54 }
+local TAMANO, BEBE = { 1, 1.4, 1.8 }, 10 -- tamaño del pulgón, y a cuántos studs alcanza su gota una aliada
 local PULGONES = 2 -- número de la habilidad del pulgón
 local MUDAR, MUERTO = 3, 30 -- espera después de ponerlo o recogerlo, y si te lo matan
 local CALMA, SANA = 20, 5 -- segundos puesto en el suelo sin que lo ataquen para empezar a curarse, y lo que tarda en recuperar cada mordida
-local VERDE, SEDA_GRIS = Color3.fromRGB(147, 197, 73), Color3.fromRGB(81, 70, 61)
+local VERDE = Color3.fromRGB(147, 197, 73)
+local HUMO = { Color3.fromRGB(205, 200, 190), Color3.fromRGB(168, 161, 150), Color3.fromRGB(122, 115, 106) }
+local HOJA = { VERDE, Color3.fromRGB(92, 143, 52) }
 local RECOGE = 5.5 -- studs por escala: más cerca que eso, el botón lo recoge
 
 -- deja solo el grupo que se pide y quita las demás piezas (guarda las que llevan una articulación, que ocupa la animación)
@@ -225,11 +228,12 @@ return {
 			end
 			if m.gotas < 1 then return end
 			-- la primera aliada herida que se acerque se bebe una gota
-			for _, x in A.aliadas(u, A.pos(u), 5.5) do
+			for _, x in A.aliadas(u, A.pos(u), BEBE) do
 				if not x.fija and x.hum.Health < x.hum.MaxHealth - 1 then
 					if m.gotas == m.tope then m.lista = os.clock() + CADA end
 					ponerGotas(A, u, m.gotas - 1)
-					A.curar(m.duena, x, m.cura, "MELAZA")
+					A.curar(m.duena, x, m.cura, "MIEL")
+					A.fx("aura", { modelo = x.modelo, color = MIEL, n = 6, dura = 0.5 })
 					A.fx("estallido", { pos = A.pos(u) + Vector3.new(0, 0.5, 0), color = MIEL, n = 6, tam = 0.4, fuerza = 12, dura = 0.45 })
 					A.sonido("adn", u, 1.5)
 					return
@@ -285,20 +289,52 @@ return {
 			{ 0.92 },
 		},
 	},
+	fx = {
+		-- bomba de humo de cubitos y hojas: se queda donde se escurrió. "chica" es el puf de cuando reaparece
+		humo = function(C, p)
+			local s = p.s * (if p.chica then 0.6 else 1)
+			local dura = if p.chica then 0.4 else 0.85
+			for i = 1, if p.chica then 6 else 13 do
+				local a, d = i * 2.4, (0.5 + i % 4 * 0.62) * s
+				local meta = p.pos + Vector3.new(math.cos(a) * d, (0.7 + i % 5 * 0.72) * s, math.sin(a) * d)
+				local tam = C.azar:NextNumber(1.1, 2) * s
+				local q = C.pieza({ Size = Vector3.one * 0.1, Color = HUMO[i % 3 + 1], Transparency = 0.1, Position = p.pos })
+				C.cuadros(dura, function(k)
+					local sale = 1 - (1 - math.min(1, k * 4)) ^ 2
+					q.Size = Vector3.one * math.max(0.05, tam * sale * (1 - math.max(0, k - 0.6) * 0.9))
+					q.CFrame = CFrame.new(p.pos:Lerp(meta, sale) + Vector3.new(0, k * 0.9 * s, 0)) * CFrame.Angles(k * 0.6, a + k, 0)
+					q.Transparency = 0.1 + 0.9 * math.max(0, (k - 0.6) / 0.4)
+				end, function() q:Destroy() end)
+			end
+			for i = 1, if p.chica then 3 else 8 do
+				local a, lejos, alto = i * 0.785 + 0.3, C.azar:NextNumber(2.4, 4) * s, C.azar:NextNumber(2, 3.6) * s
+				local q = C.pieza({ Size = Vector3.new(0.95, 0.12, 0.5) * s, Color = HOJA[i % 2 + 1], Position = p.pos })
+				C.cuadros(dura + 0.15, function(k)
+					q.CFrame = CFrame.new(p.pos + Vector3.new(math.cos(a) * lejos * k, 0.15 + 4 * alto * k * (1 - k), math.sin(a) * lejos * k)) * CFrame.Angles(math.sin(k * 7) * 0.8, a + k * 4, k * 3)
+					q.Transparency = math.max(0, (k - 0.8) / 0.2)
+				end, function() q:Destroy() end)
+			end
+		end,
+	},
 	habilidades = {
-		{ nombre = "Escurrirse", texto = "Las rivales dejan de verte y corres más rápido por un momento: alcanzas a moverte 34 / 38 / 42 pasos, lo que salta la Odontomachus. Tú y tus aliadas te ven transparente. Si muerdes o usas el pulgón te descubres.",
+		{ nombre = "Escurrirse", texto = "Las rivales dejan de verte y corres más rápido 1.3 s: alcanzas a moverte 46 / 50 / 54 pasos. Donde estabas queda una bomba de humo y hojas. Tú y tus aliadas te ven transparente. Si muerdes o usas el pulgón te descubres.",
 			espera = 10, mueve = true, rango = 30,
 			cuando = function(A, u) -- la bot se acerca sin que la vean, o se escapa si va perdiendo
 				local d = if u.blanco then (A.pos(u.blanco) - A.pos(u)).Magnitude else 0
 				return u.blanco ~= nil and (d > 16 or u.hum.Health < u.hum.MaxHealth * 0.4)
 			end,
 			usar = function(A, u, n)
-				A.fx("estallido", { pos = A.pos(u), color = { SEDA_GRIS, VERDE }, n = 10, tam = 0.4, fuerza = 12, dura = 0.4 })
+				A.fxPropio(u, "humo", { pos = A.pies(u), s = A.escala(u) })
 				A.sonido("alas", u, 1.6)
-				A.estado(u, "invisible", OCULTA[n], 1, u)
-				A.estado(u, "rapida", OCULTA[n], RECORRE[n] / OCULTA[n] / u.f.velocidad - 1, u)
+				A.estado(u, "invisible", OCULTA, 1, u)
+				A.estado(u, "rapida", OCULTA, RECORRE[n] / OCULTA / u.f.velocidad - 1, u)
+				local serie = u.serie
+				task.spawn(function() -- al reaparecer, porque se acabó o porque mordió
+					while A.viva(u) and u.serie == serie and A.tiene(u, "invisible") do task.wait(0.05) end
+					if A.viva(u) and u.serie == serie then A.fxPropio(u, "humo", { pos = A.pies(u), s = A.escala(u), chica = true }) end
+				end)
 			end },
-		{ nombre = "Pulgón lechero", texto = "Pone el pulgón que trae en la boca; para recogerlo tienes que estar junto a él, y vuelve con su gota y sus mordidas. Mientras lo trae en la boca no puede morder. Cada 5 s junta una gota de miel, una sola a la vez, que cura 24 / 32 / 42 a la aliada herida que se acerque. Las enemigas lo matan con 2 / 3 / 4 mordidas, y entonces tardas 30 s en traer otro. Si pasa 20 s en el suelo sin que lo ataquen, se cura una mordida cada 5 s. Cerca de una reina no se puede poner.",
+		{ nombre = "Pulgón lechero", texto = "Pone el pulgón que trae en la boca; para recogerlo tienes que estar junto a él, y vuelve con su gota y sus mordidas. Mientras lo trae en la boca no puede morder. Cada 5 s junta una gota de miel, una sola a la vez, que cura 24 / 32 / 42 a la aliada herida que pase a 10 pasos o menos. Con cada casta el pulgón es más grande. Las enemigas lo matan con 2 / 3 / 4 mordidas, y entonces tardas 30 s en traer otro. Si pasa 20 s en el suelo sin que lo ataquen, se cura una mordida cada 5 s. Cerca de una reina no se puede poner.",
 			desde = 2, espera = MUDAR, cortada = 1, carga = 0.32, rango = 70,
 			puede = function(A, u)
 				local x = pulgon(A, u)
@@ -332,7 +368,7 @@ return {
 				end
 				local g = mem.guardado or { gotas = 0, mordidas = 0, calma = 0 }
 				mem.guardado = nil
-				local x = A.invocar(u, { forma = 1, pos = lugar, escala = 1 + 0.12 * n, vida = AGUANTA[n], dano = 0, dura = 3600, max = 1, ia = "pasta" })
+				local x = A.invocar(u, { forma = 1, pos = lugar, escala = TAMANO[n], vida = AGUANTA[n], dano = 0, dura = 3600, max = 1, ia = "pasta" })
 				x.fija = true
 				x.modelo:SetAttribute("SinMarca", true) -- es pulgón, no hormiga
 				x.hum.Health = math.max(0.5, x.hum.MaxHealth - g.mordidas)

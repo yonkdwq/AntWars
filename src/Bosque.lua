@@ -436,19 +436,41 @@ P.Canasta = { radio = 58, alto = 100, uso = "SOLO orilla: canasta de mimbre con 
 end }
 
 P.Manzana = { radio = 18, alto = 42, uso = "SOLO orilla: manzana mordida; la mordida mira hacia -Z", dibujar = function(pon, r)
-	local ROJA, ROJA2, CARNE = hex(0xC24A40), hex(0xAE3F3A), hex(0xF3E6BE)
-	for k, radio in { 9.5, 14, 16.8, 17.6, 16.8, 14.6, 10.5 } do
-		for n = 0, 3 do pon(V(radio * 2, 5.5 - n * 0.15, radio * 0.828), C(0, k * 4.9 - 3, 0) * A(0, n * math.pi / 4, 0), if (k + n) % 5 == 0 then ROJA2 else ROJA, S) end
+	-- La cáscara termina en el borde del mordisco. La pulpa queda varios studs más atrás.
+	local rojo, rubi, pulpa = hex(0xC64037), hex(0xA9312E), hex(0xFFE7AE)
+	for k, radio in { 9, 13, 15, 17, 17.5, 16, 11 } do
+		local y = k * 4.8 - 2.9
+		local piel = if k <= 2 then rubi else rojo
+		local function bloque(x1, x2, z1, z2, color)
+			pon(V(x2-x1, 4.8, z2-z1), C((x1+x2)/2, y, (z1+z2)/2), color, S)
+		end
+		local a = radio * 0.63
+		local mordida = ({ 0, 0, 4.5, 10.5, 11, 6, 0 })[k]
+		bloque(-a, a, -radio + mordida, radio, piel)
+		bloque(-radio, -a, -a, a, piel)
+		if mordida == 0 then
+			bloque(a, radio, -a, a, piel)
+		else
+			local borde = ({ 0, 0, 3, -3, -4, 2 })[k]
+			local fondo = -radio + mordida
+			bloque(-a, borde, -radio, fondo, piel)
+			pon(V(0.58, 4.5, mordida - 1), C(borde + 0.13, y, fondo - mordida / 2), hex(0xE6BA78), N)
+			bloque(a, radio, fondo + 3.9, a, piel)
+			bloque(borde, a, fondo - 0.65, fondo, if k == 4 or k == 5 then hex(0xF9DA98) else pulpa)
+			bloque(a, radio, fondo + 3.18, fondo + 3.9, pulpa)
+			pon(V(0.52, 4.5, 3.94), C(a - 0.1, y, fondo + 1.3), hex(0xF1C980), N)
+		end
 	end
-	-- la mordida, por gajos: pegada a la cara plana de enfrente y más salida que lo rojo, para que ninguna esquina se le asome
-	for k, q in { { 9.4, 17.9 }, { 13, 18.2 }, { 12.4, 17.1 }, { 8, 14.9 } } do
-		pon(V(q[1], 5, 5), C((k % 2) * 1.4 - 0.7, 7 + k * 5, 2.5 - q[2]), if k % 2 == 0 then CARNE else hex(0xE8D7A8), N)
+	for _, q in { { 3, 16, -0.31 }, { 6.5, 20.5, 0.4 } } do
+		pon(V(1.38, 2.34, 0.47), C(q[1], q[2], -7.24) * A(0, 0, q[3]), hex(0x673821), N)
 	end
-	pon(V(3, 8, 1.3), A(0, math.pi / 4, 0) * C(0, 19, -17.2), hex(0xE58A78), N)
-	pon(V(7, 1, 7), C(0, 33.4, 0), hex(0x7E4A34), N)
+	pon(V(6.45, 0.28, 3.3), C(6.22, 13.92, -8.35), hex(0xF2C57A), N)
+	pon(V(8, 0.3, 3.55), C(6, 23.47, -8.85), hex(0xEAB96E), N)
+	pon(V(2.3, 4, 0.24), C(-8, 21, -17.54), hex(0xEA8070), N)
+	pon(V(7, 0.6, 6), C(0, 33.1, 0), hex(0x7E4A34), N)
 	viga(pon, V(0, 32, 0), V(3, 43, 1), 2, 2, CORTEZA2)
-	pon(V(8, 0.8, 6), C(7, 38.6, 1) * A(0, 0.3, 0.35), VERDES[2], N)
-	pon(V(7, 0.8, 4), C(12.6, 40.2, 1) * A(0, 0.3, 0.05), VERDES[3], N)
+	pon(V(8, 1, 6), C(7, 38.6, 1) * A(0, 0.3, 0.35), VERDES[2], N)
+	pon(V(7, 0.9, 4), C(12.6, 40.2, 1) * A(0, 0.3, 0.05), VERDES[3], N)
 end }
 
 P.SandiaGrande = { radio = 52, alto = 82, uso = "SOLO orilla: media sandía parada en el pasto, con lo rojo hacia -Z", dibujar = function(pon, r)
