@@ -33,6 +33,11 @@ return function(Config, P)
 	tipos[1] = { nombre = "Arena", dureza = 3, color = ARENA }
 	tipos[2] = { nombre = "Tierra", dureza = 4, color = rgb(0xA8703F) }
 	tipos[7] = { nombre = "Camino", dureza = 4, color = PISADA }
+	-- los mismos bichos de siempre con otra figura y otro nombre: vida, daño, ADN y paso no cambian (Config.BICHOS)
+	for clase, d in { pulgon = { "cochinilla", "Cochinilla", 0xF4EFE6 }, escarabajo = { "pinacate", "Pinacate", 0x43343A }, acorazado = { "pinacate acorazado", "PinacateAcorazado", 0x24222D } } do
+		local b = Config.BICHOS[clase]
+		b.nombre, b.molde, b.tinte, b.color = d[1], d[2], nil, rgb(d[3])
+	end
 	-- cielo cálido y limpio
 	local D, N = Config.CIELO.deDia, Config.CIELO.deNoche
 	D.lejos, D.aire, D.fondo, D.tinte = rgb(0xDDB98C), rgb(0xEAD2AC), rgb(0xD9A777), rgb(0xFFF6E6)
@@ -50,6 +55,7 @@ return function(Config, P)
 			{ puntos = { { -23, 5 }, { -14, 12 }, { 0, 14.5 }, { 14, 14 } }, medio = 1.6 },
 		},
 		EVENTO = "arena",
+		PRESAS = "cochinillas y pinacates", -- como los llama la ayuda
 		FRENTE_NIDO = P(-20.5, 0),
 		TIERRA_NIDO = { Color3.fromHex("A06E3E"), Color3.fromHex("B4864E"), Enum.Material.Sand }, -- la tierra del hormiguero por dentro: pared y piso
 		CUEVA = { -- Una grieta alta en zigzag, ancha para pelear, con un cuarto de cristales en cada punta
