@@ -594,7 +594,7 @@ function A.agarrar(u, v, segs, clics, freno, ritmo)
 	u.raiz.RootPriority = 1
 	A.colar(v, true)
 	w.Parent = u.raiz
-	u.raiz:SetNetworkOwner(u.jugador)
+	if not u.raiz.Anchored then u.raiz:SetNetworkOwner(u.jugador) end
 	A.estado(u, "pesada", segs, freno, u)
 	A.ocupar(u, segs) -- trae la boca llena
 	while v.agarre and v.agarre.de == u and A.esperar(u, 0.05) and A.viva(v) and valor(v, "agarrada") do end

@@ -27,9 +27,53 @@ end
 -- cuánto lleva de atardecer y cuánto de noche, de 0 a 1 cada uno
 local function momento()
 	local s = Config.DURACION_PARTIDA - (RS:GetAttribute("Tiempo") or Config.DURACION_PARTIDA)
-	return pasar(s, C.atardece[1], C.atardece[2]), pasar(s, C.anochece[1], C.anochece[2])
+	-- El azul se vuelve negro entre las 17.8 y las 18.2: si el reloj corriera parejo hasta medianoche, eso pasaría en 6 segundos
+	local tarde, mete = pasar(s, C.atardece[1], C.atardece[2]), C.anochece[2] - 10
+	local hora = D.hora + (T.hora - D.hora) * tarde + (C.ocaso - T.hora) * math.clamp((s - C.anochece[1]) / (mete - C.anochece[1]), 0, 1)
+	return tarde, pasar(s, C.anochece[1], C.anochece[2]), hora + (N.hora - C.ocaso) * pasar(s, mete, mete + C.luna)
 end
 local nieblaTarde = clima[1]:Lerp(T.niebla, T.cuanto)
+
+-- El cielo del atardecer: una carpa de gajos transparentes, lejísimos, que sigue a la cámara. Solo existe en este cliente
+local GAJOS, RADIO = 20, 2400
+local carpa = Instance.new("Part")
+carpa.Name = "Atardecer"
+carpa.Anchored, carpa.CanCollide, carpa.CanTouch, carpa.CanQuery, carpa.CastShadow = true, false, false, false, false
+carpa.Transparency, carpa.Size = 1, Vector3.one
+local gajos = {}
+do
+	local punta = Instance.new("Attachment", carpa)
+	punta.Position = Vector3.new(0, RADIO, 0)
+	for i = 1, GAJOS do
+		local g = i / GAJOS * 2 * math.pi
+		local pie = Instance.new("Attachment", carpa)
+		pie.Position = Vector3.new(math.cos(g) * RADIO, -RADIO * 0.04, math.sin(g) * RADIO)
+		local b = Instance.new("Beam", carpa)
+		b.Attachment0, b.Attachment1, b.FaceCamera = pie, punta, true
+		b.Width0, b.Width1 = 2 * RADIO * math.tan(math.pi / GAJOS), 0
+		b.Segments, b.LightInfluence, b.LightEmission, b.Enabled = 1, 0, 0, false
+		gajos[i] = b
+	end
+end
+carpa.Parent = workspace
+local pintado -- con qué se pintó la última vez, para no repetirlo
+local function pintar(cuanto, noche, ojo)
+	local ve = cuanto > 0.005
+	if ve then carpa.CFrame = CFrame.new(ojo) end
+	local clave = if ve then ("%.3f %.3f %s"):format(cuanto, noche, L.FogColor:ToHex()) else "no"
+	if clave == pintado then return end
+	pintado = clave
+	local colores, tapas = {}, {}
+	for i, k in C.cielo do
+		colores[i] = ColorSequenceKeypoint.new(k[1], if k[2] then k[2]:Lerp(clima[2], noche) else L.FogColor)
+		tapas[i] = NumberSequenceKeypoint.new(k[1], 1 - k[3] * cuanto)
+	end
+	local color, tapa = ColorSequence.new(colores), NumberSequence.new(tapas)
+	for _, b in gajos do
+		b.Enabled = ve
+		if ve then b.Color, b.Transparency = color, tapa end
+	end
+end
 
 -- Atmosphere anula FogStart y FogEnd. Horizonte puede crearla después de iniciar este script.
 local function retirarAire(obj)
@@ -122,16 +166,17 @@ if workspace:FindFirstChild("Mapa") then vigilar(workspace.Mapa) end
 
 -- La bruma comienza más allá de las peleas cercanas.
 L.ShadowSoftness = 0.65
-local tarde, noche
+local tarde, noche, hora
 local sale -- 0 = adentro, 1 = afuera
 local dt = 0
 local antes -- dónde estaba la cámara
 local velo = 0 -- cuánto tapa la tormenta de arena a esta cámara
 while true do
-	local metaT, metaN = momento()
+	local metaT, metaN, metaH = momento()
 	local paso = 1 - 0.97 ^ (dt * 10) -- así tampoco brinca al empezar otra partida
 	tarde = if tarde then tarde + (metaT - tarde) * paso else metaT
 	noche = if noche then noche + (metaN - noche) * paso else metaN
+	hora = if hora then hora + (metaH - hora) * paso else metaH
 	local n = noche + (1 - noche) * tarde * T.sombrea -- qué tan oscuro está: 0 de día, 1 de noche
 	local function entre(k)
 		local v = D[k] + (T[k] - D[k]) * tarde
@@ -146,7 +191,7 @@ while true do
 	local ojo = if camara then camara.CFrame.Position else Vector3.zero
 	if antes and (ojo - antes).Magnitude > 40 then sale = fuera end
 	antes = ojo
-	L.ClockTime = entre("hora") % 24
+	L.ClockTime = hora % 24
 	local radio = Vector3.new(ojo.X - centro.X, 0, ojo.Z - centro.Z).Magnitude
 	local cueva = 1 - pasar(radio, 44, 84)
 	local interior = rgb(112, 105, 102):Lerp(rgb(83, 85, 99), cueva)
@@ -176,6 +221,7 @@ while true do
 		b.Brightness = 0.88 * (1 - n)
 		b.Enabled = n < 0.96
 	end
+	pintar(if sale > 0 then tarde * (1 - pasar(noche, 0.5, 1)) else 0, noche, ojo)
 	local bloom = L:FindFirstChildOfClass("BloomEffect")
 	if bloom then bloom.Intensity = 0.06 + 0.09 * sale end
 	tinte.Saturation = C.color * sale * 0.46 - (1 - sale) * (0.04 + 0.1 * cueva)
