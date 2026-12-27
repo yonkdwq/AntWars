@@ -173,7 +173,8 @@ local antes -- dónde estaba la cámara
 local velo = 0 -- cuánto tapa la tormenta de arena a esta cámara
 while true do
 	local metaT, metaN, metaH = momento()
-	local paso = 1 - 0.97 ^ (dt * 10) -- así tampoco brinca al empezar otra partida
+	local paso = 1 - 0.97 ^ (dt * 10)
+	if tarde and metaT < tarde - 0.5 then tarde, noche, hora = nil, nil, nil end -- otra partida: de día de una vez, sin atardecer al revés
 	tarde = if tarde then tarde + (metaT - tarde) * paso else metaT
 	noche = if noche then noche + (metaN - noche) * paso else metaN
 	hora = if hora then hora + (metaH - hora) * paso else metaH
