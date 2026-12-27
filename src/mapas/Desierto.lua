@@ -34,7 +34,7 @@ return function(Config, P)
 	tipos[2] = { nombre = "Tierra", dureza = 4, color = rgb(0xA8703F) }
 	tipos[7] = { nombre = "Camino", dureza = 4, color = PISADA }
 	-- los mismos bichos de siempre con otra figura y otro nombre: vida, daño, ADN y paso no cambian (Config.BICHOS)
-	for clase, d in { pulgon = { "cochinilla", "Cochinilla", 0xF4EFE6 }, escarabajo = { "pinacate", "Pinacate", 0x3B3531 }, acorazado = { "pinacate acorazado", "PinacateAcorazado", 0x28221C } } do
+	for clase, d in { pulgon = { "cochinilla", "Cochinilla", 0xF4EFE6 }, escarabajo = { "pinacate", "Pinacate", 0x382E28 }, acorazado = { "pinacate acorazado", "Pinacate", 0x382E28 } } do
 		local b = Config.BICHOS[clase]
 		b.nombre, b.molde, b.tinte, b.color = d[1], d[2], nil, rgb(d[3])
 	end

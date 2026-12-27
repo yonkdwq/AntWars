@@ -1,4 +1,4 @@
-"""Bichos del mapa Desierto: Pinacate, PinacateAcorazado y Cochinilla, hechos con cajas.
+"""Bichos del mapa Desierto: Pinacate y Cochinilla, hechos con cajas.
 
   python diseno.py                               escribe modelos/*.rbxmx; luego corre herramientas/GenerarMoldes.ps1
   blender -b -P diseno.py -- <carpeta>           dibuja las muestras
@@ -35,40 +35,35 @@ class Bicho:
             s.p.append((gg, n, (w, w, l + w * 0.5), [(A[i] + B[i]) / 2 for i in range(3)], m, c))
 def otro(g): return g.replace("I", "D") if g[-1] in "I123" else g
 
-def pinacate(acorazado=False):
+def pinacate():
+    "como las dos fotos que mandó yona: gota negra acostillada con brillo vino, cuello redondo, cintura angosta y la cola en alto. El acorazado es este mismo, más grande"
     b = Bicho()
-    # casi sin color: Cielo sube la viveza y un negro azulado se veía azul, que es el color de las aliadas
-    if acorazado: OSC, CUE, LOMO, LUZ, PATA, PIE = "1A1613", "28221C", "352D25", "665C50", "30281F", "201A15"
-    else: OSC, CUE, LOMO, LUZ, PATA, PIE = "26221F", "3B3531", "4C443E", "85796D", "5C3A2C", "352822"
-    b.caja("Torax", "Torax", (2.0, 1.4, 2.4), (0, 2.45, -0.4), OSC)
-    b.caja("Torax", "Pronoto", (2.5, 1.7, 1.5), (0, 2.75, -1.55), CUE)
-    b.caja("Torax", "Hombros", (3.0, 1.05, 1.1), (0, 2.7, -1.5), CUE)
-    b.caja("Torax", "Lomo", (1.7, 0.3, 1.0), (0, 3.65, -1.5), LOMO)
-    f = ((0, 3.15, 1.0), (-0.42, 0, 0))                                   # la cola va levantada
-    b.caja("Gaster", "Vientre", (3.0, 1.2, 3.9), (0, -0.7, 0), OSC, marco=f)
-    b.par("Gaster", "Elitro", (1.68, 1.75, 4.1), (0.9, 0.05, 0), CUE, marco=f)
-    b.caja("Gaster", "Panza", (4.24, 1.15, 2.5), (0, -0.05, 0.05), CUE, marco=f)
-    b.caja("Gaster", "Lomo", (2.5, 0.42, 2.9), (0, 1.02, -0.1), LOMO, marco=f)
-    b.caja("Gaster", "Punta", (2.1, 1.15, 0.75), (0, -0.05, 2.3), CUE, marco=f)
-    b.caja("Adorno", "Colita", (1.1, 0.7, 0.5), (0, -0.05, 2.85), OSC, marco=f)
-    if acorazado:                                                         # costillas a lo largo, como armadura
-        b.par("Adorno", "Costilla", (0.26, 0.3, 3.1), (0.42, 1.25, -0.05), LUZ, marco=f)
-        b.par("Adorno", "Costilla", (0.26, 0.3, 2.9), (1.45, 0.95, 0), LUZ, marco=f)
-        b.par("Adorno", "Hombrera", (0.6, 0.55, 0.8), (1.6, 3.1, -1.5), LOMO)
-    else:
-        b.caja("Adorno", "Sutura", (0.16, 0.12, 2.95), (0, 1.22, -0.1), OSC, marco=f)
-        b.par("Adorno", "Brillo", (0.3, 0.1, 1.5), (0.75, 1.25, -0.35), LUZ, marco=f)
-    b.caja("Cabeza", "Cabeza", (1.75, 1.15, 1.2), (0, 2.35, -2.8), LOMO, (-0.12, 0, 0))
-    b.par("OjoI", "Ojo", (0.4, 0.5, 0.46), (0.85, 2.55, -3.0), "120E14")
-    b.par("OjoI", "Brillo", (0.15, 0.16, 0.13), (0.97, 2.69, -3.2), "FFE9C4")
-    b.linea("AntenaI", "Antena", (0.5, 2.75, -3.2), (1.45, 3.3, -4.2), 0.2, PATA)
-    b.par("AntenaI", "Maza", (0.34, 0.32, 0.5), (1.55, 3.36, -4.4), LUZ, (0, -0.7, 0))
-    b.linea("MandibulaI", "Raiz", (0.42, 2.05, -3.2), (0.3, 1.95, -3.85), 0.34, PIE)
-    # las de atrás son más largas: con ellas empuja la cola hacia arriba
-    for i, a, r, p in ((1, (0.95, 2.3, -1.3), (2.5, 2.6, -2.1), (3.3, 0.35, -2.9)), (2, (0.95, 2.3, 0), (2.8, 2.7, 0.1), (3.9, 0.35, 0.1)), (3, (0.95, 2.4, 1.0), (2.7, 3.1, 2.0), (3.5, 0.35, 3.2))):
-        b.linea(f"PataI{i}", "Femur", a, r, 0.48, PATA)
-        b.linea(f"PataI{i}", "Tibia", r, p, 0.36, PIE)
-        b.par(f"PataI{i}", "Tarso", (0.75, 0.34, 0.5), (p[0] + 0.12, 0.17, p[2]), PATA)
+    # negro cálido: Cielo sube la viveza y un negro azulado se veía azul, que es el color de las aliadas
+    OSC, CUE, VINO, LUZ, PATA = "28211C", "382E28", "3E2523", "584840", "30271F"
+    b.caja("Torax", "Torax", (1.5, 1.2, 2.4), (0, 2.4, -0.6), OSC)                      # la cintura
+    b.caja("Torax", "Pronoto", (2.9, 1.3, 1.25), (0, 2.65, -1.75), CUE)                 # cuello redondo: tres cajas cruzadas
+    b.caja("Torax", "Pronoto", (2.2, 1.3, 1.75), (0, 2.65, -1.75), CUE)
+    b.caja("Torax", "Lomo", (1.9, 0.34, 1.2), (0, 3.42, -1.72), "463A32")
+    f, z = ((0, 3.1, 1.15), (-0.36, 0, 0)), (0, 0, 0)
+    # la gota: angosta adelante, ancha en medio y en punta atrás
+    for g, w, h, l, y, zz, c in (("Gaster", 2.7, 1.7, 3.9, -0.1, -0.15, CUE), ("Gaster", 3.6, 1.5, 2.9, -0.1, -0.15, CUE), ("Gaster", 4.2, 1.1, 1.7, -0.1, -0.15, CUE),
+                                 ("Gaster", 2.0, 1.2, 0.7, -0.1, 2.1, CUE), ("Adorno", 1.1, 0.8, 0.6, -0.1, 2.7, OSC), ("Gaster", 2.6, 0.9, 3.0, -0.95, 0, OSC)):
+        b.caja(g, "Gota", (w, h, l), (0, y, zz), c, z, f)
+    b.caja("Gaster", "Brillo", (2.7, 0.4, 2.7), (0, 0.88, -0.15), VINO, z, f)
+    b.caja("Adorno", "Costilla", (0.2, 0.2, 3.1), (0, 1.12, -0.1), LUZ, z, f)
+    b.par("Adorno", "Costilla", (0.2, 0.2, 2.8), (0.62, 1.12, -0.12), LUZ, z, f)
+    b.par("Adorno", "Costilla", (0.2, 0.2, 2.5), (1.2, 1.08, -0.15), LUZ, z, f)
+    b.caja("Cabeza", "Cabeza", (1.4, 1.0, 1.1), (0, 2.25, -2.9), CUE, (-0.15, 0, 0))
+    b.par("OjoI", "Ojo", (0.34, 0.42, 0.4), (0.68, 2.42, -3.0), "0E0B0C")
+    b.par("OjoI", "Brillo", (0.13, 0.14, 0.12), (0.8, 2.54, -3.18), "FFE9C4")
+    b.linea("AntenaI", "Antena", (0.45, 2.5, -3.3), (1.2, 2.75, -4.2), 0.19, PATA)
+    b.linea("AntenaI", "Punta", (1.2, 2.75, -4.2), (1.75, 2.45, -4.9), 0.25, OSC)
+    b.linea("MandibulaI", "Raiz", (0.32, 1.95, -3.25), (0.22, 1.85, -3.75), 0.28, OSC)
+    # patas largas y delgadas; las de atrás se estiran
+    for i, a, r, p in ((1, (0.9, 2.3, -1.6), (2.3, 2.75, -2.4), (3.1, 0.3, -3.3)), (2, (0.7, 2.2, -0.6), (2.6, 2.7, -0.3), (3.8, 0.3, 0.0)), (3, (0.8, 2.3, 0.5), (2.9, 2.9, 1.9), (3.7, 0.3, 3.7))):
+        b.linea(f"PataI{i}", "Femur", a, r, 0.42, PATA)
+        b.linea(f"PataI{i}", "Tibia", r, p, 0.27, OSC)
+        b.par(f"PataI{i}", "Tarso", (0.6, 0.24, 0.36), (p[0] + 0.15, 0.12, p[2]), PATA)
     return b
 
 def cochinilla():
@@ -91,7 +86,7 @@ def cochinilla():
         b.linea(f"PataI{i}", "Pata", (0.7, 0.45, z), (1.25, 0.08, z + d), 0.15, NATA)
     return b
 
-BICHOS = {"Pinacate": pinacate(), "PinacateAcorazado": pinacate(True), "Cochinilla": cochinilla()}
+BICHOS = {"Pinacate": pinacate(), "Cochinilla": cochinilla()}
 
 def casco(piezas):
     a, z = [1e9] * 3, [-1e9] * 3
@@ -135,16 +130,16 @@ def dibujar(salida):
         me.materials.append(mat(c)); o = bpy.data.objects.new("c", me); esc.collection.objects.link(o)
         M = Matrix([[*m[0], p[0]], [*m[1], p[1]], [*m[2], p[2]], [0, 0, 0, 1]])
         o.matrix_world = Matrix.Translation((dx, 0, 0)) @ Matrix.Rotation(math.pi / 2, 4, "X") @ Matrix.Scale(k, 4) @ M
-    for (nombre, b), dx, k in zip(BICHOS.items(), (0, 11, -8), (1, 2.1 / 1.7, 1)):
+    for (nombre, b), dx, k in zip([*BICHOS.items(), ("grande", BICHOS["Pinacate"])], (0, -7, 11), (1, 1, 2.1 / 1.7)):
         for g, n, t, p, m, c in b.p: caja(t, p, m, c, dx, k)
     caja((60, 0.2, 60), (0, -0.1, 0), rot(), "D9B074", 0, 1)
     s = bpy.data.lights.new("s", "SUN"); s.energy = 3; so = bpy.data.objects.new("s", s); esc.collection.objects.link(so); so.rotation_euler = (0.7, 0.3, 0.5)
     w = bpy.data.worlds.new("w"); esc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (0.7, 0.75, 0.85, 1); w.node_tree.nodes["Background"].inputs[1].default_value = 0.7
     cam = bpy.data.cameras.new("c"); co = bpy.data.objects.new("c", cam); esc.collection.objects.link(co); esc.camera = co; cam.type = "ORTHO"; cam.ortho_scale = 27
-    esc.render.engine = "BLENDER_WORKBENCH" if False else "CYCLES"; esc.cycles.samples = 24
+    esc.render.engine = "CYCLES"; esc.cycles.samples = 12
     esc.render.resolution_x, esc.render.resolution_y = 1500, 600; esc.view_settings.view_transform = "Standard"
     from mathutils import Vector
-    for v, d in (("frente", (-0.7, 1, 0.55)), ("lado", (1, 0.05, 0.12)), ("atras", (0.6, -1, 0.6))):
+    for v, d in (("frente", (-0.7, 1, 0.55)), ("arriba", (-0.3, 0.5, 1.6)), ("lado", (1, 0.05, 0.12)), ("atras", (0.6, -1, 0.6))):
         c = Vector((2, 0, 2.5)); d = Vector(d).normalized(); co.location = c + d * 60; co.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
         esc.render.filepath = str(pathlib.Path(salida) / f"{v}.png"); bpy.ops.render.render(write_still=True)
 
