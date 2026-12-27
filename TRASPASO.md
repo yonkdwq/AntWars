@@ -18,6 +18,10 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 
 ## Sin probar
 
+- **Bichos del Desierto (26 dic), pedidos por yona: en Studio y en la rama `claude/bichos-desierto`, sin juntar, sin guardar ni publicar; falta que yona vea las fotos.** Solo en ese mapa, pinacate en vez de escarabajo, pinacate acorazado (más grande, negro y con costillas) y cochinilla del nopal en vez de pulgón. Vida, daño, ADN, velocidad y lugares iguales; la caja que choca mide casi lo mismo (0.26 más alta en el pinacate, en el molde). El pulgón de la Lasius no cambia. 43, 46 y 33 piezas (antes 44, 44 y 33).
+  - Los modelos se dibujan en `herramientas/bichos-desierto/diseno.py`, que escribe `modelos/*.rbxmx`; luego `GenerarMoldes.ps1`. El cambio de figura y nombre está al principio de `src/mapas/Desierto.lua`; la ayuda usa `PRESAS`.
+  - Negro cálido a propósito: el negro azulado se veía azul de aliada.
+  - Visto en Play de día, atardecer, noche y tormenta: caminan, muerden (5 por mordida) y mueren. Falta celular real.
 - **Flora luminosa de afuera (26 dic), pedida por yona: junta y en Studio, sin guardar ni publicar.** Trae el PR 51 de Chat. yona aprobó las gomitas del Picnic y pidió subirlas; de los otros cinco modelos no ha dicho nada en concreto. Lo de antes está en el commit `9168565` (`Hongos`, `Mundo` y `Tutorial`). Nopales, espigas, gomitas encimadas con un osito en Picnic (las escogió yona en vez de las margaritas), flores entre piedras, repisas y hongos del Pantano; los hongos de adentro no cambian.
   - Los modelos se dibujan en `herramientas/flora-exterior/diseno.py` (Blender) y ese archivo escribe la tabla de `src/Hongos.lua`: no la edites a mano. Sin mallas. Cada grande lleva 20 a 25 piezas a la vista y cada chica 7 a 9.
   - Decidido por nosotros: el foco que ya había en cada entrada y sus luciérnagas toman el color de la planta, y la ayuda dice "los adornos que brillan" en vez de "hongos azules".

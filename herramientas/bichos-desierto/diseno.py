@@ -37,8 +37,9 @@ def otro(g): return g.replace("I", "D") if g[-1] in "I123" else g
 
 def pinacate(acorazado=False):
     b = Bicho()
-    if acorazado: OSC, CUE, LOMO, LUZ, PATA, PIE = "15141B", "24222D", "302E3C", "5D5C75", "2C2731", "1B1920"
-    else: OSC, CUE, LOMO, LUZ, PATA, PIE = "2A2023", "43343A", "54434A", "8A7480", "5C3A30", "38262A"
+    # casi sin color: Cielo sube la viveza y un negro azulado se veía azul, que es el color de las aliadas
+    if acorazado: OSC, CUE, LOMO, LUZ, PATA, PIE = "1A1613", "28221C", "352D25", "665C50", "30281F", "201A15"
+    else: OSC, CUE, LOMO, LUZ, PATA, PIE = "26221F", "3B3531", "4C443E", "85796D", "5C3A2C", "352822"
     b.caja("Torax", "Torax", (2.0, 1.4, 2.4), (0, 2.45, -0.4), OSC)
     b.caja("Torax", "Pronoto", (2.5, 1.7, 1.5), (0, 2.75, -1.55), CUE)
     b.caja("Torax", "Hombros", (3.0, 1.05, 1.1), (0, 2.7, -1.5), CUE)
@@ -73,7 +74,7 @@ def pinacate(acorazado=False):
 def cochinilla():
     "la grana del nopal: rojo carmín con su cera blanca encima"
     b = Bicho()
-    ROJO, VINO, CERA, NATA = "A8203F", "6E1530", "F4EFE6", "DDD3C8"
+    ROJO, VINO, CERA, NATA = "A02432", "6A1A24", "F4EFE6", "DDD3C8"
     b.caja("Torax", "Torax", (1.35, 0.62, 2.3), (0, 1.14, 0.25), VINO)
     b.caja("Gaster", "Cuerpo", (1.5, 0.95, 2.75), (0, 1.42, 0.35), ROJO)
     for z, w, h, t, c in ((-0.62, 1.42, 0.92, 0.44, NATA), (0.0, 1.76, 1.16, 0.5, CERA), (0.66, 1.76, 1.2, 0.5, CERA), (1.38, 1.44, 0.96, 0.52, NATA)):
