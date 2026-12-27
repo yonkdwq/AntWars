@@ -1077,6 +1077,9 @@ local function plantas(padre)
 	-- pone un modelo de Piezas; tam lo agranda o achica. Con "tono", el sombrero rojo del hongo toma ese color y brilla por debajo
 	local function planta(nombre, base, tam, tono)
 		base -= asentar(base.Position, 4 * tam, 5)
+		if nombre == "Hongo" and tono and Hongos.tonoExterior(Config.MAPA) then
+			return Hongos.exterior(padre, base, tam, Config.MAPA, Piezas.Hongo, macizos)
+		end
 		local grupo = Instance.new("Model")
 		grupo.Name = nombre
 		for _, d in Piezas[nombre] do
@@ -1145,7 +1148,7 @@ local function plantas(padre)
 			end
 			local foco = parte(padre, { Name = "Brillo", Size = Vector3.one, Transparency = 1, Position = piso(0, 0) + Vector3.new(0, 7, 0) })
 			local luz = Instance.new("PointLight")
-			luz.Color, luz.Range, luz.Brightness = tono:Lerp(Color3.fromRGB(255, 205, 150), 0.45), 30, 1.3
+			luz.Color, luz.Range, luz.Brightness = (Hongos.tonoExterior(Config.MAPA) or tono):Lerp(Color3.fromRGB(255, 205, 150), 0.45), 30, 1.3
 			luz.Parent = foco
 		end
 	end
@@ -1163,7 +1166,7 @@ local function plantas(padre)
 				for c = 1, 2 do
 					local pos = Mundo.piso(c, q.X + x, q.Y + z, 1 - ALTO)
 					local tono = Config.colorDesvio(pos, t.cueva)
-					local _, solidas = Hongos.chico(padre, CFrame.new(pos - Vector3.new(0, 0.1, 0)) * CFrame.Angles(0, math.noise(pos.X, pos.Z, 4) * 5, 0), s, tono)
+					local _, solidas = Hongos.chico(padre, CFrame.new(pos - Vector3.new(0, 0.1, 0)) * CFrame.Angles(0, math.noise(pos.X, pos.Z, 4) * 5, 0), s, tono, Config.MAPA, m == 1)
 					if m == 1 then table.move(solidas, 1, #solidas, #macizos + 1, macizos) end
 				end
 			end
