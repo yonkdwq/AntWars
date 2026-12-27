@@ -97,7 +97,8 @@ end
 
 -- Moldes hechos a mano (modelos/*.rbxmx)
 local MOLDE_POR_FORMA = { "Obrera", "Soldado", "Major", "Supermajor" }
-local ESCALA_MOLDE = { Obrera = 1, Soldado = 1.4, Major = 2, Supermajor = 2.8, ReinaRoja = 3, ReinaAzul = 3, Pulgon = 0.9, Escarabajo = 1.7, Arana = 3.2, Termita = 1.7, TermitaSoldado = 2.1, Pinacate = 1.7, Cochinilla = 0.9 } -- con la que vienen hechos
+local ESCALA_MOLDE = { Obrera = 1, Soldado = 1.4, Major = 2, Supermajor = 2.8, ReinaRoja = 3, ReinaAzul = 3, Pulgon = 0.9, Escarabajo = 1.7, Arana = 3.2, Termita = 1.7, TermitaSoldado = 2.1, Pinacate = 1.7, Cochinilla = 0.9, Mosca = 1.7, LarvaMosca = 0.9 } -- con la que vienen hechos
+local ALTO_MOLDE = { Cochinilla = 2.313, LarvaMosca = 2.313, Mosca = 4.66 } -- son más bajos que el pulgón y el escarabajo, pero chocan igual de alto
 
 local function pintar(original, color)
 	if not color or color == Config.COLONIAS[1].color then return original end -- los moldes ya son de la colonia roja
@@ -175,7 +176,7 @@ local function vestirMolde(modelo, molde, s, color)
 	for _, n in { "Torax", "Gaster", "Cabeza", "Caparazon" } do
 		for _, p in grupos[n] or {} do table.insert(macizo, p) end
 	end
-	ponerCasco(modelo, raiz, macizo, s, molde == "Cochinilla" and 2.313 * k - 1.5 * s) -- la cochinilla es planita, pero choca tan alto como el pulgón
+	ponerCasco(modelo, raiz, macizo, s, ALTO_MOLDE[molde] and ALTO_MOLDE[molde] * k - 1.5 * s)
 	if molde:match("^Reina") then
 		AnimacionesReina.montar(raiz, grupos, s, motor, soldar)
 		return

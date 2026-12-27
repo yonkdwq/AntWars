@@ -59,6 +59,11 @@ return function(Config, P)
 		extra[1], extra[2], extra[3], extra[4] = a[1], a[2], b[1] - a[1], b[2] - a[2]
 		return extra
 	end
+	-- los mismos bichos de siempre con otra figura y otro nombre: vida, daño, ADN y paso no cambian (Config.BICHOS)
+	for clase, d in { pulgon = { "larva", "LarvaMosca", 0xF0CB72 }, escarabajo = { "mosca", "Mosca", 0x5E564F }, acorazado = { "mosca grande", "Mosca", 0x5E564F } } do
+		local b = Config.BICHOS[clase]
+		b.nombre, b.molde, b.tinte, b.color = d[1], d[2], nil, rgb(d[3])
+	end
 	-- de día, sol limpio de parque
 	local D, N = Config.CIELO.deDia, Config.CIELO.deNoche
 	D.lejos, D.aire, D.fondo, D.tinte = rgb(0xB4D2D6), rgb(0xDDEBDC), rgb(0xBCD6B4), rgb(0xFFFBEE)
@@ -78,6 +83,7 @@ return function(Config, P)
 		},
 		CAMINOS = { { puntos = { { -28, 0 }, { -20, 0 } }, medio = 3 }, { puntos = { { -24, 5 }, { -19.5, 9 } }, medio = 1.6 } },
 		EVENTO = "migajas",
+		PRESAS = "larvas y moscas", -- como los llama la ayuda
 		FRENTE_NIDO = P(-20.5, 0),
 		TIERRA_NIDO = { Color3.fromHex("7E5A48"), Color3.fromHex("946E54") }, -- la tierra del hormiguero por dentro: pared y piso
 		CUEVA = { -- Una canasta enterrada: el único cuarto cuadrado, de paredes rectas. Los terrones de azúcar sirven para esconderse de la araña

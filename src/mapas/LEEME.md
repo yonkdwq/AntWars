@@ -65,7 +65,7 @@ Plantilla que ya se arma: `herramientas/prueba-mapa/Ejemplo.lua`. El archivo dev
 - `macizos(dentro)`: cubos propios, `{ tamaño, CFrame, color, choca, transparencia, sombra }`, en studs desde el centro. `dentro(u, v)` da la distancia a la orilla, negativa afuera. Aquí van los dos lados.
 - `MUERTAS`: `{ { u, v, especie, giro } }`, hormigas muertas de adorno. Pocas: cada una es una figura completa.
 - `TERMITAS`, `TERMITAS_SOLDADO` y `NACEN`: las termitas van en lugar de `ESCARABAJOS` y `ACORAZADOS` (que se dejan en `{}`) y valen lo mismo. Nacen en un punto al azar de `NACEN` (`{ i, k, capa, sale = P(u, v, 0) }`), salen derecho hasta `sale` y de ahí caminan en línea recta hasta su lugar.
-- `PRESAS`: opcional, cómo llama la ayuda a los bichos del mapa. En `Desierto` el pulgón y los escarabajos llevan otra figura: al principio del archivo se les cambia `nombre` y `molde` en `Config.BICHOS`.
+- `PRESAS`: opcional, cómo llama la ayuda a los bichos del mapa. En `Desierto` y `Picnic` el pulgón y los escarabajos llevan otra figura: al principio del archivo se les cambia `nombre` y `molde` en `Config.BICHOS`.
 - `gemela` en un punto de `PULGONES`: el que le toca a la colonia 2 si no es el mismo girado. Sirve cuando los dos lados del mapa son distintos.
 - `limpio(u, v)`: `true` donde no van hierbas ni piedritas (el mantel del Picnic).
 - `APARTADOS`: `{ { u, v, radio } }`, lugares de la orilla donde no nacen troncos, para poner ahí otra cosa.

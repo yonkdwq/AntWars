@@ -1,10 +1,10 @@
-"""Bichos del mapa Desierto: Pinacate y Cochinilla, hechos con cajas.
+"""Bichos del Desierto (Pinacate y Cochinilla) y del Picnic (Mosca y LarvaMosca), hechos con cajas.
 
   python diseno.py                               escribe modelos/*.rbxmx; luego corre herramientas/GenerarMoldes.ps1
-  blender -b -P diseno.py -- <carpeta>           dibuja las muestras
+  blender -b -P diseno.py -- <carpeta> [picnic]  dibuja las muestras
 
 Y hacia arriba, el frente es -Z y el piso está en y = 0. La primera pieza de cada grupo es su base.
-Choca la caja que encierra a los grupos Torax, Gaster y Cabeza: debe quedar como la del Escarabajo (o la del Pulgon; a la Cochinilla, que es planita, Cuerpos.lua le sube la caja). Lo que va en "Adorno" no cuenta.
+Choca la caja que encierra a los grupos Torax, Gaster y Cabeza: debe quedar como la del Escarabajo (o la del Pulgon; a la Cochinilla y a la LarvaMosca, que son bajitas, Cuerpos.lua les sube la caja). Lo que va en "Adorno" no cuenta.
 """
 import math, pathlib, sys
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
@@ -86,7 +86,64 @@ def cochinilla():
         b.linea(f"PataI{i}", "Pata", (0.7, 0.45, z), (1.25, 0.08, z + d), 0.15, NATA)
     return b
 
-BICHOS = {"Pinacate": pinacate(), "Cochinilla": cochinilla()}
+def mosca():
+    "la doméstica de la foto que mandó yona: ojotes rojos, lomo gris con cuatro rayas, cola a cuadros y alas claras hacia atrás. El acorazado es esta misma, más grande"
+    b = Bicho()
+    OSC, GRIS, CLARO, COLA, OCRE, PATA = "2B2521", "5E564F", "8E8478", "4A4038", "A08558", "2F2823"
+    ROJO, ROJO2, ALA, VENA = "9C2A1E", "C2442F", "E4E2DA", "A8A296"
+    b.caja("Torax", "Torax", (2.5, 1.9, 2.5), (0, 3.0, -0.75), GRIS)
+    b.caja("Torax", "Torax", (3.3, 1.4, 1.8), (0, 2.95, -0.75), GRIS)
+    b.caja("Torax", "Lomo", (2.1, 0.4, 2.1), (0, 4.0, -0.75), CLARO)
+    b.par("Adorno", "Raya", (0.28, 0.12, 2.14), (0.3, 4.2, -0.75), OSC)
+    b.par("Adorno", "Raya", (0.28, 0.12, 2.0), (0.84, 4.2, -0.75), OSC)
+    b.caja("Torax", "Escudo", (1.5, 0.6, 0.6), (0, 3.75, 0.6), COLA)
+    f, z = ((0, 2.75, 1.9), (0.12, 0, 0)), (0, 0, 0)
+    for w, h, l, zz, c in ((3.1, 1.8, 1.0, -0.75, COLA), (3.9, 2.0, 1.1, 0.15, COLA), (3.1, 1.6, 0.8, 1.0, COLA)):
+        b.caja("Gaster", "Cola", (w, h, l), (0, 0, zz), c, z, f)
+    b.caja("Gaster", "Punta", (1.7, 1.1, 0.5), (0, -0.05, 1.5), OSC, z, f)
+    b.par("Adorno", "Cuadro", (1.1, 0.14, 0.75), (0.85, 1.0, 0.15), OCRE, z, f)
+    b.par("Adorno", "Cuadro", (0.75, 0.14, 0.5), (0.62, 0.8, 1.0), OCRE, z, f)
+    b.caja("Cabeza", "Cabeza", (1.7, 1.5, 0.9), (0, 2.95, -2.5), COLA)
+    b.caja("Cabeza", "Cara", (0.62, 1.2, 0.5), (0, 2.85, -3.05), CLARO)
+    # los ojotes: dos cajas cruzadas para que se vean redondos
+    b.par("OjoI", "Ojo", (1.2, 1.05, 1.0), (0.95, 3.2, -2.75), ROJO)
+    b.par("OjoI", "Ojo", (0.85, 1.45, 1.0), (0.95, 3.2, -2.75), ROJO)
+    b.par("OjoI", "Ojo", (0.8, 0.95, 1.25), (0.95, 3.2, -2.78), ROJO2)
+    b.par("OjoI", "Brillo", (0.26, 0.28, 0.1), (1.05, 3.42, -3.42), "FFF1DC")
+    b.linea("AntenaI", "Antena", (0.16, 3.3, -3.25), (0.3, 3.0, -3.7), 0.16, OSC)
+    b.linea("MandibulaI", "Trompa", (0.1, 2.35, -3.0), (0.1, 1.75, -3.25), 0.24, OSC)
+    # alas claras y macizas (sin transparencia, por los celulares), abiertas hacia atrás
+    m = ((0, 4.05, -0.1), (-0.06, 0.42, 0))
+    for k, a in ((1, m), (-1, (m[0], (m[1][0], -m[1][1], 0)))):
+        b.caja("Adorno", "Ala", (1.0, 0.12, 1.2), (0.95 * k, 0, 0.75), ALA, z, a)
+        b.caja("Adorno", "Ala", (1.75, 0.12, 2.5), (1.15 * k, 0, 2.4), ALA, z, a)
+        b.caja("Adorno", "Ala", (1.15, 0.12, 0.6), (1.2 * k, 0, 3.85), ALA, z, a)
+        b.caja("Adorno", "Vena", (0.16, 0.18, 3.3), (1.95 * k, 0, 1.9), VENA, z, a)
+        b.caja("Adorno", "Vena", (0.12, 0.18, 2.9), (1.2 * k, 0, 2.4), VENA, z, a)
+    for i, a, r, p in ((1, (0.9, 2.3, -1.5), (2.3, 2.6, -2.4), (3.0, 0.3, -3.3)), (2, (1.0, 2.2, -0.7), (2.7, 2.6, -0.5), (3.7, 0.3, -0.3)), (3, (0.9, 2.2, 0.1), (2.7, 2.5, 1.5), (3.5, 0.3, 2.9))):
+        b.linea(f"PataI{i}", "Femur", a, r, 0.38, PATA)
+        b.linea(f"PataI{i}", "Tibia", r, p, 0.26, OSC)
+        b.par(f"PataI{i}", "Tarso", (0.5, 0.24, 0.4), (p[0] + 0.1, 0.12, p[2]), PATA)
+    return b
+
+def larva():
+    "la de mosca doméstica de la foto, regordeta y tierna: amarilla como miel clara y cabecita café"
+    b = Bicho()
+    MIEL, MIEL2, PLIEGUE, CAFE, PANZA = "F0CB72", "F7DA90", "D9A94E", "7A4A2A", "E6BC62"
+    b.caja("Torax", "Torax", (1.4, 1.1, 2.7), (0, 0.78, 0.2), PLIEGUE)
+    # anillos gorditos, más altos en medio; angosta hacia la cabeza y redonda atrás
+    for g, zz, w, h, y, c in (("Gaster", -1.05, 1.15, 1.0, 0.72, MIEL2), ("Gaster", -0.5, 1.5, 1.35, 0.86, MIEL), ("Gaster", 0.06, 1.74, 1.6, 0.96, MIEL2),
+                              ("Gaster", 0.62, 1.76, 1.62, 0.96, MIEL), ("Gaster", 1.18, 1.6, 1.4, 0.86, MIEL2), ("Gaster", 1.68, 1.15, 0.95, 0.7, MIEL)):
+        b.caja(g, "Anillo", (w, h, 0.46), (0, y, zz), c)
+    b.caja("Cabeza", "Cabeza", (0.8, 0.72, 0.5), (0, 0.66, -1.5), CAFE)
+    b.par("OjoI", "Ojo", (0.2, 0.26, 0.12), (0.24, 0.76, -1.76), "1C1411")
+    b.par("OjoI", "Brillo", (0.08, 0.09, 0.06), (0.28, 0.83, -1.82), "FFF1DC")
+    b.linea("MandibulaI", "Gancho", (0.12, 0.42, -1.7), (0.09, 0.34, -1.9), 0.1, "2B1C14")
+    for i, zz in ((1, -0.5), (2, 0.34), (3, 1.18)):                 # bolitas de la panza, con las que se arrastra
+        b.par(f"PataI{i}", "Pata", (0.42, 0.28, 0.4), (0.6, 0.14, zz), PANZA)
+    return b
+
+BICHOS = {"Pinacate": pinacate(), "Cochinilla": cochinilla(), "Mosca": mosca(), "LarvaMosca": larva()}
 
 def casco(piezas):
     a, z = [1e9] * 3, [-1e9] * 3
@@ -130,7 +187,9 @@ def dibujar(salida):
         me.materials.append(mat(c)); o = bpy.data.objects.new("c", me); esc.collection.objects.link(o)
         M = Matrix([[*m[0], p[0]], [*m[1], p[1]], [*m[2], p[2]], [0, 0, 0, 1]])
         o.matrix_world = Matrix.Translation((dx, 0, 0)) @ Matrix.Rotation(math.pi / 2, 4, "X") @ Matrix.Scale(k, 4) @ M
-    for (nombre, b), dx, k in zip([*BICHOS.items(), ("grande", BICHOS["Pinacate"])], (0, -7, 11), (1, 1, 2.1 / 1.7)):
+    # en la muestra: el normal, el chico y el acorazado (con "picnic" al final, los del Picnic)
+    n, c = ("Mosca", "LarvaMosca") if "picnic" in sys.argv else ("Pinacate", "Cochinilla")
+    for b, dx, k in ((BICHOS[n], 0, 1), (BICHOS[c], -7, 1), (BICHOS[n], 11, 2.1 / 1.7)):
         for g, n, t, p, m, c in b.p: caja(t, p, m, c, dx, k)
     caja((60, 0.2, 60), (0, -0.1, 0), rot(), "D9B074", 0, 1)
     s = bpy.data.lights.new("s", "SUN"); s.energy = 3; so = bpy.data.objects.new("s", s); esc.collection.objects.link(so); so.rotation_euler = (0.7, 0.3, 0.5)
