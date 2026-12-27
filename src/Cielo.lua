@@ -48,12 +48,44 @@ local function suavizar(l)
 	l.Color = l.Color:Lerp(Color3.fromRGB(248, 241, 230), 0.72)
 end
 local rayos = {} -- con llaves débiles Roblox los olvidaba y de noche el rayo se quedaba prendido
+-- Motas locales reutilizables. El emisor original solo indica el volumen.
+local motas = {}
+local function sembrar(e)
+	local caja = e.Parent
+	local sol = caja.Name == "RayoDeSol"
+	if not sol and caja.Name ~= "Polvo" then return end
+	e.Enabled = false
+	e:Clear()
+	if motas[caja] then return end
+	local grupo = {}
+	motas[caja] = grupo
+	local azar = Random.new(math.floor(caja.Position.X*123 + caja.Position.Z))
+	for i = 1, if sol then 24 else 5 do
+		local p = Instance.new("Part")
+		p.Name, p.Anchored, p.CastShadow = "Mota", true, false
+		p.CanTouch, p.CanCollide, p.CanQuery = false, false, false
+		p.Material = if sol then Enum.Material.Neon else Enum.Material.SmoothPlastic
+		p.Color = if sol then rgb(255,227,160) else rgb(237,207,150)
+		p.Size = Vector3.one * azar:NextNumber(0.13, if sol then 0.37 else 0.29)
+		p.Transparency, p.Parent = 1, caja
+		grupo[i] = {p=p, sol=sol, fase=azar:NextNumber(), ritmo=azar:NextNumber(0.09,0.17),
+			x=azar:NextNumber(-0.39,0.39)*caja.Size.X, z=azar:NextNumber(-0.4,0.4)*caja.Size.Z, y=azar:NextNumber(0,4)}
+	end
+end
 local function ver(l)
+	if l:IsA('ParticleEmitter') and l.Parent then sembrar(l) end
 	suavizar(l)
 	if l:IsA("Beam") and l.Parent and l.Parent.Name == "RayoDeSol" then
+		local ancho = l.Width1
+		-- Franjas de luz separadas por huecos de la copa.
+		local lado = if ancho > 24 then -1 else 1
+		l.Width0, l.Width1 = ancho * 0.32, ancho * 0.52
+		for _, a in {l.Attachment0, l.Attachment1} do
+			a.Position += Vector3.new(lado * ancho * 0.32, 0, -lado * ancho * 0.14)
+		end
 		local puntos = {}
 		for i, p in l.Transparency.Keypoints do
-			puntos[i] = NumberSequenceKeypoint.new(p.Time, 1 - (1 - p.Value) * 0.55)
+			puntos[i] = NumberSequenceKeypoint.new(p.Time, 1 - (1 - p.Value) * 0.69)
 		end
 		l.Transparency = NumberSequence.new(puntos)
 		rayos[l] = true
@@ -71,6 +103,29 @@ if workspace:FindFirstChild("Mapa") then vigilar(workspace.Mapa) end
 L.ShadowSoftness = 0.65
 local n
 local sale -- 0 = adentro, 1 = afuera
+local ultimoPolen = 0
+game:GetService("RunService").Heartbeat:Connect(function()
+	local t, cam = os.clock(), workspace.CurrentCamera
+	if not cam or t - ultimoPolen < 1/20 then return end
+	ultimoPolen = t
+	for caja, grupo in motas do
+		if not caja:IsDescendantOf(workspace) then motas[caja] = nil continue end
+		local luz = math.clamp((155 - (cam.CFrame.Position-caja.Position).Magnitude)/36,0,1) * (sale or 0)
+		for _, m in grupo do
+			local a = luz * (if m.sol then (1-(n or 0))*0.78 else 0.61)
+			if a < 0.01 then
+				if m.p.Transparency < 1 then m.p.Transparency = 1 end
+				continue
+			end
+			local f = (m.fase + t*m.ritmo)%1
+			local y = if m.sol then (f-0.5)*caja.Size.Y else m.y + math.sin(f*6.28)
+			local x = if m.sol then (y+caja.Size.Y/2)*0.32 else 14*(f-0.5)
+			local pos = caja.Position + Vector3.new(m.x+x, y, m.z+x*0.5+math.sin(t+m.x))
+			m.p.Transparency = 1-a*math.min(1,5*f,5*(1-f),(cam.CFrame.Position-pos).Magnitude/9)
+			m.p.CFrame = CFrame.new(pos)*CFrame.Angles(f*3,m.z,f*2)
+		end
+	end
+end)
 local dt = 0
 local antes -- dónde estaba la cámara
 local velo = 0 -- cuánto tapa la tormenta de arena a esta cámara
