@@ -451,20 +451,30 @@ local mat, rgb = Enum.Material, Color3.fromRGB
 local biomas = {
 	clasico = { rgb(99, 152, 67), rgb(159, 114, 75) },
 	Picnic = { rgb(122, 176, 76), rgb(171, 127, 86) },
-	Tocon = { rgb(99, 139, 65), rgb(162, 117, 76) },
+	Tocon = { rgb(90, 133, 69), rgb(162, 117, 76) },
 	RioSeco = { rgb(138, 146, 75), rgb(158, 118, 81) },
 	Pantano = { rgb(112, 132, 72), rgb(139, 122, 92) },
 	Sabana = { rgb(190, 168, 102), rgb(176, 138, 100) },
 }
 local paleta = biomas[Config.MAPA] or biomas.clasico
 local grava, orilla = rgb(160, 148, 130), rgb(150, 122, 90)
+-- Mosaico 16 x 16. Cada dígito elige el tono de un bloque ya fusionado.
+-- Se evalúa al construir, sin texturas por cara ni trabajo por fotograma.
+local mosaico = {
+	"1111222111100011", "0111122111000110", "0011111111111110", "1110111001112211",
+	"2210011000111222", "2211111101111112", "1122111111221101", "1112211011221001",
+	"0111110001110000", "0110011011111100", "1110001112211111", "2111011122211112",
+	"2211111111110022", "1122100111100011", "1112110000111111", "1111121100111111",
+}
+local relieve = { Desierto = 0.045, Picnic = 0.012, Sabana = 0.048, Tocon = 0.05, RioSeco = 0.052, Pantano = 0.042 }
+local contraste = relieve[Config.MAPA] or 0.045
 local function acabado(tipo, col, base)
-	if tipo == PIEDRA or tipo == MADRE then return mat.Slate, col end
+	if tipo == PIEDRA or tipo == MADRE then return mat.Concrete, col:Lerp(rgb(107, 103, 102), 0.19) end
 	if tipo == CUEVA or tipo == CUEVA_PISO or tipo == HONDA or tipo == TIERRA or tipo == REAL then
-		return mat.Concrete, col
+		return mat.SmoothPlastic, col:Lerp(rgb(103, 81, 70), 0.16)
 	end
 	if Config.MAPA == "Desierto" then
-		return mat.Sand, col:Lerp(rgb(212, 143, 70), 0.22)
+		return mat.SmoothPlastic, col:Lerp(rgb(207, 138, 74), 0.18)
 	end
 	if typeof(tipo) == "Color3" then
 		if Config.MAPA == "Tocon" or Config.MAPA == "Sabana" then return mat.Concrete, col end
@@ -473,17 +483,17 @@ local function acabado(tipo, col, base)
 			return mat.SmoothPlastic, Color3.new(col.R, col.G * 0.88 + col.G ^ 4 * 0.12, col.B * 0.94)
 		end
 		if Config.MAPA == "RioSeco" then
-			if tipo == grava then return mat.Slate, rgb(156, 135, 107) end
+			if tipo == grava then return mat.Concrete, rgb(156, 135, 107) end
 			if tipo == orilla then return mat.Concrete, rgb(129, 96, 72) end
 		end
-		return base, col
+		return mat.SmoothPlastic, col
 	end
 	if tipo == PASTO then return mat.SmoothPlastic, col:Lerp(paleta[1], 0.65) end
 	if tipo == MEZCLA then return mat.SmoothPlastic, paleta[1]:Lerp(paleta[2], 0.45) end
 	if tipo == PISADA then return mat.Concrete, paleta[2]:Lerp(rgb(232, 190, 136), 0.27) end
 	if tipo == ORILLA then return mat.Concrete, paleta[2]:Lerp(rgb(74, 56, 36), 0.34) end
 	if tipo == CAMINO then return mat.Concrete, paleta[2] end
-	return base, col
+	return if base == mat.Sand then mat.SmoothPlastic else base, col
 end
 
 -- Rampas: se camina sobre un piso liso invisible y se ven cubitos de tierra que siguen la subida
@@ -852,7 +862,7 @@ local function apilar()
 		local textura = Config.TEXTURA[tipo] or (typeof(tipo) == "Color3" or not Config.TIPOS[tipo]) and Config.TEXTURA.otro
 		p.Material = if textura then Enum.Material[textura] else Enum.Material.SmoothPlastic
 		p.Size, p.Position = tam, centroB
-		local tono = 0.92 + (math.floor(centroB.X * 7.3 + centroB.Y * 13.7 + centroB.Z * 29.1) % 97) / 97 * 0.12
+		local tono
 		local col = if typeof(tipo) == "Color3" then tipo else TONOS[tipo] or Config.TIPOS[tipo].color
 		if tipo == PASTO then -- zonas de pasto más seco y más húmedo, en vez de un solo verde
 			local n = math.noise(centroB.X / 47, centroB.Z / 47, 5.5) * 1.5
@@ -866,7 +876,11 @@ local function apilar()
 			end
 			col = color
 			-- Escalones discretos de color, sin ruido fino ni vetas en cada cara.
-			tono = 0.92 + math.floor((tono - 0.92) * 25) * 0.06
+			local fila = mosaico[(centroB.Z // L) % 16 + 1]
+			local grano = string.byte(fila, (centroB.X // L) % 16 + 1) - 49
+			tono = 0.99 + grano * contraste
+		else
+			tono = 0.92 + (math.floor(centroB.X * 7.3 + centroB.Y * 13.7 + centroB.Z * 29.1) % 97) / 97 * 0.12
 		end
 
 		p.Color = Color3.new(math.min(1, col.R * tono), math.min(1, col.G * tono), math.min(1, col.B * tono))

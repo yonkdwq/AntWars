@@ -7,12 +7,12 @@ local C = Config.CIELO
 local D, T, N = C.deDia, C.deTarde, C.deNoche
 local rgb = Color3.fromRGB
 local climas = {
-	Desierto = { rgb(222,190,153), rgb(79,77,105), 1.12 },
-	RioSeco = { rgb(193,176,153), rgb(72,83,107), 1.18 },
+	Desierto = { rgb(226,194,163), rgb(79,77,105), 1.12 },
+	RioSeco = { rgb(183,177,159), rgb(72,83,107), 1.18 },
 	Pantano = { rgb(142,146,104), rgb(52,64,54), 1.18 }, -- verde café sucio
-	Sabana = { rgb(220,199,156), rgb(76,74,108), 1.2 },
-	Picnic = { rgb(199,220,214), rgb(69,87,110), 1.25 },
-	Tocon = { rgb(201,203,176), rgb(66,84,104), 1.25 },
+	Sabana = { rgb(216,193,147), rgb(76,74,108), 1.2 },
+	Picnic = { rgb(207,218,222), rgb(69,87,110), 1.25 },
+	Tocon = { rgb(187,199,171), rgb(66,84,104), 1.25 },
 }
 local clima = climas[Config.MAPA] or { rgb(175,185,186), rgb(65,78,99), 1.14 }
 local alcance = Config.ANCHO * Config.BLOQUE * clima[3]

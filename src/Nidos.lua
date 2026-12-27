@@ -431,9 +431,10 @@ local function ambientar(mapa, mundo, detalles)
 	local cama = Config.punto(1, Config.REINA.i, Config.REINA.k, 0)
 	local hex = Color3.fromHex
 	local HUMEDA, PARED, PISO, BARRO, FINA, SECA = hex("38281F"), hex("6F4C35"), hex("7D5A3F"), hex("9C6C47"), hex("A17C56"), hex("A98159")
-	local VETA = hex("B98A5E")
+	local VETA, CLARO, SOMBRA = hex("BD9E77"), hex("B0987D"), hex("675452")
 	-- cada mapa tiñe la misma tierra: TIERRA_NIDO = { pared, piso, material opcional }. Sin ella quedan estos colores, los del clásico
 	local N = Config.TIERRA_NIDO
+	local fisica = N and N[3] and PhysicalProperties.new(N[3])
 	if N then
 		local function tenir(antes, nueva) -- cuánto cambia cada canal
 			local r, g, b = nueva.R / antes.R, nueva.G / antes.G, nueva.B / antes.B
@@ -464,9 +465,11 @@ local function ambientar(mapa, mundo, detalles)
 				base = PARED:Lerp(BARRO, mancha * 0.7):Lerp(HUMEDA, arribaT * 0.6)
 				-- vetas de barro claro y de tierra negra, un poco onduladas
 				local h = v.Y + math.noise(x / 19, z / 19, 7) * 4
-				if h > -28 and h < -24.5 then base = base:Lerp(VETA, 0.5) elseif h > -21 and h < -18.5 then base = base:Lerp(HUMEDA, 0.5) end
+				if h > -28 and h < -24.5 then base = base:Lerp(VETA, 0.62) elseif h > -21 and h < -18.5 then base = base:Lerp(HUMEDA, 0.59) end
 			end
-			if N and N[3] then p.Material = N[3] end
+			-- Mantener la fricción original en los nidos con suelo especial.
+			if fisica and not p.CustomPhysicalProperties then p.CustomPhysicalProperties = fisica end
+			base = base:Lerp(if sendero then CLARO else SOMBRA, 0.23)
 		else return end
 		p.Color = base:Lerp(if grano < 0 then Color3.new() else Color3.new(1, 0.86, 0.68), math.abs(grano))
 	end	for _,p in mundo:GetChildren() do

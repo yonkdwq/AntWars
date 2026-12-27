@@ -9,10 +9,10 @@ local Bosque = {}
 local V, C, A = Vector3.new, CFrame.new, CFrame.Angles
 local function hex(n) return Color3.fromRGB(n // 65536, n // 256 % 256, n % 256) end
 
-local CORTEZA, CORTEZA2, CORTEZA3, MADERA = hex(0x4E382C), hex(0x64483A), hex(0x7A5A44), hex(0xB89468)
+local CORTEZA, CORTEZA2, CORTEZA3, MADERA = hex(0x44302B), hex(0x634136), hex(0x865C3C), hex(0xC49560)
 local RAIZ, RAIZ2 = hex(0x6B4E3A), hex(0x82624A)
-local MUSGO, MUSGO2, MUSGO3 = hex(0x4F7038), hex(0x6B8C42), hex(0x8CA650)
-local ROCA, ROCA2 = hex(0x6E6C66), hex(0x84817A)
+local MUSGO, MUSGO2, MUSGO3 = hex(0x416635), hex(0x648743), hex(0x879C48)
+local ROCA, ROCA2 = hex(0x62616A), hex(0x938C7C)
 local HOJAS = { { hex(0x7A5A3C), hex(0x92704A) }, { hex(0x7E7A42), hex(0x989352) }, { hex(0xA68F5E), hex(0xBCA672) }, { hex(0x6A4440), hex(0x80554C) } }
 local VERDES = { hex(0x39673E), hex(0x4C7F3C), hex(0x689240), hex(0x8FB652) }
 
@@ -1436,6 +1436,10 @@ function Bosque.piezas(nombre, semilla)
 	return lista
 end
 
+-- Las vetas siguen los tramos existentes. Los trozos de musgo y las hojas conservan su color.
+local madera = { TroncoGigante=true, TroncoTalado=true, Lenos=true, Tocon=true, TroncoSeco=true,
+	TroncoMusgo=true, TroncoPlateado=true, PuenteTroncos=true, RaizArco=true, RamaPuerta=true, PalosRoidos=true }
+local piedra = { PiedraMusgo=true, PiedraArena=true, RocaMusgo=true, Penasco=true, Lajas=true, Kopje=true, RocaRio=true, Cantos=true }
 function Bosque.poner(padre, solidos, nombre, base, op)
 	op = op or {}
 	local tam = op.tam or 1
@@ -1451,6 +1455,15 @@ function Bosque.poner(padre, solidos, nombre, base, op)
 		p.Material = if o.luz then Enum.Material.Neon else Enum.Material.SmoothPlastic
 		p.Transparency = if o.invisible then 1 elseif o.luz then 0.95 else 0
 		p.Size, p.CFrame, p.Color = d[1] * tam, base * (d[2].Rotation + d[2].Position * tam), d[3]
+		if not o.invisible and not o.luz and d[3].G <= d[3].R then
+			local nivel = math.floor(d[2].Y / 3)
+			if madera[nombre] then
+				local veta = (nivel + math.floor(d[2].X / 4)) % 3
+				p.Color = d[3]:Lerp(if veta == 0 then CORTEZA else MADERA, if veta == 1 then 0.04 else 0.14)
+			elseif piedra[nombre] then
+				p.Color = d[3]:Lerp(if nivel < 1 then ROCA else ROCA2, 0.22)
+			end
+		end
 		if o.solida then
 			if not macizo then
 				macizo = Instance.new("Model")
