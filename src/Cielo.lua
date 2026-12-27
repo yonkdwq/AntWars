@@ -34,44 +34,44 @@ local function momento()
 end
 local nieblaTarde = clima[1]:Lerp(T.niebla, T.cuanto)
 
--- El cielo del atardecer: una carpa de gajos transparentes, lejísimos, que sigue a la cámara. Solo existe en este cliente
-local GAJOS, RADIO = 20, 2400
-local carpa = Instance.new("Part")
+-- El cielo del atardecer: doce tableros en rueda, lejos, que siguen a la cámara. Solo existen en este cliente.
+-- Son SurfaceGui porque la niebla borra los Beam y las piezas a esa distancia. RADIO 640: más lejos no se dibujan con gráficos bajos
+local LADOS, RADIO = 12, 640
+local ALTO = RADIO * 1.36
+local carpa = Instance.new("Folder")
 carpa.Name = "Atardecer"
-carpa.Anchored, carpa.CanCollide, carpa.CanTouch, carpa.CanQuery, carpa.CastShadow = true, false, false, false, false
-carpa.Transparency, carpa.Size = 1, Vector3.one
-local gajos = {}
-do
-	local punta = Instance.new("Attachment", carpa)
-	punta.Position = Vector3.new(0, RADIO, 0)
-	for i = 1, GAJOS do
-		local g = i / GAJOS * 2 * math.pi
-		local pie = Instance.new("Attachment", carpa)
-		pie.Position = Vector3.new(math.cos(g) * RADIO, -RADIO * 0.04, math.sin(g) * RADIO)
-		local b = Instance.new("Beam", carpa)
-		b.Attachment0, b.Attachment1, b.FaceCamera = pie, punta, true
-		b.Width0, b.Width1 = 2 * RADIO * math.tan(math.pi / GAJOS), 0
-		b.Segments, b.LightInfluence, b.LightEmission, b.Enabled = 1, 0, 0, false
-		gajos[i] = b
-	end
+local lados = {}
+for i = 1, LADOS do
+	local p = Instance.new("Part")
+	p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
+	p.Transparency, p.Size = 1, Vector3.new(2 * RADIO * math.tan(math.pi / LADOS), ALTO, 1)
+	local g = Instance.new("SurfaceGui")
+	g.Face, g.LightInfluence, g.MaxDistance, g.CanvasSize, g.Enabled = Enum.NormalId.Front, 0, 0, Vector2.new(64, 512), false
+	local f = Instance.new("Frame")
+	f.Size, f.BorderSizePixel, f.BackgroundColor3 = UDim2.fromScale(1, 1), 0, Color3.new(1, 1, 1)
+	local u = Instance.new("UIGradient")
+	u.Rotation = -90 -- de abajo hacia arriba
+	u.Parent, f.Parent, g.Parent, p.Parent = f, g, p, carpa
+	lados[i] = { pieza = p, gui = g, color = u, va = CFrame.Angles(0, i / LADOS * 2 * math.pi, 0) * CFrame.new(0, ALTO / 2 - RADIO * 0.04, RADIO) }
 end
 carpa.Parent = workspace
-local pintado -- con qué se pintó la última vez, para no repetirlo
-local function pintar(cuanto, noche, ojo)
+local pintado = "no" -- con qué se pintó la última vez, para no repetirlo
+game:GetService("RunService"):BindToRenderStep("Atardecer", Enum.RenderPriority.Camera.Value + 1, function()
+	if pintado == "no" then return end
+	local ojo = CFrame.new(workspace.CurrentCamera.CFrame.Position)
+	for _, l in lados do l.pieza.CFrame = ojo * l.va end
+end)
+local function pintar(cuanto)
 	local ve = cuanto > 0.005
-	if ve then carpa.CFrame = CFrame.new(ojo) end
-	local clave = if ve then ("%.3f %.3f %s"):format(cuanto, noche, L.FogColor:ToHex()) else "no"
+	local clave = if ve then ("%.3f %s"):format(cuanto, L.FogColor:ToHex()) else "no"
 	if clave == pintado then return end
 	pintado = clave
-	local colores, tapas = {}, {}
-	for i, k in C.cielo do
-		colores[i] = ColorSequenceKeypoint.new(k[1], if k[2] then k[2]:Lerp(clima[2], noche) else L.FogColor)
-		tapas[i] = NumberSequenceKeypoint.new(k[1], 1 - k[3] * cuanto)
-	end
-	local color, tapa = ColorSequence.new(colores), NumberSequence.new(tapas)
-	for _, b in gajos do
-		b.Enabled = ve
-		if ve then b.Color, b.Transparency = color, tapa end
+	local color, tapas = ColorSequence.new(L.FogColor), {}
+	for i, k in C.cielo do tapas[i] = NumberSequenceKeypoint.new(k[1], 1 - k[2] * cuanto) end
+	local tapa = NumberSequence.new(tapas)
+	for _, l in lados do
+		l.gui.Enabled = ve
+		if ve then l.color.Color, l.color.Transparency = color, tapa end
 	end
 end
 
@@ -221,7 +221,7 @@ while true do
 		b.Brightness = 0.88 * (1 - n)
 		b.Enabled = n < 0.96
 	end
-	pintar(if sale > 0 then tarde * (1 - pasar(noche, 0.5, 1)) else 0, noche, ojo)
+	pintar(sale * tarde * (1 - pasar(noche, 0.5, 1)))
 	local bloom = L:FindFirstChildOfClass("BloomEffect")
 	if bloom then bloom.Intensity = 0.06 + 0.09 * sale end
 	tinte.Saturation = C.color * sale * 0.46 - (1 - sale) * (0.04 + 0.1 * cueva)

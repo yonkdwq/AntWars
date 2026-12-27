@@ -146,7 +146,9 @@ return {
 			usar = function(A, u)
 				u.proxima = 0
 				A.pose(u, "picar")
-				A.sonido("espada", u, FILO[math.min((u.mem.cadena or 0) + 1, 3)]) -- desde que saca el aguijón, pegue o no
+				local m = u.mem
+				local sigue = m.cadena > 0 and m.presa and A.viva(m.presa) and (A.pos(m.presa) - A.pos(u)).Magnitude < 25 -- la de antes ya no está cerca: suena a primer piquete
+				A.sonido("espada", u, FILO[if sigue then math.min(m.cadena + 1, 3) else 1]) -- desde que saca el aguijón, pegue o no
 				A.picar(u)
 			end },
 	},

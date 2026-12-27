@@ -9,8 +9,8 @@ Config.CIELO = {
 	deDia = { lejos = Color3.fromRGB(104, 128, 150), hora = 14.2, sol = 2, afuera = Color3.fromRGB(134, 133, 134), sombra = Color3.fromRGB(116, 114, 114), niebla = 0.5, bruma = 3, aire = Color3.fromRGB(212, 206, 192), fondo = Color3.fromRGB(178, 170, 152), tinte = Color3.fromRGB(255, 251, 244) },
 	-- niebla = a qué color se va el horizonte de cada mapa, y cuánto. Durazno, no naranja vivo: ese es el contorno de las rivales
 	deTarde = { hora = 17.1, sol = 2.1, afuera = Color3.fromRGB(146, 120, 118), sombra = Color3.fromRGB(122, 104, 116), niebla = Color3.fromRGB(230, 148, 118), cuanto = 0.55, tinte = Color3.fromRGB(255, 230, 204), sombrea = 0.35 },
-	-- El azul de Roblox no se pinta de atardecer: se tapa con un velo. x = 0 en el horizonte y 1 arriba de ti, y cuánto tapa. Abajo sigue el color de la niebla
-	cielo = { { 0, nil, 1 }, { 0.12, Color3.fromRGB(246, 176, 138), 0.95 }, { 0.32, Color3.fromRGB(226, 150, 150), 0.8 }, { 0.6, Color3.fromRGB(146, 124, 168), 0.62 }, { 1, Color3.fromRGB(92, 100, 154), 0.5 } },
+	-- El azul de Roblox no se pinta de atardecer: se tapa con el color de la niebla. { altura: 0 = horizonte y 1 = casi arriba de ti, cuánto tapa }
+	cielo = { { 0, 1 }, { 0.08, 1 }, { 0.2, 0.82 }, { 0.35, 0.6 }, { 0.55, 0.34 }, { 0.78, 0.12 }, { 1, 0 } },
 	ocaso = 18.3, luna = 50, -- el reloj del cielo llega a "ocaso" 10 segundos antes de que acabe de anochecer; la luna sube en los siguientes "luna"
 	deNoche = { lejos = Color3.fromRGB(26, 40, 84), hora = 24, sol = 1.3, afuera = Color3.fromRGB(106, 120, 164), sombra = Color3.fromRGB(96, 108, 148), niebla = 0.42, bruma = 2.3, aire = Color3.fromRGB(98, 108, 138), fondo = Color3.fromRGB(70, 80, 112), tinte = Color3.fromRGB(240, 243, 255) },
 	-- "afuera" es la luz de la sombra al aire libre y "sombra" la de lo tapado. Entre más bajas, más volumen; nunca más bajas de noche que lo que deja ver
