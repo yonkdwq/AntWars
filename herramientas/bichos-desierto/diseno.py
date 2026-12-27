@@ -1,7 +1,7 @@
-"""Bichos del Desierto (Pinacate y Cochinilla), del Picnic (Mosca y LarvaMosca), del Pantano (Zancudo y LarvaZancudo) y de la Sabana (Garrapata), hechos con cajas.
+"""Bichos del Desierto (Pinacate y Cochinilla), del Picnic (Mosca y LarvaMosca), del Pantano (Zancudo y LarvaZancudo), de la Sabana (Garrapata) , del Río seco (Mayate y GallinaCiega) y del Tocón (GrilloTopo y CriaTopo), hechos con cajas.
 
   python diseno.py                               escribe modelos/*.rbxmx; luego corre herramientas/GenerarMoldes.ps1
-  blender -b -P diseno.py -- <carpeta> [picnic | pantano | sabana]  dibuja las muestras
+  blender -b -P diseno.py -- <carpeta> [picnic | pantano | sabana | rio | tocon]  dibuja las muestras
 
 Y hacia arriba, el frente es -Z y el piso está en y = 0. La primera pieza de cada grupo es su base.
 Choca la caja que encierra a los grupos Torax, Gaster y Cabeza: debe quedar como la del Escarabajo (o la del Pulgon; a la Cochinilla y a las larvas, que son bajitas, Cuerpos.lua les sube la caja). Lo que va en "Adorno" no cuenta.
@@ -210,7 +210,109 @@ def garrapata():
         b.linea(g, "Pata", (x, 0.8, zz), (x + 0.8, 0.08, zz + d), 0.2, PATA)
     return b
 
-BICHOS = {"Pinacate": pinacate(), "Cochinilla": cochinilla(), "Mosca": mosca(), "LarvaMosca": larva(), "Zancudo": zancudo(), "LarvaZancudo": larvazancudo(), "Garrapata": garrapata()}
+def mayate():
+    """el mayate verde, según "Cotinus Texana Mexp1" y "Figeater beetle" (Wikimedia Commons): ancho y plano como escudo, verde metálico con orilla ocre,
+    filo claro entre el cuello y las alas, patas verdes y antenas de abanico. El acorazado es este mismo, más grande"""
+    b = Bicho()
+    VERDE, VERDE2, LUZ, OSC, OCRE, PATA, ABANICO, z = "2F8F3A", "3DA544", "9BE05A", "1C5A2C", "C98A3E", "2A7A38", "E0A24C", (0, 0, 0)
+    b.caja("Torax", "Torax", (2.8, 1.1, 5.0), (0, 2.05, 0.3), OSC)                        # la panza
+    # cuello: angosto adelante, ancho atrás, con la orilla ocre
+    b.caja("Torax", "Cuello", (3.3, 1.2, 1.0), (0, 2.95, -1.1), OCRE)
+    b.caja("Torax", "Cuello", (2.7, 1.4, 1.2), (0, 3.0, -1.1), VERDE2)
+    b.caja("Torax", "Cuello", (2.0, 1.2, 0.8), (0, 2.85, -1.95), VERDE2)
+    # alas duras: tres cajas cruzadas hacen el óvalo; la raya de en medio las parte
+    b.caja("Gaster", "Orilla", (4.2, 1.0, 2.5), (0, 2.9, 1.1), OCRE)
+    b.caja("Gaster", "Orilla", (3.2, 1.0, 3.9), (0, 2.87, 1.45), OCRE)
+    b.caja("Gaster", "Ala", (3.6, 1.5, 2.4), (0, 3.25, 1.05), VERDE)
+    b.caja("Gaster", "Ala", (2.7, 1.5, 3.6), (0, 3.2, 1.35), VERDE)
+    b.caja("Gaster", "Lomo", (2.5, 0.5, 2.3), (0, 4.15, 1.05), VERDE2)
+    b.caja("Adorno", "Raya", (0.14, 0.1, 2.3), (0, 4.42, 1.05), OSC)
+    b.par("Adorno", "Brillo", (0.3, 0.1, 1.5), (0.75, 4.42, 0.9), LUZ)
+    b.par("Adorno", "Filo", (1.5, 0.16, 0.2), (0.68, 3.98, -0.35), LUZ, (0, -0.25, 0))
+    b.caja("Adorno", "Escudo", (0.7, 0.2, 0.7), (0, 4.42, 0.05), LUZ, (0, math.pi / 4, 0))
+    b.caja("Cabeza", "Cabeza", (1.4, 0.9, 1.0), (0, 2.5, -2.8), VERDE)
+    b.caja("Adorno", "Frente", (0.8, 0.2, 0.9), (0, 3.02, -2.85), LUZ)
+    b.par("OjoI", "Ojo", (0.36, 0.44, 0.44), (0.76, 2.6, -2.75), "1A0F0A")
+    b.par("OjoI", "Brillo", (0.12, 0.14, 0.1), (0.86, 2.72, -2.99), "FFF1DC")
+    b.linea("AntenaI", "Antena", (0.5, 2.6, -3.2), (1.1, 2.9, -3.8), 0.17, OSC)
+    for x, r in ((0.95, 0.15), (1.2, -0.3), (1.42, -0.75)):                                 # el abanico: tres hojitas
+        b.par("AntenaI", "Hoja", (0.16, 0.26, 0.8), (x, 2.95, -4.15 + (x - 0.95) * 0.35), ABANICO, (0, r, 0))
+    for i, a, r, q in ((1, (1.2, 2.0, -1.5), (2.4, 2.1, -2.3), (3.0, 0.15, -3.0)), (2, (1.4, 2.0, 0.0), (2.8, 2.1, 0.2), (3.6, 0.15, 0.5)), (3, (1.3, 2.0, 1.4), (2.6, 2.1, 2.4), (3.3, 0.15, 3.5))):
+        b.linea(f"PataI{i}", "Femur", a, r, 0.5, PATA)
+        b.linea(f"PataI{i}", "Tibia", r, q, 0.32, OSC)
+    return b
+
+def gallinaciega():
+    'la larva del mayate, según "Engerling (Melolontha melolontha)" (Wikimedia Commons): blanca, gordita y acostada en C, cabeza caramelo, seis patitas adelante y la punta de la cola gris'
+    b = Bicho()
+    CREMA, CREMA2, GRIS, MIEL, CAFE = "F3EAD2", "E2D5B6", "A8A08E", "E39A4A", "7A4520"
+    b.caja("Torax", "Torax", (1.7, 0.4, 0.7), (0, 0.4, 1.25), CREMA2)                     # panza: junta la C por abajo
+    n = 7
+    for k in range(n):
+        a = math.radians(-25 + 200 * k / (n - 1)); w = (0.86, 0.95, 1.06, 1.16, 1.12, 1.02, 0.8)[k]
+        x, zz = 0.35 - 0.92 * math.cos(a), 0.15 + 1.45 * math.sin(a)
+        g = "Gaster" if k == 3 else "Adorno"
+        b.caja(g, "Anillo", (w, w, 0.7), (x, w / 2 + 0.08, zz), GRIS if k == n - 1 else (CREMA, CREMA2)[k % 2], (0, math.atan2(0.92 * math.sin(a), 1.45 * math.cos(a)), 0))
+    b.caja("Cabeza", "Cabeza", (0.9, 0.85, 0.6), (-0.42, 0.62, -0.95), MIEL)
+    b.par("OjoI", "Ojo", (0.17, 0.2, 0.1), (0.22, 0.74, -1.26), "0E0B0A", marco=((-0.42, 0, 0), (0, 0, 0)))
+    b.caja("Adorno", "Boca", (0.5, 0.2, 0.25), (-0.42, 0.3, -1.25), CAFE)
+    for i, zz, d in ((1, -0.62, -0.25), (2, -0.3, 0.0), (3, 0.05, 0.25)):
+        for lado, g in ((-1, f"PataI{i}"), (1, f"PataD{i}")):
+            b.caja(g, "Pata", (0.7, 0.17, 0.17), (-0.5 + 0.62 * lado, 0.3, zz + d * 0.5), MIEL, (0, -d * lado, -0.6 * lado))
+    return b
+
+def grillotopo():
+    """según "Scapteriscus vicinus" y "Neoscapteriscus borellii" (Wikimedia Commons): cuello enorme y aterciopelado, manos de pala con dientes, alas pálidas
+    con venas que no tapan la cola, anillos, muslos traseros gordos y dos colitas. El acorazado es este mismo, más grande"""
+    b = Bicho()
+    CAFE, CAFE2, OSC, MIEL, MIEL2, ALA, VENA, UNA, z = "6E4A2E", "8A6040", "3F2A1C", "C98F4C", "A8743A", "D9C49A", "8C6A44", "2A1A12", (0, 0, 0)
+    # cuello: tres cajas cruzadas, el barril que lo distingue
+    b.caja("Torax", "Cuello", (3.6, 1.8, 1.9), (0, 2.3, -1.35), CAFE)
+    b.caja("Torax", "Cuello", (2.7, 1.8, 2.7), (0, 2.35, -1.35), CAFE)
+    b.caja("Torax", "Lomo", (2.2, 0.5, 1.9), (0, 3.3, -1.35), CAFE2)
+    b.par("Adorno", "Mancha", (0.4, 0.1, 1.0), (0.5, 3.56, -1.35), OSC)
+    b.caja("Cabeza", "Cabeza", (1.7, 1.3, 0.9), (0, 2.1, -2.95), MIEL2)
+    b.caja("Adorno", "Cara", (0.9, 0.6, 0.3), (0, 1.75, -3.45), MIEL)
+    b.par("OjoI", "Ojo", (0.36, 0.4, 0.4), (0.72, 2.45, -3.25), "0E0B0A")
+    b.par("OjoI", "Brillo", (0.13, 0.14, 0.1), (0.8, 2.55, -3.48), "FFF1DC")
+    b.linea("AntenaI", "Antena", (0.35, 2.5, -3.4), (1.0, 3.0, -4.7), 0.14, MIEL)
+    # cola de anillos, más ancha en medio
+    b.caja("Gaster", "Cola", (2.5, 1.4, 1.5), (0, 2.05, 0.6), MIEL2)
+    for zz, w, h, c in ((1.55, 2.4, 1.35, CAFE2), (2.1, 2.2, 1.25, MIEL2), (2.65, 1.95, 1.1, CAFE2), (3.2, 1.5, 0.9, MIEL2)):
+        b.caja("Gaster", "Anillo", (w, h, 0.6), (0, 2.0, zz), c)
+    b.linea("Adorno", "Colita", (0.45, 2.1, 3.4), (1.0, 2.3, 4.9), 0.17, MIEL)
+    for k in (-1, 1):                                                                    # alas dobladas, se juntan en medio
+        a = ((0.6 * k, 2.98, 0.0), (0.09, -0.07 * k, -0.16 * k))
+        b.caja("Adorno", "Ala", (1.3, 0.16, 2.6), (0, 0, 1.2), ALA, z, a)
+        b.caja("Adorno", "Vena", (0.12, 0.1, 2.5), (0.3 * k, 0.11, 1.2), VENA, z, a)
+    # manos de topo: brazo gordo, pala y tres dientes
+    b.linea("PataI1", "Brazo", (1.2, 1.6, -1.9), (1.9, 1.2, -2.9), 0.75, MIEL)
+    b.par("PataI1", "Pala", (1.1, 0.95, 0.9), (1.95, 0.75, -3.35), MIEL2, (0, 0.25, 0))
+    for x, y in ((1.6, 0.4), (1.95, 0.7), (2.3, 1.0)): b.par("PataI1", "Diente", (0.24, 0.26, 0.6), (x, y, -3.95), UNA, (0, 0.25, 0))
+    b.linea("PataI2", "Femur", (1.1, 1.6, -0.4), (2.3, 1.7, -0.2), 0.45, MIEL)
+    b.linea("PataI2", "Tibia", (2.3, 1.7, -0.2), (2.9, 0.15, 0.2), 0.32, MIEL2)
+    b.linea("PataI3", "Femur", (1.1, 1.7, 0.4), (2.3, 2.3, 1.9), 0.75, CAFE2)
+    b.linea("PataI3", "Tibia", (2.3, 2.3, 1.9), (2.8, 0.15, 3.0), 0.34, MIEL)
+    return b
+
+def criatopo():
+    "la cría (el grillo topo no tiene larva): igual al adulto pero sin alas, clarita, cabezona y con la cola de anillos a la vista"
+    b = Bicho()
+    ARENA, ARENA2, CANELA, MIEL, UNA = "E3BE82", "F0D6A4", "C08A50", "D69C58", "5A3A24"
+    b.caja("Torax", "Cuello", (1.55, 1.15, 1.0), (0, 1.0, -0.35), CANELA)
+    b.caja("Cabeza", "Cabeza", (1.35, 1.1, 0.75), (0, 1.0, -1.15), ARENA2)
+    b.par("OjoI", "Ojo", (0.22, 0.26, 0.1), (0.38, 1.12, -1.55), "0E0B0A")
+    b.linea("AntenaI", "Antena", (0.3, 1.45, -1.4), (0.6, 1.85, -2.0), 0.11, CANELA)
+    for zz, w, h, c in ((0.38, 1.4, 0.95, ARENA), (0.83, 1.35, 0.9, ARENA2), (1.28, 1.15, 0.78, ARENA), (1.68, 0.85, 0.6, ARENA2)):
+        b.caja("Gaster", "Anillo", (w, h, 0.5), (0, 0.85, zz), c)
+    b.linea("Adorno", "Colita", (0.25, 0.9, 1.8), (0.55, 1.05, 2.5), 0.12, CANELA)
+    b.par("PataI1", "Mano", (0.55, 0.5, 0.75), (0.95, 0.35, -0.95), MIEL, (0, 0.2, 0))
+    b.par("PataI1", "Diente", (0.4, 0.2, 0.25), (0.9, 0.2, -1.42), UNA, (0, 0.2, 0))
+    b.linea("PataI2", "Pata", (0.6, 0.7, 0.05), (1.3, 0.08, 0.1), 0.2, MIEL)
+    b.linea("PataI3", "Pata", (0.55, 0.8, 0.5), (1.3, 0.08, 1.2), 0.28, MIEL)
+    return b
+
+BICHOS = {"Pinacate": pinacate(), "Cochinilla": cochinilla(), "Mosca": mosca(), "LarvaMosca": larva(), "Zancudo": zancudo(), "LarvaZancudo": larvazancudo(), "Garrapata": garrapata(), "Mayate": mayate(), "GallinaCiega": gallinaciega(), "GrilloTopo": grillotopo(), "CriaTopo": criatopo()}
 
 def casco(piezas):
     a, z = [1e9] * 3, [-1e9] * 3
@@ -255,7 +357,7 @@ def dibujar(salida):
         M = Matrix([[*m[0], p[0]], [*m[1], p[1]], [*m[2], p[2]], [0, 0, 0, 1]])
         o.matrix_world = Matrix.Translation((dx, 0, 0)) @ Matrix.Rotation(math.pi / 2, 4, "X") @ Matrix.Scale(k, 4) @ M
     # en la muestra: el normal, el chico y el acorazado (con "picnic" al final, los del Picnic)
-    n, c = ("Mosca", "LarvaMosca") if "picnic" in sys.argv else ("Zancudo", "LarvaZancudo") if "pantano" in sys.argv else ("Pinacate", "Cochinilla")
+    n, c = ("Mosca", "LarvaMosca") if "picnic" in sys.argv else ("Zancudo", "LarvaZancudo") if "pantano" in sys.argv else ("Mayate", "GallinaCiega") if "rio" in sys.argv else ("GrilloTopo", "CriaTopo") if "tocon" in sys.argv else ("Pinacate", "Cochinilla")
     muestra = ((BICHOS[n], 0, 1), (BICHOS[c], -7, 1), (BICHOS[n], 11, 2.1 / 1.7))
     if "sabana" in sys.argv: muestra = ((BICHOS["Garrapata"], 0, 2),)
     for b, dx, k in muestra:

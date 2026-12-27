@@ -50,7 +50,13 @@ return function(Config, P)
 		extra[1], extra[2], extra[3], extra[4] = a[1], a[2], b[1] - a[1], b[2] - a[2]
 		return extra
 	end
+	-- los mismos bichos de siempre con otra figura y otro nombre: vida, daño, ADN y paso no cambian (Config.BICHOS)
+	for clase, d in { pulgon = { "cría de grillo topo", "CriaTopo", 0xE3BE82 }, escarabajo = { "grillo topo", "GrilloTopo", 0x6E4A2E }, acorazado = { "grillo topo grande", "GrilloTopo", 0x6E4A2E } } do
+		local b = Config.BICHOS[clase]
+		b.nombre, b.molde, b.tinte, b.color = d[1], d[2], nil, rgb(d[3])
+	end
 	return {
+		PRESAS = "grillos topo y sus crías", -- como los llama la ayuda
 		ANCHO = ANCHO, NIDO = { 0, 0 },
 		tonoSuelo = tonoSuelo, altura = altura, enCamino = enCamino,
 		libre = function(u, v) return math.abs(v) > 16.5 end, -- flores y tréboles altos, solo junto a la orilla

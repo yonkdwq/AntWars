@@ -97,8 +97,8 @@ end
 
 -- Moldes hechos a mano (modelos/*.rbxmx)
 local MOLDE_POR_FORMA = { "Obrera", "Soldado", "Major", "Supermajor" }
-local ESCALA_MOLDE = { Obrera = 1, Soldado = 1.4, Major = 2, Supermajor = 2.8, ReinaRoja = 3, ReinaAzul = 3, Pulgon = 0.9, Escarabajo = 1.7, Arana = 3.2, Termita = 1.7, TermitaSoldado = 2.1, Pinacate = 1.7, Cochinilla = 0.9, Mosca = 1.7, LarvaMosca = 0.9, Zancudo = 1.7, LarvaZancudo = 0.9, Garrapata = 0.9 } -- con la que vienen hechos
-local ALTO_MOLDE = { Cochinilla = 2.313, LarvaMosca = 2.313, LarvaZancudo = 2.313, Garrapata = 2.313, Mosca = 4.66 } -- son más bajos que el pulgón y el escarabajo, pero chocan igual de alto
+local ESCALA_MOLDE = { Obrera = 1, Soldado = 1.4, Major = 2, Supermajor = 2.8, ReinaRoja = 3, ReinaAzul = 3, Pulgon = 0.9, Escarabajo = 1.7, Arana = 3.2, Termita = 1.7, TermitaSoldado = 2.1, Pinacate = 1.7, Cochinilla = 0.9, Mosca = 1.7, LarvaMosca = 0.9, Zancudo = 1.7, LarvaZancudo = 0.9, Garrapata = 0.9, Mayate = 1.7, GallinaCiega = 0.9, GrilloTopo = 1.7, CriaTopo = 0.9 } -- con la que vienen hechos
+local ALTO_MOLDE = { Cochinilla = 2.313, LarvaMosca = 2.313, LarvaZancudo = 2.313, Garrapata = 2.313, GallinaCiega = 2.313, Mosca = 4.66, Mayate = 4.66, GrilloTopo = 4.66, CriaTopo = 2.313 } -- son más bajos que el pulgón y el escarabajo, pero chocan igual de alto
 
 local function pintar(original, color)
 	if not color or color == Config.COLONIAS[1].color then return original end -- los moldes ya son de la colonia roja

@@ -170,7 +170,13 @@ return function(Config, P)
 	local D, N = Config.CIELO.deDia, Config.CIELO.deNoche
 	D.lejos, D.aire, D.fondo, D.tinte = rgb(0xC8D2C4), rgb(0xE2E4CE), rgb(0xB4BE9E), rgb(0xFFFBEC)
 	N.aire, N.fondo = rgb(0x52688C), rgb(0x3E5072)
+	-- los mismos bichos de siempre con otra figura y otro nombre: vida, daño, ADN y paso no cambian (Config.BICHOS)
+	for clase, d in { pulgon = { "gallina ciega", "GallinaCiega", 0xF3EAD2 }, escarabajo = { "mayate", "Mayate", 0x2F8F3A }, acorazado = { "mayate grande", "Mayate", 0x2F8F3A } } do
+		local b = Config.BICHOS[clase]
+		b.nombre, b.molde, b.tinte, b.color = d[1], d[2], nil, rgb(d[3])
+	end
 	return {
+		PRESAS = "gallinas ciegas y mayates", -- como los llama la ayuda
 		ANCHO = ANCHO, NIDO = { 0, 0 },
 		LOMA = { rgb(0x7E5C42), rgb(0xAE8759) }, -- la tierra de los hormigueros por fuera, de húmeda a seca
 		TIPOS = tipos, tonoSuelo = tonoSuelo, altura = altura, orilla = orilla, FONDO = false, AGUA = AGUA, macizos = macizos,
