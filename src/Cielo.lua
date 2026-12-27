@@ -4,7 +4,7 @@ local RS = game:GetService("ReplicatedStorage")
 local L = game:GetService("Lighting")
 local Config = require(RS:WaitForChild("Config"))
 local C = Config.CIELO
-local D, N = C.deDia, C.deNoche
+local D, T, N = C.deDia, C.deTarde, C.deNoche
 local rgb = Color3.fromRGB
 local climas = {
 	Desierto = { rgb(222,190,153), rgb(79,77,105), 1.12 },
@@ -24,11 +24,12 @@ local function pasar(x, a, b)
 	return t * t * (3 - 2 * t)
 end
 
--- 0 = de día, 1 = de noche
-local function oscuridad()
+-- cuánto lleva de atardecer y cuánto de noche, de 0 a 1 cada uno
+local function momento()
 	local s = Config.DURACION_PARTIDA - (RS:GetAttribute("Tiempo") or Config.DURACION_PARTIDA)
-	return (1 - math.cos(s / C.ciclo * 2 * math.pi)) / 2
+	return pasar(s, C.atardece[1], C.atardece[2]), pasar(s, C.anochece[1], C.anochece[2])
 end
+local nieblaTarde = clima[1]:Lerp(T.niebla, T.cuanto)
 
 -- Atmosphere anula FogStart y FogEnd. Horizonte puede crearla después de iniciar este script.
 local function retirarAire(obj)
@@ -121,15 +122,22 @@ if workspace:FindFirstChild("Mapa") then vigilar(workspace.Mapa) end
 
 -- La bruma comienza más allá de las peleas cercanas.
 L.ShadowSoftness = 0.65
-local n
+local tarde, noche
 local sale -- 0 = adentro, 1 = afuera
 local dt = 0
 local antes -- dónde estaba la cámara
 local velo = 0 -- cuánto tapa la tormenta de arena a esta cámara
 while true do
-	local meta = oscuridad()
-	n = if n then n + (meta - n) * (1 - 0.97 ^ (dt * 10)) else meta
-	local function entre(k) return D[k] + (N[k] - D[k]) * n end
+	local metaT, metaN = momento()
+	local paso = 1 - 0.97 ^ (dt * 10) -- así tampoco brinca al empezar otra partida
+	tarde = if tarde then tarde + (metaT - tarde) * paso else metaT
+	noche = if noche then noche + (metaN - noche) * paso else metaN
+	local n = noche + (1 - noche) * tarde * T.sombrea -- qué tan oscuro está: 0 de día, 1 de noche
+	local function entre(k)
+		local v = D[k] + (T[k] - D[k]) * tarde
+		return v + (N[k] - v) * noche
+	end
+	local function tono(d, t, m) return d:Lerp(t, tarde):Lerp(m, noche) end
 	local camara = workspace.CurrentCamera
 	local y = if camara then camara.CFrame.Position.Y else 0
 	local fuera = pasar(y, C.hondo, C.alto)
@@ -142,11 +150,11 @@ while true do
 	local radio = Vector3.new(ojo.X - centro.X, 0, ojo.Z - centro.Z).Magnitude
 	local cueva = 1 - pasar(radio, 44, 84)
 	local interior = rgb(112, 105, 102):Lerp(rgb(83, 85, 99), cueva)
-	local sombra = D.sombra:Lerp(N.sombra, n):Lerp(rgb(114, 125, 145), 0.45)
+	local sombra = tono(D.sombra, T.sombra, N.sombra):Lerp(rgb(114, 125, 145), 0.45)
 	L.Ambient = interior:Lerp(sombra, sale)
-	L.OutdoorAmbient = interior:Lerp(D.afuera:Lerp(N.afuera, n), sale)
+	L.OutdoorAmbient = interior:Lerp(tono(D.afuera, T.afuera, N.afuera), sale)
 	L.Brightness = (0.85 - 0.1 * cueva) * (1 - sale) + entre("sol") * 0.91 * sale
-	L.FogColor = rgb(99, 82, 75):Lerp(rgb(73, 76, 95), cueva):Lerp(clima[1]:Lerp(clima[2], n), sale)
+	L.FogColor = rgb(99, 82, 75):Lerp(rgb(73, 76, 95), cueva):Lerp(tono(clima[1], nieblaTarde, clima[2]), sale)
 	L.FogStart = 98 - 38 * sale
 	L.FogEnd = alcance * (1.65 - 0.65 * sale)
 	-- tormenta de arena: la niebla empieza justo detrás de tu hormiga, que siempre se ve entera, y lo demás se pierde a unos 22 studs (Config.EVENTOS.arena.ve). El polvo lo pone EventoCliente. Bajo tierra no entra
@@ -173,7 +181,7 @@ while true do
 	tinte.Saturation = C.color * sale * 0.46 - (1 - sale) * (0.04 + 0.1 * cueva)
 	tinte.Contrast = C.contraste * sale * (0.78 - 0.72 * n)
 	tinte.Brightness = 0.025 * n * sale - 0.018 * cueva * (1 - sale)
-	tinte.TintColor = rgb(247, 248, 255):Lerp(rgb(213, 226, 255), cueva):Lerp(D.tinte:Lerp(N.tinte, n), sale)
+	tinte.TintColor = rgb(247, 248, 255):Lerp(rgb(213, 226, 255), cueva):Lerp(tono(D.tinte, T.tinte, N.tinte), sale)
 	-- cada cuadro solo al cruzar la boca; lo demás cambia tan lento que basta con diez veces por segundo
 	dt = task.wait(if velo > 0 or sale ~= fuera or (y > C.hondo - 2 and y < C.alto + 2) then 0 else 0.1)
 end

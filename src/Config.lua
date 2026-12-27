@@ -1,12 +1,14 @@
 -- Todos los números de balance viven aquí. Cambia esto para probar.
 local Config = {}
 
-Config.DURACION_PARTIDA = 900 -- segundos (15 minutos: dos ciclos y medio de día y noche, así que acaba de noche)
+Config.DURACION_PARTIDA = 900 -- segundos (15 minutos: empieza de día, atardece y acaba de noche)
 Config.ENTRE_PARTIDAS = 32 -- segundos entre una partida y otra: los premios duran unos 14 y lo demás es para escoger hormiga
--- Cielo.lua: cada "dia" segundos anochece, y la noche dura "noche". Todo lo que cambia entre los dos va aquí
+-- Cielo.lua: un solo día por partida, con tres momentos que se quedan quietos. Todo lo que cambia entre ellos va aquí
 Config.CIELO = {
-	ciclo = 360, -- segundos de un mediodía al siguiente: oscurece durante la mitad y aclara la otra mitad, sin saltos
+	atardece = { 300, 420 }, anochece = { 480, 600 }, -- segundos de partida en que empieza y termina cada cambio; fuera de ahí la luz no se mueve
 	deDia = { lejos = Color3.fromRGB(104, 128, 150), hora = 14.2, sol = 2, afuera = Color3.fromRGB(134, 133, 134), sombra = Color3.fromRGB(116, 114, 114), niebla = 0.5, bruma = 3, aire = Color3.fromRGB(212, 206, 192), fondo = Color3.fromRGB(178, 170, 152), tinte = Color3.fromRGB(255, 251, 244) },
+	-- niebla = a qué color se va el horizonte de cada mapa, y cuánto. Durazno, no naranja vivo: ese es el contorno de las rivales
+	deTarde = { hora = 17.35, sol = 2.1, afuera = Color3.fromRGB(146, 120, 118), sombra = Color3.fromRGB(122, 104, 116), niebla = Color3.fromRGB(236, 146, 98), cuanto = 0.62, tinte = Color3.fromRGB(255, 230, 204), sombrea = 0.35 },
 	deNoche = { lejos = Color3.fromRGB(26, 40, 84), hora = 24, sol = 1.3, afuera = Color3.fromRGB(106, 120, 164), sombra = Color3.fromRGB(96, 108, 148), niebla = 0.42, bruma = 2.3, aire = Color3.fromRGB(98, 108, 138), fondo = Color3.fromRGB(70, 80, 112), tinte = Color3.fromRGB(240, 243, 255) },
 	-- "afuera" es la luz de la sombra al aire libre y "sombra" la de lo tapado. Entre más bajas, más volumen; nunca más bajas de noche que lo que deja ver
 	adentro = Color3.fromRGB(134, 124, 114), -- luz pareja de nidos y cuevas; no cambia de noche
