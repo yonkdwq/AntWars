@@ -1,7 +1,7 @@
-"""Bichos del Desierto (Pinacate y Cochinilla), del Picnic (Mosca y LarvaMosca) y del Pantano (Zancudo y LarvaZancudo), hechos con cajas.
+"""Bichos del Desierto (Pinacate y Cochinilla), del Picnic (Mosca y LarvaMosca), del Pantano (Zancudo y LarvaZancudo) y de la Sabana (Termita, TermitaSoldado y Garrapata), hechos con cajas.
 
   python diseno.py                               escribe modelos/*.rbxmx; luego corre herramientas/GenerarMoldes.ps1
-  blender -b -P diseno.py -- <carpeta> [picnic | pantano]  dibuja las muestras
+  blender -b -P diseno.py -- <carpeta> [picnic | pantano | sabana]  dibuja las muestras
 
 Y hacia arriba, el frente es -Z y el piso está en y = 0. La primera pieza de cada grupo es su base.
 Choca la caja que encierra a los grupos Torax, Gaster y Cabeza: debe quedar como la del Escarabajo (o la del Pulgon; a la Cochinilla y a las larvas, que son bajitas, Cuerpos.lua les sube la caja). Lo que va en "Adorno" no cuenta.
@@ -194,7 +194,70 @@ def larvazancudo():
         b.linea(f"PataI{i}", "Pelo", (x, 0.62, zz), (x + 0.6, 0.1, zz + d), 0.13, MIEL)
     return b
 
-BICHOS = {"Pinacate": pinacate(), "Cochinilla": cochinilla(), "Mosca": mosca(), "LarvaMosca": larva(), "Zancudo": zancudo(), "LarvaZancudo": larvazancudo()}
+def patas(b, femur, tibia, *q):
+    for i, (x, y, w, w2) in enumerate(q, 1):
+        b.linea(f"PataI{i}", "Femur", x, y[0], w, femur); b.linea(f"PataI{i}", "Tibia", y[0], y[1], w2, tibia)
+
+def termita():
+    """obrera de Macrotermes, según "TermiteAnatomy" y "Megaponera analis major killing macrotermes soldier" (Wikimedia Commons): cabezota redonda color miel, cuerpo pálido,
+    panza hinchada de anillos y patas cortas. Las de verdad son ciegas: los ojos son para que se entienda dónde está la cara"""
+    b = Bicho()
+    MIEL, MIEL2, CREMA, CREMA2, PIEL, PATA, OSC, z = "D08A3E", "E09F50", "F6E3B4", "E2C68C", "D5B47B", "BA8A52", "4A2A18", (0, 0, 0)
+    b.caja("Torax", "Torax", (1.9, 1.4, 2.4), (0, 2.25, 0), PIEL)
+    b.caja("Torax", "Pronoto", (2.5, 1.0, 0.9), (0, 2.8, -0.85), CREMA2)
+    b.caja("Torax", "Placa", (2.2, 0.9, 1.0), (0, 2.85, 0.35), CREMA)
+    for w, h, l, y, zz, c in ((3.1, 2.3, 1.1, 2.15, 1.5, CREMA2), (4.0, 3.0, 1.4, 2.4, 2.7, CREMA), (3.7, 2.7, 1.2, 2.35, 3.95, CREMA2), (2.6, 1.9, 1.1, 2.1, 5.05, CREMA)):
+        b.caja("Gaster", "Anillo", (w, h, l), (0, y, zz), c)
+    b.caja("Cabeza", "Cabeza", (3.5, 2.2, 1.9), (0, 2.85, -2.6), MIEL)
+    b.caja("Cabeza", "Frente", (2.7, 2.8, 1.7), (0, 2.85, -2.6), MIEL2)
+    b.caja("Cabeza", "Cara", (2.7, 2.0, 2.6), (0, 2.8, -2.65), MIEL2)
+    b.caja("Cabeza", "Clipeo", (1.5, 0.6, 0.4), (0, 2.05, -4.0), CREMA2)
+    b.par("OjoI", "Ojo", (0.5, 0.6, 0.12), (0.95, 3.05, -3.98), "1C120D")
+    b.par("OjoI", "Brillo", (0.18, 0.18, 0.08), (0.88, 3.18, -4.05), "FFF1DC")
+    b.linea("MandibulaI", "Mandibula", (0.75, 1.75, -3.8), (0.3, 1.65, -4.6), 0.4, OSC)
+    b.linea("AntenaI", "Antena", (0.8, 3.7, -3.5), (1.5, 4.3, -4.5), 0.26, PATA); b.linea("AntenaI", "Antena", (1.5, 4.3, -4.5), (2.1, 4.1, -5.6), 0.22, MIEL)
+    patas(b, PATA, PIEL, ((0.9, 2.1, -0.8), ((2.3, 2.7, -1.7), (3.2, 0.12, -2.7)), 0.44, 0.36), ((0.95, 2.1, 0), ((2.5, 2.7, 0), (3.5, 0.12, 0.1)), 0.44, 0.36), ((0.9, 2.1, 0.8), ((2.4, 2.7, 1.6), (3.3, 0.12, 2.8)), 0.44, 0.36))
+    return b
+
+def termitasoldado():
+    'soldado de Macrotermes, mismas fotos: la cabeza ocupa casi la mitad del cuerpo, larga, lisa y anaranjada; las pinzas son sables que se cruzan. En la foto son oscuras; aquí claras para que se vean'
+    b = Bicho()
+    ROJO, ROJO2, NUCA, AMBAR, AMBAR2, PATA, HUESO, OSC = "B4501F", "CB6529", "8A3A1A", "E0A455", "C68640", "A8662F", "F3E0B5", "4A2115"
+    b.caja("Torax", "Torax", (2.1, 1.6, 2.8), (0, 2.5, 0.1), AMBAR2)
+    b.caja("Torax", "Pronoto", (3.0, 1.2, 1.0), (0, 3.1, -0.85), NUCA)
+    b.caja("Torax", "Placa", (2.5, 1.0, 1.2), (0, 3.2, 0.5), AMBAR)
+    for w, h, l, y, zz, c in ((2.8, 2.1, 1.2, 2.3, 1.9, AMBAR2), (3.2, 2.4, 1.5, 2.5, 3.2, AMBAR), (3.0, 2.2, 1.4, 2.45, 4.55, AMBAR2), (2.1, 1.5, 1.2, 2.2, 5.75, AMBAR)):
+        b.caja("Gaster", "Anillo", (w, h, l), (0, y, zz), c)
+    b.caja("Cabeza", "Cabeza", (4.5, 2.7, 3.2), (0, 3.1, -3.4), ROJO)
+    b.caja("Cabeza", "Frente", (3.7, 3.4, 3.0), (0, 3.15, -3.4), ROJO2)
+    b.caja("Cabeza", "Cara", (3.7, 2.5, 4.3), (0, 3.05, -3.4), ROJO2)
+    b.caja("Cabeza", "Boca", (2.2, 0.8, 0.4), (0, 2.2, -5.6), OSC)
+    b.par("OjoI", "Ojo", (0.55, 0.65, 0.12), (1.35, 3.6, -5.58), "1C120D")
+    b.par("OjoI", "Brillo", (0.2, 0.2, 0.08), (1.27, 3.75, -5.65), "FFF1DC")
+    b.linea("MandibulaI", "Raiz", (1.35, 2.45, -5.4), (1.95, 2.4, -6.8), 0.8, OSC)
+    b.linea("MandibulaI", "Sable", (1.95, 2.4, -6.8), (1.55, 2.4, -8.2), 0.62, HUESO)
+    b.linea("MandibulaI", "Punta", (1.55, 2.4, -8.2), (0.5, 2.4, -9.0), 0.42, HUESO)
+    b.linea("AntenaI", "Antena", (1.5, 4.4, -4.7), (2.3, 5.1, -5.7), 0.28, PATA); b.linea("AntenaI", "Antena", (2.3, 5.1, -5.7), (3.0, 4.9, -6.9), 0.24, AMBAR)
+    patas(b, PATA, AMBAR2, ((1.0, 2.4, -0.7), ((2.7, 3.1, -1.6), (3.7, 0.12, -2.9)), 0.5, 0.4), ((1.0, 2.4, 0.1), ((2.9, 3.1, 0.2), (4.0, 0.12, 0.3)), 0.5, 0.4), ((1.0, 2.4, 0.9), ((2.8, 3.1, 1.9), (3.8, 0.12, 3.3)), 0.5, 0.4))
+    return b
+
+def garrapata():
+    'según "Amblyomma americanum tick" y "Klopa med parjenjem" (Wikimedia Commons): redonda, rojo oscuro, cabecita hundida, mancha clara en el lomo y ocho patas'
+    b = Bicho()
+    GRANA, GRANA2, CAFE, PATA = "7E1D1A", "A02C22", "9A5A34", "6B3420"
+    b.caja("Torax", "Escudo", (1.2, 0.5, 0.8), (0, 1.25, -0.55), CAFE)
+    b.caja("Gaster", "Panza", (2.1, 0.9, 1.5), (0, 0.95, 0.35), GRANA)
+    b.caja("Gaster", "Panza", (1.5, 0.9, 2.2), (0, 0.95, 0.35), GRANA)
+    b.caja("Gaster", "Lomo", (1.5, 0.45, 1.4), (0, 1.5, 0.4), GRANA2)
+    b.caja("Adorno", "Mancha", (0.45, 0.1, 0.45), (0, 1.74, 0.45), "F3E3B0")
+    b.caja("Cabeza", "Cabeza", (0.8, 0.55, 0.55), (0, 0.9, -1.0), "C27E4C")
+    b.par("OjoI", "Ojo", (0.16, 0.18, 0.08), (0.22, 1.0, -1.29), "0E0B0A")
+    b.caja("Adorno", "Pico", (0.2, 0.18, 0.35), (0, 0.72, -1.4), PATA)
+    for g, x, zz, d in (("PataI1", 0.6, -0.5, -0.75), ("PataI2", 0.85, -0.05, -0.25), ("PataI3", 0.9, 0.5, 0.25), ("PataI3", 0.75, 1.0, 0.65)):   # la cuarta se mueve con la tercera: con 8 sueltas el cliente la trata como araña
+        b.linea(g, "Pata", (x, 0.8, zz), (x + 0.8, 0.08, zz + d), 0.2, PATA)
+    return b
+
+BICHOS = {"Pinacate": pinacate(), "Cochinilla": cochinilla(), "Mosca": mosca(), "LarvaMosca": larva(), "Zancudo": zancudo(), "LarvaZancudo": larvazancudo(), "Termita": termita(), "TermitaSoldado": termitasoldado(), "Garrapata": garrapata()}
 
 def casco(piezas):
     a, z = [1e9] * 3, [-1e9] * 3
@@ -240,7 +303,9 @@ def dibujar(salida):
         o.matrix_world = Matrix.Translation((dx, 0, 0)) @ Matrix.Rotation(math.pi / 2, 4, "X") @ Matrix.Scale(k, 4) @ M
     # en la muestra: el normal, el chico y el acorazado (con "picnic" al final, los del Picnic)
     n, c = ("Mosca", "LarvaMosca") if "picnic" in sys.argv else ("Zancudo", "LarvaZancudo") if "pantano" in sys.argv else ("Pinacate", "Cochinilla")
-    for b, dx, k in ((BICHOS[n], 0, 1), (BICHOS[c], -7, 1), (BICHOS[n], 11, 2.1 / 1.7)):
+    muestra = ((BICHOS[n], 0, 1), (BICHOS[c], -7, 1), (BICHOS[n], 11, 2.1 / 1.7))
+    if "sabana" in sys.argv: muestra = ((BICHOS["Termita"], 0, 1), (BICHOS["Garrapata"], -7, 1), (BICHOS["TermitaSoldado"], 11, 1))
+    for b, dx, k in muestra:
         for g, n, t, p, m, c in b.p: caja(t, p, m, c, dx, k)
     caja((60, 0.2, 60), (0, -0.1, 0), rot(), "D9B074", 0, 1)
     s = bpy.data.lights.new("s", "SUN"); s.energy = 3; so = bpy.data.objects.new("s", s); esc.collection.objects.link(so); so.rotation_euler = (0.7, 0.3, 0.5)

@@ -119,11 +119,15 @@ return function(Config, P)
 	tipos[1] = { nombre = "Paja", dureza = 3, color = PAJA }
 	tipos[2] = { nombre = "Tierra", dureza = 4, color = rgb(0xA8875C) }
 	tipos[7] = { nombre = "Camino", dureza = 4, color = PISADA }
+	-- el pulgón, con otra figura y otro nombre: vida, ADN y paso no cambian (Config.BICHOS)
+	local g = Config.BICHOS.pulgon
+	g.nombre, g.molde, g.tinte, g.color = "garrapata", "Garrapata", nil, rgb(0xA02C22)
 	-- de día, sol dorado y seco; de noche, morado azulado
 	local D, N = Config.CIELO.deDia, Config.CIELO.deNoche
 	D.lejos, D.aire, D.fondo, D.tinte = rgb(0xDCC79C), rgb(0xEBDCB4), rgb(0xD0B07C), rgb(0xFFF8E4)
 	N.aire, N.fondo = rgb(0x5E5F86), rgb(0x4C4A6C)
 	return {
+		PRESAS = "garrapatas y termitas", -- como los llama la ayuda
 		ANCHO = ANCHO, NIDO = { 0, 0 },
 		LOMA = { rgb(0x8A5E44), rgb(0xB5835E) }, -- la tierra de los hormigueros por fuera, de húmeda a seca
 		TEMA = { suelo = { CLARA, VERDE }, seco = rgb(0xC2A75C) },
