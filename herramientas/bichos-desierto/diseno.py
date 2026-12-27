@@ -87,43 +87,54 @@ def cochinilla():
     return b
 
 def mosca():
-    "la doméstica de la foto que mandó yona: ojotes rojos, lomo gris con cuatro rayas, cola a cuadros y alas claras hacia atrás. El acorazado es esta misma, más grande"
+    """la doméstica, según la foto de yona y el modelo del museo de Berlín (Wikimedia Commons, "2013 Naturkundemuseum Berlin musca domestica"):
+    ojos ovalados e inclinados con filo dorado, lomo abombado de cuatro rayas, cola ámbar con franja oscura, alas largas con su vena y trompa de esponja. El acorazado es esta misma, más grande"""
     b = Bicho()
-    OSC, GRIS, CLARO, COLA, OCRE, PATA = "2B2521", "5E564F", "8E8478", "4A4038", "A08558", "2F2823"
-    ROJO, ROJO2, ALA, VENA = "9C2A1E", "C2442F", "E4E2DA", "A8A296"
-    b.caja("Torax", "Torax", (2.5, 1.9, 2.5), (0, 3.0, -0.75), GRIS)
-    b.caja("Torax", "Torax", (3.3, 1.4, 1.8), (0, 2.95, -0.75), GRIS)
-    b.caja("Torax", "Lomo", (2.1, 0.4, 2.1), (0, 4.0, -0.75), CLARO)
-    b.par("Adorno", "Raya", (0.28, 0.12, 2.14), (0.3, 4.2, -0.75), OSC)
-    b.par("Adorno", "Raya", (0.28, 0.12, 2.0), (0.84, 4.2, -0.75), OSC)
-    b.caja("Torax", "Escudo", (1.5, 0.6, 0.6), (0, 3.75, 0.6), COLA)
-    f, z = ((0, 2.75, 1.9), (0.12, 0, 0)), (0, 0, 0)
-    for w, h, l, zz, c in ((3.1, 1.8, 1.0, -0.75, COLA), (3.9, 2.0, 1.1, 0.15, COLA), (3.1, 1.6, 0.8, 1.0, COLA)):
+    OSC, GRIS, CLARO, AMBAR, AMBAR2, PATA = "3D2B1C", "5E4F3F", "A89C8C", "B98A48", "94692F", "402E1F"
+    ROJO, ROJO2, LUZ, ORO, ALA, VENA = "8E2A20", "B23A2A", "DB7A64", "D9BC82", "E6E6E0", "A98C5C"
+    z = (0, 0, 0)
+    b.caja("Torax", "Torax", (2.7, 1.8, 2.5), (0, 2.9, -0.6), GRIS)
+    b.caja("Torax", "Torax", (3.3, 1.2, 1.7), (0, 2.9, -0.6), GRIS)
+    # lomo abombado: una placa plana en medio y otra que baja al frente y atrás. Oscuro con tres claras: quedan cuatro rayas
+    b.caja("Torax", "Lomo", (2.2, 0.6, 1.3), (0, 4.0, -0.5), OSC)
+    b.caja("Torax", "Lomo", (2.0, 0.6, 0.9), (0, 3.82, -1.45), OSC, (-0.42, 0, 0))
+    b.caja("Torax", "Escudo", (1.5, 0.55, 0.9), (0, 3.8, 0.4), GRIS, (0.4, 0, 0))
+    for x in (-0.6, 0, 0.6):
+        b.caja("Adorno", "Raya", (0.26, 0.1, 1.3), (x, 4.32, -0.5), CLARO)
+        b.caja("Adorno", "Raya", (0.26, 0.1, 0.9), (x, 4.11, -1.58), CLARO, (-0.42, 0, 0))
+    f = ((0, 2.75, 1.75), (0.16, 0, 0))
+    for w, h, l, zz, c in ((3.0, 1.7, 0.9, -0.75, AMBAR2), (3.8, 1.8, 1.1, 0.2, AMBAR), (3.0, 1.5, 0.8, 1.1, AMBAR2)):
         b.caja("Gaster", "Cola", (w, h, l), (0, 0, zz), c, z, f)
-    b.caja("Gaster", "Punta", (1.7, 1.1, 0.5), (0, -0.05, 1.5), OSC, z, f)
-    b.par("Adorno", "Cuadro", (1.1, 0.14, 0.75), (0.85, 1.0, 0.15), OCRE, z, f)
-    b.par("Adorno", "Cuadro", (0.75, 0.14, 0.5), (0.62, 0.8, 1.0), OCRE, z, f)
-    b.caja("Cabeza", "Cabeza", (1.7, 1.5, 0.9), (0, 2.95, -2.5), COLA)
-    b.caja("Cabeza", "Cara", (0.62, 1.2, 0.5), (0, 2.85, -3.05), CLARO)
-    # los ojotes: dos cajas cruzadas para que se vean redondos
-    b.par("OjoI", "Ojo", (1.2, 1.05, 1.0), (0.95, 3.2, -2.75), ROJO)
-    b.par("OjoI", "Ojo", (0.85, 1.45, 1.0), (0.95, 3.2, -2.75), ROJO)
-    b.par("OjoI", "Ojo", (0.8, 0.95, 1.25), (0.95, 3.2, -2.78), ROJO2)
-    b.par("OjoI", "Brillo", (0.26, 0.28, 0.1), (1.05, 3.42, -3.42), "FFF1DC")
-    b.linea("AntenaI", "Antena", (0.16, 3.3, -3.25), (0.3, 3.0, -3.7), 0.16, OSC)
-    b.linea("MandibulaI", "Trompa", (0.1, 2.35, -3.0), (0.1, 1.75, -3.25), 0.24, OSC)
-    # alas claras y macizas (sin transparencia, por los celulares), abiertas hacia atrás
-    m = ((0, 4.05, -0.1), (-0.06, 0.42, 0))
-    for k, a in ((1, m), (-1, (m[0], (m[1][0], -m[1][1], 0)))):
-        b.caja("Adorno", "Ala", (1.0, 0.12, 1.2), (0.95 * k, 0, 0.75), ALA, z, a)
-        b.caja("Adorno", "Ala", (1.75, 0.12, 2.5), (1.15 * k, 0, 2.4), ALA, z, a)
-        b.caja("Adorno", "Ala", (1.15, 0.12, 0.6), (1.2 * k, 0, 3.85), ALA, z, a)
-        b.caja("Adorno", "Vena", (0.16, 0.18, 3.3), (1.95 * k, 0, 1.9), VENA, z, a)
-        b.caja("Adorno", "Vena", (0.12, 0.18, 2.9), (1.2 * k, 0, 2.4), VENA, z, a)
-    for i, a, r, p in ((1, (0.9, 2.3, -1.5), (2.3, 2.6, -2.4), (3.0, 0.3, -3.3)), (2, (1.0, 2.2, -0.7), (2.7, 2.6, -0.5), (3.7, 0.3, -0.3)), (3, (0.9, 2.2, 0.1), (2.7, 2.5, 1.5), (3.5, 0.3, 2.9))):
-        b.linea(f"PataI{i}", "Femur", a, r, 0.38, PATA)
-        b.linea(f"PataI{i}", "Tibia", r, p, 0.26, OSC)
-        b.par(f"PataI{i}", "Tarso", (0.5, 0.24, 0.4), (p[0] + 0.1, 0.12, p[2]), PATA)
+    b.caja("Gaster", "Punta", (1.8, 1.0, 0.5), (0, -0.05, 1.7), OSC, z, f)
+    b.caja("Adorno", "Franja", (1.0, 0.3, 2.3), (0, 0.84, 0.25), OSC, z, f)
+    b.caja("Adorno", "Anillo", (3.2, 1.74, 0.2), (0, 0, 0.78), OSC, z, f)
+    b.caja("Adorno", "Anillo", (3.2, 1.76, 0.2), (0, 0, -0.4), OSC, z, f)
+    b.caja("Cabeza", "Cabeza", (1.6, 1.6, 0.9), (0, 3.0, -2.35), OSC)
+    b.caja("Cabeza", "Frente", (0.5, 1.0, 0.6), (0, 3.4, -2.85), OSC)
+    b.caja("Cabeza", "Cara", (0.8, 0.75, 0.5), (0, 2.5, -2.9), ORO)
+    # cada ojo: el filo y tres cajas cruzadas, para que se vea ovalado; mira hacia afuera y se recarga en la frente
+    for k, g in ((-1, "OjoI"), (1, "OjoD")):
+        m = ((0.9 * k, 3.12, -2.7), (0, -0.5 * k, 0.22 * k))
+        b.caja(g, "Filo", (1.3, 1.65, 0.3), (0, 0, 0.2), ORO, z, m)
+        b.caja(g, "Ojo", (1.32, 1.1, 1.0), (0, 0, -0.05), ROJO, z, m)
+        b.caja(g, "Ojo", (0.92, 1.68, 1.0), (0, 0, -0.05), ROJO, z, m)
+        b.caja(g, "Ojo", (0.9, 1.08, 1.26), (0, 0, -0.05), ROJO2, z, m)
+        b.caja(g, "Luz", (0.26, 0.26, 0.1), (0.14 * k, 0.28, -0.69), LUZ, z, m)
+    b.linea("AntenaI", "Antena", (0.13, 3.1, -3.2), (0.2, 2.65, -3.35), 0.17, OSC)
+    b.par("MandibulaI", "Trompa", (0.2, 0.8, 0.36), (0.1, 1.95, -2.95), AMBAR)
+    b.par("MandibulaI", "Esponja", (0.42, 0.24, 0.62), (0.21, 1.5, -3.0), ORO)
+    # alas largas y macizas (sin transparencia, por los celulares): bajan tantito hacia afuera y hacia atrás
+    for k in (-1, 1):
+        a = ((0.75 * k, 4.12, -0.1), (0.05, 0.4 * k, -0.14 * k))
+        b.caja("Adorno", "Ala", (0.8, 0.1, 0.8), (0.4 * k, 0, 0.4), VENA, z, a)
+        b.caja("Adorno", "Ala", (1.6, 0.1, 3.1), (0.5 * k, 0, 2.3), ALA, z, a)
+        b.caja("Adorno", "Ala", (1.05, 0.1, 0.8), (0.66 * k, 0, 4.25), ALA, z, a)
+        b.caja("Adorno", "Vena", (0.16, 0.16, 3.9), (1.25 * k, 0, 2.15), VENA, z, a)
+        b.caja("Adorno", "Vena", (0.1, 0.15, 3.4), (0.5 * k, 0, 2.5), VENA, z, a)
+    b.par("Adorno", "Escama", (0.7, 0.16, 0.7), (1.35, 3.55, 0.6), ALA, (0.2, 0, -0.35))
+    # patas de tres tramos: muslo hacia arriba, canilla hacia abajo y pie largo
+    for i, q in ((1, ((0.9, 2.3, -1.4), (2.0, 2.75, -2.3), (2.6, 0.9, -3.0), (3.0, 0.12, -3.7))), (2, ((1.1, 2.2, -0.6), (2.6, 2.75, -0.5), (3.3, 0.9, -0.3), (4.0, 0.12, -0.1))), (3, ((0.9, 2.2, 0.2), (2.5, 2.7, 1.4), (3.1, 0.9, 2.5), (3.6, 0.12, 3.4)))):
+        for n, x, y, w, c in (("Femur", 0, 1, 0.42, PATA), ("Tibia", 1, 2, 0.3, OSC), ("Tarso", 2, 3, 0.22, PATA)): b.linea(f"PataI{i}", n, q[x], q[y], w, c)
     return b
 
 def larva():
@@ -136,9 +147,7 @@ def larva():
                               ("Gaster", 0.62, 1.76, 1.62, 0.96, MIEL), ("Gaster", 1.18, 1.6, 1.4, 0.86, MIEL2), ("Gaster", 1.68, 1.15, 0.95, 0.7, MIEL)):
         b.caja(g, "Anillo", (w, h, 0.46), (0, y, zz), c)
     b.caja("Cabeza", "Cabeza", (0.8, 0.72, 0.5), (0, 0.66, -1.5), CAFE)
-    b.par("OjoI", "Ojo", (0.2, 0.26, 0.12), (0.24, 0.76, -1.76), "1C1411")
-    b.par("OjoI", "Brillo", (0.08, 0.09, 0.06), (0.28, 0.83, -1.82), "FFF1DC")
-    b.linea("MandibulaI", "Gancho", (0.12, 0.42, -1.7), (0.09, 0.34, -1.9), 0.1, "2B1C14")
+    b.par("OjoI", "Ojo", (0.17, 0.17, 0.1), (0.22, 0.76, -1.76), "0E0B0A")   # un punto negro y ya: así lo pidió yona
     for i, zz in ((1, -0.5), (2, 0.34), (3, 1.18)):                 # bolitas de la panza, con las que se arrastra
         b.par(f"PataI{i}", "Pata", (0.42, 0.28, 0.4), (0.6, 0.14, zz), PANZA)
     return b
