@@ -4,7 +4,7 @@
   python diseno.py                                    vuelve a escribir la tabla de src/Hongos.lua
 
 Medidas en unidades del modelo (Y hacia arriba, como Roblox). El grande mide unas 16 de alto y el chico unas 3.
-Color "L" = pieza que brilla. solida = también choca. Las de color None son cajas invisibles que solo chocan.
+Color "L" = pieza que brilla con el color del mapa; "*RRGGBB" = brilla con ese color. solida = también choca. Las de color None son cajas invisibles que solo chocan.
 """
 import math, pathlib, sys
 
@@ -95,31 +95,40 @@ def sabana_chico():
     m.caja("L", 0.1, 1.55, 0.3, 0.16, 0.16, 0.16, 0.5)
     return m
 
-# --- Picnic: margarita (Leucanthemum): pétalos largos y separados, botón amarillo abombado
-def margarita(m, x, y, z, r, n, ry, rx, ancho, grueso, gira=0, doble=True):
-    f = m.en(x, y, z, ry, rx, 0)
-    for i in range(n):
-        a = f.en(0, 0, 0, gira + i * 2 * math.pi / n)
-        a.caja("FFFAF0" if i % 2 else "EFE7DA", r * 0.62, 0.05 * r if i % 2 else -0.03 * r, 0, r * 0.82, grueso, ancho, 0, 0, 0.12)
-    f.caja("L", 0, r * 0.1, 0, r * 0.52, r * 0.24, r * 0.52, gira)
-    if doble: f.caja("D6A038", 0, r * 0.2, 0, r * 0.3, r * 0.18, r * 0.3, gira + 0.4)
+# --- Picnic: gomitas encimadas (lo escogió yona). El osito de arriba deja claro que es adorno y no migaja que se muerde
+def gomita(m, x, y, z, r, h, c, ry=0, rx=0, rz=0, solida=True, raiz=0):
+    f = m.en(x, y, z, ry, rx, rz)              # c = abajo, la franja encendida y la punta
+    f.caja(c[0], 0, h * 0.21 - raiz / 2, 0, r * 2, h * 0.42 + raiz, r * 1.84, solida=solida)  # raiz = lo que baja del piso
+    f.caja("*" + c[1], 0, h * 0.53, 0, r * 1.86, h * 0.26, r * 1.7, solida=solida)
+    f.caja(c[2], 0, h * 0.82, 0, r * 1.48, h * 0.34, r * 1.36)
     return f
+ROSA, LIMA = ("C4688C", "F0A0BF", "E0A2BB"), ("84A65E", "C2D98C", "B2C992")
+UVA, LIMON = ("8D71B3", "CBB0E8", "B8A2D0"), ("D0B35C", "F3DF90", "E4D398")
+MENTA = ("6CA587", "A6DDBE", "A3CBB3")
+def osito(m, x, y, z, k, ry, c, rz=0):
+    f = m.en(x, y, z, ry, 0, rz)
+    f.caja(c[0], 0, 1.7 * k, 0, 2.7 * k, 3.0 * k, 2.1 * k, solida=True)
+    f.caja("*" + c[1], 0, 1.65 * k, 1.0 * k, 1.7 * k, 1.9 * k, 0.5 * k)                    # la panza es lo que brilla
+    f.caja(c[0], 0, 4.1 * k, 0.1 * k, 2.5 * k, 2.2 * k, 2.1 * k, solida=True)
+    f.caja(c[2], 0, 3.8 * k, 1.25 * k, 1.2 * k, 0.9 * k, 0.6 * k)
+    for l in (-1, 1):
+        f.caja(c[2], l * 1.05 * k, 5.3 * k, 0, 0.95 * k, 0.95 * k, 0.8 * k)
+        f.caja(c[2], l * 1.35 * k, 2.4 * k, 0.95 * k, 0.85 * k, 0.9 * k, 1.5 * k)
+        f.caja(c[2], l * 0.95 * k, 0.55 * k, 1.2 * k, 1.1 * k, 1.1 * k, 1.7 * k)
 def picnic():
     m = Modelo()
-    m.tallo("648654", (0, 0, 0), (0.5, 6.5, 0), 1.7); m.tallo("74955E", (0.5, 6.3, 0), (0, 12.4, 0.2), 1.45)
-    for g, l, h, c in [(0.6, 5.0, 3.0, "567850"), (2.9, 5.4, 2.2, "648654"), (4.7, 4.4, 3.6, "567850")]:
-        m.en(0, 0, 0, g).caja(c, l * 0.5, 0.6 + h * 0.4, 0, l, 0.7, 2.2, 0, 0, 0.42)
-    f = margarita(m, 0, 12.7, 0.2, 7.0, 10, 0.5, 0.3, 2.35, 0.8)
-    f.caja(None, 0, 0, 0, 9.6, 1.3, 9.6)
-    m.tallo("648654", (0.3, 3.2, 0), (-4.4, 7.7, -1.8), 1.0)
-    margarita(m, -4.6, 8.1, -1.9, 3.5, 6, 4.1, 0.5, 1.75, 0.55, 0.2, False)
-    base_original(m, 11)
+    gomita(m, -2.5, 0.8, 0.9, 3.0, 5.0, LIMON, 0.3, raiz=1.6)
+    gomita(m, 2.6, 0.8, 1.3, 2.7, 4.4, UVA, -0.35, raiz=1.6)
+    gomita(m, 0.3, 0.8, -2.7, 2.9, 4.8, LIMA, 0.1, raiz=1.6)
+    gomita(m, 0, 5.2, 0.1, 3.1, 4.4, MENTA, 0.5, 0.06, -0.08)
+    osito(m, 0, 9.3, 0.1, 1.16, 0.35, ROSA, -0.06)
+    m.caja(None, 0, 1, 0, 5, 2, 5); m.caja(None, 0, 5, 0, 3.5, 8, 3.5)
     return m
 def picnic_chico():
     m = Modelo()
-    m.tallo("648654", (0, 0, 0), (0, 2.2, 0), 0.32)
-    m.caja("567850", 0.5, 0.45, 0, 1.1, 0.18, 0.5, 0.6, 0, 0.45)
-    margarita(m, 0, 2.3, 0, 1.35, 8, 0.4, 0.32, 0.56, 0.2, 0, False)
+    gomita(m, -0.5, -0.1, 0.15, 0.78, 1.5, LIMON, 0.3, solida=False)
+    gomita(m, 0.62, -0.1, -0.1, 0.66, 1.25, UVA, -0.4, solida=False)
+    gomita(m, 0.02, 1.2, 0.02, 0.74, 1.5, ROSA, 0.2, 0, -0.1, False)
     return m
 
 # --- Río seco: flores de cinco pétalos (Phacelia) que salen de las grietas entre cantos rodados
@@ -213,7 +222,7 @@ def pantano_chico():
     m.tallo("A9B8A0", (-0.2, 0, 0.1), (-0.95, 1.0, 0.4), 0.22); campana(m, -1.0, 1.0, 0.42, 0.5, 1, 0.22, 1)
     return m
 
-LUZ = dict(Desierto="FFB73D", Sabana="F7DC86", Picnic="FFCB45", RioSeco="DCC6FF", Tocon="A2D38A", Pantano="9BE3B5")
+LUZ = dict(Desierto="FFB73D", Sabana="F7DC86", Picnic="FF9CCB", RioSeco="DCC6FF", Tocon="A2D38A", Pantano="9BE3B5")
 GRANDES = dict(Desierto=desierto, Sabana=sabana, Picnic=picnic, RioSeco=rioseco, Tocon=tocon, Pantano=pantano)
 CHICOS = dict(Desierto=desierto_chico, Sabana=sabana_chico, Picnic=picnic_chico, RioSeco=rioseco_chico, Tocon=tocon_chico, Pantano=pantano_chico)
 
@@ -271,7 +280,7 @@ def dibujar(salida, momentos=None, mapas=None):
             for g, dx, dz, esc2 in ((GRANDES, 0, 0, 1), (CHICOS, 11, 3, 2.2)):
                 for c in g[k]().cajas:
                     if c["color"]:
-                        caja(LUZ[k] if c["color"] == "L" else c["color"], [c["p"][0] * esc2 + ox + dx, c["p"][1] * esc2, c["p"][2] * esc2 + oz + dz], c["m"], [q * esc2 for q in c["t"]], c["color"] == "L")
+                        caja(LUZ[k] if c["color"] == "L" else c["color"].lstrip("*"), [c["p"][0] * esc2 + ox + dx, c["p"][1] * esc2, c["p"][2] * esc2 + oz + dz], c["m"], [q * esc2 for q in c["t"]], c["color"][0] in "L*")
         sol = bpy.data.lights.new("s", "SUN"); sol.color, sol.energy, sol.angle = sc, sf, 0.1
         so = bpy.data.objects.new("s", sol); esc.collection.objects.link(so); so.rotation_euler = (0.8, 0.25, 0.6)
         w = bpy.data.worlds.new("w"); esc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (*cc, 1); w.node_tree.nodes["Background"].inputs[1].default_value = cf
