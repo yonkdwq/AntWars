@@ -48,7 +48,59 @@ local function suavizar(l)
 	l.Color = l.Color:Lerp(Color3.fromRGB(248, 241, 230), 0.72)
 end
 local rayos = {} -- con llaves débiles Roblox los olvidaba y de noche el rayo se quedaba prendido
+-- Cada desvío conserva el color de sus hongos. Los cubitos solo existen en este cliente.
+local entradas = {}
+local function luciernagas(emisor)
+	if entradas[emisor] then return end
+	emisor.Enabled = false
+	emisor:Clear()
+	local grupo = { aire = emisor.Parent, luces = {} }
+	entradas[emisor] = grupo
+	local tono = emisor.Color.Keypoints[1].Value
+	for i = 1, 9 do
+		local p = Instance.new("Part")
+		p.Name = "Luciernaga"
+		p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
+		p.Material = Enum.Material.Neon
+		p.Color = tono:Lerp(rgb(255, 246, 201), (i % 3) * 0.13)
+		p.Size = Vector3.one * (0.31 + (i % 3) * 0.09)
+		p.Transparency = 1
+		p.Parent = grupo.aire
+		grupo.luces[i] = p
+	end
+end
+local espera = 0
+game:GetService("RunService").Heartbeat:Connect(function(dt)
+	espera += dt
+	if espera < 1 / 24 or not workspace.CurrentCamera then return end
+	espera = 0
+	local ojo, t = workspace.CurrentCamera.CFrame.Position, os.clock()
+	for emisor, grupo in entradas do
+		local aire = grupo.aire
+		if emisor.Parent ~= aire or not aire:IsDescendantOf(workspace) then
+			for _, p in grupo.luces do p:Destroy() end
+			entradas[emisor] = nil
+			continue
+		end
+		local centro = aire.Position
+		local cerca = math.clamp((155 - (centro - ojo).Magnitude) / 35, 0, 1)
+		if cerca == 0 and not grupo.visible then continue end
+		grupo.visible = cerca > 0
+		for i, p in grupo.luces do
+			local fase = i * 2.4
+			local altura = (t * (0.09 + i * 0.003) + i * 0.618) % 1
+			local pulso = math.sin(altura * math.pi) * (0.68 + 0.2 * math.sin(t * 2 + fase))
+			p.Transparency = 1 - pulso * cerca
+			p.Position = centro + Vector3.new(math.cos(fase) * 9 + math.sin(t + fase) * 1.6,
+				altura * 15 - 8, math.sin(fase) * 9 + math.cos(t * 0.8 + fase) * 1.4)
+		end
+	end
+end)
 local function ver(l)
+	if l:IsA("ParticleEmitter") and l.Parent and l.Parent.Name == "Luciernagas" then
+		luciernagas(l)
+		return
+	end
 	suavizar(l)
 	if l:IsA("Beam") and l.Parent and l.Parent.Name == "RayoDeSol" then
 		local puntos = {}
