@@ -7,24 +7,34 @@ local C = Config.CIELO
 local D, T, N = C.deDia, C.deTarde, C.deNoche
 local rgb = Color3.fromRGB
 local climas = {
-	Desierto = { rgb(192,211,215), rgb(47,69,118), 1.12 },
-	RioSeco = { rgb(193,176,153), rgb(72,83,107), 1.18 },
+	Desierto = { rgb(152,179,201), rgb(47,69,118), 1.12 },
+	RioSeco = { rgb(199,180,143), rgb(65,82,101), 1.18 },
 	Pantano = { rgb(122,164,146), rgb(48,82,85), 1.18 },
-	Sabana = { rgb(195,175,119), rgb(88,63,108), 1.2 },
-	Picnic = { rgb(199,220,214), rgb(69,87,110), 1.25 },
+	Sabana = { rgb(159,160,126), rgb(88,63,108), 1.2 },
+	Picnic = { rgb(173,216,228), rgb(103,94,146), 1.25 },
 	Tocon = { rgb(138,167,147), rgb(60,83,125), 1.25 },
 }
 local clima = climas[Config.MAPA] or { rgb(175,185,186), rgb(65,78,99), 1.14 }
 -- El perfil solo afecta la superficie. Ajustar la cantidad sin tocar el movimiento.
 local perfiles = {
+	Picnic = {
+		dia = rgb(255,255,248), tarde = rgb(254,244,241), noche = rgb(239,229,255),
+		bruma = rgb(226,179,171), sombra = rgb(104,120,143), cielo = rgb(140,141,137),
+		luz = rgb(255,252,194), polvo = rgb(255,238,159), haz = 12, campo = 3, horizonte = 0.55,
+	},
+	RioSeco = {
+		dia = rgb(255,246,224), tarde = rgb(255,231,210), noche = rgb(207,228,249),
+		bruma = rgb(191,140,111), sombra = rgb(108,103,94), cielo = rgb(148,115,96),
+		luz = rgb(255,230,170), polvo = rgb(217,173,103), haz = 12, campo = 3, horizonte = 0.48,
+	},
 	Desierto = {
-		dia = rgb(255,250,242), tarde = rgb(255,234,222), noche = rgb(186,216,255),
-		bruma = rgb(219,146,120), sombra = rgb(106,99,127), cielo = rgb(149,124,126),
+		dia = rgb(255,250,242), tarde = rgb(255,234,228), noche = rgb(186,216,255),
+		bruma = rgb(193,138,136), sombra = rgb(106,99,127), cielo = rgb(149,124,126),
 		luz = rgb(255,241,205), polvo = rgb(224,178,118), haz = 10, campo = 3, horizonte = 0.58,
 	},
 	Sabana = {
-		dia = rgb(255,247,223), tarde = rgb(255,228,210), noche = rgb(246,211,249),
-		bruma = rgb(200,126,95), sombra = rgb(106,77,91), cielo = rgb(145,95,83),
+		dia = rgb(255,246,224), tarde = rgb(255,228,210), noche = rgb(246,211,249),
+		bruma = rgb(202,139,100), sombra = rgb(106,77,91), cielo = rgb(145,95,83),
 		luz = rgb(255,215,139), polvo = rgb(202,145,74), haz = 12, campo = 3, horizonte = 0.44,
 	},
 	Pantano = {
@@ -228,6 +238,7 @@ if workspace:FindFirstChild("Mapa") then vigilar(workspace.Mapa) end
 L.ShadowSoftness = 0.65
 local tarde, noche, hora
 local sale -- 0 = adentro, 1 = afuera
+local crecida = 0
 local ultimoPolen = 0
 game:GetService("RunService").Heartbeat:Connect(function()
 	local t, cam = os.clock(), workspace.CurrentCamera
@@ -237,7 +248,7 @@ game:GetService("RunService").Heartbeat:Connect(function()
 		if not caja:IsDescendantOf(workspace) then motas[caja] = nil continue end
 		local luz = math.clamp((155 - (cam.CFrame.Position-caja.Position).Magnitude)/36,0,1) * (sale or 0)
 		for _, m in grupo do
-			local a = luz * (if m.sol then (1-(noche or 0))*0.78 else 0.61)
+			local a = luz * (if m.sol then (1-(noche or 0))*0.78 else 0.61*(1 - 0.8*crecida))
 			if a < 0.01 then
 				if m.p.Transparency < 1 then m.p.Transparency = 1 end
 				continue
@@ -283,7 +294,15 @@ while true do
 	L.Ambient = interior:Lerp(sombra, sale)
 	L.OutdoorAmbient = interior:Lerp(tono(D.afuera, if perfil then perfil.cielo else T.afuera, N.afuera), sale)
 	L.Brightness = (0.85 - 0.1 * cueva) * (1 - sale) + entre("sol") * 0.91 * sale
-	L.FogColor = rgb(99, 82, 75):Lerp(rgb(73, 76, 95), cueva):Lerp(tono(clima[1], nieblaTarde, clima[2]), sale)
+	local niebla = tono(clima[1], nieblaTarde, clima[2])
+	-- La corriente enfría el horizonte mientras sube el agua, sin modificar el alcance.
+	if Config.EVENTO == "rio" then
+		local desde = RS:GetAttribute("EventoDesde")
+		crecida = if desde and RS:GetAttribute("Fase") == "jugando"
+			then pasar(workspace:GetServerTimeNow() - desde, 0, Config.EVENTOS.rio.sube) else 0
+		niebla = niebla:Lerp(tono(rgb(148,184,181), rgb(174,151,131), rgb(53,84,106)), crecida)
+	end
+	L.FogColor = rgb(99, 82, 75):Lerp(rgb(73, 76, 95), cueva):Lerp(niebla, sale)
 	L.FogStart = 98 - 38 * sale
 	L.FogEnd = alcance * (1.65 - 0.65 * sale)
 	-- tormenta de arena: la niebla empieza justo detrás de tu hormiga, que siempre se ve entera, y lo demás se pierde a unos 22 studs (Config.EVENTOS.arena.ve). El polvo lo pone EventoCliente. Bajo tierra no entra
@@ -314,6 +333,7 @@ while true do
 	tinte.Contrast = C.contraste * sale * (0.78 - 0.72 * n)
 	tinte.Brightness = 0.025 * n * sale - 0.018 * cueva * (1 - sale)
 	local exterior = if perfil then tono(perfil.dia, perfil.tarde, perfil.noche) else tono(D.tinte, T.tinte, N.tinte)
+	if crecida > 0 then exterior = exterior:Lerp(tono(rgb(232,251,251), rgb(250,237,222), rgb(196,230,255)), crecida) end
 	tinte.TintColor = rgb(247, 248, 255):Lerp(rgb(213, 226, 255), cueva):Lerp(exterior, sale)
 	-- cada cuadro solo al cruzar la boca; lo demás cambia tan lento que basta con diez veces por segundo
 	dt = task.wait(if velo > 0 or sale ~= fuera or (y > C.hondo - 2 and y < C.alto + 2) then 0 else 0.1)

@@ -163,12 +163,20 @@ local HUESO, HUESO2 = hex(0xE6D9BC), hex(0xCDBB98)
 
 P.Mesa = { radio = 38, alto = 95, uso = "SOLO límite del desierto: peñón de capas", dibujar = function(pon, r)
 	local alto = r:NextNumber(58, 95)
+	-- Alternar mesas bajas y agujas sin alterar las bases sólidas ni la semilla.
+	local perfil = (alto - 58) / 37
 	local y, w = -14, r:NextNumber(54, 72)
+	local corte = if perfil < 0.42 then 3 elseif perfil < 0.68 then 4 elseif w < 58 then 5 else 9
 	local n = 0
 	while y < alto do
 		n += 1
 		local h = r:NextNumber(12, 22)
-		pon(V(w, h, w * r:NextNumber(0.62, 0.8)), C(r:NextNumber(-3, 3), y + h / 2, 10 + r:NextNumber(-2, 2)) * A(0, r:NextNumber(-0.16, 0.16), 0), ARENISCA[n % 4 + 1], if n < 3 then S else nil)
+		local fondo = w * r:NextNumber(0.62, 0.8)
+		local marco = C(r:NextNumber(-3, 3), y + h / 2, 10 + r:NextNumber(-2, 2)) * A(0, r:NextNumber(-0.16, 0.16), 0)
+		if n <= corte then
+			local escala = if n <= 2 then 1 else 1 - (n-2)*0.014*perfil
+			pon(V(w*escala, h, fondo*escala), marco, ARENISCA[n % 4 + 1], if n < 3 then S else nil)
+		end
 		y += h - 0.3
 		w *= r:NextNumber(0.84, 0.97)
 	end
@@ -346,15 +354,20 @@ P.Sandwich = { radio = 16, alto = 12, uso = "plataforma: se sube por el tenedor"
 end }
 
 P.Plato = { radio = 27, alto = 1.2, uso = "plano: se camina encima", dibujar = function(pon, r)
-	-- Perfil de píxeles anchos. Cada franja comparte borde con la siguiente.
-	for nivel = 0, 1 do
-		local radio = 21 - nivel * 1.75
-		for i = -5, 5 do
-			local ancho = ({ 11, 10.8, 10.2, 9.2, 7.6, 4.6 })[math.abs(i) + 1]
-			local paso = radio * 2 / 11
-			pon(V(paso * ancho, 0.56, paso), C(0, nivel * 0.55, paso * i),
-				if nivel == 0 then hex(0x669986) else hex(0xF3E6CE), S)
+	-- Centro a 0.83 y labio a 1.05. Las franjas se unen sin cubrir la vajilla blanca.
+	local verde, blanco = hex(0x669986), hex(0xF3E6CE)
+	local paso = 38.5 / 9
+	for i = -4, 4 do
+		local k = math.abs(i)+1
+		local mitad = ({19.25, 18.8, 17.2, 14.3, 9.5})[k]
+		local labio = ({1.75, 1.8, 2, 2.9, 4.8})[k]
+		pon(V(2*mitad, 1.11, paso), C(0, 0.275, paso*i), blanco, S)
+		for lado = -1, 1, 2 do
+			pon(V(labio, 1.33, paso), C(lado*(mitad+labio/2), 0.385, paso*i), verde, S)
 		end
+	end
+	for lado = -1, 1, 2 do
+		pon(V(19, 1.33, 1.75), C(0, 0.385, lado*20.125), verde, S)
 	end
 	for i = 1, 9 do
 		local a, d = i * 2.4, r:NextNumber(6, 14)
@@ -1222,8 +1235,8 @@ P.Acacia = { radio = 60, alto = 176, uso = "SOLO orilla: acacia de copa extendid
 	local lado = if r:NextNumber() < 0.5 then -1 else 1
 	local cima = alto - r:NextNumber(0, 34)
 	local ancho = r:NextNumber(0.98, 1.19)
-	local verde = hex(0x34462A):Lerp(COPA, r:NextNumber(0, 0.95))
-	local sol = verde:Lerp(COPA3, 0.54)
+	local verde = hex(0x203C2B):Lerp(COPA, r:NextNumber(0, 0.64))
+	local sol = verde:Lerp(COPA3, 0.41)
 	for s = -1, 1, 2 do
 		local largo = if s == lado then 1.22 else 0.79
 		local y = cima - (if s == lado then 0 else r:NextNumber(5, 16))

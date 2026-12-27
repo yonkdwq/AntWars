@@ -63,9 +63,9 @@ local function horizonte(padre)
 			pieza("Cerro", cerro * R(0, 0, 0) * F(k * 3, 16 + k * 25, 0), V(520 - k * 58, 26, 90 - k * 6), tono(if k < 5 then "9E98A0" else "EFE9DE"):Lerp(BRUMA, 0.42 - k * 0.02))
 		end
 		for i = 1, 26 do -- acacias
-			local a, d = 2 * math.pi * i / 26 + entre(-0.08, 0.08), entre(400, 570)
-			local b, h, p = R(0, a, 0) * F(0, 0, -d) * R(0, entre(0, 3), 0), entre(72, 120), (d - 330) / 330
-			local tronco, copa = tono("49382E"):Lerp(BRUMA, p*0.6), matiz("384728", "65723B"):Lerp(BRUMA, p*0.55)
+			local a, d = 2 * math.pi * (i + 0.47*math.sin(i*1.55)) / 26 + entre(-0.04, 0.04), entre(376, 534)
+			local b, h, p = R(0, a, 0) * F(0, 0, -d) * R(0, entre(0, 3), 0), entre(61, 112), (d - 330) / 330
+			local tronco, copa = tono("49382E"):Lerp(BRUMA, p*0.6), matiz("283B23", "526235"):Lerp(BRUMA, p*0.32)
 			local inclinacion = entre(-0.21, 0.21)
 			local eje = b * R(0, 0, inclinacion)
 			local punta = eje * F(0, h, 0) * R(0, 0, -inclinacion)
