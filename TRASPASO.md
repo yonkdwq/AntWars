@@ -18,7 +18,7 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 
 ## Sin probar
 
-- **Flora luminosa de afuera (26 dic), pedida por yona: propuesta en Studio, falta su visto bueno.** Rama `claude/flora-exterior-2` (trae el PR 51 de Chat); se junta a `claude/superficie` cuando yona la apruebe. Si no le gusta, regresa a Studio `Hongos`, `Mundo` y `Tutorial` de `claude/superficie`. Nopales, espigas, gomitas encimadas con un osito en Picnic (las escogió yona en vez de las margaritas), flores entre piedras, repisas y hongos del Pantano; los hongos de adentro no cambian.
+- **Flora luminosa de afuera (26 dic), pedida por yona: junta y en Studio, sin guardar ni publicar.** Trae el PR 51 de Chat. yona aprobó las gomitas del Picnic y pidió subirlas; de los otros cinco modelos no ha dicho nada en concreto. Lo de antes está en el commit `9168565` (`Hongos`, `Mundo` y `Tutorial`). Nopales, espigas, gomitas encimadas con un osito en Picnic (las escogió yona en vez de las margaritas), flores entre piedras, repisas y hongos del Pantano; los hongos de adentro no cambian.
   - Los modelos se dibujan en `herramientas/flora-exterior/diseno.py` (Blender) y ese archivo escribe la tabla de `src/Hongos.lua`: no la edites a mano. Sin mallas. Cada grande lleva 20 a 25 piezas a la vista y cada chica 7 a 9.
   - Decidido por nosotros: el foco que ya había en cada entrada y sus luciérnagas toman el color de la planta, y la ayuda dice "los adornos que brillan" en vez de "hongos azules".
   - Visto en Play en los seis mapas de día, atardecer y noche. Fuera de Studio, unas 1,500 caminatas por mapa con Obrera y Supermajor: se atoran menos que con los hongos de antes. Falta: celular real y varias personas.
