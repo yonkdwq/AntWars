@@ -163,12 +163,20 @@ local HUESO, HUESO2 = hex(0xE6D9BC), hex(0xCDBB98)
 
 P.Mesa = { radio = 38, alto = 95, uso = "SOLO límite del desierto: peñón de capas", dibujar = function(pon, r)
 	local alto = r:NextNumber(58, 95)
+	-- Alternar mesas bajas y agujas sin alterar las bases sólidas ni la semilla.
+	local perfil = (alto - 58) / 37
 	local y, w = -14, r:NextNumber(54, 72)
+	local corte = if perfil < 0.42 then 3 elseif perfil < 0.68 then 4 elseif w < 58 then 5 else 9
 	local n = 0
 	while y < alto do
 		n += 1
 		local h = r:NextNumber(12, 22)
-		pon(V(w, h, w * r:NextNumber(0.62, 0.8)), C(r:NextNumber(-3, 3), y + h / 2, 10 + r:NextNumber(-2, 2)) * A(0, r:NextNumber(-0.16, 0.16), 0), ARENISCA[n % 4 + 1], if n < 3 then S else nil)
+		local fondo = w * r:NextNumber(0.62, 0.8)
+		local marco = C(r:NextNumber(-3, 3), y + h / 2, 10 + r:NextNumber(-2, 2)) * A(0, r:NextNumber(-0.16, 0.16), 0)
+		if n <= corte then
+			local escala = if n <= 2 then 1 else 1 - (n-2)*0.014*perfil
+			pon(V(w*escala, h, fondo*escala), marco, ARENISCA[n % 4 + 1], if n < 3 then S else nil)
+		end
 		y += h - 0.3
 		w *= r:NextNumber(0.84, 0.97)
 	end
@@ -346,15 +354,20 @@ P.Sandwich = { radio = 16, alto = 12, uso = "plataforma: se sube por el tenedor"
 end }
 
 P.Plato = { radio = 27, alto = 1.2, uso = "plano: se camina encima", dibujar = function(pon, r)
-	-- Perfil de píxeles anchos. Cada franja comparte borde con la siguiente.
-	for nivel = 0, 1 do
-		local radio = 21 - nivel * 1.75
-		for i = -5, 5 do
-			local ancho = ({ 11, 10.8, 10.2, 9.2, 7.6, 4.6 })[math.abs(i) + 1]
-			local paso = radio * 2 / 11
-			pon(V(paso * ancho, 0.56, paso), C(0, nivel * 0.55, paso * i),
-				if nivel == 0 then hex(0x669986) else hex(0xF3E6CE), S)
+	-- Centro a 0.83 y labio a 1.05. Las franjas se unen sin cubrir la vajilla blanca.
+	local verde, blanco = hex(0x669986), hex(0xF3E6CE)
+	local paso = 38.5 / 9
+	for i = -4, 4 do
+		local k = math.abs(i)+1
+		local mitad = ({19.25, 18.8, 17.2, 14.3, 9.5})[k]
+		local labio = ({1.75, 1.8, 2, 2.9, 4.8})[k]
+		pon(V(2*mitad, 1.11, paso), C(0, 0.275, paso*i), blanco, S)
+		for lado = -1, 1, 2 do
+			pon(V(labio, 1.33, paso), C(lado*(mitad+labio/2), 0.385, paso*i), verde, S)
 		end
+	end
+	for lado = -1, 1, 2 do
+		pon(V(19, 1.33, 1.75), C(0, 0.385, lado*20.125), verde, S)
 	end
 	for i = 1, 9 do
 		local a, d = i * 2.4, r:NextNumber(6, 14)
@@ -1061,7 +1074,7 @@ local BARRO, BARRO2, BARRO3, BARRO4 = hex(0x9A6248), hex(0xAD7356), hex(0xBF8667
 local BOCA, BOCA2 = hex(0x2A1A15), hex(0x4A2D24)
 local GRANITO, GRANITO2, GRANITO3 = hex(0x8E8376), hex(0xA2978A), hex(0xB8AE9F)
 local PLATA, PLATA2, PLATA3, VETA = hex(0x9C8F7D), hex(0xB1A592), hex(0xC6BCA8), hex(0x73675A)
-local ACACIA, ACACIA2, COPA, COPA2, COPA3 = hex(0x6A5140), hex(0x80634D), hex(0x5F7034), hex(0x74853E), hex(0x8C994C)
+local ACACIA, ACACIA2, COPA, COPA3 = hex(0x6A5140), hex(0x80634D), hex(0x5F7034), hex(0x8C994C)
 local PAJA, PAJA2, PAJA3 = hex(0xB99A4E), hex(0xCDB067), hex(0xDDC68A)
 
 -- El termitero gigante. Mira hacia -Z. Las tres bocas quedan a ras del piso y se entra poquito: de ahí salen las termitas (NACEN, en el mapa)
@@ -1213,25 +1226,34 @@ P.Kopje = { radio = 52, alto = 78, uso = "SOLO orilla: cerro de granito, contrap
 	for n = 0, 6 do pon(V(0.9, 14, 0.9), C(-6 + n * 2.2, 47, -8) * A(-0.2, 0, (n - 3) * 0.12), if n % 2 == 0 then PAJA else PAJA2) end -- pasto en la grieta
 end }
 
-P.Acacia = { radio = 60, alto = 176, uso = "SOLO orilla: acacia; la copa empieza arriba de 120, lejos de la cámara", dibujar = function(pon, r)
+P.Acacia = { radio = 60, alto = 176, uso = "SOLO orilla: acacia de copa extendida", dibujar = function(pon, r)
+	-- Mantener los dos troncos sólidos y su semilla. La silueta cambia por encima de la horquilla.
 	local alto = r:NextNumber(136, 160)
-	local h = alto * 0.52
-	local codo = V(r:NextNumber(-7, 7), h, 0)
+	local codo = V(r:NextNumber(-7, 7), alto * 0.52, 0)
 	viga(pon, V(0, -6, 0), codo, 11, 9, ACACIA, S)
 	viga(pon, V(0.5, -6, 0.6), codo * 0.7, 9, 12, ACACIA2, S)
-	for n = 0, 3, 2 do viga(pon, A(0, n * 1.57 + 0.4, 0) * V(0, 11, -3), A(0, n * 1.57 + 0.4, 0) * V(0, -2, -14), 5, 5, if n % 2 == 0 then ACACIA else ACACIA2) end
-	-- ramas en abanico, y en cada punta una tabla de copa: plana por arriba
-	for n = 0, 4 do
-		local g = n * 1.257 + r:NextNumber(-0.2, 0.2)
-		local d = if n % 2 == 0 then 40 else 27
-		local p = V(math.sin(g) * d, alto - 5 + n % 3 * 5, math.cos(g) * d)
-		viga(pon, codo - V(0, n % 2 * 6, 0), p, 4.6, 4.6, if n % 2 == 0 then ACACIA2 else ACACIA)
-		local w = r:NextNumber(48, 62)
-		pon(V(w, 10, w * 0.81), C(p) * A(0, g, 0) * C(0, 4, 0), if n % 2 == 0 then COPA else COPA2)
-		pon(V(w * 0.71, 7.4, w * 0.57), C(p) * A(0, g + 0.4, 0) * C(0, 11, 0), if n % 2 == 0 then COPA2 else COPA3)
+	local lado = if r:NextNumber() < 0.5 then -1 else 1
+	local cima = alto - r:NextNumber(0, 34)
+	local ancho = r:NextNumber(0.98, 1.19)
+	local verde = hex(0x203C2B):Lerp(COPA, r:NextNumber(0, 0.64))
+	local sol = verde:Lerp(COPA3, 0.41)
+	for s = -1, 1, 2 do
+		local largo = if s == lado then 1.22 else 0.79
+		local y = cima - (if s == lado then 0 else r:NextNumber(5, 16))
+		local apertura = if s == lado then 29 else 14
+		local nudo = V(codo.X + s*apertura*ancho, codo.Y + (y-codo.Y)*0.55, r:NextNumber(-6,6))
+		viga(pon, codo, nudo, 7, 6, ACACIA)
+		for k = 1, 2 do
+			local d = if k == 1 then 42 else 15
+			local punta = V(codo.X + s*d*largo*ancho, y + (k-1)*r:NextNumber(5,10), nudo.Z + (if k == 1 then 10 else -13))
+			viga(pon, nudo, punta, 4.5, 4, if k == 1 then ACACIA else ACACIA2)
+			local w = r:NextNumber(49,57)*ancho
+			local copa = C(punta)*A(0,r:NextNumber(-0.27,0.27),0)
+			pon(V(w,11,w*0.85), copa*C(0,3,0), verde)
+			pon(V(w*0.78,7,w*0.64), copa*C(-s*3,11,1), sol)
+		end
 	end
-	pon(V(62, 6, 54), C(0, alto + 9, 0) * A(0, 0.5, 0), COPA2)
-	pon(V(40, 4.6, 36), C(1, alto + 14, 0) * A(0, 0.2, 0), COPA3)
+	pon(V(49*ancho,9,38), C(codo.X+lado*6,cima+5,3), verde:Lerp(sol,0.45))
 end }
 
 P.PastoSeco = { radio = 9, alto = 34, uso = "orilla: pasto alto y seco con espigas; se atraviesa", dibujar = function(pon, r)

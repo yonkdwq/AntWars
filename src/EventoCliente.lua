@@ -85,7 +85,7 @@ if QUE == "rio" then
 	local base = CFrame.new(en(3.4, 27.6, -4)) * CFrame.Angles(0, math.rad(135), 0) -- la "Presa" de RioSeco.lua: su frente ve al cauce
 	local FONDO, HUECO = Config.RIO_CRECE.abajo, 20 -- studs a cada lado del centro que se lleva el agua
 	-- Todo macizo: con piezas transparentes encimadas Roblox cambia cuál va adelante según la cámara, y parpadeaban
-	local AGUA, AGUA2, HONDA, BLANCA, CLARA = Color3.fromRGB(82, 148, 156), Color3.fromRGB(88, 156, 163), Color3.fromRGB(58, 118, 130), Color3.fromRGB(205, 232, 228), Color3.fromRGB(112, 176, 180)
+	local AGUA, AGUA2, HONDA, BLANCA, CLARA = Color3.fromRGB(50, 139, 149), Color3.fromRGB(70, 163, 164), Color3.fromRGB(58, 118, 130), Color3.fromRGB(205, 232, 228), Color3.fromRGB(126, 200, 191)
 	local presa, tablas, espuma, chorros, ola, gotas, caida, azar
 
 	local function alCauce(v) -- hacia dónde corre el agua ahí
@@ -111,10 +111,15 @@ if QUE == "rio" then
 	end
 	local function romper()
 		for n, q in tiras do
-			tablas[n] = pieza(carpeta, "Agua", Vector3.new(q[4] * B + 0.1, 0.5, q[3] * B), AGUA, 0)
+			tablas[n] = pieza(carpeta, "Agua", Vector3.new(q[4] * B + 0.1, 0.5, q[3] * B), AGUA:Lerp(AGUA2, 0.24 + math.sin(q[2]*0.67)*0.22), 0)
 		end
-		for n = 1, 22 do
-			table.insert(espuma, { p = pieza(carpeta, "Espuma", Vector3.new(azar:NextNumber(5, 14), 0.5, azar:NextNumber(0.6, 1.3)), if n % 2 == 0 then BLANCA else CLARA, 0), v = azar:NextNumber(-36, 24), lado = azar:NextNumber(-3.8, 3.8), corre = azar:NextNumber(1.1, 1.9) })
+		for n = 1, 16 do
+			local largo = azar:NextNumber(3, 8)
+			local e = {v = 24 - (n-1)*3.85, lado = (n%2*2-1)*azar:NextNumber(0.2, 4.1), corre = azar:NextNumber(1.2, 2.1), fase = n*2.4}
+			e.p = pieza(carpeta, "Espuma", Vector3.new(largo, 0.34, 1.3), CLARA, 0)
+			e.cresta = pieza(carpeta, "Espuma", Vector3.new(largo*0.58, 0.42, 0.84), BLANCA, 0)
+			e.isla = pieza(carpeta, "Espuma", Vector3.new(1.1, 0.32, 0.96), BLANCA, 0)
+			table.insert(espuma, e)
 		end
 		-- la ola: cuatro filas de siete bloques, la de adelante de pura espuma, y encima una cresta blanca
 		for f, q in { { 0, -4.2, 6, BLANCA, 0 }, { 0.9, 0, 8, HONDA, 0 }, { 2.2, -1.6, 9, AGUA, 0 }, { 3.6, -3.4, 10, AGUA2, 0 }, { 0.6, 0.9, 5, BLANCA, 0 } } do
@@ -127,9 +132,19 @@ if QUE == "rio" then
 			table.insert(gotas, { p = pieza(carpeta, "Gota", Vector3.new(t, t, t), if n % 3 == 0 then AGUA2 else BLANCA, 0), j = azar:NextNumber(-6, 6), fase = azar:NextNumber(0, 1), alto = azar:NextNumber(3, 9), lejos = azar:NextNumber(-1.6, 1) })
 		end
 		-- por el hueco sigue bajando agua toda la partida
-		caida = { p = pieza(carpeta, "Caida", Vector3.new(HUECO * 2 - 5, 1.6, 40), AGUA2, 0), rayas = {} }
-		for n = 1, 7 do
-			caida.rayas[n] = { p = pieza(carpeta, "Espuma", Vector3.new(azar:NextNumber(1, 2.4), 0.3, azar:NextNumber(6, 12)), BLANCA, 0), x = (n - 4) * 4.7, fase = n * 0.37 % 1 }
+		caida = { rayas = {} }
+		-- Cada corriente se despeña en un punto distinto y llega más lejos en el centro.
+		local borde = -(HUECO*2-5)/2
+		for n, largo in { 23, 26, 25, 31, 29, 28, 24 } do
+			local ancho = ({ 3, 6, 4, 8, 3, 7, 4 })[n]
+			borde += ancho
+			local tono = AGUA:Lerp(AGUA2, (n*0.38)%1)
+			caida.rayas[n] = {
+				largo = largo, labio = 4 + (n*3)%5, ancho = ancho,
+				arriba = pieza(carpeta, "Labio", Vector3.one, tono),
+				abajo = pieza(carpeta, "Caida", Vector3.one, tono:Lerp(CLARA,0.12)),
+				borde = pieza(carpeta, "Rompiente", Vector3.new(ancho+0.3, 1.3+n%3*0.25, 3+n%3), if n%2==0 then BLANCA else CLARA),
+				salto = pieza(carpeta, "Salpique", Vector3.one*(0.55+n%3*0.3), BLANCA), p = pieza(carpeta, "Espuma", Vector3.new(azar:NextNumber(1, 2.4), 0.3, azar:NextNumber(3, 8)), if n%3==0 then CLARA else BLANCA, 0), x = borde - ancho/2, fase = n * 0.37 % 1 }
 		end
 	end
 	-- al terminar la partida la presa vuelve a estar entera
@@ -249,19 +264,39 @@ if QUE == "rio" then
 			end
 		end
 		if workspace.CurrentCamera.CFrame.Position.Y >= -12 then -- desde abajo no se ve
-			local a, z = Vector3.new(0, 17.6, 14), Vector3.new(0, nivel + 3.6, -28)
-			local abre = math.min(1, t / 0.5)
-			local tabla = base * CFrame.lookAt(a:Lerp(z, 0.5), z)
-			caida.p.Size = Vector3.new((HUECO * 2 - 5) * abre, 1.6, (z - a).Magnitude)
-			va(caida.p, tabla)
+			local abre = math.clamp(t / 0.5, 0.01, 1)
 			for _, q in caida.rayas do
-				local s = (t * 1.1 + q.fase) % 1
-				va(q.p, tabla * CFrame.new(q.x * abre, 0.8, ((z - a).Magnitude - 12) * (0.5 - s)))
+				local x = q.x*abre
+				local a = Vector3.new(x, 18.1, 14)
+				local b = Vector3.new(x, 16.9-q.fase*0.7, -q.labio)
+				local z = Vector3.new(x, nivel+3.6, -q.largo)
+				local largo = (z-b).Magnitude
+				local tabla = base*CFrame.lookAt(b:Lerp(z,0.5),z)
+				local ancho = q.ancho*abre + 0.09
+				local tam = Vector3.new(ancho, 2.6, largo+1.4)
+				if q.apertura ~= abre or q.largoActual ~= largo then
+					q.apertura, q.largoActual = abre, largo
+					q.arriba.Size = Vector3.new(ancho,2.6,(b-a).Magnitude+1)
+					q.abajo.Size = tam
+				end
+				va(q.arriba, base*CFrame.lookAt(a:Lerp(b,0.5),b))
+				va(q.abajo, tabla)
+				local s = (t*1.1+q.fase)%1
+				local f = (t*1.65+q.fase)%1
+				local pie = base*CFrame.new(z)
+				va(q.borde, pie*CFrame.new(0,0.85+0.29*math.sin(t*6+q.x),-0.6-q.fase*2))
+				va(q.salto, pie*CFrame.new(0,0.4+f*(1-f)*14,-2-f*5)*CFrame.Angles(f*4,q.x,0))
+				va(q.p, tabla*CFrame.new((q.fase-0.5)*(q.ancho-2),1.3,(largo-q.p.Size.Z)*(0.5-s)))
 			end
 			for _, e in espuma do
 				e.v -= e.corre * dt * (if quieta then 1 else 2)
 				if e.v < -38 then e.v = 24 end
-				va(e.p, CFrame.new(en(cauce(e.v) + e.lado, e.v, if e.v > frente + 3 then nivel else FONDO - 1)) * alCauce(e.v))
+				local pulso = math.sin(t*2+e.fase)
+				local altura = if e.v > frente + 3 then nivel + 0.05*pulso else FONDO - 1
+				local c = CFrame.new(en(cauce(e.v)+e.lado, e.v, altura))*alCauce(e.v)
+				va(e.p, c)
+				va(e.cresta, c*CFrame.new(0.9*pulso,0.04,if e.lado > 0 then 0.91 else -0.91))
+				va(e.isla, c*CFrame.new(e.p.Size.X/2+1.4+pulso*0.6,0,-0.44))
 			end
 		end
 		workspace:BulkMoveTo(partes, cf, Enum.BulkMoveMode.FireCFrameChanged)
@@ -276,17 +311,14 @@ if QUE == "termitas" then
 		cuerpo = {}
 		for _, q in adorno("Termitero", base) do if not q.macizo then table.insert(cuerpo, q) end end
 		polvos = {}
-		for n = -1, 1 do
-			local p = pieza(carpeta, "Polvo", Vector3.new(9, 2, 2), Color3.fromRGB(196, 140, 96), 1)
-			p.CFrame = base * CFrame.new(n * 20, 3, -43)
-			local e = Instance.new("ParticleEmitter")
-			e.Texture, e.Color, e.LightInfluence = "rbxasset://textures/particles/smoke_main.dds", ColorSequence.new(p.Color), 0.8
-			e.Size, e.Lifetime = NumberSequence.new(4, 10), NumberRange.new(1, 1.6)
-			e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0.4), NumberSequenceKeypoint.new(1, 1) })
-			e.EmissionDirection, e.Speed, e.SpreadAngle = Enum.NormalId.Front, NumberRange.new(3, 6), Vector2.new(20, 20)
-			e.Rotation, e.RotSpeed, e.Rate, e.Enabled = NumberRange.new(0, 360), NumberRange.new(-20, 20), 5, false
-			e.Parent = p
-			table.insert(polvos, e)
+		for boca = -1, 1 do
+			for i = 1, 7 do
+				local fino = i % 2 == 0
+				local tam = if fino then 0.46 else 1.2 + i * 0.17
+				local color = if fino then Color3.fromRGB(150,83,46) else Color3.fromRGB(229,177,109)
+				local p = pieza(carpeta, "Terron", Vector3.new(tam,tam*0.75,tam), color, 1)
+				table.insert(polvos, {p=p, x=boca*20, fino=fino, fase=(i*0.43+boca*0.27)%1, lado=(i-4)*1.4})
+			end
 		end
 	end
 	local function quieto()
@@ -309,7 +341,15 @@ if QUE == "termitas" then
 		ultima = os.clock()
 		if not cuerpo then armar() end
 		local fuerza = if t < 0 then temblor(t) else math.max(0, 1 - t / 1.2)
-		for _, e in polvos do e.Enabled = fuerza > 0 end
+		for _, e in polvos do
+			local f = (t * (if e.fino then 1.65 else 0.95) + e.fase) % 1
+			e.p.Transparency = 1 - fuerza * math.sin(f*math.pi) * (if e.fino then 1 else 0.56)
+			if fuerza > 0 then
+				local y = if e.fino then 2 + 17*f*(1-f) else 1.4 + 4*f
+				e.p.CFrame = base * CFrame.new(e.x+e.lado*(0.7+f), y, -43-f*9)
+					* CFrame.Angles(if e.fino then f*5 else 0, e.lado+f, 0)
+			end
+		end
 		local cual = if t >= 0 then 0 else (t + 20) // 4 + 1
 		if fuerza > 0 and cual ~= sono then
 			sono = cual

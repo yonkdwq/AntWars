@@ -63,12 +63,16 @@ local function horizonte(padre)
 			pieza("Cerro", cerro * R(0, 0, 0) * F(k * 3, 16 + k * 25, 0), V(520 - k * 58, 26, 90 - k * 6), tono(if k < 5 then "9E98A0" else "EFE9DE"):Lerp(BRUMA, 0.42 - k * 0.02))
 		end
 		for i = 1, 26 do -- acacias
-			local a, d = 2 * math.pi * i / 26 + entre(-0.08, 0.08), entre(400, 570)
-			local b, h, p = R(0, a, 0) * F(0, 0, -d) * R(0, entre(0, 3), 0), entre(72, 120), (d - 330) / 330
-			local tronco, copa = tono("6A5140"):Lerp(BRUMA, p), matiz("74853E", "8C994C"):Lerp(BRUMA, p)
-			pieza("Silueta", b * R(0, 0, entre(-0.12, 0.12)) * F(0, h / 2, 0), V(8, h, 8), tronco)
-			pieza("Silueta", b * F(0, h, 0), V(entre(80, 120), 10, 60), copa)
-			pieza("Silueta", b * F(entre(-12, 12), h + 10, 0), V(entre(48, 70), 8, 44), copa:Lerp(tono("E8DDA8"), 0.15))
+			local a, d = 2 * math.pi * (i + 0.47*math.sin(i*1.55)) / 26 + entre(-0.04, 0.04), entre(376, 534)
+			local b, h, p = R(0, a, 0) * F(0, 0, -d) * R(0, entre(0, 3), 0), entre(61, 112), (d - 330) / 330
+			local tronco, copa = tono("49382E"):Lerp(BRUMA, p*0.6), matiz("283B23", "526235"):Lerp(BRUMA, p*0.32)
+			local inclinacion = entre(-0.21, 0.21)
+			local eje = b * R(0, 0, inclinacion)
+			local punta = eje * F(0, h, 0) * R(0, 0, -inclinacion)
+			local ancho, sesgo = entre(62, 110), entre(-34, 34)
+			pieza("Silueta", eje * F(0, h/2, 0), V(8, h, 8), tronco)
+			pieza("Silueta", punta, V(ancho, 12, 66), copa)
+			pieza("Silueta", punta * F(sesgo, 7, 0), V(entre(48, 85), 11, 46), copa:Lerp(tono("BCC16E"), 0.25))
 		end
 		for i = 1, 7 do -- otros termiteros, muy lejos
 			local a, d, h = 2 * math.pi * i / 7 + 0.5 + entre(-0.2, 0.2), entre(430, 540), entre(50, 95)
