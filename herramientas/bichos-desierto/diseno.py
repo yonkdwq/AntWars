@@ -203,36 +203,26 @@ def garrapata():
     ocho patas articuladas de punta clara, con las delanteras largas"""
     b = Bicho()
     # negro tirando a café: en la sombra de la Sabana uno más frío se veía azul de aliada
-    ORILLA, LOMO, ALTO, HONDO, LUZ = "E8581A", "C9430E", "DB4F10", "8E2F0C", "FF9C66"
-    NEGRO, NEGRO2, GRIS, PATA, NUDO, UNA = "35230F", "3B2812", "7A5C38", "37240F", "4A3218", "C79A62"
+    # yona la quiso con pocas piezas: 31, menos que el pulgón
+    ORILLA, LOMO, HONDO, LUZ = "E8581A", "CF470F", "8E2F0C", "FF9C66"
+    NEGRO, NEGRO2, PATA, UNA = "35230F", "3B2812", "37240F", "C79A62"
     # cada óvalo son cajas cruzadas; las alturas varían un poquito para que las caras no parpadeen
-    for w, h, l, z, c in ((1.4, 0.36, 0.5, -0.02, NEGRO), (1.18, 0.4, 0.92, -0.05, NEGRO), (0.8, 0.44, 1.26, -0.06, NEGRO2)):
-        b.caja("Torax", "Escudo", (w, h, l), (0, 1.43, z), c)
-    b.par("Adorno", "Surco", (0.08, 0.05, 0.66), (0.48, 1.63, -0.06), GRIS, (0, 0.14, 0))
+    b.caja("Torax", "Escudo", (1.3, 0.38, 0.72), (0, 1.43, -0.05), NEGRO)
+    b.caja("Torax", "Escudo", (0.86, 0.44, 1.26), (0, 1.43, -0.06), NEGRO2)
     b.caja("Gaster", "Panza", (1.5, 0.5, 1.7), (0, 0.64, 0.6), HONDO)
-    # la orilla clara asoma alrededor del lomo
-    for g, w, h, l, z in (("Gaster", 2.1, 0.36, 0.95, 0.8), ("Gaster", 1.9, 0.39, 1.5, 0.7), ("Adorno", 1.55, 0.42, 2.05, 0.6), ("Adorno", 1.0, 0.45, 2.6, 0.5)):
+    for g, w, h, l, z in (("Gaster", 2.1, 0.36, 1.05, 0.8), ("Gaster", 1.75, 0.39, 1.8, 0.55), ("Adorno", 1.1, 0.42, 2.55, 0.5)):
         b.caja(g, "Orilla", (w, h, l), (0, 0.98, z), ORILLA)
-    for g, w, h, l, z in (("Gaster", 1.74, 0.36, 0.85, 0.79), ("Gaster", 1.52, 0.39, 1.36, 0.69), ("Adorno", 1.18, 0.42, 1.84, 0.61), ("Adorno", 0.74, 0.45, 2.3, 0.51)):
-        b.caja(g, "Lomo", (w, h, l), (0, 1.24, z), LOMO)
-    b.caja("Gaster", "Alto", (1.24, 0.22, 0.66), (0, 1.48, 0.78), ALTO)
-    b.caja("Gaster", "Alto", (0.92, 0.25, 1.02), (0, 1.48, 0.78), ALTO)
-    b.par("Adorno", "Brillo", (0.11, 0.06, 0.46), (0.74, 1.42, 0.74), LUZ)
-    b.caja("Adorno", "Surco", (0.09, 0.05, 0.42), (0, 1.61, 0.96), HONDO)
-    b.par("Adorno", "Surco", (0.09, 0.05, 0.3), (0.3, 1.61, 0.9), HONDO)
+    b.caja("Gaster", "Lomo", (1.66, 0.42, 1.0), (0, 1.27, 0.75), LOMO)
+    b.caja("Adorno", "Lomo", (1.16, 0.46, 1.9), (0, 1.27, 0.55), LOMO)
+    b.par("Adorno", "Brillo", (0.12, 0.06, 0.5), (0.7, 1.5, 0.75), LUZ)
     b.caja("Cabeza", "Cabeza", (0.7, 0.4, 0.475), (0, 1.02, -1.0375), NEGRO2)
-    b.par("Adorno", "Palpo", (0.23, 0.28, 0.66), (0.19, 0.98, -1.5), PATA, (-0.12, 0.1, 0))
-    b.caja("Adorno", "Pico", (0.15, 0.14, 0.78), (0, 0.86, -1.52), "6B2A1A", (-0.12, 0, 0))
-    b.par("OjoI", "Ojo", (0.1, 0.12, 0.12), (0.34, 1.13, -1.14), "F2C67A")
-    # cadera, rodilla, tobillo y punta de cada pata; la primera pieza es la que gira
-    for i, q in enumerate((((0.45, 0.8, -0.62), (0.95, 1.42, -1.3), (1.3, 0.95, -2.1), (1.45, 0.1, -2.65)),
-                           ((0.75, 0.8, -0.25), (1.45, 1.3, -0.7), (2.05, 0.1, -1.1)),
-                           ((0.9, 0.8, 0.35), (1.6, 1.25, 0.45), (2.25, 0.1, 0.65)),
-                           ((0.8, 0.8, 0.95), (1.4, 1.35, 1.5), (1.85, 0.75, 2.05), (2.1, 0.1, 2.45))), 1):
-        for k in range(len(q) - 1):
-            b.linea(f"PataI{i}", "Pata", q[k], q[k + 1], (0.25, 0.2, 0.15)[k], NUDO if k == 1 and len(q) == 4 else PATA)
-        a, z = q[-2], q[-1]
-        b.linea(f"PataI{i}", "Punta", tuple(z[n] + (a[n] - z[n]) * 0.16 for n in range(3)), (z[0], 0.08, z[2]), 0.18 if len(q) == 4 else 0.23, UNA)
+    b.par("Adorno", "Palpo", (0.25, 0.28, 0.66), (0.17, 0.98, -1.5), PATA, (-0.12, 0.1, 0))
+    # la primera pieza de cada pata es la que gira; solo las de adelante, que son las largas, llevan la punta clara
+    for i, q in enumerate((((0.45, 0.8, -0.62), (1.05, 1.4, -1.45), (1.45, 0.1, -2.65)), ((0.75, 0.8, -0.25), (1.45, 1.3, -0.7), (2.05, 0.1, -1.1)),
+                           ((0.9, 0.8, 0.35), (1.6, 1.25, 0.45), (2.25, 0.1, 0.65)), ((0.8, 0.8, 0.95), (1.45, 1.3, 1.55), (2.1, 0.1, 2.35))), 1):
+        b.linea(f"PataI{i}", "Pata", q[0], q[1], 0.25, PATA)
+        b.linea(f"PataI{i}", "Pata", q[1], q[2] if i > 1 else (1.43, 0.18, -2.57), 0.2, PATA)
+        if i == 1: b.linea("PataI1", "Punta", tuple(q[2][n] + (q[1][n] - q[2][n]) * 0.14 for n in range(3)), (1.45, 0.08, -2.65), 0.23, UNA)
     return b
 
 def mayate():
