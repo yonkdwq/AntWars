@@ -174,7 +174,20 @@ local vuelta = RunService.RenderStepped:Connect(function(dt)
 	if figura then figura:PivotTo(CFrame.new(c + Vector3.new(0, 1.5, 0)) * CFrame.Angles(0, giro, 0)) end
 	if os.clock() > repinta then repinta = os.clock() + 0.5 pintar() end
 end)
+-- quien entra por primera vez ve antes las láminas. El aviso del servidor puede llegar después que esta pantalla.
+-- En Studio, donde no se guarda nada, se ven con la casilla VerTutorial de ReplicatedStorage.ElegirMapa
+local cerrarLaminas
+local function primeraVez()
+	if cerrarLaminas or esperando or yo:GetAttribute("Colonia") then return end
+	local casillas = RunService:IsStudio() and RS:FindFirstChild("ElegirMapa")
+	if not yo:GetAttribute("PrimeraVez") and not (casillas and casillas:GetAttribute("VerTutorial")) then return end
+	gui.Enabled = false
+	cerrarLaminas = require(RS:WaitForChild("Laminas")).mostrar(function() gui.Enabled = true end)
+end
+yo:GetAttributeChangedSignal("PrimeraVez"):Connect(primeraVez)
+task.spawn(primeraVez)
 while not yo:GetAttribute("Colonia") do yo:GetAttributeChangedSignal("Colonia"):Wait() end
+if cerrarLaminas then cerrarLaminas() end
 vuelta:Disconnect()
 quitarMusica()
 if figura then figura:Destroy() end

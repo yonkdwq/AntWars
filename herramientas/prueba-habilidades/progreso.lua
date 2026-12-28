@@ -173,8 +173,8 @@ do -- partidas que cuentan, y el embudo en orden
 	P.paso(j, 2) P.nace(j, "Atta", 2) P.paso(j, 4)
 	ver(hubo("6 Termina partida ") == 1 and hubo("5 Primera evolucion ") == 1 and hubo("4 Primera comida ") == 1, "sale todo al completarse")
 	P.paso(j, 4) ver(hubo("4 Primera comida ") == 1, "una sola vez")
-	ver(hubo("PrimeraVez 1 Primera comida") == 1, "primera visita") sale(j) avanzar(1)
-	j = entra(j.UserId) avanzar(1) P.paso(j, 4) ver(hubo("PrimeraVez 1 Primera comida") == 1, "la segunda visita ya no es la primera vez")
+	ver(hubo("PrimeraVez 1 Primera comida") == 1, "primera visita") ver(j:GetAttribute("PrimeraVez") == true, "la primera visita ve las láminas") sale(j) avanzar(1)
+	j = entra(j.UserId) avanzar(1) P.paso(j, 4) ver(hubo("PrimeraVez 1 Primera comida") == 1, "la segunda visita ya no es la primera vez") ver(j:GetAttribute("PrimeraVez") == nil, "la segunda ya no las ve")
 	P.baja(nil, "Atta") P.termina(1, function() error("x") end) ver(true, "no truena")
 end
 for _, e in ipairs(errores) do if not e:find("WARN Progreso", 1, true) then bad += 1 end print(errores[e], e:sub(1, 260)) end

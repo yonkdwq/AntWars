@@ -247,7 +247,10 @@ local function entrar(j)
 	local s = { id = j.UserId, clave = "u_" .. j.UserId, visita = HttpService:GenerateGUID(false), numero = 0, pasos = {}, paso = 0, tiempos = {} }
 	sesiones[j] = s
 	Progreso.paso(j, 1)
-	task.spawn(cargar, s)
+	task.spawn(function()
+		cargar(s)
+		if s.nueva and not s.salio then j:SetAttribute("PrimeraVez", true) end -- Equipo le enseña las láminas
+	end)
 	task.wait(CADA * (0.5 + math.random() * 0.5))
 	while not s.salio do
 		guardar(s)

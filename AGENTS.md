@@ -20,6 +20,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Cuevas.lua` | ModuleScript, ServerScriptService | Adornos de la cueva de la araña, un estilo por mapa, también el clásico |
 | `Tierra.lua` | ModuleScript, ServerScriptService | Tierra floja: tapón de cada salida, túneles de la cueva a las despensas, telaraña y paso estrecho |
 | `Tutorial.lua` | ModuleScript, ReplicatedStorage | Misiones, luces guía y tarjeta de ayuda |
+| `Laminas.lua` | ModuleScript, ReplicatedStorage | Cuatro láminas animadas para la primera visita (atributo `PrimeraVez`, lo pone `Progreso`). Las abre `Equipo`. En Studio: casilla `VerTutorial` de `ElegirMapa` |
 | `Servidor.lua` | Script, ServerScriptService | Rondas, combate, ADN, jugadores, bots, reinas |
 | `EventosMapa.lua` | ModuleScript, ServerScriptService | El evento a media partida de cada mapa: avisos, río que crece, marcha de termitas, migajas. Lo llama `Servidor`; sin él, `Servidor` no arranca |
 | `EventoCliente.lua` | LocalScript, StarterPlayerScripts | Lo que se ve del evento: cuenta regresiva, agua, tormenta de arena, migajas. La niebla de la tormenta la pone `Cielo` (atributo `Velo` de Lighting) |

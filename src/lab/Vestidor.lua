@@ -165,17 +165,27 @@ function Vestidor.velar(modelo, alfa)
 end
 
 -- figura quieta para el museo
-function Vestidor.figura(e, forma, s, cf, padre, color)
-	local m = Cuerpos.base(e.id)
-	game:GetService("CollectionService"):RemoveTag(m, "Hormiga")
-	Vestidor.vestir(m, e, forma, s, color)
-	m:PivotTo(cf * CFrame.new(0, 1.5 * s, 0))
+local function aquietar(m, cf, padre)
+	m:PivotTo(cf)
 	m.Humanoid:Destroy()
 	for _, p in m:GetDescendants() do
 		if p:IsA("BasePart") then p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false end
 	end
 	m.Parent = padre
 	return m
+end
+function Vestidor.figura(e, forma, s, cf, padre, color)
+	local m = Cuerpos.base(e.id)
+	game:GetService("CollectionService"):RemoveTag(m, "Hormiga")
+	Vestidor.vestir(m, e, forma, s, color)
+	return aquietar(m, cf * CFrame.new(0, 1.5 * s, 0), padre)
+end
+-- lo mismo con una reina o un bicho: recibe lo que pide Cuerpos.vestir
+function Vestidor.quieta(nombre, padre, tipo, forma, s, ...)
+	local m = Cuerpos.base(nombre)
+	game:GetService("CollectionService"):RemoveTag(m, "Hormiga")
+	Cuerpos.vestir(m, tipo, forma, s, ...)
+	return aquietar(m, CFrame.new(0, 1.5 * s, 0), padre)
 end
 
 return Vestidor

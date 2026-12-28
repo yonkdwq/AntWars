@@ -1474,6 +1474,14 @@ function Lab.iniciar(puente)
 		local ok, m = pcall(Vestidor.figura, Especies[x.id], 3, 1, CFrame.new(), figuras, Config.COLONIAS[1].color)
 		if ok then m.Name = x.id else warn("LAB figura " .. x.id .. ": " .. tostring(m)) end
 	end
+	-- y las de las láminas para quien entra por primera vez (Laminas.lua): una en sus cuatro castas, la reina rival y un bicho del mapa
+	local ok, e = pcall(function()
+		for n, f in Config.FORMAS do Vestidor.figura(Especies.Solenopsis, n, f.escala, CFrame.new(), figuras, Config.COLONIAS[1].color).Name = "Casta" .. n end
+		local b = Config.BICHOS.pulgon
+		Vestidor.quieta("ReinaRival", figuras, "reina", 1, 3, Config.COLONIAS[2].color)
+		Vestidor.quieta("Bicho", figuras, "bicho", 1, b.escala * 1.4, b.color, b.molde, b.tinte)
+	end)
+	if not ok then warn("LAB figuras de las láminas: " .. tostring(e)) end
 	figuras.Parent = RS
 	-- hormigas muertas de adorno: las mismas figuras, patas arriba y sin color. Pocas, y no chocan
 	for n, d in Config.MUERTAS or {} do
