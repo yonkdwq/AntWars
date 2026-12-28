@@ -925,7 +925,7 @@ RunService.Stepped:Connect(function(_, dt)
 				giro = d.caida
 			elseif vel.Y > 8 and workspace:Raycast(d.raiz.Position + Vector3.new(0, s, 0), d.raiz.CFrame.LookVector * (1.6 * s + 1.5), rayo) then -- solo en muros, no en escalones
 				giro = CFrame.Angles(1.3, 0, 0)
-			else
+			elseif not m:GetAttribute("Llano") then -- las termitas del evento son muchas y su camino es parejo
 				local toque = workspace:Raycast(d.raiz.Position, Vector3.new(0, -5 * s, 0), rayo)
 				if toque and toque.Normal.Y > 0.98 then
 					-- sobre cubos el piso siempre es plano: la inclinación sale de comparar adelante y atrás
@@ -1023,6 +1023,7 @@ RunService.Stepped:Connect(function(_, dt)
 			end
 		end
 		if d.vidaGui then d.vidaGui.Enabled = d.hum.Health > 0 and (not m:GetAttribute("Escondida") or m:GetAttribute("Colonia") == yo:GetAttribute("Colonia")) end
+		if d.vidaGui and m:GetAttribute("Llano") and d.hum.Health >= d.hum.MaxHealth then d.vidaGui.Enabled = false end -- son muchas: su barra sale hasta que las muerden
 		-- en la tormenta de arena nadie trae barra, nombre ni contorno: hay que reconocerse de cerca
 		if d.vidaGui and sinMarcas then d.vidaGui.Enabled = false end
 		if d.nombreGui then d.nombreGui.Enabled = d.vidaGui.Enabled and (not d.rival or d.deCerca == true) end

@@ -311,9 +311,11 @@ Nuestro, tentativo (`Config.EVENTOS` y `Config.BICHOS`):
 | | Vida | Daño | ADN |
 |---|---|---|---|
 | Termita de siempre / soldado | 55 / 75 | 5 / 6 | 0.75 / 1.25 |
-| Termita de la marcha / soldado | 80 / 120 | 8 / 12 | 0.5 / 0.75 |
+| Termita del evento / soldado / supermajor | 80 / 120 / 280 | 8 / 12 / 20 | 0.5 / 0.75 / 1.5 |
 
-- Marcha: oleadas de 45 s a los 4:00, 6:30 y 9:00 (antes 7:30, 10:00 y 12:30; yona los pidió antes el 26 dic, el 4 es nuestro), una termita cada 2 s, 12 a la vez, atacan a 9 studs. Cada persona les saca hasta 6 ADN por partida; luego 0.1 por termita.
+- Termitas (27 dic, yona pidió que salieran muchas más y forrajeando, no en fila; los números son nuestros): oleadas de 45 s a los 4:00, 6:30 y 9:00. Hasta 32 a la vez: 21 obreras que van por comida al hoyo y la cargan al termitero, 8 soldado a los lados (atacan a 11 studs) y 3 supermajor más afuera (a 20). Obreras: solo se defienden. Las que cuidan no vuelven en esa oleada si las matas. Cada persona les saca hasta 6 ADN por partida; luego 0.1 por termita.
+- Termita supermajor (nueva): vida 280, daño 20 cada 1.4 s, velocidad 21, 1.5 ADN, escala 3.4. Medido en Play: una Obrera que cruza corriendo derecho pierde de 0 a 44 de sus 70.
+- Antes (hasta el 27 dic): una cada 2 s en fila, 12 a la vez, todas atacaban a 9 studs.
 - Río: tarda 12 s en subir; la ola recorre el cauce en 5 s. Nadas a la mitad de tu paso; la corriente jala 5 studs/s junto a tu orilla y, desde 5 bloques adentro, 9 más de lo que nadas (números nuestros). Sombra de las migajas: 8 s antes y 3 s de caída (26 dic, yona pidió verlas antes y que cayeran más lento; antes 5 y 1.4). Tormenta: 8 s entra, 17 s tapada, 5 s se va (26 dic: 30 s en total lo aprobó yona; antes 15); tu hormiga siempre se ve y lo demás se pierde unos 22 studs más allá de ella (antes 38); los bots ven 25 % (antes 35). Afuera frena 40 %, sin daño, y no hay marcas de color de equipo (26 dic, pedido por yona; los números son nuestros).
 - Migajas: se comen mordiéndolas, una mordida (26 dic, yona pidió morderlas; el uno es nuestro). 3 por lado, los bots esperan 10 s, se quitan a los 90 s.
 

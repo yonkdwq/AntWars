@@ -1,5 +1,5 @@
 -- ModuleScript en ServerScriptService. El evento de cada mapa: cuándo avisa, cuándo empieza y qué hace.
--- Config.EVENTO dice cuál le toca al mapa: "rio" (crece y se queda), "termitas" (marchan por oleadas), "arena" (tormenta) o "migajas".
+-- Config.EVENTO dice cuál le toca al mapa: "rio" (crece y se queda), "termitas" (forrajean por oleadas), "arena" (tormenta) o "migajas".
 -- Los números están en Config.EVENTOS. Lo que se ve lo dibuja EventoCliente.lua con los atributos EventoEn (segundos que faltan) y EventoDesde.
 local RS = game:GetService("ReplicatedStorage")
 local Config = require(RS.Config)
@@ -10,7 +10,7 @@ local E, QUE, B, R2 = Config.EVENTOS, Config.EVENTO, Config.BLOQUE, math.sqrt(2)
 local D = QUE and E[QUE]
 local AVISOS = {
 	rio = { "El río va a crecer: sal del cauce. Solo se cruzará por los puentes y la cueva", "¡Crece el río!", Color3.fromRGB(150, 215, 255) },
-	termitas = { "Las termitas van a marchar por el centro. La cueva es buen rodeo", "¡Salen las termitas!", Color3.fromRGB(255, 205, 150) },
+	termitas = { "Las termitas van a salir por comida al centro. La cueva es buen rodeo", "¡Salen las termitas!", Color3.fromRGB(255, 205, 150) },
 	arena = { "Se acerca una tormenta de arena. En nidos y cuevas no entra", "¡Tormenta de arena!", Color3.fromRGB(240, 205, 150) },
 	migajas = { "Van a caer migajas: muérdelas para comerlas", "¡Caen migajas! Muérdelas: cada una da " .. E.migajas.valor .. " ADN", Color3.fromRGB(255, 240, 190) },
 }
@@ -122,28 +122,55 @@ function Eventos.cuidar(p, meta)
 	return deUV(a, math.clamp(b, centro - 1, centro + 1), meta.Y)
 end
 
----------------------------------------------------------------- termitas: del termitero al tronco y de ahí a su hoyo, por oleadas
-local marchan, cuenta, cobrado = {}, 0, setmetatable({}, { __mode = "k" })
-local ultimaTermita = 0
+---------------------------------------------------------------- termitas: forrajean por oleadas. Las obreras van del termitero al hoyo, agarran comida y regresan cargándola;
+-- las soldado se paran a los lados del camino y las supermajor un poco más afuera. Se acaba el tiempo y todas se meten
+local marchan, cobrado = {}, setmetatable({}, { __mode = "k" })
+local puestos, cuenta, ultimaTermita = {}, 0, 0 -- puestos: los que faltan de cubrir en esta oleada
+local molestan = setmetatable({}, { __mode = "k" }) -- quién mordió a una, y cuándo: las que cuidan van por ella
+local ida, vuelta -- los dos carriles, del termitero al hoyo
+local COMIDA = { -- qué cargan: tamaño y color
+	{ Vector3.new(2.6, 0.4, 2.4), Color3.fromRGB(106, 153, 56) }, { Vector3.new(1.6, 1.5, 1.6), Color3.fromRGB(150, 84, 42) },
+	{ Vector3.new(1.4, 1.2, 2), Color3.fromRGB(226, 164, 52) }, { Vector3.new(0.6, 0.6, 5), Color3.fromRGB(176, 146, 66) }, { Vector3.new(2.4, 0.4, 2.6), Color3.fromRGB(176, 172, 64) },
+}
+local function trabajando() return va > 0 and os.clock() - empezo < D.dura end
 local function quedan()
-	local n = 0
+	local n, obreras = 0, 0
 	for u in marchan do
-		if u.muerta or not u.raiz.Parent then marchan[u] = nil else n += 1 end
+		if u.muerta or not u.raiz.Parent then marchan[u] = nil else
+			n += 1
+			if not u.puesto then obreras += 1 end
+		end
 	end
-	return n > 0 and n
+	return n > 0 and n, obreras
 end
-local function soltarTermita()
-	if os.clock() - ultimaTermita < D.cadaUna - 0.2 then return end
-	if (quedan() or 0) >= D.tope then return end
-	ultimaTermita = os.clock()
-	cuenta += 1
-	local clase = if cuenta % 3 == 0 then "termitaMarchaSoldado" else "termitaMarcha"
-	local b, inicio = Config.BICHOS[clase], Config.MARCHA[1]
-	local pos = Mundo.piso(1, inicio[1], inicio[2], inicio[3] or 0)
-	local u = P.crearNPC("Bicho", "bicho", 1, b.escala, b.color, pos + Vector3.new(0, 3, 0), { tipo = "bicho", colonia = 0, nombre = b.nombre, valor = b.valor, clase = clase, molde = b.molde, tinte = b.tinte })
+-- el camino del mapa, corrido hacia un lado. En las dos bocas se juntan un poco
+local function carril(lado)
+	local r = {}
+	for i, p in Config.MARCHA do
+		local a, b = aUV(Mundo.piso(1, p[1], p[2], p[3] or 0))
+		r[i] = deUV(a + lado * (if i <= 1 or i >= #Config.MARCHA - 1 then 0.6 else 1), b, Mundo.piso(1, p[1], p[2], p[3] or 0).Y)
+	end
+	return r
+end
+-- por dónde va el centro del camino a esa altura del mapa
+local function centro(v)
+	for i = 2, #Config.MARCHA do
+		local p, q = Config.MARCHA[i - 1], Config.MARCHA[i]
+		local a, b = aUV(Mundo.piso(1, p[1], p[2], 0))
+		local c, d = aUV(Mundo.piso(1, q[1], q[2], 0))
+		if v <= b and v >= d then return a + (c - a) * (b - v) / math.max(b - d, 0.01) end
+	end
+	return 0
+end
+local function crearTermita(clase, pos)
+	local b = Config.BICHOS[clase]
+	local u = P.crearNPC("Bicho", "bicho", 1, b.escala, b.color, pos + Vector3.new(0, 1.5 * b.escala + 0.5, 0), { tipo = "bicho", colonia = 0, nombre = b.nombre, valor = b.valor, clase = clase, molde = b.molde, tinte = b.tinte })
 	u.raiz:SetNetworkOwner(nil)
-	u.marcha, u.paso, u.desde, u.casa, u.dano = {}, 2, os.clock(), pos, b.dano
-	for i, p in Config.MARCHA do u.marcha[i] = Mundo.piso(1, p[1], p[2], p[3] or 0) end
+	u.modelo:SetAttribute("Llano", true) -- su camino es parejo: la pantalla no mide el piso bajo cada una
+	for _, p in u.modelo:GetChildren() do -- son muchas: patas y antenas sin sombra
+		if p:IsA("BasePart") and (p.Name == "Cuenta" or p.Name == "Femur" or p.Name == "Tibia" or p.Name == "Tarso" or p.Name == "Diente" or p.Name == "Ojo") then p.CastShadow = false end
+	end
+	u.paso, u.desde, u.casa, u.dano = 2, os.clock(), pos, b.dano
 	u.f.velocidad = b.velocidad
 	u.hum.WalkSpeed, u.hum.MaxHealth, u.hum.Health = b.velocidad, b.vida, b.vida
 	marchan[u] = true
@@ -152,6 +179,52 @@ local function soltarTermita()
 		task.wait(Config.CUERPO)
 		u.modelo:Destroy()
 	end)
+	return u
+end
+local function cargar(u)
+	local c, s = COMIDA[rng:NextInteger(1, #COMIDA)], Config.BICHOS[u.clase].escala
+	local p = Instance.new("Part")
+	p.Name, p.Size, p.Color, p.Material = "Comida", c[1], c[2], Enum.Material.SmoothPlastic
+	p.CanCollide, p.CanQuery, p.CanTouch, p.Massless, p.CastShadow = false, false, false, true, false
+	p.CFrame = u.raiz.CFrame * CFrame.new(0, -0.3 * s, -2.75 * s) * CFrame.Angles(0, if c[1].Z > 4 then math.pi / 2 else rng:NextNumber(-0.4, 0.4), 0)
+	local w = Instance.new("WeldConstraint")
+	w.Part0, w.Part1, w.Parent = u.raiz, p, p
+	p.Parent = u.modelo
+	u.carga = p
+end
+local function empezarOleada()
+	table.clear(puestos)
+	for _, d in { { "termitaMarchaMayor", D.mayores }, { "termitaMarchaSoldado", D.soldados } } do
+		for _, l in d[2] do if type(l) == "table" then table.insert(puestos, { clase = d[1], u = l[1], v = l[2], alerta = d[2].alerta, seAleja = d[2].seAleja }) end end
+	end
+end
+local function soltarTermitas()
+	if not ida then ida, vuelta = carril(-D.carril), carril(D.carril) end
+	for _ = 1, 3 do -- se llama una vez por segundo
+		if os.clock() - ultimaTermita < D.cadaUna then return end
+		local _, obreras = quedan()
+		cuenta += 1
+		-- por turnos: una a cuidar mientras falten puestos, una obrera del termitero y otra que ya viene del hoyo con comida, para que el camino
+		-- se llene parejo de ida y de vuelta. Las que cuidan no regresan en esa oleada si las matan
+		if #puestos > 0 and (cuenta % 3 == 1 or obreras >= D.obreras) then
+			local l = table.remove(puestos, 1)
+			local u = crearTermita(l.clase, ida[1])
+			-- camina por el carril y se abre a su lugar cuando le toca
+			u.marcha = {}
+			for i, p in ida do if select(2, aUV(p)) > l.v + 2 or i <= 2 then table.insert(u.marcha, p) end end
+			u.puesto, u.fuera, l.regreso = l, deUV(centro(l.v) + l.u, l.v), table.clone(u.marcha)
+			table.insert(u.marcha, u.fuera)
+		elseif obreras < D.obreras then
+			local viene = cuenta % 3 == 0
+			local u = crearTermita("termitaMarcha", if viene then vuelta[#vuelta] else ida[1])
+			u.marcha = if viene then vuelta else ida
+			if viene then
+				cargar(u)
+				u.paso = #vuelta - 1
+			end
+		else return end
+		ultimaTermita = math.max(ultimaTermita + D.cadaUna, os.clock() - 1.2)
+	end
 end
 local function quitar(u)
 	u.muerta, marchan[u] = true, nil
@@ -159,42 +232,73 @@ local function quitar(u)
 	P.Lab.soltarTodo(u)
 	u.modelo:Destroy()
 end
--- sigue su camino; muerde a quien se le ponga cerca, sin irse lejos
+-- a quién muerde: las obreras, solo a quien las mordió; las que cuidan, a quien se acerque a su lugar o haya mordido a una
+local function estorba(u, p, ahora)
+	local l, blanco, menor = u.puesto, nil, nil
+	if ahora < (u.calma or 0) then return nil end
+	for _, otra in P.unidades do
+		if not otra.forma or otra.lab ~= u.lab or otra.muerta or otra.escondida or not otra.raiz.Parent or otra.hum.Health <= 0 then continue end
+		local provoca = ahora - (u.golpes[otra] or -9) < 3
+		if provoca then molestan[otra] = ahora end
+		if not l and not provoca then continue end
+		local d = otra.raiz.Position - p
+		local m = d.Magnitude - P.radio(otra)
+		local ve = if l then l.alerta * (if ahora - (molestan[otra] or -9) < 4 then 1.7 else 1) else 12
+		if m < ve and (not menor or m < menor) and plano(otra.raiz.Position - (if l then u.fuera else u.ancla or p)).Magnitude < (if l then l.seAleja else 15) and P.despejado(p, d) then blanco, menor = otra, m end
+	end
+	return blanco, menor
+end
 function Eventos.marchar(u)
 	local ahora, p, b = os.clock(), u.raiz.Position, Config.BICHOS[u.clase]
-	local meta = u.marcha[u.paso]
-	if plano(meta - p).Magnitude < 4 then
-		if u.paso == #u.marcha then quitar(u) return end -- llegó al hoyo
-		u.paso += 1
-		u.desde, meta = ahora, u.marcha[u.paso]
-	end
-	local antes = u.marcha[u.paso - 1]
-	local tramo = plano(meta - antes)
-	local function delCamino(q) return plano(q - antes - tramo * math.clamp(plano(q - antes):Dot(tramo) / math.max(tramo:Dot(tramo), 1), 0, 1)).Magnitude end
-	local blanco, menor
-	if ahora > (u.calma or 0) then
-		for _, otra in P.unidades do
-			if not otra.forma or otra.lab ~= u.lab or otra.muerta or otra.escondida or not otra.raiz.Parent or otra.hum.Health <= 0 then continue end
-			local d = otra.raiz.Position - p
-			local m = d.Magnitude - P.radio(otra)
-			local provoca = ahora - (u.golpes[otra] or -9) < 3
-			if m < (if provoca then D.alerta * 2 else D.alerta) and (not menor or m < menor) and delCamino(otra.raiz.Position) < D.seAleja and P.despejado(p, d) then blanco, menor = otra, m end
-		end
-	end
+	local blanco, menor = estorba(u, p, ahora)
 	if blanco then
-		u.pelea = u.pelea or ahora
-		if ahora - u.pelea > 6 then u.pelea, u.calma = nil, ahora + 3 end -- no la alcanzó o se tardó: que la fila no se detenga
-		local d = plano(blanco.raiz.Position - p)
-		if menor < 6 then
+		if not u.pelea then u.pelea, u.ancla = ahora, p end
+		if ahora - u.pelea > (if u.puesto then 8 else 5) then u.pelea, u.calma = nil, ahora + 2.5 end -- no la alcanzó o se tardó: vuelve a lo suyo
+		local d, alcance = plano(blanco.raiz.Position - p), b.alcance or 6
+		if menor < alcance then
 			if d.Magnitude > 0.1 then u.raiz.CFrame = CFrame.lookAt(p, p + d) end
 			u.hum:MoveTo(p)
-			P.morder(u, blanco, b.espera or 1, 6)
+			P.morder(u, blanco, b.espera or 1, alcance)
 		else u.hum:MoveTo(blanco.raiz.Position) end
 		u.desde = ahora
 		return
 	end
-	u.pelea = nil
+	u.pelea, u.ancla = nil, nil
+	local l = u.puesto
+	if l and not trabajando() and not u.regresa then -- se acabó: se mete por donde salió
+		u.regresa, u.marcha, u.paso, u.desde = true, l.regreso, #l.regreso, ahora
+	end
+	if l and not u.regresa and u.paso > #u.marcha then -- en su lugar, viendo hacia afuera
+		u.desde = ahora
+		if plano(u.fuera - p).Magnitude > 5 then u.hum:MoveTo(u.fuera) return end
+		if ahora > (u.voltea or 0) then
+			u.voltea = ahora + rng:NextNumber(2.5, 5)
+			u.hum:MoveTo(p + CFrame.Angles(0, rng:NextNumber(-0.6, 0.6), 0) * deUV(math.sign(l.u), 0) * 0.4)
+		end
+		return
+	end
+	local meta = u.marcha[u.paso]
+	if plano(meta - p).Magnitude < 4 then
+		u.desde = ahora
+		if u.regresa or u.carga then u.paso -= 1 else u.paso += 1 end
+		if u.paso < 1 then
+			if u.regresa or not trabajando() then quitar(u) return end
+			u.carga:Destroy() -- la dejó en el termitero: va por más
+			u.carga, u.marcha, u.paso = nil, ida, 2
+		elseif u.paso > #u.marcha then
+			if l then return end
+			if not trabajando() then quitar(u) return end -- se queda en el hoyo
+			cargar(u)
+			u.marcha, u.paso = vuelta, #vuelta - 1
+		end
+		meta = u.marcha[u.paso]
+	end
 	if ahora - u.desde > 20 then quitar(u) return end -- se atoró: otra sale en su lugar
+	-- las que van buscan: caminan de un lado a otro de su carril
+	if not l and not u.carga and u.paso > 2 and u.paso < #ida - 2 then
+		u.fase = u.fase or rng:NextNumber(0, 6)
+		meta += deUV(math.sin(ahora * 1.3 + u.fase) * 0.45 - 0.15, 0)
+	end
 	u.hum:MoveTo(meta)
 end
 -- son muchas: a partir de cierto ADN por persona cada una da una pizca, para que no sean una mina
@@ -369,6 +473,8 @@ function Eventos.peso(paso) return if encima and paso.enEvento then paso.enEvent
 function Eventos.limpiar()
 	va, avisado, cuenta, encima = 0, 0, 0, false
 	table.clear(marchan)
+	table.clear(puestos)
+	table.clear(molestan)
 	table.clear(cobrado)
 	table.clear(migajas)
 	carpeta:ClearAllChildren()
@@ -394,10 +500,10 @@ function Eventos.segundo(pasado)
 		va, avisado, empezo, encima = n, math.max(avisado, n), os.clock(), true
 		RS:SetAttribute("EventoDesde", workspace:GetServerTimeNow())
 		P.Aviso:FireAllClients(AVISOS[QUE][2], AVISOS[QUE][3])
-		if QUE == "migajas" then soltarMigajas() end
+		if QUE == "migajas" then soltarMigajas() elseif QUE == "termitas" then empezarOleada() end
 	end
 	if QUE == "termitas" and va > 0 then
-		if os.clock() - empezo < D.dura then soltarTermita()
+		if trabajando() then soltarTermitas()
 		elseif encima and avisado == va and not quedan() then -- se fue la última: los bots regresan a sus caminos
 			encima = false
 			P.rerutar()

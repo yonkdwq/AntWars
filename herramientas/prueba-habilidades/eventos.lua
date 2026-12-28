@@ -177,7 +177,7 @@ if QUE == "rio" then
 	print(("   cruzaron %d bots, %d por la cueva"):format(cruzan, c))
 elseif QUE == "termitas" then
 	for _, j in gente do poner(j, en(if j == gente[1] then -30 else 30, 0)) end
-	local mas, sale, vistas, fin = 0, 0, {}, 0
+	local mas, sale, vistas, fin, traen, cuidan, mayores = 0, 0, {}, 0, 0, {}, {}
 	local hoyo = Config.MARCHA[#Config.MARCHA]
 	hoyo = Config.punto(1, hoyo[1], hoyo[2], 0)
 	table.clear(porCueva)
@@ -189,14 +189,19 @@ elseif QUE == "termitas" then
 			if not vistas[u] then vistas[u] = true sale += 1 ultima = T.now end
 			if ((u.raiz.Position - hoyo) * PL).Magnitude < 8 and vistas[u] == true then vistas[u] = 1 fin += 1 end
 			if math.abs((aUV(u.raiz.Position))) > 9 then vistas.lejos = u end
+			if u.carga and vistas[u] ~= 2 and select(2, aUV(u.raiz.Position)) > 19 then vistas[u] = 2 traen += 1 end
+			if u.puesto and u.paso > #u.marcha then (if u.clase == "termitaMarchaMayor" then mayores else cuidan)[u] = true end
 		end end
 		mas = math.max(mas, n)
 	end)
-	ver(sale >= 15 and sale <= D.dura / D.cadaUna + 1 and mas <= D.tope and mas >= 5, "salen por oleada y con tope", sale, mas)
+	ver(sale >= 32 and mas <= D.obreras + #D.soldados + #D.mayores and mas >= 28, "salen por oleada y con tope", sale, mas)
 	ver(T.now - ultima > 60, "dejan de salir", T.now - ultima)
 	local quedan = 0 for _, u in todas do if u.marcha then quedan += 1 end end
 	ver(quedan == 0, "se vacía el camino entre oleadas", quedan)
 	ver(fin > 10, "llegan al hoyo", fin)
+	ver(traen > 8, "regresan con comida", traen)
+	local function cuenta(t) local n = 0 for _ in t do n += 1 end return n end
+	ver(cuenta(cuidan) >= #D.soldados - 1 and cuenta(mayores) == #D.mayores, "las que cuidan llegan a su lugar", cuenta(cuidan), cuenta(mayores))
 	ver(not vistas.lejos, "no se van de su camino")
 	local function cuantos() local b, c = 0, 0 for _, u in todas do if u.tipo == "bot" and not u.muerta then b += 1 if u.hondo then c += 1 end end end return b, c end
 	hasta(E.inicio + E.cada - E.aviso - 2)
@@ -207,7 +212,7 @@ elseif QUE == "termitas" then
 		hasta(E.inicio + (vuelta - 1) * E.cada - 4) ver(RS:GetAttribute("EventoEn") ~= nil, "avisa la vuelta", vuelta)
 		avanzar(35)
 		local n = 0 for _, u in todas do if u.marcha then n += 1 end end
-		ver(n > 0, "vuelven a salir", vuelta, n)
+		ver(n > 20, "vuelven a salir", vuelta, n)
 	end
 	ver(dicho("¡Salen las termitas!") == 3, "tres oleadas", dicho("¡Salen las termitas!"))
 	bots, cueva = 0, 0
@@ -215,7 +220,7 @@ elseif QUE == "termitas" then
 	ver(cueva >= bots * 0.5, "la mayoría de los bots va por la cueva", cueva, bots)
 	local c = 0 for _ in porCueva do c += 1 end
 	ver(c >= 2, "y sí bajan", c)
-	print(("   salieron %d, llegaron %d, a la vez %d; bots por la cueva %d de %d"):format(sale, fin, mas, cueva, bots))
+	print(("   salieron %d, llegaron %d, trajeron %d, a la vez %d; bots por la cueva %d de %d"):format(sale, fin, traen, mas, cueva, bots))
 	-- muerde a quien se le pone enfrente
 	local j = gente[1]
 	j.Character.Humanoid.Health = 5000

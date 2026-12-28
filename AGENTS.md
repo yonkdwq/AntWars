@@ -22,7 +22,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Tutorial.lua` | ModuleScript, ReplicatedStorage | Misiones, luces guía y tarjeta de ayuda |
 | `Laminas.lua` | ModuleScript, ReplicatedStorage | Cuatro láminas animadas para la primera visita (atributo `PrimeraVez`, lo pone `Progreso`). Las abre `Equipo`. En Studio: casilla `VerTutorial` de `ElegirMapa` |
 | `Servidor.lua` | Script, ServerScriptService | Rondas, combate, ADN, jugadores, bots, reinas |
-| `EventosMapa.lua` | ModuleScript, ServerScriptService | El evento a media partida de cada mapa: avisos, río que crece, marcha de termitas, migajas. Lo llama `Servidor`; sin él, `Servidor` no arranca |
+| `EventosMapa.lua` | ModuleScript, ServerScriptService | El evento a media partida de cada mapa: avisos, río que crece, termitas que forrajean, migajas. Lo llama `Servidor`; sin él, `Servidor` no arranca |
 | `EventoCliente.lua` | LocalScript, StarterPlayerScripts | Lo que se ve del evento: cuenta regresiva, agua, tormenta de arena, migajas. La niebla de la tormenta la pone `Cielo` (atributo `Velo` de Lighting) |
 | `Progreso.lua` | ModuleScript, ServerScriptService | Guarda por persona (partidas, victorias, bajas y uso por especie) y manda los eventos de medición. Lo llama `Servidor`; sin él, `Servidor` no arranca. `Progreso.de(jugador)` da lo que lleva, o nil si no cargó |
 | `Dibujitos.lua` | ModuleScript, ReplicatedStorage | Dibujitos de 12 x 12: estados sobre la cabeza y corona del letrero de cada nido (`Cliente.lua`, `LabCliente.lua`), estrellas del mareo (`Pheidole.lua`) |
