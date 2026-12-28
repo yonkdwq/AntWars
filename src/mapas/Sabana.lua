@@ -121,7 +121,7 @@ return function(Config, P)
 	tipos[7] = { nombre = "Camino", dureza = 4, color = PISADA }
 	-- el pulgón, con otra figura y otro nombre: vida, ADN y paso no cambian (Config.BICHOS)
 	local g = Config.BICHOS.pulgon
-	g.nombre, g.molde, g.tinte, g.color = "garrapata", "Garrapata", nil, rgb(0xA02C22)
+	g.nombre, g.molde, g.tinte, g.color = "garrapata", "Garrapata", nil, rgb(0xC9430E)
 	-- de día, sol dorado y seco; de noche, morado azulado
 	local D, N = Config.CIELO.deDia, Config.CIELO.deNoche
 	D.lejos, D.aire, D.fondo, D.tinte = rgb(0xDCC79C), rgb(0xEBDCB4), rgb(0xD0B07C), rgb(0xFFF8E4)

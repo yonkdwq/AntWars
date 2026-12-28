@@ -662,6 +662,9 @@ local function leer(m)
 		end
 	end
 	if d.cuerpo and d.cuerpo.Name == "Reina_Torax" then d.reina = AnimacionesReina.preparar(m, m:GetAttribute("Escala") or 3) end
+	local ocho = #d.patas >= 8 -- la araña o la garrapata, que es chiquita y muere como los demás bichos
+	d.esArana = ocho and (m:GetAttribute("Escala") or 1) > 2
+	d.garrapata = ocho and not d.esArana
 	return if d.raiz and d.hum and d.cuerpo and (d.reina or #d.patas >= 6) then d else nil
 end
 
@@ -902,7 +905,7 @@ RunService.Stepped:Connect(function(_, dt)
 			for _, p in d.patas do
 				local lado, i = p:GetAttribute("Lado"), p:GetAttribute("Indice")
 				if lado then
-					if muerta and #d.patas >= 8 then
+					if muerta and d.esArana then
 						p.Transform = arana.pata(d, lado, i)
 					elseif muerta then
 						p.Transform = CFrame.Angles(0, 0, lado * 0.9)
@@ -910,6 +913,10 @@ RunService.Stepped:Connect(function(_, dt)
 						-- trípode alterno, como caminan las hormigas de verdad
 						local f = d.fase + (if (i + (if lado == 1 then 1 else 0)) % 2 == 0 then math.pi else 0)
 						p.Transform = CFrame.Angles(0, math.sin(f) * 0.5 * paso * lado, math.max(0, math.cos(f)) * 0.4 * paso * lado)
+						if d.garrapata and i == 1 and paso < 1 then -- parada, alza las patas de adelante y tantea el aire
+							local v = os.clock() * 2.2 + lado * 0.9
+							p.Transform *= CFrame.Angles(0, math.sin(v) * 0.22 * (1 - paso), (0.5 + 0.18 * math.sin(v * 1.7)) * (1 - paso) * lado)
+						end
 					end
 				end
 			end
@@ -939,7 +946,7 @@ RunService.Stepped:Connect(function(_, dt)
 					if eje.Magnitude > 0.02 then giro = CFrame.fromAxisAngle(eje.Unit, math.min(0.8, math.acos(math.clamp(n.Y, -1, 1)))) end
 				end
 			end
-			if muerta and #d.patas >= 8 then giro = arana.giro(d, m) end
+			if muerta and d.esArana then giro = arana.giro(d, m) end
 			d.giro = d.giro:Lerp(giro, 1 - math.exp(-dt * (if muerta then 9 else 6)))
 			-- mordida
 			local n = m:GetAttribute("Mordida")
@@ -1005,7 +1012,7 @@ RunService.Stepped:Connect(function(_, dt)
 			if m:GetAttribute("Paralizada") and not muerta then vuelta += math.sin(os.clock() * 70) * 0.06 end -- tiembla
 			-- al morir da un saltito y rebota un poquito
 			local salto = 0
-			if d.murio and #d.patas >= 8 then
+			if d.murio and d.esArana then
 				salto = arana.alto(d, s)
 			elseif d.murio then
 				local v = os.clock() - d.murio

@@ -33,7 +33,7 @@ class Bicho:
             d = [B[i] - A[i] for i in range(3)]; l = math.sqrt(sum(q * q for q in d))
             m = rot(-math.asin(d[1] / l), math.atan2(d[0], d[2]))
             s.p.append((gg, n, (w, w, l + w * 0.5), [(A[i] + B[i]) / 2 for i in range(3)], m, c))
-def otro(g): return g.replace("I", "D") if g[-1] in "I123" else g
+def otro(g): return g.replace("I", "D") if g[-1] in "I1234" else g
 
 def pinacate():
     "como las dos fotos que mandó yona: gota negra acostillada con brillo vino, cuello redondo, cintura angosta y la cola en alto. El acorazado es este mismo, más grande"
@@ -199,19 +199,40 @@ def larvazancudo():
     return b
 
 def garrapata():
-    'según "Amblyomma americanum tick" y "Klopa med parjenjem" (Wikimedia Commons): redonda, rojo oscuro, cabecita hundida, mancha clara en el lomo y ocho patas'
+    """según la foto que mandó yona (garrapata de patas negras): óvalo naranja rojizo con orilla clara y brillo, escudo negro adelante, pico negro,
+    ocho patas articuladas de punta clara, con las delanteras largas"""
     b = Bicho()
-    GRANA, GRANA2, CAFE, PATA = "7E1D1A", "A02C22", "9A5A34", "6B3420"
-    b.caja("Torax", "Escudo", (1.2, 0.5, 0.8), (0, 1.25, -0.55), CAFE)
-    b.caja("Gaster", "Panza", (2.1, 0.9, 1.5), (0, 0.95, 0.35), GRANA)
-    b.caja("Gaster", "Panza", (1.5, 0.9, 2.2), (0, 0.95, 0.35), GRANA)
-    b.caja("Gaster", "Lomo", (1.5, 0.45, 1.4), (0, 1.5, 0.4), GRANA2)
-    b.caja("Adorno", "Mancha", (0.45, 0.1, 0.45), (0, 1.74, 0.45), "F3E3B0")
-    b.caja("Cabeza", "Cabeza", (0.8, 0.55, 0.55), (0, 0.9, -1.0), "C27E4C")
-    b.par("OjoI", "Ojo", (0.16, 0.18, 0.08), (0.22, 1.0, -1.29), "0E0B0A")
-    b.caja("Adorno", "Pico", (0.2, 0.18, 0.35), (0, 0.72, -1.4), PATA)
-    for g, x, zz, d in (("PataI1", 0.6, -0.5, -0.75), ("PataI2", 0.85, -0.05, -0.25), ("PataI3", 0.9, 0.5, 0.25), ("PataI3", 0.75, 1.0, 0.65)):   # la cuarta se mueve con la tercera: con 8 sueltas el cliente la trata como araña
-        b.linea(g, "Pata", (x, 0.8, zz), (x + 0.8, 0.08, zz + d), 0.2, PATA)
+    # negro tirando a café: en la sombra de la Sabana uno más frío se veía azul de aliada
+    ORILLA, LOMO, ALTO, HONDO, LUZ = "E8581A", "C9430E", "DB4F10", "8E2F0C", "FF9C66"
+    NEGRO, NEGRO2, GRIS, PATA, NUDO, UNA = "35230F", "3B2812", "7A5C38", "37240F", "4A3218", "C79A62"
+    # cada óvalo son cajas cruzadas; las alturas varían un poquito para que las caras no parpadeen
+    for w, h, l, z, c in ((1.4, 0.36, 0.5, -0.02, NEGRO), (1.18, 0.4, 0.92, -0.05, NEGRO), (0.8, 0.44, 1.26, -0.06, NEGRO2)):
+        b.caja("Torax", "Escudo", (w, h, l), (0, 1.43, z), c)
+    b.par("Adorno", "Surco", (0.08, 0.05, 0.66), (0.48, 1.63, -0.06), GRIS, (0, 0.14, 0))
+    b.caja("Gaster", "Panza", (1.5, 0.5, 1.7), (0, 0.64, 0.6), HONDO)
+    # la orilla clara asoma alrededor del lomo
+    for g, w, h, l, z in (("Gaster", 2.1, 0.36, 0.95, 0.8), ("Gaster", 1.9, 0.39, 1.5, 0.7), ("Adorno", 1.55, 0.42, 2.05, 0.6), ("Adorno", 1.0, 0.45, 2.6, 0.5)):
+        b.caja(g, "Orilla", (w, h, l), (0, 0.98, z), ORILLA)
+    for g, w, h, l, z in (("Gaster", 1.74, 0.36, 0.85, 0.79), ("Gaster", 1.52, 0.39, 1.36, 0.69), ("Adorno", 1.18, 0.42, 1.84, 0.61), ("Adorno", 0.74, 0.45, 2.3, 0.51)):
+        b.caja(g, "Lomo", (w, h, l), (0, 1.24, z), LOMO)
+    b.caja("Gaster", "Alto", (1.24, 0.22, 0.66), (0, 1.48, 0.78), ALTO)
+    b.caja("Gaster", "Alto", (0.92, 0.25, 1.02), (0, 1.48, 0.78), ALTO)
+    b.par("Adorno", "Brillo", (0.11, 0.06, 0.46), (0.74, 1.42, 0.74), LUZ)
+    b.caja("Adorno", "Surco", (0.09, 0.05, 0.42), (0, 1.61, 0.96), HONDO)
+    b.par("Adorno", "Surco", (0.09, 0.05, 0.3), (0.3, 1.61, 0.9), HONDO)
+    b.caja("Cabeza", "Cabeza", (0.7, 0.4, 0.475), (0, 1.02, -1.0375), NEGRO2)
+    b.par("Adorno", "Palpo", (0.23, 0.28, 0.66), (0.19, 0.98, -1.5), PATA, (-0.12, 0.1, 0))
+    b.caja("Adorno", "Pico", (0.15, 0.14, 0.78), (0, 0.86, -1.52), "6B2A1A", (-0.12, 0, 0))
+    b.par("OjoI", "Ojo", (0.1, 0.12, 0.12), (0.34, 1.13, -1.14), "F2C67A")
+    # cadera, rodilla, tobillo y punta de cada pata; la primera pieza es la que gira
+    for i, q in enumerate((((0.45, 0.8, -0.62), (0.95, 1.42, -1.3), (1.3, 0.95, -2.1), (1.45, 0.1, -2.65)),
+                           ((0.75, 0.8, -0.25), (1.45, 1.3, -0.7), (2.05, 0.1, -1.1)),
+                           ((0.9, 0.8, 0.35), (1.6, 1.25, 0.45), (2.25, 0.1, 0.65)),
+                           ((0.8, 0.8, 0.95), (1.4, 1.35, 1.5), (1.85, 0.75, 2.05), (2.1, 0.1, 2.45))), 1):
+        for k in range(len(q) - 1):
+            b.linea(f"PataI{i}", "Pata", q[k], q[k + 1], (0.25, 0.2, 0.15)[k], NUDO if k == 1 and len(q) == 4 else PATA)
+        a, z = q[-2], q[-1]
+        b.linea(f"PataI{i}", "Punta", tuple(z[n] + (a[n] - z[n]) * 0.16 for n in range(3)), (z[0], 0.08, z[2]), 0.18 if len(q) == 4 else 0.23, UNA)
     return b
 
 def mayate():
@@ -378,7 +399,7 @@ def dibujar(salida):
     # en la muestra: el normal, el chico y el acorazado (con "picnic" al final, los del Picnic)
     n, c = ("Mosca", "LarvaMosca") if "picnic" in sys.argv else ("Zancudo", "LarvaZancudo") if "pantano" in sys.argv else ("Mayate", "GallinaCiega") if "rio" in sys.argv else ("GrilloTopo", "CriaTopo") if "tocon" in sys.argv else ("Pinacate", "Cochinilla")
     muestra = ((BICHOS[n], 0, 1), (BICHOS[c], -7, 1), (BICHOS[n], 11, 2.1 / 1.7))
-    if "sabana" in sys.argv: muestra = ((BICHOS["Garrapata"], 0, 2),)
+    if "sabana" in sys.argv: muestra = ((BICHOS["Garrapata"], 2, 3),)
     for b, dx, k in muestra:
         for g, n, t, p, m, c in b.p: caja(t, p, m, c, dx, k)
     caja((60, 0.2, 60), (0, -0.1, 0), rot(), "D9B074", 0, 1)
