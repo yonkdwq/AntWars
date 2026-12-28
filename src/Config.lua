@@ -67,6 +67,7 @@ for nueva, d in {
 } do
 	local b = table.clone(Config.BICHOS[d[1]])
 	b.vida, b.dano, b.valor = d[2], d[3], d[4]
+	b.contra = { 1, 1.5, 2, 2.5 } -- por cuánto se multiplica su mordida según la forma de la víctima: a las grandes les pegan más
 	b.escala, b.velocidad, b.espera, b.alcance, b.nombre = d.escala or b.escala, d.velocidad or b.velocidad, d.espera, d.alcance, d.nombre or b.nombre
 	Config.BICHOS[nueva] = b
 end

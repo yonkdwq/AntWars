@@ -858,7 +858,8 @@ local function morderNPC(u, blanco, espera, alcance)
 	task.delay(Config.CIERRE, function()
 		if u.muerta or blanco.muerta or not jugando or not u.raiz.Parent or not blanco.raiz.Parent then return end
 		if (blanco.raiz.Position - u.raiz.Position).Magnitude - radio(blanco) > alcance + 2 then return end
-		danar(u, blanco, u.dano)
+		local contra = u.clase and Config.BICHOS[u.clase].contra
+		danar(u, blanco, u.dano * (contra and contra[blanco.forma] or 1))
 	end)
 end
 

@@ -213,6 +213,23 @@ elseif QUE == "termitas" then
 		avanzar(35)
 		local n = 0 for _, u in todas do if u.marcha then n += 1 end end
 		ver(n > 20, "vuelven a salir", vuelta, n)
+		if vuelta == 2 then -- a cada forma le pegan más
+			local j, suya, guarda = gente[1], nil, nil
+			for _, u in todas do if u.jugador == j then suya = u elseif u.clase == "termitaMarchaSoldado" and not u.muerta then guarda = guarda or u end end
+			local forma, especie, h, casa = suya.forma, suya.especie, j.Character.Humanoid, j.Character.HumanoidRootPart.Position
+			suya.especie, h.MaxHealth = { id = especie.id, nombre = especie.nombre }, 1e6
+			for f = 1, 4 do
+				suya.forma, h.Health = f, 5e5
+				local antes, menor = h.Health, math.huge
+				poner(j, guarda.raiz.Position + v3(4))
+				avanzar(3, function() local d = antes - h.Health if d > 6.5 and suya.ultimo and suya.ultimo.marcha then menor = math.min(menor, d) end antes = h.Health end) -- las de siempre pegan 5 y 6
+				local base = menor / ({ 1, 1.5, 2, 2.5 })[f]
+				ver(math.abs(base - 12) < 0.3 or math.abs(base - 20) < 0.3, "daño por forma", f, menor)
+				print("   forma", f, menor)
+			end
+			suya.forma, suya.especie = forma, especie
+			poner(j, casa)
+		end
 	end
 	ver(dicho("¡Salen las termitas!") == 3, "tres oleadas", dicho("¡Salen las termitas!"))
 	bots, cueva = 0, 0
