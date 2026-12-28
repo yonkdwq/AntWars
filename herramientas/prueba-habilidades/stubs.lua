@@ -169,6 +169,8 @@ local mundo = nuevo("Folder", "Mundo") mundo.Parent = workspace
 workspace.Gravity = 196.2
 workspace.CurrentCamera = nuevo("Camera")
 workspace.CurrentCamera.CFrame = CFrame.new(0, 12, 30)
+workspace.CurrentCamera.FieldOfView = 70
+workspace.CurrentCamera.ViewportSize = { X = 1920, Y = 1080 }
 function Im:GetServerTimeNow() return T.now end
 local PISO = 200
 local function cajas() return CAJAS end

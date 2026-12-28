@@ -642,6 +642,7 @@ end)
 
 ---------------------------------------------------------------- animación
 local cuerpos = {} -- [modelo] = articulaciones
+local Vista = require(RS:WaitForChild("Vista")) -- lo lejano que no se ve no se anima
 local rayo = RaycastParams.new()
 rayo.FilterType = Enum.RaycastFilterType.Include
 rayo.FilterDescendantsInstances = { mundo, workspace.Terrain }
@@ -809,7 +810,7 @@ end)
 RunService:BindToRenderStep("Suavizar", Enum.RenderPriority.Camera.Value - 10, function(dt)
 	local camara = workspace.CurrentCamera.CFrame.Position
 	for m, d in cuerpos do
-		if not d.reina and d.raiz.Parent and d.cuerpo.Parent and (d.raiz.Position - camara).Magnitude < 180 then
+		if not d.reina and not d.duerme and d.raiz.Parent and d.cuerpo.Parent and (d.raiz.Position - camara).Magnitude < 180 then
 			local s = m:GetAttribute("Escala") or 1
 			local y = d.raiz.Position.Y
 			d.y = math.clamp((d.y or y) + (y - (d.y or y)) * (1 - math.exp(-dt * 10)), y - 0.8 * s, y + 0.8 * s)
@@ -889,11 +890,46 @@ task.spawn(function()
 	end
 end)
 
+-- cada una cae distinto: patas arriba, de lado o desplomada
+local function caer(d)
+	local azar, lado = math.random(), if math.random() < 0.5 then -1 else 1
+	d.murio = os.clock()
+	d.caida = if azar < 0.35 then CFrame.Angles(0, 0, lado * math.pi) elseif azar < 0.75 then CFrame.Angles(0, lado * 0.4, lado * 1.75) else CFrame.Angles(0.12, lado * 0.5, lado * 0.25)
+end
+-- lo que pasa mientras no se anima: cuándo mordió, cuándo picó y cuándo murió. Los sonidos que se oyen de cerca siguen saliendo
+local function llevarCuenta(m, d, lejos)
+	local ahora = os.clock()
+	if d.hum.Health <= 0 and not d.murio then caer(d) end
+	local n = m:GetAttribute("Mordida")
+	if n ~= d.mordida then d.mordida, impulsos[m] = n, ahora end
+	local t = ahora - (impulsos[m] or 0)
+	if impulsos[m] and t >= Config.CIERRE and d.clac ~= impulsos[m] then
+		d.clac = impulsos[m]
+		if t < Config.CIERRE + 0.2 and lejos < 90 then
+			local bicho = m:GetAttribute("Tipo") == "bicho"
+			Sonidos.tocar(if not bicho then "morderOtra" elseif (m:GetAttribute("Escala") or 1) > 3 then "siseo" else "alas", d.raiz)
+		end
+	end
+	local piquetes = m:GetAttribute("Aguijon")
+	if piquetes ~= d.piquetes then d.piquetes, aguijon.picadas[m] = piquetes, ahora end
+	local desde = aguijon.picadas[m]
+	if d.gaster and desde and d.pico ~= desde and ahora - desde >= Config.AGUIJON.carga then
+		d.pico = desde
+		if ahora - desde < Config.AGUIJON.carga + 0.2 and lejos < 90 and m:GetAttribute("Especie") ~= "Solenopsis" then Sonidos.tocar("aguijon", d.raiz) end
+	end
+end
+
 RunService.Stepped:Connect(function(_, dt)
 	local camara = workspace.CurrentCamera.CFrame.Position
 	local sinMarcas = (game.Lighting:GetAttribute("Velo") or 0) > Config.EVENTOS.arena.sinMarcas
+	Vista.mirar(workspace.CurrentCamera)
 	for m, d in cuerpos do
-		if d.reina then
+		-- las que duermen (lejos y sin verse) solo llevan la cuenta de lo que les pasa: al despertar no repiten mordidas ni muertes viejas
+		local antes, lejos = d.duerme, if d.raiz.Parent then (d.raiz.Position - camara).Magnitude else 0
+		d.duerme = not d.reina and not d.esArana and m ~= yo.Character and d.raiz.Parent ~= nil and (lejos >= 180 or Vista.duerme(m, d.raiz, m:GetAttribute("Escala") or 1))
+		if d.duerme then
+			llevarCuenta(m, d, lejos)
+		elseif d.reina then
 			if d.raiz.Parent and (d.raiz.Position - camara).Magnitude < 180 then moverReina(m, d, camara) end
 		elseif d.raiz.Parent and d.cuerpo.Parent and (d.raiz.Position - camara).Magnitude < 180 then
 			local s = m:GetAttribute("Escala") or 1
@@ -923,12 +959,7 @@ RunService.Stepped:Connect(function(_, dt)
 			-- pegarse a la pared al trepar, o inclinarse con el piso
 			local giro = CFrame.identity
 			if muerta then
-				if not d.murio then
-					-- cada una cae distinto: patas arriba, de lado o desplomada
-					local azar, lado = math.random(), if math.random() < 0.5 then -1 else 1
-					d.murio = os.clock()
-					d.caida = if azar < 0.35 then CFrame.Angles(0, 0, lado * math.pi) elseif azar < 0.75 then CFrame.Angles(0, lado * 0.4, lado * 1.75) else CFrame.Angles(0.12, lado * 0.5, lado * 0.25)
-				end
+				if not d.murio then caer(d) end
 				giro = d.caida
 			elseif vel.Y > 8 and workspace:Raycast(d.raiz.Position + Vector3.new(0, s, 0), d.raiz.CFrame.LookVector * (1.6 * s + 1.5), rayo) then -- solo en muros, no en escalones
 				giro = CFrame.Angles(1.3, 0, 0)
@@ -947,7 +978,7 @@ RunService.Stepped:Connect(function(_, dt)
 				end
 			end
 			if muerta and d.esArana then giro = arana.giro(d, m) end
-			d.giro = d.giro:Lerp(giro, 1 - math.exp(-dt * (if muerta then 9 else 6)))
+			d.giro = if antes then giro else d.giro:Lerp(giro, 1 - math.exp(-dt * (if muerta then 9 else 6))) -- recién despierta: directo a como va
 			-- mordida
 			local n = m:GetAttribute("Mordida")
 			if n ~= d.mordida then
