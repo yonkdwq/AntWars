@@ -348,3 +348,5 @@ Tortuga y Mielera: "ahorita vemos". No se tocaron.
 - Legionaria: olfato a 60 studs, corre 20 % más hacia la marcada. Grito: ella y sus aliadas a 28 / 32 / 36 studs corren 20 % más y muerden 15 % más, 4 / 5 / 6 s; recarga 14.
 
 Los números son nuestros salvo los que se dicen arriba. Duelos de bots, promedio de las tres castas, antes y ahora: Explosiva Major 27 a 70 %, Bala 44 a 68, Formica 82 a 60, de fuego 20 a 35, Legionaria 28 a 44, Espinosa 34 a 30 (la bot sigue derecho y casi nunca da el segundo golpe).
+
+Aguijones, después de verlos yona ("ahora parece una vela nada más"): recto, pero de un solo color (el del cuerpo) y afilándose en cuatro pasos desde la cola. Lo que parecía vela era la base clara con la punta delgada y oscura.

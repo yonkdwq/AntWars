@@ -75,10 +75,10 @@ local function variante(i)
 	caja("Cola",0.95*g,0.81*g,0.54,0,1.75,4.06,TINTO)
 	caja("Cola",0.54*g,0.48*g,0.38,0,1.75,4.41,NEGRO)
 	if i>1 then
-		-- Recto, en dos tramos y oscuro (claro parecía una vela). Empieza adentro para no despegarse al picar.
+		-- Púa recta de un solo color, el del cuerpo, que se afila de la base a la punta: con la base clara y la punta delgada parecía una vela. Empieza adentro para no despegarse al picar.
 		local atras = 2.94
-		for _, p in {{5,0.26,0x6B2E22},{5.5,0.14,0x3A1614}} do
-			table.insert(lista,{"Aguja","linea",0,1.75,atras,0,1.75,p[1],p[2]*g,p[3]})
+		for _, p in {{4.85,0.36},{5.12,0.27},{5.42,0.17},{5.74,0.08}} do
+			table.insert(lista,{"Aguja","linea",0,1.75,atras,0,1.75,p[1],p[2]*g,0x1A161B})
 			atras = p[1]
 		end
 	end
