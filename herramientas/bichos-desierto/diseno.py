@@ -215,8 +215,8 @@ def garrapata():
     b.caja("Gaster", "Lomo", (1.66, 0.42, 1.0), (0, 1.27, 0.75), LOMO)
     b.caja("Adorno", "Lomo", (1.16, 0.46, 1.9), (0, 1.27, 0.55), LOMO)
     b.par("Adorno", "Brillo", (0.12, 0.06, 0.5), (0.7, 1.5, 0.75), LUZ)
-    b.caja("Cabeza", "Cabeza", (0.7, 0.4, 0.475), (0, 1.02, -1.0375), NEGRO2)
-    b.par("Adorno", "Palpo", (0.25, 0.28, 0.66), (0.17, 0.98, -1.5), PATA, (-0.12, 0.1, 0))
+    b.caja("Cabeza", "Cabeza", (0.56, 0.34, 0.475), (0, 1.02, -1.0375), NEGRO2)
+    b.par("Adorno", "Palpo", (0.16, 0.18, 0.36), (0.1, 0.98, -1.4), PATA)
     # la primera pieza de cada pata es la que gira; solo las de adelante, que son las largas, llevan la punta clara
     for i, q in enumerate((((0.45, 0.8, -0.62), (1.05, 1.4, -1.45), (1.45, 0.1, -2.65)), ((0.75, 0.8, -0.25), (1.45, 1.3, -0.7), (2.05, 0.1, -1.1)),
                            ((0.9, 0.8, 0.35), (1.6, 1.25, 0.45), (2.25, 0.1, 0.65)), ((0.8, 0.8, 0.95), (1.45, 1.3, 1.55), (2.1, 0.1, 2.35))), 1):
