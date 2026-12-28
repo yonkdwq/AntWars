@@ -11,7 +11,7 @@ src, salida = pathlib.Path(sys.argv[1]), sys.argv[2]
 mapa = sys.argv[3] if len(sys.argv) > 3 else None
 aqui = pathlib.Path(__file__).parent
 partes = [(aqui / "roblox.luau").read_text("utf8")]
-archivos = [(n, src / f"{n}.lua") for n in "Config Piezas Hongos Cuevas Mundo Tierra Nidos Crias".split()]
+archivos = [(n, src / f"{n}.lua") for n in "Config Piezas Hongos Fusion Cuevas Mundo Tierra Nidos Crias".split() if (src / f"{n}.lua").exists()]
 if mapa:
     archivos.append(("Bosque", src / "Bosque.lua"))
     archivos.append((mapa, pathlib.Path(sys.argv[4]) if len(sys.argv) > 4 else src / "mapas" / f"{mapa}.lua"))
@@ -24,6 +24,8 @@ for nombre, ruta in archivos:
 partes.append((aqui / "final.luau").read_text("utf8"))
 if os.environ.get("REVISAR"):
     partes.append((aqui / "revisar.luau").read_text("utf8"))
+if os.environ.get("EXTRA"):  # otro archivo .luau que se corre al final, con el mapa ya armado
+    partes.append(pathlib.Path(os.environ["EXTRA"]).read_text("utf8"))
 if os.environ.get("CAMINAR"):  # CAMINAR=parte/partes (desde 0). PUNTOS="x,z;x,z" revisa solo ahí; TRAMOS="x,z,x,z;..." camina de punto en punto; PASO = studs entre salidas
     def lista(nombre):
         v = os.environ.get(nombre)

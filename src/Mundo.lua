@@ -4,6 +4,7 @@
 local Config = require(game.ReplicatedStorage.Config)
 local Piezas = require(game.ServerScriptService.Piezas)
 local Hongos = require(game.ServerScriptService.Hongos)
+local Fusion = require(game.ServerScriptService.Fusion)
 local Bosque = Config.MAPA ~= "clasico" and require(game.ServerScriptService.Bosque) -- piezas de los mapas nuevos
 local B, W, ALTO = Config.BLOQUE, Config.ANCHO, Config.ALTO
 local CAPAS = ALTO + Config.PROFUNDO
@@ -767,6 +768,7 @@ local function pielDeLoma(x, techo, z)
 end
 -- Grandes de 6 studs donde todo está lleno, medianos de 3 en las orillas y escalones de 1.5
 -- sobre el piso, para que las subidas se caminen. Solo se crean los que se ven.
+local rejilla
 local function apilar()
 	local liso, L = campo(), B / 2
 	local boca, sala = Config.punto(1, Config.BOCA.i, Config.BOCA.k, 0), Config.punto(1, NI + 11, NK + 12, 0)
@@ -810,6 +812,7 @@ local function apilar()
 		if i < 0 or k < 0 or i >= n or k >= n then return if c < ALTO * 2 + 2 then 0 else 1 end
 		return buffer.readu8(fino, donde(i, k, c))
 	end
+	rejilla = { n = n, pisos = pisos, lado = L, medio = medio, techo = ALTO * B, ver = ver, enorme = 24 } -- para Fusion
 	-- true si algún lado del bloque (a = ancho, h = alto, en medios cubos) toca aire
 	local function seVe(i, k, c, a, h)
 		for x = 0, a - 1 do
@@ -1591,6 +1594,14 @@ function Mundo.construir()
 	Cuevas.vestir(mapa, carpeta, hondoPoza)
 	return n
 end
+-- junta los cubos vecinos: misma forma, menos piezas. Va al final, cuando Nidos ya pintó y todo está colocado
+local fundido = false
+function Mundo.fundir()
+	if fundido or Config.TERRENO ~= "mixto" then return end
+	fundido = true
+	return Fusion.unir(carpeta, rejilla, if contorno or Config.dentro then function(p) return -dentro(p.X / B + W / 2 - 0.5, p.Z / B + W / 2 - 0.5) end else nil)
+end
+
 -- deja el mapa como al inicio, tocando solo lo que cambió
 function Mundo.restaurar()
 	local lista = cambiadas

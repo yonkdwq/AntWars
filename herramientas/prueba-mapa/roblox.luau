@@ -104,6 +104,7 @@ local function bolsa(n) return sm({}, { __index = function(t, k) t[k] = bolsa(n 
 Enum = bolsa("Enum")
 local function suelta(n) return { new = function(...) return sm({ ... }, { __type = n }) end } end
 UDim2 = { new = function() return tipo("UDim2") end, fromScale = function() return tipo("UDim2") end }
+PhysicalProperties = suelta("PP")
 NumberSequence, NumberSequenceKeypoint, ColorSequence, NumberRange, Region3 = suelta("NS"), suelta("NK"), suelta("CS"), suelta("NR"), suelta("R3")
 RaycastParams, OverlapParams = suelta("RP"), suelta("OP")
 task = { wait = function() return 0 end, defer = function(f, ...) f(...) end, spawn = function(f, ...) f(...) end, delay = function() end }
@@ -142,6 +143,7 @@ function met.FindFirstChildOfClass(p, n) for _, h in p.hijos do if h.clase == n 
 function met.GetAttribute(p, n) return p.atr[n] end
 function met.SetAttribute(p, n, v) p.atr[n] = v end
 function met.IsDescendantOf(p, r) return bajo(p.padre, r) end
+function met.ClearAllChildren(p) for _, h in table.clone(p.hijos) do met.Destroy(h) end end
 function met.Destroy(p)
 	for _, h in table.clone(p.hijos) do met.Destroy(h) end
 	if p.celdas then for _, t in p.celdas do t[p] = nil end end

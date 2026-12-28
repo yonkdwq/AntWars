@@ -1564,6 +1564,7 @@ local function nuevaRonda()
 	-- los adornos se colocan con rayos: que terminen antes de tapar la salida
 	for _, n in { "InteriorNidos", "Crias" } do workspace.Mapa:WaitForChild(n, 4) end
 	parte("los hongos", Mundo.endurecerHongos)
+	parte("juntar los cubos", Mundo.fundir)
 	local cuantas = { 0, 0 }
 	for _, j in Players:GetPlayers() do
 		local c = coloniaDe(j)

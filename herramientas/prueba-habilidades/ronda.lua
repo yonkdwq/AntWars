@@ -31,7 +31,7 @@ end end
 nuevo("Terrain", "Terrain").Parent = workspace
 local nada = function() end
 local function modulo(n, t) local m = nuevo("ModuleScript", n) m.Parent = game:GetService("ServerScriptService") fuentes[m] = function() return t end end
-MUNDO = { construir = nada, restaurar = nada, endurecerHongos = nada, centro = function() return v3() end, piso = function(c, i, k, y) return Config.punto(c, i, k, y) end, indiceDe = nada, golpear = nada, tipo = nada, poner = nada }
+MUNDO = { construir = nada, restaurar = nada, endurecerHongos = nada, fundir = nada, centro = function() return v3() end, piso = function(c, i, k, y) return Config.punto(c, i, k, y) end, indiceDe = nada, golpear = nada, tipo = nada, poner = nada }
 modulo("Mundo", MUNDO)
 TIERRA = { armar = nada, abrir = function() return {} end, viva = function() return false end, cerca = nada, enEstrecho = function() return false end, limpiarTelarana = nada, paso = nada, golpear = function() return {}, false end }
 

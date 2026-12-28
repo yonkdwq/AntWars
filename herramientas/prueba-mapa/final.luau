@@ -6,6 +6,7 @@ Mundo.construir()
 MODULOS.Nidos()
 MODULOS.Crias()
 Mundo.endurecerHongos()
+if Mundo.fundir and not SIN_FUNDIR then Mundo.fundir() end
 require(game.ServerScriptService.Tierra).armar()
 local function texto(v)
 	local t = typeof(v)

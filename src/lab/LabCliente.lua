@@ -9,6 +9,7 @@ local CollectionService = game:GetService("CollectionService")
 local Config = require(RS:WaitForChild("Config"))
 local Sonidos = require(RS:WaitForChild("Sonidos"))
 local Dibujitos = require(RS:WaitForChild("Dibujitos"))
+local Vista = require(RS:WaitForChild("Vista")) -- lo lejano que no se ve no se anima
 local yo = Players.LocalPlayer
 while not yo:GetAttribute("Colonia") do yo:GetAttributeChangedSignal("Colonia"):Wait() end
 local enPruebas = yo:GetAttribute("Pruebas") == true -- en la partida normal solo se usan los botones de habilidad, las poses y los efectos
@@ -740,11 +741,14 @@ end
 RunService:BindToRenderStep("LabPoses", Enum.RenderPriority.Camera.Value - 8, function(dt)
 	local camara = workspace.CurrentCamera.CFrame.Position
 	local t = os.clock()
+	Vista.mirar(workspace.CurrentCamera)
 	for _, m in CollectionService:GetTagged("Hormiga") do
 		if not m:GetAttribute("Especie") or not m:IsDescendantOf(workspace) then continue end
 		local r = m:FindFirstChild("HumanoidRootPart")
 		local h = m:FindFirstChildOfClass("Humanoid")
-		if not r or not h or (r.Position - camara).Magnitude > 200 then continue end
+		if not r or not h then continue end
+		-- lejos y sin verse no se posa, pero sí se anota qué pose lleva y desde cuándo, para no repetirla tarde al volver
+		local duerme = m ~= yo.Character and ((r.Position - camara).Magnitude > 200 or Vista.duerme(m, r, m:GetAttribute("Escala") or 1))
 		local d = cuerpos[m]
 		if not d or not d.testigo or not d.testigo.Parent then
 			local v = d or {}
@@ -761,13 +765,14 @@ RunService:BindToRenderStep("LabPoses", Enum.RenderPriority.Camera.Value - 8, fu
 			d.pose = (e and e.poses and e.poses[nombre]) or POSES[nombre]
 			d.desde, d.ritmo = t, tonumber(ritmo) or 1
 			-- "entra": sale de como venía el cuerpo en vez de brincar al primer cuadro
-			d.entra = d.pose and d.pose.entra
+			d.entra = not duerme and d.pose and d.pose.entra
 			if d.entra then for _, p in d.partes do p.previa = p.ultima or CFrame.identity end end
 			if nombre and nombre ~= "" and not d.pose then warn("LAB: no hay pose " .. nombre .. " en " .. m:GetAttribute("Especie")) end
 		end
 		local s = m:GetAttribute("Escala") or 1
 		local pose, tp = d.pose, if d.desde then (t - d.desde) * d.ritmo else 0
 		if pose and not pose.mantiene and tp > pose[#pose][1] then d.pose, pose = nil, nil end
+		if duerme then d.bola = nil continue end
 		local rueda = m:GetAttribute("Rodando") ~= nil
 		if not rueda then d.bola = nil end
 		for _, p in d.partes do
