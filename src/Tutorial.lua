@@ -1,5 +1,4 @@
--- Instrucciones dentro del juego: una misión a la vez, luces que marcan la salida
--- del nido y una tarjeta de ayuda. Solo corre en el cliente.
+-- Ayuda opcional durante la partida. La introducción de primera visita está en Laminas.
 local RS = game:GetService("ReplicatedStorage")
 local UIS = game:GetService("UserInputService")
 local Config = require(RS.Config)
@@ -78,85 +77,8 @@ local function ayuda(gui, tactil)
 	end)
 end
 
--- luces en el piso, desde la cámara de la reina hasta la superficie
-local function luces(colonia)
-	local carpeta = crear("Folder", { Name = "Guia" }, workspace)
-	local rayo = RaycastParams.new()
-	rayo.FilterType = Enum.RaycastFilterType.Include
-	rayo.FilterDescendantsInstances = { workspace:WaitForChild("Mundo"), workspace.Terrain }
-	local r = Config.RUTA_SALIDA
-	local cria = Config.APARICIONES[2]
-	for _, r in { r, { { cria.i, cria.k, cria.capa }, cria.sale, r[2] } } do for n = 1, #r - 1 do
-		local a, b = r[n], r[n + 1]
-		local pa, pb = Config.punto(colonia, a[1], a[2], a[3]), Config.punto(colonia, b[1], b[2], b[3])
-		local pasos = math.max(1, math.round((pb - pa).Magnitude / 9))
-		for s = 0, pasos - 1 do
-			local p = pa:Lerp(pb, s / pasos) + Vector3.new(0, 4, 0)
-			local t = workspace:Raycast(p, Vector3.new(0, -24, 0), rayo)
-			if t and t.Instance.Name ~= "Floja" then
-				crear("Part", { Name = "Luz", Shape = Enum.PartType.Ball, Size = Vector3.one * 0.9, Position = t.Position + Vector3.new(0, 0.6, 0), Color = Color3.fromRGB(255, 225, 120),
-					Material = Enum.Material.Neon, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }, carpeta)
-			end
-		end
-	end end
-	return carpeta
-end
-
-function Tutorial.iniciar(jugador, gui)
-	local tactil = UIS.PreferredInput == Enum.PreferredInput.Touch
-	ayuda(gui, tactil)
-	local mision = panel({ Name = "Mision", Position = UDim2.new(0, 10, 0, 42), Size = UDim2.new(0.2, 0, 0, 0), BackgroundTransparency = 0.45 }, gui)
-	crear("UISizeConstraint", { MinSize = Vector2.new(140, 0), MaxSize = Vector2.new(210, math.huge) }, mision)
-	local titulo = texto({ Size = UDim2.fromScale(1, 0), AutomaticSize = Enum.AutomaticSize.Y, Font = Enum.Font.GothamBold, TextSize = 10, TextColor3 = Color3.fromRGB(255, 205, 110), LayoutOrder = 1 }, mision)
-	local cuerpo = texto({ Size = UDim2.fromScale(1, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 2, TextSize = if tactil then 13 else 12 }, mision)
-	if tactil then titulo.TextSize = 11 end
-
-	local function raiz()
-		local h = jugador.Character and jugador.Character:FindFirstChildOfClass("Humanoid")
-		return if h and h.Health > 0 then jugador.Character:FindFirstChild("HumanoidRootPart") else nil
-	end
-	local function forma() return jugador:GetAttribute("Forma") or 1 end
-	local function costo() return Config.FORMAS[2].costo end
-	local pasos = {
-		{ t = function()
-				local floja = workspace.Mundo:FindFirstChild("TierraFloja")
-				if floja and floja:FindFirstChild("salida" .. jugador:GetAttribute("Colonia")) then return "La salida está tapada: acércate y muerde la tierra clara" end
-				return "Sal del nido: sigue las luces"
-			end,
-			listo = function() local r = raiz() return r and r.Position.Y > -5 end },
-		{ t = function() return ("Junta ADN: %s de %d\nMuerde bichos o enemigas"):format(Config.adnTexto(jugador:GetAttribute("ADN") or 0), costo()) end,
-			listo = function() return forma() > 1 or (jugador:GetAttribute("ADN") or 0) >= costo() end },
-		{ t = function() return if tactil then "¡Ya puedes crecer! Toca EVOLUCIONAR" else "¡Ya puedes crecer! Presiona T" end,
-			listo = function() return forma() > 1 end },
-		{ t = function()
-				local quien = Config.JUGABLES[1]
-				for _, j in Config.JUGABLES do if j.id == jugador:GetAttribute("Especie") then quien = j end end
-				return (if tactil then "Toca el botón redondo: tu habilidad\n" else "Presiona E: tu habilidad\n") .. quien.hace
-			end,
-			dura = 40,
-			listo = function() return (jugador:GetAttribute("LabEspera1") or 0) > workspace:GetServerTimeNow() end },
-		{ t = function() return "Cuando mueras puedes escoger otra hormiga: hay " .. #Config.JUGABLES .. " y cada una pelea distinto" end,
-			dura = 9, listo = function() return false end },
-		{ t = function() return "Entra al nido enemigo y muerde a su reina" end,
-			dura = 20, -- ya la leíste: no se queda estorbando toda la partida
-			listo = function()
-				local r = raiz()
-				return r and (r.Position - Config.punto(3 - jugador:GetAttribute("Colonia"), Config.REINA.i, Config.REINA.k, Config.REINA.capa)).Magnitude < 45
-			end },
-	}
-	task.spawn(function()
-		local guia = luces(jugador:GetAttribute("Colonia"))
-		for n, p in pasos do
-			titulo.Text = ("MISIÓN %d DE %d"):format(n, #pasos)
-			local desde = os.clock()
-			while not p.listo() and os.clock() - desde < (p.dura or math.huge) do
-				cuerpo.Text = p.t()
-				task.wait(0.2)
-			end
-			if n == 1 then guia:Destroy() end
-		end
-		mision:Destroy()
-	end)
+function Tutorial.iniciar(_jugador, gui)
+	ayuda(gui, UIS.PreferredInput == Enum.PreferredInput.Touch)
 end
 
 return Tutorial

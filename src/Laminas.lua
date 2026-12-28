@@ -199,37 +199,83 @@ local function reina(v, marco)
 end
 
 local LAMINAS = {
-	{ "SAL DEL NIDO", nil, nido },
-	{ "CONSIGUE ADN", nil, adn },
-	{ "CRECE", nil, crece },
-	{ "MATA A SU REINA", "y cuida a la tuya", reina },
+	{ "Sal del nido", "Sube por la rampa y únete al ataque contra la reina rival.", nido },
+	{ "Consigue ADN", "Muerde bichos y hormigas rivales para ganar ADN.", adn },
+	{ "Evoluciona", "Con %s ADN puedes ser Soldado y usar la habilidad de tu especie.", crece },
+	{ "Defiende a tu reina", "Ataca a la reina rival con tu equipo. Si la tuya cae, pierdes.", reina },
 }
+
+local function control(n)
+	local tactil = UIS.PreferredInput == Enum.PreferredInput.Touch
+	local mando = UIS.PreferredInput == Enum.PreferredInput.Gamepad
+	if n == 2 then
+		return if tactil then "Mantén MORDER" elseif mando then "Mantén R2" else "Mantén clic o Q"
+	elseif n == 3 then
+		return if tactil then "Toca EVOLUCIONAR" elseif mando then "Pulsa Y" else "Pulsa T"
+	end
+	return ""
+end
 
 ---------------------------------------------------------------- la pantalla
 function Laminas.mostrar(alCerrar)
 	local gui = crear("ScreenGui", { Name = "Laminas", ResetOnSpawn = false, DisplayOrder = 20, ClipToDeviceSafeArea = false }, Players.LocalPlayer:WaitForChild("PlayerGui"))
-	local bajo = gui.AbsoluteSize.Y < 500
-	local fondo = crear("Frame", { Name = "Fondo", Active = true, BorderSizePixel = 0, Position = UDim2.fromOffset(-200, -200), Size = UDim2.new(1, 400, 1, 400), BackgroundColor3 = Color3.new(1, 1, 1) }, gui) -- tapa también la muesca
+	local fondo = crear("Frame", { Name = "Fondo", Active = true, BorderSizePixel = 0, Position = UDim2.fromOffset(-200, -200), Size = UDim2.new(1, 400, 1, 400), BackgroundColor3 = Color3.new(1, 1, 1) }, gui)
 	crear("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(120, 186, 222), Color3.fromRGB(226, 238, 214)) }, fondo)
-	local marco = crear("Frame", { Name = "Escena", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, gui)
-	local PIE = if bajo then 74 else 120
-	local pie = crear("Frame", { Name = "Pie", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, -200, 1, 200), Size = UDim2.new(1, 400, 0, PIE + 200), BackgroundColor3 = TIERRA, BorderSizePixel = 0, ZIndex = 6 }, gui)
-	local titulo = crear("TextLabel", { Name = "Titulo", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 0), Size = UDim2.new(1, 0, 0, 0), BackgroundTransparency = 1, Font = Enum.Font.GothamBlack, TextColor3 = DORADO, TextSize = if bajo then 28 else 48, ZIndex = 7 }, pie)
-	local nota = crear("TextLabel", { Name = "Nota", BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextColor3 = CREMA, TextSize = if bajo then 15 else 22, ZIndex = 7 }, pie)
-	local function boton(nombre, texto, color, ancla, x, ancho)
-		local b = crear("TextButton", { Name = nombre, Text = texto, AnchorPoint = Vector2.new(ancla, 0.5), Position = UDim2.new(ancla, x, 1, -PIE / 2), Size = UDim2.fromOffset(ancho, if bajo then 50 else 72), BackgroundColor3 = color, BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = if bajo then 18 else 26, TextColor3 = Color3.new(1, 1, 1), ZIndex = 8 }, gui)
-		crear("UICorner", { CornerRadius = UDim.new(0, 6) }, b)
+	local marco = crear("Frame", { Name = "Escena", BackgroundTransparency = 1 }, gui)
+	local pie = crear("Frame", { Name = "Pie", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), BackgroundColor3 = TIERRA, BorderSizePixel = 0, ZIndex = 6 }, gui)
+	crear("Frame", { Position = UDim2.fromOffset(-200, 0), Size = UDim2.new(1, 400, 1, 200), BackgroundColor3 = TIERRA, BorderSizePixel = 0, ZIndex = 6 }, pie)
+	local function rotulo(nombre, color, fuente, maximo)
+		local o = crear("TextLabel", { Name = nombre, AnchorPoint = Vector2.new(0.5, 0), BackgroundTransparency = 1,
+			Font = fuente, TextColor3 = color, TextScaled = true, TextWrapped = true, ZIndex = 7 }, pie)
+		crear("UITextSizeConstraint", { MinTextSize = 10, MaxTextSize = maximo }, o)
+		return o
+	end
+	local titulo = rotulo("Titulo", DORADO, Enum.Font.GothamBlack, 34)
+	local nota = rotulo("Nota", CREMA, Enum.Font.GothamMedium, 20)
+	local function boton(nombre, texto, color, padre)
+		local b = crear("TextButton", { Name = nombre, Text = texto, Size = UDim2.fromOffset(96, 44),
+			BackgroundColor3 = color, BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = 16, TextColor3 = CREMA, ZIndex = 8 }, padre)
+		crear("UICorner", { CornerRadius = UDim.new(0, 8) }, b)
 		return b
 	end
-	local ancho = if bajo then 132 else 220
-	local atras = boton("Atras", "ATRÁS", Color3.fromRGB(92, 74, 58), 0, if bajo then 14 else 30, ancho)
-	local sigue = boton("Sigue", "SIGUE", VERDE, 1, if bajo then -14 else -30, ancho)
+	local atras = boton("Atras", "Atrás", Color3.fromRGB(82, 65, 53), pie)
+	local sigue = boton("Sigue", "Siguiente", VERDE, pie)
+	local saltar = boton("Saltar", "Omitir", TIERRA, gui)
+	sigue.TextScaled = true
+	crear("UITextSizeConstraint", { MinTextSize = 10, MaxTextSize = 16 }, sigue)
+	saltar.AnchorPoint = Vector2.new(1, 0)
+	saltar.Position = UDim2.new(1, -10, 0, 8)
+	saltar.BackgroundTransparency = 0.14
 	local puntos = {}
 	for n in LAMINAS do
-		local d = if bajo then 9 else 14
-		puntos[n] = crear("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, (n - (#LAMINAS + 1) / 2) * d * 2, 1, if bajo then -8 else -14), Size = UDim2.fromOffset(d, d), BorderSizePixel = 0, ZIndex = 8 }, gui)
+		puntos[n] = crear("Frame", { AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(0.5, (n - (#LAMINAS + 1) / 2) * 14, 1, -31),
+			Size = UDim2.fromOffset(8, 8), BorderSizePixel = 0, ZIndex = 8 }, pie)
 		crear("UICorner", { CornerRadius = UDim.new(1, 0) }, puntos[n])
 	end
+	local camaraActiva
+	local function ajustar()
+		local ancho = gui.AbsoluteSize.X
+		local bajo = gui.AbsoluteSize.Y < 500
+		local alto = if bajo then 126 else 168
+		if camaraActiva then
+			local proporcion = ancho / math.max(1, gui.AbsoluteSize.Y - alto)
+			camaraActiva.FieldOfView = math.clamp(2 * math.deg(math.atan(0.48 / math.max(0.1, proporcion))), if bajo then 30 else 40, 92)
+		end
+		local tam = math.clamp((ancho - 90) / 2, 80, 154)
+		marco.Size = UDim2.new(1, 0, 1, -alto)
+		pie.Size = UDim2.new(1, 0, 0, alto)
+		titulo.Position = UDim2.new(0.5, 0, 0, 6)
+		titulo.Size = UDim2.new(1, -24, 0, if bajo then 24 else 40)
+		nota.Position = UDim2.new(0.5, 0, 0, if bajo then 32 else 48)
+		nota.Size = UDim2.fromOffset(math.max(1, math.min(ancho - 28, 660)), alto - (if bajo then 90 else 106))
+		atras.Size, sigue.Size = UDim2.fromOffset(tam, 44), UDim2.fromOffset(tam, 44)
+		local borde = math.max(10, (ancho - 640) / 2)
+		atras.Position = UDim2.new(0, borde, 1, -53)
+		sigue.Position = UDim2.new(1, -borde - tam, 1, -53)
+	end
+	ajustar()
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajustar)
 
 	local va, escena, cuadro, vuelta = 0, nil, nil, 0
 	local lazos = {}
@@ -248,30 +294,34 @@ function Laminas.mostrar(alCerrar)
 		va = n
 		vuelta += 1
 		local mia, l = vuelta, LAMINAS[n]
-		escena = nil
+		escena, camaraActiva = nil, nil
 		if cuadro then cuadro:Destroy() end
-		titulo.Text, nota.Text, nota.Visible = l[1], l[2] or "", l[2] ~= nil
-		titulo.Position = UDim2.new(0.5, 0, 0, if bajo then (if l[2] then 18 else 28) else (if l[2] then 30 else 46))
-		nota.Position, nota.Size = UDim2.new(0, 0, 0, if bajo then 41 else 70), UDim2.new(1, 0, 0, 0)
+		local tecla = control(n)
+		titulo.Text = l[1] .. (if tecla == "" then "" else "  ·  " .. tecla)
+		nota.Text = if n == 3 then l[2]:format(Config.adnTexto(Config.FORMAS[2].costo)) else l[2]
 		atras.Visible = n > 1
-		sigue.Text = if n == #LAMINAS then "¡A JUGAR!" else "SIGUE"
+		saltar.Visible = n < #LAMINAS
+		sigue.Text = if n == #LAMINAS then "Elegir colonia" else "Siguiente"
 		for k, p in puntos do p.BackgroundColor3 = if k == n then DORADO else Color3.fromRGB(110, 92, 76) end
-		cuadro = crear("Frame", { Name = "Lamina" .. n, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, -PIE) }, marco)
+		cuadro = crear("Frame", { Name = "Lamina" .. n, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, marco)
 		local v = crear("ViewportFrame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(-200, 0), Size = UDim2.new(1, 400, 1, 0), Ambient = Color3.fromRGB(165, 160, 150), LightColor = Color3.fromRGB(255, 245, 225), LightDirection = v3(-0.6, -1.4, -0.8) }, cuadro)
 		task.spawn(function()
 			local ok, e = pcall(l[3], v, cuadro)
 			if mia ~= vuelta or not v.Parent then return end -- ya pasó a otra
 			if not ok then warn("Laminas: " .. tostring(e)) return end -- queda la frase, sin dibujo
-			v.CurrentCamera = crear("Camera", { FieldOfView = if bajo then 30 else 40, CFrame = CFrame.lookAt(e.camara[1], e.camara[2]) }, v)
+			v.CurrentCamera = crear("Camera", { FieldOfView = if gui.AbsoluteSize.Y < 500 then 30 else 40, CFrame = CFrame.lookAt(e.camara[1], e.camara[2]) }, v)
+			camaraActiva = v.CurrentCamera
+			ajustar()
 			e.t = 0
 			escena = e
 		end)
 	end
+	saltar.Activated:Connect(cerrar)
 	atras.Activated:Connect(function() poner(va - 1) end)
 	sigue.Activated:Connect(function() poner(va + 1) end)
 	table.insert(lazos, UIS.InputBegan:Connect(function(i, procesado)
 		if procesado then return end
-		if i.KeyCode == Enum.KeyCode.Right or i.KeyCode == Enum.KeyCode.ButtonA then poner(va + 1)
+		if i.KeyCode == Enum.KeyCode.Right or i.KeyCode == Enum.KeyCode.Return or i.KeyCode == Enum.KeyCode.ButtonA then poner(va + 1)
 		elseif i.KeyCode == Enum.KeyCode.Left or i.KeyCode == Enum.KeyCode.ButtonB then poner(va - 1) end
 	end))
 	local falta = 0
