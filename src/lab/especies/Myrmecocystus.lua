@@ -38,7 +38,7 @@ local function ajustar(u, nivel)
 		end
 	end
 	local ancho, largo, subida = volumen(u.forma, nivel)
-	local s = u.modelo:GetAttribute("Escala") or 1
+	local s = u.modelo:GetAttribute("Talla") or 1
 	local function mover(obj, props)
 		if inicio then
 			for k, v in props do obj[k] = v end

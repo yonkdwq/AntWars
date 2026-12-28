@@ -29,6 +29,8 @@ locales, **sin** `require`, servicios ni `script`. Regresa una tabla:
 - `nombre`, `cientifico`, `rol` (Tanque, Cazadora, Asesina, Apoyo, Tiradora, Invocadora, Control), `lema` (una frase corta con gancho), `real` (2 o 3 frases con lo que hace de verdad la especie: solo hechos ciertos).
 - `stats`: multiplicadores contra la hormiga normal: `vida, dano, velocidad, espera, alcance, escala`. Entre 0.6 y 1.5. Quien tiene mucho de algo tiene poco de otra cosa.
 - `salto` (opcional): multiplica qué tan alto brinca. `lejos` (opcional): studs a los que pelea la bot si ataca de lejos.
+- **Tamaño que se ve (28 dic, yona):** `Config.TALLAS` pone a cada una de las 15 en chica (0.85), mediana (1) o grande (1.15) contra las de su casta; `Vestidor` la mide y la ajusta sola, aunque cambie su lista de piezas. Es solo lo que se ve: el atributo `Escala` (alcance, paso, números) no cambia y el `Casco` (zona de golpe) se queda del tamaño de una mediana. Lo pegado al cuerpo usa el atributo `Talla`. Las crías salen a su escala, sin ajuste.
+- Las patas se dibujan `Config.PATAS` (1.4) veces más gruesas de lo que dice la lista.
 - `crece = { Cabeza = { a, b, c, d } }`: tamaño de esa parte en Obrera, Soldado, Major y Supermajor. Úsalo para que las grandes sean cabezonas, como en la vida real.
 - `articulaciones = { Cabeza = {x,y,z}, Gaster, Cola, MandibulaD, AntenaD }`: punto donde gira cada parte. Las patas y las antenas usan el primer punto de su primera línea si no lo pones. La izquierda se refleja sola.
 - `padres = { MiGrupo = "Cabeza" }`: de qué cuelga un grupo extra (si no, del Torax). `ocultos = { "MiGrupo" }`: empieza invisible; se enseña con `A.mostrar`.

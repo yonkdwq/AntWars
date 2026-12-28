@@ -145,6 +145,10 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 - Música de alarma cuando atacan a la reina. No le gustaron los audios de Roblox que oyó, ni el latido; quiere que se sienta alarma y que la reina suene a insecto.
 - Archivar la experiencia sobrante de pruebas.
 
+## Patas, tamaños y aguijones (28 dic, noche)
+
+- Patas 1.4 veces más gruesas y tres grupos de tamaño (`Config.TALLAS`). Solo es lo que se ve; la zona de golpe es la de una mediana. Aguijón curvo de vuelta en Solenopsis y Bala. Detalle en `src/lab/RETRO.md`.
+
 ## A vigilar cuando juegue
 
 - Formica floja en equipo y fuerte en campo abierto; Tortuga muy fuerte de frente.

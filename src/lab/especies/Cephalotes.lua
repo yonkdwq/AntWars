@@ -285,7 +285,7 @@ return {
 		toc = function(C, p)
 			local r = C.raiz(p.modelo)
 			if not r then return end
-			local s = p.modelo:GetAttribute("Escala") or 1
+			local s = p.modelo:GetAttribute("Talla") or 1
 			local d = (p.desde - r.Position) * Vector3.new(1, 0, 1)
 			d = if d.Magnitude > 0.1 then d.Unit else r.CFrame.LookVector
 			local pos = r.Position + d * 2.9 * s
@@ -303,7 +303,7 @@ return {
 		rota = function(C, p)
 			local r = C.raiz(p.modelo)
 			if not r then return end
-			local s = p.modelo:GetAttribute("Escala") or 1
+			local s = p.modelo:GetAttribute("Talla") or 1
 			local pos = r.Position + r.CFrame.LookVector * 2.9 * s
 			C.sonido("romper", pos, 0.7)
 			C.sonido("muerte", pos, 0.6)

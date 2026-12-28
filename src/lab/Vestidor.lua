@@ -2,6 +2,7 @@
 -- Arma el cuerpo de una especie a partir de su lista de piezas. El formato está en src/lab/LEEME.md
 local Cuerpos = require(script.Parent.Cuerpos)
 local P = Cuerpos.partes
+local Config = require(game:GetService("ReplicatedStorage").Config)
 local Vestidor = {}
 
 local PADRES = { Cabeza = "Torax", Gaster = "Torax", Cola = "Gaster" }
@@ -26,7 +27,9 @@ local function despiezar(e, forma)
 		if clase == "linea" then
 			local a, b, g = Vector3.new(r[3], r[4], r[5]), Vector3.new(r[6], r[7], r[8]), r[9]
 			color = r[10]
-			tam = Vector3.new(g, g, (b - a).Magnitude + g * 0.5)
+			local largo = (b - a).Magnitude + g * 0.5
+			if r[1]:match("^Pata") or r[1]:match("^Tibia") then g *= Config.PATAS end -- más gruesas, igual de largas
+			tam = Vector3.new(g, g, largo)
 			local arriba = if math.abs((b - a).Unit.Y) > 0.99 then Vector3.zAxis else Vector3.yAxis
 			cf = CFrame.lookAt((a + b) / 2, b, arriba)
 		else
@@ -67,7 +70,68 @@ local function unir(nombre, a, b, donde)
 	return m
 end
 
-function Vestidor.vestir(modelo, e, forma, s, color)
+-- cuánto crece y a dónde se mueve cada grupo, contando lo que crece su padre. Regresa transformar(grupo) y dónde se articula cada uno
+local function crecer(e, forma, lista)
+	local puntos, factor, pasos = {}, {}, {}
+	for _, d in lista do
+		local g = d[1]
+		if puntos[g] == nil then
+			puntos[g] = articulacion(e, g, lista)
+			local c = e.crece and (e.crece[g] or e.crece[familia(g)])
+			factor[g] = if c then c[forma] or 1 else 1
+		end
+	end
+	local function transformar(g)
+		if pasos[g] then return pasos[g] end
+		local padre = padreDe(e, g)
+		if padre and not puntos[padre] then padre = "Torax" end
+		local arriba = if padre and padre ~= g then transformar(padre) else { k = 1, f = function(p) return p end }
+		local j, k = puntos[g], factor[g]
+		pasos[g] = { k = arriba.k * k, padre = padre, f = function(p) return arriba.f(j + (p - j) * k) end }
+		return pasos[g]
+	end
+	return transformar, puntos
+end
+
+-- Qué tan grande se ve, a escala 1: promedio del cuerpo (tórax, cabeza y abdomen) y de lo que abarcan las patas, sin lo que carga ni las antenas
+local CUERPO = { Torax = true, Cabeza = true, Gaster = true, Cola = true, Reserva = true }
+function Vestidor.medir(e, forma)
+	local lista = despiezar(e, forma)
+	local transformar = crecer(e, forma, lista)
+	local function caja(vale)
+		local a, b = Vector3.one * math.huge, Vector3.one * -math.huge
+		for _, d in lista do
+			if vale(d[1]) then
+				local t = transformar(d[1])
+				local p, r, m = t.f(d[4].Position), d[4].Rotation, d[3] * t.k / 2
+				local mitad = (r.RightVector * m.X):Abs() + (r.UpVector * m.Y):Abs() + (r.LookVector * m.Z):Abs()
+				a, b = a:Min(p - mitad), b:Max(p + mitad)
+			end
+		end
+		return b - a
+	end
+	local c = caja(function(g) return CUERPO[g] end)
+	local p = caja(function(g) return g:match("^Pata") or g:match("^Tibia") end)
+	return math.sqrt((c.X * c.Y * c.Z) ^ (1 / 3) * math.sqrt(p.X * p.Z))
+end
+
+-- Por cuánto se dibuja más grande o más chica que su Escala para caer en su grupo de tamaño, y cuál es ese grupo (Config.TALLAS)
+local juegan, tallas = {}, {}
+for _, x in Config.JUGABLES do juegan[x.id] = true end
+local function talla(e, forma)
+	if not juegan[e.id] then return 1, 1 end
+	local grupo = Config.TALLAS[e.id] or 1
+	if type(grupo) == "table" then grupo = grupo[forma] end
+	local clave = e.id .. forma
+	if not tallas[clave] then
+		local suya = e.formas and e.formas[forma] and e.formas[forma].escala or Config.FORMAS[forma].escala * (e.stats and e.stats.escala or 1)
+		tallas[clave] = Config.TALLA_MEDIANA[forma] * grupo / (Vestidor.medir(e, forma) * suya)
+	end
+	return tallas[clave], grupo
+end
+
+-- s: su Escala (zona de golpe, paso, altura). natural: se dibuja tal cual a esa escala, sin acomodarla en su grupo de tamaño (las crías)
+function Vestidor.vestir(modelo, e, forma, s, color, natural)
 	if e.cuerpo == "molde" then
 		Cuerpos.vestir(modelo, "hormiga", forma, s, color)
 		return
@@ -79,30 +143,15 @@ function Vestidor.vestir(modelo, e, forma, s, color)
 	local raiz = modelo.HumanoidRootPart
 	local origen = raiz.CFrame * CFrame.new(0, -1.5 * s, 0)
 	local lista = despiezar(e, forma)
-	local puntos, factor, pasos = {}, {}, {}
-	for _, d in lista do
-		local g = d[1]
-		if puntos[g] == nil then
-			puntos[g] = articulacion(e, g, lista)
-			local c = e.crece and (e.crece[g] or e.crece[familia(g)])
-			factor[g] = if c then c[forma] or 1 else 1
-		end
-	end
-	-- cuánto crece y a dónde se mueve cada grupo, contando lo que crece su padre
-	local function transformar(g)
-		if pasos[g] then return pasos[g] end
-		local padre = padreDe(e, g)
-		if padre and not puntos[padre] then padre = "Torax" end
-		local arriba = if padre and padre ~= g then transformar(padre) else { k = 1, f = function(p) return p end }
-		local j, k = puntos[g], factor[g]
-		pasos[g] = { k = arriba.k * k, padre = padre, f = function(p) return arriba.f(j + (p - j) * k) end }
-		return pasos[g]
-	end
+	local transformar, puntos = crecer(e, forma, lista)
+	local k, grupo = 1, 1
+	if not natural then k, grupo = talla(e, forma) end
+	local ve = s * k -- la escala a la que se dibuja: las patas siguen en el piso, porque todo crece desde ahí
 	local grupos, orden = {}, {}
 	for _, d in lista do
 		local t = transformar(d[1])
 		local o = d[6]
-		local p = P.pieza(modelo, "Lab", d[3] * t.k * s, origen * (CFrame.new(t.f(d[4].Position) * s) * d[4].Rotation), Color3.fromHex(string.format("%06X", d[5])))
+		local p = P.pieza(modelo, "Lab", d[3] * t.k * ve, origen * (CFrame.new(t.f(d[4].Position) * ve) * d[4].Rotation), Color3.fromHex(string.format("%06X", d[5])))
 		if d[2] == "bola" then p.Shape = Enum.PartType.Ball elseif d[2] == "cil" then p.Shape = Enum.PartType.Cylinder end
 		if o.neon then p.Material = Enum.Material.Neon elseif o.vidrio then p.Material = Enum.Material.Glass end
 		if o.alfa then p.Transparency = o.alfa end
@@ -116,7 +165,11 @@ function Vestidor.vestir(modelo, e, forma, s, color)
 	end
 	local macizo = {}
 	for _, n in { "Torax", "Gaster", "Cabeza" } do
-		for _, p in grupos[n] or {} do table.insert(macizo, p) end
+		for _, p in grupos[n] or {} do
+			-- la zona de golpe es la de una mediana, aunque ella se vea chica o grande
+			local q = origen:ToObjectSpace(p.CFrame)
+			table.insert(macizo, { Size = p.Size / grupo, CFrame = origen * (q.Rotation + q.Position / grupo) })
+		end
 	end
 	P.ponerCasco(modelo, raiz, macizo, s)
 	local torax = grupos.Torax[1]
@@ -127,10 +180,10 @@ function Vestidor.vestir(modelo, e, forma, s, color)
 	unir("Lab_Cuerpo", nucleo, torax, nucleo.CFrame) -- y esta, las poses del laboratorio
 	for _, g in orden do
 		local piezas = grupos[g]
-		local t = pasos[g]
+		local t = transformar(g)
 		if g ~= "Torax" then
 			local nombre = if g:match("^Pata") then "Pata" elseif g:match("^Mandibula") then g else "Lab_" .. g
-			local donde = raiz.CFrame.Rotation + (origen * (t.f(puntos[g]) * s))
+			local donde = raiz.CFrame.Rotation + (origen * (t.f(puntos[g]) * ve))
 			local m = unir(nombre, grupos[t.padre][1], piezas[1], donde)
 			if nombre == "Pata" then
 				m:SetAttribute("Lado", if g:match("^PataD") then 1 else -1)
@@ -142,6 +195,7 @@ function Vestidor.vestir(modelo, e, forma, s, color)
 	-- lo que empieza escondido (hojas, escudos, bultos): se enseña con A.mostrar
 	for _, g in e.ocultos or {} do Vestidor.mostrar(modelo, g, false) end
 	modelo:SetAttribute("Escala", s)
+	modelo:SetAttribute("Talla", ve) -- lo que va pegado al cuerpo (poses, bola, rayas) usa esta
 	modelo:SetAttribute("Forma", forma)
 end
 

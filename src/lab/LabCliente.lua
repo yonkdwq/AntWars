@@ -769,7 +769,7 @@ RunService:BindToRenderStep("LabPoses", Enum.RenderPriority.Camera.Value - 8, fu
 			if d.entra then for _, p in d.partes do p.previa = p.ultima or CFrame.identity end end
 			if nombre and nombre ~= "" and not d.pose then warn("LAB: no hay pose " .. nombre .. " en " .. m:GetAttribute("Especie")) end
 		end
-		local s = m:GetAttribute("Escala") or 1
+		local s = m:GetAttribute("Talla") or m:GetAttribute("Escala") or 1
 		local pose, tp = d.pose, if d.desde then (t - d.desde) * d.ritmo else 0
 		if pose and not pose.mantiene and tp > pose[#pose][1] then d.pose, pose = nil, nil end
 		if duerme then d.bola = nil continue end

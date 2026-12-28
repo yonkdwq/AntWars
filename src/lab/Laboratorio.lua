@@ -777,7 +777,7 @@ local function vestir(u, forma)
 	u.f = ficha(u.especie, forma)
 	if u.tam then u.f.escala = u.tam end
 	if u.reina then Cuerpos.vestir(u.modelo, "reina", forma, u.f.escala, Config.COLONIAS[u.colonia].color)
-	else Vestidor.vestir(u.modelo, u.especie, forma, u.f.escala, Config.COLONIAS[u.colonia].color) end
+	else Vestidor.vestir(u.modelo, u.especie, forma, u.f.escala, Config.COLONIAS[u.colonia].color, u.tam ~= nil) end
 	u.modelo:SetAttribute("Especie", u.especie.id)
 	u.modelo:SetAttribute("Rodando", nil)
 	u.modelo:SetAttribute("BocaLlena", nil)

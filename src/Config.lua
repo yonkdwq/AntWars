@@ -243,6 +243,15 @@ Config.JUGABLES = {
 	{ id = "Lasius", corto = "Pastora", hace = "Se escurre sin que la vean. Su pulgón da gotas que curan: cuídalo, se lo pueden matar." },
 	{ id = "Carebara", corto = "Cargadora", hace = "Trae hermanitas en el lomo y las avienta a pelear. Desde Major, también aplana todo." },
 }
+-- qué tan grande se dibuja cada una contra las de su misma casta. Solo es lo que se ve: ni la zona de golpe, ni el paso, ni los números cambian.
+-- Las que no están aquí son medianas (1). Una lista es por forma: la Pheidole obrera es mediana y de Soldado en adelante es grande
+Config.TALLAS = {
+	Solenopsis = 0.85, Lasius = 0.85,
+	Camponotus = 1.15, Paraponera = 1.15, Atta = 1.15, Cephalotes = 1.15, Carebara = 1.15,
+	Pheidole = { 1, 1.15, 1.15, 1.15 },
+}
+Config.TALLA_MEDIANA = { 3.45, 5.5, 7, 9.4 } -- lo que mide una mediana de cada forma, en studs (así se mide: Vestidor.medir)
+Config.PATAS = 1.4 -- las patas de las 15 y las del laboratorio, más gruesas que en su lista de piezas
 Config.IGUALES = 3 -- cuántas de la misma especie caben por colonia. Las bots se quitan para dejarle lugar a una persona
 -- sacrificio de la Cephalotes: se queda tapando el túnel de la araña de su nido
 Config.SACRIFICIO = { tarda = 2.5, vida = 170, regreso = 0.5, cerca = 26 }
