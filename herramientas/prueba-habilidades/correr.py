@@ -1,15 +1,16 @@
 # Junta el laboratorio con un Roblox de mentiras y una prueba, y la corre con Luau. Uso:
 #   LUAU=ruta/a/luau python herramientas/prueba-habilidades/correr.py especies   (o quijada, punteria, hojas, sacrificio, ronda, progreso)
 #   ... correr.py eventos RioSeco   (o Sabana, Desierto, Picnic): el evento de ese mapa, con el Servidor.lua de verdad
+#   ... correr.py bots Desierto 1 7   (mapa, personas en la colonia 1 y semilla): una partida completa de bots, y al final sus números
 import glob,os,subprocess,sys,tempfile
 AQUI=os.path.dirname(os.path.abspath(__file__))
-R=os.path.join(AQUI,'..','..','src','')
+R=os.path.join(os.environ.get('SRC') or os.path.join(AQUI,'..','..','src'),'')
 out=[open(os.path.join(AQUI,'stubs.lua'),encoding='utf8').read()]
 def mod(path,parent,name):
     src=open(path,encoding='utf8').read()
     out.append(f'do local m = nuevo("ModuleScript", "{name}") m.Parent = {parent} fuentes[m] = function(script)\n{src}\nend end')
 out.append('local RSx, SSx = game:GetService("ReplicatedStorage"), game:GetService("ServerScriptService") local ESP = nuevo("Folder", "Especies") ESP.Parent = RSx')
-if sys.argv[1]=='eventos':
+if sys.argv[1] in ('eventos','bots'):
     out.append(f'local MAPA = "{sys.argv[2]}" local MAPASx = nuevo("Folder", "Mapas") MAPASx.Parent = RSx')
     mod(R+'mapas/'+sys.argv[2]+'.lua','MAPASx',sys.argv[2])
     out.append('do local m = nuevo("ModuleScript", "Config") m.Parent = RSx fuentes[m] = function(script)\n'+open(R+'Config.lua',encoding='utf8').read().replace('Config.MAPA = "clasico"',f'Config.MAPA = "{sys.argv[2]}"')+'\nend end')
@@ -26,10 +27,11 @@ mod(R+'Progreso.lua','SSx','Progreso')
 mod(R+'EventosMapa.lua','SSx','EventosMapa')
 for p in sorted(glob.glob(R+'lab/especies/*.lua')): mod(p,'ESP',os.path.basename(p)[:-4])
 out.append('local function CARGAR_CLIENTE()\n'+open(R+'lab/LabCliente.lua',encoding='utf8').read()+'\nend')
-if sys.argv[1] in ('ronda','eventos'): out.append('local function CARGAR_SERVIDOR(script)\n'+open(R+'Servidor.lua',encoding='utf8').read()+'\nend') # la partida completa, no el laboratorio
+if sys.argv[1] in ('ronda','eventos','bots'): out.append('local function CARGAR_SERVIDOR(script)\n'+open(R+'Servidor.lua',encoding='utf8').read()+'\nend') # la partida completa, no el laboratorio
 elif sys.argv[1]=='progreso': pass # solo Progreso.lua, con un guardado de mentiras
 else: out.append(open(os.path.join(AQUI,'mundo.lua'),encoding='utf8').read())
 out.append(open(os.path.join(AQUI,sys.argv[1]+'.lua'),encoding='utf8').read())
+if sys.argv[1]=='bots': out.insert(0,'local PERSONAS, SEMILLA = %s, %s' % (sys.argv[3],sys.argv[4]))
 todo=os.path.join(tempfile.mkdtemp(),'todo.lua')
 open(todo,'w',encoding='utf8').write('\n'.join(out))
-sys.exit(subprocess.run([os.environ.get('LUAU','luau'),todo]).returncode)
+sys.exit(subprocess.run([os.environ.get('LUAU','luau'),'-O2','--codegen',todo]).returncode)

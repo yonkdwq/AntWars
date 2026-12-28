@@ -28,8 +28,11 @@ Config.BOT = {
 	vista = 40, ayuda = 58, -- studs a los que nota a una enemiga, y a una que ya está peleando
 	herida = 0.35, sana = 0.85, -- con menos de esta vida se regresa a curarse; con esta otra vuelve a salir
 	asalto = 0.6, -- cuántas van directo por la reina: no se quedan a pelear en medio
-	defensoras = 4, -- cuántas regresan si muerden a su reina
+	guardias = 1, -- cuántas se quedan siempre con su reina, de Soldado para arriba (ninguna si la colonia solo tiene un bot). Con 2, una persona sola casi nunca gana
+	alarma = 62, -- studs: con una enemiga así de cerca de su reina, las demás regresan a defenderla sin esperar a que la muerda
+	defensoras = 5, -- cuántas la defienden a la vez, cuando mucho: dos más que las que atacan
 	grupo = 3, espera = 9, -- compañeras que espera antes de entrar al nido enemigo, y segundos máximos. Mientras, ronda por ahí
+	escuadra = 3, junta = 10, -- al salir de su nido se juntan tantas (o pasan tantos segundos) y se van juntas por el mismo camino
 	esquiva = 0.3, -- de cada 10 habilidades que ve venir, cuántas trata de esquivar (0.3 = tres)
 	vida = 0.85, dano = 0.8, lenta = 4, -- contra una jugadora de su forma: parte de la vida y del daño, y studs por segundo de menos
 	reina = 0.25, apoyo = 0.6, -- parte de su daño que le hacen a la reina: solas, y con una persona de su colonia cerca

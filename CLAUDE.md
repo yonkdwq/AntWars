@@ -41,6 +41,7 @@ Necesitan Python y [Luau](https://github.com/luau-lang/luau/releases) (`luau` y 
 
 - Compilar: `luau-compile --null src/Archivo.lua`
 - Habilidades: `python herramientas/prueba-habilidades/correr.py especies` (también `quijada`, `punteria`, `sacrificio`, `progreso` (guardado) y `ronda`, la partida siguiente con dos personas). Debe decir `mal 0`.
+- Bots: `python herramientas/prueba-habilidades/medir_bots.py Desierto 12 0 1 2` juega 12 partidas con 0, 1 y 2 personas y dice quién gana y en cuánto (`SRC=otra/carpeta` compara otra versión).
 - Mapas: ver `herramientas/prueba-mapa/correr.py`.
 
 ## Hablar con Chat (Codex)

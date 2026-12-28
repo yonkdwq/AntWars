@@ -446,7 +446,7 @@ return {
 		{ nombre = "Huerto de hongo", texto = "Gasta 2 hojas de su espalda y siembra un hongo 14 s. Da bolitas de comida: adentro, cada aliada herida come una y se cura 11 / 14. Las enemigas se atoran y las aplastan. Si te quedas adentro, salen más. Si traes la sombrilla alzada, la sueltas.",
 			gasta = CUESTA.jardin, espera = 1, carga = 0.7, pose = "sacudir", rango = 22, -- lo que la frena son las hojas
 			puede = function(_, u) return u.mem.hojas >= CUESTA.jardin end,
-			cuando = aliadaHerida,
+			cuando = aliadaHerida, apoyo = aliadaHerida,
 			aviso = function(A, u, n)
 				A.sonido("poner", u, 1.6)
 				A.fx("aviso", { pos = A.frente(u, 3 * A.escala(u)), radio = ({ 0, 9, 11 })[n], dura = 0.7, color = Color3.fromRGB(150, 205, 110) })

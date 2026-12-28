@@ -193,6 +193,10 @@ return {
 				u.mem.para = heridaCerca(A, u)
 				return u.mem.miel >= 1 and (u.mem.para ~= nil or u.mem.miel >= GUARDA[u.forma])
 			end,
+			apoyo = function(A, u)
+				u.mem.para = heridaCerca(A, u)
+				return u.mem.para ~= nil
+			end,
 			aviso = function(A, u) A.apuntar(u, 0.4, 720) end,
 			usar = function(A, u, n)
 				local m = u.mem

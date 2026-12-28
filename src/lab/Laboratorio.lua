@@ -904,6 +904,11 @@ function Lab.usar(u, n)
 		local ok, r = xpcall(function()
 			if h.aviso then h.aviso(A, u, u.forma - 1) end
 			if carga > 0 and not A.esperar(u, carga) then return h.cortada end
+			-- la bot vuelve a apuntar al soltarla, a donde va su blanco y no a donde estaba. No atina siempre: quien cambia de rumbo se salva
+			if u.tipo == "bot" and carga > 0 and h.rango and h.rango > 12 and u.blanco and A.viva(u.blanco) and not (u.fijo and ahora() < u.fijo.hasta) then
+				local r = u.blanco.raiz
+				A.mirar(u, r.Position + r.AssemblyLinearVelocity * PLANO * math.clamp((r.Position - u.raiz.Position).Magnitude / 110, 0, 0.45) * rng:NextNumber(0.4, 1.2))
+			end
 			return h.usar(A, u, u.forma - 1)
 		end, debug.traceback)
 		if not ok then warn(("LAB %s habilidad %d: %s"):format(u.especie.id, n, tostring(r))) end
@@ -947,8 +952,22 @@ end
 local function intentar(u, libre)
 	for n, h in u.especie.habilidades or {} do
 		local cerca = h.rango or u.f.alcance
+		if u.huye and h.mueve and not h.escape then continue end -- va de regreso a curarse: no se avienta otra vez a la pelea
 		if not h.soloPartida and u.forma >= (h.desde or n + 1) and libre < cerca and ahora() > (u.pausaHab or 0) and (not h.cuando or h.cuando(A, u)) and Lab.usar(u, n) then
-			u.pausaHab = ahora() + rng:NextNumber(1.2, 2.5)
+			u.pausaHab = ahora() + rng:NextNumber(0.8, 1.6)
+			return true
+		end
+	end
+	return false
+end
+-- las que curan también lo hacen sin tener a una rival enfrente. "apoyo": función de la habilidad que dice si alguien lo necesita
+function Lab.apoyar(u)
+	if ahora() < (u.pausaHab or 0) then return false end
+	for n, h in u.especie.habilidades or {} do
+		if not h.apoyo or u.forma < (h.desde or n + 1) then continue end
+		local ok, si = pcall(h.apoyo, A, u)
+		if ok and si and (not h.puede or h.puede(A, u)) and Lab.usar(u, n) then
+			u.pausaHab = ahora() + rng:NextNumber(0.8, 1.6)
 			return true
 		end
 	end

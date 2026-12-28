@@ -318,7 +318,7 @@ return {
 	},
 	habilidades = {
 		{ nombre = "Escurrirse", texto = "Las rivales dejan de verte y corres más rápido 1.3 s: alcanzas a moverte 46 / 50 / 54 pasos. Donde estabas queda una bomba de humo y hojas. Tú y tus aliadas te ven transparente. Si muerdes o usas el pulgón te descubres.",
-			espera = 10, mueve = true, rango = 30,
+			espera = 10, mueve = true, escape = true, rango = 30,
 			cuando = function(A, u) -- la bot se acerca sin que la vean, o se escapa si va perdiendo
 				local d = if u.blanco then (A.pos(u.blanco) - A.pos(u)).Magnitude else 0
 				return u.blanco ~= nil and (d > 16 or u.hum.Health < u.hum.MaxHealth * 0.4)

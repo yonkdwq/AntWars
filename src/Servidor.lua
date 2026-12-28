@@ -694,6 +694,12 @@ local function botsQueTocan(c)
 	return math.max(0, n)
 end
 
+-- cuántas de esos bots se quedan cuidando a la reina
+local function guardiasDe(c)
+	local n = botsQueTocan(c)
+	return if n >= 5 then Config.BOT.guardias elseif n >= 2 then math.min(1, Config.BOT.guardias) else 0
+end
+
 local function crearBot(c, r)
 	if r ~= ronda then return end
 	if cupos[c] > botsQueTocan(c) then cupos[c] -= 1 return end -- una persona ya tomó su lugar
@@ -701,6 +707,11 @@ local function crearBot(c, r)
 	local avance = 1 - math.clamp((RS:GetAttribute("Tiempo") or Config.DURACION_PARTIDA) / Config.DURACION_PARTIDA, 0, 1)
 	local suerte = rng:NextNumber()
 	local forma = if suerte < 0.05 + avance * 0.3 then 3 elseif suerte < 0.4 + avance * 0.35 then 2 else 1
+	-- si falta quien cuide a la reina, esta se queda con ella
+	local cuidan = 0
+	for _, u in unidades do if u.tipo == "bot" and u.colonia == c and u.guardia and not u.muerta then cuidan += 1 end end
+	local guardia = cuidan < guardiasDe(c)
+	if guardia then forma = math.max(forma, 2) end
 	local a = Config.APARICIONES[dondeNacer(c)]
 	-- la especie que menos se ha visto en su colonia, contando personas y bots
 	local especie, menos = nil, math.huge
@@ -720,11 +731,13 @@ local function crearBot(c, r)
 	u.hum.Health = u.hum.MaxHealth
 	u.dano = u.f.dano * Config.BOT.dano
 	u.lado = if rng:NextNumber() < 0.5 then -1 else 1 -- por dónde rodea
-	u.asalto = rng:NextNumber() < Config.BOT.asalto
+	u.guardia = guardia
+	u.asalto = not guardia and rng:NextNumber() < Config.BOT.asalto
 	u.ruta, u.hondo = elegirRuta(c)
 	u.regresa = u.ruta[1] -- al volver a curarse entra a la sala de la reina, aunque haya nacido en la cría
 	u.ruta[1] = Config.punto(c, a.sale[1], a.sale[2], 0)
 	u.punto = 1
+	u.sale = guardia and u.ruta[1] or nil
 	u.progreso = os.clock()
 	u.hum.Died:Connect(function()
 		if u.retirado then return end
@@ -859,12 +872,19 @@ local function elegirBlanco(u)
 		local m = d.Magnitude - radio(otra)
 		local peleando = ahora < (otra.vistaHasta or 0)
 		-- las de asalto pasan corriendo entre la pelea: solo muerden a la que tengan pegada, hasta que ven a la reina
-		if u.asalto and otra.tipo ~= "reina" and u.punto > 3 and m > 4 then continue end
+		-- las que van a defender a su reina tampoco se entretienen en el camino
+		local defiende = ahora < (u.defiendeHasta or 0)
+		if m > 4 and otra.tipo ~= "reina" then
+			if defiende then
+				if plano(u.raiz.Position - reinas[u.colonia].raiz.Position).Magnitude > B.alarma then continue end
+			elseif u.asalto and u.punto > 3 then continue end
+		end
 		if math.abs(d.Y) > 14 or m > (if peleando then B.ayuda else B.vista) * ve or (otra.escondida and m > 9) then continue end
 		local p = m - 8 * (1 - otra.hum.Health / otra.hum.MaxHealth)
 		if otra.tipo == "reina" then p += if u.asalto then -12 else 12 end
 		if otra.cria then p += 8 end
 		if otra == u.blanco then p -= 4 end
+		if ahora - (reinas[u.colonia].golpes[otra] or -9) < 4 then p -= 12 end -- la que muerde a su reina va primero
 		if ahora - (u.golpes[otra] or -9) < 3 then p -= 5 end
 		if otra.ultimo and otra.ultimo.colonia == u.colonia and ahora - (otra.golpes[otra.ultimo] or -9) < 2 then p -= 3 end
 		if (not mejorP or p < mejorP) and not Eventos.cruza(desde, desde + d) and despejado(desde, d) then mejor, mejorD, mejorP = otra, m, p end
@@ -872,18 +892,34 @@ local function elegirBlanco(u)
 	return mejor, mejorD
 end
 
--- true si muerden a su reina y es de las que están más cerca para ir a defenderla
-local function tocaDefender(u, reina)
-	local quien = reina.ultimo
-	if os.clock() < (u.defiendeHasta or 0) then return true end -- ya iba en camino: llega y revisa antes de volver a salir
-	if not quien or os.clock() - (reina.golpes[quien] or -99) > 8 then return false end
-	local mia, antes = (u.raiz.Position - reina.raiz.Position).Magnitude, 0
-	for _, otra in unidades do
-		if otra ~= u and otra.tipo == "bot" and not otra.asalto and otra.colonia == u.colonia and otra.raiz.Parent and (otra.raiz.Position - reina.raiz.Position).Magnitude < mia then antes += 1 end
+-- alarma de cada colonia, dos veces por segundo: si hay enemigas junto a su reina, o alguien la muerde, llama a las que
+-- estén más cerca. Van también las de asalto; las que ya entraron al nido enemigo siguen en lo suyo
+local proximaAlarma = 0
+local function alarmar()
+	local B, ahora = Config.BOT, os.clock()
+	if ahora < proximaAlarma then return end
+	proximaAlarma = ahora + 0.5
+	for c, reina in reinas do
+		if reina.muerta or not reina.raiz.Parent then continue end
+		local atacan, donde = 0, reina.raiz.Position
+		for _, otra in unidades do
+			if not otra.forma or otra.cria or otra.colonia == c or otra.lab ~= "partida" or otra.muerta or otra.hum.Health <= 0 or not otra.raiz.Parent then continue end
+			local d = otra.raiz.Position - donde
+			if ahora - (reina.golpes[otra] or -9) < 4 or (not otra.escondida and d.Magnitude < B.alarma and math.abs(d.Y) < 22) then atacan += 1 end
+		end
+		if atacan == 0 then continue end
+		local cerca = {}
+		for _, u in unidades do
+			if u.tipo ~= "bot" or u.colonia ~= c or u.muerta or not u.raiz.Parent or u.punto >= #u.ruta - 2 then continue end
+			local d = (u.raiz.Position - donde).Magnitude
+			if u.guardia then d = 0 elseif ahora < (u.defiendeHasta or 0) then d -= 25 end -- la que ya iba no se regresa a medio camino
+			table.insert(cerca, { u = u, d = d })
+		end
+		table.sort(cerca, function(a, b) return a.d < b.d end)
+		for n = 1, math.min(#cerca, B.defensoras, atacan + 2) do cerca[n].u.defiendeHasta = ahora + 5 end
 	end
-	if antes < Config.BOT.defensoras then u.defiendeHasta = os.clock() + 12 return true end
-	return false
 end
+local function tocaDefender(u) return os.clock() < (u.defiendeHasta or 0) end
 
 local function companeras(u, distancia)
 	local n = 0
@@ -1076,7 +1112,10 @@ local function pensarBot(u)
 	end
 	local cauta = ahora < (u.cautaHasta or 0)
 	local blanco, dist = elegirBlanco(u)
-	if not blanco then crecer(u) end
+	if not blanco then
+		crecer(u)
+		if Lab.apoyar(u) then u.progreso = ahora return end -- cura a las suyas aunque no haya pelea
+	end
 	-- a veces ve venir la habilidad y se quita de un paso. Solo a veces: si no, nadie le atinaría
 	if blanco and blanco.forma and dist < 24 and (blanco.usando or 0) > ahora and blanco.usando ~= u.vioUsar then
 		u.vioUsar = blanco.usando
@@ -1181,7 +1220,7 @@ local function pensarBot(u)
 		return
 	end
 	-- acompaña a una persona de su colonia: a los lados y un poco atrás, sin estorbarle
-	local amiga = if u.huye or cauta or tocaDefender(u, reina) then nil else aQuienSigue(u)
+	local amiga = if u.guardia or u.huye or cauta or tocaDefender(u) then nil else aQuienSigue(u)
 	if amiga then
 		u.progreso, u.mejorD, u.acompana = ahora, nil, true
 		-- la sigue desde donde venga, a unos pasos: un lugar fijo a su lado las hacía cruzarle por encima cada vez que volteaba
@@ -1209,10 +1248,20 @@ local function pensarBot(u)
 		retomar(u)
 	end
 	-- "punto" es el lugar de la ruta al que va. De regreso la recorre al revés, hasta su reina
-	local vuelve = u.huye or cauta or (not u.asalto and tocaDefender(u, reina))
+	local vuelve = u.guardia or u.huye or cauta or tocaDefender(u)
 	if vuelve ~= (u.vuelve or false) then
 		u.punto = math.clamp(u.punto + (if vuelve then -1 else 1), if vuelve then 0 else 1, #ruta)
 		u.vuelve, u.mejorD, u.progreso, u.esperaHasta = vuelve, nil, ahora, nil
+	end
+	if u.punto < 1 and u.sale then -- acaba de nacer, quizá en la cría: primero sale de ese cuarto y luego entra a la sala
+		u.progreso = ahora
+		if plano(u.sale - u.raiz.Position).Magnitude < 5 then u.sale = if u.sale ~= u.regresa then u.regresa else nil end
+		if u.sale then ir(u, u.sale) return end
+	end
+	if u.punto < 1 and u.guardia then
+		u.progreso = ahora
+		rondar(u, reina.raiz.Position, 12, 24)
+		return
 	end
 	if u.punto < 1 then
 		-- ya está en casa: da vueltas cuidando a la reina mientras se cura
@@ -1223,6 +1272,27 @@ local function pensarBot(u)
 		return
 	end
 	local d = plano(ruta[u.punto] - u.raiz.Position)
+	-- frente a su propio nido espera a otras y se van juntas, por el mismo camino
+	if not vuelve and u.punto == 4 and not u.salio and d.Magnitude < (if u.juntaHasta then 28 else 7) then
+		u.juntaHasta = u.juntaHasta or ahora + B.junta
+		local juntas = {}
+		for _, otra in unidades do
+			if otra.tipo == "bot" and otra.colonia == u.colonia and otra.juntaHasta and not otra.muerta then table.insert(juntas, otra) end
+		end
+		if ahora < u.juntaHasta and #juntas < B.escuadra then
+			u.progreso = ahora
+			rondar(u, ruta[4], 4, 13)
+			return
+		end
+		for _, otra in juntas do
+			otra.salio, otra.juntaHasta, otra.mejorD, otra.progreso = true, nil, nil, ahora
+			if otra ~= u then
+				local primero = otra.ruta[1]
+				otra.ruta, otra.hondo, otra.asalto = table.clone(u.ruta), u.hondo, u.asalto
+				otra.ruta[1] = primero
+			end
+		end
+	elseif u.punto < 4 then u.salio = nil elseif u.punto > 4 then u.juntaHasta = nil end
 	-- frente al nido enemigo se junta con otras antes de entrar. Mientras ronda y busca pelea, no se queda parada
 	if not vuelve and u.punto == #ruta - 3 and d.Magnitude < (if u.esperaHasta then 28 else 6) then
 		u.esperaHasta = u.esperaHasta or ahora + B.espera * rng:NextNumber(0.6, 1)
@@ -1583,6 +1653,7 @@ task.spawn(function()
 		task.wait(0.2)
 		if jugando then
 			parte("el evento", Eventos.pensar)
+			parte("la alarma", alarmar)
 			for _, u in table.clone(unidades) do
 				if not u.muerta and u.raiz.Parent and u.hum.Health > 0 then
 					if u.forma then

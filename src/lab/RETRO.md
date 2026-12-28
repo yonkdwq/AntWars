@@ -316,3 +316,19 @@ Nuestro, tentativo (`Config.EVENTOS` y `Config.BICHOS`):
 - Marcha: oleadas de 45 s a los 4:00, 6:30 y 9:00 (antes 7:30, 10:00 y 12:30; yona los pidió antes el 26 dic, el 4 es nuestro), una termita cada 2 s, 12 a la vez, atacan a 9 studs. Cada persona les saca hasta 6 ADN por partida; luego 0.1 por termita.
 - Río: tarda 12 s en subir; la ola recorre el cauce en 5 s. Nadas a la mitad de tu paso; la corriente jala 5 studs/s junto a tu orilla y, desde 5 bloques adentro, 9 más de lo que nadas (números nuestros). Sombra de las migajas: 8 s antes y 3 s de caída (26 dic, yona pidió verlas antes y que cayeran más lento; antes 5 y 1.4). Tormenta: 8 s entra, 17 s tapada, 5 s se va (26 dic: 30 s en total lo aprobó yona; antes 15); tu hormiga siempre se ve y lo demás se pierde unos 22 studs más allá de ella (antes 38); los bots ven 25 % (antes 35). Afuera frena 40 %, sin daño, y no hay marcas de color de equipo (26 dic, pedido por yona; los números son nuestros).
 - Migajas: se comen mordiéndolas, una mordida (26 dic, yona pidió morderlas; el uno es nuestro). 3 por lado, los bots esperan 10 s, se quitan a los 90 s.
+
+## Bots (27 dic): defender a la reina, atacar juntas, usar habilidades
+
+yona: "Arranca con los bots" (casi no defendían y la reina caía rápido). `Config.BOT`:
+
+- `guardias` 1 (nuevo): una por colonia no sale, da vueltas junto a su reina. Con 2, una persona sola casi nunca gana.
+- `alarma` 62 y `defensoras` 5 (antes 4): si una rival entra al cuarto de la reina regresan las más cercanas, dos más que las atacantes, máximo 5. Primero van sobre la que muerde a la reina.
+- `escuadra` 3, `junta` 10: se esperan en la boca del nido hasta ser 3, o 10 s, y salen por el mismo camino.
+- Habilidades: pausa de 0.8 a 1.6 s (antes 1.2 a 2.5); las que curan también curan sin rival enfrente; al huir no usan las que avanzan, salvo la Lasius.
+
+Medido con `python herramientas/prueba-habilidades/medir_bots.py Desierto 12 0 1 2` (12 partidas; mapa plano, la "persona" va directo a la reina: sirve para comparar, no son minutos exactos):
+
+| Personas | Antes | Ahora |
+|---|---|---|
+| 1 | gana 11 de 12, 11.4 min | gana 8 de 12, 13.4 min |
+| 2 | gana 12 de 12, 4.7 min | gana 12 de 12, 8.3 min |
