@@ -25,6 +25,8 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `EventosMapa.lua` | ModuleScript, ServerScriptService | El evento a media partida de cada mapa: avisos, río que crece, termitas que forrajean, migajas. Lo llama `Servidor`; sin él, `Servidor` no arranca |
 | `EventoCliente.lua` | LocalScript, StarterPlayerScripts | Lo que se ve del evento: cuenta regresiva, agua, tormenta de arena, migajas. La niebla de la tormenta la pone `Cielo` (atributo `Velo` de Lighting) |
 | `Progreso.lua` | ModuleScript, ServerScriptService | Guarda por persona (partidas, victorias, bajas y uso por especie) y manda los eventos de medición. Lo llama `Servidor`; sin él, `Servidor` no arranca. `Progreso.de(jugador)` da lo que lleva, o nil si no cargó |
+| `Medidor.lua` | Script, ServerScriptService | Guarda en MemoryStore qué tan fluido va el juego, una ficha por persona y partida, sin nombres. Se lee con `herramientas/rendimiento/` |
+| `MedidorCliente.lua` | LocalScript, StarterPlayerScripts | Mide FPS, bajones y memoria en cada pantalla y se los manda a `Medidor` (RemoteEvent `ReplicatedStorage.Medidor`) |
 | `Vista.lua` | ModuleScript, ReplicatedStorage | Qué hormigas no hace falta animar en esta pantalla: lejos y sin verse (`Cliente`, `LabCliente`) |
 | `Dibujitos.lua` | ModuleScript, ReplicatedStorage | Dibujitos de 12 x 12: estados sobre la cabeza y corona del letrero de cada nido (`Cliente.lua`, `LabCliente.lua`), estrellas del mareo (`Pheidole.lua`) |
 | `AvisoKill.lua` | ModuleScript, ReplicatedStorage | Aviso al matar a una hormiga rival: especie y una fichita de tierra con calavera y KILL por cada una; si solo ayudaste, con pinzas y ASSIST. `Servidor` manda el remoto `Kill` y `Cliente` lo enciende |
