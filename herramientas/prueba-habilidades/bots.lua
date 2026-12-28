@@ -51,6 +51,13 @@ game.Players.GetPlayers = function() return table.clone(gente) end
 local todas
 do local S = require(SS.Sacrificio) local f = S.iniciar S.iniciar = function(p) todas = p.unidades f(p) end end
 
+-- por especie y casta: segundos viva, daño (a hormigas, a la reina, a bichos, y cuánto fue con habilidad), bajas y muertes
+local ESPECIES = {}
+local function deEspecie(u)
+	local k = u.especie.id .. " " .. u.forma
+	ESPECIES[k] = ESPECIES[k] or { t = 0, hormiga = 0, reina = 0, bicho = 0, hab = 0, cura = 0, bajas = 0, muertes = 0 }
+	return ESPECIES[k]
+end
 -- cuentas: se cuelgan de lo que el servidor le presta al laboratorio
 local Lab = require(SS.Laboratorio)
 local danoA, usos, muertes = { { gente = 0, bots = 0 }, { gente = 0, bots = 0 } }, { bien = 0, total = 0 }, { 0, 0 }
@@ -59,6 +66,12 @@ do
 	Lab.iniciar = function(p)
 		local a, m, d = p.ajustarDano, p.alMorir, p.alDanar
 		p.alDanar = function(x, v, n, o)
+			local de = x.amo or x
+			if de.tipo == "bot" and de.forma and v.colonia ~= de.colonia then
+				local e = deEspecie(de)
+				if v.tipo == "reina" then e.reina += n elseif v.tipo == "bicho" then e.bicho += n else e.hormiga += n end
+				if not o.mordida then e.hab += n end
+			end
 			if v.tipo == "reina" then
 				local q = x.amo or x
 				danoA[v.colonia][if q.jugador then "gente" else "bots"] += n
@@ -119,6 +132,23 @@ local function persona(j)
 end
 
 local function mover(dt)
+	local lista = {}
+	for _, u in todas do if u.raiz.Parent and not u.muerta and not u.agarre and u.tipo ~= "tapon" then table.insert(lista, u) end end
+	for n, u in lista do -- los cuerpos chocan: dos rivales no caben en el mismo lugar
+		local a, s = u.raiz.Position, u.modelo:GetAttribute("Escala") or 1
+		for m = n + 1, #lista do
+			local o = lista[m]
+			if o.colonia == u.colonia then continue end
+			local b = o.raiz.Position
+			local x, z = b.X - a.X, b.Z - a.Z
+			local cabe, d2 = 1.7 * (s + (o.modelo:GetAttribute("Escala") or 1)), x * x + z * z
+			if d2 >= cabe * cabe or d2 < 0.001 or math.abs(b.Y - a.Y) > 12 then continue end
+			local d = math.sqrt(d2)
+			local k = (cabe - d) / d * 0.5
+			if not u.raiz.Anchored then u.raiz.CFrame -= v3(x * k, 0, z * k) a = u.raiz.Position end
+			if not o.raiz.Anchored then o.raiz.CFrame += v3(x * k, 0, z * k) end
+		end
+	end
 	for _, u in table.clone(todas) do
 		local r, h = u.raiz, u.hum
 		if not r.Parent or r.Anchored or h.Health <= 0 then continue end
@@ -138,11 +168,22 @@ local function mover(dt)
 		end
 		local y = enRampa(q, p.Y) or (if p.Y < -20 then -34 else 2)
 		r.CFrame = CFrame.lookAt(v3(q.X, y, q.Z), v3(q.X, y, q.Z) + mira * PL)
+		local k = u.modelo:FindFirstChild("Casco") -- el casco va pegado al cuerpo: con él se mide a quién topa una embestida
+		if k then k.CFrame = r.CFrame * (k:FindFirstChildOfClass("Weld") or k:FindFirstChildOfClass("Motor6D")).C0 end
 	end
 end
 local cuenta, defienden, pocas = 0, 0, 0
 local function medir()
-	for u in vistas do if u.muerta then vistas[u] = nil if not u.retirado then muertes[u.colonia] += 1 end end end
+	for u in vistas do if u.muerta then
+		vistas[u] = nil
+		if not u.retirado then
+			muertes[u.colonia] += 1
+			if u.tipo == "bot" then deEspecie(u).muertes += 1 end
+			local q = u.ultimo and (u.ultimo.amo or u.ultimo)
+			if q and q.tipo == "bot" and q.forma then deEspecie(q).bajas += 1 end
+		end
+	end end
+	for u in vistas do if u.tipo == "bot" then deEspecie(u).t += 0.1 end end
 	for _, u in todas do if u.forma and not u.cria and not u.muerta and (u.tipo == "bot" or u.jugador) then vistas[u] = true end end
 	for _, q in todas do
 		if q.tipo ~= "reina" or q.muerta or not q.ultimo or T.now - (q.golpeada or -99) > 3 then continue end
@@ -173,6 +214,54 @@ local function avanzar(s)
 		if math.floor(T.now * 10) ~= math.floor((T.now - 0.05) * 10) then for _, j in gente do persona(j) end medir() end
 	end
 end
+-- DUELO = casta: en vez de partida, una contra una en campo abierto, todas contra todas. Las maneja el cerebro de los bots
+if DUELO then
+	Config.HORMIGAS_POR_COLONIA, Config.BOT.guardias, Config.BOT.renace, Config.CUERPO = 1, 0, 0.3, 0.1
+	local ids = {}
+	for _, x in Config.JUGABLES do table.insert(ids, x.id) end
+	local function limpiar() for _, u in table.clone(todas) do if u.tipo == "bicho" then u.modelo:Destroy() end end end
+	for a = 1, #ids do for b = a + 1, #ids do
+		if (a * 15 + b) % PARTES ~= PARTE then continue end
+		local dos
+		for _ = 1, 40 do
+			avanzar(0.5)
+			dos = {}
+			for _, u in todas do if u.tipo == "bot" and not u.muerta and u.raiz.Parent then dos[u.colonia] = u end end
+			if dos[1] and dos[2] then break end
+		end
+		if not dos[1] or not dos[2] then print("SIN BOTS") break end
+		limpiar()
+		local lado = math.random(0, 1)
+		local centro = Config.punto(1, (Config.ANCHO - 1) / 2, (Config.ANCHO - 1) / 2, 0)
+		for c = 1, 2 do
+			local u = dos[c]
+			local id = if (c + lado) % 2 == 0 then ids[a] else ids[b]
+			u.mem, u.estados, u.esperas, u.serie, u.fijo, u.movidaHasta = {}, {}, {}, u.serie + 1, nil, nil
+			ESPECIES[id .. " " .. DUELO] = nil -- solo cuenta lo de este duelo
+			u.forma = DUELO
+			Lab.vestirBot(u, id, DUELO)
+			u.f.velocidad -= Config.BOT.lenta
+			u.forma = DUELO
+			Lab.paso(u)
+			u.hum.MaxHealth = u.f.vida * Config.BOT.vida
+			u.hum.Health = u.hum.MaxHealth
+			u.dano = u.f.dano * Config.BOT.dano
+			u.asalto, u.guardia, u.hondo = false, false, false
+			local p = centro + v3((c * 2 - 3) * 14, 2, math.random() * 6)
+			u.raiz.CFrame = CFrame.lookAt(p, v3(centro.X, p.Y, centro.Z))
+			u.ruta, u.punto = { p, centro, centro + v3(2) }, 2
+		end
+		local t = T.now
+		while T.now - t < 45 and not dos[1].muerta and not dos[2].muerta and dos[1].raiz.Parent and dos[2].raiz.Parent do avanzar(0.2) limpiar() end
+		local function v(u) return if u.muerta or not u.raiz.Parent then 0 else u.hum.Health / u.hum.MaxHealth end
+		local x, y = v(dos[1]), v(dos[2])
+		local function h(u) local e = deEspecie(u) return e.hab / math.max(1, e.hormiga) end
+		print(("DUELO %s %s %.2f %.2f %.1f %.2f %.2f"):format(dos[1].especie.id, dos[2].especie.id, x, y, T.now - t, h(dos[1]), h(dos[2])))
+		for c = 1, 2 do if not dos[c].muerta then dos[c].hum.Health = 0 end end
+	end end
+	for _, e in ipairs(errores) do print("ERROR", errores[e], e) end
+	return
+end
 for _, j in gente do R.Elegir.OnServerEvent:Fire(j, 1, "Solenopsis") end
 local t0 = T.now
 avanzar(905)
@@ -184,3 +273,4 @@ local function des(c) return if danoA[c].primera then ("%d"):format(danoA[c].pri
 print(("DATOS dura=%d cayo=%s vida1=%.2f vida2=%.2f gente2=%d bots1=%d bots2=%d primera1=%s primera2=%s defienden=%.1f solas=%.2f bajas1=%d bajas2=%d habilidades=%d daHab=%d"):format(
 	dura, tostring(RS:GetAttribute("ReinaCaida")), a, b, danoA[2].gente, danoA[1].bots, danoA[2].bots, des(1), des(2), defienden / math.max(cuenta, 1), pocas / math.max(cuenta, 1), muertes[1], muertes[2], usos.total, usos.golpes or 0))
 for i, e in ipairs(errores) do if i <= 4 then print("ERROR", errores[e], e) end end
+for k, e in ESPECIES do print(("ESP %s %.0f %.0f %.0f %.0f %.0f %d %d"):format(k, e.t, e.hormiga, e.reina, e.bicho, e.hab, e.bajas, e.muertes)) end

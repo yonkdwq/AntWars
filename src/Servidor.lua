@@ -338,6 +338,10 @@ local function picar(u, descuento)
 	u.modelo:SetAttribute("Aguijon", (u.modelo:GetAttribute("Aguijon") or 0) + 1)
 	task.wait(math.clamp(A.carga - descuento, 0.1, A.carga))
 	if u.muerta or not jugando or u.hum.Health <= 0 or not u.raiz.Parent then return end
+	if u.tipo == "bot" and u.blanco and not u.blanco.muerta and u.blanco.raiz.Parent then -- rodeando veía hacia donde camina y picaba al aire
+		local d = (u.blanco.raiz.Position - u.raiz.Position) * Vector3.new(1, 0, 1)
+		if d.Magnitude > 0.1 then u.raiz.CFrame = CFrame.lookAt(u.raiz.Position, u.raiz.Position + d) end
+	end
 	local f, blanco, menor = Config.FORMAS[u.forma], nil, nil
 	for _, otra in unidades do
 		if otra.colonia ~= u.colonia and otra.lab == u.lab and not otra.muerta and otra.raiz.Parent then

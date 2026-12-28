@@ -31,7 +31,7 @@ if sys.argv[1] in ('ronda','eventos','bots'): out.append('local function CARGAR_
 elif sys.argv[1]=='progreso': pass # solo Progreso.lua, con un guardado de mentiras
 else: out.append(open(os.path.join(AQUI,'mundo.lua'),encoding='utf8').read())
 out.append(open(os.path.join(AQUI,sys.argv[1]+'.lua'),encoding='utf8').read())
-if sys.argv[1]=='bots': out.insert(0,'local PERSONAS, SEMILLA = %s, %s' % (sys.argv[3],sys.argv[4]))
+if sys.argv[1]=='bots': out.insert(0,'local PERSONAS, SEMILLA = %s, %s local DUELO, PARTE, PARTES = %s, %s, %s' % (sys.argv[3],sys.argv[4],os.environ.get('DUELO') or 'nil',os.environ.get('PARTE') or 0,os.environ.get('PARTES') or 1))
 todo=os.path.join(tempfile.mkdtemp(),'todo.lua')
 open(todo,'w',encoding='utf8').write('\n'.join(out))
 sys.exit(subprocess.run([os.environ.get('LUAU','luau'),'-O2','--codegen',todo]).returncode)
