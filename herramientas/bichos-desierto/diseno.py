@@ -51,9 +51,8 @@ def pinacate():
         b.caja(g, "Gota", (w, h, l), (0, y, zz), c, z, f)
     # Dos élitros inclinados, separados por una junta oscura.
     b.caja("Gaster", "Junta", (0.18, 0.4, 2.7), (0, 0.88, -0.15), OSC, z, f)
-    b.par("Adorno", "Elitro", (1.62, 0.52, 3.12), (0.84, 0.65, -0.12), VINO, (0, 0, -0.19), f)
-    b.par("Adorno", "Costilla", (0.14, 0.13, 2.88), (0.57, 0.99, -0.12), LUZ, (0, 0, -0.19), f)
-    b.par("Adorno", "Costilla", (0.13, 0.13, 2.36), (1.15, 0.88, -0.12), LUZ, (0, 0, -0.19), f)
+    b.par("Adorno", "Elitro", (1.68, 0.58, 2.82), (0.83, 0.60, -0.12), VINO, (0, -0.095, -0.28), f)
+    b.par("Adorno", "Costilla", (0.15, 0.14, 2.58), (0.67, 0.99, -0.12), LUZ, (0, -0.095, -0.28), f)
     b.caja("Cabeza", "Cabeza", (1.4, 1.0, 1.1), (0, 2.25, -2.9), CUE, (-0.15, 0, 0))
     b.par("OjoI", "Ojo", (0.34, 0.42, 0.4), (0.68, 2.42, -3.0), "0E0B0C")
     b.par("OjoI", "Brillo", (0.13, 0.14, 0.12), (0.8, 2.54, -3.18), "FFE9C4")
@@ -63,8 +62,7 @@ def pinacate():
     # patas largas y delgadas; las de atrás se estiran
     for i, a, r, p in ((1, (0.9, 2.3, -1.6), (2.3, 2.75, -2.4), (3.1, 0.3, -3.3)), (2, (0.7, 2.2, -0.6), (2.6, 2.7, -0.3), (3.8, 0.3, 0.0)), (3, (0.8, 2.3, 0.5), (2.9, 2.9, 1.9), (3.7, 0.3, 3.7))):
         b.linea(f"PataI{i}", "Femur", a, r, 0.42, PATA)
-        b.linea(f"PataI{i}", "Tibia", r, p, 0.27, OSC)
-        b.par(f"PataI{i}", "Tarso", (0.6, 0.24, 0.36), (p[0] + 0.15, 0.12, p[2]), PATA)
+        b.linea(f"PataI{i}", "Tibia", r, (p[0] + 0.12, 0.15, p[2]), 0.3, OSC)
     return b
 
 def cochinilla():
@@ -89,18 +87,18 @@ def cochinilla():
 
 def mosca():
     """la doméstica, según la foto de yona y el modelo del museo de Berlín (Wikimedia Commons, "2013 Naturkundemuseum Berlin musca domestica"):
-    ojos ovalados e inclinados con brillo coral, lomo abombado de cuatro rayas, cola ámbar con franja oscura, alas largas con su vena y trompa de esponja. El acorazado es esta misma, más grande"""
+    ojos ovalados e inclinados con brillo coral, lomo abombado de tres rayas, cola ámbar con franja oscura, alas largas con su vena y trompa de esponja. El acorazado es esta misma, más grande"""
     b = Bicho()
     OSC, GRIS, CLARO, AMBAR, AMBAR2, PATA = "292423", "514C49", "AAA194", "B88749", "866039", "37302C"
     ROJO, ROJO2, LUZ, ORO, ALA, VENA = "86212B", "BD3432", "FFB59D", "C49A64", "D6DEDA", "899591"
     z = (0, 0, 0)
     b.caja("Torax", "Torax", (2.7, 1.8, 2.5), (0, 2.9, -0.6), GRIS)
     b.caja("Torax", "Torax", (3.3, 1.2, 1.7), (0, 2.9, -0.6), GRIS)
-    # lomo abombado: una placa plana en medio y otra que baja al frente y atrás. Oscuro con tres claras: quedan cuatro rayas
+    # lomo abombado: una placa plana en medio y otra que baja al frente y atrás. Oscuro con dos claras: quedan tres rayas
     b.caja("Torax", "Lomo", (2.2, 0.6, 1.3), (0, 4.0, -0.5), OSC)
     b.caja("Torax", "Lomo", (2.0, 0.6, 0.9), (0, 3.82, -1.45), OSC, (-0.42, 0, 0))
     b.caja("Torax", "Escudo", (1.5, 0.55, 0.9), (0, 3.8, 0.4), GRIS, (0.4, 0, 0))
-    for x in (-0.6, 0, 0.6):
+    for x in (-0.51, 0.51):
         b.caja("Adorno", "Raya", (0.26, 0.1, 1.3), (x, 4.32, -0.5), CLARO)
         b.caja("Adorno", "Raya", (0.26, 0.1, 0.9), (x, 4.11, -1.58), CLARO, (-0.42, 0, 0))
     f = ((0, 2.75, 1.75), (0.16, 0, 0))
@@ -108,28 +106,25 @@ def mosca():
         b.caja("Gaster", "Cola", (w, h, l), (0, 0, zz), c, z, f)
     b.caja("Gaster", "Punta", (1.8, 1.0, 0.5), (0, -0.05, 1.7), OSC, z, f)
     b.caja("Adorno", "Franja", (1.0, 0.3, 2.3), (0, 0.84, 0.25), OSC, z, f)
-    b.caja("Adorno", "Anillo", (3.2, 1.74, 0.2), (0, 0, 0.78), OSC, z, f)
-    b.caja("Adorno", "Anillo", (3.2, 1.76, 0.2), (0, 0, -0.4), OSC, z, f)
     b.caja("Cabeza", "Cabeza", (1.6, 1.6, 0.9), (0, 3.0, -2.35), OSC)
     b.caja("Cabeza", "Frente", (0.5, 1.0, 0.6), (0, 3.4, -2.85), OSC)
     b.caja("Cabeza", "Cara", (0.8, 0.75, 0.5), (0, 2.5, -2.9), ORO)
-    # cada ojo: tres cajas escalonadas, para que se vea ovalado; mira hacia afuera y se recarga en la frente
+    # cada ojo: dos cajas escalonadas, para que se vea ovalado; mira hacia afuera y se recarga en la frente
     for k, g in ((-1, "OjoI"), (1, "OjoD")):
         m = ((0.9 * k, 3.12, -2.7), (0, -0.5 * k, 0.22 * k))
-        b.caja(g, "Ojo", (1.32, 1.1, 1.0), (0, 0, -0.05), ROJO, z, m)
+        b.caja(g, "Ojo", (1.32, 1.1, 1.0), (0, 0, -0.05), ROJO2, z, m)
         b.caja(g, "Ojo", (0.94, 1.68, 0.94), (0, 0, -0.05), ROJO, z, m)
-        b.caja(g, "Ojo", (0.9, 1.08, 1.26), (0, 0, -0.05), ROJO2, z, m)
-        b.caja(g, "Luz", (0.26, 0.26, 0.1), (0.14 * k, 0.28, -0.67), LUZ, z, m)
+        b.caja(g, "Luz", (0.26, 0.26, 0.1), (0.14 * k, 0.28, -0.59), LUZ, z, m)
     b.linea("AntenaI", "Antena", (0.13, 3.1, -3.2), (0.2, 2.65, -3.35), 0.17, OSC)
     b.par("MandibulaI", "Trompa", (0.2, 0.8, 0.36), (0.1, 1.95, -2.95), AMBAR)
     b.par("MandibulaI", "Esponja", (0.42, 0.24, 0.62), (0.21, 1.5, -3.0), ORO)
     # alas largas y macizas (sin transparencia, por los celulares): bajan tantito hacia afuera y hacia atrás
     for k in (-1, 1):
-        a = ((0.87 * k, 4.03, -0.22), (0.045, 0.49 * k, -0.12 * k))
-        b.caja("Adorno", "Ala", (0.78, 0.13, 1.18), (0.22 * k, 0, 0.56), ALA, z, a)
-        b.caja("Adorno", "Ala", (1.48, 0.14, 2.95), (0.36 * k, 0, 2.56), ALA, z, a)
-        b.caja("Adorno", "PuntaAla", (1.04, 0.12, 0.64), (0.4 * k, 0, 4.31), ALA, z, a)
-        b.caja("Adorno", "Vena", (0.13, 0.18, 3.02), (1.045 * k, 0, 2.56), VENA, z, a)
+        a = ((0.87 * k, 4.03, -0.22), (0.045, 0.43 * k, -0.12 * k))
+        # Dos planos que se abren desde la raíz y se estrechan en la punta.
+        b.caja("Adorno", "Ala", (0.94, 0.12, 4.54), (0.31 * k, 0, 2.23), ALA, z, a)
+        b.caja("Adorno", "Ala", (1.44, 0.14, 2.94), (0.32 * k, 0, 2.57), ALA, (0, 0.06 * k, 0), a)
+        b.caja("Adorno", "Vena", (0.105, 0.17, 3.56), (0.67 * k, 0, 2.2), VENA, (0, 0.17 * k, 0), a)
     # patas de tres tramos: muslo hacia arriba, canilla hacia abajo y pie largo
     for i, q in ((1, ((0.9, 2.3, -1.4), (2.0, 2.75, -2.3), (2.6, 0.9, -3.0), (3.0, 0.12, -3.7))), (2, ((1.1, 2.2, -0.6), (2.6, 2.75, -0.5), (3.3, 0.9, -0.3), (4.0, 0.12, -0.1))), (3, ((0.9, 2.2, 0.2), (2.5, 2.7, 1.4), (3.1, 0.9, 2.5), (3.6, 0.12, 3.4)))):
         for n, x, y, w, c in (("Femur", 0, 1, 0.42, PATA), ("Tibia", 1, 2, 0.3, OSC), ("Tarso", 2, 3, 0.22, PATA)): b.linea(f"PataI{i}", n, q[x], q[y], w, c)
