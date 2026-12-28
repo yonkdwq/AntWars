@@ -1037,7 +1037,7 @@ RunService.Stepped:Connect(function(_, dt)
 		if d.contorno then
 			-- escondida en el pasto o invisible no se delata, salvo que ya la tengas al alcance
 			local golpeada = os.clock() - (destellos[m] or 0) < 0.1
-			d.contorno.Enabled = if sinMarcas then golpeada else m == marcada or (d.vidaGui.Enabled and (d.raiz.Position - camara).Magnitude < 180) -- el destello blanco del golpe sí se queda
+			d.contorno.Enabled = not m:FindFirstChild("Presa") and if sinMarcas then golpeada else m == marcada or (d.vidaGui.Enabled and (d.raiz.Position - camara).Magnitude < 180) -- el destello blanco del golpe sí se queda
 			d.contorno.FillColor = if golpeada then Color3.new(1, 1, 1) else Config.MARCAS.rival
 			d.contorno.FillTransparency = if golpeada then 0.4 elseif m == marcada then 0.88 else 1
 			d.contorno.OutlineTransparency = if sinMarcas then 1 elseif m == marcada then 0.1 else 0.5 -- tenue; se aviva solo la que ya tienes al alcance

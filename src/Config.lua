@@ -227,7 +227,7 @@ end
 
 -- las que se pueden escoger en la partida normal, en el orden en que salen, y qué hace cada una en pocas palabras
 Config.JUGABLES = {
-	{ id = "Solenopsis", corto = "Fuego", de = "de fuego", hace = "Pica con su aguijón. Si picas tres veces a la misma, cada piquete quema más." },
+	{ id = "Solenopsis", corto = "Fuego", de = "de fuego", hace = "Gira y clava su aguijón: pega duro y deja ardiendo." },
 	{ id = "Pheidole", corto = "Cabezona", hace = "Embiste derecho y aturde a la primera que tope. Si falla, se queda clavada." },
 	{ id = "Colobopsis", corto = "Explosiva", hace = "Se infla y truena. Luego hay que morder para volver a llenar el abdomen." },
 	{ id = "Atta", corto = "Cortadora", hace = "Se tapa con una hoja y, desde Major, pone un huerto que cura a su equipo." },
@@ -238,7 +238,7 @@ Config.JUGABLES = {
 	{ id = "Odontomachus", corto = "Trampa", de = "de quijada trampa", hace = "Brinca con las quijadas abiertas y las cierra en la primera que encuentre." },
 	{ id = "Myrmecocystus", corto = "Mielera", hace = "Escupe gotas de miel: curan a tus aliadas y embarran a las rivales." },
 	{ id = "Camponotus", corto = "Gigante", hace = "Se avienta, carga a la enemiga y la desgarra a mordidas mientras se la lleva." },
-	{ id = "Eciton", corto = "Legionaria", hace = "Marca a una enemiga con su olor: tu equipo corre más rápido hacia ella." },
+	{ id = "Eciton", corto = "Legionaria", hace = "Ve marcadas a las enemigas heridas y hace correr y morder más a su equipo." },
 	{ id = "Formica", corto = "Ácida", hace = "Tira un chorro de ácido recto y de muy lejos. De cerca es débil." },
 	{ id = "Lasius", corto = "Pastora", hace = "Se escurre sin que la vean. Su pulgón da gotas que curan: cuídalo, se lo pueden matar." },
 	{ id = "Carebara", corto = "Cargadora", hace = "Trae hermanitas en el lomo y las avienta a pelear. Desde Major, también aplana todo." },

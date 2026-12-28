@@ -44,20 +44,42 @@ for _, x in Config.JUGABLES do
 	end
 	print("obrera", x.id, table.concat(t, " | "))
 end
--- la legionaria marca con 11 studs libres entre los dos cascos, y con 12 ya no
-for f = 2, 4 do for g = 2, 4 do for _, hueco in { 10.5, 12 } do
+-- la legionaria: se le marcan solas las de 25 % de vida o menos, a 60 studs; su grito empuja a ella y a las suyas
+for f = 2, 4 do
 	limpiar()
 	local u = nacer("Eciton", f, v3(0, 0, 0)) avanzar(0.3)
-	local v = otra("Messor", g, v3(0, 0, -60)) avanzar(0.1)
-	local largo = u.modelo.Casco.Size.Z / 2 + v.modelo.Casco.Size.Z / 2 + hueco
-	limpiar()
-	u = nacer("Eciton", f, v3(0, 0, 0)) avanzar(0.3)
-	v = otra("Messor", g, v3(0, 0, -largo)) avanzar(0.1)
-	local real = (A.pos(v) - A.pos(u)) * v3(1, 0, 1)
+	local v, w, lejos = otra("Messor", 2, v3(0, 0, -40)), otra("Messor", 2, v3(12, 0, -40)), otra("Messor", 2, v3(0, 0, -70)) avanzar(0.7)
+	local function marcada(x) return (u.mem.presas or {})[x] ~= nil end
+	ver(not marcada(v), "sana no se marca")
+	for _, x in { v, lejos } do x.hum.Health = x.hum.MaxHealth * 0.24 end
+	w.hum.Health = w.hum.MaxHealth * 0.27 avanzar(0.7)
+	ver(marcada(v) and not marcada(w) and not marcada(lejos), "marca solo a la herida y cercana", f, marcada(v), marcada(w), marcada(lejos))
+	ver(not (v.modelo:GetAttribute("Estados") or ""):find("rastreada"), "nadie más se entera")
+	v.hum.Health = v.hum.MaxHealth * 0.5 avanzar(0.7) ver(not marcada(v), "se curó: ya no")
 	Pide:FireServer("habilidad", 1) avanzar(0.6)
-	ver((A.tiene(v, "rastreada") and true or false) == (hueco < 11), "marca", f, g, hueco, real.Magnitude, largo)
-	if f == g and hueco < 11 then print("legionaria", f, "de centro a centro", largo + 0.5, "libre de bot", largo + 0.5 - A.radio(v)) end
-end end end
+	ver(A.tiene(u, "rapida") and A.tiene(u, "furia") and not A.tiene(v, "furia"), "grito", f)
+	avanzar(f + 2.5) ver(not A.tiene(u, "furia"), "se le pasa", f)
+end
+-- la rueda le pega a la misma hasta 2 veces, con 1.2 s de por medio; el piquete pega una vez y arde
+for f = 2, 4 do
+	limpiar()
+	local u = nacer("Polyrhachis", f, v3(0, 0, 0)) avanzar(0.3)
+	local v = otra("Messor", 4, v3(0, 0, -5)) avanzar(0.1)
+	local t, golpes, vida = 0, {}, v.hum.Health
+	Pide:FireServer("habilidad", 1)
+	while t < 4.4 do
+		avanzar(0.05) t += 0.05
+		if v.hum.Health < vida - 10 then table.insert(golpes, t) end
+		vida = v.hum.Health
+		if A.viva(v) then v.raiz.CFrame = CFrame.new(A.pos(u) + v3(0, 0, -2)) end -- siempre enfrente
+	end
+	ver(#golpes == 2 and golpes[2] - golpes[1] > 1.1, "rueda", f, table.concat(golpes, " "))
+	limpiar()
+	u = nacer("Solenopsis", f, v3(0, 0, 0)) avanzar(0.3)
+	v = otra("Messor", 4, v3(0, 0, -5)) avanzar(0.1)
+	Pide:FireServer("habilidad", 1) avanzar(1)
+	ver(A.tiene(v, "ardor"), "arde", f, v.hum.MaxHealth - v.hum.Health)
+end
 -- la seda llega a 45 studs, no a 60, y no pasa de 25 piezas
 for f = 2, 4 do for _, lejos in { 45, 60 } do
 	limpiar()
@@ -87,13 +109,9 @@ do
 	limpiar()
 	local u = nacer("Lasius", 4, v3(0, 0, 0)) avanzar(0.3)
 	local v = otra("Messor", 4, v3(0, 0, -9)) avanzar(0.1)
-	A.estado(v, "rastreada", 5, 1, u) A.estado(v, "invisible", 5, 1, v) avanzar(0.1)
-	ver(v.modelo:GetAttribute("Estados") == "invisible,rastreada", "con estados", v.modelo:GetAttribute("Estados"))
+	A.estado(v, "debil", 5, 0.1, u) A.estado(v, "invisible", 5, 1, v) avanzar(0.1)
+	ver(v.modelo:GetAttribute("Estados") == "debil,invisible", "con estados", v.modelo:GetAttribute("Estados"))
 	v.hum.Health = 0 avanzar(0.2)
 	ver(v.modelo:GetAttribute("Estados") == "" and next(v.estados) == nil, "muerta sin estados", v.modelo:GetAttribute("Estados"))
-	-- la bot legionaria no intenta marcar a la reina ni a los bichos
-	local puede = require(RS6.Especies.Eciton).habilidades[1].cuando
-	ver(puede(A, { blanco = { forma = 4, estados = {} } }), "marca hormigas")
-	ver(not puede(A, { blanco = { forma = 4, fija = true, estados = {} } }) and not puede(A, { blanco = { estados = {} } }), "a la reina no")
 end
 print("ok", ok, "mal", bad)

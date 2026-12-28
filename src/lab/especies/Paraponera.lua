@@ -4,10 +4,10 @@ local OJO, BRILLO = 0x080709, 0x7E7470
 
 local DOLOR = Color3.fromRGB(235, 70, 45)
 -- por forma: Soldado, Major, Supermajor
-local CARGA, AGUANTA = 1.5, 4 -- segundos para llenar la carga, y los que la puede sostener llena
-local FRENO = 0.55 -- velocidad que pierde mientras carga
-local MORDIDA = { { 14, 30 }, { 19, 40 }, { 26, 54 } } -- soltando luego luego, y casi llena
-local PIQUETE, PUNZADA, CADA = { 30, 40, 54 }, { 10, 12, 13 }, 1.1 -- golpe a carga máxima; cada punzada y segundos entre ellas
+local CARGA, AGUANTA = 1, 4 -- segundos para llenar la carga, y los que la puede sostener llena
+local FRENO = 0.35 -- velocidad que pierde mientras carga
+local MORDIDA = { { 14, 34 }, { 19, 46 }, { 26, 62 } } -- soltando luego luego, y casi llena
+local PIQUETE, PUNZADA, CADA = { 40, 53, 70 }, { 10, 12, 13 }, 1.1 -- golpe a carga máxima; cada punzada y segundos entre ellas
 local ESPERA = 7
 
 -- n punzadas de dolor después del piquete: 1 / 2 / 3. Se acaban si la limpian ("bala" es un estado malo)
@@ -75,11 +75,11 @@ local function variante(i)
 	caja("Cola",0.95*g,0.81*g,0.54,0,1.75,4.06,TINTO)
 	caja("Cola",0.54*g,0.48*g,0.38,0,1.75,4.41,NEGRO)
 	if i>1 then
-		-- Oscuro, curvo y cada vez más delgado: recto y claro parecía una vela. Empieza adentro para no despegarse al picar.
-		local atras, alto = 2.94, 1.75
-		for _, p in {{3.9,1.75,0.24,0x5A2A22},{4.74,1.74,0.19,0x54261F},{4.95,1.68,0.135,0x401B18},{5.1,1.58,0.08,0x2A1212}} do
-			table.insert(lista,{"Aguja","linea",0,alto,atras,0,p[2],p[1],p[3]*g,p[4]})
-			atras, alto = p[1], p[2]
+		-- Recto, en dos tramos y oscuro (claro parecía una vela). Empieza adentro para no despegarse al picar.
+		local atras = 2.94
+		for _, p in {{5,0.26,0x6B2E22},{5.5,0.14,0x3A1614}} do
+			table.insert(lista,{"Aguja","linea",0,1.75,atras,0,1.75,p[1],p[2]*g,p[3]})
+			atras = p[1]
 		end
 	end
 	for j,p in {{-0.69,1.84,2.83,-1.59,2.68,-2.79},{0,1.94,2.68,0.12,3.06,0.31},{0.51,1.61,2.8,1.62,2.72,3.25}} do
@@ -119,9 +119,9 @@ return {
 	},
 	poses = {
 		cargando = {suave=true, mantiene=true, {0},
-			cuadro(0.38,-0.12,0.19,-3,5,16,-4,-5,0,0,0),
-			cuadro(1.18,0.29,0.45,6,4,39,0,4,6,0,0),
-			lista(1.5), cuadro(1.79,0.64,0.56,11,6,53,2,7,9,0,0),
+			cuadro(0.25,-0.12,0.19,-3,5,16,-4,-5,0,0,0),
+			cuadro(0.79,0.29,0.45,6,4,39,0,4,6,0,0),
+			lista(1), cuadro(1.5,0.64,0.56,11,6,53,2,7,9,0,0),
 			lista(2.15),cuadro(2.67,0.64,0.56,11,6,53,2,7,9,0,0),lista(3.2),
 			cuadro(3.72,0.64,0.56,11,6,53,2,7,9,0,0),lista(4.25),cuadro(4.77,0.64,0.56,11,6,53,2,7,9,0,0),lista(5.5)},
 		bala = {suave=true, entra=0.025, lista(0),
@@ -171,7 +171,7 @@ return {
 	},
 
 	habilidades = {
-		{ nombre = "Tiro de bala", texto = "Mantén el botón: abre la mandíbula mientras caminas lento, y al soltar muerde más fuerte (de 14 / 19 / 26 a 30 / 40 / 54). A carga máxima (1.5 s, brilla más y todas lo ven) también clava el aguijón: 30 / 40 / 54 y 1 / 2 / 3 punzadas de dolor. Aguanta llena 4 s; si no la sueltas, se le pasa.",
+		{ nombre = "Tiro de bala", texto = "Mantén el botón: abre la mandíbula mientras caminas lento, y al soltar muerde más fuerte (de 14 / 19 / 26 a 34 / 46 / 62). A carga máxima (1 s, brilla más y todas lo ven) también clava el aguijón: 40 / 53 / 70 y 1 / 2 / 3 punzadas de dolor. Aguanta llena 4 s; si no la sueltas, se le pasa.",
 			espera = ESPERA, carga = 0, ocupa = CARGA + AGUANTA + 0.5, mantener = true, rango = 9,
 			usar = function(A, u, n)
 				local t0, llena, brillo = os.clock(), false, 0

@@ -4,8 +4,9 @@ local ORO, ORO2, ORO3, MIEL = 0xB0802B, 0xC39741, 0x805321, 0xF6DA86
 -- la rodada, por forma: Soldado, Major, Supermajor
 local DURA = 4.5 -- segundos
 local VEL, GIRO = { 46, 44, 42 }, { 230, 195, 160 } -- studs por segundo, y grados por segundo que alcanza a girar a toda velocidad (más lenta gira más cerrado; lo lleva LabCliente)
-local DANO, EMPUJE = { 16, 22, 30 }, { 36, 42, 54 }
-local GRADUAL = 1.2 -- lo que tarda en agarrar vuelo; arranca a 35 % de su velocidad
+local DANO, EMPUJE = { 16, 22, 30 }, { 28, 32, 40 }
+local VECES, OTRA = 2, 1.2 -- golpes que le caben a cada enemiga en una rodada, y segundos entre uno y otro
+local GRADUAL = 0.8 -- lo que tarda en agarrar vuelo; arranca a 35 % de su velocidad
 
 -- de 1 (enfrente) a -1 (atrás): de qué lado de u está "otra"
 local function lado(A, u, otra)
@@ -137,7 +138,7 @@ return {
 	-- las patas se esconden dentro de la bola: que nunca se queden así
 	alMorir = function(A, u) patas(A,u,true) end,
 	habilidades = {
-		{ nombre = "Rueda de púas", texto = "Se hace bola y rueda 4.5 s; tú la guías. Arranca despacio y agarra vuelo en 1.2 s. Arrolla enemigas sin frenarse (16 / 22 / 30, una vez a cada una), atraviesa aliadas y solo la paran los muros. No muerde mientras rueda. La Supermajor empuja más, pero gira peor.",
+		{ nombre = "Rueda de púas", texto = "Se hace bola y rueda 4.5 s; tú la guías. Arranca despacio y agarra vuelo en 0.8 s. Arrolla enemigas sin frenarse (16 / 22 / 30, hasta 2 veces a cada una), atraviesa aliadas y solo la paran los muros. No muerde mientras rueda. La Supermajor empuja más, pero gira peor.",
 			espera = 8, carga = 0.35, ocupa = DURA + 0.5, mueve = true, pose = "hacerseBola", rango = 26,
 			cuando = function(A, u) return u.blanco ~= nil and (A.pos(u.blanco) - A.pos(u)).Magnitude > 6 end,
 			aviso = function(A, u)
@@ -146,7 +147,7 @@ return {
 			end,
 			usar = function(A, u, n)
 				local s, vel, serie = A.escala(u), VEL[n], u.serie
-				local t0, ya, polvo = os.clock(), {}, 0
+				local t0, van, desde, polvo = os.clock(), {}, {}, 0
 				local rumbo = A.mira(u)
 				local antes, trabada = A.pos(u), 0
 				u.mem.bola = true
@@ -167,8 +168,8 @@ return {
 						u.hum:MoveTo(A.pos(u) + rumbo * 30)
 					end
 					for _, v in A.enemigos(u, A.pos(u) + rumbo * 1.2 * s, 2.2 * s + 1) do
-						if not ya[v] then
-							ya[v] = true
+						if (van[v] or 0) < VECES and t >= (desde[v] or 0) then
+							van[v], desde[v] = (van[v] or 0) + 1, t + OTRA
 							local derecha = Vector3.new(-rumbo.Z, 0, rumbo.X)
 							local costado = if A.plano(A.pos(v) - A.pos(u)):Dot(derecha) < 0 then -1 else 1
 							A.danar(u, v, DANO[n], "RODADA", { empuje = 0 })

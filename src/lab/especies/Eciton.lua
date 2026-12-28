@@ -1,42 +1,18 @@
--- Eciton burchellii: caza en manada. Marca a una presa con su olor y todo el equipo la alcanza.
+-- Eciton burchellii: caza en manada. Huele a las rivales heridas (solo ella las ve) y con un grito empuja a su equipo.
 local MARFIL, CREMA, SOMBRA, CAFE, OSCURO, NARANJA, GARFIO = 0xD6AE72, 0xF0D7A0, 0xA46B38, 0x4B2617, 0x2E1710, 0x9A4F22, 0x4A1D0E
 local OLOR = Color3.fromRGB(206, 122, 232) -- lila: ni el naranja de las rivales ni el azul de las aliadas
--- por forma: Soldado, Major, Supermajor
-local MARCA = { 3, 4, 5 } -- segundos que dura el olor en la presa
-local RAPIDEZ = 0.2 -- lo que corren de más ella y sus aliadas, solo hacia la presa. No se acumula
-local RASTRO = 6 -- segundos que se queda en el piso cada pedacito de olor
-local ACELERON, ARRANQUE = 0.45, 1.2 -- recién marcada corren esto de más, y cuántos segundos
-local HUECO = 11 -- studs libres entre los dos cuerpos a los que la alcanza a marcar: más o menos una Supermajor de por medio
-local ESPERA = 10 -- segundos de recarga, muera o no la marcada
+local CAMINO = Color3.fromRGB(150, 60, 205) -- más oscuro: brilla, y con el lila se veía casi blanco
+-- olfato: las rivales con poca vida se le marcan solas. Nadie más las ve marcadas
+local POCA, SUELTA = 0.25, 0.3 -- parte de su vida a la que se marca, y a la que se cura lo bastante para dejar de estarlo
+local OLFATO, PIERDE = 60, 75 -- studs a los que la huele, y a los que le pierde el rastro
+local RAPIDEZ = 0.2 -- lo que corre de más hacia una marcada. No se acumula
+local PASO, RASTRO = 2.4, 8 -- studs entre cada raya del camino que deja la marcada, y segundos que se queda en el piso
+-- el grito, por forma: Soldado, Major, Supermajor
+local RADIO, DURA = { 28, 32, 36 }, { 4, 5, 6 } -- a quiénes alcanza y segundos que les dura
+local CORREN, MUERDEN = 0.2, 0.15 -- lo que corren y muerden de más ella y sus aliadas
+local ESPERA = 14
 
--- de su centro a la punta del casco
-local function medio(A, u)
-	local casco = u.modelo:FindFirstChild("Casco")
-	return if casco then casco.Size.Z / 2 else A.radio(u)
-end
--- la rival más cercana de las que tiene enfrente (45 grados a cada lado). Prefiere a una sin marcar
-local function alFrente(A, u)
-	local mira, ya = A.mira(u), nil
-	local llega = HUECO + medio(A, u)
-	for _, v in A.enemigos(u, A.pos(u), llega + 12) do -- de sobra para la rival más larga
-		local d = A.plano(A.pos(v) - A.pos(u))
-		if v.forma and not v.fija and not v.reina and d.Magnitude <= llega + medio(A, v) and (d.Magnitude < 1 or d.Unit:Dot(mira) > 0.7) then
-			if not A.tiene(v, "rastreada") then return v end
-			ya = ya or v
-		end
-	end
-	return nil, ya
-end
-
--- sigue el rastro: cabeza al ras del piso y las antenas tanteando a un lado y al otro mientras dure la marca
-local function rastreo()
-	local p = { mantiene = true, suave = true, entra = 0.2 }
-	for i = 0, 18 do
-		local l = if i % 2 == 0 then 1 else -1
-		table.insert(p, { i * 0.3, Cuerpo = { 0, -0.1, 0, -2, 0, 0 }, Cabeza = { -6, 6 * l, 0 }, AntenaD = { -58 - 8 * l, 10 + 12 * l, 0 }, AntenaI = { -58 + 8 * l, -10 + 12 * l, 0 } })
-	end
-	return p
-end
+local function huele(u, v) return v.forma and not v.fija and not v.reina and not v.escondida end
 
 local molde = {
 	-- tórax largo y delgado, de corredora
@@ -113,7 +89,7 @@ end
 
 return {
 	nombre = "Hormiga legionaria", cientifico = "Eciton burchellii", rol = "Apoyo",
-	lema = "Una la encuentra y todas llegan.",
+	lema = "Huele a las heridas y lanza a todas.",
 	real = "No construye nido: miles de obreras se enganchan de las patas y forman un vivaque vivo que protege a la reina. También hacen puentes con sus cuerpos para que las demás pasen. Cazan en un frente enorme con forma de abanico, y las soldado tienen mandíbulas como garfios.",
 	stats = { vida = 1.03, dano = 0.98, velocidad = 1.1, alcance = 1.15 },
 	formas = { [4] = { area = true, dano = 43 } }, -- los garfios de la Supermajor agarran a varias: completo a la primera y Config.DANO_AREA a las demás
@@ -125,61 +101,77 @@ return {
 	modelo = modelos[2],
 	modelosPorForma = modelos,
 	poses = {
-		-- dos sacudidas para soltarle el olor
-		untar = { suave = true, entra = 0.06, { 0, Cuerpo = { 0, 0.15, -1, -5, 0, 0 }, Cabeza = { -5, 0, 0 } }, { 0.09, Cuerpo = { 0, 0.15, -1, -5, 6, 0 }, Cabeza = { -2, 24, 6 } }, { 0.2, Cuerpo = { 0, 0.15, -1, -5, -6, 0 }, Cabeza = { -2, -24, -6 } }, { 0.31, Cuerpo = { 0, 0.15, -0.9, -5, 5, 0 }, Cabeza = { -2, 20, 5 } }, { 0.42, Cuerpo = { 0, 0.15, -0.7, -4, -4, 0 }, Cabeza = { -2, -16, -4 } }, { 0.52, Cuerpo = { 0, 0.15, -0.4, -3, 0, 0 }, Cabeza = { -6, 0, 0 } } },
-		rastrear = rastreo(),
-		dejar = { entra = 0.25, { 0 }, { 0.25 } }, -- se borró el olor: levanta la cabeza
+		-- se agacha, se alza abriendo los garfios, tiembla y azota
+		gritar = { suave = true, entra = 0.05, { 0 },
+			{ 0.13, Cuerpo = { 0, -0.3, 0.4, -7, 0, 0 }, Cabeza = { -12, 0, 0 }, Mandibulas = -4, Antenas = { -20, 0, 0 } },
+			{ 0.28, Cuerpo = { 0, 0.95, 0.3, 26, 0, 0 }, Cabeza = { 16, 0, 0 }, Mandibulas = 44, Antenas = { 26, 12, 0 }, Patas1 = { 32, 0, 0 } },
+			{ 0.38, Cuerpo = { 0, 1, 0.3, 27, 7, 0 }, Cabeza = { 18, 8, 5 }, Mandibulas = 48, Antenas = { 30, 14, 0 }, Patas1 = { 40, 0, 0 } },
+			{ 0.48, Cuerpo = { 0, 1, 0.3, 27, -7, 0 }, Cabeza = { 18, -8, -5 }, Mandibulas = 44, Antenas = { 22, 10, 0 }, Patas1 = { 30, 0, 0 } },
+			{ 0.58, Cuerpo = { 0, 1, 0.3, 26, 5, 0 }, Cabeza = { 18, 6, 4 }, Mandibulas = 48, Antenas = { 30, 14, 0 }, Patas1 = { 38, 0, 0 } },
+			{ 0.7, Cuerpo = { 0, -0.25, -0.5, -7, 0, 0 }, Cabeza = { -8, 0, 0 }, Mandibulas = -4, Antenas = { -14, 0, 0 } },
+			{ 0.9 } },
 	},
 	fx = {
-		-- el olor que va soltando la presa: un rastro de cubitos que se queda en el piso y dice por dónde se fue
-		olor = function(C, p)
-			local ultimo = 0
+		-- solo le llega a quien la juega: silueta morada (se ve tras los muros) y el camino que va dejando la marcada
+		presa = function(C, p)
+			local yo, m = game:GetService("Players").LocalPlayer, p.modelo
+			if not m or m:FindFirstChild("Presa") then return end
+			local h = m:FindFirstChildOfClass("Humanoid")
+			if not h then return end
+			local silueta = Instance.new("Highlight")
+			silueta.Name, silueta.DepthMode = "Presa", Enum.HighlightDepthMode.AlwaysOnTop
+			silueta.FillColor, silueta.OutlineColor, silueta.FillTransparency, silueta.OutlineTransparency = OLOR, OLOR, 0.55, 0
+			silueta.Parent = m
 			local suelo = RaycastParams.new()
 			suelo.FilterType = Enum.RaycastFilterType.Include
 			suelo.FilterDescendantsInstances = { workspace.Mundo, workspace.Terrain }
-			C.cuadros(p.dura, function(k)
-				local r = C.raiz(p.modelo)
-				if not r or (k > 0.1 and not (p.modelo:GetAttribute("Estados") or ""):find("rastreada")) then error("ya no") end
-				if os.clock() - ultimo < 0.12 then return end
-				ultimo = os.clock()
-				local s = p.modelo:GetAttribute("Escala") or 1
-				local t = workspace:Raycast(r.Position + Vector3.new(C.azar:NextNumber(-1, 1) * s, 0, C.azar:NextNumber(-1, 1) * s), Vector3.new(0, -14, 0), suelo)
-				if not t then return end -- va en el aire
-				local lado = 0.6 * math.sqrt(s) * C.azar:NextNumber(0.7, 1.2)
-				local q = C.pieza({ Size = Vector3.new(lado, 0.22, lado), Color = OLOR, Transparency = 0.15, CFrame = CFrame.new(t.Position + Vector3.new(0, 0.1, 0)) * CFrame.Angles(0, C.azar:NextNumber(0, 6), 0) }, RASTRO)
-				C.tween(q, RASTRO, { Size = Vector3.new(lado * 0.5, 0.1, lado * 0.5), Transparency = 1 }, "Quint", "In")
-			end)
+			local antes
+			C.cuadros(120, function()
+				local r, mia = C.raiz(m), C.raiz(p.de)
+				if not r or not mia or yo.Character ~= p.de or p.de.Humanoid.Health <= 0 or h.Health <= 0 or h.Health > h.MaxHealth * SUELTA or m:GetAttribute("Escondida")
+					or (r.Position - mia.Position).Magnitude > PIERDE + 5 then error("ya no") end
+				antes = antes or r.Position
+				local d = (r.Position - antes) * Vector3.new(1, 0, 1)
+				if d.Magnitude < PASO then return end
+				local medio = antes:Lerp(r.Position, 0.5)
+				antes = r.Position
+				local t = d.Magnitude < PASO * 4 and workspace:Raycast(medio, Vector3.new(0, -14, 0), suelo)
+				if not t then return end -- va en el aire, o apareció en otro lado
+				local ancho = 0.8 * math.sqrt(m:GetAttribute("Escala") or 1)
+				local pos = t.Position + Vector3.new(0, 0.15, 0)
+				local q = C.pieza({ Size = Vector3.new(ancho, 0.25, PASO * 0.7), Color = CAMINO, Material = Enum.Material.Neon, Transparency = 0.1, CFrame = CFrame.lookAt(pos, pos + d) }, RASTRO)
+				C.tween(q, RASTRO, { Size = Vector3.new(ancho * 0.4, 0.1, PASO * 0.7), Transparency = 1 }, "Quint", "In")
+			end, function() silueta:Destroy() end)
 		end,
 	},
+	-- mem.presas[v] = cuánto corre de más hacia ella (lo usa rastrear, en Laboratorio)
+	alPulso = function(A, u)
+		local antes, ahora = u.mem.presas or {}, {}
+		for _, v in A.enemigos(u, A.pos(u), PIERDE) do
+			if not huele(u, v) then continue end
+			local vida, lejos = v.hum.Health / v.hum.MaxHealth, A.plano(A.pos(v) - A.pos(u)).Magnitude
+			if vida <= (if antes[v] then SUELTA else POCA) and (antes[v] or lejos <= OLFATO) then
+				ahora[v] = RAPIDEZ
+				if not antes[v] then A.fxSolo(u, "presa", { modelo = v.modelo, de = u.modelo }) end
+			end
+		end
+		u.mem.presas = ahora
+	end,
+	pasiva = { nombre = "Olfato", texto = "Las rivales a las que les queda 25 % de vida o menos se te marcan solas en morado, solo a ti y hasta 60 pasos. Ves el camino que dejan y corres 20 % más hacia ellas." },
 	habilidades = {
-		{ nombre = "¡A la caza!", texto = "Marca con tu olor a la rival que tengas enfrente, aunque haya un cuerpo de Supermajor entre las dos, sin morderla: 3 / 4 / 5 s. Tú y tus aliadas dan un acelerón hacia ella y luego corren 20 % más rápido, pero solo hacia ella. No se acumula con otra legionaria ni hace que las mordidas le duelan más. Recarga 10 s, aunque la marcada se muera.",
-			espera = ESPERA, carga = 0.25, pose = "untar", rango = 15,
-			cuando = function(A, u) return u.blanco ~= nil and u.blanco.forma ~= nil and not u.blanco.fija and not u.blanco.reina and not A.tiene(u.blanco, "rastreada") end,
-			aviso = function(A, u) A.sonido("alerta", u, 1.7) end,
+		{ nombre = "¡A la caza!", texto = "Te alzas y llamas a tu equipo: tú y las aliadas que estén cerca (28 / 32 / 36 pasos) corren 20 % más y muerden 15 % más fuerte por 4 / 5 / 6 s.",
+			espera = ESPERA, carga = 0.28, pose = "gritar", rango = 16,
+			cuando = function(A, u) return u.blanco ~= nil and u.blanco.forma ~= nil and (A.pos(u.blanco) - A.pos(u)).Magnitude < 18 end,
+			aviso = function(A, u) A.sonido("alerta", u, 1.3) end,
 			usar = function(A, u, n)
-				local v, ya = alFrente(A, u)
-				if not v or not A.estado(v, "rastreada", MARCA[n], ACELERON, u) then
-					A.texto(u, if ya then "Ya estaba marcada" else "Nadie enfrente", OLOR)
-					return false
+				A.sonido("alerta", u, 0.8)
+				A.fx("anillo", { pos = A.pies(u), radio = RADIO[n], color = OLOR, tam = 1.3, alto = 2, dura = 0.55, neon = true, fuerte = true })
+				for _, v in A.aliadas(u, A.pos(u), RADIO[n], true) do
+					if not v.forma or v.fija or v.reina then continue end
+					A.estado(v, "rapida", DURA[n], CORREN, u)
+					A.estado(v, "furia", DURA[n], MUERDEN, u)
+					A.fx("aura", { modelo = v.modelo, color = OLOR, n = 12, dura = 0.7, tam = 1 })
 				end
-				-- una presa a la vez
-				local otra = u.mem.presa
-				if otra and otra ~= v and A.viva(otra) and otra.estados.rastreada and otra.estados.rastreada.de == u then A.quitar(otra, "rastreada") end
-				u.mem.presa = v
-				local marca = v.estados.rastreada
-				u.mem.marca = marca
-				task.delay(ARRANQUE, function() marca.valor = RAPIDEZ end)
-				A.texto(v, "¡MARCADA!", OLOR)
-				A.fx("estallido", { pos = A.pos(v), color = OLOR, n = 12, fuerza = 16, neon = true })
-				A.fxPropio(u, "olor", { modelo = v.modelo, dura = MARCA[n] })
-				task.spawn(function()
-					local serie = u.serie
-					local function sigue() return A.viva(u) and u.serie == serie and A.viva(v) and v.estados.rastreada == marca and A.tiene(v, "rastreada") end
-					task.wait(0.3)
-					if sigue() then A.pose(u, "rastrear") end
-					while sigue() do task.wait(0.1) end
-					if A.viva(u) and u.serie == serie and u.mem.marca == marca then A.pose(u, "dejar") end
-				end)
 				return ESPERA
 			end },
 	},

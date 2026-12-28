@@ -6,8 +6,8 @@ local ACIDO = { Color3.fromRGB(233, 240, 106), Color3.fromRGB(243, 247, 160) }
 local ALCANCE, VELOCIDAD = 54, 95
 local DANO, GROSOR = { 30, 40, 50 }, { 1.1, 1.5, 2 }
 local PULSOS, ENTRE, CORRIGE = 4, 0.13, 110 -- quien la juega: el chorro sale en partes que suman DANO, y mientras puede girar estos grados por segundo
-local ESPERA, FRENO = 3.5, 0.35 -- segundos entre chorros, y velocidad que pierde al disparar
-local QUEMA, QUEMA_DURA = 3, { 2, 2.5, 3 } -- vida por segundo, y segundos según la forma
+local ESPERA, FRENO = 4.2, 0.35 -- segundos entre chorros, y velocidad que pierde al disparar
+local QUEMA, QUEMA_DURA = 2, { 1.5, 2, 2.5 } -- vida por segundo, y segundos según la forma
 
 -- punta del abdomen cuando está de pie: abajo, entre las patas
 local function boca(A, u, dir)
@@ -163,7 +163,7 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "Rayo ácido", texto = "Se para y tira un chorro hacia donde ve tu cámara, hasta 54 pasos. Mientras sale puedes corregirlo un poco: si le das todo el tiempo hace 30 / 40 / 50 a la primera que toque, y quema 2 / 2.5 / 3 s. No pasa muros. Al crecer pega más, quema más tiempo y sale más grueso, pero no llega más lejos. Muerde flojo y aguanta poco: que no se te acerquen.",
+		{ nombre = "Rayo ácido", texto = "Se para y tira un chorro hacia donde ve tu cámara, hasta 54 pasos. Mientras sale puedes corregirlo un poco: si le das todo el tiempo hace 30 / 40 / 50 a la primera que toque, y quema 1.5 / 2 / 2.5 s. No pasa muros. Al crecer pega más, quema más tiempo y sale más grueso, pero no llega más lejos. Muerde flojo y aguanta poco: que no se te acerquen.",
 			espera = ESPERA, carga = 0.45, apunta = true, pose = "chorro", rango = 44,
 			aviso = function(A, u)
 				A.apuntar(u, 0.45, 540)

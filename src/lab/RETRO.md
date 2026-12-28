@@ -335,3 +335,16 @@ Medido con `python herramientas/prueba-habilidades/medir_bots.py Desierto 12 0 1
 |---|---|---|
 | 1 | gana 11 de 12, 11.4 min | gana 8 de 12, 13.4 min |
 | 2 | gana 12 de 12, 4.7 min | gana 12 de 12, 8.3 min |
+
+## Rework, primera tanda (28 dic)
+Pedido por yona: la rueda toma su máxima velocidad en 0.8 s y le pega más de una vez a la misma; la de fuego sin los 3 piquetes, girando más; aguijones rectos en la de fuego y la Bala; la Legionaria ve en morado, solo ella, a las rivales con 25 % de vida, se nota más su camino, y su botón es un impulso para el equipo, con otra animación. Explosiva, Bala y Formica: que se arreglen.
+Tortuga y Mielera: "ahorita vemos". No se tocaron.
+
+- Explosiva: la Major mordía 26 y la Soldado 27; ahora 200 de vida y 30 de mordida (antes 182 y 26).
+- Espinosa: vuelo en 0.8 s (antes 1.2); 2 golpes por enemiga con 1.2 s entre uno y otro; avienta menos (28 / 32 / 40, antes 36 / 42 / 54). yona dudaba entre 2 y 3 por los combos.
+- Bala: carga en 1 s (antes 1.5), camina menos lenta (35 %, antes 55), aguijón 40 / 53 / 70 (antes 30 / 40 / 54), mordida casi llena 34 / 46 / 62.
+- Formica: 4.2 s entre chorros (antes 3.5); quema 2 por segundo durante 1.5 / 2 / 2.5 s (antes 3, por 2 / 2.5 / 3).
+- De fuego: un piquete de 34 / 52 / 76 que arde 4 por segundo, 3 s. Ya no paraliza.
+- Legionaria: olfato a 60 studs, corre 20 % más hacia la marcada. Grito: ella y sus aliadas a 28 / 32 / 36 studs corren 20 % más y muerden 15 % más, 4 / 5 / 6 s; recarga 14.
+
+Los números son nuestros salvo los que se dicen arriba. Duelos de bots, promedio de las tres castas, antes y ahora: Explosiva Major 27 a 70 %, Bala 44 a 68, Formica 82 a 60, de fuego 20 a 35, Legionaria 28 a 44, Espinosa 34 a 30 (la bot sigue derecho y casi nunca da el segundo golpe).

@@ -1,14 +1,8 @@
--- Una habilidad: un piquete por recarga. Si repites sobre la misma enemiga, cada uno duele más.
-local DANO = { { 22, 30, 40 }, { 30, 42, 54 }, { 42, 58, 72 } } -- [piquete de la cadena][Soldado, Major, Supermajor]
-local ESPERA, VENTANA = 4, 6 -- segundos entre piquetes, y los que tienes para seguir la cadena
-local ARDOR, ARDE = 3, 2 -- vida por segundo y cuántos segundos
-local FILO = { 1, 1.16, 1.34 } -- tono de la espada en cada piquete: más aguda mientras más llevas
+-- Una habilidad: un solo piquete fuerte que siempre arde.
+local DANO = { 34, 52, 76 } -- Soldado, Major, Supermajor
+local ESPERA = 4 -- segundos entre piquetes
+local ARDOR, ARDE = 4, 3 -- vida por segundo y cuántos segundos
 local ROJO = Color3.fromRGB(255, 110, 60)
-
-local function contar(A, u, n)
-	u.mem.cadena = n
-	A.recurso(u, "Piquetes", n, 3, ROJO)
-end
 
 -- Solenopsis. El pecíolo y el postpecíolo forman dos nudos entre el tórax y el gáster.
 local LACA, COBRE, TEJA = 0xB4381B, 0xBC5030, 0x80251B
@@ -63,12 +57,12 @@ local function variante(i)
 	caja(H,0.088,0.11,0.13,0.646*h+0.077,1.83,z-0.19,0x86604B,true)
 	caja("Gaster",0.63*g,0.14,0.53,0,1.73+0.56*g,2.26,0x46201B)
 	caja("Torax",0.46*w,0.17,0.39,0,1.81+0.35*t,-0.54,TEJA)
-	if i>1 then -- el aguijón asoma también en reposo y sale más al picar (ASOMA). Curvo, oscuro y cada vez más delgado: recto y claro parecía una vela
+	if i>1 then -- el aguijón asoma también en reposo y sale más al picar (ASOMA). Recto, en dos tramos y oscuro: claro parecía una vela
 		local e = ({0,1,1.2,1.4})[i]
-		local atras, alto = 2.5, 1.54 -- empieza adentro del abdomen, para que al salir no se despegue
-		for _, p in { { 3.66, 1.53, 0.2, 0x5A2219 }, { 3.66+0.24*e, 1.53-0.05*e, 0.16, 0x4A1C16 }, { 3.66+0.44*e, 1.53-0.15*e, 0.115, 0x361512 }, { 3.66+0.58*e, 1.53-0.27*e, 0.07, 0x261010 } } do
-			table.insert(m,{"Pua","linea",0,alto,atras,0,p[2],p[1],p[3]*e,p[4]})
-			atras, alto = p[1], p[2]
+		local atras = 2.5 -- empieza adentro del abdomen, para que al salir no se despegue
+		for _, p in { { 3.66+0.35*e, 0.2, 0x6B2A1E }, { 3.66+0.8*e, 0.11, 0x361512 } } do
+			table.insert(m,{"Pua","linea",0,1.54,atras,0,1.54,p[1],p[2]*e,p[3]})
+			atras = p[1]
 		end
 	end
 	return m
@@ -80,15 +74,15 @@ local picadura = { suave = true }
 -- Tiempo, giros sucesivos, extensión, descenso, inclinación de la cabeza, pinzas y giro del tórax.
 for _, f in {
 	{0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-	{0.08, -10.32, -4, -3, 0, 0, 0, -5, 13, -3},
-	{0.19, 38.64, 26, 18, 0, 0.08, 0.13, -3, 19, 6},
-	{0.27, 76.72, 50, 36, 5, 0.36, 0.36, 2, 8, 13},
-	{0.31, 85.6, 55, 41, 4, 0.85, 0.42, 3, 4, 15},
-	{0.35, 88.03999999999999, 57, 44, 3, 1.78, 0.29, 4, 0, 16},
-	{0.39, 88.03999999999999, 57, 44, 3, 1.78, 0.29, 4, 0, 16},
-	{0.46, 76.28, 48, 34, 6, 0.34, 0.36, 1, 5, 12},
-	{0.58, 29.2, 21, 10, 0, 0.04, 0.16, -3, 9, 5},
-	{0.69, -5.4399999999999995, -3, -2, 0, 0, 0, 1, 1, -1},
+	{0.08, -10.32, -4, -3, 0, 0, 0, -5, 13, -14},
+	{0.19, 28.64, 26, 18, 0, 0.08, 0.13, -3, 19, 16},
+	{0.27, 55.72, 50, 36, 5, 0.36, 0.36, 2, 8, 34},
+	{0.31, 60.6, 55, 41, 4, 0.85, 0.42, 3, 4, 40},
+	{0.35, 62.04, 57, 44, 3, 1.78, 0.29, 4, 0, 42},
+	{0.39, 62.04, 57, 44, 3, 1.78, 0.29, 4, 0, 42},
+	{0.46, 54.28, 48, 34, 6, 0.34, 0.36, 1, 5, 34},
+	{0.58, 20.2, 21, 10, 0, 0.04, 0.16, -3, 9, 14},
+	{0.69, -5.44, -3, -2, 0, 0, 0, 1, 1, -6},
 	{0.8, 0, 0, 0, 0, 0, 0, 0, 0, 0},
 } do
 	local a = math.rad(f[5])
@@ -106,7 +100,7 @@ end
 
 return {
 	nombre = "Hormiga de fuego", cientifico = "Solenopsis invicta", rol = "Cazadora",
-	lema = "Un piquete arde. Tres seguidos, ni te cuento.",
+	lema = "Un piquete y ya andas ardiendo.",
 	real = "Se prende con las mandíbulas y pica varias veces girando el cuerpo. Su veneno arde como quemadura. En las inundaciones, toda la colonia se abraza y forma una balsa viva que flota.",
 	modelo = formas[2],
 	modelosPorForma = formas,
@@ -117,38 +111,22 @@ return {
 	},
 	poses = { picar = picadura },
 	stats = { vida = 0.88, dano = 0.85 },
-	alNacer = function(A, u) contar(A, u, 0) end,
-	alPulso = function(A, u)
-		if u.mem.cadena > 0 and os.clock() > u.mem.hasta then contar(A, u, 0) end
-	end,
 	-- el servidor avisa a quién alcanzó el aguijón
 	alPicar = function(A, u, v)
-		local m, n = u.mem, u.forma - 1
+		local n = u.forma - 1
 		if n < 1 then return end -- se cambió a obrera a medio piquete
-		local sigue = m.presa == v and os.clock() < (m.hasta or 0)
-		local van = if sigue then m.cadena + 1 else 1
-		if A.danar(u, v, DANO[van][n], "PIQUETE " .. van, { empuje = 0 }) <= 0 then return end -- se lo taparon
-		m.presa, m.hasta = v, os.clock() + VENTANA
-		A.sonido("golpe", v, 0.7 + 0.1 * van)
-		contar(A, u, van)
-		if A.viva(v) then
-			A.estado(v, "ardor", ARDE, ARDOR, u)
-			if van == 3 and n == 3 then A.estado(v, "paralizada", 0.5, nil, u) end
-		end
-		if van == 3 then -- cadena completa: la siguiente empieza de cero
-			A.fx("estallido", { pos = A.pos(v), color = { ROJO, Color3.fromRGB(255, 190, 80) }, n = 14, tam = 0.5, fuerza = 22, neon = true })
-			m.presa, m.hasta = nil, os.clock() + 1
-		end
+		if A.danar(u, v, DANO[n], "¡PIQUETE!", { empuje = 0 }) <= 0 then return end -- se lo taparon
+		A.sonido("golpe", v, 0.8)
+		A.fx("estallido", { pos = A.pos(v), color = { ROJO, Color3.fromRGB(255, 190, 80) }, n = 14, tam = 0.5, fuerza = 22, neon = true })
+		if A.viva(v) then A.estado(v, "ardor", ARDE, ARDOR, u) end
 	end,
 	habilidades = {
-		{ nombre = "Piquete ardiente", texto = "Un piquete por recarga: 22 / 30 / 40. Si vuelves a picar a la misma antes de 6 s, el segundo hace 30 / 42 / 54 y el tercero 42 / 58 / 72; luego empieza de cero. Arde 2 s. El tercero de la Supermajor paraliza medio segundo.",
+		{ nombre = "Piquete ardiente", texto = "Gira el cuerpo y clava el aguijón: 34 / 52 / 76. La picada arde 3 s.",
 			espera = ESPERA, carga = 0, rango = 8,
 			usar = function(A, u)
 				u.proxima = 0
 				A.pose(u, "picar")
-				local m = u.mem
-				local sigue = m.cadena > 0 and m.presa and A.viva(m.presa) and (A.pos(m.presa) - A.pos(u)).Magnitude < 25 -- la de antes ya no está cerca: suena a primer piquete
-				A.sonido("espada", u, FILO[if sigue then math.min(m.cadena + 1, 3) else 1]) -- desde que saca el aguijón, pegue o no
+				A.sonido("espada", u, 1) -- desde que saca el aguijón, pegue o no
 				A.picar(u)
 			end },
 	},

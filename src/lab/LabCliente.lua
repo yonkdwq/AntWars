@@ -836,8 +836,8 @@ local function icono(nombre)
 end
 local TINTES = { ardor = Color3.fromRGB(255, 95, 45), veneno = Color3.fromRGB(140, 220, 70), acido = Color3.fromRGB(230, 220, 70), sangrado = Color3.fromRGB(200, 30, 35), furia = Color3.fromRGB(255, 120, 40), regenera = Color3.fromRGB(110, 240, 120), rapida = Color3.fromRGB(190, 235, 255), cazando = Color3.fromRGB(226, 190, 130) }
 -- del más al menos importante. Sobre las demás solo sale uno; los que no están en su lista no les salen
-local EN_MI = { "agarrada", "paralizada", "aturdida", "enredada", "rastreada", "silenciada", "lenta", "sangrado", "veneno", "acido", "ardor", "debil", "marcada", "puerta", "escudo", "inmune", "firme", "furia", "armadura", "rapida", "cazando", "regenera", "invisible" }
-local EN_OTRAS = { "rastreada", "agarrada", "paralizada", "aturdida", "enredada", "puerta", "inmune", "escudo", "silenciada", "lenta", "sangrado", "veneno", "acido", "ardor", "marcada", "debil", "furia", "armadura", "firme" }
+local EN_MI = { "agarrada", "paralizada", "aturdida", "enredada", "silenciada", "lenta", "sangrado", "veneno", "acido", "ardor", "debil", "marcada", "puerta", "escudo", "inmune", "firme", "furia", "armadura", "rapida", "cazando", "regenera", "invisible" }
+local EN_OTRAS = { "agarrada", "paralizada", "aturdida", "enredada", "puerta", "inmune", "escudo", "silenciada", "lenta", "sangrado", "veneno", "acido", "ardor", "marcada", "debil", "furia", "armadura", "firme" }
 local CELULAR = UIS.TouchEnabled
 local MIOS = if CELULAR then 2 else 3 -- cuántos salen junto a tu vida
 local TAMANO = if CELULAR then 0.7 else 1
@@ -901,10 +901,9 @@ task.spawn(function()
 			end
 			if m == mio then continue end
 			local lista, b = escoger(m, EN_OTRAS, 1), letras[m]
-			local presa = lista[1] == "rastreada" -- a la presa la tienen que encontrar las que vienen de lejos
 			local cerca = if m:GetAttribute("Colonia") == yo:GetAttribute("Colonia") then LEJOS_ALIADA else LEJOS_RIVAL
 			local desde = yoEstoy or workspace.CurrentCamera.CFrame.Position
-			if #lista == 0 or not presa and (r.Position - desde).Magnitude > cerca then
+			if #lista == 0 or (r.Position - desde).Magnitude > cerca then
 				if b then b:Destroy() letras[m] = nil end
 				continue
 			end
@@ -918,7 +917,7 @@ task.spawn(function()
 			end
 			b.Adornee = r
 			b.StudsOffsetWorldSpace = Vector3.new(0, 2 * s + 1, 0) -- igual que la barra de vida
-			b.AlwaysOnTop, b.MaxDistance = presa, if presa then 400 else 110
+			b.MaxDistance = 110
 			pintarEn(b, lista, TAMANO)
 		end
 		pintarMios(mio)

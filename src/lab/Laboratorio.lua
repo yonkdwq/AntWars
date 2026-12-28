@@ -178,7 +178,7 @@ end
 ---------------------------------------------------------------- estados
 -- duro: no se mueve. Después de uno, nadie le puede poner otro durante AJUSTES.inmunidad
 local DUROS = { paralizada = true, aturdida = true, enredada = true, agarrada = true }
-local MALOS = { paralizada = true, aturdida = true, enredada = true, agarrada = true, ardor = true, lenta = true, veneno = true, acido = true, sangrado = true, marcada = true, debil = true, silenciada = true, rastreada = true }
+local MALOS = { paralizada = true, aturdida = true, enredada = true, agarrada = true, ardor = true, lenta = true, veneno = true, acido = true, sangrado = true, marcada = true, debil = true, silenciada = true }
 local TICS = { veneno = "VENENO", acido = "ÁCIDO", sangrado = "SANGRE", ardor = "ARDE" }
 A.MALOS = MALOS
 
@@ -258,10 +258,10 @@ function A.estado(u, n, segs, cuanto, de)
 	anunciar(u)
 	return true
 end
--- una presa "rastreada" (Eciton) hace que las del otro bando corran más, pero solo mientras avanzan hacia ella.
--- Se mide con lo que de verdad se mueven. Varias presas o varias legionarias no se suman
+-- quien huele presas (mem.presas, Eciton) corre más, pero solo mientras avanza hacia una de ellas.
+-- Se mide con lo que de verdad se mueve. Varias presas no se suman
 local function rastrear(u)
-	if u.fija or u.adorno then return end
+	if not u.mem or not u.mem.presas or not next(u.mem.presas) then return end
 	local lleva = valor(u, "cazando")
 	if u.fijo and ahora() < u.fijo.hasta then -- va aventada: cambiarle el paso a medio brinco la frena
 		if lleva then u.estados.cazando.hasta = u.fijo.hasta + 0.15 end
@@ -269,9 +269,8 @@ local function rastrear(u)
 	end
 	local va, mejor = u.raiz.AssemblyLinearVelocity * PLANO, 0
 	if va.Magnitude < 2 then return end
-	for _, v in P.unidades do
-		local marca = v.lab == u.lab and v.colonia ~= u.colonia and A.viva(v) and valor(v, "rastreada")
-		if marca and marca > mejor then
+	for v, marca in u.mem.presas do
+		if A.viva(v) and marca > mejor then
 			local d = (v.raiz.Position - u.raiz.Position) * PLANO
 			-- para empezar tiene que ir más derecha que para seguir: así no se prende y apaga en las curvas
 			if d.Magnitude > 0.1 and d.Unit:Dot(va.Unit) > (if lleva then 0.35 else 0.6) then mejor = marca end
@@ -359,6 +358,10 @@ end
 function A.fx(nombre, p) Fx:FireAllClients(nombre, p) end
 -- efecto propio de la especie: corre especie.fx[nombre](C, p) en cada cliente
 function A.fxPropio(u, nombre, p) Fx:FireAllClients("propio", { especie = u.especie.id, nombre = nombre, p = p or {} }) end
+-- lo mismo, pero solo lo ve quien la juega
+function A.fxSolo(u, nombre, p)
+	if u.jugador then Fx:FireClient(u.jugador, "propio", { especie = u.especie.id, nombre = nombre, p = p or {} }) end
+end
 local vezPose = 0
 -- nombre = nil suelta una pose que se mantiene. ritmo: 2 = el doble de rápido
 function A.pose(u, nombre, ritmo)
@@ -1466,7 +1469,7 @@ function Lab.iniciar(puente)
 			local suya = j.Character and j.Character:FindFirstChild("HumanoidRootPart")
 			if typeof(pos) ~= "Vector3" or (suya and (suya.Position - pos).Magnitude < 260) then efectos:FireClient(j, nombre, p) end
 		end
-	end }
+	end, FireClient = function(_, j, nombre, p) efectos:FireClient(j, nombre, p) end }
 	-- una figura de cada una, para que la pantalla de escoger las enseñe
 	local figuras = Instance.new("Folder")
 	figuras.Name = "Figuras"
