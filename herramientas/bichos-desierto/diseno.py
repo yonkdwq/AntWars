@@ -67,24 +67,24 @@ def pinacate():
     return b
 
 def cochinilla():
-    "la grana del nopal como la de la foto que mandó yona: un óvalo afelpado de cera blanca, con surcos grises y flecos. Sin rojo ni ojos"
+    """Grana plana y blanca. Flecos escalonados y cera con un surco en cada pliegue."""
     b = Bicho()
-    SURCO, CERA, NATA, PELO = "8C8482", "EFEBE7", "DFD9D6", "F7F4F0"
-    b.caja("Torax", "Torax", (1.62, 0.62, 2.4), (0, 0.61, 0.15), SURCO)
-    b.caja("Adorno", "Surco", (1.0, 0.46, 3.3), (0, 0.53, 0.15), SURCO)
-    # planita y ovalada (así la pidió yona). Los anillos de las puntas van en Adorno para que choque lo mismo de largo que el pulgón
-    for g, z, w, h, c in (("Adorno", -1.55, 0.86, 0.5, NATA), ("Gaster", -1.03, 1.5, 0.7, CERA), ("Gaster", -0.45, 1.9, 0.84, NATA), ("Gaster", 0.15, 2.0, 0.9, CERA),
-                          ("Gaster", 0.75, 1.9, 0.84, NATA), ("Gaster", 1.33, 1.5, 0.7, CERA), ("Adorno", 1.85, 0.86, 0.5, NATA)):
-        b.caja(g, "Cera", (w, h, 0.48), (0, 0.24 + h / 2, z), c)
-    for x, y, z, r in ((0.25, 0.98, -1.03, 0.5), (-0.4, 1.12, -0.45, -0.3), (0.38, 1.18, 0.15, 0.35), (-0.32, 1.12, 0.75, 0.6), (0.2, 0.98, 1.33, -0.4)):   # borlas de cera
-        b.caja("Adorno", "Borla", (0.6, 0.18, 0.4), (x, y, z), PELO, (0, r, 0))
-    for z, x, d in ((-1.1, 0.66, -0.3), (-0.17, 0.9, -0.08), (0.47, 0.9, 0.08), (1.4, 0.66, 0.3)):                 # flecos de la orilla
-        b.linea("Adorno", "Fleco", (x, 0.45, z), (x + 0.38, 0.24, z + d), 0.14, PELO)
-    b.linea("Adorno", "Filamento", (0.16, 0.45, 1.95), (0.3, 0.36, 2.8), 0.17, PELO)
-    b.linea("AntenaI", "Antena", (0.2, 0.42, -1.7), (0.42, 0.34, -2.1), 0.13, PELO)
-    for i, z, d in ((1, -0.63, -0.18), (2, 0.15, 0), (3, 0.93, 0.18)):                                          # patitas cortas, casi escondidas
-        b.linea(f"PataI{i}", "Pata", (0.7, 0.45, z), (1.25, 0.08, z + d), 0.15, NATA)
+    b.caja("Torax","Torax",(1.62,0.65,2.4),(0,0.565,0.15),"837C82")
+    b.caja("Adorno","Surco",(1.07,0.48,3.29),(0,0.51,0.15),"9C9699")
+    for i,(z,w,h) in enumerate([(-1.54,0.88,0.5),(-1.03,1.52,0.69),(-0.45,1.87,0.83),
+                                  (0.15,2,0.9),(0.75,1.87,0.83),(1.33,1.52,0.69),(1.84,0.88,0.5)]):
+        g = "Adorno" if i in (0,6) else "Gaster"
+        b.caja(g,"Cera",(w,h,0.48),(0,0.24+h/2,z),"F3EEE5" if i%2 else "D3CFCC")
+        if 0 < i < 6:
+            b.caja("Adorno","Cresta",(w*0.52,0.19,0.39),(0,0.30+h,z),"FFF9ED")
+    for z,x,d in [(-1,0.69,-0.35),(-0.43,0.88,-0.12),(0.73,0.88,0.12),(1.31,0.69,0.35)]:
+        b.linea("Adorno","Fleco",(x,0.5,z),(x+0.41,0.28,z+d),0.21,"FFF7E9")
+    b.linea("Adorno","Filamento",(0.18,0.47,1.88),(0.48,0.24,2.61),0.18,"F6F3E8")
+    b.linea("AntenaI","Antena",(0.22,0.4,-1.62),(0.52,0.29,-2.08),0.14,"C4B8AC")
+    for i,z,d in [(1,-0.63,-0.18),(2,0.15,0),(3,0.93,0.18)]:
+        b.linea(f"PataI{i}","Pata",(0.7,0.4,z),(1.17,0.075,z+d),0.15,"B3A6A1")
     return b
+
 
 def mosca():
     """la doméstica, según la foto de yona y el modelo del museo de Berlín (Wikimedia Commons, "2013 Naturkundemuseum Berlin musca domestica"):
@@ -138,19 +138,23 @@ def mosca():
     return b
 
 def larva():
-    "la de mosca doméstica de la foto, regordeta y tierna: amarilla como miel clara y carita caramelo claro: de café oscuro no se le veían los ojos"
+    """Pliegues de miel y vientre pegado al suelo, en la mitad de una contracción."""
     b = Bicho()
-    MIEL, MIEL2, PLIEGUE, CAFE, PANZA = "F0CB72", "F7DA90", "D9A94E", "E0A867", "E6BC62"
-    b.caja("Torax", "Torax", (1.4, 1.1, 2.7), (0, 0.78, 0.2), PLIEGUE)
-    # anillos gorditos, más altos en medio; angosta hacia la cabeza y redonda atrás
-    for g, zz, w, h, y, c in (("Gaster", -1.05, 1.15, 1.0, 0.72, MIEL2), ("Gaster", -0.5, 1.5, 1.35, 0.86, MIEL), ("Gaster", 0.06, 1.74, 1.6, 0.96, MIEL2),
-                              ("Gaster", 0.62, 1.76, 1.62, 0.96, MIEL), ("Gaster", 1.18, 1.6, 1.4, 0.86, MIEL2), ("Gaster", 1.68, 1.15, 0.95, 0.7, MIEL)):
-        b.caja(g, "Anillo", (w, h, 0.46), (0, y, zz), c)
-    b.caja("Cabeza", "Cabeza", (0.8, 0.72, 0.5), (0, 0.66, -1.5), CAFE)
-    b.par("OjoI", "Ojo", (0.2, 0.2, 0.1), (0.22, 0.76, -1.76), "0E0B0A")   # un punto negro y ya: así lo pidió yona
-    for i, zz in ((1, -0.5), (2, 0.34), (3, 1.18)):                 # bolitas de la panza, con las que se arrastra
-        b.par(f"PataI{i}", "Pata", (0.42, 0.28, 0.4), (0.6, 0.14, zz), PANZA)
+    b.caja("Torax","Torax",(1.04,0.81,2.54),(0,0.67,0.23),"D99844")
+    for x,z,w,h,angulo,color in [
+        (-0.21,-1.04,1.06,0.98,0.33,"F8DA90"),
+        (-0.05,-0.54,1.44,1.33,0.20,"F3C468"),
+        (0.07,0,1.62,1.59,0,"FFE297"),
+        (0,0.56,1.76,1.62,0,"F6CA72"),
+        (-0.075,1.09,1.48,1.37,-0.16,"FFDE8D"),
+        (-0.26,1.66,1.09,1.03,0,"EDB761")]:
+        b.caja("Gaster","Anillo",(w,h,0.5),(x,0.15+h/2,z),color,(0,angulo,0))
+    b.caja("Cabeza","Cabeza",(0.87,0.81,0.5),(-0.35,0.72,-1.5),"E6AA64")
+    b.par("OjoI","Ojo",(0.2,0.21,0.1),(0.235,0.82,-1.76),"211717",marco=((-0.35,0,0),(0,0,0)))
+    for i,x,z in [(1,-0.1,-0.65),(2,0.04,0.25),(3,-0.13,1.16)]:
+        b.par(f"PataI{i}","Pata",(0.39,0.32,0.44),(0.49,0.16,z),"DB9E50",marco=((x,0,0),(0,0,0)))
     return b
+
 
 def zancudo():
     """Trompa al frente, rodillas altas y abdomen de rubí entre las alas."""
@@ -273,6 +277,7 @@ def gallinaciega():
             a = math.radians(75)
             x, zz, giro = 0.35-0.92*math.cos(a), 0.15+1.45*math.sin(a), math.atan2(0.92*math.sin(a),1.45*math.cos(a))
         b.caja("Gaster" if k==3 else "Adorno","Anillo",(w,w,0.7 if k==3 else 0.81),(x,w/2+0.08,zz),GRIS if k>=7 else (CREMA,CREMA2)[k%2],(0,giro,0))
+    b.caja("Adorno","Pliegue",(1.08,1.06,0.61),(-0.34,0.61,1.32),CREMA2,(0,0.79,0))
     b.caja("Cabeza","Cabeza",(0.9,0.97,0.76),(-0.42,0.63,-0.87),MIEL)
     b.caja("Adorno","Nuca",(0.67,0.2,0.48),(-0.43,1.11,-0.92),"D58A38")
     b.par("OjoI", "Ojo", (0.17, 0.2, 0.1), (0.22, 0.74, -1.26), "0E0B0A", marco=((-0.42, 0, 0), (0, 0, 0)))
