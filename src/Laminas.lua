@@ -1,5 +1,5 @@
 -- ModuleScript en ReplicatedStorage. Láminas para quien entra por primera vez: pocas palabras y una escena que se mueve.
--- Las abre Equipo. Se dibujan con las figuras que el servidor deja en RS.Figuras; no tocan la partida ni el mapa.
+-- Las abre Equipo la primera vez, y Tutorial con el "?" en plena partida. Se dibujan con las figuras que el servidor deja en RS.Figuras; no tocan la partida ni el mapa.
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UIS = game:GetService("UserInputService")
@@ -206,7 +206,8 @@ local LAMINAS = {
 }
 
 ---------------------------------------------------------------- la pantalla
-function Laminas.mostrar(alCerrar)
+-- enPartida: con una X para salirse en cualquier lámina
+function Laminas.mostrar(alCerrar, enPartida)
 	local gui = crear("ScreenGui", { Name = "Laminas", ResetOnSpawn = false, DisplayOrder = 20, ClipToDeviceSafeArea = false }, Players.LocalPlayer:WaitForChild("PlayerGui"))
 	local bajo = gui.AbsoluteSize.Y < 500
 	local fondo = crear("Frame", { Name = "Fondo", Active = true, BorderSizePixel = 0, Position = UDim2.fromOffset(-200, -200), Size = UDim2.new(1, 400, 1, 400), BackgroundColor3 = Color3.new(1, 1, 1) }, gui) -- tapa también la muesca
@@ -266,6 +267,12 @@ function Laminas.mostrar(alCerrar)
 			e.t = 0
 			escena = e
 		end)
+	end
+	if enPartida then
+		local x = crear("TextButton", { Name = "Cerrar", Text = "X", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, if bajo then 2 else 10), Size = UDim2.fromOffset(44, 44), ZIndex = 9,
+			BackgroundColor3 = TIERRA, BorderSizePixel = 0, TextColor3 = CREMA, Font = Enum.Font.GothamBold, TextSize = 20 }, gui)
+		crear("UICorner", { CornerRadius = UDim.new(1, 0) }, x)
+		x.Activated:Connect(cerrar)
 	end
 	atras.Activated:Connect(function() poner(va - 1) end)
 	sigue.Activated:Connect(function() poner(va + 1) end)
