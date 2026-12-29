@@ -8,7 +8,7 @@ local ultimoCercano = -math.huge
 local conexiones = {}
 
 -- crujido al morir y golpe al caer. Las grandes suenan más grave; la tuya se oye completa
-local function sonar(raiz, propia, escala)
+local function sonar(raiz, propia, escala, bicho)
 	local ahora = os.clock()
 	if not propia then
 		local camara = workspace.CurrentCamera
@@ -17,6 +17,7 @@ local function sonar(raiz, propia, escala)
 		ultimoCercano = ahora
 	end
 	Sonidos.tocar("muerte", if propia then nil else raiz, 0.95 / math.sqrt(escala) + math.random() * 0.12)
+	if bicho then return end -- cada bicho cae a su tiempo: su golpe lo toca Bichos
 	task.delay(0.42, function()
 		-- en el lugar y no en el cuerpo: "callar" le quita el volumen a los sonidos de Roblox que van en un modelo
 		if raiz.Parent then Sonidos.tocar("caida", if propia then nil else raiz.Position, 0.9 / math.sqrt(escala)) end
@@ -31,7 +32,7 @@ local function caer(modelo)
 	local propia = modelo == yo.Character
 	local camara = workspace.CurrentCamera
 	if not propia and (not camara or (camara.CFrame.Position - raiz.Position).Magnitude > 180) then return end
-	sonar(raiz, propia, modelo:GetAttribute("Escala") or 1)
+	sonar(raiz, propia, modelo:GetAttribute("Escala") or 1, tipo == "bicho")
 
 	-- Cliente controla Transform. Plegamos desde la articulación local sin mover la raíz.
 	for _, motor in modelo:GetDescendants() do

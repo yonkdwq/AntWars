@@ -643,6 +643,7 @@ end)
 ---------------------------------------------------------------- animación
 local cuerpos = {} -- [modelo] = articulaciones
 local Vista = require(RS:WaitForChild("Vista")) -- lo lejano que no se ve no se anima
+local Bichos = require(RS:WaitForChild("Bichos")) -- cómo muere cada bicho y cómo se arrastra la gallina ciega
 local rayo = RaycastParams.new()
 rayo.FilterType = Enum.RaycastFilterType.Include
 rayo.FilterDescendantsInstances = { mundo, workspace.Terrain }
@@ -663,9 +664,11 @@ local function leer(m)
 		end
 	end
 	if d.cuerpo and d.cuerpo.Name == "Reina_Torax" then d.reina = AnimacionesReina.preparar(m, m:GetAttribute("Escala") or 3) end
-	local ocho = #d.patas >= 8 -- la araña o la garrapata, que es chiquita y muere como los demás bichos
+	local ocho = #d.patas >= 8 -- la araña o la garrapata, que es chiquita
 	d.esArana = ocho and (m:GetAttribute("Escala") or 1) > 2
 	d.garrapata = ocho and not d.esArana
+	d.bicho = m:GetAttribute("Tipo") == "bicho"
+	if d.bicho and d.cuerpo then Bichos.anillos(m, d, m:GetAttribute("Escala") or 1) end
 	return if d.raiz and d.hum and d.cuerpo and (d.reina or #d.patas >= 6) then d else nil
 end
 
@@ -830,47 +833,6 @@ RunService:BindToRenderStep("Suavizar", Enum.RenderPriority.Camera.Value - 10, f
 	end
 end)
 
--- muerte de la araña: se retuerce y se levanta, se voltea de golpe y va encogiendo las patas una por una
-local arana = {}
-local VOLTEA, CAE = 0.95, 1.4 -- segundos desde que muere
-function arana.pata(d, lado, i)
-	local t = os.clock() - (d.murio or os.clock())
-	if t < VOLTEA then -- patalea
-		local f = t * 26 + i * 1.7 + lado
-		return CFrame.Angles(0, math.sin(f) * 0.35, lado * (0.3 + 0.35 * math.cos(f * 0.8)))
-	end
-	local orden = (i - 1) * 2 + (if lado == 1 then 1 else 0)
-	local k = math.clamp((t - CAE + 0.15 - (orden * 3 % 8) * 0.13) / 0.5, 0, 1)
-	k = k * k * (3 - 2 * k)
-	local tic = if t < 3.6 then math.max(0, math.sin(t * 9 + orden * 2.3) - 0.75) * (3.6 - t) * 0.35 else 0 -- últimos espasmos
-	return CFrame.Angles(0, -lado * (i - 2.5) * 0.35 * k, lado * (0.45 * (1 - k) - (1.5 - tic) * k))
-end
-function arana.giro(d, m)
-	local t = os.clock() - d.murio
-	if t < VOLTEA then return CFrame.Angles(0.45 * math.sin(t / VOLTEA * math.pi / 2), 0, math.sin(t * 34) * 0.1) end
-	if t >= CAE and not d.polvo then
-		d.polvo = true
-		local s, p = m:GetAttribute("Escala") or 1, d.raiz.Position
-		Sonidos.tocar("desplome", d.raiz)
-		for n = 1, 12 do -- terrones que saltan al caer
-			local a, lado = n / 12 * math.pi * 2, 0.7 + math.random() * 1.1
-			local q = crear("Part", { Name = "Polvo", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = Vector3.one * lado, Material = Enum.Material.SmoothPlastic,
-				Color = Color3.fromRGB(104, 80, 58):Lerp(Color3.fromRGB(70, 54, 42), math.random()), CFrame = CFrame.new(p + Vector3.new(math.cos(a) * 2 * s, -s, math.sin(a) * 2 * s)) }, workspace)
-			TweenService:Create(q, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = CFrame.new(p + Vector3.new(math.cos(a) * 4 * s, -s + math.random() * 2, math.sin(a) * 4 * s)) * CFrame.Angles(a, a, 0), Size = Vector3.one * 0.05 }):Play()
-			game.Debris:AddItem(q, 0.75)
-		end
-	end
-	local k = math.clamp((t - VOLTEA) / (CAE - VOLTEA), 0, 1)
-	return CFrame.Angles(0.45 * (1 - k), 0, math.pi * 0.98 * k * k)
-end
-function arana.alto(d, s)
-	local t = os.clock() - d.murio
-	if t < VOLTEA then return 0.35 * s * math.sin(t / VOLTEA * math.pi / 2) end
-	local k = math.clamp((t - VOLTEA) / (CAE - VOLTEA), 0, 1)
-	local bote = if t > CAE and t < CAE + 0.3 then math.sin((t - CAE) / 0.3 * math.pi) * 0.25 * s else 0
-	return 0.35 * s + 1.25 * s * k + 1.3 * s * math.sin(k * math.pi) + bote -- boca arriba queda más alta: descansa en el lomo
-end
-
 -- crucecitas verdes sobre quien se está curando en su nido: la tuya y las que tengas cerca, pocas y chicas
 task.spawn(function()
 	local VERDE_CURA = Color3.fromRGB(120, 235, 110)
@@ -890,7 +852,7 @@ task.spawn(function()
 	end
 end)
 
--- cada una cae distinto: patas arriba, de lado o desplomada
+-- cada hormiga cae distinto (los bichos, en Bichos): patas arriba, de lado o desplomada
 local function caer(d)
 	local azar, lado = math.random(), if math.random() < 0.5 then -1 else 1
 	d.murio = os.clock()
@@ -931,6 +893,9 @@ RunService.Stepped:Connect(function(_, dt)
 			llevarCuenta(m, d, lejos)
 		elseif d.reina then
 			if d.raiz.Parent and (d.raiz.Position - camara).Magnitude < 180 then moverReina(m, d, camara) end
+		elseif d.bicho and d.hum.Health <= 0 and d.raiz.Parent and d.cuerpo.Parent then
+			if not d.murio then caer(d) end
+			d.cuerpo.Transform = Bichos.morir(m, d, m:GetAttribute("Escala") or 1, os.clock() - d.murio, d.giro, lejos < 90)
 		elseif d.raiz.Parent and d.cuerpo.Parent and (d.raiz.Position - camara).Magnitude < 180 then
 			local s = m:GetAttribute("Escala") or 1
 			local vel = d.raiz.AssemblyLinearVelocity
@@ -941,9 +906,7 @@ RunService.Stepped:Connect(function(_, dt)
 			for _, p in d.patas do
 				local lado, i = p:GetAttribute("Lado"), p:GetAttribute("Indice")
 				if lado then
-					if muerta and d.esArana then
-						p.Transform = arana.pata(d, lado, i)
-					elseif muerta then
+					if muerta then
 						p.Transform = CFrame.Angles(0, 0, lado * 0.9)
 					else
 						-- trípode alterno, como caminan las hormigas de verdad
@@ -977,7 +940,6 @@ RunService.Stepped:Connect(function(_, dt)
 					if eje.Magnitude > 0.02 then giro = CFrame.fromAxisAngle(eje.Unit, math.min(0.8, math.acos(math.clamp(n.Y, -1, 1)))) end
 				end
 			end
-			if muerta and d.esArana then giro = arana.giro(d, m) end
 			d.giro = if antes then giro else d.giro:Lerp(giro, 1 - math.exp(-dt * (if muerta then 9 else 6))) -- recién despierta: directo a como va
 			-- mordida
 			local n = m:GetAttribute("Mordida")
@@ -1043,9 +1005,7 @@ RunService.Stepped:Connect(function(_, dt)
 			if m:GetAttribute("Paralizada") and not muerta then vuelta += math.sin(os.clock() * 70) * 0.06 end -- tiembla
 			-- al morir da un saltito y rebota un poquito
 			local salto = 0
-			if d.murio and d.esArana then
-				salto = arana.alto(d, s)
-			elseif d.murio then
+			if d.murio then
 				local v = os.clock() - d.murio
 				if v < 0.42 then
 					salto = (1.4 + 0.9 * s) * 4 * (v / 0.42) * (1 - v / 0.42)
@@ -1055,6 +1015,7 @@ RunService.Stepped:Connect(function(_, dt)
 				end
 			end
 			d.cuerpo.Transform = CFrame.new(0, salto, 0) * d.giro * CFrame.new(0, 0, -avance - lejos) * CFrame.Angles(0, vuelta, 0)
+			if d.anillos then d.cuerpo.Transform *= CFrame.new(Bichos.arrastrar(d, s, dt, paso)) end
 			if d.mi and d.md then
 				d.mi.Transform = CFrame.Angles(0, abre, 0)
 				d.md.Transform = CFrame.Angles(0, -abre, 0)

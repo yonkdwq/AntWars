@@ -160,6 +160,23 @@ function Cuerpos.agrupar(modelo, colonia, forma)
 	if c then c.CollisionGroup = "Casco" .. colonia end
 end
 
+-- La gallina ciega se dobla para arrastrarse: sus anillos llevan motor, en orden de la cabeza a la cola (los mueve Bichos).
+-- El primero se queda pegado a la cabeza. El tórax es una tapa escondida entre los anillos: estirada se vería suelta
+local ORDEN_ANILLOS = { 2, 3, 9, 0, 4, 5, 6, 7, 8 } -- lugar en el grupo Adorno; 0 es el anillo del grupo Gaster
+local function enroscable(torax, grupos)
+	torax.Transparency = 1
+	torax:SetAttribute("Cuello", torax.CFrame:PointToObjectSpace(grupos.Adorno[1].Position))
+	local quedan = {}
+	for i, p in grupos.Adorno do
+		if not table.find(ORDEN_ANILLOS, i) then table.insert(quedan, p) end
+	end
+	for orden, i in ORDEN_ANILLOS do
+		local p = if i == 0 then grupos.Gaster[1] else grupos.Adorno[i]
+		motor("Anillo", torax, p, torax.CFrame:PointToObjectSpace(p.Position)):SetAttribute("Orden", orden)
+	end
+	grupos.Adorno, grupos.Gaster = quedan, nil
+end
+
 local function vestirMolde(modelo, molde, s, color)
 	local raiz = modelo.HumanoidRootPart
 	local origen = raiz.CFrame * CFrame.new(0, -1.5 * s, 0) -- los moldes tienen el piso en y = 0
@@ -183,6 +200,8 @@ local function vestirMolde(modelo, molde, s, color)
 	end
 	local torax = grupos.Torax[1]
 	motor("Cuerpo", raiz, torax, raiz.CFrame:PointToObjectSpace(torax.Position))
+	modelo:SetAttribute("Molde", molde) -- con esto Bichos sabe cómo muere cada quien
+	if molde == "GallinaCiega" then enroscable(torax, grupos) end
 	for nombre, piezas in grupos do
 		local base = piezas[1]
 		local movil = nombre:match("^Pata") or nombre:match("^Mandibula")
