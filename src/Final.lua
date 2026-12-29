@@ -1,16 +1,15 @@
 -- LocalScript en StarterPlayerScripts. Lo que se ve al terminar la partida: el resultado en letras de cuadritos, los tres
--- premios con las hormigas de verdad subidas en montículos, y abajo las tarjetas para escoger la hormiga de la siguiente.
--- El servidor manda quién ganó cada premio en el atributo Premios. Aquí solo se dibuja; el escenario se arma lejos del mapa y se borra.
+-- premios con las hormigas de verdad subidas en montículos, y abajo tres mapas para votar el que sigue.
+-- El servidor manda quién ganó cada premio en el atributo Premios, los mapas en Votacion y los votos en Votos1 a Votos3. Aquí solo se dibuja; el escenario se arma lejos del mapa y se borra.
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local HttpService = game:GetService("HttpService")
 local Config = require(RS:WaitForChild("Config"))
-local ElegirHormiga = require(RS:WaitForChild("ElegirHormiga"))
 local Sonidos = require(RS:WaitForChild("Sonidos"))
 local Cine = require(RS:WaitForChild("CineReina"))
-local Renacer = RS:WaitForChild("Remotos"):WaitForChild("Renacer")
+local VotarMapa = RS:WaitForChild("Remotos"):WaitForChild("VotarMapa")
 local yo = Players.LocalPlayer
 
 local TIERRA, CREMA, DORADO = Color3.fromRGB(34, 27, 22), Color3.fromRGB(245, 236, 218), Color3.fromRGB(255, 205, 110)
@@ -190,28 +189,80 @@ local function letrero(padre, palabra, arriba, abajo)
 end
 
 ---------------------------------------------------------------- pantalla
-local pantalla = crear("ScreenGui", { Name = "Final", ResetOnSpawn = false, DisplayOrder = 40, Enabled = false }, yo:WaitForChild("PlayerGui"))
+local pantalla = crear("ScreenGui", { Name = "Final", ResetOnSpawn = false, DisplayOrder = 40, ClipToDeviceSafeArea = false, Enabled = false }, yo:WaitForChild("PlayerGui"))
 local telon = crear("ScreenGui", { Name = "FinalTelon", ResetOnSpawn = false, DisplayOrder = 41, ScreenInsets = Enum.ScreenInsets.None, Enabled = false }, yo.PlayerGui)
 local bajo = pantalla.AbsoluteSize.Y < 500 -- celular acostado
-local ALTO = if bajo then 156 else 206
+local ALTO = if bajo then 126 else math.clamp(math.floor(pantalla.AbsoluteSize.Y * 0.29), 196, 320)
+local LETRA = if bajo then 15 else math.floor(ALTO * 0.095) -- la del encabezado; las de las tarjetas salen de aquí
+local ENCABEZADO, ORILLA = if bajo then 26 else LETRA + 20, if bajo then 8 else 14
 
-local tira = crear("Frame", { Name = "Tira", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, ALTO + 40), Size = UDim2.new(1, 0, 0, ALTO), BackgroundColor3 = TIERRA, BackgroundTransparency = 0.18, BorderSizePixel = 0 }, pantalla)
+local tira = crear("Frame", { Name = "Tira", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, ALTO + 40), Size = UDim2.new(1, 0, 0, ALTO), BackgroundTransparency = 1 }, pantalla)
+crear("Frame", { Name = "Fondo", Position = UDim2.fromOffset(-300, 0), Size = UDim2.new(1, 600, 1, 100), BackgroundColor3 = TIERRA, BorderSizePixel = 0, ZIndex = 0 }, tira) -- llega hasta las orillas del celular, detrás de la cámara y la barra de abajo
 local centro = crear("Frame", { Name = "Centro", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, tira)
-crear("UISizeConstraint", { MaxSize = Vector2.new(980, 400) }, centro)
-crear("TextLabel", { Name = "Pregunta", Text = "¿Cambias de hormiga para la que sigue?", BackgroundTransparency = 1, Position = UDim2.fromOffset(14, 5), Size = UDim2.new(0.6, 0, 0, if bajo then 20 else 28), Font = Enum.Font.GothamBold, TextSize = if bajo then 13 else 18, TextColor3 = CREMA, TextXAlignment = Enum.TextXAlignment.Left }, centro)
-local cuenta = crear("TextLabel", { Name = "Cuenta", Text = "", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 5), Size = UDim2.new(0.4, -20, 0, if bajo then 20 else 28), Font = Enum.Font.GothamBold, TextSize = if bajo then 14 else 20, TextColor3 = DORADO, TextXAlignment = Enum.TextXAlignment.Right }, centro)
-local hormigas = ElegirHormiga.crear(centro, { Position = UDim2.fromOffset(12, if bajo then 28 else 40), Size = UDim2.new(1, -18, 1, if bajo then -30 else -46) }, { columnas = 8, alTocar = function(id) Renacer:FireServer(nil, id) end, alPerder = function() end })
+crear("TextLabel", { Name = "Pregunta", Text = "Vota el siguiente mapa", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 4), Size = UDim2.new(0.65, 0, 0, ENCABEZADO - 6), Font = Enum.Font.GothamBold, TextSize = LETRA, TextColor3 = CREMA, TextXAlignment = Enum.TextXAlignment.Left }, centro)
+local cuenta = crear("TextLabel", { Name = "Cuenta", Text = "", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 4), Size = UDim2.new(0.35, 0, 0, ENCABEZADO - 6), Font = Enum.Font.GothamBold, TextSize = LETRA, TextColor3 = DORADO, TextXAlignment = Enum.TextXAlignment.Right }, centro)
+
+-- las tres tarjetas: foto, nombre y cuántos votos lleva. Un toque vota y otro en otra cambia el voto
+local miVoto
+local tarjetas = {}
+local function pintar()
+	local mapas = (RS:GetAttribute("Votacion") or ""):split(",")
+	for n, t in tarjetas do
+		local id, votos = mapas[n], RS:GetAttribute("Votos" .. n) or 0
+		for _, m in Config.MAPAS do if m[1] == id then t.nombre.Text = m[2] end end
+		t.foto.Image = if Config.FOTOS_MAPA[id] then "rbxassetid://" .. Config.FOTOS_MAPA[id] else ""
+		t.votos.Text = if votos == 1 then "1 voto" else votos .. " votos"
+		t.tuya.Visible = miVoto == n
+		t.orilla.Color = if miVoto == n then DORADO else Color3.fromRGB(62, 52, 45)
+	end
+end
+for n = 1, 3 do
+	local b = crear("TextButton", { Name = "Mapa" .. n, Text = "", AutoButtonColor = false, BackgroundColor3 = BARRO[n], BorderSizePixel = 0 }, centro)
+	local radio = UDim.new(0, if bajo then 6 else 9)
+	crear("UICorner", { CornerRadius = radio }, b)
+	local t = { boton = b }
+	t.orilla = crear("UIStroke", { ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Thickness = if bajo then 2 else 3 }, b)
+	t.foto = crear("ImageLabel", { Name = "Foto", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop }, b)
+	crear("UICorner", { CornerRadius = radio }, t.foto)
+	local sombra = crear("Frame", { Name = "Sombra", BackgroundColor3 = Color3.fromRGB(18, 13, 10), BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0.5), ZIndex = 2 }, b)
+	crear("UICorner", { CornerRadius = radio }, sombra)
+	crear("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.6, 0.3), NumberSequenceKeypoint.new(1, 0.1) }) }, sombra)
+	local letra, margen = if bajo then 14 else LETRA - 3, if bajo then 8 else 12
+	t.nombre = crear("TextLabel", { Name = "Nombre", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, margen, 1, -4), Size = UDim2.new(0.64, -margen, 0, letra + 10), Font = Enum.Font.GothamBold, TextSize = letra, TextColor3 = Color3.new(1, 1, 1), TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 3 }, b)
+	t.votos = crear("TextLabel", { Name = "Votos", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -margen, 1, -4), Size = UDim2.new(0.36, 0, 0, letra + 10), Font = Enum.Font.GothamBold, TextSize = letra - 2, TextColor3 = DORADO, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 3 }, b)
+	t.tuya = crear("TextLabel", { Name = "TuVoto", Text = "Tu voto", Visible = false, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -margen + 2, 0, margen - 2), Size = UDim2.fromOffset(letra * 4.2, letra * 1.4), BackgroundColor3 = DORADO, BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = letra * 0.8, TextColor3 = TIERRA, ZIndex = 3 }, b)
+	crear("UICorner", { CornerRadius = UDim.new(1, 0) }, t.tuya)
+	b.Activated:Connect(function()
+		if miVoto == n or not RS:GetAttribute("Siguiente") then return end
+		miVoto = n
+		VotarMapa:FireServer(n)
+		Sonidos.tocar("evolucionar")
+		pintar()
+	end)
+	tarjetas[n] = t
+	RS:GetAttributeChangedSignal("Votos" .. n):Connect(pintar)
+end
+local function acomodar()
+	local alto = ALTO - ENCABEZADO - ORILLA
+	local entre = if bajo then 12 else 18
+	local ancho = math.min(math.floor(alto * 1.92), (pantalla.AbsoluteSize.X - 24 - 2 * entre) // 3)
+	centro.Size = UDim2.new(0, ancho * 3 + entre * 2, 1, 0)
+	for n, t in tarjetas do
+		t.boton.Position, t.boton.Size = UDim2.fromOffset((n - 1) * (ancho + entre), ENCABEZADO), UDim2.fromOffset(ancho, alto)
+	end
+end
+acomodar()
+pantalla:GetPropertyChangedSignal("AbsoluteSize"):Connect(acomodar)
 local saltar = crear("TextButton", { Name = "Saltar", Text = "Saltar", Visible = false, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 10), Size = UDim2.fromOffset(if bajo then 84 else 110, if bajo then 44 else 40), BackgroundColor3 = TIERRA, BackgroundTransparency = 0.3, BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = if bajo then 14 else 16, TextColor3 = CREMA }, pantalla)
 
 RS:GetAttributeChangedSignal("Siguiente"):Connect(function()
 	local n = RS:GetAttribute("Siguiente")
-	cuenta.Text = if n then "Empieza en " .. n else ""
+	cuenta.Text = if n then "Quedan " .. n .. " s" else ""
 	if not n or not pantalla.Enabled then return end
 	if n <= 5 then
 		cuenta.TextColor3 = Color3.fromRGB(255, 140, 90)
 		Sonidos.tocar("aviso")
 	else cuenta.TextColor3 = DORADO end
-	hormigas.pintar(yo:GetAttribute("Colonia"))
 end)
 
 -- la pantalla se llena de cubos de tierra y luego se destapa: tapar(true) y tapar(false). Con "orillas" se cierra de afuera hacia el centro
@@ -287,8 +338,8 @@ local function funcion()
 		camara.FieldOfView, camara.CameraType = 70, Enum.CameraType.Custom
 		task.spawn(seguir, yo.Character)
 	end
-	hormigas.elegida = yo:GetAttribute("Especie")
-	hormigas.pintar(yo:GetAttribute("Colonia"))
+	miVoto = nil
+	pintar()
 	pantalla.Enabled, telon.Enabled, saltar.Visible = true, true, true
 
 	-- murió una reina: primero se le ve caer, se cierra la pantalla y el resultado sale sobre la tierra

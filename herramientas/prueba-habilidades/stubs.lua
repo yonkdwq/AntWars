@@ -103,6 +103,7 @@ local RaycastParams = { new = function() return {} end }
 local Rm = {} Rm.__index = Rm
 function Rm:NextNumber(a, b) return (a or 0) + math.random() * ((b or 1) - (a or 0)) end
 function Rm:NextInteger(a, b) return math.random(a, math.max(a, b)) end
+function Rm:Shuffle(t) for i = #t, 2, -1 do local k = math.random(1, i) t[i], t[k] = t[k], t[i] end end
 local Random = { new = function() return setmetatable({}, Rm) end }
 -- instancias
 local Im, EVENTOS = {}, { Destroying = 1, Died = 1, OnServerEvent = 1, OnClientEvent = 1, InputBegan = 1, InputEnded = 1, Activated = 1, Triggered = 1, DescendantAdded = 1, PlayerAdded = 1, PlayerRemoving = 1, Heartbeat = 1, Stepped = 1, RenderStepped = 1 }

@@ -1,4 +1,4 @@
--- Dos personas, una partida que acaba al caer una reina, los 32 s y la partida siguiente, con el Servidor.lua de verdad.
+-- Dos personas, una partida que acaba al caer una reina, la pausa y la partida siguiente, con el Servidor.lua de verdad.
 -- LoadCharacter es de mentiras: prueba el orden de los pasos y el seguro, no lo que haga Roblox por dentro.
 local ok, bad = 0, 0
 local function ver(c, t, ...) if c then ok += 1 else bad += 1 print("  FALLA", t, ...) end end
@@ -314,6 +314,42 @@ do
 	ver(cuenta[dos[1]] == 1 and cuenta[dos[2]] == 0, "a la de atrás no", cuenta[dos[1]], cuenta[dos[2]])
 	L.danar = danar
 end
+-- votación del mapa que sigue
+do
+	local r = Random.new()
+	for _ = 1, 200 do
+		local m = Config.mapasAVotar("Desierto", r)
+		if #m ~= 3 or m[1] == m[2] or m[2] == m[3] or m[1] == m[3] or table.find(m, "Desierto") then ver(false, "tres mapas distintos, sin el que se jugó", table.concat(m, " ")) break end
+	end
+	ver(Config.masVotado({ 0, 0, 0 }, r) == nil and Config.masVotado({ 1, 3, 2 }, r) == 2, "gana el más votado; sin votos, nadie")
+	local salen = {}
+	for _ = 1, 200 do salen[Config.masVotado({ 2, 0, 2 }, r)] = true end
+	ver(salen[1] and salen[3] and not salen[2], "el empate se sortea solo entre las empatadas")
+
+	local pedidos = {}
+	local cambio, boton = nuevo("Script", "CambioMapa"), nuevo("BindableEvent", "CambiarA")
+	boton.Parent, cambio.Parent = cambio, game:GetService("ServerScriptService")
+	boton.Fire = function(_, m) table.insert(pedidos, m) end
+	local function votos() return ("%d %d %d"):format(RS:GetAttribute("Votos1"), RS:GetAttribute("Votos2"), RS:GetAttribute("Votos3")) end
+	local function votar(j, n) R.VotarMapa.OnServerEvent:Fire(j, n) end
+	local function acabar() local limite = T.now + Config.DURACION_PARTIDA + 5 while RS:GetAttribute("Fase") ~= "fin" and T.now < limite do avanzar(0.5) end ver(RS:GetAttribute("Fase") == "fin" and votos() == "0 0 0", "se abre en ceros", votos()) end
+	local function seguir() local limite = T.now + 60 while RS:GetAttribute("Fase") ~= "jugando" and T.now < limite do avanzar(0.25) end avanzar(4) end
+	avanzar(1) votar(gente[1], 1)
+	acabar() seguir()
+	ver(#pedidos == 0 and RS:GetAttribute("Fase") == "jugando", "si nadie vota se repite el mapa, y votar a media partida no cuenta")
+	acabar()
+	local mapas = RS:GetAttribute("Votacion"):split(",")
+	votar(gente[1], 1) votar(gente[1], 1) votar(gente[2], 3) ver(votos() == "1 0 1", "un voto por persona", votos())
+	votar(gente[1], 3) ver(votos() == "0 0 2", "se puede cambiar", votos())
+	for _, x in { 0, 4, 1.5, "1", {}, 0 / 0 } do votar(gente[1], x) end votar(gente[1], nil) ver(votos() == "0 0 2", "lo que no es 1, 2 o 3 no cuenta", votos())
+	gente[2]:SetAttribute("Pruebas", true) votar(gente[2], 1) gente[2]:SetAttribute("Pruebas", nil) ver(votos() == "0 0 2", "en la zona de pruebas no se vota", votos())
+	local j = table.remove(gente, 3)
+	votar(j, 2) ver(votos() == "0 1 2", "vota la tercera", votos())
+	game.Players.PlayerRemoving:Fire(j) j:Destroy() ver(votos() == "0 0 2", "si se sale, su voto también", votos())
+	seguir()
+	ver(#pedidos == 1 and pedidos[1] == mapas[3], "pide el mapa que ganó", pedidos[1], mapas[3])
+	ver(RS:GetAttribute("Fase") == "jugando" and viva(gente[1]), "y si no se pudo cambiar, sigue la partida en el mismo")
+end
 -- premios: uno por persona
 do
 	local function m(n, dano, bajas, defensa, bot) return { n = n, dano = dano, bajas = bajas, defensa = defensa, bot = bot == true } end
@@ -340,5 +376,5 @@ do
 		if not bien then ver(false, "premios al azar") break end
 	end
 end
-for _, e in ipairs(errores) do if not e:find("sin hormiga", 1, true) and not e:find("de mentiras", 1, true) then bad += 1 end print(errores[e], e:sub(1, 260)) end
+for _, e in ipairs(errores) do if not e:find("sin hormiga", 1, true) and not e:find("de mentiras", 1, true) and not e:find("No se pudo cambiar", 1, true) then bad += 1 end print(errores[e], e:sub(1, 260)) end
 print("bien", ok, "mal", bad)

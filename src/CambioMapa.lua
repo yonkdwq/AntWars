@@ -1,4 +1,5 @@
--- Script en ServerScriptService. Cambia de mapa sin mover a nadie de servidor. Lo pide quien creó el juego (botón MAPA, SelectorMapa.lua).
+-- Script en ServerScriptService. Cambia de mapa sin mover a nadie de servidor. Lo pide la votación del final (Servidor.lua) o
+-- quien creó el juego (botón MAPA, SelectorMapa.lua).
 -- El mapa se lee al arrancar y lo usan todos los scripts. Por eso el juego se reinicia por dentro: se borran los scripts y lo que
 -- crearon, se ponen copias nuevas y arrancan con el otro mapa. CambioCliente.lua hace lo mismo en cada pantalla.
 -- Se conservan la gente, su colonia y su especie (atributos del jugador) y lo guardado (Progreso no se reinicia).
@@ -86,16 +87,11 @@ local function cambiar(mapa, nombre)
 end
 
 local cambiando = false
-local function pedir(jugador, mapa)
-	if not permiso[jugador] or cambiando or type(mapa) ~= "string" then return end
+local function cambiarA(mapa)
+	if cambiando then return end
 	local nombre
 	for _, m in Config.MAPAS do if m[1] == mapa then nombre = m[2] end end
 	if not nombre then return end
-	if mapa == RS:GetAttribute("Mapa") then
-		-- los avisos empiezan con "¡Te": son los únicos que también salen en la zona de pruebas
-		RS.Remotos.Aviso:FireClient(jugador, "¡Te encuentras ya en ese mapa!", BLANCO)
-		return
-	end
 	cambiando = true
 	local ok, e = xpcall(cambiar, function(m) return debug.traceback(tostring(m), 2) end, mapa, nombre)
 	if not ok then
@@ -103,6 +99,20 @@ local function pedir(jugador, mapa)
 		RS:SetAttribute("CambiandoMapa", nil)
 	end
 	cambiando = false
+end
+local votado = Instance.new("BindableEvent")
+votado.Name = "CambiarA"
+votado.Event:Connect(function(m) task.defer(cambiarA, m) end) -- después: un script que se borra mientras está pidiendo esto no se detiene
+votado.Parent = script
+
+local function pedir(jugador, mapa)
+	if not permiso[jugador] or cambiando or type(mapa) ~= "string" then return end
+	if mapa == RS:GetAttribute("Mapa") then
+		-- los avisos empiezan con "¡Te": son los únicos que también salen en la zona de pruebas
+		RS.Remotos.Aviso:FireClient(jugador, "¡Te encuentras ya en ese mapa!", BLANCO)
+		return
+	end
+	cambiarA(mapa)
 end
 
 -- Servidor crea los eventos otra vez en cada cambio

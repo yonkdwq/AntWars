@@ -31,6 +31,7 @@ end }
 local Elegir, Murio, Renacer = remoto("Elegir"), remoto("Murio"), remoto("Renacer")
 local Aguijon = remoto("Aguijon")
 remoto("CambiarMapa") -- lo atiende CambioMapa.lua
+remoto("VotarMapa")
 Mundo.construir()
 remotos.Parent = RS
 
@@ -1502,6 +1503,37 @@ local function revisarComida(jugador, u)
 	end
 end
 
+---------------------------------------------------------------- votación del mapa que sigue (las tarjetas las dibuja Final.lua)
+local Votacion = { mapas = nil, de = {} } -- de = [jugador] = 1, 2 o 3
+function Votacion.contar()
+	local votos = { 0, 0, 0 }
+	for _, n in Votacion.de do votos[n] += 1 end
+	for n, v in votos do RS:SetAttribute("Votos" .. n, v) end
+	return votos
+end
+function Votacion.abrir()
+	table.clear(Votacion.de)
+	Votacion.mapas = Config.mapasAVotar(Config.MAPA, rng)
+	Votacion.contar()
+	RS:SetAttribute("Votacion", table.concat(Votacion.mapas, ","))
+end
+function Votacion.cerrar() -- el mapa que ganó, o nil si nadie votó
+	local mapas = Votacion.mapas
+	Votacion.mapas = nil
+	local n = mapas and Config.masVotado(Votacion.contar(), rng)
+	return n and mapas[n]
+end
+remotos.VotarMapa.OnServerEvent:Connect(function(jugador, n)
+	if not Votacion.mapas or (n ~= 1 and n ~= 2 and n ~= 3) or not coloniaDe(jugador) then return end
+	Votacion.de[jugador] = n -- se puede cambiar hasta que se acabe el tiempo
+	Votacion.contar()
+end)
+Players.PlayerRemoving:Connect(function(jugador)
+	if not Votacion.de[jugador] then return end
+	Votacion.de[jugador] = nil
+	if Votacion.mapas then Votacion.contar() end
+end)
+
 ---------------------------------------------------------------- ronda
 local fin = 0
 
@@ -1516,6 +1548,7 @@ function terminar(ganadora, motivo, caida)
 	end
 	RS:SetAttribute("ReinaCaida", caida) -- antes que Fase: el cliente lo lee cuando cambia
 	RS:SetAttribute("Premios", premios())
+	Votacion.abrir()
 	RS:SetAttribute("Fase", "fin")
 	local c = Config.COLONIAS[ganadora]
 	avisarTodos(if c then ("%s  GANA %s"):format(motivo, c.nombre:upper()) else "EMPATE", if c then c.brillo else Color3.new(1, 1, 1))
@@ -1752,6 +1785,13 @@ local function segundo()
 			task.wait(1)
 		end
 		RS:SetAttribute("Siguiente", nil)
+		local mapa = Votacion.cerrar()
+		local cambio = mapa and script.Parent:FindFirstChild("CambioMapa")
+		if cambio then
+			cambio.CambiarA:Fire(mapa)
+			task.wait(3) -- CambioMapa borra este script de inmediato y arranca otro. Si sigue aquí es que no pudo: se repite el mapa
+			warn("No se pudo cambiar a " .. mapa .. ": se repite el mapa")
+		end
 		nuevaRonda()
 	end
 end

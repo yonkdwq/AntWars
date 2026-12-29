@@ -2,7 +2,7 @@
 local Config = {}
 
 Config.DURACION_PARTIDA = 900 -- segundos (15 minutos: empieza de día, atardece y acaba de noche)
-Config.ENTRE_PARTIDAS = 32 -- segundos entre una partida y otra: los premios duran unos 14 y lo demás es para escoger hormiga
+Config.ENTRE_PARTIDAS = 24 -- segundos entre una partida y otra: los premios duran unos 14 y lo demás es para votar el mapa que sigue
 -- Cielo.lua: un solo día por partida, con tres momentos que se quedan quietos. Todo lo que cambia entre ellos va aquí
 Config.CIELO = {
 	atardece = { 300, 420 }, anochece = { 540, 600 }, -- segundos de partida en que empieza y termina cada cambio; fuera de ahí la luz no se mueve
@@ -287,6 +287,22 @@ Config.MARCAS = { rival = Color3.fromRGB(255, 138, 0), aliada = Color3.fromRGB(6
 -- de ReplicatedStorage.Mapas (en GitHub, src/mapas/) que cambia solo lo suyo. Ver src/mapas/LEEME.md
 Config.MAPA = "clasico"
 Config.MAPAS = { { "clasico", "El de siempre" }, { "RioSeco", "Río seco" }, { "Desierto", "Desierto" }, { "Picnic", "Picnic" }, { "Tocon", "Claro del tocón" }, { "Pantano", "Pantano" }, { "Sabana", "Sabana" } }
+-- id de la foto de cada mapa en la votación. Sin foto, la tarjeta sale lisa
+Config.FOTOS_MAPA = {}
+-- los que salen a votación: tres al azar, sin el que se acaba de jugar. r es un Random
+function Config.mapasAVotar(actual, r)
+	local otros = {}
+	for _, m in Config.MAPAS do if m[1] ~= actual then table.insert(otros, m[1]) end end
+	r:Shuffle(otros)
+	return { otros[1], otros[2], otros[3] }
+end
+-- votos = cuántos lleva cada uno. Regresa el lugar del que ganó; si empatan se sortea entre los empatados y si nadie votó, nil
+function Config.masVotado(votos, r)
+	local tope, mejores = math.max(unpack(votos)), {}
+	if tope == 0 then return nil end
+	for n, v in votos do if v == tope then table.insert(mejores, n) end end
+	return mejores[r:NextInteger(1, #mejores)]
+end
 -- El mapa se decide al cargar este archivo. Quien creó el juego lo cambia con el botón MAPA: CambioMapa.lua pone cuál en el
 -- atributo Mapa y carga una copia nueva de este archivo y de los demás, en el mismo servidor.
 -- En Studio también se escoge palomeando una casilla de ReplicatedStorage.ElegirMapa

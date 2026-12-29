@@ -39,7 +39,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `MuerteHormiga.lua` | LocalScript, StarterPlayerScripts | Patas recogidas de las hormigas, sonido y desvanecimiento al morir. También calla los sonidos de fábrica de Roblox |
 | `Equipo.lua` | LocalScript, StarterPlayerScripts | Pantalla para elegir colonia al entrar. Sin elegir no apareces |
 | `Renacer.lua` | LocalScript, StarterPlayerScripts | Pantalla al morir: quién te mató, y en dos pasos la especie y la casta con que renaces |
-| `Final.lua` | LocalScript, StarterPlayerScripts | Al terminar: resultado, premios (más daño, más kills, mejor defensa de la reina) con las hormigas en 3D, y tarjetas para la siguiente. Los premios los cuenta `Servidor` (`merito`), los reparte `Config.repartirPremios` (uno por persona) y viajan en el atributo `Premios` |
+| `Final.lua` | LocalScript, StarterPlayerScripts | Al terminar: resultado, premios (más daño, más kills, mejor defensa de la reina) con las hormigas en 3D, y 3 mapas para votar el que sigue (`Votacion` en `Servidor`; fotos en `Config.FOTOS_MAPA`). Los premios los cuenta `Servidor` (`merito`), los reparte `Config.repartirPremios` (uno por persona) y viajan en el atributo `Premios` |
 | `CineReina.lua` | ModuleScript, ReplicatedStorage | Cinemática de la reina que muere, antes de los premios. La llama `Final`; los tiempos están en `Config.CINE_REINA` |
 | `AnimacionesReina.lua` | ModuleScript, ReplicatedStorage | Poses de la reina (de Codex): `Cuerpos` la monta con 13 motores `Reina_*` y `Cliente` la mueve |
 | `PuntosAliados.lua` | LocalScript, StarterPlayerScripts | Punto azul (`Config.MARCAS.aliada`) sobre cada aliada; se ve tras las paredes |
@@ -50,7 +50,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `mapas/` | ModuleScripts, ReplicatedStorage.Mapas | Un archivo por mapa distinto al clásico. Se escoge en Studio con las casillas de `ReplicatedStorage.ElegirMapa`; en el juego, con el botón MAPA; los servidores normales usan `Config.MAPA`. Ver [src/mapas/LEEME.md](src/mapas/LEEME.md) |
 | `ElegirHormiga.lua` | ModuleScript, ReplicatedStorage | Tarjetas para escoger especie (`crear`; las usan `Equipo`, `Renacer` y `Final`) y casta (`castas`; solo `Renacer`, porque al entrar siempre se nace Obrera) |
 | `Sacrificio.lua` | ModuleScript, ServerScriptService | Cephalotes Supermajor: se queda plantada y tapa el túnel de la araña de su nido |
-| `CambioMapa.lua` | Script, ServerScriptService | Botón MAPA: revisa que lo pida quien creó el juego y cambia de mapa en el mismo servidor: borra los scripts y lo que crearon, y arranca copias nuevas. Conserva a la gente, su colonia, su especie y `Progreso` |
+| `CambioMapa.lua` | Script, ServerScriptService | Cambia de mapa en el mismo servidor, por la votación del final (evento `CambiarA`, dentro del script) o por el botón MAPA (solo quien creó el juego): borra los scripts y lo que crearon, y arranca copias nuevas. Conserva a la gente, su colonia, su especie y `Progreso` |
 | `CambioCliente.lua` | LocalScript, StarterPlayerScripts | Lo mismo en cada pantalla: la tapa, borra los scripts y lo que crearon, y los arranca cuando el mapa está listo |
 | `SelectorMapa.lua` | LocalScript, StarterPlayerScripts | El botón MAPA y su menú |
 | `lab/` | Ver [src/lab/LEEME.md](src/lab/LEEME.md) | Zona de pruebas de especies. Provisional. `Config.PRUEBAS.paraTodos`: `true` le sale a todos, `false` solo a quien creó el juego (o en Studio) |
@@ -73,6 +73,7 @@ RemoteEvents en `ReplicatedStorage.Remotos`, creados por `Servidor.lua`:
 | `Cavar`, `Poner` | cliente a servidor | `Vector3`, centro del cubo. El servidor los ignora con `Config.EXCAVAR = false` |
 | `Elegir` | cliente a servidor | 1 o 2, la colonia, y la especie (`Config.JUGABLES`) o `true` para la zona de pruebas. Solo cuenta la primera vez y si hay lugar |
 | `CambiarMapa` | cliente a servidor | nombre del mapa (`Config.MAPAS`). Solo cuenta si lo pide quien creó el juego |
+| `VotarMapa` | cliente a servidor | 1, 2 o 3: lugar en el atributo `Votacion`. Solo cuenta entre partidas |
 | `Murio` | servidor a cliente | nombre de quien mató (o nil), ADN que regresa, segundos de espera, si fue sacrificio |
 | `Renacer` | cliente a servidor | forma de 1 a 4 (0 = se regresó a escoger especie, o nil) y especie. Solo cuenta mientras espera y si le alcanza. Sin elegir no renace |
 | `Aviso` | servidor a cliente | texto, `Color3` |
