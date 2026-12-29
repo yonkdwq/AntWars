@@ -77,11 +77,12 @@ Config.EVENTOS = {
 	rio = { veces = 1, sube = 12, hondo = 2.5, ola = 5, -- segundos que tarda en crecer, studs de agua en que ya nadas y segundos que tarda la ola en recorrer el cauce
 		nado = 0.5, jala = 5, gana = 9 }, -- parte de tu paso al nadar, studs/s de la corriente pegada a la orilla, y cuánto más rápido que tú va lejos de ella
 	-- forrajean por oleadas: segundos que dura cada una, una cada tantos segundos y cuántas obreras a la vez. Van por comida al hoyo y la cargan al termitero.
-	-- Las obreras solo se defienden. "carril" = qué tan separadas van las que van de las que vienen, en bloques
-	termitas = { veces = 3, dura = 45, cadaUna = 0.6, obreras = 21, carril = 0.6,
+	-- Las obreras se defienden y, si les pasas pegado, te dan una mordida sin dejar su camino ("roza" = studs, "otra" = segundos para volver a darla). "carril" = qué tan separadas van las que van de las que vienen, en bloques
+	termitas = { veces = 3, juntas = 3, -- las que cuidan que persiguen a la misma a la vez: las demás la dejan pasar
+		dura = 45, cadaUna = 0.6, obreras = 18, carril = 0.6, roza = 4, otra = 5,
 		-- las que cuidan, a los lados del camino: { u desde el centro del camino, v }. alerta = studs a los que atacan, seAleja = cuánto se salen de su lugar
-		soldados = { alerta = 11, seAleja = 16, { 1.9, 13 }, { -1.9, 9.5 }, { 1.9, 5.5 }, { -1.9, 1 }, { 1.9, -2.5 }, { -1.9, -6 }, { 1.9, -9.5 }, { -1.9, 16 } },
-		mayores = { alerta = 20, seAleja = 28, { -3.1, 5.2 }, { 3.1, 1.5 }, { 3.1, 9.5 } },
+		soldados = { alerta = 18, seAleja = 26, { 1.9, 13 }, { -1.9, 9.5 }, { 1.9, 5.5 }, { -1.9, 1 }, { 1.9, -2.5 }, { -1.9, -6 }, { 1.9, -9.5 }, { -1.9, 16 }, { 1.9, 9.2 }, { -1.9, 5.2 }, { 1.9, 1.5 }, { -1.9, -2.4 } },
+		mayores = { alerta = 28, seAleja = 32, { -3.1, 5.2 }, { 3.1, 1.5 }, { 3.1, 9.5 }, { -3.1, -3.5 }, { 3.1, -6 } },
 		junta = 6, luego = 0.1 }, -- ADN que cada persona puede sacarles por partida, y lo que da cada una después
 	arena = { veces = 3, entra = 8, densa = 17, sale = 5, ve = 22, bots = 0.25, freno = 0.4, sinMarcas = 0.15 }, -- segundos, studs que alcanzas a ver más allá de tu hormiga, parte de su vista que les queda a los bots, velocidad que pierde quien anda afuera, y desde qué tan densa se apagan los colores de equipo
 	migajas = { veces = 3, porLado = 3, valor = 1, cae = 3, sombra = 8, bots = 10, dura = 90 }, -- segundos: lo que tarda en caer, cuánto antes se ve su sombra, cuándo empiezan a buscarlas los bots y cuándo se quitan

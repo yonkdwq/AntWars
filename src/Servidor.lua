@@ -857,7 +857,10 @@ local function morderNPC(u, blanco, espera, alcance)
 	senalMordida(u)
 	task.delay(Config.CIERRE, function()
 		if u.muerta or blanco.muerta or not jugando or not u.raiz.Parent or not blanco.raiz.Parent then return end
-		if (blanco.raiz.Position - u.raiz.Position).Magnitude - radio(blanco) > alcance + 2 then return end
+		-- a las termitas de la oleada no se les esquiva brincando ni pasando de largo: no cuentan la altura del salto y alcanzan 3 studs más
+		local d = blanco.raiz.Position - u.raiz.Position
+		if u.marcha and math.abs(d.Y) < 14 then d = plano(d) end
+		if d.Magnitude - radio(blanco) > alcance + (if u.marcha then 5 else 2) then return end
 		local contra = u.clase and Config.BICHOS[u.clase].contra
 		danar(u, blanco, u.dano * (contra and contra[blanco.forma] or 1))
 	end)

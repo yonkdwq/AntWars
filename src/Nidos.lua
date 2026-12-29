@@ -12,6 +12,8 @@ local function bloque(padre, nombre, cf, tam, tono, solido)
 	p.CanCollide, p.CanQuery = solido == true, solido == true
 	p.Material = Enum.Material.SmoothPlastic
 	p.Color = if typeof(tono) == "Color3" then tono else Color3.fromHex(tono)
+	local c = p.Color
+	if Config.HOJAS and cf.Position.Y > -2 and c.G > c.R * 1.02 and c.G > c.B * 1.15 then p.Color = c:Lerp(Config.HOJAS, 0.8) end -- las matas de afuera, del verde del mapa
 	p.Parent = padre
 	return p
 end

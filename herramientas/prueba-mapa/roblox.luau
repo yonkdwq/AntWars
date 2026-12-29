@@ -142,6 +142,7 @@ function met.FindFirstChildOfClass(p, n) for _, h in p.hijos do if h.clase == n 
 function met.GetAttribute(p, n) return p.atr[n] end
 function met.SetAttribute(p, n, v) p.atr[n] = v end
 function met.IsDescendantOf(p, r) return bajo(p.padre, r) end
+function met.ClearAllChildren(p) for _, h in table.clone(p.hijos) do met.Destroy(h) end end
 function met.Destroy(p)
 	for _, h in table.clone(p.hijos) do met.Destroy(h) end
 	if p.celdas then for _, t in p.celdas do t[p] = nil end end

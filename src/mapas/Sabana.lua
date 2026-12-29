@@ -7,7 +7,7 @@ return function(Config, P)
 	local C, R2 = (ANCHO - 1) / 2, math.sqrt(2)
 	local function rgb(n) return Color3.fromRGB(n // 65536, n // 256 % 256, n % 256) end
 	-- paja clara donde se pelea, para que las hormigas se distingan; tierra rojiza junto al termitero
-	local PAJA, CLARA, VERDE, PISADA = rgb(0xAD994F), rgb(0xCEB46B), rgb(0x878A48), rgb(0xB58156)
+	local PAJA, CLARA, VERDE, PISADA = rgb(0xAD994F), rgb(0xCEB46B), rgb(0x9A8F4D), rgb(0xB58156)
 	local BARRO, BARRO2 = rgb(0xA97C60), rgb(0xB58E6C)
 	local function suave(x, a, b)
 		local t = math.clamp((x - a) / (b - a), 0, 1)
@@ -111,10 +111,6 @@ return function(Config, P)
 		extra[1], extra[2], extra[3], extra[4] = a[1], a[2], b[1] - a[1], b[2] - a[2]
 		return extra
 	end
-	local function pastoAlto(u, v)
-		local q = P(u, v)
-		return { "PastoAlto", q[1], q[2], 0, tam = 0.8 }
-	end
 	local tipos = table.clone(Config.TIPOS)
 	tipos[1] = { nombre = "Paja", dureza = 3, color = PAJA }
 	tipos[2] = { nombre = "Tierra", dureza = 4, color = rgb(0xA8875C) }
@@ -131,6 +127,7 @@ return function(Config, P)
 		ANCHO = ANCHO, NIDO = { 0, 0 },
 		LOMA = { rgb(0x8A5E44), rgb(0xB5835E) }, -- la tierra de los hormigueros por fuera, de húmeda a seca
 		TEMA = { suelo = { CLARA, VERDE }, seco = rgb(0xC2A75C) },
+		HOJAS = rgb(0x94894E), -- las matitas de los hormigueros, por fuera: verde apagado como el pasto
 		TIPOS = tipos, tonoSuelo = tonoSuelo, altura = altura, orilla = orilla, macizos = macizos, FONDO = false,
 		EVENTO = "termitas",
 		-- { u, v }: nacen en la boca de en medio y se van por el hoyo
@@ -166,7 +163,7 @@ return function(Config, P)
 		DESVIOS = { cueva = Color3.fromRGB(90, 225, 205), montana = Color3.fromRGB(165, 140, 240), tronco = Color3.fromRGB(190, 235, 80) },
 		PLANOS = { P(-20.5, 0, 5), P(-14, -8.1, 3) },
 		LUCES_NEUTRALES = { P(-7.8, -1.6, 5), P(3, -8.8, 5) },
-		PIEZAS = { pastoAlto(-21.6, 13.2), pastoAlto(-21.6, -13.2) }, -- cada colonia tiene uno de cada lado
+		PIEZAS = {}, -- sin pasto alto: yona lo quitó
 		-- más del lado del tronco, porque del otro ya están las termitas
 		PULGONES = { espejo(-15.5, -17.4), espejo(-5, -18.4), espejo(-13.6, -13), espejo(-23, -10), espejo(-14.4, 16.6) },
 		PULGON_TRONCO = P(0, -14, 0), -- adentro del tronco
@@ -189,7 +186,7 @@ return function(Config, P)
 		MUERTAS = { { 9, 4, "Pheidole", 40 }, { -15, -3, "Solenopsis", 200 }, { 16, -11, "Atta", 110 } }, -- { u, v, especie, giro }
 		APARTADOS = { { 0, 28, 13 }, { 0, -30, 11 } }, -- { u, v, radio }: ahí no nace nada, son del termitero y del cerro de piedras
 		-- la orilla: lo alto queda afuera de la pared invisible
-		BORDE = { { "Acacia", 7, 10, 17, 10 }, { "PastoSeco", 34, 2.3, 7, 1.5 }, { "Penasco", 5, 3, 7, 2 } },
+		BORDE = { { "Acacia", 7, 10, 17, 10 }, { "Penasco", 5, 3, 7, 2 } },
 		RELLENO = { PastoCorto = 26 },
 		-- { pieza, u, v, giro en grados, tamaño, semilla }
 		BOSQUE = BOSQUE,
