@@ -28,6 +28,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Medidor.lua` | Script, ServerScriptService | Guarda en MemoryStore qué tan fluido va el juego, una ficha por persona y partida, sin nombres. Se lee con `herramientas/rendimiento/` |
 | `MedidorCliente.lua` | LocalScript, StarterPlayerScripts | Mide FPS, bajones y memoria en cada pantalla y se los manda a `Medidor` (RemoteEvent `ReplicatedStorage.Medidor`) |
 | `Bichos.lua` | ModuleScript, ReplicatedStorage | Cómo muere cada bicho (una función del tiempo por molde) y cómo se arrastra la gallina ciega. Lo llama `Cliente`; sin él, `Cliente` no arranca |
+| `Marcador.lua` | ModuleScript, ReplicatedStorage | La cara de lo que se lee al jugar: vida de las reinas, reloj, aviso de ataque y tu caja de vida y ADN. Los números los pone `Cliente`; sin él, `Cliente` no arranca |
 | `Vista.lua` | ModuleScript, ReplicatedStorage | Qué hormigas no hace falta animar en esta pantalla: lejos y sin verse (`Cliente`, `LabCliente`) |
 | `Dibujitos.lua` | ModuleScript, ReplicatedStorage | Dibujitos de 12 x 12: estados sobre la cabeza y corona del letrero de cada nido (`Cliente.lua`, `LabCliente.lua`), estrellas del mareo (`Pheidole.lua`) |
 | `AvisoKill.lua` | ModuleScript, ReplicatedStorage | Aviso al matar a una hormiga rival: especie y una fichita de tierra con calavera y KILL por cada una; si solo ayudaste, con pinzas y ASSIST. `Servidor` manda el remoto `Kill` y `Cliente` lo enciende |
