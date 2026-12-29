@@ -227,7 +227,7 @@ elseif QUE == "termitas" then
 				poner(j, guarda.raiz.Position + v3(4))
 				avanzar(3, function() local d = antes - h.Health if d > 6.5 and suya.ultimo and suya.ultimo.marcha then menor = math.min(menor, d) end antes = h.Health end) -- las de siempre pegan 5 y 6
 				local base = menor / ({ 1, 1.5, 2, 2.5 })[f]
-				ver(math.abs(base - 12) < 0.3 or math.abs(base - 20) < 0.3, "daño por forma", f, menor)
+				ver(math.abs(base - 8) < 0.3 or math.abs(base - 12) < 0.3 or math.abs(base - 20) < 0.3, "daño por forma", f, menor)
 				print("   forma", f, menor)
 			end
 			suya.forma, suya.especie = forma, especie

@@ -206,7 +206,7 @@ local function soltarTermitas()
 		cuenta += 1
 		-- por turnos: una a cuidar mientras falten puestos, una obrera del termitero y otra que ya viene del hoyo con comida, para que el camino
 		-- se llene parejo de ida y de vuelta. Las que cuidan no regresan en esa oleada si las matan
-		if #puestos > 0 and (cuenta % 3 == 1 or obreras >= D.obreras) then
+		if #puestos > 0 and (cuenta % 2 == 1 or obreras >= D.obreras) then
 			local l = table.remove(puestos, 1)
 			local u = crearTermita(l.clase, ida[1])
 			-- camina por el carril y se abre a su lugar cuando le toca
@@ -215,7 +215,7 @@ local function soltarTermitas()
 			u.puesto, u.fuera, l.regreso = l, deUV(centro(l.v) + l.u, l.v), table.clone(u.marcha)
 			table.insert(u.marcha, u.fuera)
 		elseif obreras < D.obreras then
-			local viene = cuenta % 3 == 0
+			local viene = cuenta % 4 == 0
 			local u = crearTermita("termitaMarcha", if viene then vuelta[#vuelta] else ida[1])
 			u.marcha = if viene then vuelta else ida
 			if viene then
@@ -232,39 +232,57 @@ local function quitar(u)
 	P.Lab.soltarTodo(u)
 	u.modelo:Destroy()
 end
+-- a qué distancia está, sin contar la altura de un salto: brincando no te las quitas de encima
+local function llano(d) return if math.abs(d.Y) < 14 then plano(d).Magnitude else d.Magnitude end
 -- a quién muerde: las obreras, solo a quien las mordió; las que cuidan, a quien se acerque a su lugar o haya mordido a una
 local function estorba(u, p, ahora)
 	local l, blanco, menor = u.puesto, nil, nil
 	if ahora < (u.calma or 0) then return nil end
+	local tras = {} -- cuántas de las otras que cuidan traen ya a cada quien
+	if l then for x in marchan do if x ~= u and x.puesto and x.tras and not x.muerta then tras[x.tras] = (tras[x.tras] or 0) + 1 end end end
 	for _, otra in P.unidades do
 		if not otra.forma or otra.lab ~= u.lab or otra.muerta or otra.escondida or not otra.raiz.Parent or otra.hum.Health <= 0 then continue end
 		local provoca = ahora - (u.golpes[otra] or -9) < 3
 		if provoca then molestan[otra] = ahora end
 		if not l and not provoca then continue end
+		if (tras[otra] or 0) >= D.juntas and not provoca then continue end
 		local d = otra.raiz.Position - p
-		local m = d.Magnitude - P.radio(otra)
+		local m = llano(d) - P.radio(otra)
 		local ve = if l then l.alerta * (if ahora - (molestan[otra] or -9) < 4 then 1.7 else 1) else 12
-		if m < ve and (not menor or m < menor) and plano(otra.raiz.Position - (if l then u.fuera else u.ancla or p)).Magnitude < (if l then l.seAleja else 15) and P.despejado(p, d) then blanco, menor = otra, m end
+		if m < ve and (not menor or m < menor) and plano(otra.raiz.Position - (if l and u.paso > #u.marcha then u.fuera else u.ancla or p)).Magnitude < (if l then l.seAleja else 15) and P.despejado(p, d) then blanco, menor = otra, m end
 	end
 	return blanco, menor
 end
 function Eventos.marchar(u)
 	local ahora, p, b = os.clock(), u.raiz.Position, Config.BICHOS[u.clase]
 	local blanco, menor = estorba(u, p, ahora)
+	u.tras = blanco
 	if blanco then
 		if not u.pelea then u.pelea, u.ancla = ahora, p end
 		if ahora - u.pelea > (if u.puesto then 8 else 5) then u.pelea, u.calma = nil, ahora + 2.5 end -- no la alcanzó o se tardó: vuelve a lo suyo
 		local d, alcance = plano(blanco.raiz.Position - p), b.alcance or 6
 		if menor < alcance then
+			u.pelea = ahora -- mientras la alcance no se cansa
 			if d.Magnitude > 0.1 then u.raiz.CFrame = CFrame.lookAt(p, p + d) end
 			u.hum:MoveTo(p)
 			P.morder(u, blanco, b.espera or 1, alcance)
-		else u.hum:MoveTo(blanco.raiz.Position) end
+		else u.hum:MoveTo(blanco.raiz.Position + plano(blanco.raiz.AssemblyLinearVelocity) * math.min(d.Magnitude / 50, 0.5)) end -- le corta el paso
 		u.desde = ahora
 		return
 	end
 	u.pelea, u.ancla = nil, nil
 	local l = u.puesto
+	if not l and ahora > (u.roza or 0) then -- la obrera, a quien le pasa pegado: una y sigue su camino
+		for _, otra in P.unidades do
+			if not otra.forma or otra.lab ~= u.lab or otra.muerta or otra.escondida or not otra.raiz.Parent or otra.hum.Health <= 0 then continue end
+			local d = otra.raiz.Position - p
+			if llano(d) - P.radio(otra) < D.roza and P.despejado(p, d) then
+				u.roza = ahora + D.otra
+				P.morder(u, otra, 1, b.alcance or 6)
+				break
+			end
+		end
+	end
 	if l and not trabajando() and not u.regresa then -- se acabó: se mete por donde salió
 		u.regresa, u.marcha, u.paso, u.desde = true, l.regreso, #l.regreso, ahora
 	end
