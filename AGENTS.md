@@ -27,6 +27,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Progreso.lua` | ModuleScript, ServerScriptService | Guarda por persona (partidas, victorias, bajas y uso por especie) y manda los eventos de medición. Lo llama `Servidor`; sin él, `Servidor` no arranca. `Progreso.de(jugador)` da lo que lleva, o nil si no cargó |
 | `Medidor.lua` | Script, ServerScriptService | Guarda en MemoryStore qué tan fluido va el juego, una ficha por persona y partida, sin nombres. Se lee con `herramientas/rendimiento/` |
 | `MedidorCliente.lua` | LocalScript, StarterPlayerScripts | Mide FPS, bajones y memoria en cada pantalla y se los manda a `Medidor` (RemoteEvent `ReplicatedStorage.Medidor`) |
+| `Bichos.lua` | ModuleScript, ReplicatedStorage | Cómo muere cada bicho (una función del tiempo por molde) y cómo se arrastra la gallina ciega. Lo llama `Cliente`; sin él, `Cliente` no arranca |
 | `Vista.lua` | ModuleScript, ReplicatedStorage | Qué hormigas no hace falta animar en esta pantalla: lejos y sin verse (`Cliente`, `LabCliente`) |
 | `Dibujitos.lua` | ModuleScript, ReplicatedStorage | Dibujitos de 12 x 12: estados sobre la cabeza y corona del letrero de cada nido (`Cliente.lua`, `LabCliente.lua`), estrellas del mareo (`Pheidole.lua`) |
 | `AvisoKill.lua` | ModuleScript, ReplicatedStorage | Aviso al matar a una hormiga rival: especie y una fichita de tierra con calavera y KILL por cada una; si solo ayudaste, con pinzas y ASSIST. `Servidor` manda el remoto `Kill` y `Cliente` lo enciende |
@@ -34,7 +35,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Sonidos.lua` | ModuleScript, ReplicatedStorage | Efectos de sonido; los toca `Cliente.lua` |
 | `PruebasMundo.lua` | ModuleScript, ServerScriptService | Pruebas de `Mundo` en modo Edit |
 | `Cliente.lua` | LocalScript, StarterPlayerScripts | Controles, interfaz, sonido y animación |
-| `MuerteHormiga.lua` | LocalScript, StarterPlayerScripts | Patas recogidas, sonido y desvanecimiento al morir. También calla los sonidos de fábrica de Roblox |
+| `MuerteHormiga.lua` | LocalScript, StarterPlayerScripts | Patas recogidas de las hormigas, sonido y desvanecimiento al morir. También calla los sonidos de fábrica de Roblox |
 | `Equipo.lua` | LocalScript, StarterPlayerScripts | Pantalla para elegir colonia al entrar. Sin elegir no apareces |
 | `Renacer.lua` | LocalScript, StarterPlayerScripts | Pantalla al morir: quién te mató, y en dos pasos la especie y la casta con que renaces |
 | `Final.lua` | LocalScript, StarterPlayerScripts | Al terminar: resultado, premios (más daño, más kills, mejor defensa de la reina) con las hormigas en 3D, y tarjetas para la siguiente. Los premios los cuenta `Servidor` (`merito`), los reparte `Config.repartirPremios` (uno por persona) y viajan en el atributo `Premios` |

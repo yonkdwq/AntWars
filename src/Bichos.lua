@@ -29,7 +29,7 @@ local function mece(t, a, ritmo, freno)
 	return if t > a then sen((t - a) * ritmo) * exp(-(t - a) * freno) else 0
 end
 
--- patas (derecha; la izquierda es su espejo). patea: qué tan fuerte; dobla: 0 estirada, 1 encogida sobre la panza
+-- patas (derecha; la izquierda es su espejo). giro: hacia adelante o atrás; sube: positivo la alza, negativo la encoge sobre la panza
 local function pata(giro, sube) return function(lado) return ang(0, lado * giro, lado * sube) end end
 local function patalea(t, lado, i, fuerza, ritmo)
 	local f = t * ritmo + i * 1.9 + lado * 1.3
@@ -45,7 +45,7 @@ local function encoge(t, lado, i, desde, cada, freno)
 end
 
 -- cada una regresa: giro, brinco (en escalas), qué tanto la sostienen sus patas (1 = parada, 0 = echada) y a dónde se corre
--- q: lado (1 o -1, al azar), azar (0 a 1). golpes: segundos en que pega en el piso
+-- q.lado: 1 o -1, al azar. golpes: segundos en que pega en el piso. fin: cuándo se queda quieta
 local M = {}
 
 -- escarabajo: se voltea de golpe y se queda meciendo en el caparazón, como tortuga
@@ -119,8 +119,9 @@ M.Zancudo = {
 	end,
 	pata = function(t, lado, i, q)
 		if t < 1.25 then return pata((i - 2) * -0.25, 0.45 * paso(t, 0, 0.35) + 0.12 * sen(t * 9 + i * 2 + lado))(lado) end
+		if lado ~= q.lado then return pata((i - 2) * -0.25, 0.45 - 1.65 * paso(t, 1.25, 1.5))(lado) end -- las de abajo quedan prensadas
 		local k = paso(t, 1.25 + i * 0.13, 1.8 + i * 0.13)
-		local estira = if i == 3 and lado == q.lado then brinco(t, 2.1, 2.9) * 0.8 else 0 -- la última pata se estira y se rinde
+		local estira = if i == 3 then brinco(t, 2.1, 2.9) * 0.8 else 0 -- la última pata se estira y se rinde
 		return pata((i - 2) * -0.25 * (1 - k), 0.45 - 1.35 * k + estira)(lado)
 	end,
 	ala = function(t) return if t < 0.3 then sen(t * 95) * 0.5 else 0.25 * paso(t, 1.2, 1.4) end,
@@ -342,7 +343,7 @@ local function preparar(m, d, s, giroViva)
 				if w and w.Part0 then
 					local base = torax.CFrame:ToObjectSpace(w.Part0.CFrame)
 					local en = base * w.C0
-					if math.abs(en.X) > 0.1 * s then table.insert(q.alas, { w = w, c0 = w.C0, base = base:Inverse(), en = en, bisagra = CFrame.new(math.sign(en.X) * 0.35 * s, en.Y, 0), lado = math.sign(en.X) }) end
+					if math.abs(en.X) > 0.1 * s then table.insert(q.alas, { w = w, base = base:Inverse(), en = en, bisagra = CFrame.new(math.sign(en.X) * 0.35 * s, en.Y, 0), lado = math.sign(en.X) }) end
 				end
 			end
 		end
