@@ -370,6 +370,10 @@ function A.pose(u, nombre, ritmo)
 end
 function A.sonido(nombre, donde, tono) Fx:FireAllClients("sonido", { nombre = nombre, pos = if typeof(donde) == "Vector3" then donde else donde.raiz.Position, tono = tono }) end
 function A.texto(u, t, color) Fx:FireAllClients("texto", { pos = u.raiz.Position + Vector3.new(0, 3 * A.escala(u) + 1, 0), texto = t, color = color }) end
+-- lo mismo, pero solo lo ve quien la juega
+function A.textoSolo(u, t, color)
+	if u.jugador and A.viva(u) then Fx:FireClient(u.jugador, "texto", { pos = u.raiz.Position + Vector3.new(0, 3 * A.escala(u) + 1, 0), texto = t, color = color }) end
+end
 function A.mostrar(u, grupo, si) Vestidor.mostrar(u.modelo, grupo, si) end
 -- barra de recurso arriba de los botones (miel, carga, hojas…). nombre = nil la quita
 function A.recurso(u, nombre, cuanto, maximo, color)

@@ -61,6 +61,11 @@ local function ponerMiel(A, u, n)
 	if u.forma > 1 then A.recurso(u, "Miel", m.miel, tope, AMBAR) end
 	ajustar(u, m.miel)
 end
+-- le dice a ella cuánta vida dio de verdad: a la que le faltan 10, la gota le da 10
+local function curar(A, u, v, cura)
+	local dio = math.floor(A.curar(u, v, cura, "MIEL"))
+	if dio >= 1 then A.textoSolo(u, "Curaste +" .. dio, Color3.fromRGB(120, 255, 130)) end
+end
 -- la gota que no le dio a nadie se queda en el piso: cura a la primera aliada herida que la pise, o ella la recoge
 local function enElPiso(A, u, pos, cura)
 	local tomada, z = false, nil
@@ -71,7 +76,7 @@ local function enElPiso(A, u, pos, cura)
 				if u.mem.miel >= GUARDA[u.forma] then return end
 				ponerMiel(A, u, u.mem.miel + 1)
 			elseif v.hum.Health < v.hum.MaxHealth - 1 then
-				A.curar(u, v, cura, "MIEL")
+				curar(A, u, v, cura)
 			else return end
 			tomada = true
 			A.sonido("poner", v, 1.7)
@@ -216,7 +221,7 @@ return {
 							if not v.fija and v.hum.Health < v.hum.MaxHealth - 1 then
 								A.fx("aura", { modelo = v.modelo, color = AMBAR, n = 8, dura = 0.5 })
 								A.sonido("poner", v, 1.7)
-								A.curar(u, v, cura, "MIEL")
+								curar(A, u, v, cura)
 								return true
 							end
 						end

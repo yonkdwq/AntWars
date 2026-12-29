@@ -21,6 +21,7 @@ Reglas:
 2. **Entrar más rápido (29 dic): en Studio y probado en Play en PC, falta guardar y publicar; falta celular.** Fuego preseleccionada (si ya hay tres en esa colonia, la primera con lugar). Al morir salen directo las castas de tu misma hormiga: tocas una y renaces a los 5 s; "Especies" es para cambiar.
 3. **`Config.PRUEBAS.paraTodos = false` (29 dic): en Studio, falta guardar y publicar.** En Studio y para quien creó el juego, la zona de pruebas sigue saliendo.
 4. ~~Interfaz nueva~~ APROBADA por yona el 29 dic, SIN el letrero "Atacan a tu reina". Ya está en Studio y en `claude/project-thread-y563kv`.
+**Celular y Mielera (29 dic): en Studio, falta guardar y publicar.** En celular ya no salen los avisos de quién cayó ni quién evolucionó, y se ve un aviso a la vez (antes dos). La Mielera ve "Curaste +X" sobre ella con la vida que dio de verdad; su contador es la barra "Miel x / y" que ya tenía. La habilidad no se tocó. Visto en iPhone 13 emulado.
 5. **Pregunta para yona:** ¿bajar el daño de las termitas a la Obrera?
 6. Esperan idea suya, no hacerlas solas: habilidades de Tortuga y Mielera.
 7. **Falta confirmar el clic en "?":** la H abre y cierra las láminas (visto en Play), pero los clics simulados por MCP en el botón no las abrieron y no se probó la X. Puede ser la herramienta: que alguien lo presione con el ratón y en celular.

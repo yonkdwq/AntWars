@@ -255,11 +255,13 @@ R.Aviso.OnClientEvent:Connect(function(t, color)
 		if vez == motivoVez then TweenService:Create(motivo, TweenInfo.new(0.4), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play() end
 		return
 	end
+	-- en celular solo lo que te sirve para jugar: ni quién cayó ni quién creció, y un aviso a la vez
+	if soloTactil and (t:find(" cayó ante ", 1, true) or t:find(" evolucionó a ", 1, true)) then return end
 	local l = texto({ Size = UDim2.new(1, 0, 0, if soloTactil then 18 else 20), Text = t, TextColor3 = color, TextSize = if soloTactil then 14 else 15,
 		TextWrapped = soloTactil, AutomaticSize = if soloTactil then Enum.AutomaticSize.Y else Enum.AutomaticSize.None }, avisos)
 	local filas = {}
 	for _, h in avisos:GetChildren() do if h:IsA("TextLabel") then table.insert(filas, h) end end
-	if #filas > (if soloTactil then 2 else 3) then filas[1]:Destroy() end
+	if #filas > (if soloTactil then 1 else 3) then filas[1]:Destroy() end
 	task.wait(3)
 	TweenService:Create(l, TweenInfo.new(0.6), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
 	task.wait(0.6)

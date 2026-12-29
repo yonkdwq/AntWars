@@ -141,6 +141,20 @@ for _, modo in { "partida", true } do
 		Lab.vestirJugador(JUG, u, 4) avanzar(0.5) ver(not A.viva(x), "volver a vestirse igual sí lo quita", modo)
 	end
 end
+-- la Mielera se entera de cuánto curó de verdad: a la que le faltan 10, la gota le da 10
+do
+	limpiar()
+	local u = nacer("Myrmecocystus", 2, v3(0, 0, 0)) avanzar(0.5)
+	local v = otra("Messor", 4, v3(0, 0, -6)) v.colonia = u.colonia
+	v.hum.Health = v.hum.MaxHealth - 10
+	local Fx, dicho = game:GetService("ReplicatedStorage").Remotos:FindFirstChild("LabFx"), {}
+	Fx.__p.oye = function(_, que, p) if que == "texto" then table.insert(dicho, p.texto) end end
+	u.camara = { dir = v3(0, 0, -1), hasta = os.clock() + 9 }
+	Pide:FireServer("habilidad", 1) avanzar(1.5)
+	ver(table.find(dicho, "Curaste +10") ~= nil, "curaste", table.concat(dicho, ", "))
+	Fx.__p.oye = nil
+	limpiar()
+end
 -- en una rampa los tiros salen con la inclinación del piso
 do
 	local viejo, viejoTirar = workspace.Raycast, A.tirar
