@@ -65,31 +65,40 @@ end
 function R.muerte(t)
 	t = math.clamp(t,0,R.DURACION_MUERTE)
 	local p = {}
-	local esfuerzo = pulso(t,.18,.63,1.12)
-	local cae = paso(t,.72,1.29)
-	local asienta = paso(t,1.28,1.67)
-	local vuelco = .12*paso(t,.47,.94)+.93*paso(t,.94,1.36)-.11*asienta
-	local respira = 1-paso(t,.45,1.14)
-	local reflejo = pulso(t,1.79,1.91,2.19)
-	p.Torax = cf(.67*cae,-.253*cae-.082*asienta,.14*esfuerzo-.09*cae)
-		* giro(0,1.53,0,ang(0,0,-vuelco))
-		* giro(0,1.64,.86,ang(.11*esfuerzo-.041*cae,0,0))
-	p.Gaster = cf(.49*paso(t,1,1.62),-.15*paso(t,.57,1.06)+.167*paso(t,1.06,1.44),0)
-		* giro(0,1.72,0,ang(0,0,-.46*paso(t,1.02,1.53)+.065*paso(t,1.53,1.9)))
-		* giro(0,1.71,1.9,ang(-.062*esfuerzo+.049*paso(t,.87,1.35)-.032*asienta,0,0))
+	-- Pierde apoyo a la derecha. El impacto sigue sincronizado con CineReina.
+	local alza = pulso(t,0,.32,.75)
+	local cede = paso(t,.36,.85)
+	local intenta = pulso(t,.62,.87,1.13)
+	local cae = paso(t,.86,1.36)
+	local golpe = pulso(t,1.12,1.36,1.52)
+	local rebote = pulso(t,1.36,1.49,1.77)
+	local cola = paso(t,1.08,1.68)
+	local reflejo = pulso(t,1.84,1.91,2.16)
+	local roll = .23*cede-.095*intenta+1.06*cae+.075*golpe-.08*rebote
+	p.Torax = cf(-.08*alza+.18*cede+.68*cae,.13*alza-.21*cede+.09*intenta-.365*cae+.075*rebote,.18*alza-.14*cede-.1*cae)
+		* giro(0,1.53,0,ang(0,.09*cede,-roll))
+		* giro(0,1.64,.86,ang(.13*alza-.084*cede+.06*intenta+.07*cae,0,0))
+	p.Gaster = cf(.65*cola,-.095*cede+.13*cola+.059*pulso(t,1.68,1.8,2.08),0)
+		* giro(0,1.72,0,ang(0,0,-.78*cola+.07*paso(t,1.68,1.98)))
+		* giro(0,1.71,1.9,ang(-.047*alza+.035*intenta,0,0))
 	local cabeza = p.Torax * giro(0,1.72,-1.37,ang(
-		.32*esfuerzo+.012*paso(t,.82,1.22)+.09*pulso(t,1.26,1.39,1.62)+.04*reflejo,
-		.08*sen(t*4)*respira-.29*cae,0))
-	cara(p,cabeza,-.67*esfuerzo-.17*cae+.13*reflejo,function(s)
-		return .11*sen(6*t+s)*respira+.08*esfuerzo-.075*paso(t,1.1,1.68)+.105*reflejo,
-			s*(.21*sen(7*t+s*1.7)*respira+.43*paso(t,1.17,1.75)+.1*reflejo)
+		.43*alza-.24*cede+.16*intenta+.14*cae-.12*golpe+.085*rebote,
+		.08*alza-.04*cede-.045*cae+.04*golpe,-.08*cede))
+	cara(p,cabeza,-.69*alza-.15*cede-.23*intenta+.09*cae-.12*golpe,function(s)
+		local floja = paso(t,.45+s*.08,1.14+s*.08)
+		return .19*alza-.29*floja+.13*intenta-.12*golpe+.15*rebote+.12*reflejo,
+			s*(.13*alza+.27*floja+.12*cae+.025*golpe-.07*reflejo)
 	end)
 	for _, lado in {"I","D"} do
 		local s = if lado=="I" then -1 else 1
 		for k=1,3 do
-			local f = paso(t,.76+.105*k+(if s<0 then .25 else 0),1.35+.12*k+(if s<0 then .31 else 0))
-			local z = s*((if s>0 then -1.10 else -.48)*f+.19*reflejo)
-			local y = -s*(k-2)*(.53*f-.13*reflejo)
+			local demora = .083*(k-1)
+			local apoyo = paso(t,.39+demora,.91+demora)
+			local recoge = paso(t,1.03+demora,1.64+demora)
+			local tiron = pulso(t,1.76+demora,1.84+demora,2.09+demora)
+			local z = -.085*alza+.18*apoyo-.13*intenta+.61*recoge-.14*tiron
+			if s>0 then z = -.31*apoyo-.86*cae+.07*rebote end
+			local y = -s*(k-2)*(.19*apoyo+.54*recoge-.075*tiron)
 			p["Pata"..lado..k] = p.Torax * giro(s*.74,1.46,(k-2)*.68, ang(0,0,z)*ang(0,y,0))
 		end
 	end
