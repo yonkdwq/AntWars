@@ -65,10 +65,13 @@ local function variante(i)
 	caja("Gaster",1.39*f,0.25,0.88,0,1.79+0.66*f,2.34,ORO2)
 	caja("Cola",1.49*f,1.08*f,0.52,0,1.75,3.07,ORO3)
 	caja("Cola",0.94*f,0.69*f,0.35,0,1.72,3.47,NEGRO)
-	for j,l in {{-0.52,1.33,-1.02,2.2,-1.94},{0,1.54,0.06,2.57,0.19},{0.53,1.41,1.39,2.32,2.58}} do
+	-- Patas compactas: muslo lleno, pantorrilla y pie. El pie va con la pantorrilla, que se dobla sola al hacerse bola.
+	-- cadera z | rodilla x z | tobillo x z | punta x z
+	for j,l in {{-0.52,1.3,-1,1.86,-1.58,2.3,-2.04},{0,1.48,0.06,2.16,0.14,2.68,0.22},{0.53,1.36,1.34,1.94,2.14,2.4,2.68}} do
 		local x,y,z=l[2],2.2,l[3]
-		par("PataD"..j,0.38*a,1.72,l[1],x,y,z,0.186*a,CARBON)
-		par("TibiaD"..j,x,y,z,l[4],0.05*a,l[5],0.138*a,PARDO)
+		par("PataD"..j,0.38*a,1.72,l[1],x,y,z,0.25*a,CARBON)
+		par("TibiaD"..j,x,y,z,l[4],0.5,l[5],0.15*a,PARDO)
+		par("TibiaD"..j,l[4],0.5,l[5],l[6],0.05*a,l[7],0.105*a,NEGRO)
 	end
 	return m
 end

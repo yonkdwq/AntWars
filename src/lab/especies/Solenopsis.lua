@@ -39,12 +39,13 @@ local function variante(i)
 	local punta=-2.71-(i-1)*0.105
 	linea("MandibulaD",x,1.47,z-0.63,0.46*h,1.42,punta+0.19,0.215*t,OSCURO)
 	linea("MandibulaD",0.46*h,1.42,punta+0.19,0.08,1.4,punta,0.168*t,NEGRO)
-	for j,p in {{-0.56,1.36,2.25,-1.18,2.21,-2.03},{0,1.65,2.28,0,2.66,0.22},{0.47,1.45,2.47,1.41,2.46,2.65}} do
+	-- Patas compactas: muslo lleno, pantorrilla corta y pie. cadera z | rodilla x y z | tobillo x y z | punta x z
+	for j,p in {{-0.56,1.32,2.2,-1.14,1.88,0.5,-1.7,2.32,-2.16},{0,1.55,2.24,0,2.24,0.5,0.14,2.78,0.24},{0.47,1.38,2.36,1.34,2.06,0.5,2.22,2.54,2.78}} do
 		local grupo="PataD"..j
 		local y=0.048*t
-		linea(grupo,0.31*w,1.56,p[1],p[2],p[3],p[4],0.19*t,PATA)
-		linea(grupo,p[2],p[3],p[4],p[5],y,p[6],0.14*t,TEJA)
-
+		linea(grupo,0.31*w,1.56,p[1],p[2],p[3],p[4],0.26*t,PATA)
+		linea(grupo,p[2],p[3],p[4],p[5],p[6],p[7],0.15*t,TEJA)
+		linea(grupo,p[5],p[6],p[7],p[8],y,p[9],0.105*t,OSCURO)
 	end
 	caja("Cintura",0.32,0.31,0.96,0,1.57,1.11,TEJA)
 	caja("Cintura",0.42,0.38,0.31,0,1.76,0.94,LACA)

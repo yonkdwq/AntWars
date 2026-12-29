@@ -64,6 +64,22 @@ local function ponerGotas(A, x, n)
 	local duena = x.mem.duena
 	if duena and duena.mem.mio == x then A.recurso(duena, "Melaza", n, x.mem.tope, MIEL) end
 end
+-- pone en el piso el pulgón de la casta "n". g: lo que ya traía (gotas, mordidas, calma y, si solo creció, cuándo toca su gota)
+local function plantar(A, u, n, lugar, g)
+	local x = A.invocar(u, { forma = 1, pos = lugar, escala = TAMANO[n], vida = AGUANTA[n], dano = 0, dura = 3600, max = 1, ia = "pasta" })
+	x.fija = true
+	x.modelo:SetAttribute("SinMarca", true) -- es pulgón, no hormiga
+	x.hum.Health = math.max(0.5, x.hum.MaxHealth - g.mordidas)
+	local m = x.mem
+	m.pulgon, m.duena, m.tope, m.cura, m.lista = true, u, 1, CURA[n], g.lista or os.clock() + CADA
+	m.calma, m.visto, m.sangre = g.calma, os.clock(), x.hum.Health
+	disfrazar(A, x, PULGON)
+	for _, p in x.modelo:GetChildren() do if p:GetAttribute("Grupo") == "Gota1" then p.Size *= GOTA[n] end end
+	A.mostrar(x, "Pulgon", true)
+	u.mem.mio = x
+	ponerGotas(A, x, g.gotas)
+	return x
+end
 
 local molde = {
 	-- tórax con talle: lomo, hueco y giba, cubierto de vello sedoso
@@ -103,12 +119,16 @@ local molde = {
 	{ "Cola", "caja", 1.32, 1.1, 0.16, 0, 1.7, 3.32, AMBAR },
 	{ "Cola", "caja", 1.08, 0.9, 0.36, 0, 1.68, 3.54, CAFE },
 	{ "Cola", "caja", 0.36, 0.34, 0.2, 0, 1.62, 3.8, SEDA_CLARA },
-	{ "PataD1", "linea", 0.42, 1.45, -0.5, 1.35, 2.2, -1.15, 0.22, PATA, esp = true },
-	{ "PataD1", "linea", 1.35, 2.2, -1.15, 2.1, 0.1, -2.1, 0.15, PATA_CLARA, esp = true },
-	{ "PataD2", "linea", 0.42, 1.45, 0.05, 1.5, 2.25, 0.05, 0.22, PATA, esp = true },
-	{ "PataD2", "linea", 1.5, 2.25, 0.05, 2.4, 0.1, 0.1, 0.15, PATA_CLARA, esp = true },
-	{ "PataD3", "linea", 0.42, 1.45, 0.55, 1.4, 2.35, 1.3, 0.22, PATA, esp = true },
-	{ "PataD3", "linea", 1.4, 2.35, 1.3, 2.25, 0.1, 2.5, 0.15, PATA_CLARA, esp = true },
+	-- patas compactas: muslo redondo, pantorrilla corta y pie
+	{ "PataD1", "linea", 0.42, 1.45, -0.5, 1.28, 2.12, -1.08, 0.28, PATA, esp = true },
+	{ "PataD1", "linea", 1.28, 2.12, -1.08, 1.82, 0.45, -1.72, 0.16, PATA_CLARA, esp = true },
+	{ "PataD1", "linea", 1.82, 0.45, -1.72, 2.22, 0.09, -2.2, 0.115, MANDIBULA, esp = true },
+	{ "PataD2", "linea", 0.42, 1.45, 0.05, 1.42, 2.16, 0.05, 0.28, PATA, esp = true },
+	{ "PataD2", "linea", 1.42, 2.16, 0.05, 2.04, 0.45, 0.08, 0.16, PATA_CLARA, esp = true },
+	{ "PataD2", "linea", 2.04, 0.45, 0.08, 2.52, 0.09, 0.12, 0.115, MANDIBULA, esp = true },
+	{ "PataD3", "linea", 0.42, 1.45, 0.55, 1.3, 2.24, 1.22, 0.28, PATA, esp = true },
+	{ "PataD3", "linea", 1.3, 2.24, 1.22, 1.92, 0.45, 2.08, 0.16, PATA_CLARA, esp = true },
+	{ "PataD3", "linea", 1.92, 0.45, 2.08, 2.36, 0.09, 2.62, 0.115, MANDIBULA, esp = true },
 	-- Pulgón del mapa en dos tamaños y gotas de la mielera.
 	{ "Bebe", "caja", 0.469, 0.3474, 0.5732, 0, 1.4711, -3.24, 0x80B443 },
 	{ "Pulgon", "caja", 1.215, 0.9, 1.485, 0, 1.35, 0, 0x80B443 },
@@ -266,6 +286,19 @@ return {
 			A.texto(d, "¡MATARON A TU PULGÓN!", Color3.fromRGB(255, 120, 90))
 		end
 	end,
+	-- al evolucionar, el pulgón puesto se queda en su lugar y solo crece. El que trae en la boca conserva su gota y sus mordidas
+	alCrecer = function(A, u, antes)
+		local m, x = u.mem, antes.mio
+		m.guardado = antes.guardado
+		if u.lab == "partida" then m.luto = antes.luto end -- en la zona de pruebas las esperas se borran
+		if not x or not A.viva(x) then return end
+		local marco, lista = x.raiz.CFrame, x.mem.lista
+		local g = levantar(x)
+		g.lista = lista
+		x = plantar(A, u, u.forma - 1, marco.Position, g)
+		x.modelo:PivotTo(CFrame.new(x.raiz.Position) * marco.Rotation)
+		A.fx("aura", { modelo = x.modelo, color = VERDE, n = 8, dura = 0.6 })
+	end,
 	poses = {
 		posar = {
 			{ 0 },
@@ -368,18 +401,7 @@ return {
 				end
 				local g = mem.guardado or { gotas = 0, mordidas = 0, calma = 0 }
 				mem.guardado = nil
-				local x = A.invocar(u, { forma = 1, pos = lugar, escala = TAMANO[n], vida = AGUANTA[n], dano = 0, dura = 3600, max = 1, ia = "pasta" })
-				x.fija = true
-				x.modelo:SetAttribute("SinMarca", true) -- es pulgón, no hormiga
-				x.hum.Health = math.max(0.5, x.hum.MaxHealth - g.mordidas)
-				local m = x.mem
-				m.pulgon, m.duena, m.tope, m.cura, m.lista = true, u, 1, CURA[n], os.clock() + CADA
-				m.calma, m.visto, m.sangre = g.calma, os.clock(), x.hum.Health
-				disfrazar(A, x, PULGON)
-				for _, p in x.modelo:GetChildren() do if p:GetAttribute("Grupo") == "Gota1" then p.Size *= GOTA[n] end end
-				A.mostrar(x, "Pulgon", true)
-				u.mem.mio = x
-				ponerGotas(A, x, g.gotas)
+				plantar(A, u, n, lugar, g)
 				cargar(A, u, false)
 				A.fx("polvo", { pos = lugar, n = 6, fuerza = 9 })
 				A.sonido("poner", lugar, 1.4)

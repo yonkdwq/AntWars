@@ -49,12 +49,16 @@ local molde = {
 	{ "Cola", "caja", 1.7, 1.34, 0.1, 0, 1.7, 3.1, CAOBA },
 	{ "Cola", "caja", 1.0, 0.8, 0.42, 0, 1.66, 3.84, VINO },
 	-- patas gruesas de cargadora
-	{ "PataD1", "linea", 0.48, 1.5, -0.55, 1.6, 2.15, -1.2, 0.34, PATA, esp = true },
-	{ "PataD1", "linea", 1.6, 2.15, -1.2, 2.3, 0.12, -2.0, 0.24, VINO, esp = true },
-	{ "PataD2", "linea", 0.48, 1.5, 0.05, 1.75, 2.15, 0.05, 0.34, PATA, esp = true },
-	{ "PataD2", "linea", 1.75, 2.15, 0.05, 2.6, 0.12, 0.15, 0.24, VINO, esp = true },
-	{ "PataD3", "linea", 0.48, 1.5, 0.6, 1.6, 2.2, 1.35, 0.34, PATA, esp = true },
-	{ "PataD3", "linea", 1.6, 2.2, 1.35, 2.4, 0.12, 2.55, 0.24, VINO, esp = true },
+	-- patas de tanque: muslo muy gordo, rodilla baja y un pie ancho
+	{ "PataD1", "linea", 0.48, 1.5, -0.55, 1.5, 2.05, -1.12, 0.44, PATA, esp = true },
+	{ "PataD1", "linea", 1.5, 2.05, -1.12, 2.02, 0.5, -1.68, 0.27, VINO, esp = true },
+	{ "PataD1", "linea", 2.02, 0.5, -1.68, 2.48, 0.09, -2.14, 0.2, OSCURO, esp = true },
+	{ "PataD2", "linea", 0.48, 1.5, 0.05, 1.62, 2.05, 0.05, 0.44, PATA, esp = true },
+	{ "PataD2", "linea", 1.62, 2.05, 0.05, 2.24, 0.5, 0.12, 0.27, VINO, esp = true },
+	{ "PataD2", "linea", 2.24, 0.5, 0.12, 2.78, 0.09, 0.18, 0.2, OSCURO, esp = true },
+	{ "PataD3", "linea", 0.48, 1.5, 0.6, 1.5, 2.1, 1.28, 0.44, PATA, esp = true },
+	{ "PataD3", "linea", 1.5, 2.1, 1.28, 2.06, 0.5, 2.14, 0.27, VINO, esp = true },
+	{ "PataD3", "linea", 2.06, 0.5, 2.14, 2.52, 0.09, 2.7, 0.2, OSCURO, esp = true },
 	-- hermanitas montadas: cabeza, tórax, panza y dos cruces de patas
 	{ "Montada1", "caja", 0.3, 0.26, 0.3, 0.5, 2.74, -2.14, MIELC, ry = 15 },
 	{ "Montada1", "caja", 0.2, 0.2, 0.34, 0.42, 2.72, -1.84, MIEL, ry = 15 },

@@ -77,12 +77,19 @@ local base = {
 		{ "Cola", "caja", 1.08, 0.92, 0.5, 0, 1.78, 2.92, OXIDO },
 		{ "Cola", "caja", 0.6, 0.52, 0.34, 0, 1.74, 3.26, OSCURO },
 		-- patas larguísimas
-		{ "PataD1", "linea", 0.36, 1.7, -0.5, 1.6, 3.0, -1.35, 0.2, CLARO, esp = true },
-		{ "PataD1", "linea", 1.6, 3.0, -1.35, 2.7, 0.1, -2.5, 0.14, OSCURO, esp = true },
-		{ "PataD2", "linea", 0.36, 1.7, 0.05, 1.8, 3.05, 0.1, 0.2, CLARO, esp = true },
-		{ "PataD2", "linea", 1.8, 3.05, 0.1, 3.15, 0.1, 0.2, 0.14, OSCURO, esp = true },
-		{ "PataD3", "linea", 0.36, 1.7, 0.6, 1.65, 3.1, 1.6, 0.2, CLARO, esp = true },
-		{ "PataD3", "linea", 1.65, 3.1, 1.6, 2.75, 0.1, 3.1, 0.14, OSCURO, esp = true },
+		-- patas largas y fuertes, con una espinita en la rodilla y pie que pisa
+		{ "PataD1", "linea", 0.36, 1.7, -0.5, 1.55, 2.95, -1.32, 0.25, CLARO, esp = true },
+		{ "PataD1", "linea", 1.55, 2.95, -1.32, 2.26, 0.8, -2.02, 0.15, OSCURO, esp = true },
+		{ "PataD1", "linea", 2.26, 0.8, -2.02, 2.78, 0.09, -2.62, 0.105, ESPINA, esp = true },
+		{ "PataD1", "linea", 1.55, 2.95, -1.32, 1.85, 3.37, -1.47, 0.085, ESPINA, esp = true },
+		{ "PataD2", "linea", 0.36, 1.7, 0.05, 1.75, 3, 0.1, 0.25, CLARO, esp = true },
+		{ "PataD2", "linea", 1.75, 3, 0.1, 2.62, 0.8, 0.16, 0.15, OSCURO, esp = true },
+		{ "PataD2", "linea", 2.62, 0.8, 0.16, 3.24, 0.09, 0.22, 0.105, ESPINA, esp = true },
+		{ "PataD2", "linea", 1.75, 3, 0.1, 2.05, 3.42, 0.25, 0.085, ESPINA, esp = true },
+		{ "PataD3", "linea", 0.36, 1.7, 0.6, 1.6, 3.05, 1.55, 0.25, CLARO, esp = true },
+		{ "PataD3", "linea", 1.6, 3.05, 1.55, 2.32, 0.8, 2.56, 0.15, OSCURO, esp = true },
+		{ "PataD3", "linea", 2.32, 0.8, 2.56, 2.85, 0.09, 3.22, 0.105, ESPINA, esp = true },
+		{ "PataD3", "linea", 1.6, 3.05, 1.55, 1.9, 3.47, 1.7, 0.085, ESPINA, esp = true },
 		}
 -- Un tallo entre cada par de espinas. Se abre suavemente al llegar a la pinza.
 local abierta = 1.94

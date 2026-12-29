@@ -116,9 +116,11 @@ local function variante(i)
 		local grupo="PataD"..n
 		local k=.82+.18*ancho
 		local x,y,u=p[2]*k,p[3],p[5]*k
-		vara(grupo,.31*ancho,1.54,p[1],x,y,p[4],.213*patas,CAFE)
-		vara(grupo,x,y,p[4],u,.145,p[6],.145*patas,0x804329)
-		vara(grupo,u,.145,p[6],u+.33,.075,p[6]+(n-2)*.4,.12,0x3C2420)
+		-- el tobillo queda alzado y el pie es más largo: antes la pantorrilla llegaba recta hasta el piso
+		local tx,tz=x+(u-x)*.78,p[4]+(p[6]-p[4])*.78
+		vara(grupo,.31*ancho,1.54,p[1],x,y,p[4],.275*patas,CAFE)
+		vara(grupo,x,y,p[4],tx,.66,tz,.15*patas,0x804329)
+		vara(grupo,tx,.66,tz,u+.24,.08,p[6]+(n-2)*.34,.11*patas,0x3C2420)
 	end
 	return lista
 end

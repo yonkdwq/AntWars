@@ -23,7 +23,12 @@ Lo que dijo la persona dueña al probarlas. Lo de **Trece aprobadas** ya está p
 ## Patas rediseñadas (29 dic 2026, en prueba)
 
 - yona: engrosarlas no bastó, son "muy rectas solamente". Le gustan las de la Tortuga y la Tejedora (tres partes, con pie): no tocarlas. Odontomachus, un retoque.
-- Primeras tres, por aprobar: Cabezona robusta y corta, Bala fuerte con espinitas, Mielera larga y fina. Las demás esperan su visto bueno.
+- Cabezona robusta y corta, Bala fuerte con espinitas, Mielera larga y fina: vio la foto y dijo "subelas". Después las otras diez: Carebara y Camponotus robustas, Atta con una espinita, Legionaria larga y fina, Solenopsis, Lasius, Explosiva y Espinosa compactas, y un retoque a Odontomachus y Formica.
+
+## Tiros en las rampas y pulgón (29 dic 2026)
+
+- Los tiros (Formica, Tejedora, Mielera) siguen la inclinación del piso: `A.alPiso`. yona lo prefirió a apuntar arriba y abajo con la cámara. Solo cuenta el piso inclinado que trae debajo; sobre cubos salen planos.
+- Lasius: al evolucionar, el pulgón puesto se queda en su lugar y solo crece (`alCrecer`). Conserva su gota y las mordidas que ya le dieron.
 
 ## Trece aprobadas (programadas el 23 dic 2026, por probar)
 

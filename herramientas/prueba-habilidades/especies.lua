@@ -114,4 +114,57 @@ do
 	v.hum.Health = 0 avanzar(0.2)
 	ver(v.modelo:GetAttribute("Estados") == "" and next(v.estados) == nil, "muerta sin estados", v.modelo:GetAttribute("Estados"))
 end
+-- el pulgón puesto se queda en su lugar al evolucionar, y crece
+for _, modo in { "partida", true } do
+	limpiar()
+	local u = nacer("Lasius", 2, v3(0, 0, 0)) avanzar(0.5)
+	u.prueba, u.lab = modo == true, modo
+	Lab.vestirJugador(JUG, u, 2) avanzar(1)
+	Pide:FireServer("habilidad", 2) avanzar(1)
+	local x = u.mem.mio
+	ver(x and A.viva(x), "pone el pulgón", modo)
+	if x then
+		avanzar(5.5)
+		x.hum.Health = 1 avanzar(0.3)
+		local lugar, tam = x.raiz.Position, A.escala(x)
+		local gotas = x.mem.gotas
+		for f = 3, 4 do
+			Lab.vestirJugador(JUG, u, f) avanzar(0.5)
+			local y = u.mem.mio
+			ver(y and A.viva(y) and y ~= x and not A.viva(x), "sigue puesto", modo, f)
+			ver(not u.mem.lleva and not u.modelo:GetAttribute("BocaLlena"), "no vuelve a la boca", modo, f)
+			ver(#u.crias == 1 and A.plano(y.raiz.Position - lugar).Magnitude < 0.1 and A.escala(y) > tam, "en su lugar y más grande", modo, f, A.escala(y))
+			ver(y.hum.MaxHealth == f and y.hum.Health == f - 1 and y.mem.gotas == gotas and gotas == 1, "conserva gota y mordida", modo, f, y.hum.Health, y.mem.gotas)
+			x, tam = y, A.escala(y)
+		end
+		avanzar(4) ver(A.viva(u.mem.mio), "y ahí se queda", modo)
+		Lab.vestirJugador(JUG, u, 4) avanzar(0.5) ver(not A.viva(x), "volver a vestirse igual sí lo quita", modo)
+	end
+end
+-- en una rampa los tiros salen con la inclinación del piso
+do
+	local viejo, viejoTirar = workspace.Raycast, A.tirar
+	for _, id in { "Formica", "Oecophylla", "Myrmecocystus" } do
+		limpiar()
+		local u = nacer(id, 3, v3(0, 0, 0)) avanzar(0.5)
+		for _, lado in { 0, 1, -1 } do
+			local n = v3(0, 1, 0.6 * lado).Unit
+			workspace.Raycast = function(yo, o, d, ...)
+				local t = viejo(yo, o, d, ...)
+				if t and d.X == 0 and d.Z == 0 and d.Y < 0 then t.Normal = n end
+				return t
+			end
+			local dir = A.alPiso(u, v3(0, 0, 1))
+			ver(math.abs(dir.Y + 0.6 * lado * dir.Z) < 1e-3 and dir.Z > 0.8, "inclina", id, lado, dir)
+			local salio
+			A.tirar = function(_, o) salio = salio or (o.dir or (o.hacia - u.raiz.Position).Unit) end
+			if u.mem.miel then u.mem.miel = 1 end
+			u.esperas = {} u.camara = { dir = v3(0, 0, 1), hasta = os.clock() + 9 }
+			Pide:FireServer("habilidad", 1) avanzar(1.5)
+			ver(salio and math.abs(salio.Y + 0.6 * lado * salio.Z) < 0.12, "tira con el piso", id, lado, salio)
+			A.tirar = viejoTirar
+		end
+		workspace.Raycast = viejo
+	end
+end
 print("ok", ok, "mal", bad)

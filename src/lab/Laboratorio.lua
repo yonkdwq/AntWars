@@ -659,6 +659,12 @@ end
 function A.punteria(u)
 	return if u.jugador and u.camara and ahora() < u.camara.hasta then u.camara.dir else A.mira(u)
 end
+-- "dir" (plana) inclinada como el piso que trae debajo: en una rampa el tiro baja o sube con ella. En el aire, o en piso parejo, sale plana
+function A.alPiso(u, dir)
+	local t = workspace:Raycast(u.raiz.Position, Vector3.new(0, -4.5 * A.escala(u), 0), P.rayoSuelo)
+	if not t or t.Normal.Y < 0.5 or t.Normal.Y > 0.995 then return dir end
+	return (dir - Vector3.new(0, dir:Dot(t.Normal) / t.Normal.Y, 0)).Unit
+end
 -- "dir" girada hacia "meta", cuando mucho "grados"
 function A.corregir(dir, meta, grados)
 	local angulo, tope = math.atan2(dir:Cross(meta).Y, dir:Dot(meta)), math.rad(grados)
@@ -770,10 +776,13 @@ function A.zonaReina(pos)
 	return false
 end
 
+-- si pasa a una casta más grande de la misma especie
+local function crece(u, especie, forma) return u.vestida == especie.id and forma > u.forma end
 local function vestir(u, forma)
 	Lab.soltarTodo(u)
 	u.serie = (u.serie or 0) + 1
-	u.forma = forma
+	local crecio = crece(u, u.especie, forma)
+	u.forma, u.vestida = forma, u.especie.id
 	u.f = ficha(u.especie, forma)
 	if u.tam then u.f.escala = u.tam end
 	if u.reina then Cuerpos.vestir(u.modelo, "reina", forma, u.f.escala, Config.COLONIAS[u.colonia].color)
@@ -793,6 +802,7 @@ local function vestir(u, forma)
 	anunciar(u)
 	gancho(u, "alNacer")
 	if antes and u.lab == "partida" then gancho(u, "alEvolucionar", antes) end
+	if antes and crecio then gancho(u, "alCrecer", antes) end -- también en la zona de pruebas
 end
 -- bot de la partida normal
 function Lab.vestirBot(u, id, forma)
@@ -1273,8 +1283,10 @@ function Lab.vestirJugador(jugador, u, forma)
 	jugador:SetAttribute("LabRecurso", nil)
 	jugador:SetAttribute("LabCuenta", nil)
 	for n = 1, 2 do if u.prueba or not u.esperas then jugador:SetAttribute("LabEspera" .. n, 0) end end
-	for _, x in u.crias or {} do if A.viva(x) then x.muerta = true x.modelo:Destroy() end end
-	u.crias = nil
+	if not (u.especie.alCrecer and crece(u, u.especie, forma)) then -- la que tiene alCrecer se encarga de las suyas
+		for _, x in u.crias or {} do if A.viva(x) then x.muerta = true x.modelo:Destroy() end end
+		u.crias = nil
+	end
 	vestir(u, forma)
 end
 -- armar un cuerpo cuesta: no más de 4 cambios de especie o forma por segundo

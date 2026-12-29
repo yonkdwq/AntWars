@@ -60,15 +60,16 @@ local base = {
 		{ "Cola", "caja", 0.145, 0.145, 0.08, 0, 1.66, 4.105, NEGRO },
 		{ "Cabeza", "caja", 0.047, 0.088, 0.095, 0.63, 2.055, -1.91, 0x887367, esp = true },
 		-- patas largas y delgadas
-		{ "PataD1", "linea", 0.4, 1.5, -0.55, 1.45, 2.5, -1.35, 0.23, ROJO2, esp = true },
-		{ "PataD1", "linea", 1.45, 2.5, -1.35, 2.2, 0.5, -2.3, 0.15, PATA, esp = true },
-		{ "PataD1", "linea", 2.2, 0.5, -2.3, 2.4, 0.08, -2.75, 0.11, NEGRO, esp = true },
-		{ "PataD2", "linea", 0.4, 1.5, 0.05, 1.6, 2.55, 0.05, 0.23, ROJO2, esp = true },
-		{ "PataD2", "linea", 1.6, 2.55, 0.05, 2.55, 0.5, 0.2, 0.15, PATA, esp = true },
-		{ "PataD2", "linea", 2.55, 0.5, 0.2, 2.95, 0.08, 0.3, 0.11, NEGRO, esp = true },
-		{ "PataD3", "linea", 0.4, 1.5, 0.6, 1.5, 2.6, 1.5, 0.23, ROJO2, esp = true },
-		{ "PataD3", "linea", 1.5, 2.6, 1.5, 2.35, 0.5, 2.8, 0.15, PATA, esp = true },
-		{ "PataD3", "linea", 2.35, 0.5, 2.8, 2.6, 0.08, 3.25, 0.11, NEGRO, esp = true },
+		-- muslo más lleno, rodilla marcada y pie largo
+		{ "PataD1", "linea", 0.4, 1.5, -0.55, 1.42, 2.55, -1.32, 0.29, ROJO2, esp = true },
+		{ "PataD1", "linea", 1.42, 2.55, -1.32, 2.06, 0.68, -2.1, 0.155, PATA, esp = true },
+		{ "PataD1", "linea", 2.06, 0.68, -2.1, 2.46, 0.09, -2.78, 0.11, NEGRO, esp = true },
+		{ "PataD2", "linea", 0.4, 1.5, 0.05, 1.58, 2.6, 0.05, 0.29, ROJO2, esp = true },
+		{ "PataD2", "linea", 1.58, 2.6, 0.05, 2.4, 0.68, 0.16, 0.155, PATA, esp = true },
+		{ "PataD2", "linea", 2.4, 0.68, 0.16, 2.98, 0.09, 0.3, 0.11, NEGRO, esp = true },
+		{ "PataD3", "linea", 0.4, 1.5, 0.6, 1.46, 2.66, 1.46, 0.29, ROJO2, esp = true },
+		{ "PataD3", "linea", 1.46, 2.66, 1.46, 2.18, 0.68, 2.6, 0.155, PATA, esp = true },
+		{ "PataD3", "linea", 2.18, 0.68, 2.6, 2.64, 0.09, 3.28, 0.11, NEGRO, esp = true },
 	}
 -- Conserva el largo del abdomen para que las cuatro tallas compartan la salida del ácido.
 local modelos = {}
@@ -183,7 +184,8 @@ return {
 				for k = 1, pulsos do
 					if k > 1 and not A.esperar(u, ENTRE) then return end
 					if k > 1 then dir = A.corregir(dir, A.punteria(u), CORRIGE * ENTRE) end
-					A.tirar(u, { desde = boca(A, u, dir), dir = dir, vel = VELOCIDAD, g = 0, radio = g, dura = ALCANCE / VELOCIDAD, color = ACIDO[1], tam = Vector3.new(g * 0.84, g * 0.84, g * (if pulsos > 1 then 3 else 1.58)), rastro = true, neon = false,
+					local tiro = A.alPiso(u, dir)
+					A.tirar(u, { desde = boca(A, u, tiro), dir = tiro, vel = VELOCIDAD, g = 0, radio = g, dura = ALCANCE / VELOCIDAD, color = ACIDO[1], tam = Vector3.new(g * 0.84, g * 0.84, g * (if pulsos > 1 then 3 else 1.58)), rastro = true, neon = false,
 						alPegar = function(v, pos)
 							A.fx("estallido", { pos = pos, color = ACIDO, n = if pulsos > 1 then 4 else 8, fuerza = 14, tam = 0.37 })
 							if not ya[v] then A.sonido("herida", pos, 1.6) end

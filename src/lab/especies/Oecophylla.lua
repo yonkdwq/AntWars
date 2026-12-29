@@ -173,7 +173,7 @@ return {
 			end,
 			usar = function(A, u, n)
 				local e = A.escala(u)
-				local dir = A.punteria(u)
+				local dir = A.alPiso(u, A.punteria(u))
 				local desde = A.pos(u) + dir * 3 * e + Vector3.new(0, 0.3 * e, 0)
 				A.sonido("siseo", u, 2.4)
 				local vel = if u.jugador then VELOCIDAD else BOT.vel

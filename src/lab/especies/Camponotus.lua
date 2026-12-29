@@ -59,11 +59,14 @@ local function variante(i)
 	caja("Gaster",1.27*g,0.21,1.03,0,1.7+0.66*g,2.58,BORDE)
 	caja("Cola",1.4*g,1.05*g,0.62,0,1.65,3.53,SOMBRA)
 	caja("Cola",0.86*g,0.67*g,0.43,0,1.61,4.0,CAOBA)
-	for j,p in {{-0.55,1.45,2.36,-1.23,2.32,-2.05},{0,1.68,2.38,0.06,2.67,0.3},{0.53,1.53,2.49,1.6,2.49,2.84}} do
+	-- Patas robustas: muslo grueso, pantorrilla que se adelgaza y un pie que pisa.
+	-- cadera z | rodilla x y z | tobillo x y z | punta x z
+	for j,p in {{-0.55,1.38,2.28,-1.18,2,0.6,-1.76,2.44,-2.22},{0,1.58,2.32,0.06,2.3,0.6,0.18,2.84,0.32},{0.53,1.44,2.42,1.5,2.12,0.6,2.4,2.58,3}} do
 		local grupo="PataD"..j
 		local k=0.89+0.24*hombro
-		par(grupo,0.35*hombro,1.57,p[1],p[2]*k,p[3]+0.2,p[4],pata,CAOBA)
-		par(grupo,p[2]*k,p[3]+0.2,p[4],p[5]*k,0.24*pata,p[6],pata*0.73,0x77402A)
+		par(grupo,0.35*hombro,1.57,p[1],p[2]*k,p[3],p[4],pata*1.4,CAOBA)
+		par(grupo,p[2]*k,p[3],p[4],p[5]*k,p[6],p[7],pata*0.8,0x77402A)
+		par(grupo,p[5]*k,p[6],p[7],p[8]*k,0.24*pata,p[9],pata*0.56,SOMBRA)
 	end
 	return lista
 end

@@ -137,12 +137,16 @@ return {
 		{ "Jiron", "caja", 0.17, 0.46, 0.17, 0.19, 1.28, 1.87, GOMA },
 		{ "Jiron", "caja", 0.24, 0.21, 0.22, 0.19, 1.05, 1.87, MIEL },
 		-- patas
-		{ "PataD1", "linea", 0.38, 1.48, -0.55, 1.35, 2.2, -1.2, 0.21, CANELA, esp = true },
-		{ "PataD1", "linea", 1.35, 2.2, -1.2, 2.1, 0.1, -2.05, 0.15, CAFE, esp = true },
-		{ "PataD2", "linea", 0.38, 1.48, 0.02, 1.5, 2.25, 0.02, 0.21, CANELA, esp = true },
-		{ "PataD2", "linea", 1.5, 2.25, 0.02, 2.45, 0.1, 0.12, 0.15, CAFE, esp = true },
-		{ "PataD3", "linea", 0.38, 1.48, 0.55, 1.4, 2.25, 1.3, 0.21, CANELA, esp = true },
-		{ "PataD3", "linea", 1.4, 2.25, 1.3, 2.25, 0.1, 2.5, 0.15, CAFE, esp = true },
+		-- patas compactas: muslo grueso que carga el abdomen, pantorrilla y pie
+		{ "PataD1", "linea", 0.38, 1.48, -0.55, 1.28, 2.1, -1.14, 0.29, CANELA, esp = true },
+		{ "PataD1", "linea", 1.28, 2.1, -1.14, 1.8, 0.46, -1.66, 0.17, CAFE, esp = true },
+		{ "PataD1", "linea", 1.8, 0.46, -1.66, 2.2, 0.09, -2.14, 0.12, OSCURO, esp = true },
+		{ "PataD2", "linea", 0.38, 1.48, 0.02, 1.42, 2.14, 0.02, 0.29, CANELA, esp = true },
+		{ "PataD2", "linea", 1.42, 2.14, 0.02, 2.08, 0.46, 0.08, 0.17, CAFE, esp = true },
+		{ "PataD2", "linea", 2.08, 0.46, 0.08, 2.56, 0.09, 0.14, 0.12, OSCURO, esp = true },
+		{ "PataD3", "linea", 0.38, 1.48, 0.55, 1.3, 2.16, 1.22, 0.29, CANELA, esp = true },
+		{ "PataD3", "linea", 1.3, 2.16, 1.22, 1.92, 0.46, 2.08, 0.17, CAFE, esp = true },
+		{ "PataD3", "linea", 1.92, 0.46, 2.08, 2.36, 0.09, 2.62, 0.12, OSCURO, esp = true },
 	},
 	pasiva = { nombre = "Cabeza de tapón", texto = "Desde Major, su cabeza chata quita 25 % del daño de frente." },
 	alRecibir = function(A, u, atacante, n)

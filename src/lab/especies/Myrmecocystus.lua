@@ -207,7 +207,7 @@ return {
 				local para = m.para
 				if para and A.viva(para) then A.mirar(u, A.pos(para)) end -- solo gira a las bots
 				ponerMiel(A, u, m.miel - 1)
-				local s, dir, cura = A.escala(u), A.punteria(u), CURA[u.forma]
+				local s, dir, cura = A.escala(u), A.alPiso(u, A.punteria(u)), CURA[u.forma]
 				local desde = A.pos(u) + dir * 2.4 * s + Vector3.new(0, 0.3 * s, 0)
 				A.sonido("poner", u, 1.4)
 				A.tirar(u, { desde = desde, hacia = A.pos(u) + dir * ALCANCE - Vector3.new(0, 1.5 * s, 0), vel = VELOCIDAD, g = CAIDA, radio = 1.6, dura = 3, color = AMBAR, tam = 0.55 + 0.2 * n, forma = "bola",
