@@ -251,7 +251,7 @@ Config.JUGABLES = {
 -- qué tan grande se dibuja cada una contra las de su misma casta. Solo es lo que se ve: ni la zona de golpe, ni el paso, ni los números cambian.
 -- Las que no están aquí son medianas (1). Una lista es por forma: la Pheidole obrera es mediana y de Soldado en adelante es grande
 Config.TALLAS = {
-	Solenopsis = 0.85, Lasius = 0.85,
+	Solenopsis = 0.85, Lasius = 0.85, Myrmecocystus = 0.85,
 	Camponotus = 1.15, Paraponera = 1.15, Atta = 1.15, Cephalotes = 1.15, Carebara = 1.15,
 	Pheidole = { 1, 1.15, 1.15, 1.15 },
 }
