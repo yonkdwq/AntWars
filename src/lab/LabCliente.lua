@@ -979,20 +979,25 @@ UIS.InputEnded:Connect(function(i)
 	end
 end)
 for n = 1, 2 do
-	local tam = if tactil then (if n == 1 then 80 else 74) elseif n == 1 then 92 else 78 -- en celular: la primera a la izquierda de MORDER, la segunda arriba de ella
+	local tam = if tactil then (if n == 1 then 80 else 74) else 88 -- en celular: la primera a la izquierda de MORDER, la segunda arriba de ella
 	local b = redondo(crear("TextButton", { Name = "Habilidad" .. n, Text = "", AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(tam, tam), BackgroundColor3 = CAFE, BorderSizePixel = 0, AutoButtonColor = false,
-		Position = if tactil then (if n == 1 then UDim2.new(1, -118, 1, -10) else UDim2.new(1, -121, 1, -102)) else (if n == 1 then UDim2.new(1, -20, 1, -20) else UDim2.new(1, -124, 1, -24)) }, gui), 99)
-	local t = letra({ Size = UDim2.new(1, -8, 1, 0), Position = UDim2.fromOffset(4, 0), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 12 }, b)
-	local borde = crear("UIStroke", { Color = BLANCO, Thickness = 2, Transparency = 0.4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
-	local ropa = if tactil then require(RS:WaitForChild("Botones")).vestir(b, borde) else nil
+		Position = if tactil then (if n == 1 then UDim2.new(1, -118, 1, -10) else UDim2.new(1, -121, 1, -102)) else UDim2.new(1, -32, 1, -47) }, gui), 99)
+	local ropa = require(RS:WaitForChild("Botones")).vestir(b, nil, if tactil then nil else teclas[n])
 	b.InputBegan:Connect(function(i)
 		if i.UserInputState ~= Enum.UserInputState.Begin then return end -- un dedo que solo pasa por encima al mover la cámara no cuenta
 		if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then apretar(n, i) end
 	end)
-	botones[n] = { b = b, t = t, borde = borde, ropa = ropa }
+	botones[n] = { b = b, ropa = ropa }
+end
+-- en computadora también se ve el ataque, a la izquierda de las habilidades. Es solo un dibujo: se muerde con el clic o la Q (Cliente)
+local ataque
+if not tactil and not enPruebas then
+	local b = redondo(crear("Frame", { Name = "Ataque", AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(88, 88), BorderSizePixel = 0, Visible = false }, gui), 99)
+	ataque = { b = b, ropa = require(RS:WaitForChild("Botones")).vestir(b, nil, "Q") }
+	ataque.ropa.pon("Morder")
 end
 local abajo = tactil and not enPruebas -- en la partida, arriba a la derecha están los demás botones
-local recurso = redondo(crear("Frame", { Name = "Recurso", AnchorPoint = if abajo then Vector2.new(0.5, 1) else Vector2.new(1, if tactil then 0 else 1), Position = if abajo then UDim2.new(0.5, 0, 1, -110) elseif tactil then UDim2.new(1, -16, 0, 8) else UDim2.new(1, -20, 1, -128), Size = UDim2.fromOffset(190, 22), BackgroundColor3 = OSCURO, BackgroundTransparency = 0.2, BorderSizePixel = 0, Visible = false }, gui))
+local recurso = redondo(crear("Frame", { Name = "Recurso", AnchorPoint = if abajo then Vector2.new(0.5, 1) else Vector2.new(1, if tactil then 0 else 1), Position = if abajo then UDim2.new(0.5, 0, 1, -110) elseif tactil then UDim2.new(1, -16, 0, 8) else UDim2.new(1, -20, 1, -156), Size = UDim2.fromOffset(190, 22), BackgroundColor3 = OSCURO, BackgroundTransparency = 0.2, BorderSizePixel = 0, Visible = false }, gui))
 local recursoBarra = redondo(crear("Frame", { Size = UDim2.fromScale(0, 1), BorderSizePixel = 0 }, recurso))
 local recursoTexto = letra({ Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 13, ZIndex = 3 }, recurso)
 
@@ -1209,24 +1214,21 @@ task.spawn(function()
 				if otra then falta = 0 end
 				local queda = h.gasta and tonumber((yo:GetAttribute("LabRecurso") or ""):match("|(.-)|"))
 				local lista = forma >= desde and falta <= 0 and not (queda and queda < h.gasta) -- sin hojas se ve apagado
-				x.t.Text = if otra then h.repite.texto .. (if tactil then "" else "\n[" .. teclas[n] .. "]") elseif forma < desde then h.nombre .. "\ndesde " .. BASE[desde].nombre elseif falta > 900 then "MUERDE PARA\nRECARGAR" elseif falta > 0 then ("%.0f"):format(math.ceil(falta)) else h.nombre .. (if tactil then "" else "\n[" .. teclas[n] .. "]")
-				x.t.TextSize = if falta > 0 and falta <= 900 and forma >= desde then 26 else 12
-				if n == 2 and not tactil then -- el Sacrificio casi no se usa: va más chico (en celular lo encoge Botones)
-					x.b.Size = if h.soloPartida then UDim2.fromOffset(64, 64) else UDim2.fromOffset(78, 78)
-					if h.soloPartida and falta <= 0 then x.t.TextSize = 10 end
-				end
-				if not x.ropa then
-					x.b.BackgroundColor3 = colorRol(e.rol)
-					x.b.BackgroundTransparency = if lista then 0.1 else 0.6
-					x.borde.Transparency = if lista then 0.1 else 0.8
-				else -- en celular: solo el dibujo
-					x.ropa.lista(lista)
-					x.t.Text = ""
-					x.ropa.pon(h.nombre, if forma >= desde and falta > 0 and falta <= 900 then math.ceil(falta) else nil,
-						if otra then h.repite.texto elseif forma < desde then "Desde " .. BASE[desde].nombre elseif falta > 900 then "MUERDE" else nil)
-					if lista and x.lista == false then x.ropa.brincar() end -- volvió a estar lista
-					x.lista = lista
-				end
+				x.ropa.lista(lista)
+				x.ropa.pon(h.nombre, if forma >= desde and falta > 0 and falta <= 900 then math.ceil(falta) else nil,
+					if otra then h.repite.texto elseif forma < desde then "Desde " .. BASE[desde].nombre elseif falta > 900 then "MUERDE" else nil)
+				if lista and x.lista == false then x.ropa.brincar() end -- volvió a estar lista
+				x.lista = lista
+			end
+		end
+		if not tactil then -- de derecha a izquierda: F si la tiene, E y el ataque
+			local corre = -32
+			for n = 2, 1, -1 do
+				if botones[n].b.Visible then botones[n].b.Position = UDim2.new(1, corre, 1, -47) corre -= 134 end
+			end
+			if ataque then
+				ataque.b.Visible, ataque.b.Position = botones[1].b.Visible, UDim2.new(1, corre, 1, -47)
+				ataque.ropa.lista(not (yo.Character ~= nil and yo.Character:GetAttribute("BocaLlena") == true))
 			end
 		end
 		for n = 1, 4 do misFormas["Forma" .. n].BackgroundColor3 = if n == forma then Color3.fromRGB(80, 150, 75) else CAFE end
