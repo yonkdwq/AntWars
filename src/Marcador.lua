@@ -1,4 +1,4 @@
--- ModuleScript en ReplicatedStorage. Lo que se lee mientras juegas: arriba las dos reinas, el reloj y el aviso de ataque; abajo tu caja de vida y ADN.
+-- ModuleScript en ReplicatedStorage. Lo que se lee mientras juegas: arriba las dos reinas y el reloj; abajo tu caja de vida y ADN.
 -- Solo es la cara y dónde va cada cosa: los números los pone Cliente.
 local RS = game:GetService("ReplicatedStorage")
 local GuiService = game:GetService("GuiService")
@@ -71,14 +71,9 @@ function Marcador.crear(gui, tactil)
 	cajaReloj.AnchorPoint = Vector2.new(0.5, 0)
 	r.reloj = letra({ Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center }, cajaReloj)
 
-	-- los avisos bajan de renglón debajo de las reinas; el de ataque va primero
+	-- los avisos bajan de renglón debajo de las reinas
 	r.avisos = crear("Frame", { Name = "Avisos", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0) }, gui)
 	crear("UIListLayout", { HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) }, r.avisos)
-	local alerta = panel("Alerta", r.avisos) -- chico y un momento: lo que sigue avisando es la caja de tu reina, que parpadea
-	alerta.LayoutOrder, alerta.Visible = -1, false
-	local signo = crear("Frame", { Name = "Signo", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 8, 0.5, 0), Size = UDim2.fromOffset(12, 12) }, alerta)
-	Dibujitos.pintar("peligro", signo)
-	local grito = letra({ Text = "¡Atacan a tu reina!", TextColor3 = Color3.fromRGB(255, 160, 130), Position = UDim2.fromOffset(25, 0), Size = UDim2.new(1, -25, 1, 0) }, alerta)
 
 	-- abajo: tu hormiga
 	local caja, cubitoCaja = panel("MiHormiga", gui)
@@ -150,7 +145,6 @@ function Marcador.crear(gui, tactil)
 			d.completo = cada >= 220
 			d.fondo.Position, d.fondo.Size = UDim2.fromOffset(x, if c then 20 else 27), UDim2.fromOffset(largo, if c then 7 else 9)
 		end
-		alerta.Size, grito.TextSize = UDim2.fromOffset(if c then 143 else 162, if c then 18 else 22), if c then 11 else 13
 	end
 	arriba()
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arriba)
@@ -169,9 +163,6 @@ function Marcador.crear(gui, tactil)
 		end
 		if late or d.late then d.cubito.color(TIERRA:Lerp(ROJO, late or 0)) end -- sin ataque no se toca: moverlo redibuja la interfaz
 		d.late = late
-	end
-	function r.alerta(si)
-		if alerta.Visible ~= si then alerta.Visible = si end
 	end
 	function r.sinPartida() -- LAB: ahí no hay reinas ni reloj
 		cajaReloj.Visible = false

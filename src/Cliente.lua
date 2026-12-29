@@ -44,7 +44,7 @@ local SUENAN = {
 	{ "¡Crece el río", "desplome" }, { "¡Salen las termitas", "siseo" }, { "¡Tormenta de arena", "desplome" }, { "¡Caen migajas", "inicio" },
 }
 
-for _, t in { "Health", "Backpack", "EmotesMenu" } do
+for _, t in { "Health", "Backpack", "EmotesMenu", "PlayerList" } do -- la lista de jugadores tapaba "?", MAPA y la X de las láminas en computadora
 	pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType[t], false) end)
 end
 
@@ -72,17 +72,14 @@ end
 -- 1240 -> "1,240"
 local function miles(n) return (tostring(n):reverse():gsub("(%d%d%d)(%d)", "%1,%2"):reverse()) end
 
-local marcador = require(RS:WaitForChild("Marcador")).crear(gui, soloTactil) -- las reinas, el reloj, el aviso de ataque y tu caja de vida y ADN
+local marcador = require(RS:WaitForChild("Marcador")).crear(gui, soloTactil) -- las reinas, el reloj y tu caja de vida y ADN
 -- mi reina parpadea un momento cada vez que le bajan la vida
-local reinaAntes, reinaHerida, ataqueDesde = {}, 0, -9
+local reinaAntes, reinaHerida = {}, 0
 for c = 1, 2 do
 	reinaAntes[c] = RS:GetAttribute("Reina" .. c) or 1
 	RS:GetAttributeChangedSignal("Reina" .. c):Connect(function()
 		local v = RS:GetAttribute("Reina" .. c) or 1
-		if v < reinaAntes[c] and c == yo:GetAttribute("Colonia") then
-			if os.clock() - reinaHerida > 10 then ataqueDesde = os.clock() end -- otro ataque: vuelve a salir el letrero
-			reinaHerida = os.clock()
-		end
+		if v < reinaAntes[c] and c == yo:GetAttribute("Colonia") then reinaHerida = os.clock() end
 		reinaAntes[c] = v
 	end)
 end
@@ -248,7 +245,7 @@ R.Aviso.OnClientEvent:Connect(function(t, color)
 	for _, s in SUENAN do
 		if t:sub(1, #s[1]) == s[1] then Sonidos.tocar(s[2]) break end
 	end
-	if t == "¡ATACAN A TU REINA!" then return end -- ese tiene su propio letrero
+	if t == "¡ATACAN A TU REINA!" then return end -- sin letrero (yona, 29 dic): solo suena y parpadea la caja de tu reina
 	if t:sub(1, 1) == "+" then -- de dónde salió tu ADN: chiquito, junto a su barra, uno a la vez
 		motivoVez += 1
 		local vez = motivoVez
@@ -1111,7 +1108,6 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 		marcador.reina(if mia then 1 else 2, c, v, Config.COLONIAS[c].brillo, miles(math.ceil(v * Config.VIDA_REINA - 0.01)), miles(Config.VIDA_REINA),
 			if mia and ataque < 2 then 0.5 - 0.5 * math.sin(os.clock() * 14) else nil)
 	end
-	marcador.alerta(os.clock() - ataqueDesde < 2 and RS:GetAttribute("Fase") == "jugando" and not yo:GetAttribute("Pruebas"))
 	local t = RS:GetAttribute("Tiempo") or 0
 	reloj.Text = if RS:GetAttribute("Fase") == "fin" then "FIN" else ("%d:%02d"):format(t // 60, t % 60)
 	reloj.TextColor3 = if t <= Config.REINA_FINAL.segundos and RS:GetAttribute("Fase") ~= "fin" then Color3.fromRGB(255, 150, 150) else Color3.new(1, 1, 1) -- las reinas ya reciben más daño
