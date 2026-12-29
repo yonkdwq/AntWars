@@ -300,12 +300,21 @@ end
 
 Morder.OnServerEvent:Connect(function(jugador)
 	local u = jugador.Character and unidades[jugador.Character]
-	if not u or u.muerta or not jugando or not Lab.puedeMorder(u) or Lab.A.morderCarga(u) or os.clock() < u.proxima then return end
+	if not u or u.muerta or not jugando or not Lab.puedeMorder(u) or Lab.A.morderCarga(u) then return end
+	-- llegó tantito antes (la red no es pareja, o acaba de usar su habilidad): se guarda una y sale a tiempo. No muerde más rápido
+	local falta = math.max(0, u.proxima - os.clock())
+	if falta > 0 then
+		if u.mordidaGuardada or falta > Config.MORDIDA_GUARDA then return end
+		u.mordidaGuardada = true
+		task.wait(falta)
+		u.mordidaGuardada = nil
+		if u.muerta or not jugando or not u.raiz.Parent or not Lab.puedeMorder(u) or u.cargaA or os.clock() < u.proxima then return end
+	end
 	local f = u.f -- los números de su especie
 	u.proxima = os.clock() + f.espera * 0.9
 	senalMordida(u)
 	-- el daño entra cuando se cierran las pinzas; se descuenta lo que tardó en llegar el clic
-	task.wait(math.clamp(Config.CIERRE - jugador:GetNetworkPing(), 0, Config.CIERRE))
+	task.wait(math.clamp(Config.CIERRE - jugador:GetNetworkPing() - falta, 0, Config.CIERRE))
 	if u.muerta or not jugando or u.hum.Health <= 0 or not u.raiz.Parent then return end
 	local blancos = {}
 	for _, otra in unidades do

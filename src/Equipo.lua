@@ -153,7 +153,10 @@ local hacia = ((adelante - atras) * Vector3.new(1, 0, 1)).Unit
 local rayo = RaycastParams.new()
 rayo.FilterType = Enum.RaycastFilterType.Include
 local quitarMusica = require(RS:WaitForChild("Sonidos")).menu()
-hormigas.poner(Config.JUGABLES[math.random(#Config.JUGABLES)].id)
+hormigas.pintar(colonia)
+if not hormigas.poner("Solenopsis") then -- la de Fuego, la más fácil para empezar. Si ya hay tres, la primera con lugar
+	for _, x in Config.JUGABLES do if hormigas.poner(x.id) then break end end
+end
 mostrar(hormigas.elegida)
 
 local camara, repinta, giro = workspace.CurrentCamera, 0, 2.5

@@ -1,4 +1,4 @@
--- LocalScript en StarterPlayerScripts. Pantalla al morir: quién te mató, y dos pasos para renacer: la especie y luego la casta.
+-- LocalScript en StarterPlayerScripts. Pantalla al morir: quién te mató y las castas de tu misma hormiga: con tocar una renaces. "Especies" es para cambiar de hormiga.
 -- Solo pide: el servidor guarda la elección, cobra el ADN y decide cuándo sales. Sin elegir no renaces.
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
@@ -41,7 +41,7 @@ local volver = boton({ x = 0, ancho = 130, texto = "‹ Especies", color = Color
 local seguir = boton({ x = 1, ancho = 140, texto = "SIGUIENTE", color = Color3.fromRGB(92, 158, 66) })
 
 local elegida, sale, extra, repinta = nil, 0, "", 0
-local paso = 1 -- 1: especie. 2: casta
+local paso = 2 -- 1: especie. 2: casta
 local hormigas, castas
 local function adn() return yo:GetAttribute("ADN") or 0 end
 local function pintar()
@@ -113,11 +113,11 @@ Murio.OnClientEvent:Connect(function(asesino, regreso, segundos, sacrificio, arm
 	hormigas.elegida = yo:GetAttribute("Especie")
 	acomodarCelular()
 	gui.Enabled = true
-	irA(1)
+	irA(2) -- con la misma hormiga: un clic y renaces
 	while gui.Enabled do
 		local falta = math.ceil(sale - os.clock())
-		espera.Text = if paso == 1 then "1 de 2: escoge tu hormiga"
-			elseif not elegida then "2 de 2: escoge tu casta para renacer"
+		espera.Text = if paso == 1 then "Escoge tu hormiga"
+			elseif not elegida then "Toca una casta para renacer"
 			elseif falta > 0 then ("Renaces como %s en %d"):format(Config.FORMAS[elegida].nombre, falta)
 			else "Renaciendo…"
 		if os.clock() > repinta then repinta = os.clock() + 1 pintar() end -- por si alguien más ocupó una

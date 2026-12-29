@@ -17,9 +17,9 @@ Reglas:
 
 ## Sigue, en este orden
 
-1. **Mordidas:** el cliente espera lo que dice la casta y el servidor lo que dice la especie (`stats.espera`, por ejemplo 0.9 en la Lasius). Que el cliente use la misma espera por especie.
-2. **Entrar más rápido:** la de Fuego (Solenopsis) preseleccionada, y reaparecer con un clic.
-3. **`Config.PRUEBAS.paraTodos = false`** antes de la entrega: hoy cualquiera entra a la zona de pruebas.
+1. **Mordidas (29 dic): programado, falta Studio.** El cliente ya usaba la espera de su especie: `LabCliente` (`ponerNumeros`) cambia `Config.FORMAS`; no hay que duplicarlo. Lo que se perdía eran las mordidas que la red entregaba tantito antes: `Servidor` las tiraba y tocaba esperar otra completa. Ahora guarda una hasta 0.25 s (`Config.MORDIDA_GUARDA`, número nuestro) y sale a tiempo; el tope de velocidad es el mismo. Simulado con `correr.py mordidas`: con 200 ms de atraso disparejo, la de Fuego Soldado pasa de 39 de 50 a 50 de 50. Falta sentirlo en Play y con red de verdad.
+2. **Entrar más rápido (29 dic): programado, falta Play.** Fuego preseleccionada (si ya hay tres en esa colonia, la primera con lugar). Al morir salen directo las castas de tu misma hormiga: tocas una y renaces a los 5 s; "Especies" es para cambiar.
+3. **`Config.PRUEBAS.paraTodos = false` (29 dic): programado, falta Studio.** En Studio y para quien creó el juego, la zona de pruebas sigue saliendo.
 4. **Interfaz nueva** (vida, ADN, reinas, avisos): rama `claude/interfaz-pelea`, SIN aprobar. Enséñale capturas antes de juntarla. Choca con `Tutorial.lua`: conserva el "?" que abre las láminas.
 5. **Pregunta para yona:** ¿bajar el daño de las termitas a la Obrera?
 6. Esperan idea suya, no hacerlas solas: habilidades de Tortuga y Mielera.
