@@ -1,11 +1,12 @@
--- Instrucciones dentro del juego: una misión a la vez, luces que marcan la salida
--- del nido y el botón "?" que abre las láminas. Solo corre en el cliente.
+-- Instrucciones dentro del juego: luces que marcan la salida del nido y el botón "?" que abre las láminas. Solo corre en el cliente.
 local RS = game:GetService("ReplicatedStorage")
 local UIS = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 local Config = require(RS.Config)
+local Marcador = require(RS:WaitForChild("Marcador"))
 
 local Tutorial = {}
-local FONDO = Color3.fromRGB(28, 23, 20)
+local CREMA = Color3.fromRGB(245, 236, 218)
 
 local function crear(clase, props, padre)
 	local o = Instance.new(clase)
@@ -13,28 +14,22 @@ local function crear(clase, props, padre)
 	o.Parent = padre
 	return o
 end
-local function texto(props, padre)
-	local base = { BackgroundTransparency = 1, Font = Enum.Font.GothamMedium, TextColor3 = Color3.new(1, 1, 1), TextSize = 15,
-		TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left }
-	for k, v in props do base[k] = v end
-	return crear("TextLabel", base, padre)
-end
-local function panel(props, padre)
-	local base = { BackgroundColor3 = FONDO, BackgroundTransparency = 0.2, BorderSizePixel = 0, AutomaticSize = Enum.AutomaticSize.Y }
-	for k, v in props do base[k] = v end
-	local p = crear("Frame", base, padre)
-	crear("UICorner", { CornerRadius = UDim.new(0, 10) }, p)
-	crear("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12), PaddingTop = UDim.new(0, 9), PaddingBottom = UDim.new(0, 9) }, p)
-	crear("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }, p)
-	return p
-end
-
 -- el "?" (o la H) abre las láminas del tutorial en plena partida, y la X o la H las cierran
 local function ayuda(gui, tactil)
-	local boton = crear("TextButton", { Name = "BotonAyuda", Text = "?", Position = UDim2.new(1, -14, 0, 42), AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(40, 40),
-		BackgroundColor3 = FONDO, BackgroundTransparency = 0.25, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 20, ZIndex = 22 }, gui)
-	crear("UICorner", { CornerRadius = UDim.new(1, 0) }, boton)
-	if tactil and gui.AbsoluteSize.Y < 500 then boton.Position, boton.Size = UDim2.new(1, -10, 0, 2), UDim2.fromOffset(44, 44) end -- celular: en la esquina, y MAPA va debajo
+	local celular = tactil and gui.AbsoluteSize.Y < 500
+	local boton = crear("TextButton", { Name = "BotonAyuda", Text = "?", Position = UDim2.new(1, -14, 0, 8), AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(44, 44),
+		BackgroundTransparency = 1, TextColor3 = CREMA, Font = Enum.Font.GothamBold, TextSize = 24, ZIndex = 22 }, gui)
+	Marcador.cubito(boton, if celular then 4 else 5) -- escalón grande: queda como círculo de cubitos
+	if celular then
+		boton.Size, boton.TextSize = UDim2.fromOffset(40, 40), 22
+		local function colocar() -- en el mismo renglón que las reinas (Marcador), hasta arriba
+			local libre = GuiService.TopbarInset
+			boton.Position = UDim2.new(1, libre.Max.X - gui.AbsoluteSize.X - 10, 0, 2 - libre.Height)
+		end
+		colocar()
+		gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(colocar)
+		GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(colocar)
+	end
 	local cerrar
 	local function alternar()
 		if cerrar then cerrar() return end
@@ -73,57 +68,16 @@ end
 function Tutorial.iniciar(jugador, gui)
 	local tactil = UIS.PreferredInput == Enum.PreferredInput.Touch
 	ayuda(gui, tactil)
-	local mision = panel({ Name = "Mision", Position = UDim2.new(0, 10, 0, 42), Size = UDim2.new(0.2, 0, 0, 0), BackgroundTransparency = 0.45 }, gui)
-	crear("UISizeConstraint", { MinSize = Vector2.new(140, 0), MaxSize = Vector2.new(210, math.huge) }, mision)
-	local titulo = texto({ Size = UDim2.fromScale(1, 0), AutomaticSize = Enum.AutomaticSize.Y, Font = Enum.Font.GothamBold, TextSize = 10, TextColor3 = Color3.fromRGB(255, 205, 110), LayoutOrder = 1 }, mision)
-	local cuerpo = texto({ Size = UDim2.fromScale(1, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 2, TextSize = if tactil then 13 else 12 }, mision)
-	if tactil then titulo.TextSize = 11 end
-
-	local function raiz()
-		local h = jugador.Character and jugador.Character:FindFirstChildOfClass("Humanoid")
-		return if h and h.Health > 0 then jugador.Character:FindFirstChild("HumanoidRootPart") else nil
-	end
-	local function forma() return jugador:GetAttribute("Forma") or 1 end
-	local function costo() return Config.FORMAS[2].costo end
-	local pasos = {
-		{ t = function()
-				local floja = workspace.Mundo:FindFirstChild("TierraFloja")
-				if floja and floja:FindFirstChild("salida" .. jugador:GetAttribute("Colonia")) then return "La salida está tapada: acércate y muerde la tierra clara" end
-				return "Sal del nido: sigue las luces"
-			end,
-			listo = function() local r = raiz() return r and r.Position.Y > -5 end },
-		{ t = function() return ("Junta ADN: %s de %d\nMuerde bichos o enemigas"):format(Config.adnTexto(jugador:GetAttribute("ADN") or 0), costo()) end,
-			listo = function() return forma() > 1 or (jugador:GetAttribute("ADN") or 0) >= costo() end },
-		{ t = function() return if tactil then "¡Ya puedes crecer! Toca EVOLUCIONAR" else "¡Ya puedes crecer! Presiona T" end,
-			listo = function() return forma() > 1 end },
-		{ t = function()
-				local quien = Config.JUGABLES[1]
-				for _, j in Config.JUGABLES do if j.id == jugador:GetAttribute("Especie") then quien = j end end
-				return (if tactil then "Toca el botón redondo: tu habilidad\n" else "Presiona E: tu habilidad\n") .. quien.hace
-			end,
-			dura = 40,
-			listo = function() return (jugador:GetAttribute("LabEspera1") or 0) > workspace:GetServerTimeNow() end },
-		{ t = function() return "Cuando mueras puedes escoger otra hormiga: hay " .. #Config.JUGABLES .. " y cada una pelea distinto" end,
-			dura = 9, listo = function() return false end },
-		{ t = function() return "Entra al nido enemigo y muerde a su reina" end,
-			dura = 20, -- ya la leíste: no se queda estorbando toda la partida
-			listo = function()
-				local r = raiz()
-				return r and (r.Position - Config.punto(3 - jugador:GetAttribute("Colonia"), Config.REINA.i, Config.REINA.k, Config.REINA.capa)).Magnitude < 45
-			end },
-	}
+	-- las luces se quitan la primera vez que sales
 	task.spawn(function()
 		local guia = luces(jugador:GetAttribute("Colonia"))
-		for n, p in pasos do
-			titulo.Text = ("MISIÓN %d DE %d"):format(n, #pasos)
-			local desde = os.clock()
-			while not p.listo() and os.clock() - desde < (p.dura or math.huge) do
-				cuerpo.Text = p.t()
-				task.wait(0.2)
-			end
-			if n == 1 then guia:Destroy() end
+		while true do
+			local h = jugador.Character and jugador.Character:FindFirstChildOfClass("Humanoid")
+			local r = h and h.Health > 0 and jugador.Character:FindFirstChild("HumanoidRootPart")
+			if r and r.Position.Y > -5 then break end
+			task.wait(0.2)
 		end
-		mision:Destroy()
+		guia:Destroy()
 	end)
 end
 
