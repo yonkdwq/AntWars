@@ -87,7 +87,7 @@ local function alAgua()
 	end
 end
 -- a las personas las mueve su propio juego (Cliente.lua); a las demás, el servidor
-if QUE == "rio" then
+local function arrastrar()
 	game:GetService("RunService").Heartbeat:Connect(function(dt)
 		if va == 0 then return end
 		for _, u in P.unidades do
@@ -485,7 +485,10 @@ local function soplar()
 end
 
 ---------------------------------------------------------------- lo que llama el servidor
-function Eventos.iniciar(p) P = p end
+function Eventos.iniciar(p)
+	P = p
+	if QUE == "rio" then arrastrar() end -- desde aquí y no al cargar: así se detiene al cambiar de mapa
+end
 -- lo que pesa un camino para los bots: con el evento encima, "enEvento"
 function Eventos.peso(paso) return if encima and paso.enEvento then paso.enEvento else paso.peso end
 function Eventos.limpiar()

@@ -50,8 +50,9 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `mapas/` | ModuleScripts, ReplicatedStorage.Mapas | Un archivo por mapa distinto al clásico. Se escoge en Studio con las casillas de `ReplicatedStorage.ElegirMapa`; en el juego, con el botón MAPA; los servidores normales usan `Config.MAPA`. Ver [src/mapas/LEEME.md](src/mapas/LEEME.md) |
 | `ElegirHormiga.lua` | ModuleScript, ReplicatedStorage | Tarjetas para escoger especie (`crear`; las usan `Equipo`, `Renacer` y `Final`) y casta (`castas`; solo `Renacer`, porque al entrar siempre se nace Obrera) |
 | `Sacrificio.lua` | ModuleScript, ServerScriptService | Cephalotes Supermajor: se queda plantada y tapa el túnel de la araña de su nido |
-| `CambioMapa.lua` | Script, ServerScriptService | Botón MAPA: revisa que lo pida quien creó el juego y manda a todos a un servidor nuevo con ese mapa |
-| `SelectorMapa.lua` | LocalScript, StarterPlayerScripts | El botón MAPA, su menú y el letrero de cambio |
+| `CambioMapa.lua` | Script, ServerScriptService | Botón MAPA: revisa que lo pida quien creó el juego y cambia de mapa en el mismo servidor: borra los scripts y lo que crearon, y arranca copias nuevas. Conserva a la gente, su colonia, su especie y `Progreso` |
+| `CambioCliente.lua` | LocalScript, StarterPlayerScripts | Lo mismo en cada pantalla: la tapa, borra los scripts y lo que crearon, y los arranca cuando el mapa está listo |
+| `SelectorMapa.lua` | LocalScript, StarterPlayerScripts | El botón MAPA y su menú |
 | `lab/` | Ver [src/lab/LEEME.md](src/lab/LEEME.md) | Zona de pruebas de especies. Provisional. `Config.PRUEBAS.paraTodos`: `true` le sale a todos, `false` solo a quien creó el juego (o en Studio) |
 | `ConstruirMapa.lua` | No va en el juego | Se ejecuta una vez en modo Edit: iluminación y vista previa |
 
@@ -82,11 +83,12 @@ RemoteEvents en `ReplicatedStorage.Remotos`, creados por `Servidor.lua`:
 Atributos que el cliente puede leer. Solo el servidor los escribe:
 
 - **Player:** `ADN`, `Juntado` (total de la partida), `Forma` (1 a 4), `Colonia` (1 o 2), `Tierra`, `Carga`
-- **ReplicatedStorage:** `Fase` ("jugando" o "fin"), `Tiempo`, `Ganadora`, `ReinaCaida` (colonia de la reina que murió; nil si acabó por tiempo. Se pone antes que `Fase`), `Reina1` y `Reina2` (de 0 a 1), `Mapa` (el cliente espera a tenerlo para cargar `Config`), `CambiandoMapa`, `EventoEn` (segundos que faltan para el evento; nil si no se ha avisado), `EventoDesde` (hora del servidor en que empezó el último)
+- **ReplicatedStorage:** `Fase` ("jugando", "fin", o "cambio" si se cambia de mapa a media partida), `Tiempo`, `Ganadora`, `ReinaCaida` (colonia de la reina que murió; nil si acabó por tiempo. Se pone antes que `Fase`), `Reina1` y `Reina2` (de 0 a 1), `Mapa` (el cliente espera a tenerlo para cargar `Config`), `CambiandoMapa`, `EventoEn` (segundos que faltan para el evento; nil si no se ha avisado), `EventoDesde` (hora del servidor en que empezó el último)
 - **Modelos con la etiqueta `Hormiga`:** `Colonia` (0 = bicho), `Tipo`, `Forma`, `Escala`, `Mordida` (contador), `Escondida`, `SinMarca` (sin naranja ni azul)
 
 ### Cosas que ya nos mordieron
 
+- Al borrar un script se detiene todo lo que él llamó, aunque sea dentro de un módulo. Lo que un ModuleScript conecta al cargarse, fuera de sus funciones, sigue vivo aunque se borre el módulo (medido en Studio). Con el cambio de mapa eso se acumula: conéctalo desde una función que llame un script. Si el servidor crea algo nuevo suelto en `workspace` o en `ReplicatedStorage`, agrégalo a lo que borra `CambioMapa`.
 - `Humanoid.MoveDirection` vale cero en los NPC que usan `MoveTo`. Usa `WalkToPoint`.
 - Para subir escalones y muros usa `Config.subida`, que revisa el centro y los hombros. El rayo bajo va por debajo de la panza; si va más arriba, la hormiga se atora.
 - Las rampas (`Config.RAMPAS`) son un piso liso invisible con cubitos de adorno encima. En cuestas, `Config.cuesta` fija la velocidad: la física sola frenaba a las chicas.

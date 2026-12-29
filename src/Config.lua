@@ -287,8 +287,8 @@ Config.MARCAS = { rival = Color3.fromRGB(255, 138, 0), aliada = Color3.fromRGB(6
 -- de ReplicatedStorage.Mapas (en GitHub, src/mapas/) que cambia solo lo suyo. Ver src/mapas/LEEME.md
 Config.MAPA = "clasico"
 Config.MAPAS = { { "clasico", "El de siempre" }, { "RioSeco", "Río seco" }, { "Desierto", "Desierto" }, { "Picnic", "Picnic" }, { "Tocon", "Claro del tocón" }, { "Pantano", "Pantano" }, { "Sabana", "Sabana" } }
--- El mapa se decide una sola vez, al arrancar el servidor. Quien creó el juego lo cambia con el botón MAPA
--- (CambioMapa.lua), que manda a todos a un servidor nuevo: ese servidor lee aquí cuál le toca.
+-- El mapa se decide al cargar este archivo. Quien creó el juego lo cambia con el botón MAPA: CambioMapa.lua pone cuál en el
+-- atributo Mapa y carga una copia nueva de este archivo y de los demás, en el mismo servidor.
 -- En Studio también se escoge palomeando una casilla de ReplicatedStorage.ElegirMapa
 do
 	local Correr, RS, Players = game:GetService("RunService"), game:GetService("ReplicatedStorage"), game:GetService("Players")
@@ -331,7 +331,7 @@ do
 	if editando then
 		Config.MAPA = casilla() or Config.MAPA
 	elseif Correr:IsServer() then
-		Config.MAPA = encargado() or casilla() or Config.MAPA
+		Config.MAPA = (RS:GetAttribute("CambiandoMapa") and valido(RS:GetAttribute("Mapa"))) or encargado() or casilla() or Config.MAPA
 		RS:SetAttribute("Mapa", Config.MAPA)
 	else -- el cliente siempre usa el que diga el servidor
 		while not RS:GetAttribute("Mapa") do RS:GetAttributeChangedSignal("Mapa"):Wait() end

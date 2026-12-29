@@ -1,5 +1,5 @@
--- LocalScript en StarterPlayerScripts. Botón MAPA, solo para quien creó el juego, y el letrero que ven todos al
--- cambiar. Aquí solo se pide: CambioMapa.lua revisa en el servidor quién lo pidió.
+-- LocalScript en StarterPlayerScripts. Botón MAPA, solo para quien creó el juego. Aquí solo se pide: CambioMapa.lua revisa
+-- en el servidor quién lo pidió. Lo que ven todos al cambiar está en CambioCliente.lua.
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local UIS = game:GetService("UserInputService")
@@ -18,19 +18,7 @@ local function crear(clase, props, padre)
 end
 
 local gui = crear("ScreenGui", { Name = "SelectorMapa", ResetOnSpawn = false, DisplayOrder = 12 }, yo:WaitForChild("PlayerGui"))
-local letrero = crear("TextLabel", { Name = "Cambiando", Visible = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.4), Size = UDim2.new(0.8, 0, 0, 64), BackgroundColor3 = FONDO, BackgroundTransparency = 0.1, Font = Enum.Font.GothamBold, TextSize = 20, TextWrapped = true, TextColor3 = BLANCO, ZIndex = 5 }, gui)
-crear("UISizeConstraint", { MaxSize = Vector2.new(420, 64) }, letrero)
-Marcador.cubito(letrero, 4, 0.1)
-
 local menu, boton
-local function cambiando()
-	local n = RS:GetAttribute("CambiandoMapa")
-	letrero.Visible = n ~= nil
-	letrero.Text = "Cambiando a: " .. tostring(n)
-	if menu and n then menu.Visible = false end
-end
-RS:GetAttributeChangedSignal("CambiandoMapa"):Connect(cambiando)
-cambiando()
 
 -- a la izquierda del "?" de ayuda (Tutorial), del mismo alto. Mientras se elige colonia va en la esquina, para no tapar esa pantalla
 local function acomodar()

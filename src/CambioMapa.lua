@@ -1,14 +1,18 @@
--- Script en ServerScriptService. Cambia de mapa a petición de quien creó el juego (botón MAPA, SelectorMapa.lua).
--- El mapa se lee una sola vez al arrancar y lo usan todos los scripts, del servidor y de cada cliente. Por eso no
--- se cambia aquí mismo: se abre un servidor nuevo del mismo juego con ese mapa y se manda ahí a todos.
--- El clásico es el de los servidores normales, así que para regresar basta con volver a uno.
+-- Script en ServerScriptService. Cambia de mapa sin mover a nadie de servidor. Lo pide quien creó el juego (botón MAPA, SelectorMapa.lua).
+-- El mapa se lee al arrancar y lo usan todos los scripts. Por eso el juego se reinicia por dentro: se borran los scripts y lo que
+-- crearon, se ponen copias nuevas y arrancan con el otro mapa. CambioCliente.lua hace lo mismo en cada pantalla.
+-- Se conservan la gente, su colonia y su especie (atributos del jugador) y lo guardado (Progreso no se reinicia).
+-- OJO: al borrar un script se detiene todo lo que él llamó, también dentro de los módulos. Lo que un ModuleScript arranca al
+-- cargarse (Connect o task.spawn sueltos, fuera de sus funciones) NO se detiene nunca: hay que arrancarlo desde una función.
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
-local Teletransporte = game:GetService("TeleportService")
-local Config = require(RS:WaitForChild("Config"))
-local remotos = RS:WaitForChild("Remotos")
-local Cambiar, Aviso = remotos:WaitForChild("CambiarMapa"), remotos:WaitForChild("Aviso")
-local BLANCO, ROJO = Color3.new(1, 1, 1), Color3.fromRGB(255, 120, 100)
+local SSS = game:GetService("ServerScriptService")
+local Config = require(RS:WaitForChild("Config")) -- solo para la lista de mapas: Config.MAPA es el del arranque, el de ahora es el atributo Mapa
+local BLANCO = Color3.new(1, 1, 1)
+
+local QUEDAN = { CambioMapa = true, Medidor = true, Progreso = true } -- de ServerScriptService, lo que no se reinicia
+local ATRIBUTOS = { Mapa = true, CambiandoMapa = true, Fase = true } -- de ReplicatedStorage, los que no se borran
+local ESPERA = 60 -- segundos: si el mapa no queda listo en este tiempo, se avisa en la consola
 
 local function esCreador(j)
 	if game:GetService("RunService"):IsStudio() then return true end
@@ -27,54 +31,83 @@ Players.PlayerAdded:Connect(entrar)
 Players.PlayerRemoving:Connect(function(j) permiso[j] = nil end)
 for _, j in Players:GetPlayers() do task.spawn(entrar, j) end
 
--- los avisos empiezan con "¡Te": son los únicos que también salen en la zona de pruebas
-local cambiando = false
-local intentos = {}
+local function borrar(donde, nombres)
+	for _, n in nombres do
+		local o = donde:FindFirstChild(n)
+		if o then o:Destroy() end
+	end
+end
 
-Cambiar.OnServerEvent:Connect(function(jugador, mapa)
+local function cambiar(mapa, nombre)
+	-- cada pantalla borra lo que no traiga esta etiqueta: es lo que crearon sus propios scripts
+	for _, donde in { workspace, game:GetService("Lighting") } do
+		for _, o in donde:GetChildren() do o:AddTag("DelServidor") end
+	end
+	RS:SetAttribute("CambiandoMapa", nombre) -- las pantallas se tapan y se detienen
+	if RS:GetAttribute("Fase") == "jugando" then RS:SetAttribute("Fase", "cambio") end
+
+	-- primero se detiene todo; las copias arrancan hasta el final
+	local modulos, scripts = {}, {}
+	for _, o in SSS:GetChildren() do
+		if QUEDAN[o.Name] or not o.Archivable or not o:IsA("LuaSourceContainer") then continue end -- los que mete Roblox no se pueden copiar
+		table.insert(if o:IsA("ModuleScript") then modulos else scripts, { o:Clone(), SSS })
+		o:Destroy()
+	end
+	task.wait(1) -- que a todas las pantallas les dé tiempo de taparse antes de quitar el mapa
+
+	for _, o in RS:GetChildren() do
+		if o:IsA("ModuleScript") or o.Name == "Especies" or o.Name == "Mapas" then
+			table.insert(modulos, { o:Clone(), RS })
+			o:Destroy()
+		end
+	end
+	for _, j in Players:GetPlayers() do
+		local cuerpo = j.Character
+		j.Character = nil
+		if cuerpo then cuerpo:Destroy() end
+		borrar(j, { "leaderstats" })
+	end
+	borrar(RS, { "Remotos", "Figuras" })
+	borrar(game:GetService("StarterPlayer"), { "StarterCharacter" })
+	borrar(workspace, { "Vivos", "Comidas", "Migajas", "SombrasMigajas", "Mapa", "Mundo" })
+	for n in RS:GetAttributes() do
+		if not ATRIBUTOS[n] then RS:SetAttribute(n, nil) end
+	end
+	task.wait()
+
+	RS:SetAttribute("Mapa", mapa)
+	for _, lista in { modulos, scripts } do
+		for _, x in lista do x[1].Parent = x[2] end
+	end
+	local antes = os.clock()
+	while RS:GetAttribute("Fase") ~= "jugando" and os.clock() - antes < ESPERA do task.wait(0.1) end
+	if RS:GetAttribute("Fase") ~= "jugando" then warn("CambioMapa: " .. mapa .. " no quedó listo en " .. ESPERA .. " segundos") end
+	RS:SetAttribute("CambiandoMapa", nil) -- las pantallas arrancan otra vez
+end
+
+local cambiando = false
+local function pedir(jugador, mapa)
 	if not permiso[jugador] or cambiando or type(mapa) ~= "string" then return end
 	local nombre
 	for _, m in Config.MAPAS do if m[1] == mapa then nombre = m[2] end end
 	if not nombre then return end
-	if mapa == Config.MAPA then
-		Aviso:FireClient(jugador, "¡Te encuentras ya en ese mapa!", BLANCO)
+	if mapa == RS:GetAttribute("Mapa") then
+		-- los avisos empiezan con "¡Te": son los únicos que también salen en la zona de pruebas
+		RS.Remotos.Aviso:FireClient(jugador, "¡Te encuentras ya en ese mapa!", BLANCO)
 		return
 	end
 	cambiando = true
-	table.clear(intentos)
-	RS:SetAttribute("CambiandoMapa", nombre)
-	local ok, e = pcall(function()
-		local opciones = Instance.new("TeleportOptions")
-		opciones:SetTeleportData({ mapa = mapa })
-		if mapa == "clasico" then
-			opciones.ForcePublicServer = true
-		else
-			local id = game:GetService("HttpService"):GenerateGUID(false)
-			opciones.ReservedServerId = id
-			-- el servidor nuevo lo lee en Config. Si falla no importa: también va con cada persona
-			local guardado, falla = pcall(function() game:GetService("MemoryStoreService"):GetHashMap("MapaDelServidor"):SetAsync(id, mapa, 86400) end)
-			if not guardado then warn("CambioMapa: " .. tostring(falla)) end
-		end
-		Teletransporte:TeleportAsync(game.PlaceId, Players:GetPlayers(), opciones)
-	end)
+	local ok, e = xpcall(cambiar, function(m) return debug.traceback(tostring(m), 2) end, mapa, nombre)
 	if not ok then
 		warn("CambioMapa: " .. tostring(e))
-		Aviso:FireClient(jugador, "¡Te quedas en este mapa! No se pudo cambiar, intenta otra vez", ROJO)
-	else
-		task.wait(30) -- quien siga aquí es porque su viaje falló; ya se puede volver a pedir
+		RS:SetAttribute("CambiandoMapa", nil)
 	end
-	RS:SetAttribute("CambiandoMapa", nil)
 	cambiando = false
-end)
+end
 
--- a quien no le salió el viaje se le vuelve a intentar, al mismo servidor que a los demás
-Teletransporte.TeleportInitFailed:Connect(function(jugador, resultado, mensaje, lugar, opciones)
-	warn("CambioMapa: " .. tostring(resultado) .. " " .. tostring(mensaje))
-	intentos[jugador] = (intentos[jugador] or 0) + 1
-	if intentos[jugador] > 3 then
-		Aviso:FireClient(jugador, "¡Te quedas en este mapa! No se pudo cambiar", ROJO)
-		return
-	end
-	task.wait(2 * intentos[jugador])
-	if jugador.Parent then pcall(function() Teletransporte:TeleportAsync(lugar, { jugador }, opciones) end) end
-end)
+-- Servidor crea los eventos otra vez en cada cambio
+local function escuchar(remotos)
+	if remotos.Name == "Remotos" then remotos:WaitForChild("CambiarMapa").OnServerEvent:Connect(pedir) end
+end
+RS.ChildAdded:Connect(escuchar)
+if RS:FindFirstChild("Remotos") then escuchar(RS.Remotos) end

@@ -219,7 +219,7 @@ function P.termina(ganadora, coloniaDe)
 		-- con valor 1 o 0, el promedio por especie es su porcentaje de victorias y la cuenta es cuánto se usa
 		evento(function(A) A:LogCustomEvent(j, "Partida", gano, campos(especie, if ganadora == 0 then "Empate" elseif gano == 1 then "Gana" else "Pierde")) end)
 		P.paso(j, 6)
-		task.delay(math.random() * 5, guardar, s) -- repartidos: que no guarden todas en el mismo instante
+		s.guardaEn = os.clock() + math.random() * 5 -- repartidos: que no guarden todas en el mismo instante
 	end
 end
 
@@ -264,6 +264,18 @@ local function salir(j)
 	guardar(s)
 	sesiones[j] = nil
 end
+-- lo guarda este módulo y no quien llamó a "termina": si cambia el mapa, Servidor se borra y dejaría el guardado a medias
+task.spawn(function()
+	while true do
+		task.wait(0.5)
+		for _, s in table.clone(sesiones) do
+			if s.guardaEn and os.clock() >= s.guardaEn then
+				s.guardaEn = nil
+				task.spawn(guardar, s)
+			end
+		end
+	end
+end)
 Players.PlayerAdded:Connect(entrar)
 Players.PlayerRemoving:Connect(salir)
 for _, j in Players:GetPlayers() do task.spawn(entrar, j) end
