@@ -1,4 +1,4 @@
--- ModuleScript en ReplicatedStorage. Los botones de celular, como los de Roblox: círculo oscuro que deja ver el juego, aro claro y nuestro dibujo al centro.
+-- ModuleScript en ReplicatedStorage. Los botones de pelea: círculo oscuro que deja ver el juego, aro claro y nuestro dibujo al centro. En computadora llevan su tecla y su nombre abajo.
 -- Los usan Cliente (morder y saltar) y LabCliente (habilidades). Solo es la cara: qué hace cada botón va en su archivo.
 local RS = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -39,9 +39,9 @@ local function crear(clase, props, padre)
 	return o
 end
 
--- b: el botón, ya redondo y sin letras. borde: su UIStroke, si ya trae.
+-- b: el botón, ya redondo y sin letras. borde: su UIStroke, si ya trae. tecla: solo en computadora
 -- Regresa { pon(nombre, numero, palabra), lista(si), brincar() }. Con numero (la espera) se quita el dibujo; palabra solo sale cuando hay algo que avisar
-function Botones.vestir(b, borde)
+function Botones.vestir(b, borde, tecla)
 	local lado = b.Size.X.Offset
 	borde = borde or Instance.new("UIStroke")
 	borde.Color, borde.Thickness, borde.Transparency, borde.ApplyStrokeMode, borde.Parent = NOCHE, 3, 0.45, Enum.ApplyStrokeMode.Border, b
@@ -56,6 +56,15 @@ function Botones.vestir(b, borde)
 	palabra.Name, palabra.TextScaled, palabra.TextWrapped = "Palabra", true, true
 	crear("UITextSizeConstraint", { MaxTextSize = 12 }, palabra)
 	numero.Name, numero.TextSize, numero.Position, numero.Size = "Numero", 30, UDim2.fromScale(0.5, 0.5), UDim2.new(1, 0, 0, 36)
+
+	local letrero -- en computadora, el nombre va en su placa abajo del círculo
+	if tecla then
+		letrero = crear("TextLabel", { Name = "Letrero", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 9), Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = NOCHE, BackgroundTransparency = 0.15, BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = CREMA, Text = "" }, b)
+		crear("UICorner", { CornerRadius = UDim.new(0, 7) }, letrero)
+		crear("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }, letrero)
+		local placa = crear("TextLabel", { Name = "Tecla", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.9, 0.14), Size = UDim2.fromOffset(28, 28), BackgroundColor3 = CREMA, BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = 16, TextColor3 = NOCHE, Text = tecla, ZIndex = 4 }, b)
+		crear("UICorner", { CornerRadius = UDim.new(0, 7) }, placa)
+	end
 
 	local r, puesto, lista, hundido = {}, nil, true, false
 	local function pintar()
@@ -75,7 +84,7 @@ function Botones.vestir(b, borde)
 		local cara = CARAS[nombre]
 		if puesto ~= nombre then
 			puesto = nombre
-			base = cara and cara[3] or 1
+			base = if tecla then 1 else cara and cara[3] or 1
 			escala.Scale = base
 			local punto = if lado > 85 then 60 elseif lado < 70 then 36 elseif base < 1 then 45 else 48 -- ya encogido queda en múltiplos de 12
 			dibujo.Size = UDim2.fromOffset(punto, punto)
@@ -85,7 +94,11 @@ function Botones.vestir(b, borde)
 			palabra.Size = UDim2.fromScale(0.82, if cara then 0.2 else 0.6)
 			pintar()
 		end
-		local dice = if cara then otra else otra or (if espera then "" else nombre)
+		if letrero then
+			letrero.Text = otra or (if nombre == "Morder" then "Atacar" else nombre)
+			otra = nil
+		end
+		local dice = if cara or letrero then otra else otra or (if espera then "" else nombre)
 		dibujo.Position = UDim2.fromScale(0.5, if dice and not espera then 0.42 else 0.5) -- con palabra abajo, el dibujo sube
 		dibujo.Visible = not espera
 		numero.Text = if espera then tostring(espera) else ""
