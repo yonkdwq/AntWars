@@ -3,10 +3,11 @@ local RS = game:GetService("ReplicatedStorage")
 local UIS = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
 local Config = require(RS.Config)
+local Marcador = require(RS:WaitForChild("Marcador"))
 
 local Tutorial = {}
 local FONDO = Color3.fromRGB(28, 23, 20)
-local TIERRA, CREMA, DORADO = Color3.fromRGB(34, 27, 22), Color3.fromRGB(245, 236, 218), Color3.fromRGB(255, 205, 110)
+local CREMA = Color3.fromRGB(245, 236, 218)
 
 local function crear(clase, props, padre)
 	local o = Instance.new(clase)
@@ -24,7 +25,6 @@ local function panel(props, padre)
 	local base = { BackgroundColor3 = FONDO, BackgroundTransparency = 0.2, BorderSizePixel = 0, AutomaticSize = Enum.AutomaticSize.Y }
 	for k, v in props do base[k] = v end
 	local p = crear("Frame", base, padre)
-	crear("UICorner", { CornerRadius = UDim.new(0, 10) }, p)
 	crear("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12), PaddingTop = UDim.new(0, 9), PaddingBottom = UDim.new(0, 9) }, p)
 	crear("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }, p)
 	return p
@@ -37,7 +37,6 @@ local function ayuda(gui, tactil)
 		local suya = crear("ScreenGui", { Name = "AyudaCelular", ResetOnSpawn = false, DisplayOrder = 7 }, gui.Parent)
 		marco = crear("ScrollingFrame", { Name = "Recorre", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 4), Size = UDim2.new(1, -124, 1, -8), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
 			ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 6, BackgroundColor3 = FONDO, BackgroundTransparency = 0.05, BorderSizePixel = 0, Active = true, Visible = false }, suya)
-		crear("UICorner", { CornerRadius = UDim.new(0, 10) }, marco)
 	end
 	local tarjeta = panel({ Name = "Ayuda", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.48), Size = UDim2.new(0.9, 0, 0, 0), BackgroundTransparency = 0.05, Visible = false, ZIndex = 20 }, marco)
 	if celular then
@@ -58,9 +57,8 @@ local function ayuda(gui, tactil)
 	linea("•  Muerde por la espalda: haces más daño\n•  Siendo chica le pegas más fuerte a las grandes\n•  El pasto alto te esconde hasta que muerdas\n•  Sigue " .. (if Config.MAPA == "clasico" then "los hongos que brillan: dorado, montaña con escarabajos; verde, tronco con acorazados; azul, cueva de la araña" else "los adornos que brillan: llevan a la cueva de la araña") .. "\n•  Mata a la araña y muerde la tierra clara de la cueva: abre un túnel al nido enemigo. La Supermajor no cabe\n•  En tu nido te curas, si llevas " .. Config.CURA_ESPERA .. " segundos sin que te peguen\n•  Si mueres pierdes tu forma, pero no tu ADN, y solo te regresan la cuarta parte de lo gastado")
 	if not celular then linea(if tactil then "Toca ? para cerrar" else "H o ? para cerrar") end
 	local boton = crear("TextButton", { Name = "BotonAyuda", Text = "?", Position = UDim2.new(1, -14, 0, 8), AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(44, 44),
-		BackgroundColor3 = TIERRA, BackgroundTransparency = 0.15, TextColor3 = CREMA, Font = Enum.Font.GothamBold, TextSize = 24, ZIndex = 22 }, gui)
-	crear("UICorner", { CornerRadius = UDim.new(1, 0) }, boton)
-	crear("UIStroke", { Color = DORADO, Thickness = 1.5, Transparency = 0.45, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, boton)
+		BackgroundTransparency = 1, TextColor3 = CREMA, Font = Enum.Font.GothamBold, TextSize = 24, ZIndex = 22 }, gui)
+	Marcador.cubito(boton, if celular then 4 else 5) -- escalón grande: queda como círculo de cubitos
 	local abre = if celular then marco else tarjeta
 	local cerrar
 	local function alternar()
@@ -71,7 +69,7 @@ local function ayuda(gui, tactil)
 	if celular then
 		boton.Size, boton.TextSize = UDim2.fromOffset(40, 40), 22
 		cerrar = boton:Clone() -- la X queda justo donde estaba el "?"
-		cerrar.Name, cerrar.Text, cerrar.BackgroundTransparency, cerrar.Visible = "Cerrar", "X", 0, false
+		cerrar.Name, cerrar.Text, cerrar.Visible = "Cerrar", "X", false
 		cerrar.Parent = marco.Parent
 		cerrar.Activated:Connect(alternar)
 		local function colocar() -- en el mismo renglón que las reinas (Marcador), hasta arriba

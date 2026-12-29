@@ -74,12 +74,15 @@ local function miles(n) return (tostring(n):reverse():gsub("(%d%d%d)(%d)", "%1,%
 
 local marcador = require(RS:WaitForChild("Marcador")).crear(gui, soloTactil) -- las reinas, el reloj, el aviso de ataque y tu caja de vida y ADN
 -- mi reina parpadea un momento cada vez que le bajan la vida
-local reinaAntes, reinaHerida = {}, 0
+local reinaAntes, reinaHerida, ataqueDesde = {}, 0, -9
 for c = 1, 2 do
 	reinaAntes[c] = RS:GetAttribute("Reina" .. c) or 1
 	RS:GetAttributeChangedSignal("Reina" .. c):Connect(function()
 		local v = RS:GetAttribute("Reina" .. c) or 1
-		if v < reinaAntes[c] and c == yo:GetAttribute("Colonia") then reinaHerida = os.clock() end
+		if v < reinaAntes[c] and c == yo:GetAttribute("Colonia") then
+			if os.clock() - reinaHerida > 10 then ataqueDesde = os.clock() end -- otro ataque: vuelve a salir el letrero
+			reinaHerida = os.clock()
+		end
 		reinaAntes[c] = v
 	end)
 end
@@ -149,7 +152,7 @@ end
 local sentirVida, sentirADN
 local retrocesos = setmetatable({}, { __mode = "k" })
 do
-	local rastro = redondo(crear("Frame", { Name = "Rastro", Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(250, 247, 233), BorderSizePixel = 0 }, vidaFondo), 4)
+	local rastro = crear("Frame", { Name = "Rastro", Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(250, 247, 233), BorderSizePixel = 0 }, vidaFondo)
 	vidaBarra.ZIndex = 2
 	local pulso = crear("UIScale", { Scale = 1 }, vidaFondo)
 	local antes, tope, dueno, claro, ultimo, fuerza = 0, 0, nil, 0, -9, 0
@@ -176,8 +179,8 @@ do
 
 	local aviso = texto({ Name = "Gano", AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.fromOffset(if soloTactil then 36 else 75, 16), TextSize = 13, TextColor3 = Color3.fromRGB(235, 215, 255), TextStrokeTransparency = 0.15, Visible = false, ZIndex = 5 }, if soloTactil then adnFondo else marcador.caja)
 	local borde = crear("UIStroke", { Color = Color3.fromRGB(240, 208, 255), Thickness = 2, Transparency = 1 }, adnFondo)
-	local tramo = redondo(crear("Frame", { Name = "Ganancia", BackgroundColor3 = Color3.fromRGB(211, 167, 255),
-		BorderSizePixel = 0, ZIndex = 2, Visible = false }, adnFondo), 4)
+	local tramo = crear("Frame", { Name = "Ganancia", BackgroundColor3 = Color3.fromRGB(211, 167, 255),
+		BorderSizePixel = 0, ZIndex = 2, Visible = false }, adnFondo)
 	local escalaADN = crear("UIScale", { Scale = 1 }, adnFondo)
 	local inicio = 0
 	local previo, etapa, mostrado, suma, cuando, listo = nil, nil, 0, 0, -9, -9
@@ -228,8 +231,8 @@ local function especieCorta()
 end
 local tierraTexto = texto({ Position = UDim2.new(0.5, 162, 1, -16), AnchorPoint = Vector2.new(0, 1), Size = UDim2.fromOffset(120, 22), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(225, 180, 130) })
 tierraTexto.Visible = Config.EXCAVAR
-local botonEvo = redondo(crear("TextButton", { Name = "Evolucionar", Position = UDim2.new(0.5, 0, 1, -112), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(310, 40),
-	BackgroundColor3 = Color3.fromRGB(150, 95, 210), TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 18, Visible = false }))
+local botonEvo = crear("TextButton", { Name = "Evolucionar", Position = UDim2.new(0.5, 0, 1, -112), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(310, 40),
+	BackgroundColor3 = Color3.fromRGB(150, 95, 210), TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 18, Visible = false, BorderSizePixel = 0 })
 local brilloEvo = crear("UIStroke", { Color = Color3.fromRGB(255, 225, 130), Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, botonEvo)
 local ayuda = texto({ Position = UDim2.new(0, 14, 1, -14), AnchorPoint = Vector2.new(0, 1), Size = UDim2.fromOffset(300, 90), TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Bottom,
 	Text = (if Config.EXCAVAR then "Clic o Q: morder hacia el frente; si no hay enemigo, cavar\nR: poner tierra" else "Clic o Q: morder hacia el frente") .. "\nT: evolucionar  ·  H: ayuda\nCamina contra un muro para trepar", Font = Enum.Font.GothamMedium })
@@ -245,7 +248,7 @@ R.Aviso.OnClientEvent:Connect(function(t, color)
 	for _, s in SUENAN do
 		if t:sub(1, #s[1]) == s[1] then Sonidos.tocar(s[2]) break end
 	end
-	if t == "¡ATACAN A TU REINA!" then return end -- ese tiene su propio letrero, que dura mientras la muerden
+	if t == "¡ATACAN A TU REINA!" then return end -- ese tiene su propio letrero
 	if t:sub(1, 1) == "+" then -- de dónde salió tu ADN: chiquito, junto a su barra, uno a la vez
 		motivoVez += 1
 		local vez = motivoVez
@@ -1105,10 +1108,10 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	local ataque = os.clock() - reinaHerida
 	for c = 1, 2 do
 		local v, mia = RS:GetAttribute("Reina" .. c) or 1, yo:GetAttribute("Colonia") == c
-		marcador.reina(if mia then 1 else 2, v, Config.COLONIAS[c].brillo, miles(math.ceil(v * Config.VIDA_REINA - 0.01)), miles(Config.VIDA_REINA),
+		marcador.reina(if mia then 1 else 2, c, v, Config.COLONIAS[c].brillo, miles(math.ceil(v * Config.VIDA_REINA - 0.01)), miles(Config.VIDA_REINA),
 			if mia and ataque < 2 then 0.5 - 0.5 * math.sin(os.clock() * 14) else nil)
 	end
-	marcador.alerta(ataque < 3 and RS:GetAttribute("Fase") == "jugando" and not yo:GetAttribute("Pruebas"))
+	marcador.alerta(os.clock() - ataqueDesde < 2 and RS:GetAttribute("Fase") == "jugando" and not yo:GetAttribute("Pruebas"))
 	local t = RS:GetAttribute("Tiempo") or 0
 	reloj.Text = if RS:GetAttribute("Fase") == "fin" then "FIN" else ("%d:%02d"):format(t // 60, t % 60)
 	reloj.TextColor3 = if t <= Config.REINA_FINAL.segundos and RS:GetAttribute("Fase") ~= "fin" then Color3.fromRGB(255, 150, 150) else Color3.new(1, 1, 1) -- las reinas ya reciben más daño

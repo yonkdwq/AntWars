@@ -7,6 +7,7 @@ local PINTURA = {
 	d = 0x475569, g = 0xCBD5E1, i = 0xBAE6FD, k = 0x14171C, l = 0xA3E635, m = 0x94A3B8,
 	n = 0xFEF9C3, o = 0xF97316, p = 0xC084FC, r = 0xEF4444, s = 0xE2E8F0, w = 0xFFFFFF,
 	y = 0xFDE047, h = 0xF5ECDA, q = 0xB07A52, t = 0x3A3C4C,
+	A = 0xB03A4C, D = 0x8A2C3A, F = 0x5A2530, H = 0x4A76B4, I = 0x34578A, J = 0x223A5C, N = 0x6FA79F, -- las dos reinas
 }
 local HECHOS = {
 	ariete = {
@@ -540,6 +541,34 @@ local HECHOS = {
 		"..wm.ssss...",
 		".wm.........",
 		"............",
+	},
+	reinaRoja = {
+		"q..........q",
+		".D........D.",
+		".D.AAAAAA.D.",
+		"..DAAAAAAD..",
+		".AAAAAAAAAA.",
+		".kwDDDDDDwk.",
+		".kkDDDDDDkk.",
+		".DDDDDDDDDD.",
+		"..DDFFFFDD..",
+		"..hFFFFFFh..",
+		"..hh....hh..",
+		"...hh..hh...",
+	},
+	reinaAzul = {
+		"N..........N",
+		".I........I.",
+		".I.HHHHHH.I.",
+		"..IHHHHHHI..",
+		".HHHHHHHHHH.",
+		".kwIIIIIIwk.",
+		".kkIIIIIIkk.",
+		".IIIIIIIIII.",
+		"..IIJJJJII..",
+		"..hJJJJJJh..",
+		"..hh....hh..",
+		"...hh..hh...",
 	},
 	peligro = {
 		"............",
