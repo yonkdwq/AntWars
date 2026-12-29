@@ -1,6 +1,7 @@
 -- ModuleScript en ReplicatedStorage. Lo que se lee mientras juegas: arriba las dos reinas, el reloj y el aviso de ataque; abajo tu caja de vida y ADN.
 -- Solo es la cara y dónde va cada cosa: los números los pone Cliente.
 local RS = game:GetService("ReplicatedStorage")
+local GuiService = game:GetService("GuiService")
 local Dibujitos = require(RS:WaitForChild("Dibujitos"))
 
 local TIERRA, HUECO = Color3.fromRGB(34, 27, 22), Color3.fromRGB(74, 62, 54)
@@ -106,14 +107,16 @@ function Marcador.crear(gui, tactil)
 
 	local function arriba()
 		local c, ancho = chico(), gui.AbsoluteSize.X
-		local y, alto, medio = if c then 3 else 8, if c then 32 else 44, if c then 54 else 84
-		-- en celular dejan libre la esquina del "?"; en compu, también la misión
-		local lados = if c then 116 elseif ancho < 900 then 40 else 460
+		-- en celular van hasta arriba, en el renglón de los botones de Roblox, que no miden lo mismo en cada equipo: libre dice qué deja
+		local libre = GuiService.TopbarInset
+		local y, alto, medio = if c then 6 - libre.Height else 8, if c then 32 else 44, if c then 54 else 84
+		-- en compu dejan libre la misión
+		local lados = if c then 2 * math.max(libre.Min.X, ancho - libre.Max.X) + 12 elseif ancho < 900 then 40 else 460
 		local cada = math.floor(math.clamp((ancho - lados - medio - 12) / 2, 80, if c then 180 else 300))
 		cajaReloj.Position, cajaReloj.Size, r.reloj.TextSize = UDim2.new(0.5, 0, 0, y), UDim2.fromOffset(medio, alto), if c then 16 else 24
 		for n, d in reinas do
 			d.caja.Position, d.caja.Size = UDim2.new(0.5, (medio / 2 + 6) * (if n == 1 then -1 else 1), 0, y), UDim2.fromOffset(cada, alto)
-			local lado = if cada < 130 then 0 elseif c then 24 else 36 -- múltiplos de 12, para que los cuadritos salgan parejos
+			local lado = if cada < 110 then 0 elseif c then 24 else 36 -- múltiplos de 12, para que los cuadritos salgan parejos
 			d.corona.Visible, d.corona.Position, d.corona.Size = lado > 0, UDim2.new(0, 5, 0.5, 0), UDim2.fromOffset(lado, lado)
 			local x = lado + (if lado > 0 then 10 else 7)
 			local largo = cada - x - (if c then 7 else 10)
@@ -130,6 +133,7 @@ function Marcador.crear(gui, tactil)
 	end
 	arriba()
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arriba)
+	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(arriba)
 
 	-- n: 1 la tuya, 2 la enemiga. vida de 0 a 1; late: 0 a 1, qué tan prendido va el borde rojo
 	local ROJO = Color3.fromRGB(255, 70, 55)

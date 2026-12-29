@@ -62,7 +62,7 @@ do
 	gui.Name, gui.ResetOnSpawn = "CuentaEvento", false
 	local l = Instance.new("TextLabel")
 	l.BackgroundTransparency, l.Font, l.TextSize, l.TextStrokeTransparency = 1, Enum.Font.GothamBold, 12, 0.5
-	l.AnchorPoint, l.Position, l.Size, l.Visible = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, if game:GetService("UserInputService").PreferredInput == Enum.PreferredInput.Touch and workspace.CurrentCamera.ViewportSize.Y < 560 then 37 else 55), UDim2.fromOffset(220, 13), false
+	l.AnchorPoint, l.Position, l.Size, l.Visible = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, if game:GetService("UserInputService").PreferredInput == Enum.PreferredInput.Touch and workspace.CurrentCamera.ViewportSize.Y < 560 then -18 else 55), UDim2.fromOffset(220, 13), false
 	l.TextColor3 = Color3.fromRGB(255, 232, 170)
 	l.Parent = gui
 	gui.Parent = yo:WaitForChild("PlayerGui")
