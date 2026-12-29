@@ -37,7 +37,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `PruebasMundo.lua` | ModuleScript, ServerScriptService | Pruebas de `Mundo` en modo Edit |
 | `Cliente.lua` | LocalScript, StarterPlayerScripts | Controles, interfaz, sonido y animación |
 | `MuerteHormiga.lua` | LocalScript, StarterPlayerScripts | Patas recogidas de las hormigas, sonido y desvanecimiento al morir. También calla los sonidos de fábrica de Roblox |
-| `Equipo.lua` | LocalScript, StarterPlayerScripts | Pantalla para elegir colonia al entrar. Sin elegir no apareces |
+| `Equipo.lua` | LocalScript, StarterPlayerScripts | Pantalla para elegir colonia y hormiga al entrar, y el menú de `Config.MENU` segundos entre partidas. Sin elegir no apareces |
 | `Renacer.lua` | LocalScript, StarterPlayerScripts | Pantalla al morir: quién te mató, y en dos pasos la especie y la casta con que renaces |
 | `Final.lua` | LocalScript, StarterPlayerScripts | Al terminar: resultado, premios (más daño, más kills, mejor defensa de la reina) con las hormigas en 3D, y 3 mapas para votar el que sigue (`Votacion` en `Servidor`; fotos en `Config.FOTOS_MAPA`). Los premios los cuenta `Servidor` (`merito`), los reparte `Config.repartirPremios` (uno por persona) y viajan en el atributo `Premios` |
 | `CineReina.lua` | ModuleScript, ReplicatedStorage | Cinemática de la reina que muere, antes de los premios. La llama `Final`; los tiempos están en `Config.CINE_REINA` |

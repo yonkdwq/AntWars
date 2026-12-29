@@ -1,4 +1,5 @@
 -- LocalScript en StarterPlayerScripts. Pantalla de inicio: escoges colonia y hormiga, y entras.
+-- También es el menú entre partidas (Config.MENU): con ColoniaAntes ya marca tu colonia y tu hormiga, y JUGAR dice cuánto falta.
 -- Solo pide: el servidor revisa que haya lugar y pone el atributo Colonia, y con eso arranca Cliente.
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
@@ -58,13 +59,16 @@ local ANCHO = if bajo then 196 else 290
 local colonia, esperando = nil, false
 local botones, cuentas = {}, {}
 local hormigas, jugar, lleno
-local function gente()
-	local n = { 0, 0 }
-	for _, j in Players:GetPlayers() do
-		local c = j:GetAttribute("Colonia")
-		if c and not j:GetAttribute("Pruebas") then n[c] += 1 end
-	end
-	return n
+local gente, antes = Config.gente, yo:GetAttribute("ColoniaAntes") -- antes = tu colonia de la partida pasada, si vienes de una
+-- segundos que faltan para que empiece la partida, o nil si ya empezó
+local function falta()
+	local cuando = RS:GetAttribute("Empieza")
+	return cuando and math.clamp(math.ceil(cuando - workspace:GetServerTimeNow()), 0, Config.MENU)
+end
+local function rotular()
+	local n = not esperando and not lleno and falta()
+	local t = if esperando then "ENTRANDO…" elseif lleno then "NO HAY LUGAR" elseif n then `JUGAR\n<font size="{if bajo then 12 else 17}">Empieza en {n}</font>` else "JUGAR"
+	if jugar.Text ~= t then jugar.Text = t end
 end
 local function pintar()
 	local n = gente()
@@ -72,17 +76,17 @@ local function pintar()
 		local si = c == colonia
 		b.borde.Transparency, b.borde.Thickness = if si then 0 else 0.75, if si then 3 else 1
 		b.boton.BackgroundTransparency = if si then 0 else 0.35
-		cuentas[c].Text = if n[c] >= Config.HORMIGAS_POR_COLONIA then "Llena" else ("%d %s · %d bots"):format(n[c], if n[c] == 1 then "persona" else "personas", Config.HORMIGAS_POR_COLONIA - n[c])
+		cuentas[c].Text = if n[c] >= Config.HORMIGAS_POR_COLONIA then "Llena" elseif not Config.cabe(yo, c) then "Quedaría disparejo" else ("%d %s · %d bots"):format(n[c], if n[c] == 1 then "persona" else "personas", Config.HORMIGAS_POR_COLONIA - n[c])
 	end
 	hormigas.pintar(colonia)
 	local x = ElegirHormiga.datos(hormigas.elegida)
-	lleno = n[colonia] >= Config.HORMIGAS_POR_COLONIA or ElegirHormiga.cuantas(colonia, x.id) >= Config.IGUALES
-	jugar.Text = if esperando then "ENTRANDO…" elseif lleno then "NO HAY LUGAR" else "JUGAR"
+	lleno = not Config.cabe(yo, colonia) or ElegirHormiga.cuantas(colonia, x.id) >= Config.IGUALES
+	rotular()
 	jugar.BackgroundColor3 = if lleno or esperando then Color3.fromRGB(110, 100, 90) else Color3.fromRGB(92, 158, 66)
 end
-do -- empieza en la que tenga menos gente
+do -- empieza en la que traías o, si acabas de llegar, en la que tenga menos gente
 	local n = gente()
-	colonia = if n[1] == n[2] then math.random(2) elseif n[1] < n[2] then 1 else 2
+	colonia = if antes then antes elseif n[1] == n[2] then math.random(2) elseif n[1] < n[2] then 1 else 2
 end
 for c, col in Config.COLONIAS do
 	local alto = ALTO_COLONIA
@@ -91,7 +95,11 @@ for c, col in Config.COLONIAS do
 	botones[c] = { boton = b, borde = crear("UIStroke", { Color = CREMA, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b) }
 	texto({ Text = col.nombre, Position = UDim2.new(0, 14, 0.14, 0), Size = UDim2.new(1, -20, 0.42, 0), Font = Enum.Font.GothamBold, TextSize = if bajo then 16 else 22 }, b)
 	cuentas[c] = texto({ Position = UDim2.new(0, 14, 0.55, 0), Size = UDim2.new(1, -20, 0.32, 0), TextSize = if bajo then 12 else 14 }, b)
-	b.Activated:Connect(function() colonia = c pintar() end)
+	b.Activated:Connect(function()
+		if antes and not Config.cabe(yo, c) then return end
+		colonia = c
+		pintar()
+	end)
 end
 
 -- a la derecha: qué hace la que escogiste, y el botón para entrar
@@ -102,7 +110,7 @@ local hace = texto({ Position = UDim2.fromOffset(12, if bajo then 30 else 42), S
 
 -- abajo: todas las hormigas
 local tira = crear("Frame", { Name = "Tira", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, ALTO + 20), BackgroundColor3 = TIERRA, BackgroundTransparency = 0.25, BorderSizePixel = 0 }, gui)
-jugar = crear("TextButton", { Name = "Jugar", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, if bajo then -14 else -30, 0.5, 0), Size = UDim2.fromOffset(ANCHO_JUGAR, if bajo then 82 else 110), BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = if bajo then 19 else 30, TextColor3 = Color3.new(1, 1, 1), AutoButtonColor = true }, tira)
+jugar = crear("TextButton", { Name = "Jugar", RichText = true, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, if bajo then -14 else -30, 0.5, 0), Size = UDim2.fromOffset(ANCHO_JUGAR, if bajo then 82 else 110), BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = if bajo then 19 else 30, TextColor3 = Color3.new(1, 1, 1), AutoButtonColor = true }, tira)
 crear("UICorner", { CornerRadius = UDim.new(0, 6) }, jugar)
 
 -- la que escogiste, parada en el mapa de verdad
@@ -154,7 +162,7 @@ local rayo = RaycastParams.new()
 rayo.FilterType = Enum.RaycastFilterType.Include
 local quitarMusica = require(RS:WaitForChild("Sonidos")).menu()
 hormigas.pintar(colonia)
-if not hormigas.poner("Solenopsis") then -- la de Fuego, la más fácil para empezar. Si ya hay tres, la primera con lugar
+if not hormigas.poner(antes and yo:GetAttribute("Especie") or "Solenopsis") then -- la que traías, o la de Fuego, la más fácil para empezar. Si ya hay tres, la primera con lugar
 	for _, x in Config.JUGABLES do if hormigas.poner(x.id) then break end end
 end
 mostrar(hormigas.elegida)
@@ -175,13 +183,14 @@ local vuelta = RunService.RenderStepped:Connect(function(dt)
 	camara.FieldOfView = 55
 	camara.CFrame = CFrame.lookAt(c - hacia * 13 + Vector3.new(0, 6.5, 0), c + Vector3.new(0, 2.2, 0))
 	if figura then figura:PivotTo(CFrame.new(c + Vector3.new(0, 1.5, 0)) * CFrame.Angles(0, giro, 0)) end
+	rotular()
 	if os.clock() > repinta then repinta = os.clock() + 0.5 pintar() end
 end)
 -- quien entra por primera vez ve antes las láminas. El aviso del servidor puede llegar después que esta pantalla.
 -- En Studio, donde no se guarda nada, se ven con la casilla VerTutorial de ReplicatedStorage.ElegirMapa
 local cerrarLaminas
 local function primeraVez()
-	if cerrarLaminas or esperando or yo:GetAttribute("Colonia") then return end
+	if cerrarLaminas or esperando or antes or yo:GetAttribute("Colonia") then return end
 	local casillas = RunService:IsStudio() and RS:FindFirstChild("ElegirMapa")
 	if not yo:GetAttribute("PrimeraVez") and not (casillas and casillas:GetAttribute("VerTutorial")) then return end
 	gui.Enabled = false

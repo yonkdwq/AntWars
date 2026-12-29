@@ -86,7 +86,7 @@ local function guardar(j)
 end
 
 RS:GetAttributeChangedSignal("Fase"):Connect(function()
-	if RS:GetAttribute("Fase") == "jugando" then return end -- acabó la partida o cambiaron el mapa a la mitad
+	if RS:GetAttribute("Fase") == "jugando" or RS:GetAttribute("Fase") == "espera" then return end -- acabó la partida o cambiaron el mapa a la mitad
 	task.wait(2) -- que llegue lo último de cada pantalla
 	for j in table.clone(fichas) do task.spawn(guardar, j) end
 end)

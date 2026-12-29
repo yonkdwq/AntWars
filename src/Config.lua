@@ -3,6 +3,8 @@ local Config = {}
 
 Config.DURACION_PARTIDA = 900 -- segundos (15 minutos: empieza de día, atardece y acaba de noche)
 Config.ENTRE_PARTIDAS = 24 -- segundos entre una partida y otra: los premios duran unos 14 y lo demás es para votar el mapa que sigue
+-- segundos del menú entre votación y partida: escoges hormiga y equipo, y quien ya le dio JUGAR espera quieto en su nido. 0 lo apaga y la partida empieza como antes, sin menú
+Config.MENU = 10
 -- Cielo.lua: un solo día por partida, con tres momentos que se quedan quietos. Todo lo que cambia entre ellos va aquí
 Config.CIELO = {
 	atardece = { 300, 420 }, anochece = { 540, 600 }, -- segundos de partida en que empieza y termina cada cambio; fuera de ahí la luz no se mueve
@@ -260,6 +262,21 @@ Config.TALLAS = {
 Config.TALLA_MEDIANA = { 3.45, 5.5, 7, 9.4 } -- lo que mide una mediana de cada forma, en studs (así se mide: Vestidor.medir)
 Config.PATAS = 1.4 -- las patas de las 15 y las del laboratorio, más gruesas que en su lista de piezas
 Config.IGUALES = 3 -- cuántas de la misma especie caben por colonia. Las bots se quitan para dejarle lugar a una persona
+-- personas de cada colonia, sin contar a "menos". Mientras corre el menú, quien no ha entrado aparta su lugar en la que traía
+function Config.gente(menos)
+	local n, menu = { 0, 0 }, game:GetService("ReplicatedStorage"):GetAttribute("Empieza") ~= nil
+	for _, j in game:GetService("Players"):GetPlayers() do
+		local c = j:GetAttribute("Colonia") or (menu and j:GetAttribute("ColoniaAntes"))
+		if c and j ~= menos and not j:GetAttribute("Pruebas") then n[c] += 1 end
+	end
+	return n
+end
+-- si esa persona puede entrar a esa colonia. Quien viene de otra partida solo se cambia si queda, como mucho, una persona de diferencia
+function Config.cabe(jugador, c)
+	local n, antes = Config.gente(jugador), jugador:GetAttribute("ColoniaAntes")
+	if n[c] >= Config.HORMIGAS_POR_COLONIA then return false end
+	return antes == nil or antes == c or n[c] + 1 - n[3 - c] <= 1
+end
 -- sacrificio de la Cephalotes: se queda tapando el túnel de la araña de su nido
 Config.SACRIFICIO = { tarda = 2.5, vida = 170, regreso = 0.5, cerca = 26 }
 

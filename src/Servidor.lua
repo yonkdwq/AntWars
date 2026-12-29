@@ -54,6 +54,7 @@ local unidades = {} -- [modelo] = unidad
 local reinas = {}
 local bajas = { 0, 0 } -- por colonia: desempatan si se acaba el tiempo
 local jugando = false
+local esperando = false -- corre el menú de antes de la partida: quien ya entró está quieto en su nido (Config.MENU)
 local ronda = 0
 local aranaViva = false -- mientras viva, los túneles no se pueden abrir
 
@@ -441,7 +442,7 @@ end
 
 local eleccion = setmetatable({}, { __mode = "k" }) -- [jugador] = forma con la que quiere renacer, o false si no ha elegido o se regresó; solo existe mientras espera
 Renacer.OnServerEvent:Connect(function(jugador, forma, especie)
-	if eleccion[jugador] == nil and (jugando or not coloniaDe(jugador)) then return end -- entre partidas también se puede cambiar
+	if eleccion[jugador] == nil and (jugando or esperando or not coloniaDe(jugador)) then return end -- entre partidas también se puede cambiar
 	local lista = especie == nil or especie == jugador:GetAttribute("Especie") or escoger(jugador, coloniaDe(jugador), especie)
 	if eleccion[jugador] == nil then return end
 	if not lista then -- alguien le ganó el último lugar: que no renazca con otra sin querer
@@ -469,6 +470,30 @@ local function dondeNacer(c)
 	return if #libres > 0 then libres[math.random(#libres)] else mejor
 end
 
+-- dónde espera quieta cada una: 4 lugares alrededor de cada punto donde se nace, para que no se encimen. Regresa cuál punto y el piso
+local function lugarDeEspera(c)
+	local ultimo, piso
+	for n = 0, 7 do
+		ultimo = n % 2 + 1
+		local s = workspace.Mapa["Aparicion" .. (if ultimo > 1 then ultimo .. "_" else "") .. c].CFrame
+		local lado = s * CFrame.new(if n % 4 < 2 then -3 else 3, 4, if n < 4 then -3 else 3)
+		local t = workspace:Raycast(lado.Position, Vector3.new(0, -14, 0), rayoSuelo)
+		piso = lado.Rotation + (if t then t.Position else lado.Position - Vector3.new(0, 4.5, 0))
+		local libre = true
+		for _, u in unidades do
+			if u.espera and u.raiz.Parent and ((u.raiz.Position - piso.Position) * Vector3.new(1, 0, 1)).Magnitude < 2 then libre = false break end
+		end
+		if libre then break end
+	end
+	return ultimo, piso
+end
+local function quieta(u, piso)
+	u.espera = true
+	u.raiz.CFrame = piso + Vector3.new(0, u.hum.HipHeight + u.raiz.Size.Y / 2, 0)
+	u.raiz.Anchored = true
+end
+
+local ajustarBots
 local aparecer
 local turnos = setmetatable({}, { __mode = "k" }) -- [jugador] = cuántas veces se le ha creado hormiga: si dos se enciman, solo cuenta la última
 local pasos = setmetatable({}, { __mode = "k" }) -- [jugador] = en qué va la creación de su hormiga, para decir dónde falló
@@ -495,6 +520,7 @@ function aparecer(jugador)
 	pasos[jugador] = "vistiendo a la hormiga"
 	local u = registrar(modelo, { tipo = "jugador", colonia = colonia, jugador = jugador, nombre = jugador.DisplayName, forma = 1, prueba = prueba })
 	aplicarForma(jugador, u, jugador:GetAttribute("Forma"))
+	if esperando and not prueba then quieta(u, select(2, lugarDeEspera(colonia))) end
 	pasos[jugador] = "se creó, pero ya no está"
 	if not prueba then Progreso.nace(jugador, u.especie.id, u.forma) end
 	local nacio = ronda
@@ -601,18 +627,16 @@ Elegir.OnServerEvent:Connect(function(jugador, c, pruebas)
 		if jugando then aparecer(jugador) end
 		return
 	end
-	local n = 0
-	for _, j in Players:GetPlayers() do
-		if coloniaDe(j) == c then n += 1 end
-	end
-	if n >= Config.HORMIGAS_POR_COLONIA then return end
+	if not Config.cabe(jugador, c) then return end
 	if not escoger(jugador, c, pruebas) then
 		if pruebas ~= nil then return end -- alguien le ganó el lugar: que escoja otra
 		for _, x in Config.JUGABLES do if escoger(jugador, c, x.id) then break end end
 	end
 	jugador:SetAttribute("Colonia", c)
+	jugador:SetAttribute("ColoniaAntes", nil)
 	Progreso.paso(jugador, Progreso.PASOS.elige)
-	if jugando then aparecer(jugador) end
+	if esperando then ajustarBots() end -- se quita una bot y ella toma su lugar
+	if jugando or esperando then aparecer(jugador) end
 end)
 
 ---------------------------------------------------------------- NPC
@@ -726,7 +750,9 @@ local function crearBot(c, r)
 	for _, u in unidades do if u.tipo == "bot" and u.colonia == c and u.guardia and not u.muerta then cuidan += 1 end end
 	local guardia = cuidan < guardiasDe(c)
 	if guardia then forma = math.max(forma, 2) end
-	local a = Config.APARICIONES[dondeNacer(c)]
+	local cual, piso
+	if esperando then cual, piso = lugarDeEspera(c) end
+	local a = Config.APARICIONES[cual or dondeNacer(c)]
 	-- la especie que menos se ha visto en su colonia, contando personas y bots
 	local especie, menos = nil, math.huge
 	for _, x in Config.JUGABLES do
@@ -753,6 +779,7 @@ local function crearBot(c, r)
 	u.punto = 1
 	u.sale = guardia and u.ruta[1] or nil
 	u.progreso = os.clock()
+	if piso and esperando then quieta(u, piso) end
 	u.hum.Died:Connect(function()
 		if u.retirado then return end
 		alMorir(u)
@@ -765,7 +792,7 @@ local function crearBot(c, r)
 end
 
 -- si alguien entra o se va, los bots emparejan. El que sobra se va cuando nadie lo ve
-local function ajustarBots()
+function ajustarBots()
 	-- la que cayó al vacío se quedó sin cuerpo y sin avisar que murió: deja su lugar para otra
 	for modelo, u in table.clone(unidades) do
 		if u.tipo == "bot" and not u.muerta and not u.raiz.Parent then
@@ -784,7 +811,7 @@ local function ajustarBots()
 			for _, u in unidades do
 				if u.tipo ~= "bot" or u.colonia ~= c or u.muerta then continue end
 				local visto = false
-				for _, otra in unidades do
+				for _, otra in if esperando then {} else unidades do -- antes de empezar se cambia por quien va entrando: no importa que la vean
 					if otra.jugador and otra.raiz.Parent and (otra.raiz.Position - u.raiz.Position).Magnitude < 90 then visto = true break end
 				end
 				if not visto then
@@ -1591,8 +1618,44 @@ local function parte(nombre, f, ...)
 	warn(("Ronda %d: falló %s: %s"):format(ronda, nombre, tostring(e)))
 end
 
-local function nuevaRonda()
+-- empieza a contar la partida. Si hubo menú, suelta a quien esperaba
+local function arrancar(r)
+	if r ~= ronda then return end
+	task.delay(Config.TIERRA_FLOJA.salida.maximo, function()
+		if r ~= ronda then return end
+		for c = 1, 2 do
+			local rotos = Tierra.abrir("salida" .. c)
+			for n = 1, math.min(6, #rotos) do Rompio:FireAllClients(rotos[n][1], rotos[n][2]) end
+			for _, j in Players:GetPlayers() do
+				if #rotos > 0 and j:GetAttribute("Colonia") == c then Aviso:FireClient(j, "¡Salida abierta! Ve por la reina enemiga", Color3.new(1, 1, 1)) end
+			end
+		end
+	end)
+	parte("los bichos", poblar)
+	fin = os.clock() + Config.DURACION_PARTIDA
+	Progreso.empieza()
+	esperando = false
+	jugando = true
+	RS:SetAttribute("Empieza", nil)
+	RS:SetAttribute("Fase", "jugando")
+	parte("soltar a todas", function()
+		for _, u in unidades do
+			if not u.espera then continue end
+			u.espera = nil
+			if not u.raiz.Parent then continue end
+			u.progreso = os.clock()
+			u.raiz.Anchored = false
+			u.raiz:SetNetworkOwner(u.jugador)
+		end
+	end)
+	task.delay(4, revisarHormigas, r)
+	avisarTodos("¡Muerdan la tierra floja para abrir la salida!", Color3.fromRGB(255, 215, 120))
+end
+
+-- menu = segundos de menú antes de empezar, o nil para empezar de una vez
+local function nuevaRonda(menu)
 	ronda += 1
+	esperando = menu ~= nil
 	table.clear(fallas)
 	bajas = { 0, 0 }
 	table.clear(meritos)
@@ -1611,39 +1674,31 @@ local function nuevaRonda()
 	parte("los hongos", Mundo.endurecerHongos)
 	local cuantas = { 0, 0 }
 	for _, j in Players:GetPlayers() do
-		local c = coloniaDe(j)
+		local c = coloniaDe(j) or (menu and j:GetAttribute("ColoniaAntes"))
 		if c then cuantas[c] += 1 end
 	end
 	parte("la tierra floja", Tierra.armar, cuantas)
-	task.delay(Config.TIERRA_FLOJA.salida.maximo, function(r)
-		if r ~= ronda then return end
-		for c = 1, 2 do
-			local rotos = Tierra.abrir("salida" .. c)
-			for n = 1, math.min(6, #rotos) do Rompio:FireAllClients(rotos[n][1], rotos[n][2]) end
-			for _, j in Players:GetPlayers() do
-				if #rotos > 0 and j:GetAttribute("Colonia") == c then Aviso:FireClient(j, "¡Salida abierta! Ve por la reina enemiga", Color3.new(1, 1, 1)) end
-			end
-		end
-	end, ronda)
 	parte("la reina 1", crearReina, 1)
 	parte("la reina 2", crearReina, 2)
 	if Config.COMIDA_ACTIVA then parte("la comida", function() for _ = 1, Config.COMIDAS do crearComida() end end) end
-	parte("los bichos", poblar)
 	parte("las bots", function()
 		for c = 1, 2 do
 			cupos[c] = botsQueTocan(c)
 			for i = 1, cupos[c] do
-				task.delay(i * 1.5, crearBot, c, ronda)
+				task.delay(i * (if menu then 0.2 else 1.5), crearBot, c, ronda)
 			end
 		end
 	end)
-	fin = os.clock() + Config.DURACION_PARTIDA
-	Progreso.empieza()
-	jugando = true
 	RS:SetAttribute("Tiempo", Config.DURACION_PARTIDA)
 	RS:SetAttribute("Ganadora", nil)
 	RS:SetAttribute("ReinaCaida", nil)
-	RS:SetAttribute("Fase", "jugando")
+	if menu then
+		RS:SetAttribute("Empieza", workspace:GetServerTimeNow() + menu + 1) -- 1 de más: lo que tarda cada pantalla en destaparse
+		task.delay(menu + 1, arrancar, ronda)
+		RS:SetAttribute("Fase", "espera")
+	else
+		arrancar(ronda)
+	end
 	for _, j in Players:GetPlayers() do
 		parte("el marcador de " .. j.Name, function() j.leaderstats.ADN.Value, j.leaderstats.Bajas.Value = 0, 0 end)
 		j:SetAttribute("ADN", 0)
@@ -1653,8 +1708,6 @@ local function nuevaRonda()
 		eleccion[j] = nil
 		if j:GetAttribute("Colonia") then task.spawn(estrenar, j) end
 	end
-	task.delay(4, revisarHormigas, ronda)
-	avisarTodos("¡Muerdan la tierra floja para abrir la salida!", Color3.fromRGB(255, 215, 120))
 end
 
 -- quien se sale deja de contar en ese momento: su cuerpo no se queda de blanco y suelta a quien cargaba (o la sueltan)
@@ -1670,7 +1723,9 @@ Players.PlayerRemoving:Connect(function(jugador)
 end)
 Players.PlayerAdded:Connect(entrar)
 for _, j in Players:GetPlayers() do entrar(j) end
-nuevaRonda()
+local conMenu = RS:GetAttribute("ConMenu") -- lo pone CambioMapa después de una votación
+RS:SetAttribute("ConMenu", nil)
+nuevaRonda(if conMenu then Config.MENU else nil)
 
 -- los NPC trepan: si hay un cubo enfrente, suben
 game:GetService("RunService").Heartbeat:Connect(function(dt)
@@ -1779,13 +1834,14 @@ local function segundo()
 		end
 	else
 		for c = 1, 2 do RS:SetAttribute("Reina" .. c, math.max(0, reinas[c].hum.Health) / Config.VIDA_REINA) end
+		if esperando then parte("las bots", ajustarBots) return end -- "arrancar" empieza la partida
 		if RS:GetAttribute("ReinaCaida") then task.wait(Config.CINE_REINA.dura) end
 		for n = Config.ENTRE_PARTIDAS, 1, -1 do
 			RS:SetAttribute("Siguiente", n)
 			task.wait(1)
 		end
 		RS:SetAttribute("Siguiente", nil)
-		local mapa = Votacion.cerrar()
+		local mapa = Votacion.cerrar() or (Config.MENU > 0 and Config.MAPA or nil) -- sin votos se repite el mapa, también con su menú
 		local cambio = mapa and script.Parent:FindFirstChild("CambioMapa")
 		if cambio then
 			cambio.CambiarA:Fire(mapa)

@@ -84,6 +84,10 @@ for c = 1, 2 do
 	end)
 end
 local reloj = marcador.reloj
+-- entraste antes de que empiece la partida (Config.MENU): cuánto falta para que se suelten todas
+local cuenta = crear("Frame", { Name = "Cuenta", Visible = false, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.23), Size = UDim2.fromOffset(240, if soloTactil then 84 else 130) }, gui)
+texto({ Text = "Empieza en", Size = UDim2.new(1, 0, 0, 24), TextSize = if soloTactil then 16 else 20 }, cuenta)
+local cuentaNumero = texto({ Position = UDim2.fromOffset(0, 24), Size = UDim2.new(1, 0, 1, -24), TextSize = if soloTactil then 56 else 92, TextStrokeTransparency = 0.3 }, cuenta)
 
 if yo:GetAttribute("Pruebas") then -- LAB: ahí no hay partida
 	marcador.sinPartida()
@@ -1109,6 +1113,9 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 		marcador.reina(if mia then 1 else 2, c, v, Config.COLONIAS[c].brillo, miles(math.ceil(v * Config.VIDA_REINA - 0.01)), miles(Config.VIDA_REINA),
 			if mia and ataque < 2 then 0.5 - 0.5 * math.sin(os.clock() * 14) else nil)
 	end
+	local empieza = RS:GetAttribute("Empieza")
+	cuenta.Visible = empieza ~= nil and not yo:GetAttribute("Pruebas")
+	if empieza then cuentaNumero.Text = tostring(math.clamp(math.ceil(empieza - workspace:GetServerTimeNow()), 0, Config.MENU)) end
 	local t = RS:GetAttribute("Tiempo") or 0
 	reloj.Text = if RS:GetAttribute("Fase") == "fin" then "FIN" else ("%d:%02d"):format(t // 60, t % 60)
 	reloj.TextColor3 = if t <= Config.REINA_FINAL.segundos and RS:GetAttribute("Fase") ~= "fin" then Color3.fromRGB(255, 150, 150) else Color3.new(1, 1, 1) -- las reinas ya reciben más daño

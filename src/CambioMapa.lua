@@ -2,6 +2,7 @@
 -- quien creó el juego (botón MAPA, SelectorMapa.lua).
 -- El mapa se lee al arrancar y lo usan todos los scripts. Por eso el juego se reinicia por dentro: se borran los scripts y lo que
 -- crearon, se ponen copias nuevas y arrancan con el otro mapa. CambioCliente.lua hace lo mismo en cada pantalla.
+-- Si lo pide la votación, la gente pasa antes por el menú (Config.MENU): su colonia queda en ColoniaAntes y Equipo.lua sale otra vez.
 -- Se conservan la gente, su colonia y su especie (atributos del jugador) y lo guardado (Progreso no se reinicia).
 -- OJO: al borrar un script se detiene todo lo que él llamó, también dentro de los módulos. Lo que un ModuleScript arranca al
 -- cargarse (Connect o task.spawn sueltos, fuera de sus funciones) NO se detiene nunca: hay que arrancarlo desde una función.
@@ -39,13 +40,13 @@ local function borrar(donde, nombres)
 	end
 end
 
-local function cambiar(mapa, nombre)
+local function cambiar(mapa, nombre, menu)
 	-- cada pantalla borra lo que no traiga esta etiqueta: es lo que crearon sus propios scripts
 	for _, donde in { workspace, game:GetService("Lighting") } do
 		for _, o in donde:GetChildren() do o:AddTag("DelServidor") end
 	end
 	RS:SetAttribute("CambiandoMapa", nombre) -- las pantallas se tapan y se detienen
-	if RS:GetAttribute("Fase") == "jugando" then RS:SetAttribute("Fase", "cambio") end
+	if RS:GetAttribute("Fase") ~= "fin" then RS:SetAttribute("Fase", "cambio") end
 
 	-- primero se detiene todo; las copias arrancan hasta el final
 	local modulos, scripts = {}, {}
@@ -74,6 +75,15 @@ local function cambiar(mapa, nombre)
 	for n in RS:GetAttributes() do
 		if not ATRIBUTOS[n] then RS:SetAttribute(n, nil) end
 	end
+	if menu then
+		for _, j in Players:GetPlayers() do
+			local c = j:GetAttribute("Colonia")
+			if not c or j:GetAttribute("Pruebas") then continue end
+			j:SetAttribute("ColoniaAntes", c)
+			j:SetAttribute("Colonia", nil)
+			RS:SetAttribute("ConMenu", true) -- Servidor lo lee al arrancar. Si no hay a quién enseñárselo, no hay menú
+		end
+	end
 	task.wait()
 
 	RS:SetAttribute("Mapa", mapa)
@@ -81,19 +91,20 @@ local function cambiar(mapa, nombre)
 		for _, x in lista do x[1].Parent = x[2] end
 	end
 	local antes = os.clock()
-	while RS:GetAttribute("Fase") ~= "jugando" and os.clock() - antes < ESPERA do task.wait(0.1) end
-	if RS:GetAttribute("Fase") ~= "jugando" then warn("CambioMapa: " .. mapa .. " no quedó listo en " .. ESPERA .. " segundos") end
+	local function listo() return RS:GetAttribute("Fase") == "jugando" or RS:GetAttribute("Fase") == "espera" end
+	while not listo() and os.clock() - antes < ESPERA do task.wait(0.1) end
+	if not listo() then warn("CambioMapa: " .. mapa .. " no quedó listo en " .. ESPERA .. " segundos") end
 	RS:SetAttribute("CambiandoMapa", nil) -- las pantallas arrancan otra vez
 end
 
 local cambiando = false
-local function cambiarA(mapa)
+local function cambiarA(mapa, menu)
 	if cambiando then return end
 	local nombre
 	for _, m in Config.MAPAS do if m[1] == mapa then nombre = m[2] end end
 	if not nombre then return end
 	cambiando = true
-	local ok, e = xpcall(cambiar, function(m) return debug.traceback(tostring(m), 2) end, mapa, nombre)
+	local ok, e = xpcall(cambiar, function(m) return debug.traceback(tostring(m), 2) end, mapa, nombre, menu)
 	if not ok then
 		warn("CambioMapa: " .. tostring(e))
 		RS:SetAttribute("CambiandoMapa", nil)
@@ -102,7 +113,7 @@ local function cambiarA(mapa)
 end
 local votado = Instance.new("BindableEvent")
 votado.Name = "CambiarA"
-votado.Event:Connect(function(m) task.defer(cambiarA, m) end) -- después: un script que se borra mientras está pidiendo esto no se detiene
+votado.Event:Connect(function(m) task.defer(cambiarA, m, Config.MENU > 0) end) -- después: un script que se borra mientras está pidiendo esto no se detiene
 votado.Parent = script
 
 local function pedir(jugador, mapa)

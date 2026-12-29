@@ -372,3 +372,7 @@ Aguijones, después de verlos yona ("ahora parece una vela nada más"): recto, p
 ## Votación de mapa (29 dic)
 
 `Config.ENTRE_PARTIDAS` 24 (antes 32): unos 14 s de premios, que no cambiaron, y unos 10 para votar, como pidió yona.
+
+## Menú antes de la partida (29 dic)
+
+`Config.MENU` 10 (nuevo): segundos para escoger, los pidió yona. El servidor cuenta uno más, que es lo que tarda cada pantalla en destaparse. Con 0 no hay menú.

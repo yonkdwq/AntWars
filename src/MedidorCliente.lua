@@ -75,7 +75,7 @@ local function mandar()
 end
 
 RS:GetAttributeChangedSignal("Fase"):Connect(function()
-	if RS:GetAttribute("Fase") == "jugando" then limpia() else mandar() end
+	if RS:GetAttribute("Fase") == "jugando" then limpia() elseif RS:GetAttribute("Fase") ~= "espera" then mandar() end -- en el menú ya se mandó
 end)
 
 local listo = 0 -- segundos con hormiga: los primeros no cuentan, todavía está cargando

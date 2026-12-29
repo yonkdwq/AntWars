@@ -340,7 +340,7 @@ do
 	local function seguir() local limite = T.now + 60 while RS:GetAttribute("Fase") ~= "jugando" and T.now < limite do avanzar(0.25) end avanzar(4) end
 	avanzar(1) votar(gente[1], 1)
 	acabar() seguir()
-	ver(#pedidos == 0 and RS:GetAttribute("Fase") == "jugando", "si nadie vota se repite el mapa, y votar a media partida no cuenta")
+	ver(#pedidos == 1 and pedidos[1] == Config.MAPA and RS:GetAttribute("Fase") == "jugando", "si nadie vota se repite el mapa, y votar a media partida no cuenta")
 	acabar()
 	local mapas = RS:GetAttribute("Votacion"):split(",")
 	votar(gente[1], 1) votar(gente[1], 1) votar(gente[2], 3) ver(votos() == "1 0 1", "un voto por persona", votos())
@@ -351,7 +351,7 @@ do
 	votar(j, 2) ver(votos() == "0 1 2", "vota la tercera", votos())
 	game.Players.PlayerRemoving:Fire(j) j:Destroy() ver(votos() == "0 0 2", "si se sale, su voto también", votos())
 	seguir()
-	ver(#pedidos == 1 and pedidos[1] == mapas[3], "pide el mapa que ganó", pedidos[1], mapas[3])
+	ver(#pedidos == 2 and pedidos[2] == mapas[3], "pide el mapa que ganó", pedidos[2], mapas[3])
 	ver(RS:GetAttribute("Fase") == "jugando" and viva(gente[1]), "y si no se pudo cambiar, sigue la partida en el mismo")
 end
 -- premios: uno por persona
