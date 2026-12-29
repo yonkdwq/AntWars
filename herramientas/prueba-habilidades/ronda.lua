@@ -319,7 +319,7 @@ do
 	local r = Random.new()
 	for _ = 1, 200 do
 		local m = Config.mapasAVotar("Desierto", r)
-		if #m ~= 3 or m[1] == m[2] or m[2] == m[3] or m[1] == m[3] or table.find(m, "Desierto") then ver(false, "tres mapas distintos, sin el que se jugó", table.concat(m, " ")) break end
+		if #m ~= 3 or m[1] == m[2] or m[2] == m[3] or m[1] == m[3] or table.find(m, "Desierto") or table.find(m, "clasico") then ver(false, "tres mapas distintos, sin el que se jugó ni el de siempre", table.concat(m, " ")) break end
 	end
 	ver(Config.masVotado({ 0, 0, 0 }, r) == nil and Config.masVotado({ 1, 3, 2 }, r) == 2, "gana el más votado; sin votos, nadie")
 	local salen = {}

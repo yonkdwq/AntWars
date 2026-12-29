@@ -289,10 +289,10 @@ Config.MAPA = "clasico"
 Config.MAPAS = { { "clasico", "El de siempre" }, { "RioSeco", "Río seco" }, { "Desierto", "Desierto" }, { "Picnic", "Picnic" }, { "Tocon", "Claro del tocón" }, { "Pantano", "Pantano" }, { "Sabana", "Sabana" } }
 -- id de la foto de cada mapa en la votación (las originales están en docs/mapas/). Sin foto, la tarjeta sale lisa
 Config.FOTOS_MAPA = { clasico = "114815541422791", RioSeco = "83427043040610", Desierto = "80860171249200", Picnic = "120102311254844", Tocon = "97795366566159", Pantano = "117782767662163", Sabana = "103761574430115" }
--- los que salen a votación: tres al azar, sin el que se acaba de jugar. r es un Random
+-- los que salen a votación: tres al azar, sin el que se acaba de jugar y sin "El de siempre" (lo pidió yona). r es un Random
 function Config.mapasAVotar(actual, r)
 	local otros = {}
-	for _, m in Config.MAPAS do if m[1] ~= actual then table.insert(otros, m[1]) end end
+	for _, m in Config.MAPAS do if m[1] ~= actual and m[1] ~= "clasico" then table.insert(otros, m[1]) end end
 	r:Shuffle(otros)
 	return { otros[1], otros[2], otros[3] }
 end
