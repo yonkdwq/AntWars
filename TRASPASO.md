@@ -23,7 +23,8 @@ Reglas:
 4. **Interfaz nueva** (vida, ADN, reinas, avisos): rama `claude/interfaz-pelea`, SIN aprobar. Enséñale capturas antes de juntarla. Choca con `Tutorial.lua`: conserva el "?" que abre las láminas.
 5. **Pregunta para yona:** ¿bajar el daño de las termitas a la Obrera?
 6. Esperan idea suya, no hacerlas solas: habilidades de Tortuga y Mielera.
-7. Los letreros de rivales se enciman si están muy amontonadas.
+7. **Falta confirmar el clic en "?":** la H abre y cierra las láminas (visto en Play), pero los clics simulados por MCP en el botón no las abrieron y no se probó la X. Puede ser la herramienta: que alguien lo presione con el ratón y en celular.
+8. Los letreros de rivales se enciman si están muy amontonadas.
 
 ## Sin probar
 
