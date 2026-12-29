@@ -1,7 +1,6 @@
 -- Hormiga bala: mantienes el botón para cargar la mandíbula; a carga máxima además pica, y el dolor regresa en punzadas.
 local TINTO, RUBI, NEGRO, CARBON, CAFE = 0x252327, 0x39363B, 0x101015, 0x1C1C23, 0x27232A
 local OJO, BRILLO = 0x080709, 0x7E7470
-local CLARO = 0x4A3532 -- espinitas de las patas
 
 local DOLOR = Color3.fromRGB(235, 70, 45)
 -- por forma: Soldado, Major, Supermajor
@@ -83,7 +82,7 @@ local function variante(i)
 			atras, alto = p[1], p[2]
 		end
 	end
-	-- Patas fuertes: muslo grueso, pantorrilla que se adelgaza, pie que pisa y, desde Soldado, espinitas en la rodilla y el tobillo.
+	-- Patas fuertes: muslo grueso, pantorrilla que se adelgaza, pie que pisa. Sin espinas: a yona no le gustaron.
 	-- cadera z | rodilla x y z | tobillo x y z | punta x z
 	for j,p in {{-0.69,1.7,2.72,-1.5,2.3,0.72,-2.3,2.78,-2.95},{0,1.82,2.62,0.1,2.62,0.72,0.2,3.16,0.32},{0.51,1.52,2.7,1.52,2.24,0.72,2.62,2.76,3.4}} do
 		local k=0.79+0.3*ancho
@@ -91,11 +90,6 @@ local function variante(i)
 		par(grupo,0.4*ancho,1.68,p[1],p[2]*k,p[3],p[4],grosor*1.4,CAFE)
 		par(grupo,p[2]*k,p[3],p[4],p[5]*k,p[6],p[7],grosor*0.76,CARBON)
 		par(grupo,p[5]*k,p[6],p[7],p[8]*k,0.2*grosor,p[9],grosor*0.5,NEGRO)
-		if i>1 then
-			local lado=if j==1 then -1 else 1
-			par(grupo,p[2]*k,p[3],p[4],(p[2]+0.34)*k,p[3]+0.56,p[4]+0.2*lado,grosor*0.4,CLARO)
-			par(grupo,p[5]*k,p[6]+0.1,p[7],(p[5]+0.52)*k,p[6]+0.12,p[7]-0.1*lado,grosor*0.32,CLARO)
-		end
 	end
 	return lista
 end
