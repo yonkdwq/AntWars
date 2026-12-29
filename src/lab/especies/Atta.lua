@@ -77,19 +77,22 @@ local base = {
 		{ "Cola", "caja", 1.08, 0.92, 0.5, 0, 1.78, 2.92, OXIDO },
 		{ "Cola", "caja", 0.6, 0.52, 0.34, 0, 1.74, 3.26, OSCURO },
 		-- patas larguísimas
-		-- patas largas y fuertes, con una espinita en la rodilla y pie que pisa
-		{ "PataD1", "linea", 0.36, 1.7, -0.5, 1.55, 2.95, -1.32, 0.25, CLARO, esp = true },
-		{ "PataD1", "linea", 1.55, 2.95, -1.32, 2.26, 0.8, -2.02, 0.15, OSCURO, esp = true },
-		{ "PataD1", "linea", 2.26, 0.8, -2.02, 2.78, 0.09, -2.62, 0.105, ESPINA, esp = true },
-		{ "PataD1", "linea", 1.55, 2.95, -1.32, 1.85, 3.37, -1.47, 0.085, ESPINA, esp = true },
-		{ "PataD2", "linea", 0.36, 1.7, 0.05, 1.75, 3, 0.1, 0.25, CLARO, esp = true },
-		{ "PataD2", "linea", 1.75, 3, 0.1, 2.62, 0.8, 0.16, 0.15, OSCURO, esp = true },
-		{ "PataD2", "linea", 2.62, 0.8, 0.16, 3.24, 0.09, 0.22, 0.105, ESPINA, esp = true },
-		{ "PataD2", "linea", 1.75, 3, 0.1, 2.05, 3.42, 0.25, 0.085, ESPINA, esp = true },
-		{ "PataD3", "linea", 0.36, 1.7, 0.6, 1.6, 3.05, 1.55, 0.25, CLARO, esp = true },
-		{ "PataD3", "linea", 1.6, 3.05, 1.55, 2.32, 0.8, 2.56, 0.15, OSCURO, esp = true },
-		{ "PataD3", "linea", 2.32, 0.8, 2.56, 2.85, 0.09, 3.22, 0.105, ESPINA, esp = true },
-		{ "PataD3", "linea", 1.6, 3.05, 1.55, 1.9, 3.47, 1.7, 0.085, ESPINA, esp = true },
+		-- patas de grande: muslo gordo, pantorrilla fuerte, pie ancho y espinas en la rodilla y el tobillo
+		{ "PataD1", "linea", 0.36, 1.7, -0.5, 1.5, 2.85, -1.25, 0.4, CLARO, esp = true },
+		{ "PataD1", "linea", 1.5, 2.85, -1.25, 2.1, 0.72, -1.84, 0.24, OSCURO, esp = true },
+		{ "PataD1", "linea", 2.1, 0.72, -1.84, 2.55, 0.1, -2.32, 0.17, ESPINA, esp = true },
+		{ "PataD1", "linea", 1.5, 2.85, -1.25, 1.9, 3.45, -1.45, 0.13, ESPINA, esp = true },
+		{ "PataD1", "linea", 1.96, 1.17, -1.72, 2.48, 1.34, -1.9, 0.1, ESPINA, esp = true },
+		{ "PataD2", "linea", 0.36, 1.7, 0.05, 1.68, 2.9, 0.1, 0.4, CLARO, esp = true },
+		{ "PataD2", "linea", 1.68, 2.9, 0.1, 2.42, 0.72, 0.16, 0.24, OSCURO, esp = true },
+		{ "PataD2", "linea", 2.42, 0.72, 0.16, 2.94, 0.1, 0.22, 0.17, ESPINA, esp = true },
+		{ "PataD2", "linea", 1.68, 2.9, 0.1, 2.08, 3.5, 0.3, 0.13, ESPINA, esp = true },
+		{ "PataD2", "linea", 2.28, 1.17, 0.04, 2.8, 1.34, 0.22, 0.1, ESPINA, esp = true },
+		{ "PataD3", "linea", 0.36, 1.7, 0.6, 1.56, 2.95, 1.5, 0.4, CLARO, esp = true },
+		{ "PataD3", "linea", 1.56, 2.95, 1.5, 2.16, 0.72, 2.4, 0.24, OSCURO, esp = true },
+		{ "PataD3", "linea", 2.16, 0.72, 2.4, 2.6, 0.1, 2.92, 0.17, ESPINA, esp = true },
+		{ "PataD3", "linea", 1.56, 2.95, 1.5, 1.96, 3.55, 1.7, 0.13, ESPINA, esp = true },
+		{ "PataD3", "linea", 2.02, 1.17, 2.28, 2.54, 1.34, 2.46, 0.1, ESPINA, esp = true },
 		}
 -- Un tallo entre cada par de espinas. Se abre suavemente al llegar a la pinza.
 local abierta = 1.94
@@ -130,6 +133,7 @@ for forma, tonos in {
 			local f = 0.45 + forma*0.1
 			for j=3,5 do p[j+3] = p[j]+(p[j+3]-p[j])*f end
 		end
+		if p[1]:match("^Pata") then p[9] *= ({0.72,0.92,1.04,1.14})[forma] end
 		if p[1]=="MandibulaD" and i==10 then p[9] *= 0.8+forma*0.085 end
 		table.insert(lista,p)
 	end
