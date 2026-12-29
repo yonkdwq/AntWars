@@ -69,24 +69,10 @@ local function texto(props, padre)
 	for k, v in props do base[k] = v end
 	return crear("TextLabel", base, padre)
 end
-local function barra(pos, tam, ancla, color, curva)
-	local f = redondo(crear("Frame", { Position = pos, Size = tam, AnchorPoint = ancla, BackgroundColor3 = Color3.fromRGB(20, 18, 16), BackgroundTransparency = 0.45, BorderSizePixel = 0 }), curva or 4)
-	local r = redondo(crear("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = color, BorderSizePixel = 0 }, f), curva or 4)
-	local t = texto({ Size = UDim2.fromScale(1, 1), TextSize = 12, ZIndex = 3 }, f)
-	return r, t, f
-end
 -- 1240 -> "1,240"
 local function miles(n) return (tostring(n):reverse():gsub("(%d%d%d)(%d)", "%1,%2"):reverse()) end
 
-local reinaBarra, reinaTexto, reinaBorde = {}, {}, {}
-for c = 1, 2 do
-	local lado = if c == 1 then -1 else 1
-	local fondo
-	reinaBarra[c], reinaTexto[c], fondo = barra(UDim2.new(0.5, 50 * lado, 0, 8), UDim2.new(0.22, 0, 0, 20), Vector2.new(if c == 1 then 1 else 0, 0), Config.COLONIAS[c].brillo:Lerp(Color3.new(0, 0, 0), 0.35))
-	reinaTexto[c].TextScaled = true
-	crear("UITextSizeConstraint", { MaxTextSize = 12 }, reinaTexto[c])
-	reinaBorde[c] = crear("UIStroke", { Color = Color3.fromRGB(255, 70, 55), Thickness = 3, Transparency = 1 }, fondo)
-end
+local marcador = require(RS:WaitForChild("Marcador")).crear(gui, soloTactil) -- las reinas, el reloj, el aviso de ataque y tu caja de vida y ADN
 -- mi reina parpadea un momento cada vez que le bajan la vida
 local reinaAntes, reinaHerida = {}, 0
 for c = 1, 2 do
@@ -97,11 +83,10 @@ for c = 1, 2 do
 		reinaAntes[c] = v
 	end)
 end
-local reloj = texto({ Position = UDim2.new(0.5, 0, 0, 8), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(90, 20), TextSize = 18 })
+local reloj = marcador.reloj
 
 if yo:GetAttribute("Pruebas") then -- LAB: ahí no hay partida
-	reloj.Visible = false
-	for c = 1, 2 do reinaTexto[c].Parent.Visible = false end
+	marcador.sinPartida()
 end
 
 local VERDE, AMARILLO, ROJO = Color3.fromRGB(85, 175, 75), Color3.fromRGB(235, 195, 54), Color3.fromRGB(215, 60, 50)
@@ -111,16 +96,15 @@ local function colorVida(v)
 	if v >= 0.4 then return NARANJA:Lerp(AMARILLO, (v - 0.4) / 0.2) end
 	return ROJO:Lerp(NARANJA, math.clamp((v - 0.25) / 0.15, 0, 1))
 end
--- las dos barras van del mismo tamaño, anchas y con todo escrito adentro: vida arriba, tu hormiga y su ADN abajo. En celular las mide acomodar()
-local vidaBarra, vidaTexto, vidaFondo = barra(UDim2.new(0.5, 0, 1, -58), UDim2.new(0.28, 0, 0, 30), Vector2.new(0.5, 1), VERDE, 8)
-vidaTexto.TextSize = 18
-crear("Frame", { Name = "MisEstados", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(0, -8, 1, 0), Size = UDim2.fromOffset(180, 56), BackgroundTransparency = 1 }, vidaFondo) -- aquí LabCliente pone tus estados, del alto de este cuadro
+-- la caja de abajo: tu hormiga y su vida, y abajo su ADN. En celular la acomoda acomodar()
+local vidaBarra, vidaTexto, vidaFondo = marcador.vidaBarra, marcador.vidaTexto, marcador.vidaFondo
 local vidaCura = crear("UIStroke", { Color = Color3.fromRGB(130, 255, 120), Thickness = 3, Transparency = 1 }, vidaFondo)
-local adnBarra, adnTexto, adnFondo = barra(UDim2.new(0.5, 0, 1, -20), UDim2.new(0.28, 0, 0, 30), Vector2.new(0.5, 1), Color3.fromRGB(165, 105, 230), 8)
-adnTexto.TextSize, adnTexto.TextStrokeTransparency = 16, 0.18
-for _, f in { vidaFondo, adnFondo } do
-	f.BackgroundColor3, f.BackgroundTransparency = Color3.fromRGB(34, 27, 22), 0.15
-	crear("UISizeConstraint", { MinSize = Vector2.new(if soloTactil then 0 else 320, 0), MaxSize = Vector2.new(560, math.huge) }, f)
+local adnBarra, adnTexto, adnFondo = marcador.adnBarra, marcador.adnTexto, marcador.adnFondo
+if not soloTactil then
+	marcador.estados.AnchorPoint, marcador.estados.Position, marcador.estados.Size = Vector2.new(1, 0), UDim2.fromOffset(-8, 0), UDim2.fromOffset(180, 56)
+	local function acomodar() marcador.ponerCaja(gui.AbsoluteSize.X / 2, math.clamp(gui.AbsoluteSize.X * 0.28, 320, 440)) end
+	acomodar()
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(acomodar)
 end
 -- el ADN lleva más decimales por dentro, pero en pantalla va de .25 en .25 (hacia abajo: si dice 2, ya tienes 2). De Supermajor, solo enteros.
 -- La vida real baja al instante. Solo se anima la porción perdida.
@@ -165,9 +149,8 @@ end
 local sentirVida, sentirADN
 local retrocesos = setmetatable({}, { __mode = "k" })
 do
-	local rastro = redondo(crear("Frame", { Name = "Rastro", Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(250, 247, 233), BorderSizePixel = 0 }, vidaFondo), 8)
+	local rastro = redondo(crear("Frame", { Name = "Rastro", Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(250, 247, 233), BorderSizePixel = 0 }, vidaFondo), 4)
 	vidaBarra.ZIndex = 2
-	vidaTexto.TextStrokeTransparency = 0.18
 	local pulso = crear("UIScale", { Scale = 1 }, vidaFondo)
 	local antes, tope, dueno, claro, ultimo, fuerza = 0, 0, nil, 0, -9, 0
 	function sentirVida(h, vida)
@@ -191,10 +174,10 @@ do
 		pulso.Scale = 1 + latido + 0.048 * fuerza * math.sin(math.pi * math.min(1, t / 0.22))
 	end
 
-	local aviso = texto({ Name = "Gano", AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.fromOffset(if soloTactil then 36 else 75, 16), TextSize = 13, TextColor3 = Color3.fromRGB(235, 215, 255), TextStrokeTransparency = 0.15, Visible = false, ZIndex = 4 }, adnFondo)
+	local aviso = texto({ Name = "Gano", AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.fromOffset(if soloTactil then 36 else 75, 16), TextSize = 13, TextColor3 = Color3.fromRGB(235, 215, 255), TextStrokeTransparency = 0.15, Visible = false, ZIndex = 5 }, if soloTactil then adnFondo else marcador.caja)
 	local borde = crear("UIStroke", { Color = Color3.fromRGB(240, 208, 255), Thickness = 2, Transparency = 1 }, adnFondo)
 	local tramo = redondo(crear("Frame", { Name = "Ganancia", BackgroundColor3 = Color3.fromRGB(211, 167, 255),
-		BorderSizePixel = 0, ZIndex = 2, Visible = false }, adnFondo), 8)
+		BorderSizePixel = 0, ZIndex = 2, Visible = false }, adnFondo), 4)
 	local escalaADN = crear("UIScale", { Scale = 1 }, adnFondo)
 	local inicio = 0
 	local previo, etapa, mostrado, suma, cuando, listo = nil, nil, 0, 0, -9, -9
@@ -230,7 +213,7 @@ do
 		end
 		aviso.Visible = t < 1 and (not soloTactil or (sig ~= nil and adn < Config.ADN_TOPE))
 		if aviso.Visible then
-			aviso.Position = if soloTactil then UDim2.new(1, -38, 0.5, 0) else UDim2.new(1, 6, 0.5, -12 * t)
+			aviso.Position = if soloTactil then UDim2.new(1, -38, 0.5, 0) else UDim2.new(1, 8, 1, -18 - 12 * t)
 			aviso.TextTransparency = math.clamp((t - 0.65) / 0.35, 0, 1)
 			aviso.TextStrokeTransparency = 0.15 + 0.85 * aviso.TextTransparency
 		end
@@ -238,7 +221,7 @@ do
 	end
 end
 -- solo sale mientras estás escondida: lo demás va dentro de la barra
-local formaTexto = texto({ Position = UDim2.new(0.5, 0, 1, if soloTactil then -62 else -92), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(300, 18), TextSize = 14 })
+local formaTexto = texto({ Position = UDim2.new(0.5, 0, 1, if soloTactil then -64 else -92), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(300, 18), TextSize = 14 })
 local function especieCorta()
 	for _, x in Config.JUGABLES do if x.id == yo:GetAttribute("Especie") then return x.corto end end
 	return nil
@@ -251,16 +234,18 @@ local brilloEvo = crear("UIStroke", { Color = Color3.fromRGB(255, 225, 130), Thi
 local ayuda = texto({ Position = UDim2.new(0, 14, 1, -14), AnchorPoint = Vector2.new(0, 1), Size = UDim2.fromOffset(300, 90), TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Bottom,
 	Text = (if Config.EXCAVAR then "Clic o Q: morder hacia el frente; si no hay enemigo, cavar\nR: poner tierra" else "Clic o Q: morder hacia el frente") .. "\nT: evolucionar  ·  H: ayuda\nCamina contra un muro para trepar", Font = Enum.Font.GothamMedium })
 task.delay(45, function() TweenService:Create(ayuda, TweenInfo.new(1), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play() end) -- luego queda la tarjeta de la tecla H
-local avisos = crear("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0.5, 0, 0, 40), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(600, 200) })
-crear("UIListLayout", { HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 2) }, avisos)
+local avisos = marcador.avisos
+if not soloTactil then avisos.Position, avisos.Size = UDim2.new(0.5, 0, 0, 72), UDim2.fromOffset(600, 200) end
 
-local motivo = texto({ Name = "Motivo", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(0, -8, 0, 5), Size = UDim2.fromOffset(170, 20), Text = "", TextSize = 12, Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = Color3.fromRGB(215, 190, 245), TextTransparency = 1 }, adnFondo)
+
+local motivo = texto({ Name = "Motivo", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(0, -8, 1, -20), Size = UDim2.fromOffset(170, 20), Text = "", TextSize = 12, Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = Color3.fromRGB(215, 190, 245), TextTransparency = 1 }, marcador.caja)
 local motivoVez = 0
 R.Aviso.OnClientEvent:Connect(function(t, color)
 	if yo:GetAttribute("Pruebas") and not t:find("^¡Te ") then return end -- en la zona de pruebas no importa la partida
 	for _, s in SUENAN do
 		if t:sub(1, #s[1]) == s[1] then Sonidos.tocar(s[2]) break end
 	end
+	if t == "¡ATACAN A TU REINA!" then return end -- ese tiene su propio letrero, que dura mientras la muerden
 	if t:sub(1, 1) == "+" then -- de dónde salió tu ADN: chiquito, junto a su barra, uno a la vez
 		motivoVez += 1
 		local vez = motivoVez
@@ -553,28 +538,24 @@ if soloTactil then
 		local chica = math.clamp(libre - 8, 0, 190)
 		local mitad = math.clamp(ancho * 0.35, chica, 420) / 2
 		local centro = math.min(ancho / 2, libre - mitad)
-		local alto = if corre > 0 then 28 else 22
-		for n, f in { adnFondo, vidaFondo } do
-			f.Size, f.Position = UDim2.fromOffset(mitad * 2, alto), UDim2.new(0, centro, 1, -12 - (n - 1) * (alto + 4))
-		end
+		marcador.ponerCaja(centro, mitad * 2)
 		-- tus estados: a la izquierda de la vida; si ahí no caben (pantalla parada), arriba de EVOLUCIONAR
-		local lado, caben = if corre > 0 then 56 else 42, vidaFondo.MisEstados
+		local lado, caben = if corre > 0 then 56 else 42, marcador.estados
 		local arriba = centro - mitad < lado * 2 + 11
-		caben.Size, caben.AnchorPoint = UDim2.fromOffset(lado * 2 + 3, lado), Vector2.new(if arriba then 0 else 1, 1)
-		caben.Position = if arriba then UDim2.fromOffset(0, if corre > 0 then -24 else -48) else UDim2.new(0, -8, 1, 0)
-		vidaTexto.TextSize, adnTexto.TextSize = if corre > 0 then 17 else 15, if corre > 0 then 15 else 13
-		formaTexto.Position = UDim2.new(0, centro, 1, -20 - alto * 2)
+		caben.Size, caben.AnchorPoint = UDim2.fromOffset(lado * 2 + 3, lado), Vector2.new(if arriba then 0 else 1, if arriba then 1 else 0)
+		caben.Position = if arriba then UDim2.fromOffset(0, if corre > 0 then -24 else -48) else UDim2.fromOffset(-8, if corre > 0 then 10 else 6)
+		formaTexto.Position = UDim2.new(0, centro, 1, if corre > 0 then -92 else -64)
 		if corre > 0 then -- tablet: arriba de la habilidad, junto al pulgar
 			botonEvo.AnchorPoint, botonEvo.Position, botonEvo.Size = Vector2.new(1, 1), UDim2.new(1, -180, 1, -212), UDim2.fromOffset(230, 40)
 		else -- celular: pegado arriba de la barra de ADN, en el lugar del nombre de la casta. Arriba chocaba con los avisos
-			botonEvo.AnchorPoint, botonEvo.Position, botonEvo.Size = Vector2.new(0.5, 1), UDim2.new(0, centro, 1, -62), UDim2.fromOffset(math.max(mitad * 2, math.min(200, libre - 8)), 40)
+			botonEvo.AnchorPoint, botonEvo.Position, botonEvo.Size = Vector2.new(0.5, 1), UDim2.new(0, centro, 1, -66), UDim2.fromOffset(math.max(mitad * 2, math.min(200, libre - 8)), 40)
 		end
 		-- los avisos caben entre la misión y los botones de la derecha; si no, bajan de renglón
 		local mision = math.clamp(ancho * 0.2, 140, 210) + 10
 		if gui.AbsoluteSize.Y < 300 then -- tan bajita que la habilidad sube hasta los avisos: se recorren entre ella y la misión
-			avisos.Position, avisos.Size = UDim2.new(0, (mision + ancho - 194) / 2, 0, 40), UDim2.fromOffset(math.max(160, ancho - 194 - mision - 16), 200)
+			avisos.Position, avisos.Size = UDim2.new(0, (mision + ancho - 194) / 2, 0, 52), UDim2.fromOffset(math.max(160, ancho - 194 - mision - 16), 200)
 		else
-			avisos.Position, avisos.Size = UDim2.new(0.5, 0, 0, 40), UDim2.fromOffset(math.clamp(ancho - 2 * (mision + 8), 160, 600), 200)
+			avisos.Position, avisos.Size = UDim2.new(0.5, 0, 0, if corre > 0 then 72 else 52), UDim2.fromOffset(math.clamp(ancho - 2 * (mision + 8), 160, 600), 200)
 		end
 	end
 	acomodar()
@@ -1099,16 +1080,17 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	sentirADN(adn, forma, sig, dtCuadro)
 	local corta = especieCorta()
 	formaTexto.Text = if yo.Character and yo.Character:GetAttribute("Escondida") then "ESCONDIDA" else ""
-	local quien = (if corta and not soloTactil then corta .. "  ·  " else "") .. f.nombre
+	marcador.nombre(f.nombre, corta)
+	marcador.trozos(if sig then sig.costo else 1)
 	formaTexto.TextColor3 = miColor()
 	formaTexto.Visible = not (soloTactil and botonEvo.Visible and botonEvo.AnchorPoint.X == 0.5) -- en celular el botón va en su lugar
 	if sig then
-		adnTexto.Text = ("%s  ·  %s / %d ADN"):format(quien, Config.adnTexto(adn), sig.costo)
+		adnTexto.Text = ("%s / %d"):format(Config.adnTexto(adn), sig.costo)
 		botonEvo.Text = "EVOLUCIONAR A " .. sig.nombre:upper() .. (if soloTactil then "" else "  [T]")
 	else
-		adnTexto.Text = ("%s  ·  %d ADN%s"):format(quien, math.floor(adn), if soloTactil then "" else "  ·  Forma máxima")
+		adnTexto.Text = tostring(math.floor(adn))
 	end
-	if adn >= Config.ADN_TOPE then adnTexto.Text = ("%s  ·  %d ADN  ·  LLENO"):format(quien, Config.ADN_TOPE) end
+	if adn >= Config.ADN_TOPE then adnTexto.Text = Config.ADN_TOPE .. " LLENO" end
 	local _, h = miCuerpo()
 	botonEvo.Visible = sig ~= nil and adn >= sig.costo and h ~= nil and not (soloTactil and yo:GetAttribute("Pruebas")) -- LAB: en celular quedaba encimado con la habilidad; ahí la forma se cambia en el panel
 	if botonEvo.Visible then brilloEvo.Transparency = 0.45 + 0.45 * math.sin(os.clock() * 5) end -- moverlo escondido redibujaba toda la interfaz
@@ -1117,17 +1099,17 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	-- al terminar la partida se apagan: si no, quien ganaba con poca vida se quedaba con la pantalla roja en los premios
 	actualizarBordes(if RS:GetAttribute("Fase") == "fin" then nil else h, vida, dtCuadro)
 	vidaBarra.BackgroundColor3 = colorVida(vida)
+	vidaTexto.TextColor3 = colorVida(vida):Lerp(Color3.new(1, 1, 1), 0.45)
 	local cura = yo.Character and yo.Character:GetAttribute("Curando")
 	vidaCura.Transparency = if cura then 0.35 + 0.35 * math.sin(os.clock() * 6) else 1
 	vidaTexto.Text = if h then (if cura then "+  %d / %d" else "%d / %d"):format(math.ceil(h.Health), h.MaxHealth) elseif RS:GetAttribute("Siguiente") then "Empieza en "..RS:GetAttribute("Siguiente") else "Sin vida"
+	local ataque = os.clock() - reinaHerida
 	for c = 1, 2 do
-		local v = RS:GetAttribute("Reina" .. c) or 1
-		reinaBarra[c].Size = UDim2.fromScale(v, 1)
-		local queda = miles(math.ceil(v * Config.VIDA_REINA - 0.01))
-		reinaTexto[c].Text = if soloTactil and gui.AbsoluteSize.Y < 500 then (if yo:GetAttribute("Colonia") == c then "Tu reina " else "Enemiga ") .. queda -- completo quedaba en letra de hormiga
-			else (if yo:GetAttribute("Colonia") == c then "Tu reina " else "Reina enemiga ") .. queda .. " / " .. miles(Config.VIDA_REINA)
-		reinaBorde[c].Transparency = if c == yo:GetAttribute("Colonia") and os.clock() - reinaHerida < 2 then 0.5 + 0.5 * math.sin(os.clock() * 14) else 1
+		local v, mia = RS:GetAttribute("Reina" .. c) or 1, yo:GetAttribute("Colonia") == c
+		marcador.reina(if mia then 1 else 2, v, Config.COLONIAS[c].brillo, miles(math.ceil(v * Config.VIDA_REINA - 0.01)), miles(Config.VIDA_REINA),
+			if mia and ataque < 2 then 0.5 - 0.5 * math.sin(os.clock() * 14) else nil)
 	end
+	marcador.alerta(ataque < 3 and RS:GetAttribute("Fase") == "jugando" and not yo:GetAttribute("Pruebas"))
 	local t = RS:GetAttribute("Tiempo") or 0
 	reloj.Text = if RS:GetAttribute("Fase") == "fin" then "FIN" else ("%d:%02d"):format(t // 60, t % 60)
 	reloj.TextColor3 = if t <= Config.REINA_FINAL.segundos and RS:GetAttribute("Fase") ~= "fin" then Color3.fromRGB(255, 150, 150) else Color3.new(1, 1, 1) -- las reinas ya reciben más daño
