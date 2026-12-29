@@ -280,10 +280,13 @@ local function variante(i)
 	caja("Gaster",1.03,0.18,0.72,0,2.08,2.33,0x64311F)
 	caja("Cola",1.03,0.8,0.48,0,1.51,2.99,OSCURO)
 	caja("Cola",0.59,0.46,0.28,0,1.49,3.31,NOCHE)
-	for j,p in {{-0.48,1.5,2.18,-0.79,2.39,-1.53},{0,1.59,2.05,0.09,2.52,0.19},{0.52,1.39,2.14,1.32,2.27,2.48}} do
+	-- Patas robustas y cortas: muslo gordo, rodilla baja, pantorrilla que se adelgaza y un pie que pisa.
+	-- cadera z | rodilla x y z | tobillo x y z | punta x z
+	for j,p in {{-0.48,1.36,1.98,-0.88,1.97,0.42,-1.42,2.4,-1.9},{0,1.46,1.96,0.06,2.16,0.42,0.12,2.62,0.16},{0.52,1.3,1.98,1.2,1.9,0.42,1.98,2.3,2.52}} do
 		local g="PataD"..j
-		par(g,0.33*peso,1.4,p[1],p[2],p[3],p[4],0.205*peso,MIEL)
-		par(g,p[2],p[3],p[4],p[5],0.053*peso,p[6],0.14*peso,CANELA)
+		par(g,0.33*peso,1.4,p[1],p[2],p[3],p[4],0.36*peso,MIEL)
+		par(g,p[2],p[3],p[4],p[5],p[6],p[7],0.19*peso,CANELA)
+		par(g,p[5],p[6],p[7],p[8],0.09*peso,p[9],0.13*peso,OSCURO)
 	end
 	return lista
 end

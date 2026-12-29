@@ -20,6 +20,11 @@ Lo que dijo la persona dueña al probarlas. Lo de **Trece aprobadas** ya está p
 - Ser chica no da ventaja: la zona de golpe se queda como la de una mediana (lo pidió yona).
 - El aguijón de la Solenopsis y el de la Bala regresan al curvo de antes. La púa recta no le gustó: no volver a ponerla.
 
+## Patas rediseñadas (29 dic 2026, en prueba)
+
+- yona: engrosarlas no bastó, son "muy rectas solamente". Le gustan las de la Tortuga y la Tejedora (tres partes, con pie): no tocarlas. Odontomachus, un retoque.
+- Primeras tres, por aprobar: Cabezona robusta y corta, Bala fuerte con espinitas, Mielera larga y fina. Las demás esperan su visto bueno.
+
 ## Trece aprobadas (programadas el 23 dic 2026, por probar)
 
 "Pedido" es lo que dijo la persona dueña. "Tentativo" lo propuso Claude y se ajusta al probar.
