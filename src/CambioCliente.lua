@@ -34,7 +34,13 @@ local function desmontar()
 		if v then v:Destroy() end
 	end
 	for _, o in pantallas:GetChildren() do
-		if o ~= gui and not DE_ROBLOX[o.Name] then o:Destroy() end
+		if o == gui then continue end
+		if not DE_ROBLOX[o.Name] then
+			o:Destroy()
+		elseif o:GetAttribute("Tapada") then -- la escondió Final
+			o.Enabled = true
+			o:SetAttribute("Tapada", nil)
+		end
 	end
 	local saltar = pantallas:FindFirstChild("JumpButton", true)
 	if saltar then saltar:ClearAllChildren() end -- el disfraz que le puso Botones

@@ -15,6 +15,10 @@ Reglas:
 - Chat solo hace visuales (ramas `codex/*`).
 - yona tiene poco uso: respuestas cortas, pruebas mínimas y todo en una tanda.
 
+## Cambio de mapa en el mismo servidor (29 dic): en su rama, NO está en Studio
+
+Paso 1 de la votación, pedido por yona. Rama `claude/project-thread-8c3d7q`, sin juntar. Con el botón MAPA se borran los scripts y lo que crearon, y arrancan copias nuevas con el otro mapa (`CambioMapa` en el servidor, `CambioCliente` en cada pantalla). Se conservan la gente, su colonia, su especie y lo guardado; el ADN de la partida vuelve a cero, como en cualquier partida nueva. Ya no manda a nadie a otro servidor: `Config.encargado` (servidores reservados) quedó sin uso, quitarlo cuando yona lo apruebe. Probado en una copia del lugar armada desde el repo, una persona en PC: 14 cambios seguidos por los 7 mapas sin errores, 4 a 4.6 s con la pantalla tapada, el peor tirón de 1 s y la memoria no sube; también sin elegir hormiga, muerta, en plena crecida, durante los premios (acabando por tiempo) y la ronda normal que sigue. Falta: celular real, varias personas, guardado en el juego publicado y cambiar justo mientras cae una reina. La votación y el menú no están hechos.
+
 ## Sigue, en este orden
 
 1. **Mordidas (29 dic): en Studio, falta guardar y publicar.** El cliente ya usaba la espera de su especie: `LabCliente` (`ponerNumeros`) cambia `Config.FORMAS`; no hay que duplicarlo. Lo que se perdía eran las mordidas que la red entregaba tantito antes: `Servidor` las tiraba y tocaba esperar otra completa. Ahora guarda una hasta 0.25 s (`Config.MORDIDA_GUARDA`, número nuestro) y sale a tiempo; el tope de velocidad es el mismo. Simulado con `correr.py mordidas`: con 200 ms de atraso disparejo, la de Fuego Soldado pasa de 39 de 50 a 50 de 50. En Play, Obrera de Fuego con el clic apretado: 22 en 12 s, el tope (en Studio no hay atraso de red). Falta sentirlo con red de verdad.

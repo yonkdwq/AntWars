@@ -265,6 +265,7 @@ local function funcion()
 		if g:IsA("ScreenGui") and g.Enabled and g ~= pantalla and g ~= telon then -- el de renacer se apaga solo, pero puede ir un instante después
 			if g.Name == "Renacer" then continue end
 			g.Enabled = false
+			g:SetAttribute("Tapada", true) -- si cambia el mapa durante los premios, CambioCliente destapa las que son de Roblox (palanca, chat)
 			table.insert(tapadas, g)
 		end
 	end
@@ -280,7 +281,7 @@ local function funcion()
 		if escena then escena:Destroy() end
 		if resultado then resultado:Destroy() end
 		for _, c in cubos do c.Visible = false end
-		for _, g in tapadas do if g.Parent then g.Enabled = true end end
+		for _, g in tapadas do if g.Parent then g.Enabled = true g:SetAttribute("Tapada", nil) end end
 		pantalla.Enabled, telon.Enabled, saltar.Visible = false, false, false
 		tira.Position = UDim2.new(0, 0, 1, ALTO + 40)
 		camara.FieldOfView, camara.CameraType = 70, Enum.CameraType.Custom
