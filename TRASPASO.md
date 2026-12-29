@@ -157,3 +157,5 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 - Formica floja en equipo y fuerte en campo abierto; Tortuga muy fuerte de frente.
 - Mielera floja sola y buena en equipo.
 - De los mapas, preguntarle: ¿tamaño correcto?, ¿dan ganas de ir a los lados?, ¿pierde de vista a la gente?
+
+- "?" (o H) abre las láminas del tutorial en plena partida, con X para cerrar (29 dic, pedido por yona). Ya no hay tarjeta de texto. La rama `claude/interfaz-pelea` también toca `Tutorial.lua`: al juntarla, conservar esto.

@@ -58,10 +58,10 @@ local function variante(i)
 	caja(H,0.088,0.11,0.13,0.646*h+0.077,1.83,z-0.19,0x86604B,true)
 	caja("Gaster",0.63*g,0.14,0.53,0,1.73+0.56*g,2.26,0x46201B)
 	caja("Torax",0.46*w,0.17,0.39,0,1.81+0.35*t,-0.54,TEJA)
-	if i>1 then -- el aguijón asoma también en reposo y sale más al picar (ASOMA). Curvo, oscuro y cada vez más delgado: recto y claro parecía una vela
+	if i>1 then -- Púa corta y recta, con la base oculta al extenderse.
 		local e = ({0,1,1.2,1.4})[i]
 		local atras, alto = 2.5, 1.54 -- empieza adentro del abdomen, para que al salir no se despegue
-		for _, p in { { 3.66, 1.53, 0.2, 0x5A2219 }, { 3.66+0.24*e, 1.53-0.05*e, 0.16, 0x4A1C16 }, { 3.66+0.44*e, 1.53-0.15*e, 0.115, 0x361512 }, { 3.66+0.58*e, 1.53-0.27*e, 0.07, 0x261010 } } do
+		for _, p in { {3.66,1.54,0.17,0x5A2219}, {3.66+0.22*e,1.54,0.115,0x4A1C16}, {3.66+0.41*e,1.54,0.06,0x261010} } do
 			table.insert(m,{"Pua","linea",0,alto,atras,0,p[2],p[1],p[3]*e,p[4]})
 			atras, alto = p[1], p[2]
 		end

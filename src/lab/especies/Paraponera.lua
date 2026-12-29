@@ -75,9 +75,9 @@ local function variante(i)
 	caja("Cola",0.95*g,0.81*g,0.54,0,1.75,4.06,TINTO)
 	caja("Cola",0.54*g,0.48*g,0.38,0,1.75,4.41,NEGRO)
 	if i>1 then
-		-- Oscuro, curvo y cada vez más delgado: recto y claro parecía una vela. Empieza adentro para no despegarse al picar.
+		-- Aguja recta en tres tramos. La base queda dentro al extenderse.
 		local atras, alto = 2.94, 1.75
-		for _, p in {{3.9,1.75,0.24,0x5A2A22},{4.74,1.74,0.19,0x54261F},{4.95,1.68,0.135,0x401B18},{5.1,1.58,0.08,0x2A1212}} do
+		for _, p in {{4.69,1.75,0.21,0x54261F},{4.99,1.75,0.14,0x401B18},{5.21,1.75,0.075,0x2A1212}} do
 			table.insert(lista,{"Aguja","linea",0,alto,atras,0,p[2],p[1],p[3]*g,p[4]})
 			atras, alto = p[1], p[2]
 		end
