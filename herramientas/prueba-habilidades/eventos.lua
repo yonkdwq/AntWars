@@ -125,11 +125,13 @@ if QUE == "rio" then
 		poner(j, p) avanzar(0.5)
 		if (j.Character.HumanoidRootPart.Position - p).Magnitude > 0.1 then mal += 1 end
 	end
-	ver(mal == 0 and dicho("La corriente te lleva a tu orilla") == 2, "no te teletransporta y avisa", mal, dicho("La corriente te lleva a tu orilla"))
-	-- lo que hace Cliente.lua: nadando con todo hacia el enemigo nadie cruza; sin tocar nada sales por tu lado
-	local cruza, tarda, noSale, saltos = 0, 0, 0, 0
-	for _, f in Config.FORMAS do for c = 1, 2 do for v = -24, 24, 3 do for lado = -6, 6, 3 do for _, terco in { true, false } do
+	ver(mal == 0 and dicho("La corriente te lleva a la orilla") == 2, "no te teletransporta y avisa", mal, dicho("La corriente te lleva a la orilla"))
+	-- lo que hace Cliente.lua: caigas donde caigas sales por la orilla más cercana, aunque nades con todo hacia la otra
+	local cruza, tarda, noSale, saltos, equivoca = 0, 0, 0, 0, 0
+	for _, f in Config.FORMAS do for v = -24, 24, 3 do for lado = -7, 7, 2 do for _, terco in { true, false } do
 		local lugar, vel, s = en(cauce(v) + lado, v, -4), v3(), 0
+		local c = Config.orillaCerca(lugar)
+		if (lado < 0) ~= (c == 1) and math.abs(v) < 1 then equivoca += 1 end
 		local rival = (en(if c == 1 then 1 else -1, 0, 0)) .Unit
 		local sale
 		while s < 25 do -- quien sale junto a la presa y va en contra tarda en llegar
@@ -141,13 +143,14 @@ if QUE == "rio" then
 		end
 		local u, w = aUV(lugar)
 		local _, _, lejos = RIO.corriente(c, u, w)
-		if s > 0 and lejos > 6 then cruza += 1 end -- s = 0: ahí no había agua
+		if s > 0 and lejos > 8.5 then cruza += 1 end -- s = 0: ahí no había agua. 7.6 es la mitad
 		if not terco then tarda = math.max(tarda, s) if not sale then noSale += 1 end end
-	end end end end end
+	end end end end
+	ver(equivoca == 0, "te toca la orilla más cercana", equivoca)
 	ver(cruza == 0, "nadando no se cruza", cruza)
-	ver(noSale == 0 and tarda < 9, "la corriente te saca por tu orilla", noSale, tarda)
+	ver(noSale == 0 and tarda < 9, "la corriente te saca por esa orilla", noSale, tarda)
 	ver(saltos == 0, "te lleva sin brincos", saltos)
-	print(("   de la orilla rival a la tuya, %.1f s"):format(tarda))
+	print(("   de donde caigas a la orilla, %.1f s"):format(tarda))
 	avanzar(1, function() for _, u in todas do if u.clase == "pulgon" and u.raiz.Parent and RIO.enAgua(aUV(u.raiz.Position)) then u.raiz.CFrame = CFrame.new(u.raiz.Position * PL + v3(0, -5)) end end end)
 	for _, u in todas do if u.clase == "pulgon" and u.casa and RIO.enAgua(aUV(u.casa)) then mal += 1 print("  casa en el agua", u.clase, aUV(u.casa)) end end
 	ver(mal == 0, "los bichos se mudan a la orilla", mal)

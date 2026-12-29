@@ -36,14 +36,13 @@ local function pisoLibre(u, v, alto)
 	return t.Position
 end
 
----------------------------------------------------------------- río: el agua sube y se queda. No hace daño: nadas y la corriente te lleva a tu orilla (Config.nadar)
+---------------------------------------------------------------- río: el agua sube y se queda. No hace daño: nadas y la corriente te lleva a la orilla más cercana (Config.nadar)
 local RIO = Config.RIO_CRECE
 local function crecido() return QUE == "rio" and va > 0 end
--- a un bicho lo lleva hacia su casa
+-- a un bicho lo lleva hacia su casa; a las hormigas, a la que tenían más cerca al caer
 local function suOrilla(u)
-	if u.tipo ~= "bicho" then return u.colonia end
-	local a, b = aUV(u.casa)
-	return if select(3, RIO.corriente(1, a, b)) < select(3, RIO.corriente(2, a, b)) then 1 else 2
+	if u.tipo == "bicho" then return Config.orillaCerca(u.casa) end
+	return u.nada and u.orilla or Config.orillaCerca(u.raiz.Position)
 end
 -- el bicho que vive en el cauce se muda a la orilla más cercana, o se la pasaría regresando al agua
 local function mudar(u)
@@ -69,19 +68,20 @@ local function alAgua()
 			continue
 		end
 		local entra = not u.nada
+		if entra then u.orilla = suOrilla(u) end
 		u.nada = ahora
 		if u.tipo == "bot" then u.progreso = ahora end -- que no se crea atorada
 		if not entra then continue end
 		P.Lab.soltarTodo(u)
 		if u.jugador then
-			if ahora - (u.avisoRio or -9) > 8 then P.Aviso:FireClient(u.jugador, "La corriente te lleva a tu orilla", AVISOS.rio[3]) end
+			if ahora - (u.avisoRio or -9) > 8 then P.Aviso:FireClient(u.jugador, "La corriente te lleva a la orilla más cercana", AVISOS.rio[3]) end
 			u.avisoRio = ahora
 		else
 			u.raiz:SetAttribute("Nada", true)
 			if u.tipo == "bicho" then mudar(u) end
 			if u.tipo == "bot" then
 				if u.blanco then u.ignora, u.ignoraHasta = u.blanco, ahora + 8 end
-				u.punto, u.mejorD = 4, nil
+				u.punto, u.mejorD = if u.orilla == u.colonia then 4 else #u.ruta - 3, nil -- sigue su camino desde el lado en que va a salir
 			end
 		end
 	end

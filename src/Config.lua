@@ -75,7 +75,7 @@ end
 Config.EVENTOS = {
 	inicio = 240, cada = 150, aviso = 20, -- segundos de partida en que empieza, cada cuánto se repite y con cuánta anticipación se avisa
 	rio = { veces = 1, sube = 12, hondo = 2.5, ola = 5, -- segundos que tarda en crecer, studs de agua en que ya nadas y segundos que tarda la ola en recorrer el cauce
-		nado = 0.5, jala = 5, gana = 9 }, -- parte de tu paso al nadar, studs/s de la corriente pegada a tu orilla, y cuánto más rápido que tú va lejos de ella
+		nado = 0.5, jala = 5, gana = 9 }, -- parte de tu paso al nadar, studs/s de la corriente pegada a la orilla, y cuánto más rápido que tú va lejos de ella
 	-- forrajean por oleadas: segundos que dura cada una, una cada tantos segundos y cuántas obreras a la vez. Van por comida al hoyo y la cargan al termitero.
 	-- Las obreras solo se defienden. "carril" = qué tan separadas van las que van de las que vienen, en bloques
 	termitas = { veces = 3, dura = 45, cadaUna = 0.6, obreras = 21, carril = 0.6,
@@ -86,7 +86,12 @@ Config.EVENTOS = {
 	arena = { veces = 3, entra = 8, densa = 17, sale = 5, ve = 22, bots = 0.25, freno = 0.4, sinMarcas = 0.15 }, -- segundos, studs que alcanzas a ver más allá de tu hormiga, parte de su vista que les queda a los bots, velocidad que pierde quien anda afuera, y desde qué tan densa se apagan los colores de equipo
 	migajas = { veces = 3, porLado = 3, valor = 1, cae = 3, sombra = 8, bots = 10, dura = 90 }, -- segundos: lo que tarda en caer, cuánto antes se ve su sombra, cuándo empiezan a buscarlas los bots y cuándo se quitan
 }
--- nadar en el río crecido: flotas, avanzas despacio y la corriente te lleva a la orilla de la colonia "c". Pegada a ella jala poquito;
+-- la orilla del río más cercana a "p": la del lado de la colonia 1 o 2. Se escoge al caer y ya no cambia hasta salir: así nadie cruza nadando
+function Config.orillaCerca(p)
+	local u, v = (p.X + p.Z) / math.sqrt(2) / Config.BLOQUE, (p.X - p.Z) / math.sqrt(2) / Config.BLOQUE
+	return if select(3, Config.RIO_CRECE.corriente(1, u, v)) < select(3, Config.RIO_CRECE.corriente(2, u, v)) then 1 else 2
+end
+-- nadar en el río crecido: flotas, avanzas despacio y la corriente te lleva a la orilla del lado de la colonia "c". Pegada a ella jala poquito;
 -- a unos pasos ya le gana a cualquiera, así que por el agua no se cruza. Lo usan el servidor (bots) y el cliente (tu hormiga).
 -- quiere = hacia dónde camina (0 a 1), t = segundos desde que creció, ya = venía nadando. Regresa la velocidad, o nil si no está en el agua
 function Config.nadar(raiz, c, escala, paso, quiere, t, ya, filtro)
