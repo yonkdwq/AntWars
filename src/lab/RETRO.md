@@ -16,7 +16,7 @@ Lo que dijo la persona dueña al probarlas. Lo de **Trece aprobadas** ya está p
 ## Patas, tamaños y aguijones (28 dic 2026)
 
 - yona: las patas se veían "muy, muy delgaditas" y los tamaños disparejos. Patas 1.4 veces más gruesas, sin más piezas.
-- Tres tamaños que escogió yona, contra las de su misma casta. Chicas: Solenopsis y Lasius. Grandes: Camponotus, Paraponera, Atta, Cephalotes, Carebara y la Pheidole de Soldado en adelante. Medianas: las demás y la Pheidole obrera.
+- Tres tamaños que escogió yona, contra las de su misma casta. Chicas: Solenopsis, Lasius y, desde el 29 dic, la Mielera (de mediana se veía enorme). Grandes: Camponotus, Paraponera, Atta, Cephalotes, Carebara y la Pheidole de Soldado en adelante. Medianas: las demás y la Pheidole obrera.
 - Ser chica no da ventaja: la zona de golpe se queda como la de una mediana (lo pidió yona).
 - El aguijón de la Solenopsis y el de la Bala regresan al curvo de antes. La púa recta no le gustó: no volver a ponerla.
 
