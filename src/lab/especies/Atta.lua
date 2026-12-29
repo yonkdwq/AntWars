@@ -77,22 +77,16 @@ local base = {
 		{ "Cola", "caja", 1.08, 0.92, 0.5, 0, 1.78, 2.92, OXIDO },
 		{ "Cola", "caja", 0.6, 0.52, 0.34, 0, 1.74, 3.26, OSCURO },
 		-- patas larguísimas
-		-- patas de grande: muslo gordo, pantorrilla fuerte, pie ancho y espinas en la rodilla y el tobillo
+		-- patas de grande: muslo gordo, pantorrilla fuerte y pie ancho. Sin espinas: a yona no le gustaron
 		{ "PataD1", "linea", 0.36, 1.7, -0.5, 1.5, 2.85, -1.25, 0.4, CLARO, esp = true },
 		{ "PataD1", "linea", 1.5, 2.85, -1.25, 2.1, 0.72, -1.84, 0.24, OSCURO, esp = true },
 		{ "PataD1", "linea", 2.1, 0.72, -1.84, 2.55, 0.1, -2.32, 0.17, ESPINA, esp = true },
-		{ "PataD1", "linea", 1.5, 2.85, -1.25, 1.9, 3.45, -1.45, 0.13, ESPINA, esp = true },
-		{ "PataD1", "linea", 1.96, 1.17, -1.72, 2.48, 1.34, -1.9, 0.1, ESPINA, esp = true },
 		{ "PataD2", "linea", 0.36, 1.7, 0.05, 1.68, 2.9, 0.1, 0.4, CLARO, esp = true },
 		{ "PataD2", "linea", 1.68, 2.9, 0.1, 2.42, 0.72, 0.16, 0.24, OSCURO, esp = true },
 		{ "PataD2", "linea", 2.42, 0.72, 0.16, 2.94, 0.1, 0.22, 0.17, ESPINA, esp = true },
-		{ "PataD2", "linea", 1.68, 2.9, 0.1, 2.08, 3.5, 0.3, 0.13, ESPINA, esp = true },
-		{ "PataD2", "linea", 2.28, 1.17, 0.04, 2.8, 1.34, 0.22, 0.1, ESPINA, esp = true },
 		{ "PataD3", "linea", 0.36, 1.7, 0.6, 1.56, 2.95, 1.5, 0.4, CLARO, esp = true },
 		{ "PataD3", "linea", 1.56, 2.95, 1.5, 2.16, 0.72, 2.4, 0.24, OSCURO, esp = true },
 		{ "PataD3", "linea", 2.16, 0.72, 2.4, 2.6, 0.1, 2.92, 0.17, ESPINA, esp = true },
-		{ "PataD3", "linea", 1.56, 2.95, 1.5, 1.96, 3.55, 1.7, 0.13, ESPINA, esp = true },
-		{ "PataD3", "linea", 2.02, 1.17, 2.28, 2.54, 1.34, 2.46, 0.1, ESPINA, esp = true },
 		}
 -- Un tallo entre cada par de espinas. Se abre suavemente al llegar a la pinza.
 local abierta = 1.94
