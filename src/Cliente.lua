@@ -550,12 +550,11 @@ if soloTactil then
 		else -- celular: pegado arriba de la barra de ADN, en el lugar del nombre de la casta. Arriba chocaba con los avisos
 			botonEvo.AnchorPoint, botonEvo.Position, botonEvo.Size = Vector2.new(0.5, 1), UDim2.new(0, centro, 1, -66), UDim2.fromOffset(math.max(mitad * 2, math.min(200, libre - 8)), 40)
 		end
-		-- los avisos caben entre la misión y los botones de la derecha; si no, bajan de renglón
-		local mision = math.clamp(ancho * 0.2, 140, 210) + 10
-		if gui.AbsoluteSize.Y < 300 then -- tan bajita que la habilidad sube hasta los avisos: se recorren entre ella y la misión
-			avisos.Position, avisos.Size = UDim2.new(0, (mision + ancho - 194) / 2, 0, -4), UDim2.fromOffset(math.max(160, ancho - 194 - mision - 16), 200)
+		-- los avisos que no caben a lo ancho bajan de renglón
+		if gui.AbsoluteSize.Y < 300 then -- tan bajita que la habilidad sube hasta los avisos: se recorren a su izquierda
+			avisos.Position, avisos.Size = UDim2.new(0, (ancho - 194) / 2, 0, -4), UDim2.fromOffset(math.max(160, ancho - 210), 200)
 		else
-			avisos.Position, avisos.Size = UDim2.new(0.5, 0, 0, if corre > 0 then 72 else -4), UDim2.fromOffset(math.clamp(ancho - 2 * (mision + 8), 160, 600), 200)
+			avisos.Position, avisos.Size = UDim2.new(0.5, 0, 0, if corre > 0 then 72 else -4), UDim2.fromOffset(math.clamp(ancho - 40, 160, 600), 200)
 		end
 	end
 	acomodar()

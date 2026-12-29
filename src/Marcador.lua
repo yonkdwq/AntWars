@@ -110,8 +110,8 @@ function Marcador.crear(gui, tactil)
 		-- en celular van hasta arriba, en el renglón de los botones de Roblox, que no miden lo mismo en cada equipo: libre dice qué deja
 		local libre = GuiService.TopbarInset
 		local y, alto, medio = if c then 6 - libre.Height else 8, if c then 32 else 44, if c then 54 else 84
-		-- en compu dejan libre la misión
-		local lados = if c then 2 * math.max(libre.Min.X, ancho - libre.Max.X) + 12 elseif ancho < 900 then 40 else 460
+		-- en compu y tablet dejan libres MAPA y el "?"
+		local lados = if c then 2 * math.max(libre.Min.X, ancho - libre.Max.X) + 12 else 272
 		local cada = math.floor(math.clamp((ancho - lados - medio - 12) / 2, 80, if c then 180 else 300))
 		cajaReloj.Position, cajaReloj.Size, r.reloj.TextSize = UDim2.new(0.5, 0, 0, y), UDim2.fromOffset(medio, alto), if c then 16 else 24
 		for n, d in reinas do

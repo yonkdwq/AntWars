@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local UIS = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 local Config = require(RS:WaitForChild("Config"))
 local yo = Players.LocalPlayer
 local Cambiar = RS:WaitForChild("Remotos"):WaitForChild("CambiarMapa")
@@ -30,18 +31,22 @@ end
 RS:GetAttributeChangedSignal("CambiandoMapa"):Connect(cambiando)
 cambiando()
 
--- junto al "?" de ayuda. Mientras se elige colonia va en la esquina, para no tapar esa pantalla
+-- a la izquierda del "?" de ayuda (Tutorial), del mismo alto. Mientras se elige colonia va en la esquina, para no tapar esa pantalla
 local function acomodar()
 	local jugando = yo:GetAttribute("Colonia") ~= nil
-	local celular = UIS.PreferredInput == Enum.PreferredInput.Touch and gui.AbsoluteSize.Y < 500 -- ahí el "?" va en la esquina y MAPA debajo
-	boton.Position = if jugando and celular then UDim2.new(1, -10, 0, 50) elseif jugando then UDim2.new(1, -62, 0, 42) elseif gui.AbsoluteSize.Y < 500 then UDim2.new(1, -152, 0, 8) else UDim2.new(1, -218, 0, 30)
-	boton.Size = if jugando then UDim2.fromOffset(56, 40) else UDim2.fromOffset(56, 32)
+	local celular = UIS.PreferredInput == Enum.PreferredInput.Touch and gui.AbsoluteSize.Y < 500
+	local libre = GuiService.TopbarInset
+	boton.Position = if jugando and celular then UDim2.new(1, libre.Max.X - gui.AbsoluteSize.X - 56, 0, 2 - libre.Height) elseif jugando then UDim2.new(1, -64, 0, 8) elseif gui.AbsoluteSize.Y < 500 then UDim2.new(1, -152, 0, 8) else UDim2.new(1, -218, 0, 30)
+	boton.Size = if jugando then UDim2.fromOffset(if celular then 56 else 64, if celular then 40 else 44) else UDim2.fromOffset(56, 32)
 end
 local function poner()
 	if boton or not yo:GetAttribute("EligeMapa") then return end
-	boton = redondo(crear("TextButton", { Name = "Mapa", Text = "MAPA", AnchorPoint = Vector2.new(1, 0), BackgroundColor3 = FONDO, BackgroundTransparency = 0.25, BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = 14, TextColor3 = BLANCO }, gui), 10)
+	boton = redondo(crear("TextButton", { Name = "Mapa", Text = "MAPA", AnchorPoint = Vector2.new(1, 0), BackgroundColor3 = Color3.fromRGB(34, 27, 22), BackgroundTransparency = 0.15, BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = 14, TextColor3 = Color3.fromRGB(245, 236, 218) }, gui), 8)
+	crear("UIStroke", { Color = Color3.fromRGB(255, 205, 110), Thickness = 1.5, Transparency = 0.45, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, boton)
 	acomodar()
 	yo:GetAttributeChangedSignal("Colonia"):Connect(acomodar)
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(acomodar)
+	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(acomodar)
 	-- se quita donde tapaba: al renacer y en la zona de pruebas
 	task.spawn(function()
 		while boton.Parent do
