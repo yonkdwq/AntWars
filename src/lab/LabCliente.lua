@@ -979,9 +979,9 @@ UIS.InputEnded:Connect(function(i)
 	end
 end)
 for n = 1, 2 do
-	local tam = if tactil then (if n == 1 then 80 else 74) elseif n == 1 then 92 else 78 -- en celular van arriba de MORDER y de saltar, sin tapar la vida
+	local tam = if tactil then (if n == 1 then 80 else 74) elseif n == 1 then 92 else 78 -- en celular: la primera a la izquierda de MORDER, la segunda arriba de ella
 	local b = redondo(crear("TextButton", { Name = "Habilidad" .. n, Text = "", AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(tam, tam), BackgroundColor3 = CAFE, BorderSizePixel = 0, AutoButtonColor = false,
-		Position = if tactil then (if n == 1 then UDim2.new(1, -108, 1, -120) else UDim2.new(1, -20, 1, -102)) else (if n == 1 then UDim2.new(1, -20, 1, -20) else UDim2.new(1, -124, 1, -24)) }, gui), 99)
+		Position = if tactil then (if n == 1 then UDim2.new(1, -118, 1, -10) else UDim2.new(1, -121, 1, -102)) else (if n == 1 then UDim2.new(1, -20, 1, -20) else UDim2.new(1, -124, 1, -24)) }, gui), 99)
 	local t = letra({ Size = UDim2.new(1, -8, 1, 0), Position = UDim2.fromOffset(4, 0), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 12 }, b)
 	local borde = crear("UIStroke", { Color = BLANCO, Thickness = 2, Transparency = 0.4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
 	local ropa = if tactil then require(RS:WaitForChild("Botones")).vestir(b, borde) else nil
@@ -1055,12 +1055,6 @@ local function ajustar()
 	local era = chico
 	chico = tactil or gui.AbsoluteSize.Y < 500 -- en tablet también: abierto tapa donde va el pulgar que camina
 	if chico ~= era then abierta = not chico end
-	if tactil then
-		-- en tablet el botón de saltar de Roblox es más grande y queda donde irían estos: se recorren a su izquierda
-		local tablet = math.min(gui.AbsoluteSize.X, gui.AbsoluteSize.Y) > 500
-		botones[1].b.Position = if tablet then UDim2.new(1, -186, 1, -120) else UDim2.new(1, -108, 1, -120)
-		botones[2].b.Position = if tablet then UDim2.new(1, -280, 1, -120) else UDim2.new(1, -20, 1, -102)
-	end
 	acomodar()
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajustar)
@@ -1221,10 +1215,12 @@ task.spawn(function()
 					x.b.Size = if h.soloPartida then UDim2.fromOffset(64, 64) else UDim2.fromOffset(78, 78)
 					if h.soloPartida and falta <= 0 then x.t.TextSize = 10 end
 				end
-				x.b.BackgroundColor3 = colorRol(e.rol)
-				x.b.BackgroundTransparency = if lista then 0.1 else 0.6
-				x.borde.Transparency = if lista then 0.1 else 0.8
-				if x.ropa then -- en celular: dibujo y una palabra
+				if not x.ropa then
+					x.b.BackgroundColor3 = colorRol(e.rol)
+					x.b.BackgroundTransparency = if lista then 0.1 else 0.6
+					x.borde.Transparency = if lista then 0.1 else 0.8
+				else -- en celular: solo el dibujo
+					x.ropa.lista(lista)
 					x.t.Text = ""
 					x.ropa.pon(h.nombre, if forma >= desde and falta > 0 and falta <= 900 then math.ceil(falta) else nil,
 						if otra then h.repite.texto elseif forma < desde then "Desde " .. BASE[desde].nombre elseif falta > 900 then "MUERDE" else nil)

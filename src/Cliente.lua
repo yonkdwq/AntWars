@@ -517,26 +517,25 @@ if soloTactil then
 		if alSubir then b.InputEnded:Connect(alSubir) end
 		return b
 	end
-	local morderBoton = boton("", UDim2.new(1, -106, 1, -14), 92, function() mordiendo = true end, function() mordiendo = false end)
-	local morderCara = require(RS:WaitForChild("Botones")).vestir(morderBoton)
+	local morderBoton = boton("", UDim2.new(1, -14, 1, -14), 92, function() mordiendo = true end, function() mordiendo = false end)
+	local Botones = require(RS:WaitForChild("Botones"))
+	local morderCara = Botones.vestir(morderBoton)
 	morderCara.pon("Morder")
+	Botones.saltar(yo)
 	task.spawn(function() -- LAB: apagado mientras trae el pulgón en la boca, como una habilidad que no está lista
 		while task.wait(0.1) do
-			local llena = yo.Character ~= nil and yo.Character:GetAttribute("BocaLlena") == true
-			morderBoton.BackgroundTransparency = if llena then 0.7 else 0.1
-			morderCara.borde.Transparency = if llena then 0.8 else 0
+			morderCara.lista(not (yo.Character ~= nil and yo.Character:GetAttribute("BocaLlena") == true))
 		end
 	end)
 	local ponerBoton = if Config.EXCAVAR then boton("PONER", UDim2.new(1, -196, 1, -30), 66, poner) else nil
-	-- en tablet el botón de saltar de Roblox es más grande: MORDER y EVOLUCIONAR se recorren a su izquierda
+	-- corre: en tablet todo lo del centro va más holgado
 	local function acomodar()
 		local corre = if math.min(gui.AbsoluteSize.X, gui.AbsoluteSize.Y) > 500 then 80 else 0
-		morderBoton.Position = UDim2.new(1, -106 - corre, 1, -14)
 		aguijon.boton.Position = UDim2.new(1, -214 - corre, 1, -30)
 		if ponerBoton then ponerBoton.Position = UDim2.new(1, -214 - corre, 1, -30) end
 		-- con la pantalla parada no caben al centro: las barras se recorren a la izquierda de MORDER
 		local ancho = gui.AbsoluteSize.X
-		local libre = ancho - 106 - corre - 92 - 10 -- hasta dónde pueden llegar
+		local libre = ancho - 118 - corre - 80 - 10 -- hasta dónde pueden llegar
 		local chica = math.clamp(libre - 8, 0, 190)
 		local mitad = math.clamp(ancho * 0.35, chica, 420) / 2
 		local centro = math.min(ancho / 2, libre - mitad)
