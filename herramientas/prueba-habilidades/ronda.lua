@@ -317,6 +317,10 @@ end
 -- votación del mapa que sigue
 do
 	local r = Random.new()
+	local primeros, cuantos = {}, 0
+	for _ = 1, 300 do primeros[Config.mapasAVotar(nil, r)[1]] = true end
+	for _ in primeros do cuantos += 1 end
+	ver(cuantos == 6 and not primeros.clasico, "un servidor nuevo puede arrancar en cualquiera de los seis, nunca en el de siempre", cuantos)
 	for _ = 1, 200 do
 		local m = Config.mapasAVotar("Desierto", r)
 		if #m ~= 3 or m[1] == m[2] or m[2] == m[3] or m[1] == m[3] or table.find(m, "Desierto") or table.find(m, "clasico") then ver(false, "tres mapas distintos, sin el que se jugó ni el de siempre", table.concat(m, " ")) break end

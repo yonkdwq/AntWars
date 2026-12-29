@@ -303,7 +303,7 @@ function Config.masVotado(votos, r)
 	for n, v in votos do if v == tope then table.insert(mejores, n) end end
 	return mejores[r:NextInteger(1, #mejores)]
 end
--- El mapa se decide al cargar este archivo. Quien creó el juego lo cambia con el botón MAPA: CambioMapa.lua pone cuál en el
+-- El mapa se decide al cargar este archivo: un servidor nuevo arranca con uno al azar de los que salen a votación. Quien creó el juego lo cambia con el botón MAPA: CambioMapa.lua pone cuál en el
 -- atributo Mapa y carga una copia nueva de este archivo y de los demás, en el mismo servidor.
 -- En Studio también se escoge palomeando una casilla de ReplicatedStorage.ElegirMapa
 do
@@ -344,10 +344,12 @@ do
 		if #elegidos > 1 then warn("ElegirMapa: hay varias casillas palomeadas; se usa " .. elegidos[1]) end
 		return elegidos[1]
 	end
+	local function alAzar() return Config.mapasAVotar(nil, Random.new())[1] end
 	if editando then
 		Config.MAPA = casilla() or Config.MAPA
 	elseif Correr:IsServer() then
-		Config.MAPA = (RS:GetAttribute("CambiandoMapa") and valido(RS:GetAttribute("Mapa"))) or encargado() or casilla() or Config.MAPA
+		-- si ya está escrito se respeta: lo puso CambioMapa, o este archivo se cargó otra vez (la consola de Studio) y no debe sortear de nuevo
+		Config.MAPA = valido(RS:GetAttribute("Mapa")) or encargado() or casilla() or alAzar()
 		RS:SetAttribute("Mapa", Config.MAPA)
 	else -- el cliente siempre usa el que diga el servidor
 		while not RS:GetAttribute("Mapa") do RS:GetAttributeChangedSignal("Mapa"):Wait() end

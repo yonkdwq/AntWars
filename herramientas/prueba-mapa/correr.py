@@ -17,6 +17,8 @@ if mapa:
     archivos.append((mapa, pathlib.Path(sys.argv[4]) if len(sys.argv) > 4 else src / "mapas" / f"{mapa}.lua"))
 for nombre, ruta in archivos:
     codigo = ruta.read_text("utf8").removeprefix("--!native")
+    if nombre == "Config":  # sin mapa se revisa el clásico, no uno al azar
+        codigo = codigo.replace("or casilla() or alAzar()", "or casilla() or Config.MAPA")
     if nombre == "Config" and mapa:
         assert 'Config.MAPA = "clasico"' in codigo
         codigo = codigo.replace('Config.MAPA = "clasico"', f'Config.MAPA = "{mapa}"')

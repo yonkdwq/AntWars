@@ -251,6 +251,7 @@ MODULOS, CARGADOS = {}, {}
 local function lugar(nombre) return sm({ modulo = nombre }, { __index = function(_, k)
 	if k == "WaitForChild" then return function(_, n) return lugar(n) end end
 	if k == "SetAttribute" then return function() end end
+	if k == "GetAttribute" then return function() return nil end end
 	if k == "FindFirstChild" then return function() return nil end end
 	return lugar(k)
 end }) end

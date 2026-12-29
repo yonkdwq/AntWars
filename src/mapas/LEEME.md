@@ -6,7 +6,7 @@ dentro de una carpeta `Mapas` en ReplicatedStorage.
 
 ## Escoger mapa en Studio, sin tocar código
 En Explorer: ReplicatedStorage > `ElegirMapa`. En Properties, abajo, en Attributes, palomea `RioSeco`,
-`Desierto`, `Picnic`, `Tocon`, `Pantano` o `Sabana` y dale Play. Sin palomitas se juega el de siempre. Solo funciona en Studio: el juego publicado ignora las casillas.
+`Desierto`, `Picnic`, `Tocon`, `Pantano` o `Sabana` y dale Play. Sin palomitas sale uno al azar de esos seis, igual que en un servidor nuevo del juego publicado. Solo funciona en Studio: el juego publicado ignora las casillas.
 En el juego publicado, quien lo creó tiene un botón MAPA: cambia el mapa en el mismo servidor y empieza otra partida para todos. Un mapa nuevo
 se agrega también a `Config.MAPAS`.
 `ElegirMapa` es un Configuration con un atributo boolean por mapa, con el mismo nombre que su ModuleScript.

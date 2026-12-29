@@ -7,13 +7,13 @@ AQUI=os.path.dirname(os.path.abspath(__file__))
 R=os.path.join(os.environ.get('SRC') or os.path.join(AQUI,'..','..','src'),'')
 out=[open(os.path.join(AQUI,'stubs.lua'),encoding='utf8').read()]
 def mod(path,parent,name):
-    src=open(path,encoding='utf8').read()
+    src=open(path,encoding='utf8').read().replace('or casilla() or alAzar()','or casilla() or Config.MAPA') # las pruebas no arrancan en un mapa al azar
     out.append(f'do local m = nuevo("ModuleScript", "{name}") m.Parent = {parent} fuentes[m] = function(script)\n{src}\nend end')
 out.append('local RSx, SSx = game:GetService("ReplicatedStorage"), game:GetService("ServerScriptService") local ESP = nuevo("Folder", "Especies") ESP.Parent = RSx')
 if sys.argv[1] in ('eventos','bots'):
     out.append(f'local MAPA = "{sys.argv[2]}" local MAPASx = nuevo("Folder", "Mapas") MAPASx.Parent = RSx')
     mod(R+'mapas/'+sys.argv[2]+'.lua','MAPASx',sys.argv[2])
-    out.append('do local m = nuevo("ModuleScript", "Config") m.Parent = RSx fuentes[m] = function(script)\n'+open(R+'Config.lua',encoding='utf8').read().replace('Config.MAPA = "clasico"',f'Config.MAPA = "{sys.argv[2]}"')+'\nend end')
+    out.append('do local m = nuevo("ModuleScript", "Config") m.Parent = RSx fuentes[m] = function(script)\n'+open(R+'Config.lua',encoding='utf8').read().replace('Config.MAPA = "clasico"',f'Config.MAPA = "{sys.argv[2]}"').replace('or casilla() or alAzar()','or casilla() or Config.MAPA')+'\nend end')
 else: mod(R+'Config.lua','RSx','Config')
 out.append('do local m = nuevo("ModuleScript", "Sonidos") m.Parent = RSx fuentes[m] = function() return { tocar = function() end } end end')
 mod(R+"Dibujitos.lua","RSx","Dibujitos")
