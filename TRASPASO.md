@@ -2,19 +2,28 @@
 
 Mantén este archivo corto: borra lo que ya no aplique. Los números de cada hormiga viven arriba de `src/lab/especies/*.lua` y en `src/lab/RETRO.md`.
 
-## Dónde vamos
+## Dónde vamos (28 dic, noche): empieza por aquí
 
-La sexta tanda está publicada: es el commit `7a3ac8f` de `claude/superficie`.
+**Entrega: sábado 2 de enero. Prueba con gente: viernes 1.** yona cambia de cuenta de Claude; todo lo que sabíamos está en este archivo, en `CLAUDE.md` y en `src/lab/RETRO.md`.
 
-Después de esa hay una tanda nueva que ya está en Studio (commit `0db6b8a`, más el `Cielo.lua` del PR 39, el arreglo de la partida siguiente y las hojas de la Atta; comparados todos los scripts, Studio es igual al commit `5223856`), **sin guardar, sin publicar y sin probar en Play**: los seis modelos del PR 38, Legionaria y Tejedora con más alcance, el Sacrificio sin estatua y cavar más rápido el túnel, y la luz del PR 39. Sigue que yona la guarde, la pruebe y la publique.
+Todo lo aprobado está en `claude/superficie` y en Studio: patas nuevas, tres tamaños, tiros que siguen la rampa, pulgón de la Lasius que se queda al evolucionar, aguijones rectos de Chat (PR 59), "?" que abre las láminas, Sabana sin pasto alto y termitas más bravas, muertes de bichos, río y medidor de FPS. **Falta que yona guarde (Ctrl+S) y publique.**
 
-La sexta trae: aguijones y boquilla sin la "vela", embestida de la Cabezona, escudo grande de la Tortuga con una sola barra, aviso de la Atta, brillo de la Bala, Legionaria, Mielera y Lasius nuevas, y rebalance de las 15.
+Reglas:
+- Publica y guarda yona. Tú avisa cuando esté listo. Studio va por MCP; no tomes control de su pantalla, y si está en Play, espera.
+- Compara los scripts de Studio con el commit antes de pisarlos. No uses dos cuentas en Studio a la vez.
+- No agregues nada que no haya pedido. No borres hormigas, ramas ni experiencias. Un solo juego: Ant Wars. El repo es público: nada de datos personales.
+- Chat solo hace visuales (ramas `codex/*`).
+- yona tiene poco uso: respuestas cortas, pruebas mínimas y todo en una tanda.
 
-yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se prueba nada en Roblox Studio hasta que lo diga.
+## Sigue, en este orden
 
-## Sigue
-
-1. Los letreros de rivales se enciman si están muy amontonadas.
+1. **Mordidas:** el cliente espera lo que dice la casta y el servidor lo que dice la especie (`stats.espera`, por ejemplo 0.9 en la Lasius). Que el cliente use la misma espera por especie.
+2. **Entrar más rápido:** la de Fuego (Solenopsis) preseleccionada, y reaparecer con un clic.
+3. **`Config.PRUEBAS.paraTodos = false`** antes de la entrega: hoy cualquiera entra a la zona de pruebas.
+4. **Interfaz nueva** (vida, ADN, reinas, avisos): rama `claude/interfaz-pelea`, SIN aprobar. Enséñale capturas antes de juntarla. Choca con `Tutorial.lua`: conserva el "?" que abre las láminas.
+5. **Pregunta para yona:** ¿bajar el daño de las termitas a la Obrera?
+6. Esperan idea suya, no hacerlas solas: habilidades de Tortuga y Mielera.
+7. Los letreros de rivales se enciman si están muy amontonadas.
 
 ## Sin probar
 
@@ -150,12 +159,10 @@ yona sigue trabajando desde el chat del proyecto, en una sola sesión. No se pru
 
 ## Patas, tamaños y aguijones (28 dic, noche)
 
-- Patas 1.4 veces más gruesas y tres grupos de tamaño (`Config.TALLAS`). Solo es lo que se ve; la zona de golpe es la de una mediana. Aguijón curvo de vuelta en Solenopsis y Bala. Detalle en `src/lab/RETRO.md`.
+- Patas 1.4 veces más gruesas y tres grupos de tamaño (`Config.TALLAS`). Solo es lo que se ve; la zona de golpe es la de una mediana. Los aguijones son los rectos de Chat (PR 59), que yona pidió integrar el 28 dic. Atta y Bala sin espinas en las patas: no le gustaron. "?" o H abre las láminas en plena partida, con X; ya no hay tarjeta de texto, y quien entra por primera vez las ve solo al inicio. Detalle en `src/lab/RETRO.md`.
 
 ## A vigilar cuando juegue
 
 - Formica floja en equipo y fuerte en campo abierto; Tortuga muy fuerte de frente.
 - Mielera floja sola y buena en equipo.
 - De los mapas, preguntarle: ¿tamaño correcto?, ¿dan ganas de ir a los lados?, ¿pierde de vista a la gente?
-
-- "?" (o H) abre las láminas del tutorial en plena partida, con X para cerrar (29 dic, pedido por yona). Ya no hay tarjeta de texto. La rama `claude/interfaz-pelea` también toca `Tutorial.lua`: al juntarla, conservar esto.
