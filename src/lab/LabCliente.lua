@@ -1393,7 +1393,7 @@ task.spawn(function()
 			c, m = tonumber(c) or 0, tonumber(m) or 1
 			recursoBarra.Size = UDim2.fromScale(math.clamp(c / m, 0, 1), 1)
 			recursoBarra.BackgroundColor3 = Color3.fromHex(col)
-			recursoTexto.Text = ("%s  %g / %g"):format(n, if partes then math.floor(c + 0.001) else math.floor(c * 10 + 0.5) / 10, m)
+			recursoTexto.Text = if partes then n else ("%s  %g / %g"):format(n, math.floor(c * 10 + 0.5) / 10, m)
 		end
 	end
 end)

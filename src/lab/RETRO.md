@@ -467,3 +467,5 @@ Corregido: sus espinas quitaban el extra por la espalda dividiendo entre 1.5; co
 | Mielera, gotas | se guardan enteras | barra partida que se llena sola, 9 s por parte |
 
 Simulado con bots, la Atta: sola 37 → 20 %, en equipo 45 → 41 %. yona la sintió muy fuerte jugando; vigilar que no quede floja. Se quitó la gota en la boca (pedido de yona). Los números de cura se suman como el daño (grandes para quien cura y quien la recibe) y la Legionaria deja un aro lila en los pies de cada una, que se va cerrando, y le dice cuántas lo traen. La Cortadora no marca en verde a quien cura: yona no lo quiso.
+
+**Mielera, barra como la de la Tortuga (31 dic, idea de yona).** Cambia lo de "4 pedazos" y "9 s por gota": picas y abre el círculo, picas otra vez y lo cierra; solo gasta abierta. Cura una vez por segundo 7.5 / 9 / 10.5 (Soldado / Major / Supermajor), barra llena 4 / 8 / 12 s, y cerrada se rellena a 9 s por cada 4 s de miel. Alcanza completa para 2 aliadas heridas; con más se reparte (ella se cura su mitad aparte). El reparto lo propusimos nosotros y yona dijo que sí. Sin medir con bots.

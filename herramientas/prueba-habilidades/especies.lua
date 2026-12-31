@@ -23,8 +23,9 @@ for f = 1, 4 do
 		RS6:SetAttribute("Fase", "fin") RS6:SetAttribute("Fase", "jugando") u = nacer("Colobopsis", f, v3(0, 0, 0)) avanzar(0.3) ver(not u.mem.lleva, "ronda nueva")
 		limpiar()
 		u = nacer("Myrmecocystus", f, v3(0, 0, 0)) avanzar(0.3) print("miel", f, u.mem.miel) ver(u.mem.miel ~= nil, "miel") local antes = u.mem.miel
-		Pide:FireServer("habilidad", 1) avanzar(1) ver(math.floor(u.mem.miel) == antes - 1 and u.mem.miel % 1 < 0.2, "gasta una parte y se va llenando", antes, u.mem.miel)
-		avanzar(8.5) ver(u.mem.miel == antes, "se llena en 9 s", u.mem.miel)
+		Pide:FireServer("habilidad", 1) avanzar(2.3) ver(u.mem.miel < antes - 0.4 and u.mem.miel > antes - 0.7, "gasta mientras está abierta", antes, u.mem.miel)
+		Pide:FireServer("habilidad", 1) avanzar(0.6) local queda = u.mem.miel avanzar(0.1) ver(not A.tiene(u, "mielando") and queda > antes - 0.8, "se cierra y guarda el resto", queda)
+		avanzar(9) ver(u.mem.miel == antes, "se rellena cerrada", u.mem.miel)
 		limpiar()
 		u = nacer("Cephalotes", f, v3(0, 0, 0)) avanzar(0.3) Pide:FireServer("habilidad", 1) avanzar(1) ver(A.tiene(u, "puerta"), "puerta") avanzar(11) ver(not A.tiene(u, "puerta"), "abre")
 		limpiar()
@@ -213,9 +214,18 @@ for f = 2, 4 do
 	u = nacer("Myrmecocystus", f, v3(0, 0, 0)) avanzar(0.5)
 	local a, lejos, rival = amiga("Messor", 4, v3(0, 0, -8), u), amiga("Messor", 4, v3(0, 0, -30), u), otra("Messor", 4, v3(8, 0, 0)) avanzar(0.1)
 	a.hum.Health, lejos.hum.Health, rival.hum.Health, u.hum.Health = 100, 100, 100, 30
-	Pide:FireServer("habilidad", 1) avanzar(5)
-	local cura = ({ 0, 30, 36, 42 })[f]
-	ver(math.abs(a.hum.Health - 100 - cura) < 0.5 and lejos.hum.Health == 100 and rival.hum.Health == 100 and math.abs(u.hum.Health - 30 - cura / 2) < 0.5, "círculo", f, a.hum.Health, lejos.hum.Health, rival.hum.Health, u.hum.Health)
+	Pide:FireServer("habilidad", 1) avanzar(4.33) Pide:FireServer("habilidad", 1) avanzar(0.6)
+	local cura, dada = ({ 0, 30, 36, 42 })[f], a.hum.Health - 100 -- una parte; se cierra por ahí de los 4 s
+	ver(dada > cura - 0.5 and dada < cura * 1.1 and lejos.hum.Health == 100 and rival.hum.Health == 100 and math.abs(u.hum.Health - 30 - dada / 2) < 0.5, "círculo", f, a.hum.Health, lejos.hum.Health, rival.hum.Health, u.hum.Health)
+	-- con más de 2 heridas la miel se reparte
+	limpiar()
+	u = nacer("Myrmecocystus", f, v3(0, 0, 0)) avanzar(0.5)
+	local cuatro = {}
+	for i, p in { v3(0, 0, -8), v3(0, 0, 8), v3(8, 0, 0), v3(-8, 0, 0) } do cuatro[i] = amiga("Messor", 4, p, u) end avanzar(0.1)
+	for _, v in cuatro do v.hum.Health = 100 end
+	Pide:FireServer("habilidad", 1) avanzar(1.6)
+	ver(math.abs(cuatro[1].hum.Health - 100 - ({ 0, 30, 36, 42 })[f] / 4 / 2) < 0.6, "se reparte entre 4", f, cuatro[1].hum.Health)
+	Pide:FireServer("habilidad", 1) avanzar(1)
 	-- Tortuga cerrada: protege a la aliada de cerca, no a la de lejos ni a la rival, y se acaba al abrir
 	limpiar()
 	u = nacer("Cephalotes", f, v3(0, 0, 0)) avanzar(0.5)
