@@ -54,6 +54,15 @@ Simulado con bots, veces que gana de cada 100, sola y en equipo de tres (el azar
 | Lasius | 15 y 34 | 11 y 31 (igual, dentro del azar) |
 | Espinosa | sin medir igual | 42 y 36 |
 
+**Segunda vuelta, solo las de apoyo (30 dic, noche).** Esto manda sobre las tablas de arriba:
+
+| | Antes | Ahora | Sola y en equipo, simulado |
+|---|---|---|---|
+| Atta, hoja | Rayitas de 0.8 s, azota sola a los 4.5 | 1.2 s y 5.5 (yona: "se carga MUY rápido") | 36 y 44 (con 1 s: 57 y 51) |
+| Atta, huerto | Curaba la comida, 11 / 14 cada bolita | Cura el hongo, 4 / 5 por segundo a cada aliada adentro; la comida es adorno y ya no se aplasta (yona) | |
+| Mielera | 24 / 28 / 30 en 12 studs | 30 / 36 / 42 en 14 studs (yona: que cure más y llegue un poquito más lejos) | 28 y 61 |
+| Pastora | Gota de 24 / 32 / 42 | 20 / 22 / 25 % de la vida completa de quien la toma (idea de yona) | 10 y 32 (igual) |
+
 - El hojazo de 2 / 3 / 3.5 que sugirió yona ganaba 39 y 50 esperando las tres rayitas, y 53 y 50 soltando a la primera: no convenía esperar. Por eso la última pega 4. Si la Atta se siente pasada, con 1.25 / 2 / 3 gana 43 y 53.
 - Si la Mielera se cura completo ganaba 64 y 67, y 89 sola de Supermajor: por eso la mitad.
 - La bot de la Atta azotaba al aire porque se abría a buscar la espalda; ahora se queda viendo a su blanco mientras baja la hoja.

@@ -6,9 +6,10 @@ local MAXIMO, NACE = 3, 1 -- hojas que caben en la espalda más grande, y con cu
 local function tope(u) return math.clamp(u.forma - 1, 1, MAXIMO) end -- Soldado 1, Major 2, Supermajor 3
 local RETONO = 9 -- segundos en salirle una hoja nueva
 local CUESTA = { sombrilla = 1, jardin = 2 } -- hojas que gasta cada habilidad. La Soldado carga 1 y solo tiene la sombrilla
-local RAYA = 0.8 -- segundos en llenarse cada una de las 3 rayitas
-local DURA = 4.5 -- lo más que la aguanta arriba; si no la soltó, azota sola
+local RAYA = 1.2 -- segundos en llenarse cada una de las 3 rayitas
+local DURA = 5.5 -- lo más que la aguanta arriba; si no la soltó, azota sola
 local MULT = { [0] = 1, 1.5, 2.5, 4 } -- mordidas que pega con 0, 1, 2 o 3 rayitas. Con menos en la última no valía la pena esperar
+local HONGO = { 0, 4, 5 } -- vida por segundo que da el huerto a cada aliada que esté adentro
 local GRANDE = 1.3 -- cuánto crece la hoja en la boca al azotarla
 local function alcance(s) return (7 + 3 * s) * 1.2 end -- studs que alcanza el hojazo, según su tamaño
 local ENTRE = 4 -- segundos entre que acaba una sombrilla y puede alzar otra
@@ -43,8 +44,6 @@ local function aliadaHerida(A, u)
 end
 
 local CLARO_MIA, CLARO_ALIADA = 0.75, 0.55 -- qué tan transparentes ve las hojas de la espalda quien la controla, y sus compañeras de colonia (las aplica LabCliente)
-local vistas = {} -- en cada cliente: bolitas del jardín por número
-local vezBola = 0
 local base = {
 		-- tórax angosto y alto, con tres pares de espinas (el rasgo de Atta)
 		{ "Torax", "caja", 0.72, 0.7, 1.7, 0, 1.8, 0, OXIDO },
@@ -345,47 +344,16 @@ return {
 		end,
 		-- bolita de comida (los racimos blancos que el hongo hace para ellas)
 		brota = function(C, p)
-			local lista = {}
 			for i = 1, 4 do
 				local d = if i == 4 then Vector3.new(0, 0.95, 0) else Vector3.new(math.cos(i * 2.1) * 0.4, 0.45, math.sin(i * 2.1) * 0.4)
 				local q = C.pieza({ Size = Vector3.one * 0.05, Position = p.pos + d, Color = if i == 4 then Color3.fromRGB(255, 252, 240) else Color3.fromRGB(240, 234, 205) }, p.dura)
 				C.tween(q, 0.35, { Size = Vector3.one * 0.62 }, "Back")
-				table.insert(lista, q)
-			end
-			vistas[p.id] = lista
-			task.delay(p.dura, function() vistas[p.id] = nil end)
-		end,
-		-- alguien se la come (vuela a su boca) o una enemiga la aplasta
-		quita = function(C, p)
-			local lista = vistas[p.id]
-			vistas[p.id] = nil
-			if p.pisada and lista then -- la aplastó una enemiga: que no parezca que se la comió
-				C.efectos.estallido({ pos = p.pisada + Vector3.new(0, 0.4, 0), color = { Color3.fromRGB(240, 234, 205), Color3.fromRGB(120, 104, 78) }, n = 9, tam = 0.4, fuerza = 15, dura = 0.45 })
-				C.sonido("romper", p.pisada, 1.6)
-				for _, q in lista do
-					q.Color = Color3.fromRGB(120, 104, 78)
-					C.tween(q, 0.12, { Size = Vector3.new(1.5, 0.08, 1.5), Position = Vector3.new(q.Position.X, p.pisada.Y + 0.1, q.Position.Z) })
-					C.tween(q, 1.4, { Transparency = 1 }, "Quint", "In")
-					game.Debris:AddItem(q, 1.5)
-				end
-				return
-			end
-			for i, q in lista or {} do
-				local de = q.Position
-				C.cuadros(if p.a then 0.3 + i * 0.03 else 0.2, function(k)
-					local r = C.raiz(p.a)
-					if r then
-						q.Position = de:Lerp(r.Position, k) + Vector3.new(0, math.sin(k * math.pi) * 2.5, 0)
-					else
-						q.Size = Vector3.new(0.62 + k * 0.7, 0.62 * (1 - k * 0.85), 0.62 + k * 0.7)
-					end
-				end, function() q:Destroy() end)
 			end
 		end,
 
 	},
 	habilidades = {
-		{ nombre = "Sombrilla", texto = "Gasta 1 hoja de su espalda y la alza. Se le van llenando 3 rayitas, una cada 0.8 s. Pícale otra vez (o muerde) y la azota contra todas las de enfrente: pega como 1.5 / 2.5 / 4 mordidas según las rayitas, y quedan lentas y sin habilidades un momento. Si no la sueltas, azota sola a los 4.5 s.",
+		{ nombre = "Sombrilla", texto = "Gasta 1 hoja de su espalda y la alza. Se le van llenando 3 rayitas, una cada 1.2 s. Pícale otra vez (o muerde) y la azota contra todas las de enfrente: pega como 1.5 / 2.5 / 4 mordidas según las rayitas, y quedan lentas y sin habilidades un momento. Si no la sueltas, azota sola a los 5.5 s.",
 			gasta = CUESTA.sombrilla, espera = DURA + 1, cortada = ENTRE, carga = 0.3, repite = { estado = "hojaalta", texto = "AZOTAR" }, pose = "sombrilla", rango = 11, -- la espera de verdad (ENTRE) empieza cuando termina
 			puede = function(_, u) return u.mem.hojas >= CUESTA.sombrilla and not u.mem.hoja end,
 			-- la bot con alguna herida cerca las alterna; si no, nunca juntaría 2 hojas para el jardín
@@ -449,7 +417,7 @@ return {
 				end
 				return ENTRE
 			end },
-		{ nombre = "Huerto de hongo", texto = "Gasta 2 hojas de su espalda y siembra un hongo 14 s. Da bolitas de comida: adentro, cada aliada herida come una y se cura 11 / 14. Las enemigas se atoran, no se curan y las aplastan al pisarlas. Si te quedas adentro, salen más. Si traes la sombrilla alzada, la sueltas.",
+		{ nombre = "Huerto de hongo", texto = "Gasta 2 hojas de su espalda y siembra un hongo 14 s. El hongo cura 4 / 5 de vida por segundo a cada aliada que esté adentro, y a ti. Las enemigas se atoran y no se curan. Si traes la sombrilla alzada, la sueltas.",
 			gasta = CUESTA.jardin, espera = 1, carga = 0.7, pose = "sacudir", rango = 22, -- lo que la frena son las hojas
 			puede = function(_, u) return u.mem.hojas >= CUESTA.jardin end,
 			cuando = aliadaHerida, apoyo = aliadaHerida,
@@ -462,47 +430,20 @@ return {
 				local m, radio, dura = u.mem, ({ 0, 9, 11 })[n], 14
 				m.tragar, m.ultima = m.hoja ~= nil, "jardin"
 				ponerHojas(A, u, m.hojas - CUESTA.jardin)
-				local pos, t0 = A.frente(u, 3 * A.escala(u)), os.clock()
-				local bolas, turno, comio = {}, 0, {}
-				local function brotar()
-					if #bolas >= 14 then return end
-					vezBola += 1
-					local a, d = A.azar:NextNumber(0, 6.28), radio * A.azar:NextNumber(0.5, 0.85)
-					local b = { id = vezBola, pos = A.suelo(pos + Vector3.new(math.cos(a) * d, 0, math.sin(a) * d)) }
-					table.insert(bolas, b)
-					A.fxPropio(u, "brota", { id = b.id, pos = b.pos, dura = math.max(0.5, dura - (os.clock() - t0)) })
-				end
+				local pos = A.frente(u, 3 * A.escala(u))
 				A.fxPropio(u, "jardin", { pos = pos, radio = radio, dura = dura, colonia = u.colonia })
-
 				A.sonido("cavar", u, 0.8)
-				for _ = 1, ({ 0, 5, 7 })[n] do brotar() end
+				for _ = 1, ({ 0, 5, 7 })[n] do -- la comida solo es adorno
+					local a, d = A.azar:NextNumber(0, 6.28), radio * A.azar:NextNumber(0.5, 0.85)
+					A.fxPropio(u, "brota", { pos = A.suelo(pos + Vector3.new(math.cos(a) * d, 0, math.sin(a) * d)), dura = dura })
+				end
+				local toca = {} -- cuándo le vuelve a tocar a cada una
 				A.charco(u, { pos = pos, radio = radio, dura = dura, cada = 0.5, bando = true, tipo = "anillo", alfa = 0.1,
-					enemiga = function(v)
-						A.estado(v, "lenta", 0.7, 0.3, u)
-						for i, b in bolas do
-							if A.plano(b.pos - A.pos(v)).Magnitude < A.radio(v) + 1.2 then
-								table.remove(bolas, i)
-								A.fxPropio(u, "quita", { id = b.id, pisada = b.pos })
-								break
-							end
-						end
-					end,
+					enemiga = function(v) A.estado(v, "lenta", 0.7, 0.3, u) end,
 					aliada = function(v)
-						if v == u then
-							turno += 1
-							if turno % 4 == 0 then brotar() end -- cuidado por ella, el hongo sigue dando
-						end
-						if v.hum.Health > v.hum.MaxHealth * 0.97 or os.clock() - (comio[v] or 0) < 0.4 then return end
-						local cual, menor
-						for i, b in bolas do
-							local d = (b.pos - A.pos(v)).Magnitude
-							if not menor or d < menor then cual, menor = i, d end
-						end
-						if not cual then return end
-						comio[v] = os.clock()
-						local b = table.remove(bolas, cual)
-						A.fxPropio(u, "quita", { id = b.id, a = v.modelo })
-						A.curar(u, v, ({ 0, 11, 14 })[n], "HONGO")
+						if v.hum.Health >= v.hum.MaxHealth or os.clock() < (toca[v] or 0) then return end
+						toca[v] = os.clock() + 0.95
+						A.curar(u, v, HONGO[n], "HONGO")
 					end })
 			end },
 	},

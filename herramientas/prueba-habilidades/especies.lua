@@ -187,7 +187,7 @@ for f = 2, 4 do
 		limpiar()
 		local u = nacer("Atta", f, v3(0, 0, 0)) avanzar(0.5) u.jugador = JUG
 		local v = otra("Messor", 4, v3(0, 0, -6)) avanzar(0.1) v.hum.MaxHealth = 2000 v.hum.Health = 2000
-		Pide:FireServer("habilidad", 1) avanzar(0.35 + 0.8 * rayas + 0.2)
+		Pide:FireServer("habilidad", 1) avanzar(0.35 + 1.2 * rayas + 0.2)
 		ver(A.tiene(u, "hojaalta") and JUG:GetAttribute("LabCarga") ~= nil, "hoja arriba", f, rayas)
 		local mia = u.hum.Health Lab.danar(v, u, 10, nil, { mordida = true }) ver(math.abs(mia - u.hum.Health - 10) < 0.6, "la hoja no tapa", f, mia - u.hum.Health)
 		if rayas % 2 == 0 then Pide:FireServer("habilidad", 1) else ver(A.morderCarga(u), "morder azota", f) end
@@ -198,7 +198,7 @@ for f = 2, 4 do
 	limpiar()
 	local u = nacer("Atta", f, v3(0, 0, 0)) avanzar(0.5)
 	local v = otra("Messor", 4, v3(0, 0, -6)) avanzar(0.1) v.hum.MaxHealth = 2000 v.hum.Health = 2000
-	Pide:FireServer("habilidad", 1) avanzar(4) ver(A.tiene(u, "hojaalta"), "aguanta", f) avanzar(1.6) ver(math.abs(2000 - v.hum.Health - u.f.dano * 4) < 0.6, "azota sola", f, 2000 - v.hum.Health)
+	Pide:FireServer("habilidad", 1) avanzar(5) ver(A.tiene(u, "hojaalta"), "aguanta", f) avanzar(1.6) ver(math.abs(2000 - v.hum.Health - u.f.dano * 4) < 0.6, "azota sola", f, 2000 - v.hum.Health)
 	-- el huerto cura a las suyas y no a las rivales
 	if f > 2 then
 		limpiar()
@@ -213,7 +213,7 @@ for f = 2, 4 do
 	local a, lejos, rival = amiga("Messor", 4, v3(0, 0, -8), u), amiga("Messor", 4, v3(0, 0, -30), u), otra("Messor", 4, v3(8, 0, 0)) avanzar(0.1)
 	a.hum.Health, lejos.hum.Health, rival.hum.Health, u.hum.Health = 100, 100, 100, 30
 	Pide:FireServer("habilidad", 1) avanzar(5)
-	local cura = ({ 0, 24, 28, 30 })[f]
+	local cura = ({ 0, 30, 36, 42 })[f]
 	ver(math.abs(a.hum.Health - 100 - cura) < 0.5 and lejos.hum.Health == 100 and rival.hum.Health == 100 and math.abs(u.hum.Health - 30 - cura / 2) < 0.5, "círculo", f, a.hum.Health, lejos.hum.Health, rival.hum.Health, u.hum.Health)
 	-- Tortuga cerrada: protege a la aliada de cerca, no a la de lejos ni a la rival, y se acaba al abrir
 	limpiar()
@@ -233,6 +233,14 @@ for f = 2, 4 do
 	u = nacer("Polyrhachis", f, v3(0, 0, 0)) avanzar(0.3)
 	v = otra("Messor", 4, v3(0, 0, -40)) avanzar(0.1)
 	Pide:FireServer("habilidad", 1) avanzar(1) local h = u.hum.Health Lab.danar(v, u, 20, nil, {}) ver(u.mem.bola and math.abs(h - u.hum.Health - 10) < 0.6, "bola", f, h - u.hum.Health)
+	-- pulgón: la gota cura un porcentaje de la vida de quien la toma
+	limpiar()
+	u = nacer("Lasius", f, v3(0, 0, 0)) avanzar(0.6)
+	Pide:FireServer("habilidad", 2) avanzar(6.5)
+	if u.mem.mio then
+		a = amiga("Messor", 4, v3(20, 0, 0), u) a.hum.Health = 50 a.raiz.CFrame = CFrame.new(A.pos(u.mem.mio) + v3(5, 0, 0)) avanzar(1)
+		ver(math.abs(a.hum.Health - 50 - a.hum.MaxHealth * ({ 0, 0.2, 0.22, 0.25 })[f]) < 0.6, "gota por ciento", f, a.hum.Health, a.hum.MaxHealth)
+	else ver(false, "no puso pulgón", f) end
 	-- pulgón: avisa cuánto le falta, y se recoge de más lejos
 	limpiar()
 	u = nacer("Lasius", f, v3(0, 0, 0)) avanzar(0.6)

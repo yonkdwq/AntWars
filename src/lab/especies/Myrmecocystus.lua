@@ -5,10 +5,10 @@ local AMBAR = Color3.fromRGB(230, 190, 70)
 local DORADO, DORADO2 = Color3.fromHex(string.format("%06X", MIEL)), Color3.fromHex(string.format("%06X", MIEL2)) -- igual que Vestidor, para reconocer la miel
 -- por forma: Obrera (sin habilidad), Soldado, Major, Supermajor
 local GUARDA = { 0, 1, 2, 3 } -- gotas que caben en la barriga
-local CURA = { 0, 24, 28, 30 } -- vida que le da cada gota a cada aliada que se quede en el círculo
+local CURA = { 0, 30, 36, 42 } -- vida que le da cada gota a cada aliada que se quede en el círculo
 local ELLA = 0.5 -- parte de eso que se cura ella: completo ganaba casi todos sus duelos
 local RELLENA = 9 -- segundos en volver a hacer una gota
-local RADIO, DURA, VECES = 12, 4, 8 -- el círculo: studs, segundos y en cuántas partes cura
+local RADIO, DURA, VECES = 14, 4, 8 -- el círculo: studs, segundos y en cuántas partes cura
 
 -- Cada placa conserva su largo. El tejido entre placas se distiende.
 local tweens = game:GetService("TweenService")
@@ -167,7 +167,7 @@ return {
 		buche = { { 0 }, { 0.14, Cuerpo = { 0, 0.1, 0.3, 8, 0, 0 }, Gaster = { -18, 0, 0 }, Cabeza = { 16, 0, 0 } }, { 0.26, Cuerpo = { 0, 0, -0.3, -6, 0, 0 }, Gaster = { 14, 0, 0 }, Cabeza = { 8, 0, 0 }, Mandibulas = 30 }, { 0.5 } },
 	},
 	habilidades = {
-		{ nombre = "Gota dorada", texto = "Saca una gota de miel en la boca y abre un círculo (12 pasos) que la sigue 4 s. Cada aliada herida que se quede adentro se cura 24 / 28 / 30; ella, la mitad. Puede morder y moverse mientras cura. Guarda 1 / 2 / 3 gotas y hace una cada 9 s.",
+		{ nombre = "Gota dorada", texto = "Saca una gota de miel en la boca y abre un círculo (14 pasos) que la sigue 4 s. Cada aliada herida que se quede adentro se cura 30 / 36 / 42; ella, la mitad. Puede morder y moverse mientras cura. Guarda 1 / 2 / 3 gotas y hace una cada 9 s.",
 			espera = DURA + 1, carga = 0.3, pose = "buche", rango = 14,
 			puede = function(A, u)
 				if u.mem.miel >= 1 then return true end
