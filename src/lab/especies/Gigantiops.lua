@@ -102,7 +102,7 @@ return {
 			u.mem.contra = atacante
 			return 0
 		end
-		return if opc.porAtras then n / 1.5 else n
+		return if opc.porAtras then n / 1.25 else n -- lo mismo que Config.ESPALDA
 	end,
 
 	poses = {

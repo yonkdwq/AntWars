@@ -409,3 +409,6 @@ Simulado (bots; la "persona" juega perfecto y sin paredes, sirve para comparar y
 | Dos personas ganan la partida | 15 de 16 | 14 de 16 |
 
 A vigilar: jugar solo se vuelve más difícil (se suma a los bots que ya no pasan de largo); la Cabezona gana 81 % de sus duelos y la Trampa 33 %, aunque en partidas completas salieron normal y fuerte; la Espinosa sigue floja y con números no se arregla.
+
+Por qué la Espinosa es floja (30 dic, solo medido): su rueda la empeora. En duelos de bots gana 46 / 23 / 35 % (Soldado / Major / Supermajor) usándola y 40 / 42 / 60 % sin usarla. Rueda 4.5 s sin morder, le quita 32 / 44 / 60 como mucho a una misma rival y mientras recibe todo el daño. Probado en copia: recibir la mitad mientras rueda, 56 / 46 / 52 %; pegar 26 / 36 / 48, 54 / 51 / 53 %; las dos, 59 / 63 / 66 %; rodar 2.5 s, 30 / 32 / 29 %. Nada de esto está en el juego: falta que yona decida.
+Corregido: sus espinas quitaban el extra por la espalda dividiendo entre 1.5; con el extra en 1.25 quedaba recibiendo menos que de frente. Igual en Myrmecia y Gigantiops, que no están en el juego.

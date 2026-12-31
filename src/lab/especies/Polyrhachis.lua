@@ -106,7 +106,7 @@ return {
 	alRecibir = function(A, u, atacante, n, opc)
 		if not opc.mordida then return n end
 		if lado(A, u, atacante) > 0.4 and not u.mem.bola then return n end
-		if opc.porAtras then n /= 1.5 end
+		if opc.porAtras then n /= 1.25 end -- lo mismo que Config.ESPALDA
 		A.fxPropio(u, "pinchazo", { modelo = u.modelo, otra = atacante.modelo })
 		if not u.mem.bola and os.clock() > (u.usando or 0) + 0.7 then A.pose(u, "erizar") end
 		A.danar(u, atacante, n * 0.35, "ESPINAS", { empuje = 0, fijo = true })

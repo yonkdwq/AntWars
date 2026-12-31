@@ -145,7 +145,7 @@ return {
 		if v and not u.mem.prendida then A.fxPropio(u, "mirar", { modelo = u.modelo, a = v.modelo }) end
 	end,
 	alRecibir = function(A, u, atacante, n, opc)
-		if opc.porAtras then n /= 1.5 end
+		if opc.porAtras then n /= 1.25 end -- lo mismo que Config.ESPALDA
 		local m = u.mem.prendida
 		if m then m.golpes += n end
 		return n
