@@ -246,6 +246,11 @@ for f = 2, 4 do
 	v = otra("Messor", 4, v3(0, 0, -14)) avanzar(0.1)
 	Pide:FireServer("habilidad", 1) local si = false for _ = 1, 40 do avanzar(0.05) si = si or A.tiene(v, "aturdida") ~= nil end
 	ver(si, "aturde a la grande", f)
+	limpiar() -- avisa 0.6 s, y a los 0.4 ya no gira
+	u = nacer("Pheidole", f, v3(0, 0, 0)) avanzar(0.3)
+	Pide:FireServer("habilidad", 1) avanzar(0.3) local z = A.pos(u) local suelta = not u.fijo
+	avanzar(0.2) ver(suelta and u.fijo ~= nil and (A.pos(u) - z).Magnitude < 0.5, "apunta, se fija y no ha salido", f)
+	avanzar(0.6) ver((A.pos(u) - z).Magnitude > 5, "sale", f, (A.pos(u) - z).Magnitude)
 	-- Espinosa: rodando recibe la mitad
 	limpiar()
 	u = nacer("Polyrhachis", f, v3(0, 0, 0)) avanzar(0.3)

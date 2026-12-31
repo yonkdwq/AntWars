@@ -35,6 +35,8 @@ OJO: `correr.py eventos Sabana` falla a veces en "no se van de su camino", tambi
 
 **Apoyos que se noten (31 dic, "Ok, haz todos esos cambios"): en Studio, falta que yona lo juegue, guarde y publique.** Mielera que abre y cierra la miel (barra como la de la Tortuga, se reparte si hay más de 2) y sin gota en la boca; números de cura que se suman y se ven grandes; aro lila a quien trae el grito de la Legionaria; Atta pega menos y su huerto cura más. Números en `RETRO.md`, "Apoyos que se noten". Cambian `Laboratorio`, `LabCliente`, `Atta`, `Eciton` y `Myrmecocystus`; rama `claude/project-thread-h6bwng`, sin juntar en `claude/superficie`. Las capturas de Studio por MCP no enseñan los letreros con `AlwaysOnTop`: para verlos hay que apagárselo un momento en la copia.
 
+**Cabezona que avisa y Espinosa con más vida (31 dic, "Ok, hazlo"): en Studio, falta que yona lo juegue, guarde y publique.** El cabezazo avisa 0.6 s, a los 0.4 s ya no gira, y la franja del piso solo la ve quien la juega. Vida en Supermajor: Cabezona 331, Espinosa 336. Números en `RETRO.md`. Cambian `Pheidole` y `Polyrhachis`; rama `claude/project-thread-8l0x7p` (sale de `claude/project-thread-h6bwng`), sin juntar en `claude/superficie`. Visto en Play en una copia, también en la rampa del nido; falta celular real y varias personas. **Las espinas siguen devolviendo 35 %:** a yona se le hace excesivo y no ha decidido; no tocarlas.
+
 ## Sigue, en este orden
 
 1. **Mordidas (29 dic): en Studio, falta guardar y publicar.** El cliente ya usaba la espera de su especie: `LabCliente` (`ponerNumeros`) cambia `Config.FORMAS`; no hay que duplicarlo. Lo que se perdía eran las mordidas que la red entregaba tantito antes: `Servidor` las tiraba y tocaba esperar otra completa. Ahora guarda una hasta 0.25 s (`Config.MORDIDA_GUARDA`, número nuestro) y sale a tiempo; el tope de velocidad es el mismo. Simulado con `correr.py mordidas`: con 200 ms de atraso disparejo, la de Fuego Soldado pasa de 39 de 50 a 50 de 50. En Play, Obrera de Fuego con el clic apretado: 22 en 12 s, el tope (en Studio no hay atraso de red). Falta sentirlo con red de verdad.
@@ -147,7 +149,7 @@ OJO: `correr.py eventos Sabana` falla a veces en "no se van de su camino", tambi
 - **15 hormigas**, abiertas desde el inicio, máximo 3 iguales por colonia. La obrera no tiene habilidad y mejora por casta. Las demás de la zona de pruebas no están en el juego, pero no se borran.
 - Partidas de 15 min. En celular, solo horizontal. Los mapas **no** se turnan: solo el botón MAPA.
 - Supermajor cuesta 16 de ADN en total, matar una Obrera da 0.75 y al morir regresa 25 %. Desde el 30 dic solo se guardan 10 (le gustó a yona).
-- **Cabezona:** embiste derecho como toro, sin girar, pega a una y ahí se detiene; 28 / 38 / 49; aturde 0.8 s a cualquiera, también a más grandes (yona, 30 dic).
+- **Cabezona:** embiste derecho como toro, sin girar, pega a una y ahí se detiene; 28 / 38 / 49; aturde 0.8 s a cualquiera, también a más grandes (yona, 30 dic). Avisa 0.6 s y a los 0.4 s se planta (31 dic).
 - **Carebara:** no moverle nada. Piensa sacarla, pero todavía no.
 - **Tortuga tapada:** dos tercios de mordida (30 dic, antes un tercio) a todas las de enfrente y las recorre 2 o 3 pasos, sin mover las mandíbulas.
 - **Pegan en área al morder** solo Odontomachus, Legionaria y la Tortuga tapada.

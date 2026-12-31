@@ -473,3 +473,14 @@ Simulado con bots, la Atta: sola 37 → 20 %, en equipo 45 → 41 %. yona la sin
 **Hoja de la Atta más corta (31 dic, yona).** La aguanta máximo 3 s (antes 5.5) y las rayitas se llenan cada 0.85 s (antes 1.2), para que la tercera alcance. La más cercana recibe el hojazo completo; las demás, 2/3 (una cría solo cuenta como primera si no hay nadie más). Sin medir con bots.
 
 **Atta con vida y daño de la Legionaria (31 dic, yona).** vida 1.1 → 1.03 (Supermajor 319 → 299) y mordida 1.02 → 0.98 (43 → 41); el hojazo lleno baja de 128 a 123. Velocidad y alcance, iguales. Sin medir con bots.
+
+**Cabezona que avisa y es más tanque, Espinosa con más vida (31 dic, yona: "Ok, hazlo").**
+
+| | Antes | Ahora |
+|---|---|---|
+| Cabezona, aviso antes del cabezazo | 0.4 s, podía girar hasta salir | 0.6 s; a los 0.4 ya no gira (0.8 le pareció mucho a yona) |
+| Cabezona, franja en el piso | no había | 45 studs, solo la ve quien la juega (yona) |
+| Cabezona, vida y mordida | 1.04 y 0.92 (Supermajor 302 y 39) | 1.14 y 0.76 (331 y 32) |
+| Espinosa, vida y mordida | 1.08 y 0.95 (313 y 40) | 1.16 y 0.82 (336 y 34) |
+
+El cabezazo sigue en 28 / 38 / 49. Duelos de bots (no esquivan): Cabezona 88 a 77 %, Espinosa 51 a 46 %. A yona se le hace excesivo que las espinas devuelvan daño: sigue en 35 % mientras escoge (propuesto: máximo una vez cada 3 s, 42 %).
