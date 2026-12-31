@@ -326,6 +326,41 @@ do
 	end)
 end
 
+-- «CAVA» con mandíbulas de cubitos, enfrente del túnel que lleva a la despensa rival. Sale al acercarte y solo con la araña muerta:
+-- Tierra pone "Cava1" y "Cava2" (dónde) y los quita cuando el túnel se abre
+do
+	local p = Instance.new("Part")
+	p.Name = "AvisoCava"
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency = true, false, false, false, 1
+	p.Size, p.Parent = Vector3.one, workspace
+	local b = crear("BillboardGui", { Name = "AvisoCava", Size = UDim2.fromOffset(132, 36), AlwaysOnTop = true, LightInfluence = 0, Enabled = false, Adornee = p }, p)
+	local CUBITO, CAFE = 3, Color3.fromRGB(42, 26, 16)
+	local dibujo = { "110000011", "010010010", "010010010", "101111101", "100111001", "010010010", "011000110", "001101100" }
+	for _, orilla in { true, false } do -- primero la orilla oscura, encima el dibujo
+		for y, fila in dibujo do
+			for x = 1, #fila do
+				if fila:sub(x, x) ~= "1" then continue end
+				local g = if orilla then 2 else 0
+				crear("Frame", { BorderSizePixel = 0, BackgroundColor3 = if orilla then CAFE else Color3.fromRGB(255, 208, 96), ZIndex = if orilla then 1 else 2,
+					Position = UDim2.fromOffset(6 + (x - 1) * CUBITO - g, 6 + (y - 1) * CUBITO - g), Size = UDim2.fromOffset(CUBITO + g * 2, CUBITO + g * 2) }, b)
+			end
+		end
+	end
+	local l = texto({ Position = UDim2.fromOffset(42, 0), Size = UDim2.new(1, -42, 1, 0), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(255, 240, 197), TextSize = 26, TextStrokeTransparency = 1, Text = "CAVA" }, b)
+	crear("UIStroke", { Color = CAFE, Thickness = 2.5 }, l)
+	local CERCA = 35 -- studs de tu hormiga al aviso
+	task.spawn(function()
+		while true do
+			local c, m = yo:GetAttribute("Colonia"), yo.Character
+			local raiz = m and m:FindFirstChild("HumanoidRootPart")
+			local donde = c and RS:GetAttribute("Cava" .. 3 - c)
+			b.Enabled = donde ~= nil and raiz ~= nil and (raiz.Position - donde).Magnitude < CERCA and not yo:GetAttribute("Pruebas") and RS:GetAttribute("Fase") == "jugando"
+			if donde then p.Position = donde end
+			task.wait(0.25)
+		end
+	end)
+end
+
 ---------------------------------------------------------------- acciones
 local ultimaMordida = 0
 local mordiendo = false
