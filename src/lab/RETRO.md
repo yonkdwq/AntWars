@@ -49,8 +49,9 @@ Simulado con bots, veces que gana de cada 100, sola y en equipo de tres (el azar
 |---|---|---|
 | Atta | 56 y 56 | 65 y 58 |
 | Tortuga | 27 y 37 | 57 y 48 |
-| Mielera | 18 y 48 | 17 y 47 |
-| Legionaria | 40 y 56 | 46 y 56 |
+| Mielera | 18 y 48 | 16 y 43 |
+| Legionaria | 40 y 56 | 40 y 57 |
+| Lasius | 15 y 34 | 11 y 31 (igual, dentro del azar) |
 | Espinosa | sin medir igual | 42 y 36 |
 
 - El hojazo de 2 / 3 / 3.5 que sugirió yona ganaba 39 y 50 esperando las tres rayitas, y 53 y 50 soltando a la primera: no convenía esperar. Por eso la última pega 4. Si la Atta se siente pasada, con 1.25 / 2 / 3 gana 43 y 53.
