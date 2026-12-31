@@ -381,14 +381,14 @@ Aguijones, después de verlos yona ("ahora parece una vela nada más"): recto, p
 
 ## Balance de ADN y castas (30 dic, por aprobar jugando)
 
-yona: llegó muy rápido a Supermajor, le gustó guardar solo 10 de ADN, siente que salen demasiados bichos, que al evolucionar sube demasiado la vida y que quizá la mordida por la espalda está pasada. Los números son nuestros salvo el tope de 10, que propusimos y le gustó.
+yona: llegó muy rápido a Supermajor, le gustó guardar solo 10 de ADN, siente que salen demasiados bichos, que al evolucionar sube demasiado la vida y que quizá la mordida por la espalda está pasada. Los números son nuestros salvo los 30 s de los bichos (de yona) y el tope de 10, que propusimos y le gustó. Las partidas ganadas se midieron con 45 s.
 
 | | Antes | Ahora |
 |---|---|---|
 | ADN que se puede guardar | 16 | 10 |
 | Lo que rinde de Soldado / Major y Supermajor | +15 % / igual | igual / -30 % |
 | Escarabajo / acorazado (y sus parecidos de cada mapa) | 0.75 / 1.25 | 0.5 / 0.75 |
-| Lo que tarda en volver un bicho | 17.5 s | 45.5 s (`BICHO_VUELVE` 40 + `CUERPO`) |
+| Lo que tarda en volver un bicho | 17.5 s | 30 s (`BICHO_VUELVE` 24.5 + `CUERPO`; lo pidió yona, primero pusimos 45) |
 | Supermajor, vida y mordida base | 320 y 46 | 290 y 42 (Legionaria 43 a 39) |
 | Extra al morder a una más grande, por casta | 20 % | 30 % |
 | Mordida por la espalda (solo personas) | x1.5 | x1.25 |
@@ -401,7 +401,7 @@ Simulado (bots; la "persona" juega perfecto y sin paredes, sirve para comparar y
 
 | | Antes | Ahora |
 |---|---|---|
-| Tiempo en Supermajor, quien pelea / quien caza bichos | 72 / 68 % | 37 / 47 % |
+| Tiempo en Supermajor, quien pelea / quien caza bichos | 72 / 68 % | 36 / 60 % (con 45 s: 37 / 47) |
 | Una Supermajor le gana a 3 Obreras / 2 Soldados / 3 Soldados | 93 / 82 / 11 % | 82 / 63 / 4 % |
 | Una Supermajor le gana a una Obrera / Soldado / Major | 100 / 100 / 98 % | 100 / 98 / 89 % |
 | Duelos ganados: Fuego, Espinosa, Explosiva Soldado | 36, 28, 92 % | 54, 37, 81 % |

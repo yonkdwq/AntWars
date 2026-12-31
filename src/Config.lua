@@ -490,7 +490,7 @@ end
 -- Pulgones: pocos y dispersos. Hay PULGONES_POR_LADO en cada mitad, en lugares al azar de esta lista, y uno en el tronco
 Config.PULGONES = { P(-17, 10.5, 0), P(-19, 19, 0), P(-20, -12, 0), P(-14, -21.5, 0), P(-8, 11, 0), P(-24, 14, 0) }
 Config.PULGONES_POR_LADO = 2
-Config.BICHO_VUELVE = 40 -- segundos que tarda en salir otro desde que se quita el cuerpo del anterior (Config.CUERPO)
+Config.BICHO_VUELVE = 24.5 -- segundos que tarda en salir otro desde que se quita el cuerpo del anterior (Config.CUERPO): 30 en total, como pidió yona
 Config.PULGON_TRONCO = P(0, -19.5, 0)
 Config.ESCARABAJOS = { solo(P(-2.5, 19.5, 0)), solo(P(2.5, 19.5, 0)) } -- montaña
 Config.ACORAZADOS = { solo(P(-3, -19.5, 0)), solo(P(3, -19.5, 0)) } -- tronco
