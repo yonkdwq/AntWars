@@ -114,9 +114,9 @@ function Botones.vestir(b, borde, tecla)
 	return r
 end
 
--- el de saltar es de Roblox y sigue haciendo lo suyo: solo se le cambia la cara y se pone arriba de MORDER
+-- el de saltar es de Roblox y sigue haciendo lo suyo: solo se le cambia la cara y se pone arriba de MORDER, un poco a la derecha
 function Botones.saltar(jugador)
-	local LADO, SITIO = UDim2.fromOffset(66, 66), UDim2.new(1, -93, 1, -186)
+	local LADO, SITIO = UDim2.fromOffset(66, 66), UDim2.new(1, -83, 1, -186)
 	local function vestir(b)
 		if b.Name ~= "JumpButton" or not b:IsA("ImageButton") or b:FindFirstChild("Aro") then return end
 		local function poner()
