@@ -378,13 +378,25 @@ local function miCuerpo()
 	return nil
 end
 
+-- la Pastora con el pulgón en la boca no puede morder: se lo dice un solo letrero, que se queda mientras siga intentando
+local pulgonAviso = texto({ Name = "PonPulgon", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, if soloTactil then 0.6 else 0.64), Size = UDim2.fromOffset(330, 24), Text = "Pon tu pulgón para atacar", TextSize = if soloTactil then 16 else 19, TextColor3 = Color3.fromRGB(190, 240, 130), TextStrokeTransparency = 0.3, Visible = false })
+local pulgonHasta, pulgonDicho = 0, nil
+task.spawn(function()
+	while task.wait(0.1) do
+		local m = miCuerpo()
+		local llena = m ~= nil and m:GetAttribute("BocaLlena") == true
+		if llena and pulgonDicho ~= m and RS:GetAttribute("Fase") ~= "fin" then pulgonDicho, pulgonHasta = m, os.clock() + 5 end -- la primera vez que lo trae: al nacer o al llegar a Soldado
+		pulgonAviso.Visible = llena and os.clock() < pulgonHasta
+	end
+end)
+
 local function morder()
 	local m = miCuerpo()
 	if not m then return end
 	local f = Config.FORMAS[yo:GetAttribute("Forma")]
 	if os.clock() - ultimaMordida < f.espera then return end
 	ultimaMordida = os.clock()
-	if not m:GetAttribute("BocaLlena") then impulsos[m] = os.clock() end -- LAB: con el pulgón en la boca no se lanza a morder
+	if m:GetAttribute("BocaLlena") then pulgonHasta = math.max(pulgonHasta, os.clock() + 2) else impulsos[m] = os.clock() end -- LAB: con el pulgón en la boca no se lanza a morder
 	R.Morder:FireServer()
 end
 

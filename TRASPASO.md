@@ -15,7 +15,9 @@ Reglas:
 - Chat solo hace visuales (ramas `codex/*`).
 - yona tiene poco uso: respuestas cortas, pruebas mínimas y todo en una tanda.
 
-**«CAVA» en vez de los carteles del túnel (31 dic, pedido por yona): en `claude/project-thread-33rx53`, falta juntar, Studio y Play.** Se quitaron los dos carteles de madera; la tierra queda igual (yona descartó la agrietada). Con la araña muerta sale «CAVA» con mandíbulas a 35 studs o menos, avanza con lo que cavas y se quita al abrir. Decisión nuestra: solo sale en el túnel hacia la despensa rival, para que nadie abra la suya. Cambian `Tierra`, `Cliente` y `Nidos`. Atributos nuevos en ReplicatedStorage: `Cava1` y `Cava2`.
+**«CAVA» en vez de los carteles del túnel (31 dic, pedido por yona): en `claude/project-thread-33rx53`, ya junto en `claude/superficie`, falta Studio y Play.** Se quitaron los dos carteles de madera; la tierra queda igual (yona descartó la agrietada). Con la araña muerta sale «CAVA» con mandíbulas a 35 studs o menos, avanza con lo que cavas y se quita al abrir. Decisión nuestra: solo sale en el túnel hacia la despensa rival, para que nadie abra la suya. Cambian `Tierra`, `Cliente` y `Nidos`. Atributos nuevos en ReplicatedStorage: `Cava1` y `Cava2`.
+
+**Tanda del 31 dic en la tarde (pedida por yona: "Prográmalo"): junta en `claude/superficie`, FALTA PASARLA A STUDIO, probarla en Play, guardar y publicar.** Carebara fuera del selector y de los bots (su código se queda); hojazo de la Atta a unos 60 que avienta y frena 2 s; puntito verde y aviso "Pon tu pulgón para atacar" de la Lasius; Mielera con 3 gotas; Cabezona que apunta mientras dejas apretado; evolucionar ya no cura si te falta vida; mordida en área en todas las castas, a un cuarto; espinas a 20 %. Trae también la franja y «CAVA». Números y qué decidimos nosotros: `RETRO.md`, "Tanda del 31 dic". Para Studio, comparar contra 5e33562 y pasar lo que salga en `git diff --name-only 5e33562 -- src` (los `.md` no). `medir_especies.py duelos` a veces marca `index nil with 'X'` en `pensarBot`: es de la ruta de 3 puntos de la prueba cuando avientan a una bot, no del juego.
 
 ## Cambio de mapa en el mismo servidor (29 dic): en Studio y en `claude/superficie`, falta guardar y publicar
 
@@ -37,9 +39,9 @@ OJO: `correr.py eventos Sabana` falla a veces en "no se van de su camino", tambi
 
 **Apoyos que se noten (31 dic, "Ok, haz todos esos cambios"): en Studio, falta que yona lo juegue, guarde y publique.** Mielera que abre y cierra la miel (barra como la de la Tortuga, se reparte si hay más de 2) y sin gota en la boca; números de cura que se suman y se ven grandes; aro lila a quien trae el grito de la Legionaria; Atta pega menos y su huerto cura más. Números en `RETRO.md`, "Apoyos que se noten". Cambian `Laboratorio`, `LabCliente`, `Atta`, `Eciton` y `Myrmecocystus`; ya junto en `claude/superficie`. Las capturas de Studio por MCP no enseñan los letreros con `AlwaysOnTop`: para verlos hay que apagárselo un momento en la copia.
 
-**Cabezona que avisa y Espinosa con más vida (31 dic, "Ok, hazlo"): en Studio, falta que yona lo juegue, guarde y publique.** El cabezazo avisa 0.6 s, a los 0.4 s ya no gira, y la franja del piso solo la ve quien la juega. Vida en Supermajor: Cabezona 331, Espinosa 336. Números en `RETRO.md`. Cambian `Pheidole` y `Polyrhachis`; ya junto en `claude/superficie`. Visto en Play en una copia, también en la rampa del nido; falta celular real y varias personas. **Las espinas siguen devolviendo 35 %:** a yona se le hace excesivo y no ha decidido; no tocarlas. Su idea (31 dic, sin aprobar, no hacerla sin su sí): que ruede y se haga bolita como erizo, y que solo ahí devuelva daño.
+**Cabezona que avisa y Espinosa con más vida (31 dic, "Ok, hazlo"): en Studio, falta que yona lo juegue, guarde y publique.** El cabezazo avisa 0.6 s, a los 0.4 s ya no gira, y la franja del piso solo la ve quien la juega. Vida en Supermajor: Cabezona 331, Espinosa 336. Números en `RETRO.md`. Cambian `Pheidole` y `Polyrhachis`; ya junto en `claude/superficie`. Visto en Play en una copia, también en la rampa del nido; falta celular real y varias personas. Las espinas devuelven 20 % desde la tanda del 31 dic.
 
-**Franja de habilidad (31 dic, yona aprobó las imágenes): en la rama `claude/project-thread-daya8l`, falta juntar, Studio y verla en celular.** `C.franja` en `LabCliente` dibuja por dónde sale una habilidad recta (color, ancho y largo); la usan Cabezona, Formica y Tejedora, y solo la ve quien la juega. No cambia daño, tiempos ni alcance. Cambian `LabCliente`, `Pheidole`, `Formica` y `Oecophylla`. Hasta 45 piezas. Falta el momento de mantener presionado para apuntar: va con ese cambio de la Cabezona, que aún no se programa.
+**Franja de habilidad (31 dic, yona aprobó las imágenes): en la rama `claude/project-thread-daya8l`, ya junta en `claude/superficie`, falta Studio y verla en celular.** `C.franja` en `LabCliente` dibuja por dónde sale una habilidad recta (color, ancho y largo); la usan Cabezona, Formica y Tejedora, y solo la ve quien la juega. No cambia daño, tiempos ni alcance. Cambian `LabCliente`, `Pheidole`, `Formica` y `Oecophylla`. Hasta 45 piezas. Falta el momento de mantener presionado para apuntar: va con ese cambio de la Cabezona, que aún no se programa.
 
 ## Sigue, en este orden
 
@@ -150,13 +152,13 @@ OJO: `correr.py eventos Sabana` falla a veces en "no se van de su camino", tambi
 
 ## Decidido por la persona
 
-- **15 hormigas**, abiertas desde el inicio, máximo 3 iguales por colonia. La obrera no tiene habilidad y mejora por casta. Las demás de la zona de pruebas no están en el juego, pero no se borran.
+- **14 hormigas** (15 hasta el 31 dic), abiertas desde el inicio, máximo 3 iguales por colonia. La obrera no tiene habilidad y mejora por casta. Las demás de la zona de pruebas no están en el juego, pero no se borran.
 - Partidas de 15 min. En celular, solo horizontal. Los mapas **no** se turnan: solo el botón MAPA.
 - Supermajor cuesta 16 de ADN en total, matar una Obrera da 0.75 y al morir regresa 25 %. Desde el 30 dic solo se guardan 10 (le gustó a yona).
-- **Cabezona:** embiste derecho como toro, sin girar, pega a una y ahí se detiene; 28 / 38 / 49; aturde 0.8 s a cualquiera, también a más grandes (yona, 30 dic). Avisa 0.6 s y a los 0.4 s se planta (31 dic).
-- **Carebara:** no moverle nada. Piensa sacarla, pero todavía no.
+- **Cabezona:** embiste derecho como toro, sin girar, pega a una y ahí se detiene; 28 / 38 / 49; aturde 0.8 s a cualquiera, también a más grandes (yona, 30 dic). Avisa 0.6 s y a los 0.4 s se planta; si dejas apretado sigue apuntando, 2 s máximo (31 dic).
+- **Carebara:** fuera del juego desde el 31 dic (yona). No borrarla: en `Config` está la línea para regresarla.
 - **Tortuga tapada:** dos tercios de mordida (30 dic, antes un tercio) a todas las de enfrente y las recorre 2 o 3 pasos, sin mover las mandíbulas.
-- **Pegan en área al morder** solo Odontomachus, Legionaria y la Tortuga tapada.
+- **Pegan en área al morder** solo Odontomachus, Legionaria y la Tortuga tapada: todas las castas, completo a la primera y un cuarto a las demás (31 dic).
 - **Legionaria:** no recupera la habilidad si muere la marcada.
 - **Lasius:** invisible, recorre lo que salta la Odontomachus. El pulgón va en el segundo botón.
 - **Formica** y **Tejedora** apuntan con la cámara.

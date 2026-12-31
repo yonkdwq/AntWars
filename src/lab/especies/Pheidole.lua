@@ -5,6 +5,7 @@ local BRILLO, NOCHE = 0xAD5127, 0x1E1211
 local DANO, EMPUJE = { 28, 38, 49 }, { 30, 36, 42 }
 local AVANCE, TARDA = 45, 1.2 -- studs que corre derecho (lo mismo que la Aplanadora) y en cuántos segundos
 local TOMA, FIJA = 0.6, 0.4 -- lo que se agacha antes de salir (es el aviso para quitarse), y desde cuándo ya no puede girar
+local APUNTA, LENTA = 2, 0.7 -- si deja apretado sigue apuntando: segundos en total, contando FIJA, y velocidad que pierde mientras. Al soltar ya no gira y sale a los TOMA - FIJA
 local MAREA = 0.8 -- segundos que aturde a la que tope, sea del tamaño que sea
 local ESPERA = 10
 local IMPULSO, RAPIDEZ = 1, 0.2 -- si atina: segundos y cuánto más rápido corre
@@ -207,6 +208,21 @@ for n = 1, 3 do
 	end
 	table.insert(embiste, { TOMA + 1.8 }) -- por si la interrumpen a medio camino: vuelve sola a sus patas
 	poses["embiste" .. n] = embiste
+	-- deja apretado: sigue rascando agachada (rasca), y al soltar arranca desde ahí (suelta)
+	local rasca, suelta = { suave = true, mantiene = true, entra = 0.08 }, { suave = true, entra = 0.08 }
+	for i = 0, 8 do
+		local k = table.clone(embiste[if i % 2 == 0 then 3 else 2])
+		k[1] = i * 0.22
+		table.insert(rasca, k)
+	end
+	for _, k in ipairs(embiste) do
+		if k[1] >= FIJA then
+			k = table.clone(k)
+			k[1] -= FIJA
+			table.insert(suelta, k)
+		end
+	end
+	poses["rasca" .. n], poses["suelta" .. n] = rasca, suelta
 	local a = ANIMACIONES[ANIMACION](n, c)
 	poses["cabezazo" .. n], poses["impacto" .. n], poses["levanta" .. n] = a.cabezazo, a.impacto, a.levanta
 	-- no le dio: termina de caer cada vez más rápido, se entierra, rebota y se queda pataleando de cabeza
@@ -381,7 +397,7 @@ return {
 		-- por dónde va a salir, solo para quien la juega: gira con ella, se aclara cuando ya quedó fija y se borra a su paso
 		franja = function(C, p)
 			local s = p.modelo:GetAttribute("Escala") or 1
-			C.franja({ modelo = p.modelo, largo = AVANCE, ancho = 3 * s, desde = 1.5 * s, color = Color3.fromRGB(255, 181, 46), carga = FIJA, dura = TOMA, corre = TARDA })
+			C.franja({ modelo = p.modelo, largo = AVANCE, ancho = 3 * s, desde = 1.5 * s, color = Color3.fromRGB(255, 181, 46), carga = FIJA, dura = TOMA, corre = TARDA, sostiene = APUNTA - FIJA + 0.3 })
 		end,
 		-- donde cayó la cabeza: un hoyito oscuro con terrones levantados alrededor
 		rajada = function(C, p)
@@ -403,9 +419,10 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "Cabeza ariete", texto = "Rasca la tierra 0.6 s y embiste derecho como toro, sin poder girar: 28 / 38 / 49 a la primera que tope, y la avienta. La aturde 0.8 s, aunque sea más grande que tú. Si no le da a nadie, se queda clavada de cabeza y aturdida 1.5 s.",
-			espera = ESPERA, carga = TOMA, ocupa = TARDA + 0.35 + ATURDE, mueve = true, rango = 30, -- la bot sale desde lejos, pero no tanto que se quede corta
+		{ nombre = "Cabeza ariete", texto = "Rasca la tierra 0.6 s y embiste derecho como toro, sin poder girar. Si dejas presionado, sigue apuntando hasta 2 s y sale al soltar: 28 / 38 / 49 a la primera que tope, y la avienta. La aturde 0.8 s, aunque sea más grande que tú. Si no le da a nadie, se queda clavada de cabeza y aturdida 1.5 s.",
+			espera = ESPERA, carga = FIJA, ocupa = APUNTA + TARDA + 0.35 + ATURDE, mueve = true, mantener = true, rango = 30, -- la bot sale desde lejos, pero no tanto que se quede corta
 			aviso = function(A, u, n)
+				u.modelo:SetAttribute("Apuntando", nil)
 				A.pose(u, "embiste" .. n)
 				A.sonido("cavar", u, 0.6)
 				A.fx("polvo", { pos = A.pies(u), n = 5, fuerza = 9 }) -- rasca la tierra
@@ -415,18 +432,39 @@ return {
 				task.delay(FIJA / 2, function()
 					if sigue() then A.fx("polvo", { pos = A.pies(u), n = 7, fuerza = 12 }) A.sonido("cavar", u, 0.75) end
 				end)
-				-- ya escogió a dónde: se planta y no gira, para que se le puedan quitar
-				task.delay(FIJA, function()
-					if not sigue() then return end
-					local v = u.blanco
-					if not u.jugador and v and A.viva(v) then -- la bot apunta aquí, un poco adelante de quien corre; no siempre atina
-						A.mirar(u, A.pos(v) + A.plano(v.raiz.AssemblyLinearVelocity) * math.clamp((A.pos(v) - A.pos(u)).Magnitude / 110, 0, 0.45) * A.azar:NextNumber(0.4, 1.2))
-					end
-					A.mover(u, Vector3.zero, TOMA - FIJA, false, TOMA - FIJA + 0.1)
-				end)
 			end,
 			usar = function(A, u, n)
 				local s, serie = A.escala(u), u.serie
+				-- la jugadora sigue apretando: apunta hasta que suelte. La bot ya escogió a dónde (Laboratorio)
+				if u.jugador and not u.soltada and not A.presa(u) then
+					u.modelo:SetAttribute("Apuntando", true)
+					A.pose(u, "rasca" .. n)
+					A.estado(u, "pesada", APUNTA - FIJA + 0.1, LENTA, u)
+					local rascada, sigue = 0, true
+					A.durante(u, APUNTA - FIJA, 0.03, function(t)
+						sigue = not A.presa(u)
+						if t >= rascada then
+							rascada = t + 0.44
+							A.ocupar(u, 0.7)
+							A.fx("polvo", { pos = A.pies(u), n = 5, fuerza = 9 })
+							A.sonido("cavar", u, 0.65)
+						end
+						return u.soltada or not sigue
+					end)
+					if not A.viva(u) or u.serie ~= serie then return end
+					A.quitar(u, "pesada")
+					if not sigue or A.presa(u) then -- la atraparon mientras apuntaba
+						u.modelo:SetAttribute("Apuntando", false)
+						A.pose(u, nil)
+						return
+					end
+					u.modelo:SetAttribute("Apuntando", nil)
+					A.pose(u, "suelta" .. n)
+				end
+				-- ya escogió a dónde: se planta y no gira, para que se le puedan quitar
+				if not A.presa(u) then A.mover(u, Vector3.zero, TOMA - FIJA, false, TOMA - FIJA + 0.1) end
+				A.ocupar(u, TOMA - FIJA + 0.25)
+				if not A.esperar(u, TOMA - FIJA) then return end
 				A.ocupar(u, TARDA + 0.45)
 				A.embestir(u, AVANCE, TARDA, TARDA + 0.35)
 				local salida, rumbo = u.fijo, A.mira(u)

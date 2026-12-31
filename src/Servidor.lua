@@ -333,10 +333,10 @@ Morder.OnServerEvent:Connect(function(jugador)
 		return
 	end
 	table.sort(blancos, function(a, b) return a.d < b.d end)
-	local tapada = Lab.A.tiene(u, "puerta") -- la Cephalotes con el escudo empuja parejo a todas las de enfrente
+	local tapada = Lab.A.tiene(u, "puerta") -- la Cephalotes con el escudo empuja a todas las de enfrente
 	for i, b in blancos do
 		if i > 1 and not f.area and not tapada then break end
-		danar(u, b.u, f.dano * (if i > 1 and not tapada then Config.DANO_AREA else 1), nil, i > 1) -- deLado: no era su blanco
+		danar(u, b.u, f.dano * (if i > 1 then Config.DANO_AREA else 1), nil, i > 1) -- deLado: no era su blanco
 	end
 end)
 
@@ -586,10 +586,10 @@ Evolucionar.OnServerEvent:Connect(function(jugador)
 	local adn = jugador:GetAttribute("ADN")
 	if not sig or adn < sig.costo then return end
 	jugador:SetAttribute("ADN", math.round((adn - sig.costo) * 10000) / 10000)
-	local parte = u.hum.Health / u.hum.MaxHealth
+	local vida, maxima = u.hum.Health, u.hum.MaxHealth
 	aplicarForma(jugador, u, u.forma + 1)
 	if u.prueba then return end
-	u.hum.Health = u.hum.MaxHealth * math.min(1, parte + Config.CURA_EVOLUCION)
+	u.hum.Health = Config.vidaAlCrecer(vida, maxima, u.hum.MaxHealth)
 	Progreso.paso(jugador, Progreso.PASOS.evoluciona)
 	avisarTodos(("%s evolucionó a %s"):format(jugador.DisplayName, sig.nombre), Config.COLONIAS[u.colonia].brillo)
 end)
@@ -1089,12 +1089,12 @@ local function crecer(u)
 	local sigue = Config.FORMAS[u.forma + 1]
 	if not sigue or (u.adn or 0) < sigue.costo or os.clock() < (u.golpeada or -9) + 3 then return end
 	u.adn -= sigue.costo
-	local parte = u.hum.Health / u.hum.MaxHealth
+	local vida, maxima = u.hum.Health, u.hum.MaxHealth
 	Lab.vestirBot(u, u.especie.id, u.forma + 1)
 	u.f.velocidad -= Config.BOT.lenta
 	Lab.paso(u)
 	u.hum.MaxHealth = u.f.vida * Config.BOT.vida
-	u.hum.Health = u.hum.MaxHealth * math.min(1, parte + Config.CURA_EVOLUCION)
+	u.hum.Health = Config.vidaAlCrecer(vida, maxima, u.hum.MaxHealth)
 	u.dano = u.f.dano * Config.BOT.dano
 	for _, x in Config.JUGABLES do if x.id == u.especie.id then u.nombre = "una " .. sigue.nombre:lower() .. " " .. (x.de or Config.minusculas(x.corto)) end end
 end

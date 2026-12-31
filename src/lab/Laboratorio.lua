@@ -59,7 +59,7 @@ local function ficha(e, forma)
 	for _, k in { "vida", "dano", "velocidad", "espera", "alcance", "escala" } do
 		if s[k] then r[k] = f[k] * s[k] end
 	end
-	r.vida = math.round(r.vida)
+	r.vida, r.area = math.round(r.vida), e.area -- area: su mordida agarra a varias (Config.DANO_AREA)
 	for k, v in (e.formas and e.formas[forma]) or {} do r[k] = v end
 	return r
 end

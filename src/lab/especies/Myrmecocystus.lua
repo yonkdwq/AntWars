@@ -4,17 +4,15 @@ local MIEL, MIEL2, PLACA = 0xC79A2B, 0xF0D26A, 0x59301D
 local AMBAR = Color3.fromRGB(230, 190, 70)
 local DORADO, DORADO2 = Color3.fromHex(string.format("%06X", MIEL)), Color3.fromHex(string.format("%06X", MIEL2)) -- igual que Vestidor, para reconocer la miel
 -- por forma: Obrera (sin habilidad), Soldado, Major, Supermajor
-local GUARDA = { 0, 1, 2, 3 } -- gotas que caben en la barriga
-local CURA = { 0, 30, 36, 42 } -- vida que le da una parte entera de la barra a cada aliada que se quede en el círculo
+local GUARDA = { 0, 3, 3, 3 } -- gotas que caben en la barriga
+local CURA = { 0, 20, 30, 42 } -- vida que le da una gota entera a cada aliada que se quede en el círculo
 local ELLA = 0.5 -- parte de eso que se cura ella: completo ganaba casi todos sus duelos
 local RELLENA = 9 -- segundos en llenarse una parte de la barra (una gota)
-local RADIO, GOTA = 14, 4 -- el círculo: studs, y segundos abierto que dura una parte de la barra (cura una vez por segundo)
+local RADIO, GOTA = 14, 4 -- el círculo: studs, y segundos que dura una gota (cura una vez por segundo). Hasta que se acaba no se puede usar otra
 local PARA = 2 -- alcanza completa para tantas aliadas; si hay más heridas adentro, se reparte
-local MINIMO = 0.25 -- lo menos que debe haber en la barra para abrirla (1 s)
+local PASOS = 12 -- en cuántos pasitos se encoge la barriga por cada gota: se ve corrido
 
 -- Cada placa conserva su largo. El tejido entre placas se distiende.
-local tweens = game:GetService("TweenService")
-local cambio = TweenInfo.new(0.19, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local function volumen(forma, gotas)
 	local f = if forma == 1 then 0 else math.clamp(gotas / GUARDA[forma], 0, 1)
 	local k = ({0, 0.92, 1.18, 1.47})[forma] * f
@@ -24,7 +22,6 @@ end
 local function ajustar(u, nivel)
 	local m = u.mem
 	if m.nivel == nivel then return end
-	local inicio = m.nivel == nil
 	m.nivel = nivel
 	if not m.bandas then
 		m.bandas = {}
@@ -39,19 +36,11 @@ local function ajustar(u, nivel)
 	end
 	local ancho, largo, subida = volumen(u.forma, nivel)
 	local s = u.modelo:GetAttribute("Talla") or 1
-	local function mover(obj, props)
-		if inicio then
-			for k, v in props do obj[k] = v end
-		else
-			tweens:Create(obj, cambio, props):Play()
-		end
-	end
 	for _, b in m.bandas do
 		local pos = b.pos * Vector3.new(ancho, ancho, largo) + Vector3.new(0, subida*s, 0)
 		local tam = b.tam * Vector3.new(ancho, ancho, if b.miel then largo else 1)
-		local tono = if b.miel and nivel == 0 then Color3.fromHex("744026") else b.color
-		mover(b.w, {C0=CFrame.new(pos)})
-		mover(b.p, {Size=tam, Color=tono})
+		b.w.C0, b.p.Size = CFrame.new(pos), tam
+		b.p.Color = if b.miel and nivel == 0 then Color3.fromHex("744026") else b.color
 	end
 end
 
@@ -60,11 +49,11 @@ local function ponerMiel(A, u, n)
 	if n - math.floor(n) > 0.999 then n = math.ceil(n) end
 	m.miel = math.clamp(n, 0, tope)
 	if u.forma > 1 then A.recurso(u, "Miel", math.floor(m.miel * 20) / 20, tope, AMBAR, tope) end -- barra partida: una parte por gota
-	ajustar(u, math.ceil(m.miel - 0.05)) -- la barriga se vacía por etapas, una por parte
+	ajustar(u, math.round(m.miel * PASOS) / PASOS) -- la barriga crece y se encoge con la miel que trae
 end
 -- ella o una aliada que valga la pena curar, dentro del círculo
-local function herida(A, u, abierta) -- abierta: ya está curando, no importa cuánta miel quede
-	if not abierta and u.mem.miel < 1 then return false end
+local function herida(A, u)
+	if u.mem.miel < 1 then return false end
 	for _, v in A.aliadas(u, A.pos(u), RADIO, true) do
 		if not v.fija and not v.cria and v.hum.Health < v.hum.MaxHealth * 0.75 then return true end
 	end
@@ -163,24 +152,24 @@ return {
 		local ahora = os.clock()
 		local paso = ahora - (m.antes or ahora)
 		m.antes = ahora
-		if m.abierta then return end -- abierta no se rellena
+		if m.gastando then return end -- mientras cura no se rellena
 		if m.miel < GUARDA[u.forma] then ponerMiel(A, u, m.miel + paso / RELLENA) end
 	end,
 	poses = {
 		buche = { { 0 }, { 0.14, Cuerpo = { 0, 0.1, 0.3, 8, 0, 0 }, Gaster = { -18, 0, 0 }, Cabeza = { 16, 0, 0 } }, { 0.26, Cuerpo = { 0, 0, -0.3, -6, 0, 0 }, Gaster = { 14, 0, 0 }, Cabeza = { 8, 0, 0 }, Mandibulas = 30 }, { 0.5 } },
 	},
 	habilidades = {
-		{ nombre = "Gota dorada", texto = "Abre un círculo (14 pasos) que la sigue mientras quede miel; pícale otra vez para cerrarlo y guardar el resto. Cura 7.5 / 9 / 10.5 por segundo a cada aliada herida que esté adentro; si hay más de 2, se reparte. Ella se cura la mitad. Barra llena: 4 / 8 / 12 s. Cerrada se rellena sola, 9 s por cada 4 s de miel.",
-			espera = 1, carga = 0.3, pose = "buche", rango = 14, repite = { estado = "mielando", texto = "CERRAR" },
+		{ nombre = "Gota dorada", texto = "Guarda 3 gotas de miel. Cada clic gasta una: durante 4 s cura 5 / 7.5 / 10.5 por segundo a cada aliada herida que esté en su círculo (14 pasos), que la sigue; si hay más de 2, se reparte. Ella se cura la mitad. Hasta que se acaba la gota no puede usar otra. Se rellena sola, 9 s por gota.",
+			gasta = 1, espera = 0.5, carga = 0.3, cortada = 0.5, ocupa = GOTA + 0.5, pose = "buche", rango = 14,
 			puede = function(A, u)
-				if u.mem.miel >= MINIMO then return true end
+				if u.mem.miel >= 1 then return true end
 				A.texto(u, "SIN MIEL", AMBAR)
 				return false
 			end,
-			cuando = herida, apoyo = herida, -- la bot no la abre si nadie la necesita
+			cuando = herida, apoyo = herida, -- la bot no la gasta si nadie la necesita
 			usar = function(A, u)
 				local m, porSegundo, dio, junto, antes = u.mem, CURA[u.forma] / GOTA, 0, 0, 0
-				if m.miel < MINIMO then return false end
+				local lleno = m.miel
 				local function cura(segs)
 					local heridas, crias = {}, {}
 					for _, v in A.aliadas(u, A.pos(u), RADIO, true) do
@@ -195,27 +184,23 @@ return {
 					for _, v in crias do dio += A.curar(u, v, cada, "MIEL") end -- las crías no le quitan su parte a nadie
 					if u.hum.Health < u.hum.MaxHealth then dio += A.curar(u, u, porSegundo * segs * ELLA, "MIEL") end
 				end
-				m.abierta = true
-				A.estado(u, "mielando", 0.6, 1, u)
+				m.gastando = true
 				A.sonido("poner", u, 1.4)
-				local circulo = A.charco(u, { pos = A.pies(u), sigue = u, radio = RADIO, dura = m.miel * GOTA + 0.5, color = AMBAR, tipo = "anillo", alfa = 0.1 })
-				A.durante(u, 30, 0.25, function(t)
-					local segs = math.min(t - antes, m.miel * GOTA)
+				local circulo = A.charco(u, { pos = A.pies(u), sigue = u, radio = RADIO, dura = GOTA + 0.5, color = AMBAR, tipo = "anillo", alfa = 0.1 })
+				A.durante(u, GOTA + 1, 0.25, function(t)
+					t = math.min(t, GOTA)
+					junto += t - antes
 					antes = t
-					ponerMiel(A, u, m.miel - segs / GOTA)
-					junto += segs
+					ponerMiel(A, u, lleno - t / GOTA) -- la gota se le va acabando a la vista. Si la aturden, se queda con lo que faltaba
 					if junto >= 0.999 then cura(junto) junto = 0 end
-					A.estado(u, "mielando", 0.6, 1, u)
-					-- la bot la cierra en cuanto ya nadie la necesita
-					return u.repetida or m.miel <= 0.001 or (u.tipo == "bot" and junto == 0 and not herida(A, u, true))
+					return t >= GOTA
 				end)
 				circulo.fin()
 				if u.mem ~= m then return end -- creció o reapareció: ese cuerpo ya no está
 				if junto > 0.05 and A.viva(u) then cura(junto) end -- lo que ya gastó desde la última curación
-				m.abierta = nil
-				A.quitar(u, "mielando")
+				m.gastando = nil
 				if dio >= 1 then A.textoSolo(u, "Curaste +" .. math.floor(dio + 0.5), Color3.fromRGB(120, 255, 130)) end -- lo que de verdad les entró
-				return 1
+				return 0.5
 			end },
 	},
 }

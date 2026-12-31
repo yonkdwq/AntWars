@@ -8,7 +8,9 @@ local RETONO = 9 -- segundos en salirle una hoja nueva
 local CUESTA = { sombrilla = 1, jardin = 2 } -- hojas que gasta cada habilidad. La Soldado carga 1 y solo tiene la sombrilla
 local RAYA = 0.85 -- segundos en llenarse cada una de las 3 rayitas
 local DURA = 3 -- lo más que la aguanta arriba; si no la soltó, azota sola
-local MULT = { [0] = 1, 1.5, 2, 3 } -- mordidas que pega con 0, 1, 2 o 3 rayitas. Con menos en la última no valía la pena esperar
+local MULT = { [0] = 0.5, 0.75, 1, 1.45 } -- mordidas que pega con 0, 1, 2 o 3 rayitas: lleno, unos 60 de Supermajor
+local AVIENTA, ALTO, VUELA = { 52, 60, 70 }, 24, 0.4 -- a todas las que alcance: fuerza por casta, qué tanto las levanta y segundos. A una de su talla la manda a unos 19 studs
+local FRENA, FRENO = 2, 0.4 -- segundos que las deja lentas, y cuánto
 local DEMAS = 2 / 3 -- parte del hojazo que les toca a las que no son la primera
 local HONGO = { 0, 5, 6 } -- vida por segundo que da el huerto a cada aliada que esté adentro
 local GRANDE = 1.3 -- cuánto crece la hoja en la boca al azotarla
@@ -354,7 +356,7 @@ return {
 
 	},
 	habilidades = {
-		{ nombre = "Sombrilla", texto = "Gasta 1 hoja de su espalda y la alza. Se le van llenando 3 rayitas, una cada 0.85 s. Pícale otra vez (o muerde) y la azota contra todas las de enfrente: pega como 1.5 / 2 / 3 mordidas según las rayitas, a la más cercana; a las demás, 2/3 de eso. Quedan lentas y sin habilidades un momento. Si no la sueltas, azota sola a los 3 s.",
+		{ nombre = "Sombrilla", texto = "Gasta 1 hoja de su espalda y la alza. Se le van llenando 3 rayitas, una cada 0.85 s. Pícale otra vez (o muerde) y la azota contra todas las de enfrente: pega como 0.75 / 1 / 1.45 mordidas según las rayitas, a la más cercana; a las demás, 2/3 de eso. Las avienta lejos y las deja lentas 2 s, y un momento sin habilidades. Si no la sueltas, azota sola a los 3 s.",
 			gasta = CUESTA.sombrilla, espera = DURA + 1, cortada = ENTRE, carga = 0.3, repite = { estado = "hojaalta", texto = "AZOTAR" }, pose = "sombrilla", rango = 11, -- la espera de verdad (ENTRE) empieza cuando termina
 			puede = function(_, u) return u.mem.hojas >= CUESTA.sombrilla and not u.mem.hoja end,
 			-- la bot con alguna herida cerca las alterna; si no, nunca juntaría 2 hojas para el jardín
@@ -415,8 +417,10 @@ return {
 				for _, v in pegan do lejos[v] = (A.pos(v) - A.pos(u)).Magnitude - A.radio(v) + (if v.cria then 1000 else 0) end -- una cría no se lleva el golpe entero
 				table.sort(pegan, function(a, b) return lejos[a] < lejos[b] end)
 				for i, v in pegan do
-					A.danar(u, v, u.f.dano * MULT[rayas] * (if i == 1 then 1 else DEMAS), "HOJAZO")
-					A.estado(v, "lenta", 2, 0.4, u)
+					A.danar(u, v, u.f.dano * MULT[rayas] * (if i == 1 then 1 else DEMAS), "HOJAZO", { empuje = 0 })
+						local d = A.plano(A.pos(v) - A.pos(u))
+						A.aventar(u, v, if d.Magnitude > 0.2 then d.Unit else A.mira(u), AVIENTA[n], ALTO, VUELA)
+					A.estado(v, "lenta", FRENA, FRENO, u)
 					A.estado(v, "silenciada", 1.2, true, u)
 				end
 				return ENTRE

@@ -183,7 +183,8 @@ Config.REINA_GIRO = 75 -- grados por segundo
 Config.MODELOS_NUEVOS = true -- false regresa las hormigas de piezas simples
 
 Config.CURA, Config.CURA_ESPERA = 0.2, 3 -- en tu nido: parte de tu vida por segundo, y segundos sin que te peguen para que empiece
-Config.CURA_EVOLUCION = 0.1 -- al evolucionar te quedas con la parte de vida que traías, más esta. Personas y bots
+-- al evolucionar: con la vida completa llegas al máximo nuevo; si te falta, te quedas con la que traías. Personas y bots
+function Config.vidaAlCrecer(vida, maxima, nueva) return if vida >= maxima - 0.5 then nueva else math.min(vida, nueva) end
 Config.CURA_AFUERA = 0.05 -- lo mismo, pero fuera de tu nido. Solo personas
 Config.CUERPO = 5.5 -- segundos que el cuerpo se queda en el piso
 Config.EMPUJE = 40 -- qué tanto avienta una mordida
@@ -208,7 +209,7 @@ Config.BONO_CHICA = 0.3 -- daño extra por cada forma que te lleve de ventaja la
 Config.CIERRE = 0.16 -- segundos entre el clic y el clac: ahí suenan las pinzas y ahí entra el daño
 Config.MORDIDA_GUARDA = 0.25 -- segundos: una mordida pedida así de antes de tiempo no se pierde, sale en cuanto se puede
 Config.ESPALDA = 1.25 -- morder por atrás
-Config.DANO_AREA = 0.5 -- parte del daño que les toca a las demás cuando un golpe agarra a varias. Muerden en área solo las especies con "area" en su ficha (Odontomachus y Eciton, de Supermajor)
+Config.DANO_AREA = 0.25 -- parte del daño que les toca a las demás cuando una mordida agarra a varias. Muerden en área las especies con "area" (Odontomachus y Eciton, todas sus castas) y la Cephalotes con el escudo cerrado
 
 -- costo = ADN para llegar a esa forma desde la anterior. cava = fuerza contra bloques
 Config.FORMAS = {
@@ -231,27 +232,28 @@ Config.AGUIJON = {
 -- paraTodos = true: le sale a cualquiera que entre al juego. false: solo a quien lo creó, o a cualquiera desde Studio
 Config.PRUEBAS = { centro = Vector3.new(2500, 200, 2500), lado = 480, paraTodos = false, enJuego = {} }
 -- las que sí están en el juego: salen primero en el menú y en el museo. Las demás van aparte, hasta atrás
-for _, id in { "Solenopsis", "Pheidole", "Cephalotes", "Odontomachus", "Colobopsis", "Myrmecocystus", "Camponotus", "Polyrhachis", "Paraponera", "Eciton", "Formica", "Oecophylla", "Atta", "Lasius", "Carebara" } do
+for _, id in { "Solenopsis", "Pheidole", "Cephalotes", "Odontomachus", "Colobopsis", "Myrmecocystus", "Camponotus", "Polyrhachis", "Paraponera", "Eciton", "Formica", "Oecophylla", "Atta", "Lasius" } do
 	Config.PRUEBAS.enJuego[id] = true
 end
 
 -- las que se pueden escoger en la partida normal, en el orden en que salen, y qué hace cada una en pocas palabras
 Config.JUGABLES = {
 	{ id = "Solenopsis", corto = "Fuego", de = "de fuego", hace = "Gira y clava su aguijón: pega duro y deja ardiendo." },
-	{ id = "Pheidole", corto = "Cabezona", hace = "Embiste derecho y aturde a la primera que tope. Si falla, se queda clavada." },
+	{ id = "Pheidole", corto = "Cabezona", hace = "Embiste derecho y aturde a la primera que tope: deja presionado para apuntar. Si falla, se queda clavada." },
 	{ id = "Colobopsis", corto = "Explosiva", hace = "Se infla y truena. Luego hay que morder para volver a llenar el abdomen." },
-	{ id = "Atta", corto = "Cortadora", hace = "Carga una hoja y azota a las de enfrente. Desde Major, su huerto cura a su equipo." },
+	{ id = "Atta", corto = "Cortadora", hace = "Carga una hoja, azota a las de enfrente y las avienta lejos. Desde Major, su huerto cura a su equipo." },
 	{ id = "Oecophylla", corto = "Tejedora", hace = "Lanza seda de lejos y frena a la que atrape." },
 	{ id = "Paraponera", corto = "Bala", hace = "Deja presionado para cargar un aguijonazo durísimo." },
 	{ id = "Polyrhachis", corto = "Espinosa", hace = "Se hace bola y rueda contra las demás." },
 	{ id = "Cephalotes", corto = "Tortuga", hace = "Tapa el paso con la cabeza. La Supermajor puede sacrificarse y cerrar el túnel de la araña." },
 	{ id = "Odontomachus", corto = "Trampa", de = "de quijada trampa", hace = "Brinca con las quijadas abiertas y las cierra en la primera que encuentre." },
-	{ id = "Myrmecocystus", corto = "Mielera", hace = "Abre un círculo de miel que la sigue y cura a las aliadas que se queden cerca." },
+	{ id = "Myrmecocystus", corto = "Mielera", hace = "Guarda 3 gotas de miel. Con cada una cura unos segundos a las aliadas que se queden cerca." },
 	{ id = "Camponotus", corto = "Gigante", hace = "Se avienta, carga a la enemiga y la desgarra a mordidas mientras se la lleva." },
 	{ id = "Eciton", corto = "Legionaria", hace = "Ve marcadas a las enemigas heridas y hace correr y morder más a su equipo." },
 	{ id = "Formica", corto = "Ácida", hace = "Tira un chorro de ácido recto y de muy lejos. De cerca es débil." },
-	{ id = "Lasius", corto = "Pastora", hace = "Se escurre sin que la vean. Su pulgón da gotas que curan: cuídalo, se lo pueden matar." },
-	{ id = "Carebara", corto = "Cargadora", hace = "Trae hermanitas en el lomo y las avienta a pelear. Desde Major, también aplana todo." },
+	{ id = "Lasius", corto = "Pastora", hace = "Se escurre sin que la vean. Su pulgón da gotas que curan: cuídalo. Desde Soldado, pon tu pulgón para atacar." },
+	-- fuera del juego por ahora (yona, 31 dic); para regresarla, esta línea y su nombre en "enJuego":
+	-- { id = "Carebara", corto = "Cargadora", hace = "Trae hermanitas en el lomo y las avienta a pelear. Desde Major, también aplana todo." },
 }
 -- qué tan grande se dibuja cada una contra las de su misma casta. Solo es lo que se ve: ni la zona de golpe, ni el paso, ni los números cambian.
 -- Las que no están aquí son medianas (1). Una lista es por forma: la Pheidole obrera es mediana y de Soldado en adelante es grande

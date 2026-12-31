@@ -113,13 +113,13 @@ local function otraPartida(cambian, porTiempo)
 end
 -- la primera partida: más de un minuto, una evolución, y gana la 1
 avanzar(70)
-do -- evolucionar no cura todo: la parte de vida que traía, más CURA_EVOLUCION
-	local cura = Config.CURA_EVOLUCION
+do -- evolucionar no cura: si le falta vida, se queda con la que traía
 	local h = gente[1].Character.Humanoid
 	h.Health = h.MaxHealth * 0.4
-	local vieja, parte = h.MaxHealth, h.Health / h.MaxHealth
+	local vieja, traia = h.MaxHealth, h.Health
 	gente[1]:SetAttribute("ADN", 3) R.Evolucionar.OnServerEvent:Fire(gente[1])
-	ver(h.MaxHealth > vieja and math.abs(h.Health / h.MaxHealth - parte - cura) < 0.01, "evolucionar cura solo una parte", h.Health, h.MaxHealth)
+	ver(h.MaxHealth > vieja and math.abs(h.Health - traia) < 0.5, "evolucionar conserva la vida", h.Health, h.MaxHealth)
+	ver(Config.vidaAlCrecer(80, 80, 120) == 120 and Config.vidaAlCrecer(79, 80, 120) == 79, "completa llega al máximo nuevo")
 end
 ver(cuantosEventos("j1 PrimeraVez 1 Primera evolucion") == 1 and cuantosEventos("j1 paso 5") == 0, "evolucionó sin comer: no se adelanta el embudo")
 for vuelta, cambian in { false, true, false } do

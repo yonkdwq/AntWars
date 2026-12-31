@@ -130,7 +130,7 @@ return {
 	lema = "Brinca, chasquea y te manda a volar.",
 	real = "Abre las mandíbulas 180 grados y las deja trabadas; unos pelitos largos son el gatillo. Se cierran a más de 100 km/h, en menos de un milisegundo. Si las cierra contra el piso o contra una intrusa, sale disparada por los aires y así escapa.",
 	stats = { vida = 0.92, dano = 1, velocidad = 1.15, alcance = 1.1 },
-	formas = { [4] = { area = true } }, -- con la boca tan abierta, la mordida de la Supermajor agarra a varias
+	area = true, -- con la boca tan abierta, su mordida agarra a varias: completo a la primera y Config.DANO_AREA a las demás
 	padres = { Gatillo = "Cabeza" },
 	articulaciones = {
 		Cabeza = { 0, 1.75, -1.2 }, Gaster = { 0, 1.55, 1.75 }, Cola = { 0, 1.62, 3.1 },

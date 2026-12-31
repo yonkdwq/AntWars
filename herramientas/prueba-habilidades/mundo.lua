@@ -35,7 +35,7 @@ local function morder(u)
 		if dist < f.alcance + Config.MARGEN_MORDIDA and Config.deFrente(u.raiz, d, f.escala, radio(o)) then table.insert(bl, { u = o, d = dist }) end
 	end end
 	table.sort(bl, function(a, b) return a.d < b.d end)
-	for i, b in bl do if i > 1 and not f.area then break end Lab.danar(u, b.u, f.dano * (if i > 1 then 0.5 else 1), nil, { mordida = true }) end
+	for i, b in bl do if i > 1 and not f.area then break end Lab.danar(u, b.u, f.dano * (if i > 1 then Config.DANO_AREA else 1), nil, { mordida = true }) end
 	return #bl > 0
 end
 Morder.OnServerEvent:Connect(function(j) morder(unidades[j.Character]) end)

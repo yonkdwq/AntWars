@@ -135,7 +135,8 @@ local efectos = {}
 C.efectos = efectos
 -- por dónde va a salir una habilidad recta: orillas, flechas que se prenden una por una y una punta donde acaba.
 -- modelo, largo, ancho, color, desde (studs delante de ella), carga (segundos en que se prenden las flechas; ahí queda más clara),
--- dura (segundos hasta que sale; mientras, gira con ella) y corre (si ella misma corre la franja: segundos, y se borra a su paso)
+-- dura (segundos hasta que sale; mientras, gira con ella), corre (si ella misma corre la franja: segundos, y se borra a su paso)
+-- y sostiene (segundos: lo más que se puede quedar apuntando al llegar a "carga", mientras el modelo tenga "Apuntando"; ahí se ve tenue. En false, se quita)
 local suelo = RaycastParams.new()
 suelo.FilterType = Enum.RaycastFilterType.Include
 function C.franja(p)
@@ -192,9 +193,19 @@ function C.franja(p)
 	end
 	local total = p.dura + math.max(corre, SALE)
 	local va, avanzo = 0, p.dura + 0.25 -- cuánto lleva corrido, y cuándo avanzó por última vez
-	C.cuadros(total, function(k)
+	local sostiene, pausa, tenue = p.sostiene or 0, 0, 0
+	C.cuadros(total + sostiene, function(k, dt)
 		if not r.Parent then error("fin") end
-		local t = k * total
+		local t = k * (total + sostiene) - pausa
+		if t > total then error("fin") end
+		local apunta = false
+		if sostiene > 0 then
+			local a = p.modelo:GetAttribute("Apuntando")
+			if a == false then error("fin") end
+			apunta = a == true and t >= p.carga and pausa < sostiene
+			if apunta then pausa += t - p.carga t = p.carga end -- el reloj se detiene hasta que suelte
+			tenue = math.clamp(tenue + (if apunta then dt else -dt) / 0.12, 0, 1)
+		end
 		if t < p.dura or not origen then acomodar() end
 		if not origen then return end
 		local apaga = 1
@@ -205,7 +216,7 @@ function C.franja(p)
 				if t - avanzo > 0.15 then error("fin") end -- topó con alguien o la pararon
 			else apaga = 1 - (t - p.dura) / SALE end
 		end
-		local fija = t >= p.carga
+		local fija = t >= p.carga and not apunta
 		for _, x in todas do
 			local ve, color = x.ve, if fija then claro else p.color
 			if fija and x.i ~= 0 then ve = 1
@@ -215,7 +226,7 @@ function C.franja(p)
 				if z > 0 and z < 1 then color = claro end
 			end
 			if x.i ~= 0 then x.q.Color = color end
-			x.q.Transparency = if x.hay and x.a > va then 1 - ve * apaga else 1
+			x.q.Transparency = if x.hay and x.a > va then 1 - ve * apaga * (1 - 0.6 * tenue) else 1
 		end
 	end, function() for _, x in todas do x.q:Destroy() end end)
 end
@@ -1103,6 +1114,30 @@ task.spawn(function()
 			barra.BackgroundColor3 = if k >= 1 then Color3.fromRGB(255, 205, 70) else Color3.fromRGB(214, 142, 38) -- llena brilla más
 		end
 		for m in leches do if not m.Parent then leches[m] = nil end end
+	end
+end)
+-- el puntito verde sobre tu pulgón: se ve de lejos y a través de las paredes, y solo te sale a ti
+task.spawn(function()
+	local puntos = {}
+	while task.wait(0.25) do
+		local seVe = RS:GetAttribute("Fase") ~= "fin" and (game:GetService("Lighting"):GetAttribute("Velo") or 0) <= Config.EVENTOS.arena.sinMarcas -- en la tormenta de arena no hay marcas
+		for _, m in CollectionService:GetTagged("Hormiga") do
+			local r = m:GetAttribute("Pastora") == yo.UserId and C.raiz(m)
+			if not r or puntos[m] or not m:IsDescendantOf(workspace) then continue end
+			local b = Instance.new("BillboardGui")
+			b.Name, b.AlwaysOnTop, b.LightInfluence, b.Size, b.Adornee = "MiPulgon", true, 0, UDim2.fromOffset(18, 18), r
+			b.SizeOffset = Vector2.new(0, 1.5) -- arriba de su vida y de su rayita de miel
+			b.StudsOffsetWorldSpace = Vector3.new(0, 2 * (m:GetAttribute("Escala") or 1) + 1, 0)
+			local punto = Instance.new("Frame")
+			punto.Name, punto.Position, punto.Size, punto.BackgroundColor3, punto.BorderSizePixel = "Punto", UDim2.fromOffset(4, 4), UDim2.fromOffset(10, 10), Color3.fromRGB(110, 220, 70), 0
+			local redondo, borde = Instance.new("UICorner"), Instance.new("UIStroke")
+			redondo.CornerRadius, redondo.Parent = UDim.new(1, 0), punto
+			borde.Color, borde.Transparency, borde.Thickness, borde.Parent = BLANCO, 0.15, 1, punto
+			punto.Parent = b
+			b.Parent = m
+			puntos[m] = b
+		end
+		for m, b in puntos do if b.Parent and m:IsDescendantOf(workspace) then b.Enabled = seVe else puntos[m] = nil end end
 	end
 end)
 

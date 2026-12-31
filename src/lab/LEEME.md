@@ -80,6 +80,7 @@ Campos extra, todos opcionales:
 - `puede(A, u)`: si regresa false, no arranca ni gasta nada.
 - `gasta = 2`: cuánto gasta de su barra (`A.recurso`): el botón se apaga si no le alcanza. El cobro lo hace la especie, con `puede` y `usar`.
 - `cortada = 2`: espera que le queda si la interrumpen durante la carga.
+- `area = true` (de la especie, no de la habilidad): su mordida agarra a todas las de enfrente; a las que no son la primera les entra `Config.DANO_AREA`.
 - `mantener = true`: se deja apretado; `u.soltada` dice cuándo soltó el botón.
 - `repite = { estado = "puerta", texto = "ABRIR" }`: mientras tenga ese estado, el botón dice ese texto y picarlo otra vez pone `u.repetida = true` (sin gastar ni esperar); `usar` decide qué hacer.
 - Si `usar` regresa un número, esa es la espera (por ejemplo, menos si falló).

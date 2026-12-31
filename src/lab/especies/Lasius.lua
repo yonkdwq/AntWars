@@ -71,6 +71,7 @@ local function plantar(A, u, n, lugar, g)
 	local x = A.invocar(u, { forma = 1, pos = lugar, escala = TAMANO[n], vida = AGUANTA[n], dano = 0, dura = 3600, max = 1, ia = "pasta" })
 	x.fija = true
 	x.modelo:SetAttribute("SinMarca", true) -- es pulgón, no hormiga
+	if u.jugador then x.modelo:SetAttribute("Pastora", u.jugador.UserId) end -- su puntito verde, que solo ve ella (LabCliente)
 	x.hum.Health = math.max(0.5, x.hum.MaxHealth - g.mordidas)
 	local m = x.mem
 	m.pulgon, m.duena, m.tope, m.cura, m.lista = true, u, 1, CURA[n], g.lista or os.clock() + CADA

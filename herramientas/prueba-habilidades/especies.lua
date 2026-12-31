@@ -23,9 +23,11 @@ for f = 1, 4 do
 		RS6:SetAttribute("Fase", "fin") RS6:SetAttribute("Fase", "jugando") u = nacer("Colobopsis", f, v3(0, 0, 0)) avanzar(0.3) ver(not u.mem.lleva, "ronda nueva")
 		limpiar()
 		u = nacer("Myrmecocystus", f, v3(0, 0, 0)) avanzar(0.3) print("miel", f, u.mem.miel) ver(u.mem.miel ~= nil, "miel") local antes = u.mem.miel
-		Pide:FireServer("habilidad", 1) avanzar(2.3) ver(u.mem.miel < antes - 0.4 and u.mem.miel > antes - 0.7, "gasta mientras está abierta", antes, u.mem.miel)
-		Pide:FireServer("habilidad", 1) avanzar(0.6) local queda = u.mem.miel avanzar(0.1) ver(not A.tiene(u, "mielando") and queda > antes - 0.8, "se cierra y guarda el resto", queda)
-		avanzar(9) ver(u.mem.miel == antes, "se rellena cerrada", u.mem.miel)
+		Pide:FireServer("habilidad", 1) avanzar(2.3) ver(antes == 3 and u.mem.miel < antes - 0.4 and u.mem.miel > antes - 0.7, "gasta mientras cura", antes, u.mem.miel)
+		Pide:FireServer("habilidad", 1) avanzar(1) ver(u.mem.miel > antes - 1, "otro clic no gasta otra", u.mem.miel)
+		avanzar(1.2) ver(math.abs(u.mem.miel - antes + 1) < 0.1, "gasta una entera y ya", u.mem.miel)
+		avanzar(1) Pide:FireServer("habilidad", 1) avanzar(2) ver(u.mem.miel < antes - 1.1, "la siguiente", u.mem.miel)
+		avanzar(22) ver(u.mem.miel == antes, "se rellena sola", u.mem.miel)
 		limpiar()
 		u = nacer("Cephalotes", f, v3(0, 0, 0)) avanzar(0.3) Pide:FireServer("habilidad", 1) avanzar(1) ver(A.tiene(u, "puerta"), "puerta") avanzar(11) ver(not A.tiene(u, "puerta"), "abre")
 		limpiar()
@@ -186,7 +188,7 @@ end
 local function amiga(id, f, pos, u) local v = otra(id, f, pos) v.colonia = u.colonia return v end
 for f = 2, 4 do
 	-- Atta: lo que pega según las rayitas, ya no tapa, y morder con la hoja arriba la azota
-	for rayas, veces in { [0] = 1, 1.5, 2, 3 } do
+	for rayas, veces in { [0] = 0.5, 0.75, 1, 1.45 } do
 		limpiar()
 		local u = nacer("Atta", f, v3(0, 0, 0)) avanzar(0.5) u.jugador = JUG
 		local v = otra("Messor", 4, v3(0, 0, -6)) avanzar(0.1) v.hum.MaxHealth = 2000 v.hum.Health = 2000
@@ -201,14 +203,21 @@ for f = 2, 4 do
 	limpiar()
 	local u = nacer("Atta", f, v3(0, 0, 0)) avanzar(0.5)
 	local v = otra("Messor", 4, v3(0, 0, -6)) avanzar(0.1) v.hum.MaxHealth = 2000 v.hum.Health = 2000
-	Pide:FireServer("habilidad", 1) avanzar(2.8) ver(A.tiene(u, "hojaalta"), "aguanta", f) avanzar(1.1) ver(math.abs(2000 - v.hum.Health - u.f.dano * 3) < 0.6, "azota sola", f, 2000 - v.hum.Health)
+	Pide:FireServer("habilidad", 1) avanzar(2.8) ver(A.tiene(u, "hojaalta"), "aguanta", f) avanzar(1.1) ver(math.abs(2000 - v.hum.Health - u.f.dano * 1.45) < 0.6, "azota sola", f, 2000 - v.hum.Health)
 	-- a la primera le pega completo; a las de atrás, 2/3
 	limpiar()
 	u = nacer("Atta", f, v3(0, 0, 0)) avanzar(0.5)
 	local cerca, atras = otra("Messor", 4, v3(0, 0, -6)), otra("Messor", 4, v3(1, 0, -11)) avanzar(0.1)
 	for _, v in { cerca, atras } do v.hum.MaxHealth = 2000 v.hum.Health = 2000 end
 	Pide:FireServer("habilidad", 1) avanzar(4)
-	ver(math.abs(2000 - cerca.hum.Health - u.f.dano * 3) < 0.6 and math.abs(2000 - atras.hum.Health - u.f.dano * 2) < 0.6, "completo y 2/3", f, 2000 - cerca.hum.Health, 2000 - atras.hum.Health)
+	ver(math.abs(2000 - cerca.hum.Health - u.f.dano * 1.45) < 0.6 and math.abs(2000 - atras.hum.Health - u.f.dano * 1.45 * 2 / 3) < 0.6, "completo y 2/3", f, 2000 - cerca.hum.Health, 2000 - atras.hum.Health)
+	-- las avienta lejos y las deja lentas 2 s
+	limpiar()
+	u = nacer("Atta", f, v3(0, 0, 0)) avanzar(0.5)
+	v = otra("Messor", f, v3(0, 0, -6)) avanzar(0.1) v.hum.MaxHealth = 2000 v.hum.Health = 2000
+	local z1 = v.raiz.Position.Z Pide:FireServer("habilidad", 1) avanzar(0.6) Pide:FireServer("habilidad", 1) avanzar(0.8)
+	ver(z1 - v.raiz.Position.Z > 14 and A.tiene(v, "lenta") == 0.4, "avienta", f, z1 - v.raiz.Position.Z, A.tiene(v, "lenta")) print("avienta", f, z1 - v.raiz.Position.Z)
+	avanzar(1) ver(A.tiene(v, "lenta"), "sigue lenta", f) avanzar(1) ver(not A.tiene(v, "lenta"), "lenta 2 s", f)
 	-- el huerto cura a las suyas y no a las rivales
 	if f > 2 then
 		limpiar()
@@ -222,8 +231,8 @@ for f = 2, 4 do
 	u = nacer("Myrmecocystus", f, v3(0, 0, 0)) avanzar(0.5)
 	local a, lejos, rival = amiga("Messor", 4, v3(0, 0, -8), u), amiga("Messor", 4, v3(0, 0, -30), u), otra("Messor", 4, v3(8, 0, 0)) avanzar(0.1)
 	a.hum.Health, lejos.hum.Health, rival.hum.Health, u.hum.Health = 100, 100, 100, 30
-	Pide:FireServer("habilidad", 1) avanzar(4.33) Pide:FireServer("habilidad", 1) avanzar(0.6)
-	local cura, dada = ({ 0, 30, 36, 42 })[f], a.hum.Health - 100 -- una parte; se cierra por ahí de los 4 s
+	Pide:FireServer("habilidad", 1) avanzar(5)
+	local cura, dada = ({ 0, 20, 30, 42 })[f], a.hum.Health - 100 -- una gota
 	ver(dada > cura - 0.5 and dada < cura * 1.1 and lejos.hum.Health == 100 and rival.hum.Health == 100 and math.abs(u.hum.Health - 30 - dada / 2) < 0.5, "círculo", f, a.hum.Health, lejos.hum.Health, rival.hum.Health, u.hum.Health)
 	-- con más de 2 heridas la miel se reparte
 	limpiar()
@@ -232,7 +241,7 @@ for f = 2, 4 do
 	for i, p in { v3(0, 0, -8), v3(0, 0, 8), v3(8, 0, 0), v3(-8, 0, 0) } do cuatro[i] = amiga("Messor", 4, p, u) end avanzar(0.1)
 	for _, v in cuatro do v.hum.Health = 100 end
 	Pide:FireServer("habilidad", 1) avanzar(1.6)
-	ver(math.abs(cuatro[1].hum.Health - 100 - ({ 0, 30, 36, 42 })[f] / 4 / 2) < 0.6, "se reparte entre 4", f, cuatro[1].hum.Health)
+	ver(math.abs(cuatro[1].hum.Health - 100 - ({ 0, 20, 30, 42 })[f] / 4 / 2) < 0.6, "se reparte entre 4", f, cuatro[1].hum.Health)
 	Pide:FireServer("habilidad", 1) avanzar(1)
 	-- Tortuga cerrada: protege a la aliada de cerca, no a la de lejos ni a la rival, y se acaba al abrir
 	limpiar()
@@ -245,13 +254,31 @@ for f = 2, 4 do
 	limpiar()
 	u = nacer("Pheidole", f, v3(0, 0, 0)) avanzar(0.3)
 	v = otra("Messor", 4, v3(0, 0, -14)) avanzar(0.1)
-	Pide:FireServer("habilidad", 1) local si = false for _ = 1, 40 do avanzar(0.05) si = si or A.tiene(v, "aturdida") ~= nil end
+	Pide:FireServer("habilidad", 1) Pide:FireServer("soltar") local si = false for _ = 1, 40 do avanzar(0.05) si = si or A.tiene(v, "aturdida") ~= nil end
 	ver(si, "aturde a la grande", f)
 	limpiar() -- avisa 0.6 s, y a los 0.4 ya no gira
 	u = nacer("Pheidole", f, v3(0, 0, 0)) avanzar(0.3)
-	Pide:FireServer("habilidad", 1) avanzar(0.3) local z = A.pos(u) local suelta = not u.fijo
+	Pide:FireServer("habilidad", 1) Pide:FireServer("soltar") avanzar(0.3) local z = A.pos(u) local suelta = not u.fijo
 	avanzar(0.2) ver(suelta and u.fijo ~= nil and (A.pos(u) - z).Magnitude < 0.5, "apunta, se fija y no ha salido", f)
 	avanzar(0.6) ver((A.pos(u) - z).Magnitude > 5, "sale", f, (A.pos(u) - z).Magnitude)
+	-- si deja apretado sigue apuntando, y sale al soltar; nunca pasa de 2 s, y si la aturden se cancela
+	for _, caso in { "suelta", "tope", "aturde" } do
+		limpiar()
+		u = nacer("Pheidole", f, v3(0, 0, 0)) avanzar(0.3) z = A.pos(u)
+		Pide:FireServer("habilidad", 1) avanzar(1.3)
+		ver(not u.fijo and A.tiene(u, "pesada") and u.modelo:GetAttribute("Apuntando") == true and (A.pos(u) - z).Magnitude < 0.5, "sigue apuntando", f, caso)
+		if caso == "suelta" then
+			Pide:FireServer("soltar") avanzar(0.1)
+			ver(u.fijo and not A.tiene(u, "pesada") and u.modelo:GetAttribute("Apuntando") == nil and (A.pos(u) - z).Magnitude < 0.5, "al soltar ya no gira", f)
+			avanzar(0.6) ver((A.pos(u) - z).Magnitude > 5, "sale al soltar", f)
+		elseif caso == "tope" then
+			avanzar(0.8) ver(u.fijo, "a los 2 s se fija sola", f) avanzar(0.6) ver((A.pos(u) - z).Magnitude > 5, "y sale", f)
+		else
+			A.estado(u, "aturdida", 1, true, otra("Messor", 4, v3(30, 0, 0))) avanzar(0.2)
+			ver(u.modelo:GetAttribute("Apuntando") ~= true, "aturdida deja de apuntar", f)
+			avanzar(2) ver((A.pos(u) - z).Magnitude < 1 and not A.tiene(u, "pesada"), "y no sale", f)
+		end
+	end
 	-- Espinosa: rodando recibe la mitad
 	limpiar()
 	u = nacer("Polyrhachis", f, v3(0, 0, 0)) avanzar(0.3)
@@ -265,6 +292,7 @@ for f = 2, 4 do
 		a = amiga("Messor", 4, v3(20, 0, 0), u) a.hum.Health = 50 a.raiz.CFrame = CFrame.new(A.pos(u.mem.mio) + v3(5, 0, 0)) avanzar(1)
 		ver(math.abs(a.hum.Health - 50 - a.hum.MaxHealth * ({ 0, 0.2, 0.22, 0.25 })[f]) < 0.6, "gota por ciento", f, a.hum.Health, a.hum.MaxHealth)
 	else ver(false, "no puso pulgón", f) end
+	ver(u.mem.mio and u.mem.mio.modelo:GetAttribute("Pastora") == JUG.UserId and u.mem.mio.modelo:FindFirstChild("MiPulgon") ~= nil, "su puntito", f)
 	-- pulgón: avisa cuánto le falta, y se recoge de más lejos
 	limpiar()
 	u = nacer("Lasius", f, v3(0, 0, 0)) avanzar(0.6)
@@ -283,7 +311,7 @@ for _, d in { { "Pheidole", 45, 6.6, 1.5, 0.6 }, { "Formica", 54, 4, 1.5, 0.45 }
 	local u = nacer(d[1], 4, v3(0, 0, 0)) avanzar(0.3)
 	local function franja() local t = {} for _, x in workspace:GetDescendants() do if x.Name == "Franja" then table.insert(t, x) end end return t end
 	local z0 = A.pos(u).Z
-	Pide:FireServer("habilidad", 1) avanzar(d[5] * 0.4)
+	Pide:FireServer("habilidad", 1) Pide:FireServer("soltar") avanzar(d[5] * 0.4)
 	local t, lejos, ancho, cerca, fondo = franja(), 0, 0, 1, 0
 	for _, x in t do
 		lejos = math.max(lejos, z0 - x.Position.Z + x.Size.Z / 2)
@@ -301,4 +329,15 @@ for _, d in { { "Pheidole", 45, 6.6, 1.5, 0.6 }, { "Formica", 54, 4, 1.5, 0.45 }
 	end
 	avanzar(1.5) ver(#franja() == 0, "franja, no queda nada", d[1], #franja())
 end
+do -- la franja de la Cabezona mientras deja apretado: ahí sigue, tenue; y al salir se va
+	limpiar()
+	local u = nacer("Pheidole", 4, v3(0, 0, 0)) avanzar(0.3)
+	local function ve() local n, claro = 0, 1 for _, x in workspace:GetDescendants() do if x.Name == "Franja" then n += 1 claro = math.min(claro, x.Transparency) end end return n, claro end
+	Pide:FireServer("habilidad", 1) avanzar(0.35) local _, antes = ve() avanzar(1.2) local n, tenue = ve()
+	ver(n > 10 and tenue > antes and tenue < 1, "franja tenue", n, antes, tenue)
+	Pide:FireServer("soltar") avanzar(0.18) local _, fuerte = ve() ver(fuerte < tenue, "franja fuerte al soltar", fuerte, tenue)
+	avanzar(2) ver(ve() == 0, "franja, se va", ve())
+end
+-- daño en área: en la ficha de todas las castas
+for id, si in { Odontomachus = true, Eciton = true, Messor = false } do for f = 1, 4 do local u = nacer(id, f, v3(0, 0, 0)) ver((u.f.area == true) == si, "área", id, f) limpiar() end end
 print("ok", ok, "mal", bad)

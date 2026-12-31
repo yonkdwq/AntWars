@@ -103,7 +103,7 @@ return {
 	modelo=formas[2], modelosPorForma=formas,
 	padres={TibiaD1="PataD1",TibiaD2="PataD2",TibiaD3="PataD3",TibiaI1="PataI1",TibiaI2="PataI2",TibiaI3="PataI3"},
 	articulaciones={Cabeza={0,1.95,-1},Gaster={0,1.75,1.5},Cola={0,1.75,2.8}},
-	pasiva = { nombre = "Espinas curvas", texto = "Por la espalda o por los lados está cubierta: no recibe daño extra y quien la muerde se clava 35 % del golpe. Su punto débil es la cara." },
+	pasiva = { nombre = "Espinas curvas", texto = "Por la espalda o por los lados está cubierta: no recibe daño extra y quien la muerde se clava 20 % del golpe. Su punto débil es la cara." },
 	alRecibir = function(A, u, atacante, n, opc)
 		if u.mem.bola then n *= DURA_BOLA end
 		if not opc.mordida then return n end
@@ -111,7 +111,7 @@ return {
 		if opc.porAtras then n /= 1.25 end -- lo mismo que Config.ESPALDA
 		A.fxPropio(u, "pinchazo", { modelo = u.modelo, otra = atacante.modelo })
 		if not u.mem.bola and os.clock() > (u.usando or 0) + 0.7 then A.pose(u, "erizar") end
-		A.danar(u, atacante, n * 0.35, "ESPINAS", { empuje = 0, fijo = true })
+		A.danar(u, atacante, n * 0.2, "ESPINAS", { empuje = 0, fijo = true })
 		return n
 	end,
 	poses = {

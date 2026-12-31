@@ -483,4 +483,26 @@ Simulado con bots, la Atta: sola 37 → 20 %, en equipo 45 → 41 %. yona la sin
 | Cabezona, vida y mordida | 1.04 y 0.92 (Supermajor 302 y 39) | 1.14 y 0.76 (331 y 32) |
 | Espinosa, vida y mordida | 1.08 y 0.95 (313 y 40) | 1.16 y 0.82 (336 y 34) |
 
-El cabezazo sigue en 28 / 38 / 49. Duelos de bots (no esquivan): Cabezona 88 a 77 %, Espinosa 51 a 46 %. A yona se le hace excesivo que las espinas devuelvan daño: sigue en 35 % mientras escoge (propuesto: máximo una vez cada 3 s, 42 %).
+El cabezazo sigue en 28 / 38 / 49. Duelos de bots (no esquivan): Cabezona 88 a 77 %, Espinosa 51 a 46 %. A yona se le hace excesivo que las espinas devuelvan daño: bajó a 20 % en la tanda del 31 dic.
+
+## Tanda del 31 dic (pedida por yona: "Prográmalo"; falta que la juegue)
+
+| | Antes | Ahora | Quién |
+|---|---|---|---|
+| Carebara | en el juego | fuera del selector y de los bots, no se borra | yona |
+| Atta, hojazo en Supermajor | 123 | 60 | yona |
+| Atta, hojazo con 0 / 1 / 2 / 3 rayitas (mordidas) | 1 / 1.5 / 2 / 3 | 0.5 / 0.75 / 1 / 1.45 | nosotros |
+| Atta, aventón | casi nada | unos 19 studs a una de su talla; menos a las grandes | "lejos", yona; cuánto, nosotros |
+| Atta, frena | 40 % por 2 s | igual | 2 s, yona |
+| Lasius | sin aviso | puntito verde en su pulgón, solo para ella; "Pon tu pulgón para atacar" al intentar morder y 5 s la primera vez que lo trae | yona; los 5 s, nosotros |
+| Mielera, gotas | 1 / 2 / 3, se abre y se cierra | 3 en todas; cada clic gasta una entera | yona |
+| Mielera, cura por gota a cada una (4 s) | 30 / 36 / 42 | 20 / 30 / 42 | nosotros |
+| Mielera, recarga | 9 s por gota | igual, no mientras cura | nosotros |
+| Cabezona | sale a los 0.6 s | igual con clic; si dejas apretado apunta hasta 2 s y sale 0.2 s después de soltar | yona; los 0.2 s son los que ya tenía |
+| Cabezona, paso mientras apunta | | 70 % más lenta | nosotros |
+| Evolucionar | la parte de vida que traías, más 10 % | completa: al máximo nuevo; si no, la que traías | yona |
+| Mordida en área (Trampa, Legionaria) | solo Supermajor, mitad a las demás | todas las castas, un cuarto | yona |
+| Tortuga tapada | dos tercios parejo | dos tercios a la primera, un cuarto de eso a las demás | yona |
+| Espinosa, espinas | 35 % | 20 % | yona |
+
+Duelos de bots, tres castas (son pocos, sirven para comparar): Atta 17 → 12 %, Mielera 20 → 31, Espinosa 48 → 46, Cabezona 75 → 77. Los duelos son de una contra una: no miden el aventón ni el área. Vigilar que la Atta no quede floja.
