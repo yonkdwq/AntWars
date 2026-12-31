@@ -471,3 +471,5 @@ Simulado con bots, la Atta: sola 37 → 20 %, en equipo 45 → 41 %. yona la sin
 **Mielera, barra como la de la Tortuga (31 dic, idea de yona).** Cambia lo de "4 pedazos" y "9 s por gota": picas y abre el círculo, picas otra vez y lo cierra; solo gasta abierta. Cura una vez por segundo 7.5 / 9 / 10.5 (Soldado / Major / Supermajor), barra llena 4 / 8 / 12 s, y cerrada se rellena a 9 s por cada 4 s de miel. Alcanza completa para 2 aliadas heridas; con más se reparte (ella se cura su mitad aparte). El reparto lo propusimos nosotros y yona dijo que sí. Sin medir con bots.
 
 **Hoja de la Atta más corta (31 dic, yona).** La aguanta máximo 3 s (antes 5.5) y las rayitas se llenan cada 0.85 s (antes 1.2), para que la tercera alcance. La más cercana recibe el hojazo completo; las demás, 2/3 (una cría solo cuenta como primera si no hay nadie más). Sin medir con bots.
+
+**Atta con vida y daño de la Legionaria (31 dic, yona).** vida 1.1 → 1.03 (Supermajor 319 → 299) y mordida 1.02 → 0.98 (43 → 41); el hojazo lleno baja de 128 a 123. Velocidad y alcance, iguales. Sin medir con bots.
