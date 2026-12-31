@@ -23,7 +23,9 @@ for f = 1, 4 do
 		RS6:SetAttribute("Fase", "fin") RS6:SetAttribute("Fase", "jugando") u = nacer("Colobopsis", f, v3(0, 0, 0)) avanzar(0.3) ver(not u.mem.lleva, "ronda nueva")
 		limpiar()
 		u = nacer("Myrmecocystus", f, v3(0, 0, 0)) avanzar(0.3) print("miel", f, u.mem.miel) ver(u.mem.miel ~= nil, "miel") local antes = u.mem.miel
-		Pide:FireServer("habilidad", 1) avanzar(1) ver(u.mem.miel == antes - 1, "gasta", antes, u.mem.miel)
+		Pide:FireServer("habilidad", 1) avanzar(2.3) ver(u.mem.miel < antes - 0.4 and u.mem.miel > antes - 0.7, "gasta mientras está abierta", antes, u.mem.miel)
+		Pide:FireServer("habilidad", 1) avanzar(0.6) local queda = u.mem.miel avanzar(0.1) ver(not A.tiene(u, "mielando") and queda > antes - 0.8, "se cierra y guarda el resto", queda)
+		avanzar(9) ver(u.mem.miel == antes, "se rellena cerrada", u.mem.miel)
 		limpiar()
 		u = nacer("Cephalotes", f, v3(0, 0, 0)) avanzar(0.3) Pide:FireServer("habilidad", 1) avanzar(1) ver(A.tiene(u, "puerta"), "puerta") avanzar(11) ver(not A.tiene(u, "puerta"), "abre")
 		limpiar()
@@ -141,7 +143,7 @@ for _, modo in { "partida", true } do
 		Lab.vestirJugador(JUG, u, 4) avanzar(0.5) ver(not A.viva(x), "volver a vestirse igual sí lo quita", modo)
 	end
 end
--- la Mielera se entera de cuánto curó de verdad: a la que le faltan 10, la gota le da 10
+-- la Mielera se entera de cuánto curó de verdad: a la que le faltan 10, el círculo le da 10
 do
 	limpiar()
 	local u = nacer("Myrmecocystus", 2, v3(0, 0, 0)) avanzar(0.5)
@@ -149,8 +151,7 @@ do
 	v.hum.Health = v.hum.MaxHealth - 10
 	local Fx, dicho = game:GetService("ReplicatedStorage").Remotos:FindFirstChild("LabFx"), {}
 	Fx.__p.oye = function(_, que, p) if que == "texto" then table.insert(dicho, p.texto) end end
-	u.camara = { dir = v3(0, 0, -1), hasta = os.clock() + 9 }
-	Pide:FireServer("habilidad", 1) avanzar(1.5)
+	Pide:FireServer("habilidad", 1) avanzar(5)
 	ver(table.find(dicho, "Curaste +10") ~= nil, "curaste", table.concat(dicho, ", "))
 	Fx.__p.oye = nil
 	limpiar()
@@ -158,7 +159,7 @@ end
 -- en una rampa los tiros salen con la inclinación del piso
 do
 	local viejo, viejoTirar = workspace.Raycast, A.tirar
-	for _, id in { "Formica", "Oecophylla", "Myrmecocystus" } do
+	for _, id in { "Formica", "Oecophylla" } do
 		limpiar()
 		local u = nacer(id, 3, v3(0, 0, 0)) avanzar(0.5)
 		for _, lado in { 0, 1, -1 } do
@@ -172,13 +173,107 @@ do
 			ver(math.abs(dir.Y + 0.6 * lado * dir.Z) < 1e-3 and dir.Z > 0.8, "inclina", id, lado, dir)
 			local salio
 			A.tirar = function(_, o) salio = salio or (o.dir or (o.hacia - u.raiz.Position).Unit) end
-			if u.mem.miel then u.mem.miel = 1 end
 			u.esperas = {} u.camara = { dir = v3(0, 0, 1), hasta = os.clock() + 9 }
 			Pide:FireServer("habilidad", 1) avanzar(1.5)
 			ver(salio and math.abs(salio.Y + 0.6 * lado * salio.Z) < 0.12, "tira con el piso", id, lado, salio)
 			A.tirar = viejoTirar
 		end
 		workspace.Raycast = viejo
+	end
+end
+-- 30 dic: cambios de yona a diez hormigas
+local function amiga(id, f, pos, u) local v = otra(id, f, pos) v.colonia = u.colonia return v end
+for f = 2, 4 do
+	-- Atta: lo que pega según las rayitas, ya no tapa, y morder con la hoja arriba la azota
+	for rayas, veces in { [0] = 1, 1.5, 2, 3 } do
+		limpiar()
+		local u = nacer("Atta", f, v3(0, 0, 0)) avanzar(0.5) u.jugador = JUG
+		local v = otra("Messor", 4, v3(0, 0, -6)) avanzar(0.1) v.hum.MaxHealth = 2000 v.hum.Health = 2000
+		Pide:FireServer("habilidad", 1) avanzar(0.35 + 0.85 * rayas + 0.2)
+		ver(A.tiene(u, "hojaalta") and JUG:GetAttribute("LabCarga") ~= nil, "hoja arriba", f, rayas)
+		local mia = u.hum.Health Lab.danar(v, u, 10, nil, { mordida = true }) ver(math.abs(mia - u.hum.Health - 10) < 0.6, "la hoja no tapa", f, mia - u.hum.Health)
+		if rayas % 2 == 0 then Pide:FireServer("habilidad", 1) else ver(A.morderCarga(u), "morder azota", f) end
+		avanzar(0.7)
+		ver(math.abs(2000 - v.hum.Health - u.f.dano * veces) < 0.6, "hojazo", f, rayas, 2000 - v.hum.Health, u.f.dano * veces)
+		ver(not A.tiene(u, "hojaalta") and JUG:GetAttribute("LabCarga") == nil and not A.morderCarga(u) and Lab.puedeMorder(u), "la guarda", f, rayas)
+	end
+	limpiar()
+	local u = nacer("Atta", f, v3(0, 0, 0)) avanzar(0.5)
+	local v = otra("Messor", 4, v3(0, 0, -6)) avanzar(0.1) v.hum.MaxHealth = 2000 v.hum.Health = 2000
+	Pide:FireServer("habilidad", 1) avanzar(2.8) ver(A.tiene(u, "hojaalta"), "aguanta", f) avanzar(1.1) ver(math.abs(2000 - v.hum.Health - u.f.dano * 3) < 0.6, "azota sola", f, 2000 - v.hum.Health)
+	-- a la primera le pega completo; a las de atrás, 2/3
+	limpiar()
+	u = nacer("Atta", f, v3(0, 0, 0)) avanzar(0.5)
+	local cerca, atras = otra("Messor", 4, v3(0, 0, -6)), otra("Messor", 4, v3(1, 0, -11)) avanzar(0.1)
+	for _, v in { cerca, atras } do v.hum.MaxHealth = 2000 v.hum.Health = 2000 end
+	Pide:FireServer("habilidad", 1) avanzar(4)
+	ver(math.abs(2000 - cerca.hum.Health - u.f.dano * 3) < 0.6 and math.abs(2000 - atras.hum.Health - u.f.dano * 2) < 0.6, "completo y 2/3", f, 2000 - cerca.hum.Health, 2000 - atras.hum.Health)
+	-- el huerto cura a las suyas y no a las rivales
+	if f > 2 then
+		limpiar()
+		u = nacer("Atta", f, v3(0, 0, 0)) avanzar(0.5) u.mem.hojas = 2
+		local mia, suya = amiga("Messor", 4, v3(2, 0, -6), u), otra("Messor", 4, v3(-2, 0, -6)) avanzar(0.1)
+		mia.hum.Health, suya.hum.Health = 100, 100
+		Pide:FireServer("habilidad", 2) avanzar(4) ver(mia.hum.Health > 105 and suya.hum.Health == 100, "huerto", f, mia.hum.Health, suya.hum.Health) avanzar(12) -- que se acabe el hongo, o cura en la prueba que sigue
+	end
+	-- Mielera: el círculo cura a la aliada completo y a ella la mitad; a la rival y a la de lejos, nada
+	limpiar()
+	u = nacer("Myrmecocystus", f, v3(0, 0, 0)) avanzar(0.5)
+	local a, lejos, rival = amiga("Messor", 4, v3(0, 0, -8), u), amiga("Messor", 4, v3(0, 0, -30), u), otra("Messor", 4, v3(8, 0, 0)) avanzar(0.1)
+	a.hum.Health, lejos.hum.Health, rival.hum.Health, u.hum.Health = 100, 100, 100, 30
+	Pide:FireServer("habilidad", 1) avanzar(4.33) Pide:FireServer("habilidad", 1) avanzar(0.6)
+	local cura, dada = ({ 0, 30, 36, 42 })[f], a.hum.Health - 100 -- una parte; se cierra por ahí de los 4 s
+	ver(dada > cura - 0.5 and dada < cura * 1.1 and lejos.hum.Health == 100 and rival.hum.Health == 100 and math.abs(u.hum.Health - 30 - dada / 2) < 0.5, "círculo", f, a.hum.Health, lejos.hum.Health, rival.hum.Health, u.hum.Health)
+	-- con más de 2 heridas la miel se reparte
+	limpiar()
+	u = nacer("Myrmecocystus", f, v3(0, 0, 0)) avanzar(0.5)
+	local cuatro = {}
+	for i, p in { v3(0, 0, -8), v3(0, 0, 8), v3(8, 0, 0), v3(-8, 0, 0) } do cuatro[i] = amiga("Messor", 4, p, u) end avanzar(0.1)
+	for _, v in cuatro do v.hum.Health = 100 end
+	Pide:FireServer("habilidad", 1) avanzar(1.6)
+	ver(math.abs(cuatro[1].hum.Health - 100 - ({ 0, 30, 36, 42 })[f] / 4 / 2) < 0.6, "se reparte entre 4", f, cuatro[1].hum.Health)
+	Pide:FireServer("habilidad", 1) avanzar(1)
+	-- Tortuga cerrada: protege a la aliada de cerca, no a la de lejos ni a la rival, y se acaba al abrir
+	limpiar()
+	u = nacer("Cephalotes", f, v3(0, 0, 0)) avanzar(0.5)
+	a, lejos, rival = amiga("Messor", 4, v3(0, 0, 8), u), amiga("Messor", 4, v3(0, 0, 30), u), otra("Messor", 4, v3(8, 0, 0)) avanzar(0.1)
+	Pide:FireServer("habilidad", 1) avanzar(1.2)
+	ver(A.tiene(a, "armadura") == 0.3 and not A.tiene(lejos, "armadura") and not A.tiene(rival, "armadura") and not A.tiene(u, "armadura"), "protege", f)
+	Pide:FireServer("habilidad", 1) avanzar(1) ver(not A.tiene(u, "puerta") and not A.tiene(a, "armadura"), "al abrir ya no", f)
+	-- Cabezona: aturde también a una más grande
+	limpiar()
+	u = nacer("Pheidole", f, v3(0, 0, 0)) avanzar(0.3)
+	v = otra("Messor", 4, v3(0, 0, -14)) avanzar(0.1)
+	Pide:FireServer("habilidad", 1) local si = false for _ = 1, 40 do avanzar(0.05) si = si or A.tiene(v, "aturdida") ~= nil end
+	ver(si, "aturde a la grande", f)
+	limpiar() -- avisa 0.6 s, y a los 0.4 ya no gira
+	u = nacer("Pheidole", f, v3(0, 0, 0)) avanzar(0.3)
+	Pide:FireServer("habilidad", 1) avanzar(0.3) local z = A.pos(u) local suelta = not u.fijo
+	avanzar(0.2) ver(suelta and u.fijo ~= nil and (A.pos(u) - z).Magnitude < 0.5, "apunta, se fija y no ha salido", f)
+	avanzar(0.6) ver((A.pos(u) - z).Magnitude > 5, "sale", f, (A.pos(u) - z).Magnitude)
+	-- Espinosa: rodando recibe la mitad
+	limpiar()
+	u = nacer("Polyrhachis", f, v3(0, 0, 0)) avanzar(0.3)
+	v = otra("Messor", 4, v3(0, 0, -40)) avanzar(0.1)
+	Pide:FireServer("habilidad", 1) avanzar(1) local h = u.hum.Health Lab.danar(v, u, 20, nil, {}) ver(u.mem.bola and math.abs(h - u.hum.Health - 10) < 0.6, "bola", f, h - u.hum.Health)
+	-- pulgón: la gota cura un porcentaje de la vida de quien la toma
+	limpiar()
+	u = nacer("Lasius", f, v3(0, 0, 0)) avanzar(0.6)
+	Pide:FireServer("habilidad", 2) avanzar(6.5)
+	if u.mem.mio then
+		a = amiga("Messor", 4, v3(20, 0, 0), u) a.hum.Health = 50 a.raiz.CFrame = CFrame.new(A.pos(u.mem.mio) + v3(5, 0, 0)) avanzar(1)
+		ver(math.abs(a.hum.Health - 50 - a.hum.MaxHealth * ({ 0, 0.2, 0.22, 0.25 })[f]) < 0.6, "gota por ciento", f, a.hum.Health, a.hum.MaxHealth)
+	else ver(false, "no puso pulgón", f) end
+	-- pulgón: avisa cuánto le falta, y se recoge de más lejos
+	limpiar()
+	u = nacer("Lasius", f, v3(0, 0, 0)) avanzar(0.6)
+	Pide:FireServer("habilidad", 2) avanzar(1)
+	local x = u.mem.mio
+	ver(x and tonumber((x.modelo:GetAttribute("Leche") or ""):match("^(.-)|")) > 0, "le falta", f) avanzar(5.5)
+	ver(x and x.modelo:GetAttribute("Leche") == "0.00|5", "ya la tiene", f, x and x.modelo:GetAttribute("Leche"))
+	if x then
+		u.raiz.CFrame = CFrame.new(A.pos(x) + v3(7.5 * A.escala(u), 0, 0)) avanzar(0.1) u.esperas = {} Pide:FireServer("habilidad", 2) avanzar(1)
+		ver(u.mem.mio == nil and u.mem.lleva, "lo recoge de más lejos", f)
 	end
 end
 print("ok", ok, "mal", bad)

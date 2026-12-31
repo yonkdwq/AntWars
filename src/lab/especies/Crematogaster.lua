@@ -3,7 +3,7 @@ local NEGRO, CAFE, VINO, PANZA = 0x211917, 0x4A2B20, 0x6B3024, 0x5E3A2C
 local ROJO, ROJIZO, MIEL, ESPUMA = 0xB23A22, 0x8C2F1E, 0xD9A860, 0xF4F1DE
 local BLANCA = { Color3.fromRGB(246, 243, 224), Color3.fromRGB(226, 226, 196), Color3.fromRGB(255, 255, 250) }
 local OLOR = Color3.fromRGB(235, 205, 120)
-local ESPALDA = 1.5 -- lo que multiplica Config.ESPALDA: la pasiva lo deshace
+local ESPALDA = 1.25 -- lo que multiplica Config.ESPALDA: la pasiva lo deshace
 
 -- una capa de espuma. A la tercera cuaja y la deja pegada
 local function untar(A, u, v, n)

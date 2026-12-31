@@ -9,7 +9,7 @@ local RAPIDEZ = 0.2 -- lo que corre de más hacia una marcada. No se acumula
 local PASO, RASTRO = 2.4, 8 -- studs entre cada raya del camino que deja la marcada, y segundos que se queda en el piso
 -- el grito, por forma: Soldado, Major, Supermajor
 local RADIO, DURA = { 28, 32, 36 }, { 4, 5, 6 } -- a quiénes alcanza y segundos que les dura
-local CORREN, MUERDEN = 0.2, 0.15 -- lo que corren y muerden de más ella y sus aliadas
+local CORREN, MUERDEN = 0.25, 0.2 -- lo que corren y muerden de más ella y sus aliadas
 local ESPERA = 14
 
 local function huele(u, v) return v.forma and not v.fija and not v.reina and not v.escondida end
@@ -96,7 +96,7 @@ return {
 	lema = "Huele a las heridas y lanza a todas.",
 	real = "No construye nido: miles de obreras se enganchan de las patas y forman un vivaque vivo que protege a la reina. También hacen puentes con sus cuerpos para que las demás pasen. Cazan en un frente enorme con forma de abanico, y las soldado tienen mandíbulas como garfios.",
 	stats = { vida = 1.03, dano = 0.98, velocidad = 1.1, alcance = 1.15 },
-	formas = { [4] = { area = true, dano = 43 } }, -- los garfios de la Supermajor agarran a varias: completo a la primera y Config.DANO_AREA a las demás
+	formas = { [4] = { area = true, dano = 39 } }, -- los garfios de la Supermajor agarran a varias: completo a la primera y Config.DANO_AREA a las demás
 	crece = { Cabeza = { 0.68, 1.05, 1.2, 1.36 }, Mandibula = { 0.42, 1, 1.05, 1.1 } },
 	articulaciones = {
 		Cabeza = { 0, 1.8, -1.2 }, Gaster = { 0, 1.55, 1.75 }, Cola = { 0, 1.65, 3.05 },
@@ -163,19 +163,23 @@ return {
 	end,
 	pasiva = { nombre = "Olfato", texto = "Las rivales a las que les queda 25 % de vida o menos se te marcan solas en morado, solo a ti y hasta 60 pasos. Ves el camino que dejan y corres 20 % más hacia ellas." },
 	habilidades = {
-		{ nombre = "¡A la caza!", texto = "Te alzas y llamas a tu equipo: tú y las aliadas que estén cerca (28 / 32 / 36 pasos) corren 20 % más y muerden 15 % más fuerte por 4 / 5 / 6 s.",
+		{ nombre = "¡A la caza!", texto = "Te alzas y llamas a tu equipo: tú y las aliadas que estén cerca (28 / 32 / 36 pasos) corren 25 % más y muerden 20 % más fuerte por 4 / 5 / 6 s.",
 			espera = ESPERA, carga = 0.28, pose = "gritar", rango = 16,
 			cuando = function(A, u) return u.blanco ~= nil and u.blanco.forma ~= nil and (A.pos(u.blanco) - A.pos(u)).Magnitude < 18 end,
 			aviso = function(A, u) A.sonido("alerta", u, 1.3) end,
 			usar = function(A, u, n)
 				A.sonido("alerta", u, 0.8)
 				A.fx("anillo", { pos = A.pies(u), radio = RADIO[n], color = OLOR, tam = 1.3, alto = 2, dura = 0.55, neon = true, fuerte = true })
+				local cuantas = 0 -- aliadas que reciben el grito, sin contarse ella
 				for _, v in A.aliadas(u, A.pos(u), RADIO[n], true) do
 					if not v.forma or v.fija or v.reina then continue end
+					if v ~= u then cuantas += 1 end
+					A.fx("grito", { modelo = v.modelo, color = OLOR, dura = DURA[n] })
 					A.estado(v, "rapida", DURA[n], CORREN, u)
 					A.estado(v, "furia", DURA[n], MUERDEN, u)
 					A.fx("aura", { modelo = v.modelo, color = OLOR, n = 12, dura = 0.7, tam = 1 })
 				end
+				if cuantas > 0 then A.textoSolo(u, cuantas .. " con grito", OLOR) end
 				return ESPERA
 			end },
 	},

@@ -278,11 +278,67 @@ local function flotante(pos, t, color, tam)
 	C.tween(l, 1.1, { TextTransparency = 1, TextStrokeTransparency = 1 }, "Quad", "In")
 end
 function efectos.texto(p) flotante(p.pos, p.texto, p.color, p.tam) end
+-- las curas seguidas a la misma se suman en un solo número, como el daño. Grande para quien cura y quien la recibe
+local curas = setmetatable({}, { __mode = "k" }) -- curas[modelo][etiqueta] = { b, l, total, vez }
 function efectos.cura(p)
 	local r = C.raiz(p.modelo)
 	if not r then return end
+	local mia = p.modelo == yo.Character or p.de == yo
+	if not mia and yoEstoy and (r.Position - yoEstoy).Magnitude > 45 then return end
 	local s = p.modelo:GetAttribute("Escala") or 1
-	flotante(r.Position + Vector3.new(azar:NextNumber(-1, 1), 2.4 * s, 0), "+" .. p.n .. (if p.etiqueta then " " .. p.etiqueta else ""), Color3.fromRGB(120, 255, 130), 19)
+	local clave = p.etiqueta or ""
+	curas[p.modelo] = curas[p.modelo] or {}
+	local d = curas[p.modelo][clave]
+	if not d or not d.b.Parent then
+		local b = Instance.new("BillboardGui")
+		b.Name, b.AlwaysOnTop, b.Size, b.Adornee = "Cura", true, UDim2.fromOffset(220, 40), r
+		b.StudsOffsetWorldSpace, b.SizeOffset = Vector3.new(0, 2 * s + 1, 0), Vector2.new(0, 1.9) -- arriba del daño
+		local l = Instance.new("TextLabel")
+		l.Size, l.BackgroundTransparency, l.Font = UDim2.fromScale(1, 1), 1, Enum.Font.GothamBold
+		l.TextColor3, l.TextStrokeTransparency, l.Parent = Color3.fromRGB(120, 255, 130), 0.2, b
+		b.Parent = r
+		d = { b = b, l = l, total = 0, vez = 0 }
+		curas[p.modelo][clave] = d
+	end
+	d.total += p.n
+	d.vez += 1
+	d.mia = d.mia or mia
+	local l, vez = d.l, d.vez
+	local tam = if d.mia then 25 else 16
+	if UIS.TouchEnabled then tam *= 0.72 end
+	l.Text = "+" .. math.floor(d.total + 0.5) .. (if p.etiqueta then " " .. p.etiqueta else "")
+	l.TextSize = tam * 1.25
+	C.tween(l, 0.18, { TextSize = tam })
+	task.delay(1.4, function()
+		if d.vez ~= vez then return end -- le siguió llegando: sigue sumando
+		curas[p.modelo][clave] = nil
+		C.tween(d.b, 0.5, { StudsOffsetWorldSpace = d.b.StudsOffsetWorldSpace + Vector3.new(0, 2, 0) })
+		C.tween(l, 0.5, { TextTransparency = 1, TextStrokeTransparency = 1 })
+		game.Debris:AddItem(d.b, 0.6)
+	end)
+end
+-- el grito de la Legionaria: un aro en los pies de cada una que lo trae, y se va cerrando hasta que se le acaba
+local gritos = setmetatable({}, { __mode = "k" })
+function efectos.grito(p)
+	local r = C.raiz(p.modelo)
+	if not r then return end
+	local s = p.modelo:GetAttribute("Escala") or 1
+	local vez = (gritos[p.modelo] or 0) + 1
+	gritos[p.modelo] = vez
+	local cubos, radio = {}, 2.3 * s
+	for i = 1, 20 do cubos[i] = C.pieza({ Size = Vector3.new(0.45, 0.25, 0.45) * math.sqrt(s), Color = p.color, Material = Enum.Material.Neon, Position = r.Position }, p.dura + 0.2) end
+	local function quitar() for _, q in cubos do q:Destroy() end end
+	C.cuadros(p.dura, function(t)
+		local rr = C.raiz(p.modelo)
+		local h = p.modelo and p.modelo:FindFirstChildOfClass("Humanoid")
+		if not rr or gritos[p.modelo] ~= vez or (h and h.Health <= 0) then quitar() error("fin") end
+		local quedan = math.ceil(#cubos * (1 - t))
+		for i, q in cubos do
+			local a = i / #cubos * math.pi * 2
+			q.Position = Vector3.new(rr.Position.X + math.cos(a) * radio, rr.Position.Y - 1.5 * s + 0.25, rr.Position.Z + math.sin(a) * radio)
+			q.Transparency = if i <= quedan then 0.1 else 1
+		end
+	end, quitar)
 end
 -- proyectiles (los mueve cada cliente; el servidor decide si pegan)
 local tiros, charcos = {}, {}
@@ -310,9 +366,11 @@ function efectos.finTiro(p)
 	tiros[p.id] = nil
 	if q then efectos.estallido({ pos = q.Position, color = q.Color, n = 6, tam = q.Size.X * 0.5, fuerza = 14, dura = 0.4 }) end
 end
+-- de quién es lo que está puesto en el piso, visto desde esta pantalla: verde si es de tu equipo, rojo si es de las rivales
+function C.bando(colonia) return if colonia == yo:GetAttribute("Colonia") then Color3.fromRGB(70, 200, 80) else Color3.fromRGB(225, 55, 45) end
 -- zonas del piso hechas de cubos: charco (plano), nube (flota), red (hilos), anillo (solo la orilla)
 function efectos.charco(p)
-	local col = p.color or Color3.fromRGB(140, 200, 60)
+	local col = if p.colonia then C.bando(p.colonia) else p.color or Color3.fromRGB(140, 200, 60)
 	local lista, n = {}, 0
 	local tipo = p.tipo
 	local function nuevo(dx, dy, dz, tam, alfa)
@@ -323,8 +381,9 @@ function efectos.charco(p)
 	end
 	local r = p.radio
 	if tipo == "anillo" then
-		for i = 1, 22 do
-			local a = i / 22 * math.pi * 2
+		local cubos = math.max(22, math.floor(r * 2.6)) -- que la orilla se lea igual en uno grande
+		for i = 1, cubos do
+			local a = i / cubos * math.pi * 2
 			nuevo(math.cos(a) * r, 0.2, math.sin(a) * r, Vector3.new(0.7, 0.4, 0.7), p.alfa or 0.3)
 		end
 	elseif tipo == "red" then
@@ -364,7 +423,7 @@ function efectos.charco(p)
 		if p.sigue then
 			local rr = C.raiz(p.sigue)
 			if not rr then error("fin") end
-			base = Vector3.new(rr.Position.X, rr.Position.Y - 2 * (p.sigue:GetAttribute("Escala") or 1), rr.Position.Z)
+			base = Vector3.new(rr.Position.X, rr.Position.Y - 1.5 * (p.sigue:GetAttribute("Escala") or 1), rr.Position.Z) -- su raíz va a 1.5 del piso: con 2, a las grandes se les enterraba
 		end
 		local t = os.clock()
 		for _, x in lista do
@@ -930,6 +989,37 @@ task.spawn(function()
 	end
 end)
 
+-- la gota del pulgón: una rayita color miel arriba de él que se llena mientras junta la que sigue. La ven todas
+local leches = {}
+task.spawn(function()
+	while task.wait(0.1) do
+		for _, m in CollectionService:GetTagged("Hormiga") do
+			local dato = m:GetAttribute("Leche")
+			local r = dato and C.raiz(m)
+			if not r or not m:IsDescendantOf(workspace) then continue end
+			local b = leches[m]
+			if not b then
+				b = Instance.new("BillboardGui")
+				b.Name, b.LightInfluence, b.Size, b.MaxDistance = "Leche", 0, UDim2.fromOffset(52, 9), 90
+				b.SizeOffset = Vector2.new(0, 1.2) -- arriba de su barra de vida, sin encimarse
+				b.StudsOffsetWorldSpace, b.Adornee = Vector3.new(0, 2 * (m:GetAttribute("Escala") or 1) + 1, 0), r
+				local fondo = Instance.new("Frame")
+				fondo.Size, fondo.BackgroundColor3, fondo.BorderSizePixel, fondo.Parent = UDim2.fromScale(1, 1), Color3.fromRGB(20, 18, 16), 0, b
+				local barra = Instance.new("Frame")
+				barra.Name, barra.Position, barra.BorderSizePixel, barra.Parent = "Barra", UDim2.fromOffset(1, 1), 0, fondo
+				b.Parent = m
+				leches[m] = b
+			end
+			local lista, cada = dato:match("^(.-)|(.-)$")
+			local k = 1 - math.clamp((tonumber(lista) - workspace:GetServerTimeNow()) / tonumber(cada), 0, 1)
+			local barra = b:FindFirstChildOfClass("Frame").Barra
+			barra.Size = UDim2.new(k, -2 * k, 1, -2)
+			barra.BackgroundColor3 = if k >= 1 then Color3.fromRGB(255, 205, 70) else Color3.fromRGB(214, 142, 38) -- llena brilla más
+		end
+		for m in leches do if not m.Parent then leches[m] = nil end end
+	end
+end)
+
 ---------------------------------------------------------------- interfaz
 local function crear(clase, props, padre)
 	local o = Instance.new(clase)
@@ -1000,10 +1090,37 @@ local abajo = tactil and not enPruebas -- en la partida, arriba a la derecha est
 local recurso = redondo(crear("Frame", { Name = "Recurso", AnchorPoint = if abajo then Vector2.new(0.5, 1) else Vector2.new(1, if tactil then 0 else 1), Position = if abajo then UDim2.new(0.5, 0, 1, -110) elseif tactil then UDim2.new(1, -16, 0, 8) else UDim2.new(1, -20, 1, -156), Size = UDim2.fromOffset(190, 22), BackgroundColor3 = OSCURO, BackgroundTransparency = 0.2, BorderSizePixel = 0, Visible = false }, gui))
 local recursoBarra = redondo(crear("Frame", { Size = UDim2.fromScale(0, 1), BorderSizePixel = 0 }, recurso))
 local recursoTexto = letra({ Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 13, ZIndex = 3 }, recurso)
+local recursoRayas = {} -- las divisiones de una barra partida (la miel)
+for i = 1, 4 do recursoRayas[i] = crear("Frame", { AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.new(0, 3, 1, 0), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, ZIndex = 2, Visible = false }, recurso) end
 
 local zafar = redondo(crear("Frame", { Name = "Zafar", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.3), Size = UDim2.fromOffset(360, 34), BackgroundColor3 = OSCURO, BackgroundTransparency = 0.15, BorderSizePixel = 0, Visible = false }, gui))
 local zafarBarra = redondo(crear("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(110, 190, 80), BorderSizePixel = 0 }, zafar))
 local zafarTexto = letra({ Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 16, ZIndex = 3 }, zafar)
+
+-- lo que se va cargando (la mandíbula de la Bala, la hoja de la Atta): al centro, abajo de tu hormiga y solo mientras carga
+local carga = crear("Frame", { Name = "Carga", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, if tactil then 0.58 else 0.62), Size = UDim2.fromOffset(210, 14), BackgroundTransparency = 1, Visible = false }, gui)
+local cargaTexto = letra({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, -3), Size = UDim2.fromOffset(210, 18), TextXAlignment = Enum.TextXAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 16, TextStrokeTransparency = 0.3, TextColor3 = Color3.fromRGB(255, 215, 90) }, carga)
+local cargaRayas = {}
+for i = 1, 3 do
+	local f = redondo(crear("Frame", { BackgroundColor3 = OSCURO, BackgroundTransparency = 0.2, BorderSizePixel = 0 }, carga), 5)
+	crear("UIStroke", { Color = Color3.new(0, 0, 0), Transparency = 0.4 }, f)
+	cargaRayas[i] = { f = f, b = redondo(crear("Frame", { Size = UDim2.fromScale(0, 1), BorderSizePixel = 0 }, f), 5) }
+end
+RunService.Heartbeat:Connect(function()
+	local t0, dura, n, col, lista = (yo:GetAttribute("LabCarga") or ""):match("^(.-)|(.-)|(.-)|(.-)|(.-)$")
+	carga.Visible = t0 ~= nil
+	if not t0 then return end
+	n = tonumber(n)
+	local k = math.clamp((workspace:GetServerTimeNow() - tonumber(t0)) / tonumber(dura), 0, 1) * n
+	for i, x in cargaRayas do
+		x.f.Visible = i <= n
+		if i > n then continue end
+		x.f.Size, x.f.Position = UDim2.new(1 / n, if n > 1 then -6 else 0, 1, 0), UDim2.new((i - 1) / n, if n > 1 then 3 else 0, 0, 0)
+		x.b.Size = UDim2.fromScale(math.clamp(k - i + 1, 0, 1), 1)
+		x.b.BackgroundColor3 = if k >= n then Color3.fromRGB(255, 215, 90) elseif k >= i then Color3.fromHex(col):Lerp(BLANCO, 0.45) else Color3.fromHex(col) -- la que ya se llenó se aclara; todas llenas, doradas
+	end
+	cargaTexto.Text = if k >= n then lista else ""
+end)
 
 -- panel chico de la izquierda
 local caja = redondo(crear("ScrollingFrame", { Name = "Caja", Position = UDim2.fromOffset(14, 50), Size = UDim2.fromOffset(212, 100), CanvasSize = UDim2.new(), ScrollBarThickness = 4, ScrollingDirection = Enum.ScrollingDirection.Y, BackgroundColor3 = OSCURO, BackgroundTransparency = 0.15, BorderSizePixel = 0 }, soloPruebas), 10)
@@ -1184,7 +1301,11 @@ local function escribiendo()
 end
 UIS.InputBegan:Connect(function(i)
 	if not yo:GetAttribute("LabZafar") then return end
-	if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch or i.KeyCode == Enum.KeyCode.ButtonR2 or (i.KeyCode == Enum.KeyCode.Space and not escribiendo()) then Pide:FireServer("zafar") end
+	if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch or i.KeyCode == Enum.KeyCode.ButtonR2 or (i.KeyCode == Enum.KeyCode.Space and not escribiendo()) then
+		Pide:FireServer("zafar")
+		zafar.Size = UDim2.fromOffset(384, 40) -- la barra brinca con cada clic, sin esperar al servidor
+		C.tween(zafar, 0.12, { Size = UDim2.fromOffset(360, 34) })
+	end
 end)
 UIS.InputBegan:Connect(function(i, procesado)
 	if procesado then return end
@@ -1213,7 +1334,7 @@ task.spawn(function()
 				local otra = h.repite and yo.Character and table.find((yo.Character:GetAttribute("Estados") or ""):split(","), h.repite.estado) ~= nil -- en uso: el botón hace otra cosa
 				if otra then falta = 0 end
 				local queda = h.gasta and tonumber((yo:GetAttribute("LabRecurso") or ""):match("|(.-)|"))
-				local lista = forma >= desde and falta <= 0 and not (queda and queda < h.gasta) -- sin hojas se ve apagado
+				local lista = forma >= desde and falta <= 0 and (otra or not (queda and queda < h.gasta)) -- sin hojas se ve apagado
 				x.ropa.lista(lista)
 				x.ropa.pon(h.nombre, if forma >= desde and falta > 0 and falta <= 900 then math.ceil(falta) else nil,
 					if otra then h.repite.texto elseif forma < desde then "Desde " .. BASE[desde].nombre elseif falta > 900 then "MUERDE" else nil)
@@ -1252,10 +1373,15 @@ task.spawn(function()
 		rivalTexto.Text = "Rival: " .. (if re then re.nombre else "")
 		dano.Text = yo:GetAttribute("LabDano") or ""
 		local rec = yo:GetAttribute("LabRecurso")
-		-- mientras corre una cuenta regresiva (la sombrilla), esa barra la enseña
+		-- mientras corre una cuenta regresiva, esa barra la enseña
 		local que, fin, dura, tinte = (yo:GetAttribute("LabCuenta") or ""):match("^(.-)|(.-)|(.-)|(.-)$")
 		local resta = if que then tonumber(fin) - workspace:GetServerTimeNow() else 0
 		recurso.Visible = rec ~= nil or resta > 0
+		local partes = if resta <= 0 and rec then tonumber(rec:match("^.-|.-|.-|.-|(%d+)$")) else nil
+		for i, x in recursoRayas do
+			x.Visible = partes ~= nil and i < partes
+			if x.Visible then x.Position = UDim2.fromScale(i / partes, 0) end
+		end
 		if resta > 0 then
 			recursoBarra.Size = UDim2.fromScale(math.clamp(resta / tonumber(dura), 0, 1), 1)
 			recursoBarra.BackgroundColor3 = Color3.fromHex(tinte)
@@ -1263,11 +1389,11 @@ task.spawn(function()
 			continue
 		end
 		if rec then
-			local n, c, m, col = rec:match("^(.-)|(.-)|(.-)|(.-)$")
+			local n, c, m, col = rec:match("^([^|]*)|([^|]*)|([^|]*)|([^|]*)")
 			c, m = tonumber(c) or 0, tonumber(m) or 1
 			recursoBarra.Size = UDim2.fromScale(math.clamp(c / m, 0, 1), 1)
 			recursoBarra.BackgroundColor3 = Color3.fromHex(col)
-			recursoTexto.Text = ("%s  %g / %g"):format(n, math.floor(c * 10 + 0.5) / 10, m)
+			recursoTexto.Text = if partes then n else ("%s  %g / %g"):format(n, math.floor(c * 10 + 0.5) / 10, m)
 		end
 	end
 end)

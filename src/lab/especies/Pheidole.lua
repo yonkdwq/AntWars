@@ -4,8 +4,8 @@ local BRILLO, NOCHE = 0xAD5127, 0x1E1211
 -- la embestida, por forma: Soldado, Major, Supermajor
 local DANO, EMPUJE = { 28, 38, 49 }, { 30, 36, 42 }
 local AVANCE, TARDA = 45, 1.2 -- studs que corre derecho (lo mismo que la Aplanadora) y en cuántos segundos
-local TOMA = 0.4 -- lo que se agacha antes de salir: es el aviso para quitarse
-local MAREA = 0.8 -- segundos que aturde a las de su tamaño o menores
+local TOMA, FIJA = 0.6, 0.4 -- lo que se agacha antes de salir (es el aviso para quitarse), y desde cuándo ya no puede girar
+local MAREA = 0.8 -- segundos que aturde a la que tope, sea del tamaño que sea
 local ESPERA = 10
 local IMPULSO, RAPIDEZ = 1, 0.2 -- si atina: segundos y cuánto más rápido corre
 local ATURDE = 1.5 -- segundos clavada de cabeza si no le da a nadie
@@ -175,8 +175,8 @@ for n = 1, 3 do
 	local embiste = {
 		suave = true, entra = 0.08,
 		{ 0 },
-		cuadro(c, 0.14, -6, 14, -0.2, 0.7, { Mandibulas = 20, Antenas = { 40, 0, 0 }, Gaster = { -10, 0, 0 }, PataD1 = { 0, 26, 14 }, PataI1 = { 0, -10, 0 }, Patas2 = { 0, 14, 0 }, Patas3 = { 0, 12, 0 } }),
-		cuadro(c, 0.27, -8, 18, -0.24, 0.95, { Mandibulas = 26, Antenas = { 50, 0, 0 }, Gaster = { -14, 0, 0 }, PataD1 = { 0, -24, 2 }, PataI1 = { 0, -14, 0 }, Patas2 = { 0, 18, 0 }, Patas3 = { 0, 16, 0 } }),
+		cuadro(c, 0.2, -6, 14, -0.2, 0.7, { Mandibulas = 20, Antenas = { 40, 0, 0 }, Gaster = { -10, 0, 0 }, PataD1 = { 0, 26, 14 }, PataI1 = { 0, -10, 0 }, Patas2 = { 0, 14, 0 }, Patas3 = { 0, 12, 0 } }),
+		cuadro(c, 0.4, -8, 18, -0.24, 0.95, { Mandibulas = 26, Antenas = { 50, 0, 0 }, Gaster = { -14, 0, 0 }, PataD1 = { 0, -24, 2 }, PataI1 = { 0, -14, 0 }, Patas2 = { 0, 18, 0 }, Patas3 = { 0, 16, 0 } }),
 		cuadro(c, TOMA, -8, 20, -0.26, 1.05, { Mandibulas = 20, Antenas = { 54, 0, 0 }, Gaster = { -16, 0, 0 }, PataD1 = { 0, 20, 8 }, PataI1 = { 0, -16, 0 }, Patas2 = { 0, 20, 0 }, Patas3 = { 0, 18, 0 } }),
 	}
 	-- cuanto más pesa la cabeza, menos la agacha: si no, el cuerpo sube para que quepa y corre sin tocar el piso
@@ -296,7 +296,7 @@ return {
 	nombre = "Cabezona", cientifico = "Pheidole dentata", rol = "Tanque",
 	lema = "Todo cabeza. Y la cabeza pega.",
 	real = "Tiene dos castas muy distintas: obreras chicas y soldados con una cabeza enorme, llena de músculo para cerrar las mandíbulas. Cuando una obrera chica se topa con una hormiga de fuego, deja un rastro de olor hasta el nido y las soldados llegan a cortar en pedazos a la invasora. Muchas de sus parientes muelen semillas con esa cabeza.",
-	stats = { vida = 1.04, dano = 0.92, velocidad = 0.86, espera = 1.12 },
+	stats = { vida = 1.14, dano = 0.76, velocidad = 0.86, espera = 1.12 },
 	formas = { { vida = 62, dano = 11, velocidad = 33, escala = 0.85, espera = 0.5 } }, -- la obrera chica es otra cosa: ligera y rápida
 	crece = { Cabeza = CABEZA, Gaster = { 0.95, 1, 1, 1 } },
 	articulaciones = {
@@ -378,6 +378,37 @@ return {
 				end
 			end, function() for _, gui in estrellas do gui:Destroy() end end)
 		end,
+		-- por dónde va a salir, solo para quien la juega: gira con ella y se marca más cuando ya quedó fija
+		franja = function(C, p)
+			local r = C.raiz(p.modelo)
+			if not r then return end
+			local s = p.modelo:GetAttribute("Escala") or 1
+			local suelo = RaycastParams.new()
+			suelo.FilterType = Enum.RaycastFilterType.Include
+			suelo.FilterDescendantsInstances = { workspace.Mundo, workspace.Terrain }
+			local trozos, n = {}, 15
+			local largo = AVANCE / n
+			for i = 1, n do
+				trozos[i] = C.pieza({ Size = Vector3.new(3 * s, 0.12, largo * 0.72), Color = Color3.fromRGB(255, 190, 70), Transparency = 1, Position = r.Position })
+			end
+			C.cuadros(TOMA, function(k)
+				if not r.Parent then error("fin") end
+				local dir = r.CFrame.LookVector * Vector3.new(1, 0, 1)
+				if dir.Magnitude < 0.1 then return end
+				dir = dir.Unit
+				local y = r.Position.Y
+				for i, q in trozos do
+					local pos = r.Position + dir * (1.5 * s + (i - 0.5) * largo)
+					local t = workspace:Raycast(Vector3.new(pos.X, y + 2, pos.Z), Vector3.new(0, -14, 0), suelo)
+					if t then
+						y = t.Position.Y + 1.5 * s
+						local frente = dir - t.Normal * dir:Dot(t.Normal) -- acostado sobre la rampa
+						q.CFrame = CFrame.lookAt(t.Position + t.Normal * 0.12, t.Position + t.Normal * 0.12 + frente, t.Normal)
+						q.Transparency = if k * TOMA < FIJA then 0.6 else 0.3
+					else q.Transparency = 1 end
+				end
+			end, function() for _, q in trozos do q:Destroy() end end)
+		end,
 		-- donde cayó la cabeza: un hoyito oscuro con terrones levantados alrededor
 		rajada = function(C, p)
 			local r = p.radio
@@ -398,12 +429,27 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "Cabeza ariete", texto = "Embiste derecho como toro, sin poder girar: 28 / 38 / 49 a la primera que tope, y la avienta. Si es de tu tamaño o menor, la aturde 0.8 s. Si no le da a nadie, se queda clavada de cabeza y aturdida 1.5 s.",
+		{ nombre = "Cabeza ariete", texto = "Rasca la tierra 0.6 s y embiste derecho como toro, sin poder girar: 28 / 38 / 49 a la primera que tope, y la avienta. La aturde 0.8 s, aunque sea más grande que tú. Si no le da a nadie, se queda clavada de cabeza y aturdida 1.5 s.",
 			espera = ESPERA, carga = TOMA, ocupa = TARDA + 0.35 + ATURDE, mueve = true, rango = 30, -- la bot sale desde lejos, pero no tanto que se quede corta
 			aviso = function(A, u, n)
 				A.pose(u, "embiste" .. n)
 				A.sonido("cavar", u, 0.6)
 				A.fx("polvo", { pos = A.pies(u), n = 5, fuerza = 9 }) -- rasca la tierra
+				A.fxSolo(u, "franja", { modelo = u.modelo })
+				local serie = u.serie
+				local function sigue() return A.viva(u) and u.serie == serie and not A.presa(u) end
+				task.delay(FIJA / 2, function()
+					if sigue() then A.fx("polvo", { pos = A.pies(u), n = 7, fuerza = 12 }) A.sonido("cavar", u, 0.75) end
+				end)
+				-- ya escogió a dónde: se planta y no gira, para que se le puedan quitar
+				task.delay(FIJA, function()
+					if not sigue() then return end
+					local v = u.blanco
+					if not u.jugador and v and A.viva(v) then -- la bot apunta aquí, un poco adelante de quien corre; no siempre atina
+						A.mirar(u, A.pos(v) + A.plano(v.raiz.AssemblyLinearVelocity) * math.clamp((A.pos(v) - A.pos(u)).Magnitude / 110, 0, 0.45) * A.azar:NextNumber(0.4, 1.2))
+					end
+					A.mover(u, Vector3.zero, TOMA - FIJA, false, TOMA - FIJA + 0.1)
+				end)
 			end,
 			usar = function(A, u, n)
 				local s, serie = A.escala(u), u.serie
@@ -447,7 +493,7 @@ return {
 					A.sonido("golpe", u, 0.5)
 					A.danar(u, presa, DANO[n], "CABEZAZO", { empuje = 0 })
 					-- aturdir y aventar gastan el mismo turno de control: a la que aturde se le empuja aparte
-					if presa.forma and presa.forma <= u.forma and A.estado(presa, "aturdida", MAREA, nil, u) then
+					if presa.forma and A.estado(presa, "aturdida", MAREA, nil, u) then
 						A.empujar(presa, A.pos(presa) - dir, EMPUJE[n], 14)
 					else
 						A.aventar(u, presa, dir, EMPUJE[n], 14)

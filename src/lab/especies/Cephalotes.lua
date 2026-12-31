@@ -12,7 +12,9 @@ local GRIETAS = { 0.75, 0.5, 0.25 } -- a qué parte de lo que aguanta sale cada 
 local SEGURO = 0.4 -- recién cerrada no hace caso al botón: si no, picarlo dos veces seguidas la abría
 local FRENO = 0.75 -- velocidad que pierde con la puerta cerrada
 local DESTAPADA = 1.25 -- daño que recibe por atrás y por los lados mientras tanto
-local TOPE = 1 / 3 -- parte de su mordida que hace el empujón con la puerta cerrada
+local CUIDA, PROTEGE = 12, 0.3 -- con la puerta cerrada: studs del círculo, y parte del daño que se les quita a sus aliadas
+local PLACA = Color3.fromRGB(120, 175, 235) -- el círculo
+local TOPE = 2 / 3 -- parte de su mordida que hace el empujón con la puerta cerrada
 local EMPUJA, PASO, EN = 2.5, 1.5, 0.2 -- por escala: studs que recorre a la rival (5.5 la Supermajor) y los que avanza ella al pegar; y en cuántos segundos
 
 local function pintarBarra(A, u)
@@ -313,7 +315,7 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "Muro vivo", texto = "Cierra el paso con el plato de la cabeza y avanza muy lento. De frente no le entra nada. Una sola barra dice cuánto le queda: baja con el tiempo (entera dura 6 / 8 / 10 s) y con cada golpe (aguanta 180 / 290 / 400). Pica otra vez para abrir antes: la barra se recarga y puedes volver a cerrar a los 2.5 s. Si llega a 0 tarda 12 s en volver. Por atrás y por los lados le duele 25 % más. Tapada pega con el plato: un tercio de mordida a todas las de enfrente, y las recorre un par de pasos (a las más grandes, la mitad).",
+		{ nombre = "Muro vivo", texto = "Cierra el paso con el plato de la cabeza y avanza muy lento. De frente no le entra nada. Una sola barra dice cuánto le queda: baja con el tiempo (entera dura 6 / 8 / 10 s) y con cada golpe (aguanta 180 / 290 / 400). Pica otra vez para abrir antes: la barra se recarga y puedes volver a cerrar a los 2.5 s. Si llega a 0 tarda 12 s en volver. Por atrás y por los lados le duele 25 % más. A las aliadas que estén en su círculo (12 pasos) les quita 30 % del daño. Tapada pega con el plato: dos tercios de mordida a todas las de enfrente, y las recorre un par de pasos (a las más grandes, la mitad).",
 			espera = ESPERA, carga = 0.3, ocupa = 10.5, repite = { estado = "puerta", texto = "ABRIR" }, pose = "cerrar", rango = 10,
 			cuando = function(A, u) return not A.tiene(u, "puerta") and u.mem.plato > AGUANTA[u.forma - 1] * 0.4 and u.blanco ~= nil and (u.blanco.jugador ~= nil or u.blanco.blanco == u) end,
 			aviso = function(A, u) A.sonido("cavar", u, 0.7) end,
@@ -325,6 +327,8 @@ return {
 				A.pose(u, "puerta")
 				A.sonido("caida", u, 0.6)
 				A.fx("polvo", { pos = A.frente(u, 2.5 * A.escala(u)), n = 8 })
+				local circulo = A.charco(u, { pos = A.pies(u), sigue = u, radio = CUIDA, dura = dura + 0.3, cada = 0.2, color = PLACA, tipo = "anillo", alfa = 0.35,
+					aliada = function(v) if v ~= u and not v.fija and A.tiene(u, "puerta") then A.estado(v, "armadura", 0.5, PROTEGE, u) end end })
 				local antes = os.clock()
 				A.durante(u, dura + 0.2, 0.1, function(t)
 					if t < SEGURO then u.repetida = false end
@@ -335,6 +339,7 @@ return {
 					return m.plato <= 0 or u.repetida or A.presa(u) -- se le acabó, la abrió ella o la abrieron por atrás
 				end)
 				m.visto = os.clock()
+				circulo.fin()
 				if u.serie ~= serie then return end
 				A.quitar(u, "puerta")
 				A.quitar(u, "pesada")
