@@ -378,36 +378,10 @@ return {
 				end
 			end, function() for _, gui in estrellas do gui:Destroy() end end)
 		end,
-		-- por dónde va a salir, solo para quien la juega: gira con ella y se marca más cuando ya quedó fija
+		-- por dónde va a salir, solo para quien la juega: gira con ella, se aclara cuando ya quedó fija y se borra a su paso
 		franja = function(C, p)
-			local r = C.raiz(p.modelo)
-			if not r then return end
 			local s = p.modelo:GetAttribute("Escala") or 1
-			local suelo = RaycastParams.new()
-			suelo.FilterType = Enum.RaycastFilterType.Include
-			suelo.FilterDescendantsInstances = { workspace.Mundo, workspace.Terrain }
-			local trozos, n = {}, 15
-			local largo = AVANCE / n
-			for i = 1, n do
-				trozos[i] = C.pieza({ Size = Vector3.new(3 * s, 0.12, largo * 0.72), Color = Color3.fromRGB(255, 190, 70), Transparency = 1, Position = r.Position })
-			end
-			C.cuadros(TOMA, function(k)
-				if not r.Parent then error("fin") end
-				local dir = r.CFrame.LookVector * Vector3.new(1, 0, 1)
-				if dir.Magnitude < 0.1 then return end
-				dir = dir.Unit
-				local y = r.Position.Y
-				for i, q in trozos do
-					local pos = r.Position + dir * (1.5 * s + (i - 0.5) * largo)
-					local t = workspace:Raycast(Vector3.new(pos.X, y + 2, pos.Z), Vector3.new(0, -14, 0), suelo)
-					if t then
-						y = t.Position.Y + 1.5 * s
-						local frente = dir - t.Normal * dir:Dot(t.Normal) -- acostado sobre la rampa
-						q.CFrame = CFrame.lookAt(t.Position + t.Normal * 0.12, t.Position + t.Normal * 0.12 + frente, t.Normal)
-						q.Transparency = if k * TOMA < FIJA then 0.6 else 0.3
-					else q.Transparency = 1 end
-				end
-			end, function() for _, q in trozos do q:Destroy() end end)
+			C.franja({ modelo = p.modelo, largo = AVANCE, ancho = 3 * s, desde = 1.5 * s, color = Color3.fromRGB(255, 181, 46), carga = FIJA, dura = TOMA, corre = TARDA })
 		end,
 		-- donde cayó la cabeza: un hoyito oscuro con terrones levantados alrededor
 		rajada = function(C, p)

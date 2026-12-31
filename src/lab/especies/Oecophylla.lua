@@ -7,6 +7,7 @@ local SEDA = Color3.fromRGB(245, 243, 230)
 local DANO, LENTA = { 14, 20, 28 }, { 2, 2.5, 3 } -- y segundos que la deja lenta
 local FRENO = 0.5 -- cuánto le baja la velocidad (0.5 = camina a la mitad)
 local REPITE, FRENO_REPITE = 4, 0.25 -- si otra seda le cae antes de que pasen estos segundos libre, solo la frena esto
+local CARGA = 0.3 -- segundos antes de que salga
 local ALCANCE, VELOCIDAD = 46, 143
 local GROSOR = { 2, 2.5, 3 } -- a cuántos studs del centro del tiro pega. La madeja de la punta se dibuja de ese ancho
 local HEBRA = { 0.5, 0.65, 0.8 } -- lo grueso del hilo que se ve
@@ -165,11 +166,12 @@ return {
 	},
 	habilidades = {
 		{ nombre = "Lazo de seda", texto = "Mueve la larva de lado a lado, se alza y dispara una madeja de seda recta hacia donde ve tu cámara, hasta 46 pasos: 14 / 20 / 28, y deja a la primera que toque caminando a la mitad de velocidad por 2 / 2.5 / 3 s. No la paraliza: puede moverse, morder y usar su habilidad.",
-			espera = 8, carga = 0.3, cargaBot = 0.45, apunta = true, rango = 41,
+			espera = 8, carga = CARGA, cargaBot = 0.45, apunta = true, rango = 41,
 			aviso = function(A, u)
 				A.apuntar(u, 0.4, 720)
 				A.pose(u, "tejer", if u.jugador then 1.5 else 1)
 				A.sonido("alas", u, 1.4)
+				A.fxSolo(u, "franja", { modelo = u.modelo, g = GROSOR[u.forma - 1] })
 			end,
 			usar = function(A, u, n)
 				local e = A.escala(u)
@@ -193,6 +195,10 @@ return {
 			end },
 	},
 	fx = {
+		-- hasta dónde llega la madeja y qué tan ancho pega, solo para quien la juega
+		franja = function(C, p)
+			C.franja({ modelo = p.modelo, largo = ALCANCE, ancho = 2 * p.g, desde = 3 * (p.modelo:GetAttribute("Escala") or 1), color = SEDA, carga = CARGA, dura = CARGA })
+		end,
 		puntada = function(C,p)
 			if not p.a or not p.a.Parent then return end
 			local boca
