@@ -154,7 +154,7 @@ function ElegirHormiga.castas(padre, props, opc)
 			t.boton.BackgroundColor3 = if n == r.elegida then Color3.fromRGB(96, 70, 40) else CAFE
 			t.boton.BackgroundTransparency = if alcanza then 0.1 else 0.55
 			t.borde.Transparency = if n == r.elegida then 0 else 1
-			t.precio.Text = if n == 1 then "Gratis" elseif alcanza then precio .. " ADN" else "🔒 " .. precio .. " ADN"
+			t.precio.Text = if n == 1 then "Gratis" elseif alcanza then precio .. " ADN" elseif precio > Config.ADN_TOPE then "🔒 Evolucionando" else "🔒 " .. precio .. " ADN"
 			t.nombre.TextTransparency = if alcanza then 0 else 0.35
 			t.vida.TextTransparency, t.gana.TextTransparency = t.nombre.TextTransparency, t.nombre.TextTransparency
 			if t.retrato then t.retrato.ImageTransparency = if alcanza then 0 else 0.6 end

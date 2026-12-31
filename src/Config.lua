@@ -49,9 +49,9 @@ Config.BOT = {
 -- presas. Cada una vive en su zona: si te alejas, deja de seguirte y regresa
 Config.BICHOS = { -- los dos escarabajos son para que una Obrera sola junte ADN: cualquiera de las 15 les gana
 	pulgon = { nombre = "pulgón", vida = 20, valor = 0.25, velocidad = 9, escala = 0.9, color = Color3.fromRGB(125, 170, 70) },
-	escarabajo = { nombre = "escarabajo", vida = 55, valor = 0.75, velocidad = 15, escala = 1.7, dano = 5, color = Color3.fromRGB(190, 135, 40) },
+	escarabajo = { nombre = "escarabajo", vida = 55, valor = 0.5, velocidad = 15, escala = 1.7, dano = 5, color = Color3.fromRGB(190, 135, 40) },
 	-- vive en el tronco: más grande, oscuro y difícil de matar
-	acorazado = { nombre = "escarabajo acorazado", vida = 75, valor = 1.25, velocidad = 14, escala = 2.1, dano = 6, molde = "Escarabajo", tinte = Color3.fromRGB(74, 76, 40), color = Color3.fromRGB(74, 76, 40) },
+	acorazado = { nombre = "escarabajo acorazado", vida = 75, valor = 0.75, velocidad = 14, escala = 2.1, dano = 6, molde = "Escarabajo", tinte = Color3.fromRGB(74, 76, 40), color = Color3.fromRGB(74, 76, 40) },
 	-- cuida la cueva: hasta que muere, la tierra floja de los túneles no se puede romper. No vuelve en esa ronda
 	arana = { nombre = "la araña", vida = 420, valor = 4, velocidad = 17, escala = 3.2, dano = 18, espera = 1.3, alcance = 11, alerta = 28, persigue = 40, molde = "Arana", unica = true, color = Color3.fromRGB(74, 58, 54) },
 }
@@ -183,7 +183,7 @@ Config.REINA_GIRO = 75 -- grados por segundo
 Config.MODELOS_NUEVOS = true -- false regresa las hormigas de piezas simples
 
 Config.CURA, Config.CURA_ESPERA = 0.2, 3 -- en tu nido: parte de tu vida por segundo, y segundos sin que te peguen para que empiece
-Config.CURA_EVOLUCION = 0.25 -- al evolucionar te quedas con la parte de vida que traías, más esta. Personas y bots
+Config.CURA_EVOLUCION = 0.1 -- al evolucionar te quedas con la parte de vida que traías, más esta. Personas y bots
 Config.CURA_AFUERA = 0.05 -- lo mismo, pero fuera de tu nido. Solo personas
 Config.CUERPO = 5.5 -- segundos que el cuerpo se queda en el piso
 Config.EMPUJE = 40 -- qué tanto avienta una mordida
@@ -192,22 +192,22 @@ Config.CONO_MORDIDA = 0.35 -- qué tan de frente hay que estar: 0 = media vuelta
 
 -- El ADN cuesta: Soldado sale con 2 o 3 muertes, y una Supermajor debe imponer respeto
 Config.ADN_COMIDA = 0.25
-Config.ADN_TOPE = 16 -- lo más que se puede guardar: justo lo que cuesta una Supermajor desde Obrera
+Config.ADN_TOPE = 10 -- lo más que se puede guardar: justo lo que cuesta pasar de Major a Supermajor. Como renacer de Supermajor cuesta 16, a esa forma solo se llega evolucionando
 Config.ADN_MORDIDA = 0.05 -- cada mordida que le entra a una hormiga o a la reina
 Config.ADN_MATAR = { 0.75, 1.1, 1.5, 3 } -- según la forma de la víctima
 Config.ADN_REINA = 2
 Config.ADN_ASISTENCIA = 0.4
 Config.ADN_DEFENSA = 0.25 -- extra por matar cerca de tu reina
 Config.ADN_TIEMPO, Config.ADN_CADA = 0.1, 15 -- por seguir en la partida: tanto cada tantos segundos
-Config.ADN_FORMA = { 1.3, 1.15, 1, 1 } -- cuánto te rinde todo lo que juntas según tu forma, para que las chicas crezcan más rápido. Lo que regresa al morir no cambia
+Config.ADN_FORMA = { 1.3, 1, 0.7, 0.7 } -- cuánto te rinde todo lo que juntas según tu forma, para que las chicas crezcan más rápido. Lo que regresa al morir no cambia
 Config.ESPERA_MUERTE = 5 -- lo mínimo que esperas al morir; sin elegir forma no renaces
 Config.REGRESO = 0.25 -- parte del ADN gastado en tu forma que recuperas al morir
 
 -- para que una obrera pueda contra una grande
-Config.BONO_CHICA = 0.2 -- daño extra por cada forma que te lleve de ventaja la víctima
+Config.BONO_CHICA = 0.3 -- daño extra por cada forma que te lleve de ventaja la víctima
 Config.CIERRE = 0.16 -- segundos entre el clic y el clac: ahí suenan las pinzas y ahí entra el daño
 Config.MORDIDA_GUARDA = 0.25 -- segundos: una mordida pedida así de antes de tiempo no se pierde, sale en cuanto se puede
-Config.ESPALDA = 1.5 -- morder por atrás
+Config.ESPALDA = 1.25 -- morder por atrás
 Config.DANO_AREA = 0.5 -- parte del daño que les toca a las demás cuando un golpe agarra a varias. Muerden en área solo las especies con "area" en su ficha (Odontomachus y Eciton, de Supermajor)
 
 -- costo = ADN para llegar a esa forma desde la anterior. cava = fuerza contra bloques
@@ -215,7 +215,7 @@ Config.FORMAS = {
 	{ nombre = "Obrera", costo = 0, vida = 70, dano = 13, velocidad = 29, espera = 0.55, escala = 1.0, alcance = 6, cava = 2 },
 	{ nombre = "Soldado", costo = 2, vida = 105, dano = 20, velocidad = 27, espera = 0.6, escala = 1.4, alcance = 8, cava = 1.5 },
 	{ nombre = "Major", costo = 4, vida = 190, dano = 30, velocidad = 25, espera = 0.75, escala = 1.7, alcance = 10, cava = 1 },
-	{ nombre = "Supermajor", costo = 10, vida = 320, dano = 46, velocidad = 24, espera = 1.05, escala = 2.2, alcance = 13, cava = 1 },
+	{ nombre = "Supermajor", costo = 10, vida = 290, dano = 42, velocidad = 24, espera = 1.05, escala = 2.2, alcance = 13, cava = 1 },
 }
 
 -- aguijón de la Solenopsis: botón aparte, desde Soldado. dano y alcance van por forma
@@ -490,6 +490,7 @@ end
 -- Pulgones: pocos y dispersos. Hay PULGONES_POR_LADO en cada mitad, en lugares al azar de esta lista, y uno en el tronco
 Config.PULGONES = { P(-17, 10.5, 0), P(-19, 19, 0), P(-20, -12, 0), P(-14, -21.5, 0), P(-8, 11, 0), P(-24, 14, 0) }
 Config.PULGONES_POR_LADO = 2
+Config.BICHO_VUELVE = 40 -- segundos que tarda en salir otro desde que se quita el cuerpo del anterior (Config.CUERPO)
 Config.PULGON_TRONCO = P(0, -19.5, 0)
 Config.ESCARABAJOS = { solo(P(-2.5, 19.5, 0)), solo(P(2.5, 19.5, 0)) } -- montaña
 Config.ACORAZADOS = { solo(P(-3, -19.5, 0)), solo(P(3, -19.5, 0)) } -- tronco

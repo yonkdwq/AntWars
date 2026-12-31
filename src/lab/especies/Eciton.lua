@@ -96,7 +96,7 @@ return {
 	lema = "Huele a las heridas y lanza a todas.",
 	real = "No construye nido: miles de obreras se enganchan de las patas y forman un vivaque vivo que protege a la reina. También hacen puentes con sus cuerpos para que las demás pasen. Cazan en un frente enorme con forma de abanico, y las soldado tienen mandíbulas como garfios.",
 	stats = { vida = 1.03, dano = 0.98, velocidad = 1.1, alcance = 1.15 },
-	formas = { [4] = { area = true, dano = 43 } }, -- los garfios de la Supermajor agarran a varias: completo a la primera y Config.DANO_AREA a las demás
+	formas = { [4] = { area = true, dano = 39 } }, -- los garfios de la Supermajor agarran a varias: completo a la primera y Config.DANO_AREA a las demás
 	crece = { Cabeza = { 0.68, 1.05, 1.2, 1.36 }, Mandibula = { 0.42, 1, 1.05, 1.1 } },
 	articulaciones = {
 		Cabeza = { 0, 1.8, -1.2 }, Gaster = { 0, 1.55, 1.75 }, Cola = { 0, 1.65, 3.05 },

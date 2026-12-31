@@ -856,7 +856,7 @@ local function crearBicho(r, clase, casa, otraCasa, camina)
 		task.wait(Config.CUERPO)
 		u.modelo:Destroy()
 		if b.unica then return end
-		task.wait(12)
+		task.wait(Config.BICHO_VUELVE)
 		crearBicho(r, clase, if otraCasa then otraCasa(casa) else casa, otraCasa, camina)
 	end)
 end

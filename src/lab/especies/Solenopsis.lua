@@ -111,7 +111,7 @@ return {
 		Cola = {0,1.57,2.8}, Pua = {0,1.54,3.51},
 	},
 	poses = { picar = picadura },
-	stats = { vida = 0.88, dano = 0.85 },
+	stats = { vida = 0.92, dano = 0.9 },
 	-- el servidor avisa a quién alcanzó el aguijón
 	alPicar = function(A, u, v)
 		local n = u.forma - 1

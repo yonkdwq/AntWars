@@ -378,3 +378,34 @@ Aguijones, después de verlos yona ("ahora parece una vela nada más"): recto, p
 ## Menú antes de la partida (29 dic)
 
 `Config.MENU` 10 (nuevo): segundos para escoger, los pidió yona. El servidor cuenta uno más, que es lo que tarda cada pantalla en destaparse. Con 0 no hay menú.
+
+## Balance de ADN y castas (30 dic, por aprobar jugando)
+
+yona: llegó muy rápido a Supermajor, le gustó guardar solo 10 de ADN, siente que salen demasiados bichos, que al evolucionar sube demasiado la vida y que quizá la mordida por la espalda está pasada. Los números son nuestros salvo el tope de 10, que propusimos y le gustó.
+
+| | Antes | Ahora |
+|---|---|---|
+| ADN que se puede guardar | 16 | 10 |
+| Lo que rinde de Soldado / Major y Supermajor | +15 % / igual | igual / -30 % |
+| Escarabajo / acorazado (y sus parecidos de cada mapa) | 0.75 / 1.25 | 0.5 / 0.75 |
+| Lo que tarda en volver un bicho | 17.5 s | 45.5 s (`BICHO_VUELVE` 40 + `CUERPO`) |
+| Supermajor, vida y mordida base | 320 y 46 | 290 y 42 (Legionaria 43 a 39) |
+| Extra al morder a una más grande, por casta | 20 % | 30 % |
+| Mordida por la espalda (solo personas) | x1.5 | x1.25 |
+| Vida extra al evolucionar | 25 % | 10 % |
+| Fuego, vida y mordida | 0.88 y 0.85 | 0.92 y 0.9 |
+| Espinosa, vida y mordida | 1.03 y 0.85 | 1.08 y 0.95 |
+| Explosiva Soldado, vida y mordida | 142 y 27 | 130 y 23 |
+
+Simulado (bots; la "persona" juega perfecto y sin paredes, sirve para comparar y no son minutos reales):
+
+| | Antes | Ahora |
+|---|---|---|
+| Tiempo en Supermajor, quien pelea / quien caza bichos | 72 / 68 % | 37 / 47 % |
+| Una Supermajor le gana a 3 Obreras / 2 Soldados / 3 Soldados | 93 / 82 / 11 % | 82 / 63 / 4 % |
+| Una Supermajor le gana a una Obrera / Soldado / Major | 100 / 100 / 98 % | 100 / 98 / 89 % |
+| Duelos ganados: Fuego, Espinosa, Explosiva Soldado | 36, 28, 92 % | 54, 37, 81 % |
+| Una persona sola gana la partida (Desierto) | 11 de 16 | 6 de 16 |
+| Dos personas ganan la partida | 15 de 16 | 14 de 16 |
+
+A vigilar: jugar solo se vuelve más difícil (se suma a los bots que ya no pasan de largo); la Cabezona gana 81 % de sus duelos y la Trampa 33 %, aunque en partidas completas salieron normal y fuerte; la Espinosa sigue floja y con números no se arregla.

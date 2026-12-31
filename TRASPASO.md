@@ -29,6 +29,8 @@ OJO: `correr.py eventos Sabana` falla a veces en "no se van de su camino", tambi
 
 **Bots que ya no pasan de largo (30 dic, aprobado por yona): en Studio, falta guardar y publicar.** Cambian `Servidor` y `Config` (`BOT.paso` y `BOT.prisa`); números en `RETRO.md`, "Bots". En Play, Desierto, una persona: de 7 bots puestas a 22 studs, 6 atacaron y ninguna se siguió de largo; sin errores del juego. Falta sentir la dificultad jugando y con varias personas. `correr.py quijada` truena al cargar (`require nil`), también con el código de antes.
 
+**Balance de ADN, castas y tres hormigas (30 dic, yona dijo "pruébalo todo"): en Studio para que yona lo sienta, falta su visto bueno, guardar y publicar.** yona sintió que se llega muy rápido a Supermajor (su amiga, a Major en minuto y medio) y le gustó el tope de 10; pidió que Major y Supermajor se sientan fuertes, no rotas. Cambian `Config`, `Servidor` (`Config.BICHO_VUELVE`), `ElegirHormiga` (al morir, la Supermajor dice "Evolucionando": con tope de 10 ya no se renace en ella) y `Colobopsis`, `Eciton`, `Polyrhachis`, `Solenopsis` (y `Crematogaster`, que no está en el juego). Tabla y medidas en `RETRO.md`, "Balance de ADN y castas". Probado en Play en una copia (El Árbol Caído, una persona, PC): ADN por bicho y casta, tope, regreso de bichos a los 45.6 s, vida al evolucionar, mordida por la espalda y pantalla al morir; cuatro cambios de mapa; sin errores del juego. Falta sentirlo jugando, varias personas y celular. En El Árbol Caído hay 4 grillos topo y 5 crías en todo el mapa; yona vio 3 grillos de un lado y no se pudo repetir.
+
 ## Sigue, en este orden
 
 1. **Mordidas (29 dic): en Studio, falta guardar y publicar.** El cliente ya usaba la espera de su especie: `LabCliente` (`ponerNumeros`) cambia `Config.FORMAS`; no hay que duplicarlo. Lo que se perdía eran las mordidas que la red entregaba tantito antes: `Servidor` las tiraba y tocaba esperar otra completa. Ahora guarda una hasta 0.25 s (`Config.MORDIDA_GUARDA`, número nuestro) y sale a tiempo; el tope de velocidad es el mismo. Simulado con `correr.py mordidas`: con 200 ms de atraso disparejo, la de Fuego Soldado pasa de 39 de 50 a 50 de 50. En Play, Obrera de Fuego con el clic apretado: 22 en 12 s, el tope (en Studio no hay atraso de red). Falta sentirlo con red de verdad.
@@ -140,7 +142,7 @@ OJO: `correr.py eventos Sabana` falla a veces en "no se van de su camino", tambi
 
 - **15 hormigas**, abiertas desde el inicio, máximo 3 iguales por colonia. La obrera no tiene habilidad y mejora por casta. Las demás de la zona de pruebas no están en el juego, pero no se borran.
 - Partidas de 15 min. En celular, solo horizontal. Los mapas **no** se turnan: solo el botón MAPA.
-- Supermajor cuesta 16 de ADN en total, matar una Obrera da 0.75 y al morir regresa 25 %.
+- Supermajor cuesta 16 de ADN en total, matar una Obrera da 0.75 y al morir regresa 25 %. Desde el 30 dic solo se guardan 10 (le gustó a yona).
 - **Cabezona:** embiste derecho como toro, sin girar, pega a una y ahí se detiene; 28 / 38 / 49; aturde 0.8 s a las de su tamaño o menores.
 - **Carebara:** no moverle nada. Piensa sacarla, pero todavía no.
 - **Tortuga tapada:** un tercio de mordida a todas las de enfrente y las recorre 2 o 3 pasos, sin mover las mandíbulas.
