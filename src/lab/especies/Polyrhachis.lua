@@ -6,6 +6,7 @@ local DURA = 4.5 -- segundos
 local VEL, GIRO = { 46, 44, 42 }, { 230, 195, 160 } -- studs por segundo, y grados por segundo que alcanza a girar a toda velocidad (más lenta gira más cerrado; lo lleva LabCliente)
 local DANO, EMPUJE = { 16, 22, 30 }, { 28, 32, 40 }
 local VECES, OTRA = 2, 1.2 -- golpes que le caben a cada enemiga en una rodada, y segundos entre uno y otro
+local DURA_BOLA = 0.5 -- parte del daño que recibe mientras rueda
 local GRADUAL = 0.8 -- lo que tarda en agarrar vuelo; arranca a 35 % de su velocidad
 
 -- de 1 (enfrente) a -1 (atrás): de qué lado de u está "otra"
@@ -104,6 +105,7 @@ return {
 	articulaciones={Cabeza={0,1.95,-1},Gaster={0,1.75,1.5},Cola={0,1.75,2.8}},
 	pasiva = { nombre = "Espinas curvas", texto = "Por la espalda o por los lados está cubierta: no recibe daño extra y quien la muerde se clava 35 % del golpe. Su punto débil es la cara." },
 	alRecibir = function(A, u, atacante, n, opc)
+		if u.mem.bola then n *= DURA_BOLA end
 		if not opc.mordida then return n end
 		if lado(A, u, atacante) > 0.4 and not u.mem.bola then return n end
 		if opc.porAtras then n /= 1.25 end -- lo mismo que Config.ESPALDA
@@ -141,7 +143,7 @@ return {
 	-- las patas se esconden dentro de la bola: que nunca se queden así
 	alMorir = function(A, u) patas(A,u,true) end,
 	habilidades = {
-		{ nombre = "Rueda de púas", texto = "Se hace bola y rueda 4.5 s; tú la guías. Arranca despacio y agarra vuelo en 0.8 s. Arrolla enemigas sin frenarse (16 / 22 / 30, hasta 2 veces a cada una), atraviesa aliadas y solo la paran los muros. No muerde mientras rueda. La Supermajor empuja más, pero gira peor.",
+		{ nombre = "Rueda de púas", texto = "Se hace bola y rueda 4.5 s; tú la guías. Arranca despacio y agarra vuelo en 0.8 s. Arrolla enemigas sin frenarse (16 / 22 / 30, hasta 2 veces a cada una), atraviesa aliadas y solo la paran los muros. Mientras rueda no muerde y recibe la mitad del daño. La Supermajor empuja más, pero gira peor.",
 			espera = 8, carga = 0.35, ocupa = DURA + 0.5, mueve = true, pose = "hacerseBola", rango = 26,
 			cuando = function(A, u) return u.blanco ~= nil and (A.pos(u.blanco) - A.pos(u)).Magnitude > 6 end,
 			aviso = function(A, u)

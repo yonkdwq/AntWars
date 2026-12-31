@@ -183,14 +183,14 @@ return {
 				A.ocupar(u, CARGA + AGUANTA + 0.3)
 				A.estado(u, "pesada", CARGA + AGUANTA + 0.3, FRENO, u)
 				A.pose(u, "cargando")
+				A.carga(u, CARGA, 1, DOLOR, "¡SUELTA!")
 				A.sonido("cavar", u, 1.6)
 				local function terminar()
-					A.recurso(u, nil)
+					A.carga(u, nil)
 					A.quitar(u, "pesada")
 				end
 				while not u.soltada do
 					local t = os.clock() - t0
-					A.recurso(u, if llena then "¡SUELTA!" else "Carga", math.min(t, CARGA), CARGA, if llena then lista else DOLOR)
 					if not llena and t >= CARGA then
 						llena, brillo = true, t + 0.4
 						A.fx("aura", { modelo = u.modelo, color = lista, n = 14, dura = 0.6, tam = 1.3 })

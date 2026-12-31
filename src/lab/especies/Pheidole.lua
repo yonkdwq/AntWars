@@ -5,7 +5,7 @@ local BRILLO, NOCHE = 0xAD5127, 0x1E1211
 local DANO, EMPUJE = { 28, 38, 49 }, { 30, 36, 42 }
 local AVANCE, TARDA = 45, 1.2 -- studs que corre derecho (lo mismo que la Aplanadora) y en cuántos segundos
 local TOMA = 0.4 -- lo que se agacha antes de salir: es el aviso para quitarse
-local MAREA = 0.8 -- segundos que aturde a las de su tamaño o menores
+local MAREA = 0.8 -- segundos que aturde a la que tope, sea del tamaño que sea
 local ESPERA = 10
 local IMPULSO, RAPIDEZ = 1, 0.2 -- si atina: segundos y cuánto más rápido corre
 local ATURDE = 1.5 -- segundos clavada de cabeza si no le da a nadie
@@ -398,7 +398,7 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "Cabeza ariete", texto = "Embiste derecho como toro, sin poder girar: 28 / 38 / 49 a la primera que tope, y la avienta. Si es de tu tamaño o menor, la aturde 0.8 s. Si no le da a nadie, se queda clavada de cabeza y aturdida 1.5 s.",
+		{ nombre = "Cabeza ariete", texto = "Embiste derecho como toro, sin poder girar: 28 / 38 / 49 a la primera que tope, y la avienta. La aturde 0.8 s, aunque sea más grande que tú. Si no le da a nadie, se queda clavada de cabeza y aturdida 1.5 s.",
 			espera = ESPERA, carga = TOMA, ocupa = TARDA + 0.35 + ATURDE, mueve = true, rango = 30, -- la bot sale desde lejos, pero no tanto que se quede corta
 			aviso = function(A, u, n)
 				A.pose(u, "embiste" .. n)
@@ -447,7 +447,7 @@ return {
 					A.sonido("golpe", u, 0.5)
 					A.danar(u, presa, DANO[n], "CABEZAZO", { empuje = 0 })
 					-- aturdir y aventar gastan el mismo turno de control: a la que aturde se le empuja aparte
-					if presa.forma and presa.forma <= u.forma and A.estado(presa, "aturdida", MAREA, nil, u) then
+					if presa.forma and A.estado(presa, "aturdida", MAREA, nil, u) then
 						A.empujar(presa, A.pos(presa) - dir, EMPUJE[n], 14)
 					else
 						A.aventar(u, presa, dir, EMPUJE[n], 14)

@@ -9,7 +9,7 @@ local RAPIDEZ = 0.2 -- lo que corre de más hacia una marcada. No se acumula
 local PASO, RASTRO = 2.4, 8 -- studs entre cada raya del camino que deja la marcada, y segundos que se queda en el piso
 -- el grito, por forma: Soldado, Major, Supermajor
 local RADIO, DURA = { 28, 32, 36 }, { 4, 5, 6 } -- a quiénes alcanza y segundos que les dura
-local CORREN, MUERDEN = 0.2, 0.15 -- lo que corren y muerden de más ella y sus aliadas
+local CORREN, MUERDEN = 0.25, 0.2 -- lo que corren y muerden de más ella y sus aliadas
 local ESPERA = 14
 
 local function huele(u, v) return v.forma and not v.fija and not v.reina and not v.escondida end
@@ -163,7 +163,7 @@ return {
 	end,
 	pasiva = { nombre = "Olfato", texto = "Las rivales a las que les queda 25 % de vida o menos se te marcan solas en morado, solo a ti y hasta 60 pasos. Ves el camino que dejan y corres 20 % más hacia ellas." },
 	habilidades = {
-		{ nombre = "¡A la caza!", texto = "Te alzas y llamas a tu equipo: tú y las aliadas que estén cerca (28 / 32 / 36 pasos) corren 20 % más y muerden 15 % más fuerte por 4 / 5 / 6 s.",
+		{ nombre = "¡A la caza!", texto = "Te alzas y llamas a tu equipo: tú y las aliadas que estén cerca (28 / 32 / 36 pasos) corren 25 % más y muerden 20 % más fuerte por 4 / 5 / 6 s.",
 			espera = ESPERA, carga = 0.28, pose = "gritar", rango = 16,
 			cuando = function(A, u) return u.blanco ~= nil and u.blanco.forma ~= nil and (A.pos(u.blanco) - A.pos(u)).Magnitude < 18 end,
 			aviso = function(A, u) A.sonido("alerta", u, 1.3) end,

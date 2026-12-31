@@ -3,14 +3,12 @@ local PALIDO, CLARO, CAFE, OSCURO, NEGRO = 0xBE7838, 0xE2A85C, 0x854222, 0x45251
 local MIEL, MIEL2, PLACA = 0xC79A2B, 0xF0D26A, 0x59301D
 local AMBAR = Color3.fromRGB(230, 190, 70)
 local DORADO, DORADO2 = Color3.fromHex(string.format("%06X", MIEL)), Color3.fromHex(string.format("%06X", MIEL2)) -- igual que Vestidor, para reconocer la miel
-local TONOS = { DORADO, DORADO2, Color3.fromRGB(148, 112, 28) }
 -- por forma: Obrera (sin habilidad), Soldado, Major, Supermajor
 local GUARDA = { 0, 1, 2, 3 } -- gotas que caben en la barriga
-local CURA = { 0, 38, 46, 58 } -- vida que da cada gota
+local CURA = { 0, 24, 28, 30 } -- vida que le da cada gota a cada aliada que se quede en el círculo
+local ELLA = 0.5 -- parte de eso que se cura ella: completo ganaba casi todos sus duelos
 local RELLENA = 9 -- segundos en volver a hacer una gota
-local ALCANCE, VELOCIDAD, CAIDA = 30, 60, 40 -- studs que llega la gota, qué tan rápido va y cuánto pesa
-local PEGA, FRENO = 1.5, 0.4 -- a la rival: segundos pegajosa y velocidad que pierde
-local CHARCO = 10 -- segundos que se queda en el piso la que no le dio a nadie
+local RADIO, DURA, VECES = 12, 4, 8 -- el círculo: studs, segundos y en cuántas partes cura
 
 -- Cada placa conserva su largo. El tejido entre placas se distiende.
 local tweens = game:GetService("TweenService")
@@ -61,34 +59,13 @@ local function ponerMiel(A, u, n)
 	if u.forma > 1 then A.recurso(u, "Miel", m.miel, tope, AMBAR) end
 	ajustar(u, m.miel)
 end
--- le dice a ella cuánta vida dio de verdad: a la que le faltan 10, la gota le da 10
-local function curar(A, u, v, cura)
-	local dio = math.floor(A.curar(u, v, cura, "MIEL"))
-	if dio >= 1 then A.textoSolo(u, "Curaste +" .. dio, Color3.fromRGB(120, 255, 130)) end
-end
--- la gota que no le dio a nadie se queda en el piso: cura a la primera aliada herida que la pise, o ella la recoge
-local function enElPiso(A, u, pos, cura)
-	local tomada, z = false, nil
-	z = A.charco(u, { pos = pos, radio = 2.2, dura = CHARCO, cada = 0.2, color = AMBAR, alfa = 0.1,
-		aliada = function(v)
-			if tomada or not z or v.fija then return end
-			if v == u then
-				if u.mem.miel >= GUARDA[u.forma] then return end
-				ponerMiel(A, u, u.mem.miel + 1)
-			elseif v.hum.Health < v.hum.MaxHealth - 1 then
-				curar(A, u, v, cura)
-			else return end
-			tomada = true
-			A.sonido("poner", v, 1.7)
-			z.fin()
-		end })
-end
--- aliada herida a la que una bot le puede atinar
-local function heridaCerca(A, u)
-	for _, v in A.aliadas(u, A.pos(u), ALCANCE - 6) do
-		if not v.fija and not v.cria and v.hum.Health < v.hum.MaxHealth * 0.8 then return v end
+-- ella o una aliada que valga la pena curar, dentro del círculo
+local function herida(A, u)
+	if u.mem.miel < 1 then return false end
+	for _, v in A.aliadas(u, A.pos(u), RADIO, true) do
+		if not v.fija and not v.cria and v.hum.Health < v.hum.MaxHealth * 0.75 then return true end
 	end
-	return nil
+	return false
 end
 
 local molde = {
@@ -161,7 +138,7 @@ end
 
 return {
 	nombre = "Hormiga mielera", cientifico = "Myrmecocystus mexicanus", rol = "Apoyo",
-	lema = "Tiene miel en la boca. Pícale.",
+	lema = "Tiene miel para todas. Quédate cerca.",
 	real = "Vive en zonas secas de México y Estados Unidos. Algunas obreras, las repletas, cuelgan del techo del nido con el abdomen hinchado de líquido dulce y lo devuelven boca a boca cuando falta comida. En México se comen desde hace siglos.",
 	stats = { vida = 1.04, dano = 0.84, velocidad = 1.05, espera = 0.95, escala = 0.95 },
 	crece = { Cabeza = { 0.95, 1, 1.05, 1.08 } },
@@ -190,49 +167,34 @@ return {
 		buche = { { 0 }, { 0.14, Cuerpo = { 0, 0.1, 0.3, 8, 0, 0 }, Gaster = { -18, 0, 0 }, Cabeza = { 16, 0, 0 } }, { 0.26, Cuerpo = { 0, 0, -0.3, -6, 0, 0 }, Gaster = { 14, 0, 0 }, Cabeza = { 8, 0, 0 }, Mandibulas = 30 }, { 0.5 } },
 	},
 	habilidades = {
-		{ nombre = "Gota dorada", texto = "Escupe una gota de miel hacia donde ve tu cámara, hasta 30 pasos. A una aliada herida la cura 38 / 46 / 58; a una rival la deja pegajosa: 40 % más lenta por 1.5 s. Si no le da a nadie se queda 10 s en el piso, y ahí cura a la primera aliada herida que la pise o la recoges tú. Guarda 1 / 2 / 3 gotas y hace una cada 9 s.",
-			espera = 1, carga = 0.3, apunta = true, pose = "buche", rango = 26,
+		{ nombre = "Gota dorada", texto = "Saca una gota de miel en la boca y abre un círculo (12 pasos) que la sigue 4 s. Cada aliada herida que se quede adentro se cura 24 / 28 / 30; ella, la mitad. Puede morder y moverse mientras cura. Guarda 1 / 2 / 3 gotas y hace una cada 9 s.",
+			espera = DURA + 1, carga = 0.3, pose = "buche", rango = 14,
 			puede = function(A, u)
 				if u.mem.miel >= 1 then return true end
 				A.texto(u, "SIN MIEL", AMBAR)
 				return false
 			end,
-			cuando = function(A, u) -- la bot primero cura; solo le tira a una rival si trae la barriga llena
-				u.mem.para = heridaCerca(A, u)
-				return u.mem.miel >= 1 and (u.mem.para ~= nil or u.mem.miel >= GUARDA[u.forma])
-			end,
-			apoyo = function(A, u)
-				u.mem.para = heridaCerca(A, u)
-				return u.mem.para ~= nil
-			end,
-			aviso = function(A, u) A.apuntar(u, 0.4, 720) end,
-			usar = function(A, u, n)
-				local m = u.mem
+			cuando = herida, apoyo = herida, -- la bot no la gasta si nadie la necesita
+			usar = function(A, u)
+				local m, cura, dio, vez = u.mem, CURA[u.forma] / VECES, 0, 0
 				if m.miel < 1 then return false end
-				local para = m.para
-				if para and A.viva(para) then A.mirar(u, A.pos(para)) end -- solo gira a las bots
 				ponerMiel(A, u, m.miel - 1)
-				local s, dir, cura = A.escala(u), A.alPiso(u, A.punteria(u)), CURA[u.forma]
-				local desde = A.pos(u) + dir * 2.4 * s + Vector3.new(0, 0.3 * s, 0)
+				A.mostrar(u, "Bolita", true)
 				A.sonido("poner", u, 1.4)
-				A.tirar(u, { desde = desde, hacia = A.pos(u) + dir * ALCANCE - Vector3.new(0, 1.5 * s, 0), vel = VELOCIDAD, g = CAIDA, radio = 1.6, dura = 3, color = AMBAR, tam = 0.55 + 0.2 * n, forma = "bola",
-					alPaso = function(pos)
-						for _, v in A.aliadas(u, pos, 2) do
-							if not v.fija and v.hum.Health < v.hum.MaxHealth - 1 then
-								A.fx("aura", { modelo = v.modelo, color = AMBAR, n = 8, dura = 0.5 })
-								A.sonido("poner", v, 1.7)
-								curar(A, u, v, cura)
-								return true
-							end
-						end
-						return false
-					end,
-					alPegar = function(v, pos)
-						A.fx("estallido", { pos = pos, color = TONOS, n = 10, tam = 0.45, fuerza = 14, dura = 0.45 })
-						A.sonido("adn", v, 0.7)
-						if not v.fija then A.estado(v, "lenta", PEGA, FRENO, u) end
-					end,
-					alCaer = function(pos) enElPiso(A, u, A.suelo(pos + Vector3.new(0, 1, 0)), cura) end })
+				local circulo = A.charco(u, { pos = A.pies(u), sigue = u, radio = RADIO, dura = DURA + 0.3, color = AMBAR, tipo = "anillo", alfa = 0.1 })
+				A.durante(u, DURA - 0.1, DURA / VECES, function()
+					vez += 1
+					for _, v in A.aliadas(u, A.pos(u), RADIO, true) do
+						if v.fija or v.hum.Health >= v.hum.MaxHealth then continue end
+						dio += A.curar(u, v, if v == u then cura * ELLA else cura, "MIEL")
+						if vez % 2 == 1 then A.fx("aura", { modelo = v.modelo, color = AMBAR, n = 5, dura = 0.5 }) end
+					end
+				end)
+				circulo.fin()
+				if u.mem ~= m then return end -- creció o reapareció: ese cuerpo ya no está
+				A.mostrar(u, "Bolita", false)
+				if dio >= 1 then A.textoSolo(u, "Curaste +" .. math.floor(dio + 0.5), Color3.fromRGB(120, 255, 130)) end -- lo que de verdad les entró
+				return 0.5
 			end },
 	},
 }

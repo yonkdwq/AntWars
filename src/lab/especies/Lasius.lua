@@ -15,7 +15,7 @@ local CALMA, SANA = 20, 5 -- segundos puesto en el suelo sin que lo ataquen para
 local VERDE = Color3.fromRGB(147, 197, 73)
 local HUMO = { Color3.fromRGB(205, 200, 190), Color3.fromRGB(168, 161, 150), Color3.fromRGB(122, 115, 106) }
 local HOJA = { VERDE, Color3.fromRGB(92, 143, 52) }
-local RECOGE = 5.5 -- studs por escala: más cerca que eso, el botón lo recoge
+local RECOGE = 8 -- studs por escala: más cerca que eso, el botón lo recoge
 
 -- deja solo el grupo que se pide y quita las demás piezas (guarda las que llevan una articulación, que ocupa la animación)
 local function disfrazar(A, r, quedan)
@@ -61,6 +61,8 @@ end
 local function ponerGotas(A, x, n)
 	x.mem.gotas = n
 	A.mostrar(x, "Gota1", n > 0)
+	-- la rayita de miel que se le llena arriba (la dibuja LabCliente): a qué hora sale la que sigue. 0 = ya la tiene
+	x.modelo:SetAttribute("Leche", ("%.2f|%d"):format(if n >= x.mem.tope then 0 else workspace:GetServerTimeNow() + x.mem.lista - os.clock(), CADA))
 	local duena = x.mem.duena
 	if duena and duena.mem.mio == x then A.recurso(duena, "Melaza", n, x.mem.tope, MIEL) end
 end
@@ -367,7 +369,7 @@ return {
 					if A.viva(u) and u.serie == serie then A.fxPropio(u, "humo", { pos = A.pies(u), s = A.escala(u), chica = true }) end
 				end)
 			end },
-		{ nombre = "Pulgón lechero", texto = "Pone el pulgón que trae en la boca; para recogerlo tienes que estar junto a él, y vuelve con su gota y sus mordidas. Mientras lo trae en la boca no puede morder. Cada 5 s junta una gota de miel, una sola a la vez, que cura 24 / 32 / 42 a la aliada herida que pase a 10 pasos o menos. Con cada casta el pulgón es más grande. Las enemigas lo matan con 2 / 3 / 4 mordidas, y entonces tardas 30 s en traer otro. Si pasa 20 s en el suelo sin que lo ataquen, se cura una mordida cada 5 s. Cerca de una reina no se puede poner.",
+		{ nombre = "Pulgón lechero", texto = "Pone el pulgón que trae en la boca; para recogerlo acércate a él, y vuelve con su gota y sus mordidas. Mientras lo trae en la boca no puede morder. Cada 5 s junta una gota de miel (la rayita de arriba dice cuánto le falta), una sola a la vez, que cura 24 / 32 / 42 a la aliada herida que pase a 10 pasos o menos. Con cada casta el pulgón es más grande. Las enemigas lo matan con 2 / 3 / 4 mordidas, y entonces tardas 30 s en traer otro. Si pasa 20 s en el suelo sin que lo ataquen, se cura una mordida cada 5 s. Cerca de una reina no se puede poner.",
 			desde = 2, espera = MUDAR, cortada = 1, carga = 0.32, rango = 70,
 			puede = function(A, u)
 				local x = pulgon(A, u)

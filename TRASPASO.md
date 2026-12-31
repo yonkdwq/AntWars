@@ -31,6 +31,8 @@ OJO: `correr.py eventos Sabana` falla a veces en "no se van de su camino", tambi
 
 **Balance de ADN, castas y tres hormigas (30 dic, yona dijo "pruébalo todo"): en Studio para que yona lo sienta, falta su visto bueno, guardar y publicar.** yona sintió que se llega muy rápido a Supermajor (su amiga, a Major en minuto y medio) y le gustó el tope de 10; pidió que Major y Supermajor se sientan fuertes, no rotas. Cambian `Config`, `Servidor` (`Config.BICHO_VUELVE`), `ElegirHormiga` (al morir, la Supermajor dice "Evolucionando": con tope de 10 ya no se renace en ella) y `Colobopsis`, `Eciton`, `Polyrhachis`, `Solenopsis` (y `Crematogaster`, que no está en el juego). Tabla y medidas en `RETRO.md`, "Balance de ADN y castas". Probado en Play en una copia (El Árbol Caído, una persona, PC): ADN por bicho y casta, tope, regreso de bichos (con 45 s; yona pidió 30 y así quedó, sin repetir la prueba), vida al evolucionar, mordida por la espalda y pantalla al morir; cuatro cambios de mapa; sin errores del juego. Falta sentirlo jugando, varias personas y celular. En El Árbol Caído hay 4 grillos topo y 5 crías en todo el mapa; yona vio 3 grillos de un lado y no se pudo repetir.
 
+**Diez hormigas (30 dic, lista aprobada por yona con "Ok, vas. Haz todo eso"): en Studio para que yona las sienta, falta su visto bueno, guardar y publicar.** Atta con 3 rayitas y hojazo, huerto verde o rojo, Mielera con círculo que la sigue, Tortuga que protege a las de junto, y cambios chicos en Lasius, Carpintera, Legionaria, Cabezona, Espinosa y Bala. Números y quién pidió qué en `RETRO.md`, "Diez hormigas (30 dic)". Cambian `Laboratorio` (`A.carga`: la barra del centro; `enVez`: morder hace otra cosa), `LabCliente` y las nueve especies; todo en la rama `claude/project-thread-h6bwng`, **sin juntar en `claude/superficie`**. Lo que no convenza el jueves en la noche se queda fuera de la prueba del viernes: `git revert` de ese commit y regresar esos scripts. Visto en Play en una copia, con pantalla de celular emulada; falta celular real y varias personas.
+
 ## Sigue, en este orden
 
 1. **Mordidas (29 dic): en Studio, falta guardar y publicar.** El cliente ya usaba la espera de su especie: `LabCliente` (`ponerNumeros`) cambia `Config.FORMAS`; no hay que duplicarlo. Lo que se perdía eran las mordidas que la red entregaba tantito antes: `Servidor` las tiraba y tocaba esperar otra completa. Ahora guarda una hasta 0.25 s (`Config.MORDIDA_GUARDA`, número nuestro) y sale a tiempo; el tope de velocidad es el mismo. Simulado con `correr.py mordidas`: con 200 ms de atraso disparejo, la de Fuego Soldado pasa de 39 de 50 a 50 de 50. En Play, Obrera de Fuego con el clic apretado: 22 en 12 s, el tope (en Studio no hay atraso de red). Falta sentirlo con red de verdad.
@@ -40,7 +42,7 @@ OJO: `correr.py eventos Sabana` falla a veces en "no se van de su camino", tambi
 **Celular y Mielera (29 dic): en Studio, falta guardar y publicar.** En celular ya no salen los avisos de quién cayó ni quién evolucionó, y se ve un aviso a la vez (antes dos). La Mielera ve "Curaste +X" sobre ella con la vida que dio de verdad; su contador es la barra "Miel x / y" que ya tenía. La habilidad no se tocó. Visto en iPhone 13 emulado.
 **Botones de celular estilo Roblox (29 dic): aprobados por yona y en Studio, falta guardar y publicar.** Morder en la esquina, habilidad a su izquierda, saltar arriba (es el de Roblox, vestido por `Botones.saltar`); sin palabras salvo para avisar ("Desde Soldado"). Vistos en iPhone 13 y iPad emulados. **Los de computadora**, aprobados y en Studio el mismo día: mismos iconos con tecla y nombre, y la vida en medio; "Atacar" es solo un dibujo (se muerde con clic o Q). Partida probada de principio a fin en Play en PC (reloj adelantado): empate, premios y la siguiente partida empieza limpia; no se probó ganar matando a la reina.
 5. **Pregunta para yona:** ¿bajar el daño de las termitas a la Obrera?
-6. Esperan idea suya, no hacerlas solas: habilidades de Tortuga y Mielera.
+6. ~~Esperan idea suya: Tortuga y Mielera~~ Ya las escogió el 30 dic (arriba, "Diez hormigas").
 7. **Falta confirmar el clic en "?":** la H abre y cierra las láminas (visto en Play), pero los clics simulados por MCP en el botón no las abrieron y no se probó la X. Puede ser la herramienta: que alguien lo presione con el ratón y en celular.
 8. Los letreros de rivales se enciman si están muy amontonadas.
 
@@ -143,9 +145,9 @@ OJO: `correr.py eventos Sabana` falla a veces en "no se van de su camino", tambi
 - **15 hormigas**, abiertas desde el inicio, máximo 3 iguales por colonia. La obrera no tiene habilidad y mejora por casta. Las demás de la zona de pruebas no están en el juego, pero no se borran.
 - Partidas de 15 min. En celular, solo horizontal. Los mapas **no** se turnan: solo el botón MAPA.
 - Supermajor cuesta 16 de ADN en total, matar una Obrera da 0.75 y al morir regresa 25 %. Desde el 30 dic solo se guardan 10 (le gustó a yona).
-- **Cabezona:** embiste derecho como toro, sin girar, pega a una y ahí se detiene; 28 / 38 / 49; aturde 0.8 s a las de su tamaño o menores.
+- **Cabezona:** embiste derecho como toro, sin girar, pega a una y ahí se detiene; 28 / 38 / 49; aturde 0.8 s a cualquiera, también a más grandes (yona, 30 dic).
 - **Carebara:** no moverle nada. Piensa sacarla, pero todavía no.
-- **Tortuga tapada:** un tercio de mordida a todas las de enfrente y las recorre 2 o 3 pasos, sin mover las mandíbulas.
+- **Tortuga tapada:** dos tercios de mordida (30 dic, antes un tercio) a todas las de enfrente y las recorre 2 o 3 pasos, sin mover las mandíbulas.
 - **Pegan en área al morder** solo Odontomachus, Legionaria y la Tortuga tapada.
 - **Legionaria:** no recupera la habilidad si muere la marcada.
 - **Lasius:** invisible, recorre lo que salta la Odontomachus. El pulgón va en el segundo botón.
@@ -158,7 +160,7 @@ OJO: `correr.py eventos Sabana` falla a veces en "no se van de su camino", tambi
 
 ## Lo que dijo al probar (24 dic, noche)
 
-- **Mielera:** su habilidad no le gusta del todo y la está pensando. No tocarla.
+- **Mielera:** el 30 dic yona escogió el círculo que la sigue y cura. Falta que lo juegue.
 - **Formica:** la siente algo rota, pero todavía no la prueba con gente. No tocarla.
 - **Luz:** Chat la arregló en el PR 39, con 12 fotos de Tres claros y Desierto (fuera del repo, en `AntWars para enseñar/iluminacion`).
 

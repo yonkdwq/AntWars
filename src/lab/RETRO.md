@@ -25,9 +25,42 @@ Lo que dijo la persona dueña al probarlas. Lo de **Trece aprobadas** ya está p
 - yona: engrosarlas no bastó, son "muy rectas solamente". Le gustan las de la Tortuga y la Tejedora (tres partes, con pie): no tocarlas. Odontomachus, un retoque.
 - Cabezona robusta y corta, Bala fuerte (sin espinas en las patas: a yona no le gustaron), Mielera larga y fina: vio la foto y dijo "subelas". Después las otras diez: Carebara y Camponotus robustas, Atta de grande (muslo gordo, más imponente; sin espinas en las patas, a yona no le gustaron), Legionaria larga y fina, Solenopsis, Lasius, Explosiva y Espinosa compactas, y un retoque a Odontomachus y Formica.
 
+## Diez hormigas (30 dic 2026, pedido por yona, falta que las juegue)
+
+yona pidió los cambios, vio la tabla completa y contestó "Ok, vas. Haz todo eso". Los números son nuestros, salvo donde dice yona.
+
+| Hormiga | Antes | Ahora |
+|---|---|---|
+| Atta, sombrilla | Tapaba golpes de frente y azotaba al acabar | Ya no tapa (yona). 3 rayitas de 0.8 s; se azota picando otra vez o mordiendo (yona). Pega 1 / 1.5 / 2.5 / 4 mordidas con 0, 1, 2 o 3 rayitas; a los 4.5 s azota sola. Hoja 20 % más grande |
+| Atta, hojas | Una cada 12 s | Una cada 9 s |
+| Atta, huerto | No se sabía de quién era | Verde si es de tu equipo, rojo si no (yona). Nunca curó a las rivales: aplastan la comida, y ahora se nota |
+| Mielera | Lanzaba la gota | Círculo de 12 studs que la sigue 4 s y cura 24 / 28 / 30 a las aliadas; a ella la mitad. La gota se le ve en la boca (yona) |
+| Tortuga cerrada | 1/3 de mordida | 2/3, y en 12 studs sus aliadas reciben 30 % menos daño. A ella no le suma. Si se siente pesada, bajar primero la mordida |
+| Lasius | Gota sin aviso; se recogía a 5.5 studs por escala | Rayita color miel sobre el pulgón (yona); se recoge a 8 por escala |
+| Carpintera | Salto de 6; 9 clics, cuentan 3 por segundo | Salto de 8; 12 clics, cuentan 5 por segundo. Medido en Play: a 5 clics por segundo, 2.5 s; a 8, 2.3 s; a 3, 4.2 s. Las bots tardan lo mismo que antes |
+| Legionaria | 20 % velocidad, 15 % daño | 25 % y 20 % |
+| Cabezona | Aturdía a las de su tamaño o menores | Aturde 0.8 s a cualquiera (yona) |
+| Espinosa | Rodando recibía todo | Rodando recibe la mitad |
+| Bala | Carga en la barra de arriba | Barra al centro, abajo de tu hormiga (yona) |
+
+Simulado con bots, veces que gana de cada 100, sola y en equipo de tres (el azar mueve unos 6 puntos). "Antes" es el commit 7d821bb.
+
+| Hormiga | Antes | Ahora |
+|---|---|---|
+| Atta | 56 y 56 | 65 y 58 |
+| Tortuga | 27 y 37 | 57 y 48 |
+| Mielera | 18 y 48 | 17 y 47 |
+| Legionaria | 40 y 56 | 46 y 56 |
+| Espinosa | sin medir igual | 42 y 36 |
+
+- El hojazo de 2 / 3 / 3.5 que sugirió yona ganaba 39 y 50 esperando las tres rayitas, y 53 y 50 soltando a la primera: no convenía esperar. Por eso la última pega 4. Si la Atta se siente pasada, con 1.25 / 2 / 3 gana 43 y 53.
+- Si la Mielera se cura completo ganaba 64 y 67, y 89 sola de Supermajor: por eso la mitad.
+- La bot de la Atta azotaba al aire porque se abría a buscar la espalda; ahora se queda viendo a su blanco mientras baja la hoja.
+- Los círculos que siguen a una hormiga grande quedaban enterrados en el piso (también el de la Crematogaster): corregido en `LabCliente`.
+
 ## Tiros en las rampas y pulgón (29 dic 2026)
 
-- Los tiros (Formica, Tejedora, Mielera) siguen la inclinación del piso: `A.alPiso`. yona lo prefirió a apuntar arriba y abajo con la cámara. Solo cuenta el piso inclinado que trae debajo; sobre cubos salen planos.
+- Los tiros (Formica, Tejedora) siguen la inclinación del piso: `A.alPiso`. yona lo prefirió a apuntar arriba y abajo con la cámara. Solo cuenta el piso inclinado que trae debajo; sobre cubos salen planos.
 - Lasius: al evolucionar, el pulgón puesto se queda en su lugar y solo crece (`alCrecer`). Conserva su gota y las mordidas que ya le dieron.
 
 ## Trece aprobadas (programadas el 23 dic 2026, por probar)

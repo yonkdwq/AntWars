@@ -387,6 +387,12 @@ function A.cuenta(u, nombre, segs, color)
 	u.jugador:SetAttribute("LabCuenta", if nombre then ("%s|%.2f|%.2f|%s"):format(nombre, workspace:GetServerTimeNow() + segs, segs, (color or Color3.fromRGB(255, 190, 70)):ToHex()) else nil)
 end
 
+-- lo que se va cargando, al centro de su pantalla: "rayas" que se llenan una tras otra en "dura" segundos, y al final dice "lista". dura = nil la quita
+function A.carga(u, dura, rayas, color, lista)
+	if not u.jugador then return end
+	u.jugador:SetAttribute("LabCarga", if dura then ("%.3f|%.2f|%d|%s|%s"):format(workspace:GetServerTimeNow(), dura, rayas, color:ToHex(), lista) else nil)
+end
+
 ---------------------------------------------------------------- daño y curación
 local medidas = {} -- [jugador] = { {cuando, cuanto}, … }
 local function medir(j, n)
@@ -613,6 +619,7 @@ function A.agarrar(u, v, segs, clics, freno, ritmo)
 end
 -- la mordida de quien trae a otra en la boca: es para la que carga, y su especie dice qué le hace (alMorderCarga). false si no carga a nadie
 function A.morderCarga(u)
+	if u.mem and u.mem.enVez then u.mem.enVez() return true end -- la Atta con la hoja arriba: azota en vez de morder
 	local v = u.cargaA
 	if not v then return false end
 	if ahora() >= (u.proximoTiron or 0) and A.viva(v) then
@@ -737,7 +744,7 @@ end
 function A.charco(u, o)
 	vezTiro += 1
 	local id, vivo = vezTiro, true
-	Fx:FireAllClients("charco", { id = id, pos = o.pos, radio = o.radio, dura = o.dura, color = o.color, alfa = o.alfa, alto = o.alto, tipo = o.tipo or "charco", sigue = o.sigue and o.sigue.modelo })
+	Fx:FireAllClients("charco", { id = id, pos = o.pos, radio = o.radio, dura = o.dura, color = o.color, colonia = if o.bando then u.colonia else nil, alfa = o.alfa, alto = o.alto, tipo = o.tipo or "charco", sigue = o.sigue and o.sigue.modelo })
 	local z = { pos = o.pos, fin = function()
 		if vivo then vivo = false Fx:FireAllClients("finCharco", { id = id }) end
 	end }
@@ -1286,6 +1293,7 @@ function Lab.vestirJugador(jugador, u, forma)
 	jugador:SetAttribute("Especie", u.especie.id)
 	jugador:SetAttribute("LabRecurso", nil)
 	jugador:SetAttribute("LabCuenta", nil)
+	jugador:SetAttribute("LabCarga", nil)
 	for n = 1, 2 do if u.prueba or not u.esperas then jugador:SetAttribute("LabEspera" .. n, 0) end end
 	if not (u.especie.alCrecer and crece(u, u.especie, forma)) then -- la que tiene alCrecer se encarga de las suyas
 		for _, x in u.crias or {} do if A.viva(x) then x.muerta = true x.modelo:Destroy() end end
@@ -1312,6 +1320,7 @@ function Lab.alMorir(u)
 	if not u.lab then return end
 	Lab.soltarTodo(u)
 	if u.jugador then u.jugador:SetAttribute("LabZafar", nil) end
+	A.carga(u, nil)
 	gancho(u, "alMorir", u.ultimo)
 	-- muerta ya no se le acaban solos: sin esto se queda invisible en el piso o con sus dibujitos encima
 	A.quitar(u, "invisible")
@@ -1444,7 +1453,7 @@ local function latido()
 		rastrear(u)
 		if Config.AGUA and u.tipo ~= "bicho" then mojar(u) end -- a la araña no la frena la poza de su propia cueva
 		if cambio then anunciar(u) end
-		if u.zafe and not u.jugador then zafar(u, AJUSTES.clicsBot * 0.1) end
+		if u.zafe and not u.jugador then zafar(u, (if u.zafe.ritmo then u.zafe.ritmo * 0.8 else AJUSTES.clicsBot) * 0.1) end
 		-- las bots heridas también saben picar la gota que les ofrecen
 		if ahora() >= (u.pulso or 0) then
 			u.pulso = ahora() + 0.5
