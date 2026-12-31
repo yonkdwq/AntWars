@@ -87,13 +87,14 @@ for f = 2, 4 do for _, lejos in { 45, 60 } do
 	limpiar()
 	local u = nacer("Oecophylla", f, v3(0, 0, 0)) avanzar(0.3)
 	local v = otra("Messor", 4, v3(0, 0, -lejos)) avanzar(0.1)
-	local h, antes = v.hum.Health, #workspace:GetDescendants()
+	local function cuantas() local n = 0 for _, x in workspace:GetDescendants() do if x.Name ~= "Franja" then n += 1 end end return n end -- la franja se revisa aparte
+	local h, antes = v.hum.Health, cuantas()
 	local tope, ancho, grueso, viejas = 0, 0, 0, {}
 	for _, x in workspace:GetDescendants() do viejas[x] = true end
 	Pide:FireServer("habilidad", 1)
-	for _ = 1, 40 do avanzar(0.02) if v.hum.Health == h then tope = math.max(tope, #workspace:GetDescendants() - antes) end
+	for _ = 1, 40 do avanzar(0.02) if v.hum.Health == h then tope = math.max(tope, cuantas() - antes) end
 		for _, x in workspace:GetDescendants() do
-			if not viejas[x] and x:IsA("Part") and x.Transparency < 1 and v.hum.Health == h and (x.Position - A.pos(u)).Magnitude > 14 then
+			if not viejas[x] and x.Name ~= "Franja" and x:IsA("Part") and x.Transparency < 1 and v.hum.Health == h and (x.Position - A.pos(u)).Magnitude > 14 then
 				ancho = math.max(ancho, math.abs(x.Position.X - A.pos(u).X) + x.Size.X / 2)
 				if x.Size.Z > x.Size.X * 3 then grueso = math.max(grueso, x.Size.X) end
 			end
@@ -275,5 +276,29 @@ for f = 2, 4 do
 		u.raiz.CFrame = CFrame.new(A.pos(x) + v3(7.5 * A.escala(u), 0, 0)) avanzar(0.1) u.esperas = {} Pide:FireServer("habilidad", 2) avanzar(1)
 		ver(u.mem.mio == nil and u.mem.lleva, "lo recoge de más lejos", f)
 	end
+end
+-- franja: mide lo que alcanza la habilidad, no pasa de 50 piezas, se prende de atrás para adelante y no deja nada tirado
+for _, d in { { "Pheidole", 45, 6.6, 1.5, 0.6 }, { "Formica", 54, 4, 1.5, 0.45 }, { "Oecophylla", 46, 6, 3, 0.3 } } do
+	limpiar()
+	local u = nacer(d[1], 4, v3(0, 0, 0)) avanzar(0.3)
+	local function franja() local t = {} for _, x in workspace:GetDescendants() do if x.Name == "Franja" then table.insert(t, x) end end return t end
+	local z0 = A.pos(u).Z
+	Pide:FireServer("habilidad", 1) avanzar(d[5] * 0.4)
+	local t, lejos, ancho, cerca, fondo = franja(), 0, 0, 1, 0
+	for _, x in t do
+		lejos = math.max(lejos, z0 - x.Position.Z + x.Size.Z / 2)
+		ancho = math.max(ancho, x.Size.X)
+		if x.Transparency >= 1 then fondo += 1 end
+	end
+	ver(#t > 10 and #t <= 50, "franja, piezas", d[1], #t)
+	ver(fondo == 0, "franja, se ve completa", d[1], fondo)
+	ver(math.abs(lejos - d[2] - d[4] * 2.2) < 1 and math.abs(ancho - d[3]) < 0.01, "franja, medida", d[1], lejos, ancho)
+	avanzar(d[5] * 0.6 + 0.6)
+	if d[1] == "Pheidole" then
+		local atras, falta = 0, 0
+		for _, x in franja() do if x.Transparency < 1 then if x.Position.Z > A.pos(u).Z then atras += 1 else falta += 1 end end end
+		ver(atras == 0 and falta > 0, "franja, se borra a su paso", atras, falta, A.pos(u).Z)
+	end
+	avanzar(1.5) ver(#franja() == 0, "franja, no queda nada", d[1], #franja())
 end
 print("ok", ok, "mal", bad)

@@ -133,6 +133,92 @@ end
 local BLANCO = Color3.new(1, 1, 1)
 local efectos = {}
 C.efectos = efectos
+-- por dónde va a salir una habilidad recta: orillas, flechas que se prenden una por una y una punta donde acaba.
+-- modelo, largo, ancho, color, desde (studs delante de ella), carga (segundos en que se prenden las flechas; ahí queda más clara),
+-- dura (segundos hasta que sale; mientras, gira con ella) y corre (si ella misma corre la franja: segundos, y se borra a su paso)
+local suelo = RaycastParams.new()
+suelo.FilterType = Enum.RaycastFilterType.Include
+function C.franja(p)
+	local r = C.raiz(p.modelo)
+	if not r then return end
+	suelo.FilterDescendantsInstances = { workspace.Mundo, workspace.Terrain }
+	local L, W, corre, SALE = p.largo, p.ancho, p.corre or 0, 0.15
+	local claro = p.color:Lerp(BLANCO, 0.3)
+	local alza = 1.5 * (p.modelo:GetAttribute("Escala") or 1) -- lo que va su centro arriba del piso
+	local cabo = math.min(W * 0.75, L * 0.3) -- lo que mide la punta
+	local n = math.clamp(math.round(L / 5), 3, 8)
+	local paso = (L - cabo) / n
+	local todas = {}
+	-- a = studs adelante, x = al lado, giro = en el piso, ve = qué tanto se ve, i = número de flecha
+	local function pon(tam, a, x, giro, sube, ve, i)
+		local q = C.pieza({ Name = "Franja", Size = tam, Color = if i == 0 then Color3.fromRGB(42, 26, 16) else p.color, Material = if i == 0 then Enum.Material.SmoothPlastic else Enum.Material.Neon, Transparency = 1, Position = r.Position })
+		table.insert(todas, { q = q, a = a, cf = CFrame.new(x, sube, 0) * CFrame.Angles(0, giro, 0), ve = ve, i = i })
+	end
+	local orilla = math.min(0.5, W * 0.09)
+	for i = 1, n do
+		local a = (i - 0.5) * paso
+		pon(Vector3.new(W, 0.1, paso), a, 0, 0, 0.06, 0.42, 0) -- fondo oscuro, para que se lea en la arena
+		for _, l in { -1, 1 } do pon(Vector3.new(orilla, 0.14, paso * 0.8), a, l * (W - orilla) / 2, 0, 0.14, 0.8) end
+	end
+	local m = math.clamp(math.round((L - cabo) / (W * 0.98)), 3, 9)
+	local w, grueso = W * 0.55, W * 0.19
+	local alto = w * 0.62
+	for i = 1, m do
+		for _, l in { -1, 1 } do pon(Vector3.new(grueso, 0.14, math.sqrt(w * w / 4 + alto * alto) + grueso * 0.55), (i - 0.5) * (L - cabo) / m, l * w / 4, l * math.atan2(w / 2, alto), if l > 0 then 0.21 else 0.2, 1, i) end
+	end
+	for i = 0, 2 do pon(Vector3.new(W * (1 - i / 3), 0.18, cabo * 0.3), L - cabo + (i + 0.5) * cabo / 3, 0, 0, 0.2, 1) end
+
+	local origen, dir, piso
+	local function acomodar()
+		local mira = r.CFrame.LookVector * Vector3.new(1, 0, 1)
+		if mira.Magnitude < 0.1 then return end
+		origen, dir, piso = r.Position, mira.Unit, {}
+		local y = origen.Y
+		for i = 0, n + 1 do
+			local pos = origen + dir * (p.desde + math.min(i * paso, L))
+			local t = workspace:Raycast(Vector3.new(pos.X, y + 2, pos.Z), Vector3.new(0, -14, 0), suelo)
+			piso[i] = t and t.Position
+			if t then y = t.Position.Y + alza end
+		end
+		for _, x in todas do -- acostada sobre el piso, también en las rampas
+			local i = math.min(n, x.a // paso)
+			local a, b = piso[i], piso[i + 1]
+			x.hay = a ~= nil and b ~= nil
+			if x.hay then
+				local tramo = if i == n then L - n * paso else paso
+				x.q.CFrame = CFrame.lookAt(a:Lerp(b, (x.a - i * paso) / tramo), b + (b - a)) * x.cf
+			end
+		end
+	end
+	local total = p.dura + math.max(corre, SALE)
+	local va, avanzo = 0, p.dura + 0.25 -- cuánto lleva corrido, y cuándo avanzó por última vez
+	C.cuadros(total, function(k)
+		if not r.Parent then error("fin") end
+		local t = k * total
+		if t < p.dura or not origen then acomodar() end
+		if not origen then return end
+		local apaga = 1
+		if t >= p.dura then
+			if corre > 0 then
+				local d = (r.Position - origen):Dot(dir) - p.desde
+				if d > va + 0.05 then va, avanzo = d, math.max(avanzo, t) end
+				if t - avanzo > 0.15 then error("fin") end -- topó con alguien o la pararon
+			else apaga = 1 - (t - p.dura) / SALE end
+		end
+		local fija = t >= p.carga
+		for _, x in todas do
+			local ve, color = x.ve, if fija then claro else p.color
+			if fija and x.i ~= 0 then ve = 1
+			elseif x.i and x.i > 0 then
+				local z = math.clamp(t / p.carga * m - x.i + 1, 0, 1)
+				ve = 0.2 + 0.8 * z
+				if z > 0 and z < 1 then color = claro end
+			end
+			if x.i ~= 0 then x.q.Color = color end
+			x.q.Transparency = if x.hay and x.a > va then 1 - ve * apaga else 1
+		end
+	end, function() for _, x in todas do x.q:Destroy() end end)
+end
 -- cubitos que salen volando. pos, color, n, fuerza, tam, dura, neon. fuerte = es importante: sale aunque haya muchos
 function efectos.estallido(p)
 	if piezas > TOPE and not p.fuerte then return end
