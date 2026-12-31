@@ -376,9 +376,9 @@ function A.textoSolo(u, t, color)
 end
 function A.mostrar(u, grupo, si) Vestidor.mostrar(u.modelo, grupo, si) end
 -- barra de recurso arriba de los botones (miel, carga, hojas…). nombre = nil la quita
-function A.recurso(u, nombre, cuanto, maximo, color)
+function A.recurso(u, nombre, cuanto, maximo, color, partes) -- partes: en cuántos tramos se ve la barra
 	if not u.jugador then return end
-	u.jugador:SetAttribute("LabRecurso", if nombre then ("%s|%.2f|%.2f|%s"):format(nombre, cuanto, maximo, (color or Color3.fromRGB(255, 190, 70)):ToHex()) else nil)
+	u.jugador:SetAttribute("LabRecurso", if nombre then ("%s|%.2f|%.2f|%s"):format(nombre, cuanto, maximo, (color or Color3.fromRGB(255, 190, 70)):ToHex()) .. (if partes then "|" .. partes else "") else nil)
 end
 
 -- cuenta regresiva junto a los botones (cuánto le queda a la sombrilla…). nombre = nil la quita
@@ -406,7 +406,7 @@ function A.curar(de, v, n, etiqueta)
 	local antes = v.hum.Health
 	v.hum.Health = math.min(v.hum.MaxHealth, antes + n)
 	local r = v.hum.Health - antes
-	if r >= 1 then Fx:FireAllClients("cura", { modelo = v.modelo, n = math.floor(r), etiqueta = etiqueta }) end
+	if r >= 1 then Fx:FireAllClients("cura", { modelo = v.modelo, n = r, etiqueta = etiqueta, de = de and de.jugador }) end
 	return r
 end
 

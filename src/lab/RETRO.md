@@ -455,3 +455,15 @@ A vigilar: jugar solo se vuelve más difícil (se suma a los bots que ya no pasa
 
 Por qué la Espinosa es floja (30 dic, solo medido): su rueda la empeora. En duelos de bots gana 46 / 23 / 35 % (Soldado / Major / Supermajor) usándola y 40 / 42 / 60 % sin usarla. Rueda 4.5 s sin morder, le quita 32 / 44 / 60 como mucho a una misma rival y mientras recibe todo el daño. Probado en copia: recibir la mitad mientras rueda, 56 / 46 / 52 %; pegar 26 / 36 / 48, 54 / 51 / 53 %; las dos, 59 / 63 / 66 %; rodar 2.5 s, 30 / 32 / 29 %. Nada de esto está en el juego: falta que yona decida.
 Corregido: sus espinas quitaban el extra por la espalda dividiendo entre 1.5; con el extra en 1.25 quedaba recibiendo menos que de frente. Igual en Myrmecia y Gigantiops, que no están en el juego.
+
+**Apoyos que se noten (31 dic, aprobado por yona).**
+
+| | Antes | Ahora |
+|---|---|---|
+| Atta, hojazo con 1 / 2 / 3 rayitas (mordidas) | 1.5 / 2.5 / 4 | 1.5 / 2 / 3 |
+| Atta, huerto por segundo (Major / Supermajor) | 4 / 5 | 5 / 6 |
+| Atta, radio del huerto | 9 / 11 | 11 / 13 |
+| Mielera, pedazos de cada cura | 8 cada 0.5 s | 4 cada 1 s, mismo total |
+| Mielera, gotas | se guardan enteras | barra partida que se llena sola, 9 s por parte |
+
+Simulado con bots, la Atta: sola 37 → 20 %, en equipo 45 → 41 %. yona la sintió muy fuerte jugando; vigilar que no quede floja. Se quitó la gota en la boca (pedido de yona). Los números de cura se suman como el daño (grandes para quien cura y quien la recibe) y la Legionaria deja un aro lila en los pies de cada una, que se va cerrando, y le dice cuántas lo traen. La Cortadora no marca en verde a quien cura: yona no lo quiso.

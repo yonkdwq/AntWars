@@ -7,8 +7,8 @@ local DORADO, DORADO2 = Color3.fromHex(string.format("%06X", MIEL)), Color3.from
 local GUARDA = { 0, 1, 2, 3 } -- gotas que caben en la barriga
 local CURA = { 0, 30, 36, 42 } -- vida que le da cada gota a cada aliada que se quede en el círculo
 local ELLA = 0.5 -- parte de eso que se cura ella: completo ganaba casi todos sus duelos
-local RELLENA = 9 -- segundos en volver a hacer una gota
-local RADIO, DURA, VECES = 14, 4, 8 -- el círculo: studs, segundos y en cuántas partes cura
+local RELLENA = 9 -- segundos en llenarse una parte de la barra (una gota)
+local RADIO, DURA, VECES = 14, 4, 4 -- el círculo: studs, segundos y en cuántas partes cura
 
 -- Cada placa conserva su largo. El tejido entre placas se distiende.
 local tweens = game:GetService("TweenService")
@@ -55,9 +55,10 @@ end
 
 local function ponerMiel(A, u, n)
 	local m, tope = u.mem, GUARDA[u.forma]
+	if n - math.floor(n) > 0.999 then n = math.ceil(n) end
 	m.miel = math.clamp(n, 0, tope)
-	if u.forma > 1 then A.recurso(u, "Miel", m.miel, tope, AMBAR) end
-	ajustar(u, m.miel)
+	if u.forma > 1 then A.recurso(u, "Miel", math.floor(m.miel * 20) / 20, tope, AMBAR, tope) end -- barra partida: una parte por gota
+	ajustar(u, math.floor(m.miel)) -- la barriga cambia con cada parte entera
 end
 -- ella o una aliada que valga la pena curar, dentro del círculo
 local function herida(A, u)
@@ -152,22 +153,21 @@ return {
 	modelo = modelos[2],
 	modelosPorForma = modelos,
 	alNacer = function(A, u)
-		u.mem.lista = os.clock() + RELLENA
+		u.mem.antes = os.clock()
 		ponerMiel(A, u, GUARDA[u.forma])
 	end,
 	alPulso = function(A, u)
 		local m = u.mem
-		if m.miel >= GUARDA[u.forma] then m.lista = os.clock() + RELLENA
-		elseif os.clock() >= m.lista then
-			m.lista = os.clock() + RELLENA
-			ponerMiel(A, u, m.miel + 1)
-		end
+		local ahora = os.clock()
+		local paso = ahora - (m.antes or ahora)
+		m.antes = ahora
+		if m.miel < GUARDA[u.forma] then ponerMiel(A, u, m.miel + paso / RELLENA) end
 	end,
 	poses = {
 		buche = { { 0 }, { 0.14, Cuerpo = { 0, 0.1, 0.3, 8, 0, 0 }, Gaster = { -18, 0, 0 }, Cabeza = { 16, 0, 0 } }, { 0.26, Cuerpo = { 0, 0, -0.3, -6, 0, 0 }, Gaster = { 14, 0, 0 }, Cabeza = { 8, 0, 0 }, Mandibulas = 30 }, { 0.5 } },
 	},
 	habilidades = {
-		{ nombre = "Gota dorada", texto = "Saca una gota de miel en la boca y abre un círculo (14 pasos) que la sigue 4 s. Cada aliada herida que se quede adentro se cura 30 / 36 / 42; ella, la mitad. Puede morder y moverse mientras cura. Guarda 1 / 2 / 3 gotas y hace una cada 9 s.",
+		{ nombre = "Gota dorada", texto = "Abre un círculo (14 pasos) que la sigue 4 s. Cada aliada herida que se quede adentro se cura 30 / 36 / 42; ella, la mitad. Puede morder y moverse mientras cura. Su barra guarda 1 / 2 / 3 partes: cada vez gasta una, y cada parte se llena en 9 s.",
 			espera = DURA + 1, carga = 0.3, pose = "buche", rango = 14,
 			puede = function(A, u)
 				if u.mem.miel >= 1 then return true end
@@ -179,7 +179,6 @@ return {
 				local m, cura, dio, vez = u.mem, CURA[u.forma] / VECES, 0, 0
 				if m.miel < 1 then return false end
 				ponerMiel(A, u, m.miel - 1)
-				A.mostrar(u, "Bolita", true)
 				A.sonido("poner", u, 1.4)
 				local circulo = A.charco(u, { pos = A.pies(u), sigue = u, radio = RADIO, dura = DURA + 0.3, color = AMBAR, tipo = "anillo", alfa = 0.1 })
 				A.durante(u, DURA - 0.1, DURA / VECES, function()
@@ -187,12 +186,11 @@ return {
 					for _, v in A.aliadas(u, A.pos(u), RADIO, true) do
 						if v.fija or v.hum.Health >= v.hum.MaxHealth then continue end
 						dio += A.curar(u, v, if v == u then cura * ELLA else cura, "MIEL")
-						if vez % 2 == 1 then A.fx("aura", { modelo = v.modelo, color = AMBAR, n = 5, dura = 0.5 }) end
+						A.fx("aura", { modelo = v.modelo, color = AMBAR, n = 5, dura = 0.5 })
 					end
 				end)
 				circulo.fin()
 				if u.mem ~= m then return end -- creció o reapareció: ese cuerpo ya no está
-				A.mostrar(u, "Bolita", false)
 				if dio >= 1 then A.textoSolo(u, "Curaste +" .. math.floor(dio + 0.5), Color3.fromRGB(120, 255, 130)) end -- lo que de verdad les entró
 				return 0.5
 			end },

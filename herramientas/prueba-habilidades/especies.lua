@@ -23,7 +23,8 @@ for f = 1, 4 do
 		RS6:SetAttribute("Fase", "fin") RS6:SetAttribute("Fase", "jugando") u = nacer("Colobopsis", f, v3(0, 0, 0)) avanzar(0.3) ver(not u.mem.lleva, "ronda nueva")
 		limpiar()
 		u = nacer("Myrmecocystus", f, v3(0, 0, 0)) avanzar(0.3) print("miel", f, u.mem.miel) ver(u.mem.miel ~= nil, "miel") local antes = u.mem.miel
-		Pide:FireServer("habilidad", 1) avanzar(1) ver(u.mem.miel == antes - 1, "gasta", antes, u.mem.miel)
+		Pide:FireServer("habilidad", 1) avanzar(1) ver(math.floor(u.mem.miel) == antes - 1 and u.mem.miel % 1 < 0.2, "gasta una parte y se va llenando", antes, u.mem.miel)
+		avanzar(8.5) ver(u.mem.miel == antes, "se llena en 9 s", u.mem.miel)
 		limpiar()
 		u = nacer("Cephalotes", f, v3(0, 0, 0)) avanzar(0.3) Pide:FireServer("habilidad", 1) avanzar(1) ver(A.tiene(u, "puerta"), "puerta") avanzar(11) ver(not A.tiene(u, "puerta"), "abre")
 		limpiar()
@@ -183,7 +184,7 @@ end
 local function amiga(id, f, pos, u) local v = otra(id, f, pos) v.colonia = u.colonia return v end
 for f = 2, 4 do
 	-- Atta: lo que pega según las rayitas, ya no tapa, y morder con la hoja arriba la azota
-	for rayas, veces in { [0] = 1, 1.5, 2.5, 4 } do
+	for rayas, veces in { [0] = 1, 1.5, 2, 3 } do
 		limpiar()
 		local u = nacer("Atta", f, v3(0, 0, 0)) avanzar(0.5) u.jugador = JUG
 		local v = otra("Messor", 4, v3(0, 0, -6)) avanzar(0.1) v.hum.MaxHealth = 2000 v.hum.Health = 2000
@@ -198,7 +199,7 @@ for f = 2, 4 do
 	limpiar()
 	local u = nacer("Atta", f, v3(0, 0, 0)) avanzar(0.5)
 	local v = otra("Messor", 4, v3(0, 0, -6)) avanzar(0.1) v.hum.MaxHealth = 2000 v.hum.Health = 2000
-	Pide:FireServer("habilidad", 1) avanzar(5) ver(A.tiene(u, "hojaalta"), "aguanta", f) avanzar(1.6) ver(math.abs(2000 - v.hum.Health - u.f.dano * 4) < 0.6, "azota sola", f, 2000 - v.hum.Health)
+	Pide:FireServer("habilidad", 1) avanzar(5) ver(A.tiene(u, "hojaalta"), "aguanta", f) avanzar(1.6) ver(math.abs(2000 - v.hum.Health - u.f.dano * 3) < 0.6, "azota sola", f, 2000 - v.hum.Health)
 	-- el huerto cura a las suyas y no a las rivales
 	if f > 2 then
 		limpiar()

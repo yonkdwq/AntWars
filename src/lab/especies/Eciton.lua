@@ -170,12 +170,16 @@ return {
 			usar = function(A, u, n)
 				A.sonido("alerta", u, 0.8)
 				A.fx("anillo", { pos = A.pies(u), radio = RADIO[n], color = OLOR, tam = 1.3, alto = 2, dura = 0.55, neon = true, fuerte = true })
+				local cuantas = 0 -- aliadas que reciben el grito, sin contarse ella
 				for _, v in A.aliadas(u, A.pos(u), RADIO[n], true) do
 					if not v.forma or v.fija or v.reina then continue end
+					if v ~= u then cuantas += 1 end
+					A.fx("grito", { modelo = v.modelo, color = OLOR, dura = DURA[n] })
 					A.estado(v, "rapida", DURA[n], CORREN, u)
 					A.estado(v, "furia", DURA[n], MUERDEN, u)
 					A.fx("aura", { modelo = v.modelo, color = OLOR, n = 12, dura = 0.7, tam = 1 })
 				end
+				if cuantas > 0 then A.textoSolo(u, cuantas .. " con grito", OLOR) end
 				return ESPERA
 			end },
 	},

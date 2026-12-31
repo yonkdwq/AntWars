@@ -8,8 +8,8 @@ local RETONO = 9 -- segundos en salirle una hoja nueva
 local CUESTA = { sombrilla = 1, jardin = 2 } -- hojas que gasta cada habilidad. La Soldado carga 1 y solo tiene la sombrilla
 local RAYA = 1.2 -- segundos en llenarse cada una de las 3 rayitas
 local DURA = 5.5 -- lo más que la aguanta arriba; si no la soltó, azota sola
-local MULT = { [0] = 1, 1.5, 2.5, 4 } -- mordidas que pega con 0, 1, 2 o 3 rayitas. Con menos en la última no valía la pena esperar
-local HONGO = { 0, 4, 5 } -- vida por segundo que da el huerto a cada aliada que esté adentro
+local MULT = { [0] = 1, 1.5, 2, 3 } -- mordidas que pega con 0, 1, 2 o 3 rayitas. Con menos en la última no valía la pena esperar
+local HONGO = { 0, 5, 6 } -- vida por segundo que da el huerto a cada aliada que esté adentro
 local GRANDE = 1.3 -- cuánto crece la hoja en la boca al azotarla
 local function alcance(s) return (7 + 3 * s) * 1.2 end -- studs que alcanza el hojazo, según su tamaño
 local ENTRE = 4 -- segundos entre que acaba una sombrilla y puede alzar otra
@@ -353,7 +353,7 @@ return {
 
 	},
 	habilidades = {
-		{ nombre = "Sombrilla", texto = "Gasta 1 hoja de su espalda y la alza. Se le van llenando 3 rayitas, una cada 1.2 s. Pícale otra vez (o muerde) y la azota contra todas las de enfrente: pega como 1.5 / 2.5 / 4 mordidas según las rayitas, y quedan lentas y sin habilidades un momento. Si no la sueltas, azota sola a los 5.5 s.",
+		{ nombre = "Sombrilla", texto = "Gasta 1 hoja de su espalda y la alza. Se le van llenando 3 rayitas, una cada 1.2 s. Pícale otra vez (o muerde) y la azota contra todas las de enfrente: pega como 1.5 / 2 / 3 mordidas según las rayitas, y quedan lentas y sin habilidades un momento. Si no la sueltas, azota sola a los 5.5 s.",
 			gasta = CUESTA.sombrilla, espera = DURA + 1, cortada = ENTRE, carga = 0.3, repite = { estado = "hojaalta", texto = "AZOTAR" }, pose = "sombrilla", rango = 11, -- la espera de verdad (ENTRE) empieza cuando termina
 			puede = function(_, u) return u.mem.hojas >= CUESTA.sombrilla and not u.mem.hoja end,
 			-- la bot con alguna herida cerca las alterna; si no, nunca juntaría 2 hojas para el jardín
@@ -417,17 +417,17 @@ return {
 				end
 				return ENTRE
 			end },
-		{ nombre = "Huerto de hongo", texto = "Gasta 2 hojas de su espalda y siembra un hongo 14 s. El hongo cura 4 / 5 de vida por segundo a cada aliada que esté adentro, y a ti. Las enemigas se atoran y no se curan. Si traes la sombrilla alzada, la sueltas.",
+		{ nombre = "Huerto de hongo", texto = "Gasta 2 hojas de su espalda y siembra un hongo 14 s. El hongo cura 5 / 6 de vida por segundo a cada aliada que esté adentro, y a ti. Las enemigas se atoran y no se curan. Si traes la sombrilla alzada, la sueltas.",
 			gasta = CUESTA.jardin, espera = 1, carga = 0.7, pose = "sacudir", rango = 22, -- lo que la frena son las hojas
 			puede = function(_, u) return u.mem.hojas >= CUESTA.jardin end,
 			cuando = aliadaHerida, apoyo = aliadaHerida,
 			aviso = function(A, u, n)
 				A.sonido("poner", u, 1.6)
-				A.fx("aviso", { pos = A.frente(u, 3 * A.escala(u)), radio = ({ 0, 9, 11 })[n], dura = 0.7, color = Color3.fromRGB(150, 205, 110) })
+				A.fx("aviso", { pos = A.frente(u, 3 * A.escala(u)), radio = ({ 0, 11, 13 })[n], dura = 0.7, color = Color3.fromRGB(150, 205, 110) })
 				for i=0,CUESTA.jardin-1 do A.fxPropio(u,"traslado",{a=u.modelo,i=u.mem.hojas-i,jardin=true,turno=i, pos=A.frente(u,3*A.escala(u))}) end
 			end,
 			usar = function(A, u, n)
-				local m, radio, dura = u.mem, ({ 0, 9, 11 })[n], 14
+				local m, radio, dura = u.mem, ({ 0, 11, 13 })[n], 14
 				m.tragar, m.ultima = m.hoja ~= nil, "jardin"
 				ponerHojas(A, u, m.hojas - CUESTA.jardin)
 				local pos = A.frente(u, 3 * A.escala(u))
