@@ -195,12 +195,38 @@ local bajo = pantalla.AbsoluteSize.Y < 500 -- celular acostado
 local ALTO = if bajo then 126 else math.clamp(math.floor(pantalla.AbsoluteSize.Y * 0.29), 196, 320)
 local LETRA = if bajo then 15 else math.floor(ALTO * 0.095) -- la del encabezado; las de las tarjetas salen de aquí
 local ENCABEZADO, ORILLA = if bajo then 26 else LETRA + 20, if bajo then 8 else 14
+local BARRA, AIRE = if bajo then 7 else 12, if bajo then 6 else 10 -- la barra de los votos, debajo de las tarjetas, y lo que la separa
+ALTO += BARRA + AIRE -- la tira crece hacia arriba: las tarjetas no se achican
 
 local tira = crear("Frame", { Name = "Tira", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, ALTO + 40), Size = UDim2.new(1, 0, 0, ALTO), BackgroundTransparency = 1 }, pantalla)
 crear("Frame", { Name = "Fondo", Position = UDim2.fromOffset(-300, 0), Size = UDim2.new(1, 600, 1, 100), BackgroundColor3 = TIERRA, BorderSizePixel = 0, ZIndex = 0 }, tira) -- llega hasta las orillas del celular, detrás de la cámara y la barra de abajo
 local centro = crear("Frame", { Name = "Centro", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, tira)
 crear("TextLabel", { Name = "Pregunta", Text = "Vota el siguiente mapa", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 4), Size = UDim2.new(0.65, 0, 0, ENCABEZADO - 6), Font = Enum.Font.GothamBold, TextSize = LETRA, TextColor3 = CREMA, TextXAlignment = Enum.TextXAlignment.Left }, centro)
 local cuenta = crear("TextLabel", { Name = "Cuenta", Text = "", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 4), Size = UDim2.new(0.35, 0, 0, ENCABEZADO - 6), Font = Enum.Font.GothamBold, TextSize = LETRA, TextColor3 = DORADO, TextXAlignment = Enum.TextXAlignment.Right }, centro)
+
+-- la barra se reparte según los votos: un color por mapa, el mismo de su tarjeta. Sin votos, tres partes iguales
+local COLORES = { Color3.fromRGB(84, 158, 245), Color3.fromRGB(122, 204, 92), Color3.fromRGB(238, 92, 78) }
+local barra = crear("Frame", { Name = "Barra", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -ORILLA), Size = UDim2.new(1, 0, 0, BARRA), BackgroundColor3 = TIERRA, BorderSizePixel = 0, ClipsDescendants = true }, centro)
+crear("UIStroke", { ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Thickness = 2, Color = Color3.fromRGB(14, 10, 8) }, barra)
+local partes, rayas = {}, {}
+for n = 1, 3 do partes[n] = crear("Frame", { Name = "Parte" .. n, BackgroundColor3 = COLORES[n], BorderSizePixel = 0 }, barra) end
+for n = 1, 2 do rayas[n] = crear("Frame", { Name = "Raya" .. n, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.new(0, if bajo then 2 else 4, 1, 0), BackgroundColor3 = CREMA, BorderSizePixel = 0, ZIndex = 2 }, barra) end
+local function repartir(deGolpe)
+	local votos, total = {}, 0
+	for n = 1, 3 do votos[n] = RS:GetAttribute("Votos" .. n) or 0 total += votos[n] end
+	local info = TweenInfo.new(if deGolpe then 0 else 0.45, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+	local x = 0
+	for n = 1, 3 do
+		local ancho = if total == 0 then 1 / 3 else votos[n] / total
+		TweenService:Create(partes[n], info, { Position = UDim2.fromScale(x, 0), Size = UDim2.fromScale(ancho, 1) }):Play()
+		x += ancho
+		if rayas[n] then
+			rayas[n].Visible = x > 0.001 and x < 0.999
+			TweenService:Create(rayas[n], info, { Position = UDim2.fromScale(x, 0) }):Play()
+		end
+	end
+end
+repartir(true)
 
 -- las tres tarjetas: foto, nombre y cuántos votos lleva. Un toque vota y otro en otra cambia el voto
 local miVoto
@@ -216,13 +242,14 @@ local function pintar()
 		t.orilla.Color = if miVoto == n then DORADO else Color3.fromRGB(62, 52, 45)
 	end
 end
+local repartiendo = false
 for n = 1, 3 do
-	local b = crear("TextButton", { Name = "Mapa" .. n, Text = "", AutoButtonColor = false, BackgroundColor3 = BARRO[n], BorderSizePixel = 0 }, centro)
+	local b = crear("TextButton", { Name = "Mapa" .. n, Text = "", AutoButtonColor = false, BackgroundColor3 = COLORES[n], BorderSizePixel = 0 }, centro)
 	local radio = UDim.new(0, if bajo then 6 else 9)
 	crear("UICorner", { CornerRadius = radio }, b)
 	local t = { boton = b }
 	t.orilla = crear("UIStroke", { ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Thickness = if bajo then 2 else 3 }, b)
-	t.foto = crear("ImageLabel", { Name = "Foto", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop }, b)
+	t.foto = crear("ImageLabel", { Name = "Foto", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, if bajo then 4 else 6), Size = UDim2.new(1, 0, 1, if bajo then -4 else -6), ScaleType = Enum.ScaleType.Crop }, b)
 	crear("UICorner", { CornerRadius = radio }, t.foto)
 	local sombra = crear("Frame", { Name = "Sombra", BackgroundColor3 = Color3.fromRGB(18, 13, 10), BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0.5), ZIndex = 2 }, b)
 	crear("UICorner", { CornerRadius = radio }, sombra)
@@ -240,10 +267,18 @@ for n = 1, 3 do
 		pintar()
 	end)
 	tarjetas[n] = t
-	RS:GetAttributeChangedSignal("Votos" .. n):Connect(pintar)
+	RS:GetAttributeChangedSignal("Votos" .. n):Connect(function()
+		pintar()
+		if repartiendo then return end -- al cambiar un voto cambian dos cuentas: la barra se mueve una sola vez
+		repartiendo = true
+		task.defer(function()
+			repartiendo = false
+			repartir()
+		end)
+	end)
 end
 local function acomodar()
-	local alto = ALTO - ENCABEZADO - ORILLA
+	local alto = ALTO - ENCABEZADO - AIRE - BARRA - ORILLA
 	local entre = if bajo then 12 else 18
 	local ancho = math.min(math.floor(alto * 1.92), (pantalla.AbsoluteSize.X - 24 - 2 * entre) // 3)
 	centro.Size = UDim2.new(0, ancho * 3 + entre * 2, 1, 0)
@@ -340,6 +375,7 @@ local function funcion()
 	end
 	miVoto = nil
 	pintar()
+	repartir(true)
 	pantalla.Enabled, telon.Enabled, saltar.Visible = true, true, true
 
 	-- murió una reina: primero se le ve caer, se cierra la pantalla y el resultado sale sobre la tierra
