@@ -189,7 +189,7 @@ for f = 2, 4 do
 		limpiar()
 		local u = nacer("Atta", f, v3(0, 0, 0)) avanzar(0.5) u.jugador = JUG
 		local v = otra("Messor", 4, v3(0, 0, -6)) avanzar(0.1) v.hum.MaxHealth = 2000 v.hum.Health = 2000
-		Pide:FireServer("habilidad", 1) avanzar(0.35 + 1.2 * rayas + 0.2)
+		Pide:FireServer("habilidad", 1) avanzar(0.35 + 0.85 * rayas + 0.2)
 		ver(A.tiene(u, "hojaalta") and JUG:GetAttribute("LabCarga") ~= nil, "hoja arriba", f, rayas)
 		local mia = u.hum.Health Lab.danar(v, u, 10, nil, { mordida = true }) ver(math.abs(mia - u.hum.Health - 10) < 0.6, "la hoja no tapa", f, mia - u.hum.Health)
 		if rayas % 2 == 0 then Pide:FireServer("habilidad", 1) else ver(A.morderCarga(u), "morder azota", f) end
@@ -200,7 +200,14 @@ for f = 2, 4 do
 	limpiar()
 	local u = nacer("Atta", f, v3(0, 0, 0)) avanzar(0.5)
 	local v = otra("Messor", 4, v3(0, 0, -6)) avanzar(0.1) v.hum.MaxHealth = 2000 v.hum.Health = 2000
-	Pide:FireServer("habilidad", 1) avanzar(5) ver(A.tiene(u, "hojaalta"), "aguanta", f) avanzar(1.6) ver(math.abs(2000 - v.hum.Health - u.f.dano * 3) < 0.6, "azota sola", f, 2000 - v.hum.Health)
+	Pide:FireServer("habilidad", 1) avanzar(2.8) ver(A.tiene(u, "hojaalta"), "aguanta", f) avanzar(1.1) ver(math.abs(2000 - v.hum.Health - u.f.dano * 3) < 0.6, "azota sola", f, 2000 - v.hum.Health)
+	-- a la primera le pega completo; a las de atrás, 2/3
+	limpiar()
+	u = nacer("Atta", f, v3(0, 0, 0)) avanzar(0.5)
+	local cerca, atras = otra("Messor", 4, v3(0, 0, -6)), otra("Messor", 4, v3(1, 0, -11)) avanzar(0.1)
+	for _, v in { cerca, atras } do v.hum.MaxHealth = 2000 v.hum.Health = 2000 end
+	Pide:FireServer("habilidad", 1) avanzar(4)
+	ver(math.abs(2000 - cerca.hum.Health - u.f.dano * 3) < 0.6 and math.abs(2000 - atras.hum.Health - u.f.dano * 2) < 0.6, "completo y 2/3", f, 2000 - cerca.hum.Health, 2000 - atras.hum.Health)
 	-- el huerto cura a las suyas y no a las rivales
 	if f > 2 then
 		limpiar()
