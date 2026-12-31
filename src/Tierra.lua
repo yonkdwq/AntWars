@@ -32,16 +32,10 @@ local function pieza(padre, nombre, cf, tam, color, solida)
 	return p
 end
 
--- Madera y pictogramas de píxeles. Solo se redibuja al cambiar el estado del paso.
-local iconos = {
-	arana = {"100000001","101111101","011111110","101111101","011222110","101111101","100111001","010000010"},
-	morder = {"110000011","010010010","010010010","101111101","100111001","010010010","011000110","001101100"},
-	abierto = {"000010000","000111000","001111100","011111110","000111000","000111000","000111000","000111000"},
-}
-function Tierra.letrero(padre, cf, c, tunel)
-	local col = Config.COLONIAS[c]
-	local largo, alto = if tunel then 8.4 else 6.2, if tunel then 3.35 else 3.2
-	local tabla = pieza(padre, if tunel then "Boca" .. c else "Despensa" .. c, cf, V(largo, alto, 0.48), Color3.fromHex("523426"), false)
+-- letrero de madera de la despensa. El de cavar ya no existe: lo reemplaza «CAVA», que dibuja Cliente (yona, 31 dic)
+function Tierra.letrero(padre, cf, c)
+	local largo, alto = 6.2, 3.2
+	local tabla = pieza(padre, "Despensa" .. c, cf, V(largo, alto, 0.48), Color3.fromHex("523426"), false)
 	local poste = pieza(padre,"Poste",cf * CFrame.new(0,-2.25,0.34),V(0.68,5.2,0.62),Color3.fromHex("74472B"),false)
 	poste.CastShadow = false
 	local function liston(x, y, ancho, h, color)
@@ -50,62 +44,14 @@ function Tierra.letrero(padre, cf, c, tunel)
 	liston(-0.35, alto/2, largo-0.5, 0.44, "B1804B")
 	liston(0.28, -alto/2, largo-0.4, 0.42, "89552F")
 	liston(largo/2, 0.16, 0.48, alto-0.48, "A77547")
-	if not tunel then
-		-- El mismo racimo en las dos despensas.
-		for i = -1, 1 do
-			local grano = cf * CFrame.new(i*1.48, if i == 0 then 0.37 else -0.34, -0.34) * CFrame.Angles(0,0,-i*0.42)
-			pieza(padre,"Semilla",grano,V(1.26,1.38,0.32),Color3.fromHex("E6A33F"),false).CastShadow = false
-			pieza(padre,"Punta",grano * CFrame.new(0,0.74,0),V(0.7,0.46,0.28),Color3.fromHex("FFE095"),false).CastShadow = false
-			pieza(padre,"Surco",grano * CFrame.new(0.17,0.12,-0.18),V(0.32,0.88,0.12),Color3.fromHex("FFD073"),false).CastShadow = false
-		end
-		return
+	-- El mismo racimo en las dos despensas.
+	for i = -1, 1 do
+		local grano = cf * CFrame.new(i*1.48, if i == 0 then 0.37 else -0.34, -0.34) * CFrame.Angles(0,0,-i*0.42)
+		pieza(padre,"Semilla",grano,V(1.26,1.38,0.32),Color3.fromHex("E6A33F"),false).CastShadow = false
+		pieza(padre,"Punta",grano * CFrame.new(0,0.74,0),V(0.7,0.46,0.28),Color3.fromHex("FFE095"),false).CastShadow = false
+		pieza(padre,"Surco",grano * CFrame.new(0.17,0.12,-0.18),V(0.32,0.88,0.12),Color3.fromHex("FFD073"),false).CastShadow = false
 	end
-	local gui = Instance.new("SurfaceGui")
-	gui.Face, gui.SizingMode, gui.PixelsPerStud = Enum.NormalId.Front, Enum.SurfaceGuiSizingMode.PixelsPerStud, 32
-	gui.LightInfluence, gui.MaxDistance, gui.Parent = 0.28, 90, tabla
-	local function bloque(donde, x,y,w,h,color)
-		local b = Instance.new("Frame")
-		b.BorderSizePixel, b.BackgroundColor3 = 0,color
-		b.Position, b.Size, b.Parent = UDim2.fromScale(x,y), UDim2.fromScale(w,h), donde
-		return b
-	end
-	local crema, oro = Color3.fromHex("FFF0C5"), Color3.fromHex("FFD060")
-	local fondo = if c == 1 then Color3.fromHex("85362C") else Color3.fromHex("222336")
-	bloque(gui,0,0,1,0.52,fondo)
-	bloque(gui,0,0,0.024,1,col.brillo)
-	local sello = bloque(gui,0.046,0.13,0.22,0.74,Color3.fromHex("38231E"))
-	local function texto(y, color, valor)
-		local l = Instance.new("TextLabel")
-		l.Position,l.Size = UDim2.fromScale(0.29,y),UDim2.fromScale(0.68,0.43)
-		l.BackgroundTransparency,l.Font,l.TextScaled = 1,Enum.Font.GothamBold,true
-		l.TextColor3,l.Text,l.Parent = color,valor,gui
-		return l
-	end
-	texto(0.04,crema,string.upper(col.nombre))
-	local accion = texto(0.54,oro,"")
-	local function estado(icono, mensaje)
-		sello:ClearAllChildren()
-		accion.Text = mensaje
-		local tonos = {oro, if icono == "arana" then Color3.fromHex("EC5836") else crema, Color3.fromHex("9CC66C")}
-		for y, fila in iconos[icono] do
-			local x = 1
-			while x <= #fila do
-				local k, fin = fila:sub(x,x), x+1
-				while fila:sub(fin,fin) == k do fin += 1 end
-				if k ~= "0" then bloque(sello,x/11,y/10,(fin-x)/11,0.1,tonos[tonumber(k)]) end
-				x = fin
-			end
-		end
-	end
-	local function actualizar(abierto)
-		if not tabla.Parent then return end
-		if abierto then estado("abierto","PASO ABIERTO")
-		else estado("morder","MUERDE Y CAVA") end
-	end
-	estado("arana","MATA LA ARAÑA")
-	return actualizar
 end
-
 
 local function hayAire(p)
 	return #workspace:GetPartBoundsInBox(CFrame.new(p), Vector3.one * 0.4, op) == 0
@@ -129,6 +75,15 @@ local function huecos(marco, lado, capas, medio, abajo, arriba)
 		end
 	end
 	return lista
+end
+
+-- dónde flota «CAVA» en cada túnel: enfrente de la primera capa que queda. Sin atributo no sale. Lo lee Cliente
+local RS = game:GetService("ReplicatedStorage")
+local function avisoCava(g, sale)
+	if not g.fuera then return end -- las salidas de los nidos no llevan
+	local capa = math.huge
+	for _, p in g.cubos do capa = math.min(capa, g.capa[p]) end
+	RS:SetAttribute("Cava" .. g.nido, if sale and capa < math.huge then g.centros[capa] + g.fuera * 5 + V(0, 3.5, 0) else nil)
 end
 
 local function plano(v) return V(v.X, 0, v.Z) end
@@ -259,9 +214,6 @@ function Tierra.armar(jugadoras)
 			end
 		end
 
-		local pie = piso(marco * V(-9.7, 4, 14))
-		local cartel = CFrame.lookAt(pie, pie + marco:VectorToWorldSpace(V(0.56,0,1)))
-		local actualizar = Tierra.letrero(adorno, cartel * CFrame.new(0,4.3,0), c, true)
 		-- paso estrecho: rocas a los lados y arriba. Una pared invisible solo detiene a las grandes
 		local e, luego = en(T.tunel.estrecho), en(T.tunel.sale)
 		local suelo = piso(e)
@@ -281,7 +233,8 @@ function Tierra.armar(jugadoras)
 		local hacia = plano(luego - e).Unit
 		ruta[#ruta] = e + hacia * 0.5
 		local g = rellenar(floja, "tunel" .. c, c, ruta, T.tunel, T.tunel.vida, CLARA, SECA)
-		g.actualizar = actualizar
+		g.fuera = plano(boca - sigue).Unit -- hacia la cueva
+		avisoCava(g, false)
 		for n = 1, 9 do -- terrones que se colaron por el hueco. Se van cuando el túnel se abre
 			local t = azar:NextNumber(0.9, 2.2)
 			local q = piso(m * V(azar:NextNumber(-5.5, 5.5), 4, -4 - n % 3 * 1.3))
@@ -321,7 +274,7 @@ function Tierra.abrir(nombre)
 	local g = grupos[nombre]
 	if not g or not Tierra.viva(nombre) then return {} end
 	g.vida = 0
-	if g.actualizar then g.actualizar(true) end
+	avisoCava(g, false)
 	local rotos = quitar(g, #g.cubos, g.centros[1])
 	g.carpeta:Destroy()
 	return rotos
@@ -349,12 +302,14 @@ function Tierra.golpear(g, fuerza, desde)
 		g.vida = 1
 		return Tierra.abrir(g.nombre), true
 	end
-	return quitar(g, #g.cubos - quedan, desde), false
+	local rotos = quitar(g, #g.cubos - quedan, desde)
+	avisoCava(g, true)
+	return rotos, false
 end
 
 function Tierra.limpiarTelarana()
 	for _, g in grupos do
-		if g.actualizar and g.vida > 0 then g.actualizar(false) end
+		if g.vida > 0 then avisoCava(g, true) end
 	end
 	for _, a in workspace.Mapa.Estrechos:GetChildren() do
 		if a.Name == "Telarana" then a:Destroy() end

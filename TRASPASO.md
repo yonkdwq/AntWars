@@ -15,6 +15,8 @@ Reglas:
 - Chat solo hace visuales (ramas `codex/*`).
 - yona tiene poco uso: respuestas cortas, pruebas mínimas y todo en una tanda.
 
+**«CAVA» en vez de los carteles del túnel (31 dic, pedido por yona): en `claude/project-thread-33rx53`, falta juntar, Studio y Play.** Se quitaron los dos carteles de madera; la tierra queda igual (yona descartó la agrietada). Con la araña muerta sale «CAVA» con mandíbulas a 35 studs o menos, avanza con lo que cavas y se quita al abrir. Decisión nuestra: solo sale en el túnel hacia la despensa rival, para que nadie abra la suya. Cambian `Tierra`, `Cliente` y `Nidos`. Atributos nuevos en ReplicatedStorage: `Cava1` y `Cava2`.
+
 ## Cambio de mapa en el mismo servidor (29 dic): en Studio y en `claude/superficie`, falta guardar y publicar
 
 Paso 1 de la votación, pedido por yona. Ya junto en `claude/superficie`; pasado a Studio y probado ahí el 29 dic (voto, cambio de Desierto a Pantano, consola sin errores del juego). Con el botón MAPA se borran los scripts y lo que crearon, y arrancan copias nuevas con el otro mapa (`CambioMapa` en el servidor, `CambioCliente` en cada pantalla). Se conservan la gente, su colonia, su especie y lo guardado; el ADN de la partida vuelve a cero, como en cualquier partida nueva. Ya no manda a nadie a otro servidor: `Config.encargado` (servidores reservados) quedó sin uso, quitarlo cuando yona lo apruebe. Probado en una copia del lugar armada desde el repo, una persona en PC: 14 cambios seguidos por los 7 mapas sin errores, 4 a 4.6 s con la pantalla tapada, el peor tirón de 1 s y la memoria no sube; también sin elegir hormiga, muerta, en plena crecida, durante los premios (acabando por tiempo) y la ronda normal que sigue. Falta: celular real, varias personas, guardado en el juego publicado.

@@ -331,7 +331,7 @@ local function camara(c, mundo, detalles, azar)
 	local suelo = workspace:Raycast(eje * V(-9, 3, 0), -arriba * 22, rayos)
 	if suelo then
 		local centro = suelo.Position + arriba * 4.3
-		Tierra.letrero(detalles, CFrame.lookAt(centro, V(sala.X, centro.Y, sala.Z)), c, false)
+		Tierra.letrero(detalles, CFrame.lookAt(centro, V(sala.X, centro.Y, sala.Z)), c)
 	end
 	local function semilla(p, w, giro, tono)
 		local t = workspace:Raycast(p, -arriba * 20, rayos)
