@@ -911,18 +911,18 @@ local function elegirBlanco(u)
 	local mejor, mejorD, mejorP
 	for _, otra in unidades do
 		if otra.colonia == u.colonia or otra.tipo == "bicho" or otra.tipo == "tapon" or otra.lab ~= u.lab or otra.muerta or otra.hum.Health <= 0 or not otra.raiz.Parent then continue end
-		if otra == u.ignora and ahora < u.ignoraHasta then continue end
 		if (otra.raiz.Position - u.raiz.Position).Magnitude > B.ayuda + 20 then continue end
 		local desde, d = separacion(u, otra)
 		local m = d.Magnitude - radio(otra)
+		if otra == u.ignora and ahora < u.ignoraHasta and m > 4 then continue end -- pegada no se ignora a nadie
 		local peleando = ahora < (otra.vistaHasta or 0)
-		-- las de asalto pasan corriendo entre la pelea: solo muerden a la que tengan pegada, hasta que ven a la reina
+		-- las de asalto no se desvían lejos: solo atacan a la que tengan a B.paso studs, hasta que ven a la reina
 		-- las que van a defender a su reina tampoco se entretienen en el camino
 		local defiende = ahora < (u.defiendeHasta or 0)
 		if m > 4 and otra.tipo ~= "reina" then
 			if defiende then
 				if plano(u.raiz.Position - reinas[u.colonia].raiz.Position).Magnitude > B.alarma then continue end
-			elseif u.asalto and u.punto > 3 then continue end
+			elseif u.asalto and u.punto > 3 and m > B.paso then continue end
 		end
 		if math.abs(d.Y) > 14 or m > (if peleando then B.ayuda else B.vista) * ve or (otra.escondida and m > 9) then continue end
 		local p = m - 8 * (1 - otra.hum.Health / otra.hum.MaxHealth)
@@ -1207,7 +1207,7 @@ local function pensarBot(u)
 		return
 	end
 	if blanco and not u.huye and not cauta then
-		if ahora - u.blancoDesde > B.cansancio then
+		if ahora - u.blancoDesde > (if u.asalto and blanco.tipo ~= "reina" then B.prisa else B.cansancio) then
 			u.ignora, u.ignoraHasta = blanco, ahora + 5 -- no la alcanza: sigue su camino
 		else
 			u.progreso, u.mejorD = ahora, nil

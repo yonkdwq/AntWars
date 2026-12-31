@@ -27,6 +27,8 @@ Las 7 fotos (`docs/mapas/`) ya están subidas a la cuenta de Roblox, con permiso
 
 OJO: `correr.py eventos Sabana` falla a veces en "no se van de su camino", también con el código de antes: es del azar de la prueba.
 
+**Bots que ya no pasan de largo (30 dic, aprobado por yona): en Studio, falta guardar y publicar.** Cambian `Servidor` y `Config` (`BOT.paso` y `BOT.prisa`); números en `RETRO.md`, "Bots". En Play, Desierto, una persona: de 7 bots puestas a 22 studs, 6 atacaron y ninguna se siguió de largo; sin errores del juego. Falta sentir la dificultad jugando y con varias personas. `correr.py quijada` truena al cargar (`require nil`), también con el código de antes.
+
 ## Sigue, en este orden
 
 1. **Mordidas (29 dic): en Studio, falta guardar y publicar.** El cliente ya usaba la espera de su especie: `LabCliente` (`ponerNumeros`) cambia `Config.FORMAS`; no hay que duplicarlo. Lo que se perdía eran las mordidas que la red entregaba tantito antes: `Servidor` las tiraba y tocaba esperar otra completa. Ahora guarda una hasta 0.25 s (`Config.MORDIDA_GUARDA`, número nuestro) y sale a tiempo; el tope de velocidad es el mismo. Simulado con `correr.py mordidas`: con 200 ms de atraso disparejo, la de Fuego Soldado pasa de 39 de 50 a 50 de 50. En Play, Obrera de Fuego con el clic apretado: 22 en 12 s, el tope (en Studio no hay atraso de red). Falta sentirlo con red de verdad.

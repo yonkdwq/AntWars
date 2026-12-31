@@ -354,6 +354,8 @@ Medido con `python herramientas/prueba-habilidades/medir_bots.py Desierto 12 0 1
 | 1 | gana 11 de 12, 11.4 min | gana 8 de 12, 13.4 min |
 | 2 | gana 12 de 12, 4.7 min | gana 12 de 12, 8.3 min |
 
+**30 dic, pedido por yona ("te tienen enfrente y pasan de largo"):** las que van por la reina ya atacan a quien se cruce a `paso` 16 studs (antes 4) y la sueltan si en `prisa` 3 s no la muerden; a quien tengan pegada no la ignora ninguna. Los dos números son nuestros, aprobados por yona. Simulado en Desierto con una persona parada en su camino: se siguen de largo 27 % antes (56 de 204) y 15 % ahora (10 de 68). Con una persona en `medir_bots.py`, la persona gana 9 de 12 antes y 5 de 12 ahora: más difícil, con pocas partidas. Si se siente pesado, bajar `paso`.
+
 ## Rework, primera tanda (28 dic)
 Pedido por yona: la rueda toma su máxima velocidad en 0.8 s y le pega más de una vez a la misma; la de fuego sin los 3 piquetes, girando más; aguijones rectos en la de fuego y la Bala; la Legionaria ve en morado, solo ella, a las rivales con 25 % de vida, se nota más su camino, y su botón es un impulso para el equipo, con otra animación. Explosiva, Bala y Formica: que se arreglen.
 Tortuga y Mielera: "ahorita vemos". No se tocaron.

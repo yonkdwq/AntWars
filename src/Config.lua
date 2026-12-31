@@ -44,6 +44,7 @@ Config.BOT = {
 	escolta = 2, -- cuántas acompañan a cada persona de su colonia cuando anda fuera del nido
 	presa = 45, -- studs a los que se desvía por un pulgón o un escarabajo si no hay pelea
 	cansancio = 7, -- segundos persiguiendo a alguien sin morderla antes de dejarla ir
+	paso = 16, prisa = 3, -- las que van por la reina: studs a los que atacan a quien se cruce, y su cansancio
 }
 -- presas. Cada una vive en su zona: si te alejas, deja de seguirte y regresa
 Config.BICHOS = { -- los dos escarabajos son para que una Obrera sola junte ADN: cualquiera de las 15 les gana
