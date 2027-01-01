@@ -1573,6 +1573,15 @@ function terminar(ganadora, motivo, caida)
 			if u.lab == "partida" and not u.prueba and u.raiz.Parent then u.raiz.Anchored = true end
 		end
 	end
+	if caida then -- las últimas que la mordieron salen atrás de ella en la cinemática (CineReina)
+		local ellas, golpes = {}, reinas[caida].golpes
+		for _, u in unidades do
+			u.modelo:SetAttribute("Remate", nil)
+			if u.forma and u.colonia ~= caida and not u.muerta and os.clock() - (golpes[u] or -99) < Config.CINE_REINA.recientes then table.insert(ellas, u) end
+		end
+		table.sort(ellas, function(a, b) return golpes[a] > golpes[b] end)
+		for n = 1, math.min(#ellas, Config.CINE_REINA.rematan) do ellas[n].modelo:SetAttribute("Remate", n) end
+	end
 	RS:SetAttribute("ReinaCaida", caida) -- antes que Fase: el cliente lo lee cuando cambia
 	RS:SetAttribute("Premios", premios())
 	Votacion.abrir()
