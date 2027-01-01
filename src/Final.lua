@@ -169,7 +169,7 @@ local LETRAS = {
 local function letrero(padre, palabra, arriba, abajo, pesado)
 	local ancho = -1
 	for l in palabra:gmatch(".") do ancho += #LETRAS[l]:split(",")[1] + 1 end
-	local cubo = math.clamp(math.floor(padre.AbsoluteSize.X * 0.68 / ancho), 5, 24)
+	local cubo = math.clamp(math.floor(padre.AbsoluteSize.X * 0.68 / ancho), 5, 60)
 	local marco = crear("Frame", { Name = "Resultado", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromOffset(ancho * cubo, 7 * cubo) }, padre)
 	crear("UIScale", { Name = "Todo" }, marco)
 	local NEGRO, canto = Color3.fromRGB(24, 15, 11), abajo:Lerp(Color3.fromRGB(40, 20, 14), 0.55)
@@ -365,18 +365,16 @@ end)
 -- Con "orillas" se cierra de afuera hacia el centro. "color": con el que llegan antes de volverse tierra
 local OLA, CRECE = 0.5, 0.26 -- segundos entre el primer cubo y el último, y lo que tarda cada uno
 local cubos = {}
-local function tapar(si, orillas, color)
-	if #cubos == 0 then
-		for i = 0, 15 do
-			for k = 0, 8 do
-				local tierra = uno(BARRO):Lerp(TIERRA, 0.6)
-				local f = crear("Frame", { BorderSizePixel = 0, Visible = false, ZIndex = 0, AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = tierra, Position = UDim2.fromScale((i + 0.5) / 16, (k + 0.5) / 9) }, telon)
-				crear("Frame", { BorderSizePixel = 0, ZIndex = 0, BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.93, Size = UDim2.fromScale(1, 0.09) }, f) -- canto de arriba, con luz
-				crear("Frame", { BorderSizePixel = 0, ZIndex = 0, BackgroundColor3 = Color3.new(), BackgroundTransparency = 0.78, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0.11) }, f)
-				table.insert(cubos, { f = f, tierra = tierra, lejos = math.clamp(Vector2.new((i - 7.5) / 7.5, (k - 4) / 4).Magnitude / 1.42, 0, 1) })
-			end
-		end
+for i = 0, 15 do
+	for k = 0, 8 do
+		local tierra = uno(BARRO):Lerp(TIERRA, 0.6)
+		local f = crear("Frame", { BorderSizePixel = 0, Visible = false, ZIndex = 0, AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = tierra, Position = UDim2.fromScale((i + 0.5) / 16, (k + 0.5) / 9) }, telon)
+		crear("Frame", { BorderSizePixel = 0, ZIndex = 0, BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.93, Size = UDim2.fromScale(1, 0.09) }, f) -- canto de arriba, con luz
+		crear("Frame", { BorderSizePixel = 0, ZIndex = 0, BackgroundColor3 = Color3.new(), BackgroundTransparency = 0.78, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0.11) }, f)
+		table.insert(cubos, { f = f, tierra = tierra, lejos = math.clamp(Vector2.new((i - 7.5) / 7.5, (k - 4) / 4).Magnitude / 1.42, 0, 1) })
 	end
+end
+local function tapar(si, orillas, color)
 	local LLENO = UDim2.new(1 / 16, 1, 1 / 9, 1)
 	for _, c in cubos do
 		local espera = math.clamp((if orillas then 1 - c.lejos else c.lejos) + azar:NextNumber(-0.1, 0.1), 0, 1) * OLA
