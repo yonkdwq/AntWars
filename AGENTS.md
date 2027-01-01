@@ -37,8 +37,12 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `PruebasMundo.lua` | ModuleScript, ServerScriptService | Pruebas de `Mundo` en modo Edit |
 | `Cliente.lua` | LocalScript, StarterPlayerScripts | Controles, interfaz, sonido y animación |
 | `MuerteHormiga.lua` | LocalScript, StarterPlayerScripts | Patas recogidas de las hormigas, sonido y desvanecimiento al morir. También calla los sonidos de fábrica de Roblox |
-| `Equipo.lua` | LocalScript, StarterPlayerScripts | Pantalla para elegir colonia y hormiga al entrar, y el menú de `Config.MENU` segundos entre partidas. Sin elegir no apareces |
-| `Renacer.lua` | LocalScript, StarterPlayerScripts | Pantalla al morir: quién te mató, y en dos pasos la especie y la casta con que renaces |
+| `Equipos.lua` | ModuleScript, ReplicatedStorage | Las reglas de a qué equipo entra cada quien y quién va en su grupo (`entra`, `cabe`, `gente`, `grupo`, `lider`). Las usan igual el servidor y las pantallas: una regla nueva va aquí y en ningún otro lado. Sin él, `Servidor` no arranca |
+| `Grupos.lua` | ModuleScript, ServerScriptService | Grupos de amigos: invitar, aceptar, salirse, quién lidera, y meter a quien se une a un amigo. Lo llama `Servidor`; sin él, no arranca |
+| `Amigos.lua` | ModuleScript, ReplicatedStorage | Botón "Invitar amigos", la lista del grupo y la tarjeta de Aceptar; lo usan `Equipo` y `Renacer` |
+| `Bloques.lua` | ModuleScript, ReplicatedStorage | Botones, letras y cuadros pixeleados de las pantallas de inicio y de morir |
+| `Equipo.lua` | LocalScript, StarterPlayerScripts | Pantalla para elegir hormiga y equipo al entrar, y el menú de `Config.MENU` segundos entre partidas. Sin elegir no apareces |
+| `Renacer.lua` | LocalScript, StarterPlayerScripts | Pantalla al morir: quién te mató, la casta con que renaces, y "Cambiar hormiga" |
 | `Final.lua` | LocalScript, StarterPlayerScripts | Al terminar: resultado, premios (más daño, más kills, mejor defensa de la reina) con las hormigas en 3D, y 3 mapas para votar el que sigue (`Votacion` en `Servidor`; fotos en `Config.FOTOS_MAPA`). Los premios los cuenta `Servidor` (`merito`), los reparte `Config.repartirPremios` (uno por persona) y viajan en el atributo `Premios` |
 | `CineReina.lua` | ModuleScript, ReplicatedStorage | Cinemática de la reina que muere, antes de los premios. La llama `Final`; los tiempos están en `Config.CINE_REINA` |
 | `AnimacionesReina.lua` | ModuleScript, ReplicatedStorage | Poses de la reina (de Codex): `Cuerpos` la monta con 13 motores `Reina_*` y `Cliente` la mueve |
@@ -48,7 +52,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Nidos.lua` | Script, ServerScriptService | Adorno de los hormigueros: entrada, rampa, raíces, cama de la reina. Nada choca |
 | `Crias.lua` | Script, ServerScriptService | Montones de huevos, larvas y capullos en la cría y junto a la reina (lista `MONTONES`) |
 | `mapas/` | ModuleScripts, ReplicatedStorage.Mapas | Un archivo por mapa distinto al clásico. Se escoge en Studio con las casillas de `ReplicatedStorage.ElegirMapa`; en el juego, con el botón MAPA; los servidores normales usan `Config.MAPA`. Ver [src/mapas/LEEME.md](src/mapas/LEEME.md) |
-| `ElegirHormiga.lua` | ModuleScript, ReplicatedStorage | Tarjetas para escoger especie (`crear`; las usan `Equipo`, `Renacer` y `Final`) y casta (`castas`; solo `Renacer`, porque al entrar siempre se nace Obrera) |
+| `ElegirHormiga.lua` | ModuleScript, ReplicatedStorage | Tarjetas para escoger especie, por grupo de `Config.GRUPOS` (`lista`; `Equipo` y `Renacer`), y casta (`castas`; solo `Renacer`, porque al entrar siempre se nace Obrera) |
 | `Sacrificio.lua` | ModuleScript, ServerScriptService | Cephalotes Supermajor: se queda plantada y tapa el túnel de la araña de su nido |
 | `CambioMapa.lua` | Script, ServerScriptService | Cambia de mapa en el mismo servidor, por la votación del final (evento `CambiarA`, dentro del script) o por el botón MAPA (solo quien creó el juego): borra los scripts y lo que crearon, y arranca copias nuevas. Conserva a la gente, su colonia, su especie y `Progreso` |
 | `CambioCliente.lua` | LocalScript, StarterPlayerScripts | Lo mismo en cada pantalla: la tapa, borra los scripts y lo que crearon, y los arranca cuando el mapa está listo |
@@ -71,7 +75,8 @@ RemoteEvents en `ReplicatedStorage.Remotos`, creados por `Servidor.lua`:
 | `Morder` | cliente a servidor | ninguno |
 | `Evolucionar` | cliente a servidor | ninguno |
 | `Cavar`, `Poner` | cliente a servidor | `Vector3`, centro del cubo. El servidor los ignora con `Config.EXCAVAR = false` |
-| `Elegir` | cliente a servidor | 1 o 2, la colonia, y la especie (`Config.JUGABLES`) o `true` para la zona de pruebas. Solo cuenta la primera vez y si hay lugar |
+| `Elegir` | cliente a servidor | 1 o 2, la colonia, y la especie (`Config.JUGABLES`) o `true` para la zona de pruebas. Solo cuenta la primera vez; el equipo lo decide `Equipos.entra`. Si esa hormiga ya está llena, el servidor contesta con el mismo evento, vacío, y la pantalla deja escoger otra |
+| `Grupo` | cliente a servidor | `"invitar"`, `"aceptar"` o `"no"` con el UserId; `"equipo"` con 1 o 2 (solo quien lidera y antes del primer JUGAR); `"salir"` |
 | `CambiarMapa` | cliente a servidor | nombre del mapa (`Config.MAPAS`). Solo cuenta si lo pide quien creó el juego |
 | `VotarMapa` | cliente a servidor | 1, 2 o 3: lugar en el atributo `Votacion`. Solo cuenta entre partidas |
 | `Murio` | servidor a cliente | nombre de quien mató (o nil), ADN que regresa, segundos de espera, si fue sacrificio |
@@ -83,6 +88,7 @@ RemoteEvents en `ReplicatedStorage.Remotos`, creados por `Servidor.lua`:
 
 Atributos que el cliente puede leer. Solo el servidor los escribe:
 
+- **Player, grupos y equipo:** `Grupo` (número; nil si va sola), `GrupoOrden` (lidera la menor), `GrupoEquipo` (lo que escogió quien lidera), `InvitaDe` (UserId de quien la invitó y no ha contestado), `GrupoVisto` (ya se buscó a qué amigo seguía), `ColoniaAntes` (su equipo de la partida pasada)
 - **Player:** `ADN`, `Juntado` (total de la partida), `Forma` (1 a 4), `Colonia` (1 o 2), `Tierra`, `Carga`
 - **ReplicatedStorage:** `Fase` ("jugando", "fin", o "cambio" si se cambia de mapa a media partida), `Tiempo`, `Ganadora`, `ReinaCaida` (colonia de la reina que murió; nil si acabó por tiempo. Se pone antes que `Fase`), `Reina1` y `Reina2` (de 0 a 1), `Mapa` (el cliente espera a tenerlo para cargar `Config`), `CambiandoMapa`, `EventoEn` (segundos que faltan para el evento; nil si no se ha avisado), `EventoDesde` (hora del servidor en que empezó el último)
 - **Modelos con la etiqueta `Hormiga`:** `Colonia` (0 = bicho), `Tipo`, `Forma`, `Escala`, `Mordida` (contador), `Escondida`, `SinMarca` (sin naranja ni azul)

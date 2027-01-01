@@ -40,9 +40,10 @@ Antes de programar lee [TRASPASO.md](TRASPASO.md) (estado, decisiones y pendient
 Necesitan Python y [Luau](https://github.com/luau-lang/luau/releases) (`luau` y `luau-compile`).
 
 - Compilar: `luau-compile --null src/Archivo.lua`
-- Habilidades: `python herramientas/prueba-habilidades/correr.py especies` (también `quijada`, `punteria`, `sacrificio`, `progreso` (guardado) `ronda`, la partida siguiente con dos personas, y `menu`, el de antes de la partida). Debe decir `mal 0`.
+- Habilidades: `python herramientas/prueba-habilidades/correr.py especies` (también `quijada`, `punteria`, `sacrificio`, `progreso` (guardado) `ronda`, la partida siguiente con dos personas, `menu`, el de antes de la partida, y `grupos`: amigos, equipos parejos y bots completas). Debe decir `mal 0`.
 - Bots: `python herramientas/prueba-habilidades/medir_bots.py Desierto 12 0 1 2` juega 12 partidas con 0, 1 y 2 personas y dice quién gana y en cuánto (`SRC=otra/carpeta` compara otra versión).
 - Especies: `python herramientas/prueba-habilidades/medir_especies.py duelos 6` (todas contra todas) o `partidas 3 Desierto Sabana`: cuánto gana y cuánto daño hace cada hormiga.
+- Pantallas de inicio y de morir: `python herramientas/prueba-pantallas/correr.py carpeta` toca los botones con el servidor de verdad, dibuja las fotos en 8 tamaños y avisa si algo se encima, se sale o no cabe.
 - Mapas: ver `herramientas/prueba-mapa/correr.py`.
 
 ## Hablar con Chat (Codex)

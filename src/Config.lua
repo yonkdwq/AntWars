@@ -241,24 +241,32 @@ for _, id in { "Solenopsis", "Pheidole", "Cephalotes", "Odontomachus", "Colobops
 	Config.PRUEBAS.enJuego[id] = true
 end
 
--- las que se pueden escoger en la partida normal, en el orden en que salen, y qué hace cada una en pocas palabras
+-- las que se pueden escoger en la partida normal: qué hace cada una, en corto (frase: la pantalla de inicio) y completo
 Config.JUGABLES = {
-	{ id = "Solenopsis", corto = "Fuego", de = "de fuego", hace = "Gira y clava su aguijón: pega duro y deja ardiendo." },
-	{ id = "Pheidole", corto = "Cabezona", hace = "Embiste derecho y aturde a la primera que tope: deja presionado para apuntar. Si falla, se queda clavada." },
-	{ id = "Colobopsis", corto = "Explosiva", hace = "Se infla y truena. Luego hay que morder para volver a llenar el abdomen." },
-	{ id = "Atta", corto = "Cortadora", hace = "Azota con una hoja: entre más la cargas, más lejos las avienta. Desde Major, su huerto cura a su equipo." },
-	{ id = "Oecophylla", corto = "Tejedora", hace = "Lanza seda de lejos y frena a la que atrape." },
-	{ id = "Paraponera", corto = "Bala", hace = "Deja presionado para cargar un aguijonazo durísimo." },
-	{ id = "Polyrhachis", corto = "Espinosa", hace = "Se hace bola y rueda contra las demás." },
-	{ id = "Cephalotes", corto = "Tortuga", hace = "Tapa el paso con la cabeza. La Supermajor puede sacrificarse y cerrar el túnel de la araña." },
-	{ id = "Odontomachus", corto = "Trampa", de = "de quijada trampa", hace = "Brinca con las quijadas abiertas y las cierra en la primera que encuentre." },
-	{ id = "Myrmecocystus", corto = "Mielera", hace = "Guarda hasta 3 gotas de miel. Con cada una cura unos segundos a las aliadas que se queden cerca." },
-	{ id = "Camponotus", corto = "Gigante", hace = "Se avienta, carga a la enemiga y la desgarra a mordidas mientras se la lleva." },
-	{ id = "Eciton", corto = "Legionaria", hace = "Ve marcadas a las enemigas heridas y hace correr y morder más a su equipo." },
-	{ id = "Formica", corto = "Ácida", hace = "Tira un chorro de ácido recto y de muy lejos. De cerca es débil." },
-	{ id = "Lasius", corto = "Pastora", hace = "Se escurre sin que la vean. Su pulgón da gotas que curan: cuídalo. Desde Soldado, pon tu pulgón para atacar." },
+	{ id = "Solenopsis", corto = "Fuego", de = "de fuego", frase = "Pica fuerte y quema", hace = "Gira y clava su aguijón: pega duro y deja ardiendo." },
+	{ id = "Pheidole", corto = "Cabezona", frase = "Embiste y aturde", hace = "Embiste derecho y aturde a la primera que tope: deja presionado para apuntar. Si falla, se queda clavada." },
+	{ id = "Colobopsis", corto = "Explosiva", frase = "Se infla y truena", hace = "Se infla y truena. Luego hay que morder para volver a llenar el abdomen." },
+	{ id = "Atta", corto = "Cortadora", frase = "Azota con su hoja", hace = "Azota con una hoja: entre más la cargas, más lejos las avienta. Desde Major, su huerto cura a su equipo." },
+	{ id = "Oecophylla", corto = "Tejedora", frase = "Lanza seda y frena", hace = "Lanza seda de lejos y frena a la que atrape." },
+	{ id = "Paraponera", corto = "Bala", frase = "Clava un aguijonazo durísimo", hace = "Deja presionado para cargar un aguijonazo durísimo." },
+	{ id = "Polyrhachis", corto = "Espinosa", frase = "Se hace bola y atropella", hace = "Se hace bola y rueda contra las demás." },
+	{ id = "Cephalotes", corto = "Tortuga", frase = "Tapa el paso con la cabeza", hace = "Tapa el paso con la cabeza. La Supermajor puede sacrificarse y cerrar el túnel de la araña." },
+	{ id = "Odontomachus", corto = "Trampa", de = "de quijada trampa", frase = "Brinca y cierra las quijadas", hace = "Brinca con las quijadas abiertas y las cierra en la primera que encuentre." },
+	{ id = "Myrmecocystus", corto = "Mielera", frase = "Cura con su miel", hace = "Guarda hasta 3 gotas de miel. Con cada una cura unos segundos a las aliadas que se queden cerca." },
+	{ id = "Camponotus", corto = "Gigante", frase = "Carga a la enemiga y la muerde", hace = "Se avienta, carga a la enemiga y la desgarra a mordidas mientras se la lleva." },
+	{ id = "Eciton", corto = "Legionaria", frase = "Anima a su equipo", hace = "Ve marcadas a las enemigas heridas y hace correr y morder más a su equipo." },
+	{ id = "Formica", corto = "Ácida", frase = "Tira ácido de muy lejos", hace = "Tira un chorro de ácido recto y de muy lejos. De cerca es débil." },
+	{ id = "Lasius", corto = "Pastora", frase = "Cura con su pulgón", hace = "Se escurre sin que la vean. Su pulgón da gotas que curan: cuídalo. Desde Soldado, pon tu pulgón para atacar." },
 	-- fuera del juego por ahora (yona, 31 dic); para regresarla, esta línea y su nombre en "enJuego":
 	-- { id = "Carebara", corto = "Cargadora", hace = "Trae hermanitas en el lomo y las avienta a pelear. Desde Major, también aplana todo." },
+}
+-- cómo se agrupan en las pantallas para escoger, y el dibujito de cada grupo (Dibujitos.lua). Una hormiga nueva va aquí y en JUGABLES;
+-- con más de cuatro en un grupo, su lista se desliza
+Config.GRUPOS = {
+	{ nombre = "Daño", dibujo = "pinzas", "Solenopsis", "Paraponera", "Odontomachus", "Colobopsis" },
+	{ nombre = "Tanque", dibujo = "escudo", "Pheidole", "Polyrhachis", "Cephalotes", "Camponotus" },
+	{ nombre = "Distancia", dibujo = "acido", "Formica", "Oecophylla" },
+	{ nombre = "Apoyo", dibujo = "regenera", "Myrmecocystus", "Atta", "Eciton", "Lasius" },
 }
 -- qué tan grande se dibuja cada una contra las de su misma casta. Solo es lo que se ve: ni la zona de golpe, ni el paso, ni los números cambian.
 -- Las que no están aquí son medianas (1). Una lista es por forma: la Pheidole obrera es mediana y de Soldado en adelante es grande

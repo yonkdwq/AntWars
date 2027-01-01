@@ -1,6 +1,6 @@
 -- Una partida completa con el Servidor.lua de verdad, para medir a los bots: cuánto aguanta cada reina, quién la muerde y cuántas la defienden.
 -- El piso es plano y sin paredes (solo las rampas de verdad), así que sirve para comparar una versión con otra, no para adivinar minutos exactos.
--- PERSONAS: cuántas "personas" hay en la colonia 1. Van derecho por la reina, muerden sin parar y crecen como alguien que junta bien.
+-- PERSONAS: cuántas "personas" hay en la colonia 1, y ENFRENTE, en la 2 (se pide como 4-2). Van derecho por la reina, muerden sin parar y crecen como alguien que junta bien.
 math.randomseed(SEMILLA)
 local RS, SP, SS = game:GetService("ReplicatedStorage"), servicio("StarterPlayer"), game:GetService("ServerScriptService")
 game.CreatorType, game.CreatorId, SP.Name = 0, 0, "StarterPlayer"
@@ -46,7 +46,7 @@ function Im:LoadCharacter() task.wait(0.2) local c = SP.StarterCharacter:Clone()
 servicio("DataStoreService").__p.GetDataStore = function() return { GetAsync = nada, UpdateAsync = nada } end
 servicio("AnalyticsService").__p.LogOnboardingFunnelStepEvent = nada servicio("AnalyticsService").__p.LogCustomEvent = nada
 local gente = {}
-for n = 1, PERSONAS do local j = nuevo("Player", "j" .. n) j.UserId, j.DisplayName, j.Parent = n, "j" .. n, game.Players table.insert(gente, j) end
+for n = 1, PERSONAS + ENFRENTE do local j = nuevo("Player", "j" .. n) j.UserId, j.DisplayName, j.Parent = n, "j" .. n, game.Players table.insert(gente, j) end
 game.Players.GetPlayers = function() return table.clone(gente) end
 local todas
 do local S = require(SS.Sacrificio) local f = S.iniciar S.iniciar = function(p) todas = p.unidades f(p) end end
@@ -262,7 +262,12 @@ if DUELO then
 	for _, e in ipairs(errores) do print("ERROR", errores[e], e) end
 	return
 end
-for _, j in gente do R.Elegir.OnServerEvent:Fire(j, 1, "Solenopsis") end
+local HORMIGAS = { "Solenopsis", "Pheidole", "Paraponera" } -- no caben más de 3 iguales
+for n, j in gente do
+	local c = if n <= PERSONAS then 1 else 2
+	j:SetAttribute("ColoniaAntes", c) -- siempre se puede seguir en el equipo que traías: así caben 6 contra 2
+	R.Elegir.OnServerEvent:Fire(j, c, HORMIGAS[((if c == 1 then n else n - PERSONAS) - 1) // 3 + 1])
+end
 local t0 = T.now
 avanzar(905)
 local dura = T.now - t0

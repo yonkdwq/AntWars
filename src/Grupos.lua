@@ -78,7 +78,7 @@ local function llega(j)
 	if de and de ~= j and amigas(j, de) then juntar(de, j) end
 end
 
-local pedidos = {}
+local pedidos, Aviso = {}, nil
 function pedidos.invitar(de, id)
 	local j = aqui(id)
 	if not j or j == de or j:GetAttribute("Grupo") or #Equipos.grupo(de) >= CABEN then return end
@@ -90,6 +90,9 @@ function pedidos.invitar(de, id)
 	if aqui(id) ~= j or j:GetAttribute("Grupo") or not de.Parent or saliendo[de] or de:GetAttribute("Pruebas") then return end -- pasó algo mientras Roblox contestaba
 	if de:GetAttribute("InvitaDe") == id and juntar(j, de) then return end -- se invitaron las dos: ya están de acuerdo
 	j:SetAttribute("InvitaDe", de.UserId) -- una a la vez: la más nueva
+	if j:GetAttribute("Colonia") then -- está jugando: un aviso de texto. El botón para aceptar sale al morir o en el menú (Amigos.lua)
+		Aviso:FireClient(j, de.DisplayName .. " te invita a su grupo. Acepta al morir o antes de la próxima partida", Color3.fromRGB(150, 255, 140))
+	end
 end
 -- "id" es la invitación que vio en su pantalla: si llegó otra mientras tocaba, no la mete con alguien que no escogió
 function pedidos.aceptar(j, id)
@@ -129,7 +132,8 @@ function Grupos.reunir(alMover)
 	end
 end
 
-function Grupos.iniciar(remoto)
+function Grupos.iniciar(remoto, aviso)
+	Aviso = aviso
 	remoto.OnServerEvent:Connect(function(j, que, dato)
 		local f = type(que) == "string" and pedidos[que]
 		if f and not saliendo[j] and not j:GetAttribute("Pruebas") then f(j, dato) end

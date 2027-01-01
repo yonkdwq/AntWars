@@ -212,7 +212,7 @@ end
 local function ajustarDano(atacante, victima, cantidad, opc)
 	if victima.tipo == "reina" and (RS:GetAttribute("Tiempo") or Config.DURACION_PARTIDA) <= Config.REINA_FINAL.segundos then cantidad *= Config.REINA_FINAL.dano end
 	if atacante.tipo ~= "bot" then return cantidad end
-	if not opc.mordida then cantidad *= Config.BOT.habilidad end
+	if not opc.mordida and not atacante.fuerte then cantidad *= Config.BOT.habilidad end
 	if victima.tipo == "reina" then
 		-- solas la van desgastando; con una persona de su lado empujan de verdad
 		local apoyo = false
@@ -220,7 +220,7 @@ local function ajustarDano(atacante, victima, cantidad, opc)
 			local otra = j.Character and unidades[j.Character]
 			if otra and otra.colonia == atacante.colonia and not otra.muerta and (otra.raiz.Position - victima.raiz.Position).Magnitude < 60 then apoyo = true end
 		end
-		cantidad *= if apoyo then Config.BOT.apoyo else Config.BOT.reina
+		cantidad *= if apoyo or atacante.fuerte then Config.BOT.apoyo else Config.BOT.reina
 	end
 	return cantidad
 end
@@ -731,6 +731,24 @@ local function botsQueTocan(c)
 	local n = Equipos.gente(nil, false)
 	return math.max(Config.HORMIGAS_POR_COLONIA, n[1], n[2]) - n[c] -- un grupo de amigos puede pasar de 8: el otro equipo crece igual
 end
+-- de esas, cuántas pelean completas, sin la rebaja de Config.BOT: las personas que le faltan a su equipo para emparejar al otro.
+-- "fuertes" son los lugares ocupados: el de la que murió se le guarda hasta que renace
+local fuertes = { 0, 0 }
+local function fuertesQueTocan(c)
+	local n = Equipos.gente(nil, false)
+	return math.clamp(n[3 - c] - n[c], 0, botsQueTocan(c))
+end
+-- números de una bot según su casta y si pelea completa. Conserva la parte de vida que trae
+local function ponerFuerza(u, si)
+	local B, parte = Config.BOT, u.hum.Health / u.hum.MaxHealth
+	u.fuerte = si
+	u.f.velocidad = u.pasoPleno - (if si then 0 else B.lenta)
+	Lab.paso(u)
+	u.hum.MaxHealth = u.f.vida * (if si then 1 else B.vida)
+	u.hum.Health = u.hum.MaxHealth * parte
+	u.vidaAntes = u.hum.Health -- que bajar de fuerza no cuente como un golpe
+	u.dano = u.f.dano * (if si then 1 else B.dano)
+end
 
 -- cuántas de esos bots se quedan cuidando a la reina
 local function guardiasDe(c)
@@ -738,8 +756,9 @@ local function guardiasDe(c)
 	return if n >= 5 then Config.BOT.guardias elseif n >= 2 then math.min(1, Config.BOT.guardias) else 0
 end
 
-local function crearBot(c, r)
+local function crearBot(c, r, fuerte) -- fuerte: la que murió era de las completas
 	if r ~= ronda then return end
+	if fuerte then fuertes[c] -= 1 end
 	if cupos[c] > botsQueTocan(c) then cupos[c] -= 1 return end -- una persona ya tomó su lugar
 	-- conforme avanza la partida salen bots más grandes
 	local avance = 1 - math.clamp((RS:GetAttribute("Tiempo") or Config.DURACION_PARTIDA) / Config.DURACION_PARTIDA, 0, 1)
@@ -765,11 +784,10 @@ local function crearBot(c, r)
 		{ tipo = "bot", colonia = c, nombre = "una " .. Config.FORMAS[forma].nombre:lower() .. " " .. (especie.de or Config.minusculas(especie.corto)), forma = forma })
 	u.raiz:SetNetworkOwner(nil)
 	Lab.vestirBot(u, especie.id, forma)
-	u.f.velocidad -= Config.BOT.lenta
-	Lab.paso(u)
-	u.hum.MaxHealth = u.f.vida * Config.BOT.vida
+	u.pasoPleno = u.f.velocidad
 	u.hum.Health = u.hum.MaxHealth
-	u.dano = u.f.dano * Config.BOT.dano
+	ponerFuerza(u, fuertes[c] < fuertesQueTocan(c))
+	if u.fuerte then fuertes[c] += 1 end
 	u.lado = if rng:NextNumber() < 0.5 then -1 else 1 -- por dónde rodea
 	u.guardia = guardia
 	u.asalto = not guardia and rng:NextNumber() < Config.BOT.asalto
@@ -785,9 +803,8 @@ local function crearBot(c, r)
 		alMorir(u)
 		task.wait(Config.CUERPO)
 		u.modelo:Destroy()
-		task.wait(Config.BOT.renace)
-		if r ~= ronda then return end
-		crearBot(c, r)
+		if not u.fuerte then task.wait(Config.BOT.renace) end
+		crearBot(c, r, u.fuerte)
 	end)
 end
 
@@ -800,6 +817,7 @@ function ajustarBots()
 			unidades[modelo] = nil
 			modelo:Destroy()
 			cupos[u.colonia] -= 1
+			if u.fuerte then fuertes[u.colonia] -= 1 end
 		end
 	end
 	for c = 1, 2 do
@@ -818,9 +836,19 @@ function ajustarBots()
 					u.muerta, u.retirado = true, true
 					u.modelo:Destroy()
 					cupos[c] -= 1
+					if u.fuerte then fuertes[c] -= 1 end
 					break
 				end
 			end
+		end
+		-- si cambió cuánta gente hay, una por segundo sube a completa o deja de serlo, sin perder ni ganar parte de su vida
+		local sobra = fuertes[c] - fuertesQueTocan(c)
+		if sobra == 0 then continue end
+		for _, u in unidades do
+			if u.tipo ~= "bot" or u.colonia ~= c or u.muerta or u.hum.Health <= 0 or u.fuerte ~= (sobra > 0) then continue end
+			ponerFuerza(u, sobra < 0)
+			fuertes[c] += if sobra < 0 then 1 else -1
+			break
 		end
 	end
 end
@@ -1097,11 +1125,9 @@ local function crecer(u)
 	u.adn -= sigue.costo
 	local vida, maxima = u.hum.Health, u.hum.MaxHealth
 	Lab.vestirBot(u, u.especie.id, u.forma + 1)
-	u.f.velocidad -= Config.BOT.lenta
-	Lab.paso(u)
-	u.hum.MaxHealth = u.f.vida * Config.BOT.vida
+	u.pasoPleno = u.f.velocidad
+	ponerFuerza(u, u.fuerte)
 	u.hum.Health = Config.vidaAlCrecer(vida, maxima, u.hum.MaxHealth)
-	u.dano = u.f.dano * Config.BOT.dano
 	for _, x in Config.JUGABLES do if x.id == u.especie.id then u.nombre = "una " .. sigue.nombre:lower() .. " " .. (x.de or Config.minusculas(x.corto)) end end
 end
 -- bicho que le queda a la mano
@@ -1693,7 +1719,7 @@ local function nuevaRonda(menu)
 	if Config.COMIDA_ACTIVA then parte("la comida", function() for _ = 1, Config.COMIDAS do crearComida() end end) end
 	parte("las bots", function()
 		for c = 1, 2 do
-			cupos[c] = botsQueTocan(c)
+			cupos[c], fuertes[c] = botsQueTocan(c), 0
 			for i = 1, cupos[c] do
 				task.delay(i * (if menu then 0.2 else 1.5), crearBot, c, ronda)
 			end
@@ -1735,7 +1761,7 @@ Players.PlayerAdded:Connect(entrar)
 for _, j in Players:GetPlayers() do entrar(j) end
 local conMenu = RS:GetAttribute("ConMenu") -- lo pone CambioMapa después de una votación
 RS:SetAttribute("ConMenu", nil)
-Grupos.iniciar(remotoGrupo)
+Grupos.iniciar(remotoGrupo, Aviso)
 Grupos.reunir(function(j, c)
 	if not escoger(j, c, j:GetAttribute("Especie")) then escogerCualquiera(j, c) end
 end)

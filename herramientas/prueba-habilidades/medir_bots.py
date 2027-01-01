@@ -1,5 +1,5 @@
 # Corre muchas partidas de bots a la vez y saca promedios. Uso: LUAU=... python medir_bots.py Desierto 24 0 1 2
-#   (mapa, partidas de cada una, y cuántas personas atacan: una lista). SRC=carpeta/src mide otra versión.
+#   (mapa, partidas de cada una, y cuántas personas atacan: una lista. 4-2 = cuatro contra dos). SRC=carpeta/src mide otra versión.
 import os,re,subprocess,sys
 from concurrent.futures import ThreadPoolExecutor
 AQUI=os.path.dirname(os.path.abspath(__file__))

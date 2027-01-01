@@ -1,126 +1,159 @@
--- LocalScript en StarterPlayerScripts. Pantalla al morir: quién te mató y las castas de tu misma hormiga: con tocar una renaces. "Especies" es para cambiar de hormiga.
+-- LocalScript en StarterPlayerScripts. Pantalla al morir: quién te mató y las castas de tu misma hormiga: con tocar una renaces. "Cambiar
+-- hormiga" enseña las demás. También sale ahí la invitación a un grupo de amigos.
 -- Solo pide: el servidor guarda la elección, cobra el ADN y decide cuándo sales. Sin elegir no renaces.
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local UIS = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 local Config = require(RS:WaitForChild("Config"))
+local Bloques = require(RS:WaitForChild("Bloques"))
+local Dibujitos = require(RS:WaitForChild("Dibujitos"))
 local ElegirHormiga = require(RS:WaitForChild("ElegirHormiga"))
+local Amigos = require(RS:WaitForChild("Amigos"))
 local R = RS:WaitForChild("Remotos")
 local Murio, Renacer = R:WaitForChild("Murio"), R:WaitForChild("Renacer")
 local yo = Players.LocalPlayer
+local crear, letra, bloque, COLOR = Bloques.crear, Bloques.letra, Bloques.bloque, Bloques.COLOR
 
-local DORADO = Color3.fromRGB(255, 205, 110)
-local function crear(clase, props, padre)
-	local o = Instance.new(clase)
-	for k, v in props do o[k] = v end
-	o.Parent = padre
-	return o
-end
-local function texto(props, padre)
-	local base = { BackgroundTransparency = 1, Font = Enum.Font.GothamMedium, TextColor3 = Color3.new(1, 1, 1), TextSize = 15 }
-	for k, v in props do base[k] = v end
-	return crear("TextLabel", base, padre)
-end
+local gui = Bloques.pantalla("Renacer", 8)
+gui.Enabled = false
 
-local gui = crear("ScreenGui", { Name = "Renacer", ResetOnSpawn = false, DisplayOrder = 8, Enabled = false }, yo:WaitForChild("PlayerGui"))
-local caja = crear("Frame", { Name = "Caja", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0.96, 0, 0.94, 0), BackgroundColor3 = Color3.fromRGB(28, 23, 20), BackgroundTransparency = 0.12, BorderSizePixel = 0 }, gui)
-crear("UISizeConstraint", { MaxSize = Vector2.new(700, 336) }, caja)
-crear("UICorner", { CornerRadius = UDim.new(0, 12) }, caja)
-local titulo = texto({ Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, 0, 0, 26), Font = Enum.Font.GothamBold, TextSize = 21, TextScaled = true }, caja)
-crear("UITextSizeConstraint", { MaxTextSize = 21 }, titulo)
-local cuenta = texto({ Position = UDim2.fromOffset(0, 33), Size = UDim2.new(1, 0, 0, 18), TextSize = 14, TextColor3 = DORADO }, caja)
-local hace = texto({ Position = UDim2.new(0, 14, 1, -82), Size = UDim2.new(1, -28, 0, 30), TextSize = 13, TextWrapped = true, TextColor3 = Color3.fromRGB(235, 225, 210) }, caja)
-local espera = texto({ Position = UDim2.new(0, 150, 1, -46), Size = UDim2.new(1, -310, 0, 36), TextScaled = true }, caja)
-crear("UITextSizeConstraint", { MaxTextSize = 15 }, espera)
-local function boton(props)
-	local b = crear("TextButton", { AnchorPoint = Vector2.new(props.x, 1), Position = UDim2.new(props.x, if props.x == 0 then 12 else -12, 1, -8), Size = UDim2.fromOffset(props.ancho, 40), Text = props.texto, BackgroundColor3 = props.color, BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = 17, TextColor3 = Color3.new(1, 1, 1) }, caja)
-	crear("UICorner", { CornerRadius = UDim.new(0, 8) }, b)
-	return b
-end
-local volver = boton({ x = 0, ancho = 130, texto = "‹ Especies", color = Color3.fromRGB(58, 48, 42) })
-local seguir = boton({ x = 1, ancho = 140, texto = "SIGUIENTE", color = Color3.fromRGB(92, 158, 66) })
-
-local elegida, sale, extra, repinta = nil, 0, "", 0
-local paso = 2 -- 1: especie. 2: casta
-local hormigas, castas
+local titulo, detalle, extra = "", "", "" -- quién te mató, con qué, y el ADN que te regresaron
+local hormiga, elegida, sale = nil, nil, 0
+local cambiando = false -- está viendo las demás hormigas
+local pedida, pedidaDesde = nil, 0 -- la que acaba de tocar, mientras el servidor contesta
+local raiz, pintar
 local function adn() return yo:GetAttribute("ADN") or 0 end
-local function pintar()
-	cuenta.Text = ("Tienes %s ADN"):format(Config.adnTexto(adn())) .. extra
-	hormigas.pintar(yo:GetAttribute("Colonia"))
-	local x = ElegirHormiga.datos(hormigas.elegida)
-	hace.Text = if x then x.corto:upper() .. ":  " .. x.hace else ""
-	castas.elegida = elegida
-	castas.pintar(adn())
+local function elegir(n)
+	if not gui.Enabled or cambiando or adn() < Config.precio(n) then return end
+	elegida = n
+	Renacer:FireServer(n, hormiga)
+	pintar()
 end
-local function irA(n)
-	paso = n
-	hormigas.marco.Visible, seguir.Visible = n == 1, n == 1
-	castas.marco.Visible, volver.Visible = n == 2, n == 2
-	if n == 1 and elegida then -- se arrepintió: el servidor deja de contar con esa casta
+local function cambiar(si)
+	cambiando = si
+	if si and elegida then -- se arrepintió: el servidor deja de contar con esa casta
 		elegida = nil
 		Renacer:FireServer(0)
 	end
-	if n == 2 and hormigas.elegida then castas.poner(hormigas.elegida) end
 	pintar()
 end
-local function elegir(n)
-	if not gui.Enabled or paso ~= 2 or adn() < Config.precio(n) then return end
-	elegida = n
-	Renacer:FireServer(n, hormigas.elegida)
-	pintar()
-end
--- tocar una hormiga aparta su lugar; la casta se escoge en el paso 2 y con esa renaces
-hormigas = ElegirHormiga.crear(caja, { Position = UDim2.fromOffset(12, 56), Size = UDim2.new(1, -18, 1, -142) }, { columnas = 8, alTocar = function(id)
+-- tocar una hormiga aparta su lugar y regresa a las castas
+local function tocar(id)
+	if ElegirHormiga.llena(yo:GetAttribute("Colonia"), id) then return end
+	hormiga, pedida, pedidaDesde = id, id, os.clock()
 	Renacer:FireServer(nil, id)
-	pintar()
-end, alPerder = function() if gui.Enabled then irA(1) end end })
-castas = ElegirHormiga.castas(caja, { Visible = false, Position = hormigas.marco.Position, Size = hormigas.marco.Size }, { alTocar = elegir })
-seguir.Activated:Connect(function() irA(2) end)
--- celular acostado: la caja usa toda la pantalla y lo que sobra es para las tarjetas
-local function acomodarCelular()
-	if UIS.PreferredInput ~= Enum.PreferredInput.Touch or workspace.CurrentCamera.ViewportSize.Y >= 560 then return end
-	caja.Size = UDim2.new(1, -8, 1, -4)
-	titulo.Position, titulo.Size = UDim2.fromOffset(12, 4), UDim2.new(1, -24, 0, 22)
-	cuenta.Position = UDim2.fromOffset(0, 26)
-	hace.Position, hace.TextScaled = UDim2.new(0, 14, 1, -84), true
-	if not hace:FindFirstChildOfClass("UITextSizeConstraint") then crear("UITextSizeConstraint", { MaxTextSize = 14 }, hace) end
-	for _, m in { hormigas.marco, castas.marco } do m.Position, m.Size = UDim2.fromOffset(12, 48), UDim2.new(1, -18, 1, -134) end
-	volver.Size, seguir.Size = UDim2.fromOffset(130, 44), UDim2.fromOffset(140, 44)
+	cambiar(false)
 end
-volver.Activated:Connect(function() irA(1) end)
+
+-- todo mide como en el celular del diseño (750 x 311) y crece o se encoge junto
+local function armar()
+	if raiz then raiz:Destroy() end
+	local vista, W, H = workspace.CurrentCamera.ViewportSize, gui.AbsoluteSize.X, gui.AbsoluteSize.Y
+	local barra = math.max(GuiService.TopbarInset.Height, GuiService:GetGuiInset().Y)
+	local alado, abajo = math.max(0, 12 - (vista.X - W) / 2), math.max(0, 8 - (vista.Y - H - barra))
+	local e = math.clamp(math.min((W - 2 * alado) / 750, (H - abajo) / 311), 0.6, 1.7)
+	local function px(n) return math.round(n * e) end
+	local function pt(n) return math.max(10, px(n)) end -- letras
+	raiz = crear("Frame", { Name = "Todo", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, gui)
+	crear("Frame", { Name = "Velo", Active = true, BackgroundColor3 = Color3.fromRGB(28, 23, 20), BackgroundTransparency = 0.3, BorderSizePixel = 0, Position = UDim2.fromOffset(-400, -200), Size = UDim2.new(1, 800, 1, 400), ZIndex = 0 }, raiz)
+	local caja = crear("Frame", { Name = "Caja", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -math.round(abajo / 2)), Size = UDim2.fromOffset(px(750), px(311)) }, raiz)
+
+	local izquierda, al = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
+	local tTitulo = Bloques.quepa(letra(caja, { Name = "Titulo", Font = Enum.Font.GothamBlack, Position = UDim2.fromOffset(0, px(2)), Size = UDim2.new(1, 0, 0, px(25)), TextSize = pt(21) }, 1))
+	local tDetalle = Bloques.quepa(letra(caja, { Name = "Detalle", Position = UDim2.fromOffset(0, px(28)), Size = UDim2.new(1, 0, 0, px(16)), TextSize = pt(13), TextColor3 = Bloques.DORADO }))
+	local tQue = letra(caja, { Name = "Que", RichText = true, Position = UDim2.fromOffset(px(2), px(48)), Size = UDim2.new(0.55, 0, 0, px(20)), TextSize = pt(14), TextXAlignment = izquierda })
+	local tAdn = letra(caja, { Name = "Adn", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -px(2), 0, px(48)), Size = UDim2.new(0.45, 0, 0, px(20)), TextSize = pt(14), TextXAlignment = al, TextColor3 = Bloques.LILA })
+
+	local lugar, tam = UDim2.fromOffset(0, px(72)), UDim2.new(1, 0, 0, px(178))
+	local castas = ElegirHormiga.castas(caja, { Position = lugar, Size = tam }, { e = e, letra = pt(17), alTocar = elegir })
+	-- las demás: una columna por grupo
+	local todas, listas = crear("Frame", { Name = "Todas", BackgroundTransparency = 1, Visible = false, Position = lugar, Size = tam }, caja), nil
+	local function armarTodas() -- hasta que las pida: casi siempre se renace con la misma
+		listas = {}
+		local cuantos, sep = #Config.GRUPOS, px(6)
+		local ancho = (px(750) - sep * (cuantos - 1)) // cuantos
+		for n, g in Config.GRUPOS do
+			local col = crear("Frame", { Name = g.nombre, BackgroundTransparency = 1, Position = UDim2.fromOffset((n - 1) * (ancho + sep), 0), Size = UDim2.new(0, ancho, 1, 0) }, todas)
+			Bloques.fondo(col, px(3), COLOR.oscuro[1], 0)
+			Dibujitos.pintar(g.dibujo, crear("Frame", { Name = "Dibujo", BackgroundTransparency = 1, Position = UDim2.fromOffset(px(10), px(6)), Size = UDim2.fromOffset(px(18), px(18)) }, col))
+			letra(col, { Text = g.nombre, Position = UDim2.fromOffset(px(34), px(5)), Size = UDim2.new(1, -px(40), 0, px(20)), TextSize = pt(13), TextXAlignment = izquierda })
+			listas[n] = ElegirHormiga.lista(col, { Position = UDim2.fromOffset(px(5), px(28)), Size = UDim2.new(1, -px(6), 1, -px(33)) }, g, { e = e, columnas = 2, ancho = (ancho - px(10) - px(6)) // 2, alto = (px(178) - px(33) - px(6)) // 2, letra = pt(11.5), alTocar = tocar })
+		end
+	end
+
+	local P, CANTO = px(4), px(5)
+	local volver = bloque(caja, { Name = "Cambiar", Position = UDim2.fromOffset(0, px(257)), Size = UDim2.fromOffset(px(170), px(52)) }, { p = P, canto = CANTO, alTocar = function() cambiar(not cambiando) end })
+	local tVolver = letra(volver.cara, { Size = UDim2.fromScale(1, 1), TextSize = pt(15) })
+	local estado = bloque(caja, { Name = "Estado", Position = UDim2.fromOffset(px(178), px(257)), Size = UDim2.fromOffset(px(440), px(52)) }, { p = P, canto = CANTO })
+	local tEstado = Bloques.quepa(letra(estado.cara, { RichText = true, Position = UDim2.fromScale(0.04, 0.15), Size = UDim2.fromScale(0.92, 0.7), TextSize = pt(18) }))
+	local amigos = Amigos.poner(raiz, e, { padre = caja,
+		boton = { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, px(257)), Size = UDim2.fromOffset(px(124), px(52)) }, letra = pt(13), p = P, canto = CANTO,
+		tarjeta = { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, 0, 0, px(251)) },
+	})
+
+	function pintar()
+		if not raiz.Parent then return end
+		if pedida then
+			local mia = yo:GetAttribute("Especie")
+			if mia == pedida then pedida = nil
+			elseif os.clock() - pedidaDesde > 1.5 then -- alguien le ganó el último lugar: se queda con la que sí trae y vuelve a las demás
+				hormiga, pedida, elegida, cambiando = mia, nil, nil, true
+			end
+		end
+		tTitulo.Text, tDetalle.Text = titulo, detalle
+		local x = ElegirHormiga.datos(hormiga)
+		tQue.Text = if cambiando then "Toca la hormiga que quieras" else ('Toca una y renaces de <font color="#FFCD6E">%s</font>'):format(if x then x.corto:upper() else "")
+		tAdn.Text = ("Tienes %s ADN"):format(Config.adnTexto(adn())) .. extra
+		castas.marco.Visible, todas.Visible = not cambiando, cambiando
+		if cambiando then
+			if not listas then armarTodas() end
+			for _, l in listas do l.pintar(hormiga, yo:GetAttribute("Colonia")) end
+		else
+			if hormiga then castas.poner(hormiga) end
+			castas.pintar(elegida, adn())
+		end
+		tVolver.Text = if cambiando then "Regresar" else "Cambiar hormiga"
+		local falta = math.ceil(sale - os.clock())
+		tEstado.Text = if cambiando then "Escoge tu hormiga"
+			elseif not elegida then "Toca una casta para renacer"
+			elseif falta > 0 then ('Renaces de %s en <font color="#FFCD6E">%d</font>'):format(Config.FORMAS[elegida].nombre, falta)
+			else "Renaciendo…"
+		amigos.pintar()
+	end
+	pintar()
+end
+local cambios = 0
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+	cambios += 1
+	local este = cambios
+	task.wait(0.15)
+	if este == cambios and gui.Enabled then armar() end
+end)
+
 local TECLAS = { [Enum.KeyCode.One] = 1, [Enum.KeyCode.Two] = 2, [Enum.KeyCode.Three] = 3, [Enum.KeyCode.Four] = 4 }
 UIS.InputBegan:Connect(function(i, procesado)
 	if not procesado and TECLAS[i.KeyCode] then elegir(TECLAS[i.KeyCode]) end
 end)
-
 yo:GetAttributeChangedSignal("ADN"):Connect(function() if gui.Enabled then pintar() end end)
 yo.CharacterAdded:Connect(function() gui.Enabled = false end)
 RS:GetAttributeChangedSignal("Fase"):Connect(function() if RS:GetAttribute("Fase") == "fin" then gui.Enabled = false end end)
 
--- "Te mató yona (Fuego, Soldado) con Piquete ardiente"
-local function quien(asesino, x)
-	local t = "Te mató " .. asesino
-	if not x then return t end
-	local e = x.especie and ElegirHormiga.datos(x.especie)
-	if e then t ..= (" (%s, %s)"):format(e.corto, Config.FORMAS[x.forma].nombre) end
-	return if x.con then t .. " con " .. x.con else t
-end
+local vez = 0
 Murio.OnClientEvent:Connect(function(asesino, regreso, segundos, sacrificio, arma)
 	if RS:GetAttribute("Fase") == "fin" then return end
-	titulo.Text = if sacrificio then "Te sacrificaste por tu colonia" elseif asesino then quien(asesino, arma) else "Moriste"
-	extra = if regreso > 0 then ("  ·  te regresaron %g de lo que gastaste"):format(regreso) else ""
-	elegida, sale = nil, os.clock() + segundos
-	hormigas.elegida = yo:GetAttribute("Especie")
-	acomodarCelular()
-	gui.Enabled = true
-	irA(2) -- con la misma hormiga: un clic y renaces
-	while gui.Enabled do
-		local falta = math.ceil(sale - os.clock())
-		espera.Text = if paso == 1 then "Escoge tu hormiga"
-			elseif not elegida then "Toca una casta para renacer"
-			elseif falta > 0 then ("Renaces como %s en %d"):format(Config.FORMAS[elegida].nombre, falta)
-			else "Renaciendo…"
-		if os.clock() > repinta then repinta = os.clock() + 1 pintar() end -- por si alguien más ocupó una
+	titulo = if sacrificio then "Te sacrificaste por tu colonia" elseif asesino then "Te mató " .. asesino else "Moriste"
+	local x = arma and arma.especie and ElegirHormiga.datos(arma.especie)
+	detalle = if x then ("%s %s"):format(x.corto, Config.FORMAS[arma.forma].nombre) else ""
+	if arma and arma.con then detalle = if detalle == "" then "Con " .. arma.con else detalle .. ", con " .. arma.con end
+	extra = if regreso > 0 then ("  ·  te regresaron %g"):format(regreso) else ""
+	hormiga, elegida, cambiando, pedida, sale = yo:GetAttribute("Especie"), nil, false, nil, os.clock() + segundos
+	gui.Enabled = true -- con la misma hormiga: un clic y renaces
+	armar()
+	vez += 1
+	local esta = vez
+	while gui.Enabled and esta == vez do
 		task.wait(0.1)
+		if gui.Enabled then pintar() end
 	end
 end)

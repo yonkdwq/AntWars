@@ -20,12 +20,12 @@ end
 local gui = crear("ScreenGui", { Name = "SelectorMapa", ResetOnSpawn = false, DisplayOrder = 12 }, yo:WaitForChild("PlayerGui"))
 local menu, boton
 
--- a la izquierda del "?" de ayuda (Tutorial), del mismo alto. Mientras se elige colonia va en la esquina, para no tapar esa pantalla
+-- a la izquierda del "?" de ayuda (Tutorial), del mismo alto. Mientras se elige hormiga va a la izquierda, debajo de "Zona de pruebas" (Equipo)
 local function acomodar()
 	local jugando = yo:GetAttribute("Colonia") ~= nil
 	local celular = UIS.PreferredInput == Enum.PreferredInput.Touch and gui.AbsoluteSize.Y < 500
 	local libre = GuiService.TopbarInset
-	boton.Position = if jugando and celular then UDim2.new(1, libre.Max.X - gui.AbsoluteSize.X - 56, 0, 2 - libre.Height) elseif jugando then UDim2.new(1, -64, 0, 8) elseif gui.AbsoluteSize.Y < 500 then UDim2.new(1, -152, 0, 8) else UDim2.new(1, -218, 0, 30)
+	boton.Position = if jugando and celular then UDim2.new(1, libre.Max.X - gui.AbsoluteSize.X - 56, 0, 2 - libre.Height) elseif jugando then UDim2.new(1, -64, 0, 8) elseif gui.AbsoluteSize.Y < 500 then UDim2.fromOffset(72, gui.AbsoluteSize.Y * 0.27) else UDim2.fromOffset(36 * gui.AbsoluteSize.X / 1280 + 56, gui.AbsoluteSize.Y * 0.44)
 	boton.Size = if jugando then UDim2.fromOffset(if celular then 56 else 64, if celular then 40 else 44) else UDim2.fromOffset(56, 32)
 end
 local function poner()
