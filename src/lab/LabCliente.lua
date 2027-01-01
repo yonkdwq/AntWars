@@ -1039,28 +1039,42 @@ task.spawn(function()
 		for m in leches do if not m.Parent then leches[m] = nil end end
 	end
 end)
--- el puntito verde sobre tu pulgón: se ve de lejos y a través de las paredes, y solo te sale a ti
+-- el círculo verde con cruz sobre el pulgón: lo ve todo su equipo, a través de las paredes, para que sepan que ahí se curan. Las rivales no.
+-- El tuyo se ve de lejos; el de tu equipo, a 150 studs. Se apaga mientras no tiene gota
 task.spawn(function()
 	local puntos = {}
+	local function cuadro(padre, pos, tam, color)
+		local f = Instance.new("Frame")
+		f.AnchorPoint, f.Position, f.Size, f.BackgroundColor3, f.BorderSizePixel, f.Parent = Vector2.new(0.5, 0.5), pos, tam, color, 0, padre
+		return f
+	end
 	while task.wait(0.25) do
 		local seVe = RS:GetAttribute("Fase") ~= "fin" and (game:GetService("Lighting"):GetAttribute("Velo") or 0) <= Config.EVENTOS.arena.sinMarcas -- en la tormenta de arena no hay marcas
 		for _, m in CollectionService:GetTagged("Hormiga") do
-			local r = m:GetAttribute("Pastora") == yo.UserId and C.raiz(m)
+			local r = m:GetAttribute("Pastora") and C.raiz(m)
 			if not r or puntos[m] or not m:IsDescendantOf(workspace) then continue end
 			local b = Instance.new("BillboardGui")
-			b.Name, b.AlwaysOnTop, b.LightInfluence, b.Size, b.Adornee = "MiPulgon", true, 0, UDim2.fromOffset(18, 18), r
-			b.SizeOffset = Vector2.new(0, 1.5) -- arriba de su vida y de su rayita de miel
+			b.Name, b.AlwaysOnTop, b.LightInfluence, b.Size, b.Adornee = "MiPulgon", true, 0, UDim2.fromOffset(28, 28), r
+			b.MaxDistance = if m:GetAttribute("Pastora") == yo.UserId then math.huge else 150
+			b.SizeOffset = Vector2.new(0, 1.15) -- arriba de su vida y de su rayita de miel
 			b.StudsOffsetWorldSpace = Vector3.new(0, 2 * (m:GetAttribute("Escala") or 1) + 1, 0)
-			local punto = Instance.new("Frame")
-			punto.Name, punto.Position, punto.Size, punto.BackgroundColor3, punto.BorderSizePixel = "Punto", UDim2.fromOffset(4, 4), UDim2.fromOffset(10, 10), Color3.fromRGB(110, 220, 70), 0
+			local medio = UDim2.fromScale(0.5, 0.5)
+			local punto = cuadro(b, medio, UDim2.fromOffset(22, 22), Color3.new())
+			punto.Name = "Punto"
 			local redondo, borde = Instance.new("UICorner"), Instance.new("UIStroke")
 			redondo.CornerRadius, redondo.Parent = UDim.new(1, 0), punto
-			borde.Color, borde.Transparency, borde.Thickness, borde.Parent = BLANCO, 0.15, 1, punto
-			punto.Parent = b
+			borde.Color, borde.Thickness, borde.Parent = BLANCO, 2, punto
+			puntos[m] = { b = b, punto = punto, borde = borde, cruz = { cuadro(punto, medio, UDim2.fromOffset(14, 4), BLANCO), cuadro(punto, medio, UDim2.fromOffset(4, 14), BLANCO) } }
 			b.Parent = m
-			puntos[m] = b
 		end
-		for m, b in puntos do if b.Parent and m:IsDescendantOf(workspace) then b.Enabled = seVe else puntos[m] = nil end end
+		for m, x in puntos do
+			if not x.b.Parent or not m:IsDescendantOf(workspace) then puntos[m] = nil continue end
+			x.b.Enabled = seVe and m:GetAttribute("Colonia") == yo:GetAttribute("Colonia")
+			local lista = (m:GetAttribute("Leche") or ""):match("^0%.00|") ~= nil
+			x.punto.BackgroundColor3 = if lista then Color3.fromRGB(60, 180, 50) else Color3.fromRGB(52, 84, 46)
+			x.borde.Transparency = if lista then 0 else 0.55
+			for _, f in x.cruz do f.BackgroundTransparency = if lista then 0 else 0.55 end
+		end
 	end
 end)
 

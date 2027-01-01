@@ -552,3 +552,4 @@ Desierto, 16 partidas por caso; las "personas" son simuladas y van derecho a la 
 
 4 contra 2 queda parejo. Cuatro o más coordinadas contra puras bots siguen ganando siempre, pero ya no en tres minutos.
 - **Mielera, alcance (1 ene, yona: "debería tener más rango su cura"):** el círculo pasa de 14 a 18 studs (el 18 lo escogimos nosotros). La curación no cambia. Sin medir duelos de bots.
+- **Pulgón de la Pastora (1 ene, yona: "la gente no entiende que eso cura"):** el puntito verde ahora es un círculo con cruz y lo ve todo su equipo (antes, solo la dueña); se apaga mientras no tiene gota. A quien se bebe la gota le suben cruces verdes. Ningún número cambia.

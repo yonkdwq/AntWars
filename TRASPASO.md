@@ -24,6 +24,8 @@ Reglas:
 - Arreglado de paso: la cámara quedaba contra la pared al entrar (Equipo ya la pone detrás de tu hormiga) y al nacer junto a la reina (ese lugar se movió 9 studs hacia la salida, `Config.APARICIONES`); el error de `leaderstats` si alguien entraba justo al empezar la ronda.
 - Enciclopedia y Tienda: solo está el hueco (izquierda, abajo del logo). Ahí salen "Zona de pruebas" y MAPA, solo para quien creó el juego.
 
+**Pulgón de la Pastora con círculo verde y cruz para todo su equipo (1 ene): en `claude/superficie`, en Studio, visto en Play y guardado; falta publicar y probarlo con dos personas.** Ojo: las fotos de Studio no dibujan los letreros `AlwaysOnTop`; para fotografiarlos hay que apagárselo en esa prueba.
+
 **Mielera, alcance de la cura de 14 a 18 studs (1 ene): en `claude/superficie`, en Studio, visto en Play y guardado; falta publicar.**
 
 **Miel, hojas, carga de la Atta y Cabezona (1 ene): en `claude/superficie`, en Studio, visto en Play en la zona de pruebas y guardado; falta publicar.** Sin probar: celular y partida real. Detalles al final de `src/lab/RETRO.md`. Base para comparar con Studio: b893544.

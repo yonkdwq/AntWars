@@ -324,7 +324,7 @@ for f = 2, 4 do
 		a = amiga("Messor", 4, v3(20, 0, 0), u) a.hum.Health = 50 a.raiz.CFrame = CFrame.new(A.pos(u.mem.mio) + v3(5, 0, 0)) avanzar(1)
 		ver(math.abs(a.hum.Health - 50 - a.hum.MaxHealth * ({ 0, 0.2, 0.22, 0.25 })[f]) < 0.6, "gota por ciento", f, a.hum.Health, a.hum.MaxHealth)
 	else ver(false, "no puso pulgón", f) end
-	ver(u.mem.mio and u.mem.mio.modelo:GetAttribute("Pastora") == JUG.UserId and u.mem.mio.modelo:FindFirstChild("MiPulgon") ~= nil, "su puntito", f)
+	ver(u.mem.mio and u.mem.mio.modelo:GetAttribute("Pastora") == JUG.UserId and u.mem.mio.modelo:FindFirstChild("MiPulgon") ~= nil, "su círculo", f)
 	-- pulgón: avisa cuánto le falta, y se recoge de más lejos
 	limpiar()
 	u = nacer("Lasius", f, v3(0, 0, 0)) avanzar(0.6)

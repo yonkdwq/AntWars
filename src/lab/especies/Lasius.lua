@@ -71,7 +71,7 @@ local function plantar(A, u, n, lugar, g)
 	local x = A.invocar(u, { forma = 1, pos = lugar, escala = TAMANO[n], vida = AGUANTA[n], dano = 0, dura = 3600, max = 1, ia = "pasta" })
 	x.fija = true
 	x.modelo:SetAttribute("SinMarca", true) -- es pulgón, no hormiga
-	if u.jugador then x.modelo:SetAttribute("Pastora", u.jugador.UserId) end -- su puntito verde, que solo ve ella (LabCliente)
+	x.modelo:SetAttribute("Pastora", if u.jugador then u.jugador.UserId else 0) -- de quién es. Su círculo verde lo ve todo su equipo (LabCliente)
 	x.hum.Health = math.max(0.5, x.hum.MaxHealth - g.mordidas)
 	local m = x.mem
 	m.pulgon, m.duena, m.tope, m.cura, m.lista = true, u, 1, CURA[n], g.lista or os.clock() + CADA
@@ -256,7 +256,7 @@ return {
 					if m.gotas == m.tope then m.lista = os.clock() + CADA end
 					ponerGotas(A, u, m.gotas - 1)
 					A.curar(m.duena, x, x.hum.MaxHealth * m.cura, "MIEL")
-					A.fx("aura", { modelo = x.modelo, color = MIEL, n = 6, dura = 0.5 })
+					A.fxPropio(u, "cura", { modelo = x.modelo })
 					A.fx("estallido", { pos = A.pos(u) + Vector3.new(0, 0.5, 0), color = MIEL, n = 6, tam = 0.4, fuerza = 12, dura = 0.45 })
 					A.sonido("adn", u, 1.5)
 					return
@@ -326,6 +326,24 @@ return {
 		},
 	},
 	fx = {
+		-- cruces verdes que le suben a quien se bebió la gota: así se entiende que la curó
+		cura = function(C, p)
+			local r = C.raiz(p.modelo)
+			if not r then return end
+			local s = p.modelo:GetAttribute("Escala") or 1
+			for i = 1, 5 do
+				local a = i * 1.257 + C.azar:NextNumber(-0.3, 0.3)
+				local lugar = Vector3.new(math.cos(a) * 1.5 * s, (0.4 + i % 3 * 0.5) * s, math.sin(a) * 1.5 * s)
+				local tam, palos = 0.5 + 0.25 * s, {}
+				for j, t in { Vector3.new(0.9, 0.3, 0.25), Vector3.new(0.3, 0.9, 0.26) } do
+					palos[j] = C.pieza({ Name = "CruzCura", Size = t * tam, Color = Color3.fromRGB(120, 235, 110), Position = r.Position + lugar })
+				end
+				C.cuadros(1.1 + i * 0.08, function(k)
+					local cf = CFrame.new(r.Position + lugar + Vector3.new(0, (2 + s) * k, 0)) * workspace.CurrentCamera.CFrame.Rotation
+					for _, q in palos do q.CFrame, q.Transparency = cf, math.max(0, k - 0.5) * 2 end
+				end, function() for _, q in palos do q:Destroy() end end)
+			end
+		end,
 		-- bomba de humo de cubitos y hojas: se queda donde se escurrió. "chica" es el puf de cuando reaparece
 		humo = function(C, p)
 			local s = p.s * (if p.chica then 0.6 else 1)
