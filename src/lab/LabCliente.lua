@@ -284,7 +284,7 @@ function efectos.texto(p) flotante(p.pos, p.texto, p.color, p.tam) end
 local curas = setmetatable({}, { __mode = "k" }) -- curas[modelo][etiqueta] = { b, l, total, vez }
 function efectos.cura(p)
 	local r = C.raiz(p.modelo)
-	if not r then return end
+	if not r or C.rival(p.modelo:GetAttribute("Colonia")) then return end -- lo que se curan las rivales no te sale
 	local mia = p.modelo == yo.Character or p.de == yo
 	if not mia and yoEstoy and (r.Position - yoEstoy).Magnitude > 45 then return end
 	local s = p.modelo:GetAttribute("Escala") or 1
