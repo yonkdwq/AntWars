@@ -2,6 +2,7 @@
 -- Solo es la cara y dónde va cada cosa: los números los pone Cliente.
 local RS = game:GetService("ReplicatedStorage")
 local GuiService = game:GetService("GuiService")
+local TweenService = game:GetService("TweenService")
 local Dibujitos = require(RS:WaitForChild("Dibujitos"))
 
 local TIERRA, HUECO = Color3.fromRGB(34, 27, 22), Color3.fromRGB(74, 62, 54)
@@ -74,6 +75,41 @@ function Marcador.crear(gui, tactil)
 	-- los avisos bajan de renglón debajo de las reinas
 	r.avisos = crear("Frame", { Name = "Avisos", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0) }, gui)
 	crear("UIListLayout", { HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) }, r.avisos)
+
+	-- avisos grandes: eventos del mapa, túnel abierto, últimos minutos. Uno a la vez; si llegan varios, hacen fila
+	local fila, saliendo = {}, false
+	local function cartel(titulo, detalle, color, dura)
+		local c, ancho = chico(), gui.AbsoluteSize.X
+		local w, h = math.min(ancho - 24, if c then 400 else 620), if c then 56 else 92
+		local f, cubos = panel("Cartel", gui)
+		f.AnchorPoint, f.Position, f.Size = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, if c then 62 else 140), UDim2.fromOffset(w, h)
+		cubos.paso(if c then 3 else 4)
+		cubos.color(TIERRA:Lerp(color, 0.18))
+		crear("Frame", { BackgroundColor3 = color, BorderSizePixel = 0, Position = UDim2.new(0, 12, 1, if c then -9 else -13), Size = UDim2.new(1, -24, 0, if c then 3 else 4) }, f)
+		local function renglon(t, y, alto, tam, col)
+			local l = letra({ Text = t, TextColor3 = col, TextScaled = true, TextStrokeTransparency = 0.3, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.fromOffset(12, y), Size = UDim2.new(1, -24, 0, alto) }, f)
+			crear("UITextSizeConstraint", { MaxTextSize = tam }, l)
+		end
+		renglon(titulo, if c then 5 else 8, if c then 24 else 40, if c then 23 else 38, color:Lerp(Color3.new(1, 1, 1), 0.25))
+		renglon(detalle, if c then 29 else 50, if c then 16 else 24, if c then 14 else 20, CREMA)
+		local escala = crear("UIScale", { Scale = 0.4 }, f)
+		TweenService:Create(escala, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		task.wait(dura)
+		TweenService:Create(escala, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0 }):Play()
+		task.wait(0.22)
+		f:Destroy()
+	end
+	function r.cartel(titulo, detalle, color, alSalir)
+		table.insert(fila, { titulo, detalle, color, alSalir })
+		if saliendo then return end
+		saliendo = true
+		while #fila > 0 do
+			local x = table.remove(fila, 1)
+			task.spawn(x[4])
+			cartel(x[1], x[2], x[3], if #fila > 0 then 2.6 else 4.5)
+		end
+		saliendo = false
+	end
 
 	-- abajo: tu hormiga
 	local caja, cubitoCaja = panel("MiHormiga", gui)

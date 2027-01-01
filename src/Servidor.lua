@@ -64,6 +64,7 @@ local aranaViva = false -- mientras viva, los túneles no se pueden abrir
 ---------------------------------------------------------------- utilidades
 -- colonia por la que pelea, o nil si no ha elegido o está en la zona de pruebas
 local function coloniaDe(j) return if j:GetAttribute("Pruebas") then nil else j:GetAttribute("Colonia") end
+-- "Título\ndetalle" sale en grande en medio de la pantalla (Cliente); lo demás, en un renglón
 local function avisarTodos(texto, color) Aviso:FireAllClients(texto, color) end
 
 local function enNido(pos, colonia)
@@ -197,7 +198,7 @@ local function alMorir(u)
 	if u.clase == "arana" then
 		aranaViva = false
 		Tierra.limpiarTelarana()
-		avisarTodos("¡Cayó la araña! Ya se puede romper la tierra floja de la cueva", Color3.fromRGB(255, 215, 120))
+		avisarTodos("¡Cayó la araña!\nYa se puede cavar de la cueva a la despensa enemiga", Color3.fromRGB(255, 215, 120))
 	end
 	if u.tipo == "reina" then terminar(3 - u.colonia, "¡La reina enemiga murió!", u.colonia) end
 end
@@ -290,16 +291,16 @@ local function morderTierra(u)
 	end
 	if esTunel then
 		if abierto then
-			avisar(g.nido, "¡ABRIERON UN TÚNEL A TU DESPENSA!", Color3.fromRGB(255, 80, 70), 0)
-			avisar(3 - g.nido, "¡Túnel abierto a la despensa enemiga! La Supermajor no cabe", Color3.fromRGB(150, 255, 140), 0)
+			avisar(g.nido, "¡ABRIERON UN TÚNEL!\nEntran por tu despensa: defiende a tu reina", Color3.fromRGB(255, 80, 70), 0)
+			avisar(3 - g.nido, "¡Túnel abierto!\nEntra por su despensa y ve por su reina", Color3.fromRGB(150, 255, 140), 0)
 		elseif u.colonia ~= g.nido then
 			-- Cliente pone ahí una marca para la colonia atacada
 			RS:SetAttribute("CavanDonde" .. g.nido, u.raiz.Position)
 			RS:SetAttribute("Cavan" .. g.nido, workspace:GetServerTimeNow())
-			avisar(g.nido, "¡Cavan un túnel hacia tu despensa!", Color3.fromRGB(255, 150, 70), 10)
+			avisar(g.nido, "¡Cavan hacia tu despensa!\nVe a detenerlos antes de que abran el túnel", Color3.fromRGB(255, 150, 70), 25)
 		end
 	elseif abierto then
-		avisar(g.nido, "¡Salida abierta! Ve por la reina enemiga", Color3.new(1, 1, 1), 0)
+		avisar(g.nido, "¡Salida abierta!\nVe por la reina enemiga", Color3.new(1, 1, 1), 0)
 	end
 	return true
 end
@@ -1670,7 +1671,7 @@ local function arrancar(r)
 			local rotos = Tierra.abrir("salida" .. c)
 			for n = 1, math.min(6, #rotos) do Rompio:FireAllClients(rotos[n][1], rotos[n][2]) end
 			for _, j in Players:GetPlayers() do
-				if #rotos > 0 and j:GetAttribute("Colonia") == c then Aviso:FireClient(j, "¡Salida abierta! Ve por la reina enemiga", Color3.new(1, 1, 1)) end
+				if #rotos > 0 and j:GetAttribute("Colonia") == c then Aviso:FireClient(j, "¡Salida abierta!\nVe por la reina enemiga", Color3.new(1, 1, 1)) end
 			end
 		end
 	end)
@@ -1692,7 +1693,7 @@ local function arrancar(r)
 		end
 	end)
 	task.delay(4, revisarHormigas, r)
-	avisarTodos("¡Muerdan la tierra floja para abrir la salida!", Color3.fromRGB(255, 215, 120))
+	avisarTodos("¡Muerdan la tierra floja!\nAsí se abre la salida", Color3.fromRGB(255, 215, 120))
 end
 
 -- menu = segundos de menú antes de empezar, o nil para empezar de una vez
@@ -1842,7 +1843,7 @@ local function segundo()
 		local antes = RS:GetAttribute("Tiempo") or 0
 		RS:SetAttribute("Tiempo", queda)
 		if antes > Config.REINA_FINAL.segundos and queda <= Config.REINA_FINAL.segundos then
-			Aviso:FireAllClients("Últimos 5 minutos: ¡ADN x" .. Config.ADN_FINAL .. "! Y morder a la reina hace más daño", Color3.fromRGB(255, 215, 90))
+			Aviso:FireAllClients("¡Últimos 5 minutos!\nADN x" .. Config.ADN_FINAL .. ", y las reinas pierden el doble de vida", Color3.fromRGB(255, 215, 90))
 		end
 		parte("el evento", Eventos.segundo, Config.DURACION_PARTIDA - queda)
 		ajustarBots()

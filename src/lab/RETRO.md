@@ -570,3 +570,9 @@ Desierto, 16 partidas por caso; las "personas" son simuladas y van derecho a la 
 | Simulado, una persona sola tumba a la reina rival | 1 de 8 | 5 de 8 |
 
 Simulado en Desierto, 8 partidas de cada una; esa persona juega perfecto, sirve para comparar y no son minutos reales. A vigilar: que una sola no gane demasiado fácil.
+
+## ADN por casta: lo que se propuso (1 ene, por aprobar)
+
+yona: 25 % más es mucho, pero entre más creces más cuesta. El 30 dic bajaron a la vez los escarabajos (0.75 a 0.5) y lo que rinde Major (1 a 0.7): de Major a Supermajor pasó de 14 escarabajos a 29; con el +25 % son 23. Propuesta: 1.3 / 1.1 / 1.2 / 1.2, que pide 17.
+
+Simulado en Desierto, 24 partidas, 3 personas contra bots (juegan perfecto; sirve para comparar), cuándo sale la primera Supermajor: 30 dic 7:03, +25 % 5:02, propuesta 3:23. Con los bots rivales sin pelear completos, 4:52 con el +25 %: no son lo que frena el ADN. Una persona sola tumba a la reina en 4 de 16 con el +25 % y 14 de 24 con la propuesta: vigilar que no quede fácil.

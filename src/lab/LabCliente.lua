@@ -281,12 +281,12 @@ local function flotante(pos, t, color, tam)
 end
 function efectos.texto(p) flotante(p.pos, p.texto, p.color, p.tam) end
 -- las curas seguidas a la misma se suman en un solo número, como el daño. Grande para quien cura y quien la recibe
--- lo que hace que una cura se sienta: el glup con campanita y la orilla verde de la pantalla (la tuya)
+-- lo que hace que una cura se sienta: la campanita y la orilla verde de la pantalla (la tuya)
 local sentirCura
 do
 	local capa = Instance.new("ScreenGui")
 	capa.Name, capa.ResetOnSpawn, capa.ScreenInsets, capa.DisplayOrder, capa.Parent = "OrillaCura", false, Enum.ScreenInsets.None, -1, yo:WaitForChild("PlayerGui")
-	local orillas, sono, repite = {}, 0, 0
+	local orillas, sono = {}, 0
 	for _, x in { { 0, 0, 0.16, 1, 0 }, { 0.84, 0, 0.16, 1, 180 }, { 0, 0, 1, 0.2, 90 }, { 0, 0.8, 1, 0.2, 270 } } do
 		local f, g = Instance.new("Frame"), Instance.new("UIGradient")
 		f.Position, f.Size, f.BorderSizePixel, f.BackgroundColor3, f.BackgroundTransparency = UDim2.fromScale(x[1], x[2]), UDim2.fromScale(x[3], x[4]), 0, Color3.fromRGB(70, 215, 80), 1
@@ -297,10 +297,9 @@ do
 	function sentirCura(p, r, mia, primera)
 		if p.chica or not mia then return end
 		local hora = os.clock()
-		if (primera and hora - sono > 0.25) or hora > repite then -- las curas largas no repiten el glup cada segundo
-			sono, repite = hora, hora + 2.5
-			Sonidos.tocar("curar")
-			if primera then Sonidos.tocar("campanita") end
+		if primera and hora - sono > 0.25 then -- solo al empezar: las curas largas no la repiten
+			sono = hora
+			Sonidos.tocar("campanita")
 		end
 		if p.modelo ~= yo.Character then return end
 		yo:SetAttribute("Curada", ("%.3f|%.1f"):format(hora, p.n)) -- Cliente hace brillar ese pedazo de la barra
@@ -1189,12 +1188,14 @@ if not tactil and not enPruebas then
 	ataque = { b = b, ropa = require(RS:WaitForChild("Botones")).vestir(b, nil, "Q") }
 	ataque.ropa.pon("Morder")
 end
-local abajo = tactil and not enPruebas -- en la partida, arriba a la derecha están los demás botones
-local recurso = redondo(crear("Frame", { Name = "Recurso", AnchorPoint = if abajo then Vector2.new(0.5, 1) else Vector2.new(1, if tactil then 0 else 1), Position = if abajo then UDim2.new(0.5, 0, 1, -110) elseif tactil then UDim2.new(1, -16, 0, 8) else UDim2.new(1, -20, 1, -156), Size = UDim2.fromOffset(190, 22), BackgroundColor3 = OSCURO, BackgroundTransparency = 0.2, BorderSizePixel = 0, Visible = false }, gui))
+-- en celular, todas las barras van chicas arriba del botón de SALTAR (Botones.saltar), a la derecha: en medio tapaban la pelea (yona)
+local ARRIBA_DE_SALTAR, CHICAS = 196, 0.72
+local recurso = redondo(crear("Frame", { Name = "Recurso", AnchorPoint = Vector2.new(1, 1), Position = if tactil then UDim2.new(1, -12, 1, -ARRIBA_DE_SALTAR) else UDim2.new(1, -20, 1, -156), Size = UDim2.fromOffset(190, 22), BackgroundColor3 = OSCURO, BackgroundTransparency = 0.2, BorderSizePixel = 0, Visible = false }, gui))
 local recursoBarra = redondo(crear("Frame", { Size = UDim2.fromScale(0, 1), BorderSizePixel = 0 }, recurso))
 local recursoTexto = letra({ Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 13, ZIndex = 3 }, recurso)
 -- la reserva (la miel, las hojas): el dibujo, cuántas traes y una parte de la barra por cada una. Va en el mismo lugar que la otra
 local reserva = crear("Frame", { Name = "Reserva", AnchorPoint = recurso.AnchorPoint, Position = recurso.Position, Size = UDim2.fromOffset(190, 34), BackgroundTransparency = 1, Visible = false }, gui)
+if tactil then for _, f in { recurso, reserva } do crear("UIScale", { Scale = CHICAS }, f) end end
 local reservaNumero = letra({ AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 32, 0.5, 0), Size = UDim2.fromOffset(30, 30), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBlack, TextSize = 26, TextStrokeTransparency = 0.2, TextColor3 = BLANCO }, reserva)
 local reservaTexto = letra({ Position = UDim2.fromOffset(69, 19), Size = UDim2.fromOffset(121, 15), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBold, TextSize = 13, TextStrokeTransparency = 0.3, TextColor3 = BLANCO }, reserva)
 local reservaPartes, reservaDibujos = {}, {}
@@ -1203,7 +1204,7 @@ local zafar = redondo(crear("Frame", { Name = "Zafar", AnchorPoint = Vector2.new
 local zafarBarra = redondo(crear("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(110, 190, 80), BorderSizePixel = 0 }, zafar))
 local zafarTexto = letra({ Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 16, ZIndex = 3 }, zafar)
 
--- la barrita: lisa, con un dibujo aparte en la punta. Siempre debajo de tu hormiga, sin taparla, aunque acerques la cámara. Hoy: la carga de la Bala, la de la hoja de la Atta (en 3 partes) y el escudo de la Tortuga.
+-- la barrita: lisa, con un dibujo aparte en la punta. En computadora va siempre debajo de tu hormiga, sin taparla, aunque acerques la cámara; en celular, arriba de SALTAR. Hoy: la carga de la Bala, la de la hoja de la Atta (en 3 partes) y el escudo de la Tortuga.
 -- Para otra hormiga: A.carga (se llena sola) o A.barrita (cuánto queda)
 local BORDE, HUECO = Color3.fromRGB(28, 23, 20), Color3.fromRGB(84, 70, 60)
 local LARGA = if tactil then 130 else 190
@@ -1246,15 +1247,13 @@ local function alturaBarrita(deja)
 		local a = medirAbajo(r, workspace.CurrentCamera)
 		if nueva or math.abs(a - quieta) > 10 then quieta = a end
 	end
-	local y = math.max(alto * (if tactil then 0.62 else 0.66), quieta + deja)
+	local y = math.max(alto * 0.66, quieta + deja)
 	if not botonEvo then
 		local i = yo.PlayerGui:FindFirstChild("Interfaz")
 		botonEvo = i and i:FindFirstChild("Evolucionar")
 	end
 	local evo = botonEvo ~= nil and botonEvo.Visible
-	local piso = if tactil then (if evo then 124 else 100) else (if evo then 172 else 112)
-	if abajo and reserva.Visible then piso = math.max(piso, 164) end -- en celular, la reserva va abajo al centro: la barrita queda arriba de ella
-	return math.min(y, alto - piso)
+	return math.min(y, alto - (if evo then 172 else 112))
 end
 barritaEscala = crear("UIScale", {}, barrita)
 -- viste un cuadro como la barrita: la orilla con las esquinas escalonadas, el hueco y lo lleno, con su brillo. Regresa lo lleno
@@ -1322,17 +1321,18 @@ RunService.Heartbeat:Connect(function(dt)
 			if barrita.Visible then k = barritaLlena.Size.X.Scale + (k - barritaLlena.Size.X.Scale) * math.min(1, dt * 12) end -- que no brinque entre un aviso y otro
 		end
 	end
-	if k then
+	if k and tactil then
+		barrita.Position = UDim2.new(1, -100, 1, -ARRIBA_DE_SALTAR - (if reserva.Visible or recurso.Visible then 40 else 10)) -- si hay miel u hojas, encima de ellas
+	elseif k then
 		local y = alturaBarrita(if lista then 32 else 20) -- la que trae letrero necesita más aire arriba
 		barritaY = if barrita.Visible then barritaY + (y - barritaY) * math.min(1, dt * 10) else y
-		local ancho = gui.AbsoluteSize.X
-		barrita.Position = UDim2.fromOffset(if tactil then math.min(ancho / 2, ancho - 245 - LARGA / 2) else ancho / 2, barritaY) -- en celular angosto se recorre: a la derecha están los botones
+		barrita.Position = UDim2.new(0.5, 0, 0, barritaY)
 	end
 	barrita.Visible = k ~= nil
 	seVe = if k then math.min(1, seVe + dt / 0.12) else 0
 	if not k then return end
 	punta(dibujo)
-	barritaEscala.Scale = 0.7 + 0.3 * seVe
+	barritaEscala.Scale = (0.7 + 0.3 * seVe) * (if tactil then 0.85 else 1)
 	barritaLlena.Size, barritaLlena.BackgroundColor3, barritaTexto.Text = UDim2.fromScale(k, 1), color, texto
 	local n = if lista then tonumber(partes) else 1
 	barritaHechas.Visible = n > 1 and k < 1

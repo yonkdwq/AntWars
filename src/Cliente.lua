@@ -40,7 +40,7 @@ end)
 local SUENAN = {
 	{ "¡ATACAN A TU REINA!", "alerta" }, { "¡Cavan", "aviso" }, { "¡Muerdan", "inicio" }, { "+", "adn" },
 	{ "¡Salida abierta", "desplome" }, { "¡ABRIERON", "desplome" }, { "¡Túnel abierto", "desplome" }, { "¡Cayó la araña", "siseo" },
-	{ "El río va a crecer", "aviso" }, { "Las termitas van", "aviso" }, { "Se acerca una tormenta", "aviso" }, { "Van a caer", "aviso" }, -- eventos de cada mapa
+	{ "El río va a crecer", "aviso" }, { "Las termitas van", "aviso" }, { "Se acerca una tormenta", "aviso" }, { "¡Últimos", "alerta" }, { "¡Mataron a la tortuga", "desplome" }, { "Van a caer", "aviso" }, -- eventos de cada mapa
 	{ "¡Crece el río", "desplome" }, { "¡Salen las termitas", "siseo" }, { "¡Tormenta de arena", "desplome" }, { "¡Caen migajas", "inicio" },
 }
 
@@ -277,9 +277,15 @@ end
 R.Aviso.OnClientEvent:Connect(function(t, color, cuanto, pos)
 	if cuanto then flotarADN(cuanto, pos) end
 	if yo:GetAttribute("Pruebas") and not t:find("^¡Te ") then return end -- en la zona de pruebas no importa la partida
-	for _, s in SUENAN do
-		if t:sub(1, #s[1]) == s[1] then Sonidos.tocar(s[2]) break end
+	local titulo, detalle = t:match("^(.-)\n(.+)$")
+	local function suena()
+		if titulo then Sonidos.tocar("cartel") end
+		for _, s in SUENAN do
+			if t:sub(1, #s[1]) == s[1] then Sonidos.tocar(s[2]) break end
+		end
 	end
+	if titulo then marcador.cartel(titulo, detalle, color, suena) return end
+	suena()
 	if t == "¡ATACAN A TU REINA!" then return end -- sin letrero (yona, 29 dic): solo suena y parpadea la caja de tu reina
 	if t:sub(1, 1) == "+" then -- de dónde salió tu ADN: chiquito, junto a su barra, uno a la vez
 		motivoVez += 1

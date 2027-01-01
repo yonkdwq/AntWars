@@ -22,8 +22,7 @@ local efectos = {
 	siseo = { ids = { 9120049675, 9120049821 }, volumen = 0.8, tono = 1.35 }, -- araña
 	alas = { ids = { 9113974245 }, volumen = 2.5, tono = 0.9 }, -- escarabajos; la grabación viene muy bajita
 	adn = { ids = { 9119668978 }, volumen = 0.22, tono = 1.5 },
-	curar = { ids = { 9112751536 }, volumen = 0.8, tono = 0.95 }, -- "Bubble Bloop High Pitched Cute 1": el glup de una cura, para quien la da y quien la recibe
-	campanita = { archivo = "volume_slider.ogg", volumen = 0.35, notas = { 2, 2.6 } }, -- acompaña al primer glup, y suena al salvar a alguien
+	campanita = { archivo = "volume_slider.ogg", volumen = 0.35, notas = { 2, 2.6 } }, -- al empezar una cura y al salvar a alguien
 	cavar = { archivo = "action_get_up.mp3", volumen = 0.8, tono = 1.6 },
 	paso = { ids = { 9118770616 }, volumen = 0.05, tono = 2.4 }, -- tus patas en la tierra
 	romper = { ids = { 9118770616 }, volumen = 0.5, tono = 1.25 }, -- arena que cae
@@ -35,6 +34,7 @@ local efectos = {
 	inicio = { ids = TAMBORES, volumen = 0.45, tono = 1 },
 	alerta = { ids = TAMBORES, volumen = 0.55, tono = 1.25 },
 	rugido = { ids = { 9116302309 }, volumen = 1.4, tono = 1.25 }, -- "Lion Roar Short Blast Attack Angry Sharp 1": el grito de caza de la Legionaria
+	cartel = { ids = TAMBORES, volumen = 0.9, tono = 1.1, exacto = true }, -- los avisos grandes de eventos, además del sonido de cada uno
 	aviso = { archivo = "volume_slider.ogg", volumen = 0.45, tono = 0.76 },
 	victoria = { ids = { 1835295052 }, volumen = 0.5, tono = 1, exacto = true }, -- "Forging The Army"
 	derrota = { ids = { 1846922224 }, volumen = 0.45, tono = 1, exacto = true }, -- metales oscuros

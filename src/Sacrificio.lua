@@ -83,7 +83,7 @@ local function tapon(u, m)
 		tapa:Destroy()
 		P.alMorir(e) -- cae como cualquier hormiga
 		game.Debris:AddItem(base, Config.CUERPO)
-		avisar(e.colonia, "¡Mataron a la tortuga que tapaba! El túnel quedó abierto", Color3.fromRGB(255, 110, 80))
+		avisar(e.colonia, "¡Mataron a la tortuga que tapaba!\nEl túnel a tu despensa quedó abierto", Color3.fromRGB(255, 110, 80))
 	end)
 end
 

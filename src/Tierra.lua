@@ -214,7 +214,7 @@ function Tierra.armar(jugadoras)
 			end
 		end
 
-		-- paso estrecho: rocas a los lados y arriba. Una pared invisible solo detiene a las grandes
+		-- paso estrecho: rocas a los lados y arriba. Sin "cabenTodas", una pared invisible detiene a las grandes
 		local e, luego = en(T.tunel.estrecho), en(T.tunel.sale)
 		local suelo = piso(e)
 		local m = CFrame.lookAt(suelo, suelo + plano(luego - e))
@@ -225,10 +225,12 @@ function Tierra.armar(jugadoras)
 				pieza(rocas, "Roca", m * CFrame.new(q) * CFrame.Angles(0, azar:NextNumber(-0.12, 0.12), azar:NextNumber(-0.12, 0.12)), Vector3.one * azar:NextNumber(3.3, 4.2), tono, true)
 			end
 		end
-		local filtro = pieza(adorno, "Filtro", m * CFrame.new(0, 8, 0), V(30, 40, 2), Color3.new(), true)
-		filtro.Transparency, filtro.CanQuery, filtro.CastShadow = 1, false, false
-		filtro.CollisionGroup = "Estrecho"
-		table.insert(estrechos, suelo)
+		if not T.tunel.cabenTodas then
+			local filtro = pieza(adorno, "Filtro", m * CFrame.new(0, 8, 0), V(30, 40, 2), Color3.new(), true)
+			filtro.Transparency, filtro.CanQuery, filtro.CastShadow = 1, false, false
+			filtro.CollisionGroup = "Estrecho"
+			table.insert(estrechos, suelo)
+		end
 		-- el relleno termina a ras de las rocas: desde el nido se ve la tapa de piedra y, en su hueco, la tierra
 		local hacia = plano(luego - e).Unit
 		ruta[#ruta] = e + hacia * 0.5

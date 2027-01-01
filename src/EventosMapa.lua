@@ -9,10 +9,10 @@ local Eventos = {}
 local E, QUE, B, R2 = Config.EVENTOS, Config.EVENTO, Config.BLOQUE, math.sqrt(2)
 local D = QUE and E[QUE]
 local AVISOS = {
-	rio = { "El río va a crecer: sal del cauce. Solo se cruzará por los puentes y la cueva", "¡Crece el río!", Color3.fromRGB(150, 215, 255) },
-	termitas = { "Las termitas van a salir por comida al centro. La cueva es buen rodeo", "¡Salen las termitas!", Color3.fromRGB(255, 205, 150) },
-	arena = { "Se acerca una tormenta de arena. En nidos y cuevas no entra", "¡Tormenta de arena!", Color3.fromRGB(240, 205, 150) },
-	migajas = { "Van a caer migajas: muérdelas para comerlas", "¡Caen migajas! Muérdelas: cada una da " .. E.migajas.valor .. " ADN", Color3.fromRGB(255, 240, 190) },
+	rio = { "El río va a crecer\nSal del cauce: solo se cruzará por los puentes y la cueva", "¡Crece el río!\nCruza por los puentes o por la cueva", Color3.fromRGB(150, 215, 255) },
+	termitas = { "Las termitas van a salir\nVan por comida al centro. La cueva es buen rodeo", "¡Salen las termitas!\nDan ADN, pero se defienden", Color3.fromRGB(255, 205, 150) },
+	arena = { "Se acerca una tormenta\nLa arena no entra en nidos ni cuevas", "¡Tormenta de arena!\nCasi no se ve: cuidado con quien sale de la arena", Color3.fromRGB(240, 205, 150) },
+	migajas = { "Van a caer migajas\nMuérdelas para comerlas", "¡Caen migajas!\nMuérdelas: cada una da " .. E.migajas.valor .. " ADN", Color3.fromRGB(255, 240, 190) },
 }
 local P -- lo que presta el servidor
 local va, avisado, empezo = 0, 0, 0 -- cuántos van, cuántos se han avisado y cuándo empezó el último
