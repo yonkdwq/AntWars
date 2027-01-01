@@ -114,7 +114,7 @@ end
 local DANO = { 14, 20, 28 }
 local DESGARRE = 0.5 -- parte de su mordida normal que hace cada una mientras la carga
 local BRINCO, VUELA = 8, 0.24 -- studs del saltito con el que se avienta a agarrarla, y lo que tarda
-local AGUANTA, CLICS, RITMO = 5, 12, 5 -- segundos que la trae cargando, clics con los que se zafa y cuántos cuentan por segundo
+local AGUANTA, CLICS, RITMO = 5, 9, 5 -- segundos que la trae cargando, clics con los que se zafa y cuántos cuentan por segundo
 local FRENO = 0.1 -- velocidad que pierde mientras carga
 local ATINA, FALLA = 9, 4 -- segundos de recarga
 
@@ -170,7 +170,7 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "¡Al hombro!", texto = "Muerde (14 / 20 / 28), Da un saltito hacia enfrente, alza a la enemiga con la cabeza y se la lleva hasta 5 s. Mientras la cargas, cada mordida la desgarra con la mitad de tu daño. Tú sigues caminando, un poco más lento. La Soldado puede con obreras y soldados; la Major, también con majors; la Supermajor, con todas. Ella puede morderte, y se zafa con 12 saltos o clics (cuentan 5 por segundo).",
+		{ nombre = "¡Al hombro!", texto = "Muerde (14 / 20 / 28), Da un saltito hacia enfrente, alza a la enemiga con la cabeza y se la lleva hasta 5 s. Mientras la cargas, cada mordida la desgarra con la mitad de tu daño. Tú sigues caminando, un poco más lento. La Soldado puede con obreras y soldados; la Major, también con majors; la Supermajor, con todas. Ella puede morderte, y se zafa con 9 saltos o clics (cuentan 5 por segundo).",
 			espera = ATINA, carga = 0.25, ocupa = AGUANTA + 0.9, mueve = true, pose = "mordisco",
 			cuando = function(A, u) return u.blanco ~= nil and not u.blanco.fija and (u.blanco.forma or 9) <= u.forma end,
 			aviso = function(A, u)

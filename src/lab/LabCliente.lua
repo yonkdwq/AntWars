@@ -154,11 +154,12 @@ end
 function efectos.polvo(p) efectos.estallido({ pos = p.pos, n = p.n or 8, color = p.color or Color3.fromRGB(150, 125, 95), fuerza = p.fuerza or 13, tam = p.tam or 0.9, dura = 0.7 }) end
 -- aro de cubos que crece por el piso. pos, radio, color, dura
 function efectos.anillo(p)
+	local color = if p.colonia and p.colonia ~= yo:GetAttribute("Colonia") then C.bando(p.colonia) else p.color or BLANCO -- con colonia: rojo si es de las rivales
 	if piezas > TOPE and not p.fuerte then return end
 	local n = math.clamp(math.floor(p.radio * 2.2), 10, 40)
 	local tam = p.tam or math.clamp(p.radio / 12, 0.5, 1.6)
 	local qs = {}
-	for i = 1, n do qs[i] = C.pieza({ Size = Vector3.one * tam, Color = p.color or BLANCO, Material = if p.neon == false then Enum.Material.SmoothPlastic else Enum.Material.Neon, Position = p.pos }) end
+	for i = 1, n do qs[i] = C.pieza({ Size = Vector3.one * tam, Color = color, Material = if p.neon == false then Enum.Material.SmoothPlastic else Enum.Material.Neon, Position = p.pos }) end
 	C.cuadros(p.dura or 0.45, function(k)
 		local r = p.radio * (1 - (1 - k) ^ 2)
 		for i, q in qs do

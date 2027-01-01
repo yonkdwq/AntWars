@@ -169,7 +169,7 @@ return {
 			cuando = function(A, u) return u.blanco ~= nil and u.blanco.forma ~= nil and (A.pos(u.blanco) - A.pos(u)).Magnitude < 18 end,
 			aviso = function(A, u) A.sonido("rugido", u) end,
 			usar = function(A, u, n)
-				A.fx("anillo", { pos = A.pies(u), radio = RADIO[n], color = OLOR, tam = 1.3, alto = 2, dura = 0.55, neon = true, fuerte = true })
+				A.fx("anillo", { pos = A.pies(u), radio = RADIO[n], color = OLOR, colonia = u.colonia, tam = 1.3, alto = 2, dura = 0.55, neon = true, fuerte = true })
 				local cuantas = 0 -- aliadas que reciben el grito, sin contarse ella
 				for _, v in A.aliadas(u, A.pos(u), RADIO[n], true) do
 					if not v.forma or v.fija or v.reina then continue end

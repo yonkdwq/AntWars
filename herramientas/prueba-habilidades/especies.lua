@@ -271,6 +271,16 @@ for f = 2, 4 do
 	Pide:FireServer("habilidad", 1) avanzar(1.2)
 	ver(A.tiene(a, "armadura") == 0.3 and not A.tiene(lejos, "armadura") and not A.tiene(rival, "armadura") and not A.tiene(u, "armadura"), "protege", f)
 	Pide:FireServer("habilidad", 1) avanzar(1) ver(not A.tiene(u, "puerta") and not A.tiene(a, "armadura"), "al abrir ya no", f)
+	limpiar() avanzar(6)
+	-- le rompen el escudo a media habilidad: ahí se acaba todo, y tarda la espera completa. Varias veces, porque dependía del instante
+	for v = 1, 6 do
+		u = nacer("Cephalotes", f, v3(0, 0, 0)) avanzar(0.5) rival = otra("Messor", 4, v3(0, 0, -7)) avanzar(0.1)
+		Pide:FireServer("habilidad", 1) avanzar(3 + v * 0.08) ver(A.tiene(u, "puerta"), "cerrada antes de romperla", f)
+		Lab.danar(rival, u, 9999, nil, { mordida = true }) avanzar(0.3)
+		ver(not A.tiene(u, "puerta") and not A.tiene(u, "pesada"), "rota: se abre", f, v) ver(u.mem.plato < 40, "rota: no se recarga de golpe", f, u.mem.plato)
+		avanzar(1) ver((u.esperas[1] or 0) - os.clock() > 9, "rota: espera completa", f, (u.esperas[1] or 0) - os.clock())
+		limpiar() avanzar(6)
+	end
 	-- Cabezona: aturde también a una más grande
 	limpiar()
 	u = nacer("Pheidole", f, v3(0, 0, 0)) avanzar(0.3)

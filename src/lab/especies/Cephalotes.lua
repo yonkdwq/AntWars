@@ -253,7 +253,10 @@ return {
 		u.mem.plato = math.max(0, (u.mem.plato or tope) - n)
 		agrietar(A, u, u.mem.plato / tope)
 		if u.mem.plato <= 0 then
-			A.quitar(u, "puerta") -- desde este instante ya le entra todo; "usar" termina de abrirla
+			-- desde este instante ya le entra todo y camina normal; "usar" termina de abrirla. visto: si no, el escudo se recargaba de golpe por el tiempo que estuvo cerrada y la habilidad seguía
+			u.mem.rota, u.mem.visto = true, os.clock()
+			A.quitar(u, "puerta")
+			A.quitar(u, "pesada")
 			A.fxPropio(u, "rota", { modelo = u.modelo })
 			A.texto(u, "¡SE ROMPIÓ!", Color3.fromRGB(255, 120, 80))
 			return
@@ -332,7 +335,9 @@ return {
 				local circulo = A.charco(u, { pos = A.pies(u), sigue = u, radio = CUIDA, dura = dura + 0.3, cada = 0.2, color = PLACA, tipo = "anillo", alfa = 0.35,
 					aliada = function(v) if v ~= u and not v.fija and A.tiene(u, "puerta") then A.estado(v, "armadura", 0.5, PROTEGE, u) end end })
 				local antes = os.clock()
+				m.rota = nil
 				A.durante(u, dura + 0.2, 0.1, function(t)
+					if m.rota then return true end
 					if t < SEGURO then u.repetida = false end
 					m.plato = math.max(0, m.plato - (os.clock() - antes) * tope / DURA[n])
 					antes = os.clock()
@@ -348,7 +353,7 @@ return {
 				if not A.viva(u) then return end
 				A.pose(u, "abrir")
 				A.ocupar(u, 0.3)
-				return if m.plato > 0 then SUELTA else ESPERA
+				return if m.plato > 0 and not m.rota then SUELTA else ESPERA
 			end },
 		-- solo existe en la partida normal: el túnel está allá (ver Sacrificio.lua)
 		{ nombre = "Sacrificio", texto = "Solo Supermajor, dentro de tu hormiguero y junto a la salida del túnel de la araña. En 2.5 s se planta en el paso con el escudo cerrado y ahí se queda tapando. Las rivales la pueden romper a mordidas. Te regresa la mitad del ADN que gastaste y vuelves a nacer con la hormiga que quieras.",
