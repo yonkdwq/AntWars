@@ -376,9 +376,10 @@ function A.textoSolo(u, t, color)
 end
 function A.mostrar(u, grupo, si) Vestidor.mostrar(u.modelo, grupo, si) end
 -- barra de recurso arriba de los botones (miel, carga, hojas…). nombre = nil la quita
-function A.recurso(u, nombre, cuanto, maximo, color, partes) -- partes: en cuántos tramos se ve la barra
+-- con "dibujo" (uno de Dibujitos) sale como reserva: el dibujo, cuántas trae, una parte de la barra por cada una y abajo el "letrero"
+function A.recurso(u, nombre, cuanto, maximo, color, dibujo, letrero)
 	if not u.jugador then return end
-	u.jugador:SetAttribute("LabRecurso", if nombre then ("%s|%.2f|%.2f|%s"):format(nombre, cuanto, maximo, (color or Color3.fromRGB(255, 190, 70)):ToHex()) .. (if partes then "|" .. partes else "") else nil)
+	u.jugador:SetAttribute("LabRecurso", if nombre then ("%s|%.2f|%.2f|%s"):format(nombre, cuanto, maximo, (color or Color3.fromRGB(255, 190, 70)):ToHex()) .. (if dibujo then "|" .. dibujo .. "|" .. letrero else "") else nil)
 end
 
 -- cuenta regresiva junto a los botones (cuánto le queda a la sombrilla…). nombre = nil la quita
@@ -387,11 +388,11 @@ function A.cuenta(u, nombre, segs, color)
 	u.jugador:SetAttribute("LabCuenta", if nombre then ("%s|%.2f|%.2f|%s"):format(nombre, workspace:GetServerTimeNow() + segs, segs, (color or Color3.fromRGB(255, 190, 70)):ToHex()) else nil)
 end
 
--- lo que se va cargando, al centro de su pantalla: "rayas" que se llenan una tras otra en "dura" segundos, y al final dice "lista". dura = nil la quita.
--- con "dibujo" (uno de Dibujitos) sale en la barrita de A.barrita, con ese dibujo en la punta
+-- lo que se va cargando, en la barrita de abajo de tu hormiga: se llena en "dura" segundos, partida en "rayas", y al final dice "lista". dura = nil la quita.
+-- "dibujo" (uno de Dibujitos) va en la punta
 function A.carga(u, dura, rayas, color, lista, dibujo)
 	if not u.jugador then return end
-	u.jugador:SetAttribute("LabCarga", if dura then ("%.3f|%.2f|%d|%s|%s"):format(workspace:GetServerTimeNow(), dura, rayas, color:ToHex(), lista) .. (if dibujo then "|" .. dibujo else "") else nil)
+	u.jugador:SetAttribute("LabCarga", if dura then ("%.3f|%.2f|%d|%s|%s|%s"):format(workspace:GetServerTimeNow(), dura, rayas, color:ToHex(), lista, dibujo) else nil)
 end
 -- la barrita abajo de tu hormiga, con su dibujo en la punta: cuánto le queda de algo (el escudo de la Tortuga). dibujo = nil la quita
 function A.barrita(u, dibujo, cuanto, maximo, color)

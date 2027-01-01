@@ -8,6 +8,7 @@ local GUARDA = { 0, 3, 3, 3 } -- gotas que caben en la barriga
 local CURA = { 0, 20, 30, 42 } -- vida que le da una gota entera a cada aliada que se quede en el círculo
 local ELLA = 0.5 -- parte de eso que se cura ella: completo ganaba casi todos sus duelos
 local RELLENA = 9 -- segundos en llenarse una parte de la barra (una gota)
+local ESPERA = 3 -- segundos entre que se acaba una gota y puede usar otra (yona)
 local RADIO, GOTA = 14, 4 -- el círculo: studs, y segundos que dura una gota (cura una vez por segundo). Hasta que se acaba no se puede usar otra
 local PARA = 2 -- alcanza completa para tantas aliadas; si hay más heridas adentro, se reparte
 local PASOS = 12 -- en cuántos pasitos se encoge la barriga por cada gota: se ve corrido
@@ -48,7 +49,10 @@ local function ponerMiel(A, u, n)
 	local m, tope = u.mem, GUARDA[u.forma]
 	if n - math.floor(n) > 0.999 then n = math.ceil(n) end
 	m.miel = math.clamp(n, 0, tope)
-	if u.forma > 1 then A.recurso(u, "Miel", math.floor(m.miel * 20) / 20, tope, AMBAR, tope) end -- barra partida: una parte por gota
+	if u.forma > 1 then
+		local falta = math.ceil((math.floor(m.miel) + 1 - m.miel) * RELLENA)
+		A.recurso(u, "Miel", math.floor(m.miel * 20) / 20, tope, AMBAR, "gotita", if m.gastando then "Curando" elseif m.miel >= tope then "Llena" else ("Siguiente: %d s"):format(falta))
+	end
 	ajustar(u, math.round(m.miel * PASOS) / PASOS) -- la barriga crece y se encoge con la miel que trae
 end
 -- ella o una aliada que valga la pena curar, dentro del círculo
@@ -159,8 +163,8 @@ return {
 		buche = { { 0 }, { 0.14, Cuerpo = { 0, 0.1, 0.3, 8, 0, 0 }, Gaster = { -18, 0, 0 }, Cabeza = { 16, 0, 0 } }, { 0.26, Cuerpo = { 0, 0, -0.3, -6, 0, 0 }, Gaster = { 14, 0, 0 }, Cabeza = { 8, 0, 0 }, Mandibulas = 30 }, { 0.5 } },
 	},
 	habilidades = {
-		{ nombre = "Gota dorada", texto = "Guarda 3 gotas de miel. Cada clic gasta una: durante 4 s cura 5 / 7.5 / 10.5 por segundo a cada aliada herida que esté en su círculo (14 pasos), que la sigue; si hay más de 2, se reparte. Ella se cura la mitad. Hasta que se acaba la gota no puede usar otra. Se rellena sola, 9 s por gota.",
-			gasta = 1, espera = 0.5, carga = 0.3, cortada = 0.5, ocupa = GOTA + 0.5, pose = "buche", rango = 14,
+		{ nombre = "Gota dorada", texto = "Guarda 3 gotas de miel. Cada clic gasta una: durante 4 s cura 5 / 7.5 / 10.5 por segundo a cada aliada herida que esté en su círculo (14 pasos), que la sigue; si hay más de 2, se reparte. Ella se cura la mitad. Entre una gota y otra espera 3 s. Se rellena sola, 9 s por gota.",
+			gasta = 1, espera = ESPERA, carga = 0.3, cortada = 0.5, ocupa = GOTA + 0.5, pose = "buche", rango = 14,
 			puede = function(A, u)
 				if u.mem.miel >= 1 then return true end
 				A.texto(u, "SIN MIEL", AMBAR)
@@ -200,7 +204,6 @@ return {
 				if junto > 0.05 and A.viva(u) then cura(junto) end -- lo que ya gastó desde la última curación
 				m.gastando = nil
 				if dio >= 1 then A.textoSolo(u, "Curaste +" .. math.floor(dio + 0.5), Color3.fromRGB(120, 255, 130)) end -- lo que de verdad les entró
-				return 0.5
 			end },
 	},
 }

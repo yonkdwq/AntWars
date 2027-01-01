@@ -26,7 +26,8 @@ for f = 1, 4 do
 		Pide:FireServer("habilidad", 1) avanzar(2.3) ver(antes == 3 and u.mem.miel < antes - 0.4 and u.mem.miel > antes - 0.7, "gasta mientras cura", antes, u.mem.miel)
 		Pide:FireServer("habilidad", 1) avanzar(1) ver(u.mem.miel > antes - 1, "otro clic no gasta otra", u.mem.miel)
 		avanzar(1.2) ver(math.abs(u.mem.miel - antes + 1) < 0.1, "gasta una entera y ya", u.mem.miel)
-		avanzar(1) Pide:FireServer("habilidad", 1) avanzar(2) ver(u.mem.miel < antes - 1.1, "la siguiente", u.mem.miel)
+		avanzar(1) local q = u.mem.miel Pide:FireServer("habilidad", 1) avanzar(0.8) ver(u.mem.miel > q, "espera 3 s entre gotas", q, u.mem.miel)
+		avanzar(1.6) q = u.mem.miel Pide:FireServer("habilidad", 1) avanzar(2) ver(u.mem.miel < q - 0.3, "la siguiente", q, u.mem.miel)
 		avanzar(22) ver(u.mem.miel == antes, "se rellena sola", u.mem.miel)
 		limpiar()
 		u = nacer("Cephalotes", f, v3(0, 0, 0)) avanzar(0.3) Pide:FireServer("habilidad", 1) avanzar(1) ver(A.tiene(u, "puerta"), "puerta") avanzar(11) ver(not A.tiene(u, "puerta"), "abre")
@@ -183,7 +184,7 @@ do
 		workspace.Raycast = viejo
 	end
 end
--- la barrita de abajo: el escudo de la Tortuga y la carga de la Bala; la Atta sigue con sus rayitas
+-- la barrita de abajo: el escudo de la Tortuga y la carga de la Bala; la de la Atta, en 3 partes
 for f = 2, 4 do
 	limpiar()
 	local u = nacer("Cephalotes", f, v3(0, 0, 0)) avanzar(0.5) u.jugador = JUG avanzar(0.5)
@@ -209,7 +210,7 @@ for f = 2, 4 do
 		local u = nacer("Atta", f, v3(0, 0, 0)) avanzar(0.5) u.jugador = JUG
 		local v = otra("Messor", 4, v3(0, 0, -6)) avanzar(0.1) v.hum.MaxHealth = 2000 v.hum.Health = 2000
 		Pide:FireServer("habilidad", 1) avanzar(0.35 + 0.85 * rayas + 0.2)
-		ver(A.tiene(u, "hojaalta") and #(JUG:GetAttribute("LabCarga") or ""):split("|") == 5, "hoja arriba", f, rayas)
+		ver(A.tiene(u, "hojaalta") and (JUG:GetAttribute("LabCarga") or ""):match("|3|.*|hojita$"), "hoja arriba", f, rayas)
 		local mia = u.hum.Health Lab.danar(v, u, 10, nil, { mordida = true }) ver(math.abs(mia - u.hum.Health - 10) < 0.6, "la hoja no tapa", f, mia - u.hum.Health)
 		if rayas % 2 == 0 then Pide:FireServer("habilidad", 1) else ver(A.morderCarga(u), "morder azota", f) end
 		avanzar(0.7)

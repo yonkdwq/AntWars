@@ -1143,40 +1143,18 @@ local abajo = tactil and not enPruebas -- en la partida, arriba a la derecha est
 local recurso = redondo(crear("Frame", { Name = "Recurso", AnchorPoint = if abajo then Vector2.new(0.5, 1) else Vector2.new(1, if tactil then 0 else 1), Position = if abajo then UDim2.new(0.5, 0, 1, -110) elseif tactil then UDim2.new(1, -16, 0, 8) else UDim2.new(1, -20, 1, -156), Size = UDim2.fromOffset(190, 22), BackgroundColor3 = OSCURO, BackgroundTransparency = 0.2, BorderSizePixel = 0, Visible = false }, gui))
 local recursoBarra = redondo(crear("Frame", { Size = UDim2.fromScale(0, 1), BorderSizePixel = 0 }, recurso))
 local recursoTexto = letra({ Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 13, ZIndex = 3 }, recurso)
-local recursoRayas = {} -- las divisiones de una barra partida (la miel)
-for i = 1, 4 do recursoRayas[i] = crear("Frame", { AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.new(0, 3, 1, 0), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, ZIndex = 2, Visible = false }, recurso) end
+-- la reserva (la miel, las hojas): el dibujo, cuántas traes y una parte de la barra por cada una. Va en el mismo lugar que la otra
+local reserva = crear("Frame", { Name = "Reserva", AnchorPoint = recurso.AnchorPoint, Position = recurso.Position, Size = UDim2.fromOffset(190, 34), BackgroundTransparency = 1, Visible = false }, gui)
+local reservaNumero = letra({ AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 32, 0.5, 0), Size = UDim2.fromOffset(30, 30), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBlack, TextSize = 26, TextStrokeTransparency = 0.2, TextColor3 = BLANCO }, reserva)
+local reservaTexto = letra({ Position = UDim2.fromOffset(69, 19), Size = UDim2.fromOffset(121, 15), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBold, TextSize = 13, TextStrokeTransparency = 0.3, TextColor3 = BLANCO }, reserva)
+local reservaPartes, reservaDibujos = {}, {}
 
 local zafar = redondo(crear("Frame", { Name = "Zafar", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.3), Size = UDim2.fromOffset(360, 34), BackgroundColor3 = OSCURO, BackgroundTransparency = 0.15, BorderSizePixel = 0, Visible = false }, gui))
 local zafarBarra = redondo(crear("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(110, 190, 80), BorderSizePixel = 0 }, zafar))
 local zafarTexto = letra({ Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 16, ZIndex = 3 }, zafar)
 
--- lo que se va cargando por rayitas (la hoja de la Atta): al centro, abajo de tu hormiga y solo mientras carga
-local carga = crear("Frame", { Name = "Carga", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, if tactil then 0.58 else 0.62), Size = UDim2.fromOffset(210, 14), BackgroundTransparency = 1, Visible = false }, gui)
-local cargaTexto = letra({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, -3), Size = UDim2.fromOffset(210, 18), TextXAlignment = Enum.TextXAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 16, TextStrokeTransparency = 0.3, TextColor3 = Color3.fromRGB(255, 215, 90) }, carga)
-local cargaRayas = {}
-for i = 1, 3 do
-	local f = redondo(crear("Frame", { BackgroundColor3 = OSCURO, BackgroundTransparency = 0.2, BorderSizePixel = 0 }, carga), 5)
-	crear("UIStroke", { Color = Color3.new(0, 0, 0), Transparency = 0.4 }, f)
-	cargaRayas[i] = { f = f, b = redondo(crear("Frame", { Size = UDim2.fromScale(0, 1), BorderSizePixel = 0 }, f), 5) }
-end
-RunService.Heartbeat:Connect(function()
-	local t0, dura, n, col, lista, dibujo = table.unpack((yo:GetAttribute("LabCarga") or ""):split("|"))
-	carga.Visible = dura ~= nil and not dibujo -- con dibujo, sale en la barrita
-	if not carga.Visible then return end
-	n = tonumber(n)
-	local k = math.clamp((workspace:GetServerTimeNow() - tonumber(t0)) / tonumber(dura), 0, 1) * n
-	for i, x in cargaRayas do
-		x.f.Visible = i <= n
-		if i > n then continue end
-		x.f.Size, x.f.Position = UDim2.new(1 / n, if n > 1 then -6 else 0, 1, 0), UDim2.new((i - 1) / n, if n > 1 then 3 else 0, 0, 0)
-		x.b.Size = UDim2.fromScale(math.clamp(k - i + 1, 0, 1), 1)
-		x.b.BackgroundColor3 = if k >= n then Color3.fromRGB(255, 215, 90) elseif k >= i then Color3.fromHex(col):Lerp(BLANCO, 0.45) else Color3.fromHex(col) -- la que ya se llenó se aclara; todas llenas, doradas
-	end
-	cargaTexto.Text = if k >= n then lista else ""
-end)
-
--- la barrita: lisa, con un dibujo aparte en la punta. Siempre debajo de tu hormiga, sin taparla, aunque acerques la cámara. Hoy: la carga de la Bala y el escudo de la Tortuga.
--- Para otra hormiga: A.carga con dibujo (se llena sola) o A.barrita (cuánto queda)
+-- la barrita: lisa, con un dibujo aparte en la punta. Siempre debajo de tu hormiga, sin taparla, aunque acerques la cámara. Hoy: la carga de la Bala, la de la hoja de la Atta (en 3 partes) y el escudo de la Tortuga.
+-- Para otra hormiga: A.carga (se llena sola) o A.barrita (cuánto queda)
 local BORDE, HUECO = Color3.fromRGB(28, 23, 20), Color3.fromRGB(84, 70, 60)
 local LARGA = if tactil then 130 else 190
 local barrita = crear("Frame", { Name = "Barrita", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(LARGA, 12), BackgroundTransparency = 1, Visible = false }, gui)
@@ -1224,15 +1202,50 @@ local function alturaBarrita(deja)
 		botonEvo = i and i:FindFirstChild("Evolucionar")
 	end
 	local evo = botonEvo ~= nil and botonEvo.Visible
-	return math.min(y, alto - (if tactil then (if evo then 124 else 100) else (if evo then 172 else 112)))
+	local piso = if tactil then (if evo then 124 else 100) else (if evo then 172 else 112)
+	if abajo and reserva.Visible then piso = math.max(piso, 164) end -- en celular, la reserva va abajo al centro: la barrita queda arriba de ella
+	return math.min(y, alto - piso)
 end
 barritaEscala = crear("UIScale", {}, barrita)
--- la orilla, con las esquinas escalonadas
-crear("Frame", { Position = UDim2.fromOffset(-3, 0), Size = UDim2.new(1, 6, 1, 0), BackgroundColor3 = BORDE, BorderSizePixel = 0 }, barrita)
-crear("Frame", { Position = UDim2.fromOffset(0, -3), Size = UDim2.new(1, 0, 1, 6), BackgroundColor3 = BORDE, BorderSizePixel = 0 }, barrita)
-crear("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = HUECO, BorderSizePixel = 0 }, barrita)
-local barritaLlena = crear("Frame", { Size = UDim2.fromScale(0, 1), BorderSizePixel = 0 }, barrita)
-crear("Frame", { Size = UDim2.new(1, 0, 0, 3), BackgroundColor3 = BLANCO, BackgroundTransparency = 0.75, BorderSizePixel = 0 }, barritaLlena)
+-- viste un cuadro como la barrita: la orilla con las esquinas escalonadas, el hueco y lo lleno, con su brillo. Regresa lo lleno
+local function vestirBarra(f)
+	crear("Frame", { Position = UDim2.fromOffset(-3, 0), Size = UDim2.new(1, 6, 1, 0), BackgroundColor3 = BORDE, BorderSizePixel = 0 }, f)
+	crear("Frame", { Position = UDim2.fromOffset(0, -3), Size = UDim2.new(1, 0, 1, 6), BackgroundColor3 = BORDE, BorderSizePixel = 0 }, f)
+	crear("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = HUECO, BorderSizePixel = 0 }, f)
+	local llena = crear("Frame", { Size = UDim2.fromScale(0, 1), BorderSizePixel = 0 }, f)
+	crear("Frame", { Size = UDim2.new(1, 0, 0, 3), BackgroundColor3 = BLANCO, BackgroundTransparency = 0.75, BorderSizePixel = 0, ZIndex = 3 }, llena)
+	return llena
+end
+local barritaLlena = vestirBarra(barrita)
+-- la carga en partes: las que ya se llenaron se aclaran, y una raya separa cada una
+local barritaHechas = crear("Frame", { Size = UDim2.fromScale(0, 1), BorderSizePixel = 0, ZIndex = 2 }, barrita)
+local barritaCortes = {}
+for i = 1, 2 do barritaCortes[i] = crear("Frame", { AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.new(0, 4, 1, 0), BackgroundColor3 = BORDE, BorderSizePixel = 0, ZIndex = 4, Visible = false }, barrita) end
+-- n: cuántas trae (con fracción: la que se va llenando o gastando); tope: cuántas le caben
+local function pintarReserva(n, tope, color, dibujo, letrero)
+	if not reservaDibujos[dibujo] then
+		local x, y = Dibujitos.mide(dibujo)
+		reservaDibujos[dibujo] = crear("Frame", { Name = dibujo, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 15, 0.5, 0), Size = UDim2.fromOffset(x * 2, y * 2), BackgroundTransparency = 1 }, reserva)
+		Dibujitos.pintar(dibujo, reservaDibujos[dibujo], 2)
+	end
+	for nombre, f in reservaDibujos do f.Visible = nombre == dibujo end
+	local hueco = 9 -- entre una parte y otra, contando las dos orillas
+	local ancho = (118 - hueco * (tope - 1)) / tope
+	for i = 1, math.max(tope, #reservaPartes) do
+		local p = reservaPartes[i]
+		if not p then
+			p = { f = crear("Frame", { Name = "Parte" .. i, BackgroundTransparency = 1 }, reserva) }
+			p.llena = vestirBarra(p.f)
+			reservaPartes[i] = p
+		end
+		p.f.Visible = i <= tope
+		local k = math.clamp(n - i + 1, 0, 1)
+		p.f.Position, p.f.Size = UDim2.fromOffset(math.floor(69 + (i - 1) * (ancho + hueco) + 0.5), 4), UDim2.fromOffset(math.floor(ancho + 0.5), 12)
+		p.llena.Size = UDim2.fromScale(k, 1)
+		p.llena.BackgroundColor3 = if k >= 1 then color else color:Lerp(HUECO, 0.45) -- la que no está entera se ve apagada: todavía no cuenta
+	end
+	reservaNumero.Text, reservaTexto.Text = tostring(math.floor(n + 0.001)), letrero
+end
 local barritaTexto = letra({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, -6), Size = UDim2.fromOffset(210, 18), TextXAlignment = Enum.TextXAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 16, TextStrokeTransparency = 0.3, TextColor3 = BLANCO }, barrita)
 local puntas, seVe = {}, 0
 local function punta(nombre)
@@ -1245,7 +1258,7 @@ local function punta(nombre)
 	for n, f in puntas do f.Visible = n == nombre end
 end
 RunService.Heartbeat:Connect(function(dt)
-	local t0, dura, _, col, lista, dibujo = table.unpack((yo:GetAttribute("LabCarga") or ""):split("|"))
+	local t0, dura, partes, col, lista, dibujo = table.unpack((yo:GetAttribute("LabCarga") or ""):split("|"))
 	local k, color, texto
 	if dibujo then
 		k = math.clamp((workspace:GetServerTimeNow() - tonumber(t0)) / tonumber(dura), 0, 1)
@@ -1271,6 +1284,13 @@ RunService.Heartbeat:Connect(function(dt)
 	punta(dibujo)
 	barritaEscala.Scale = 0.7 + 0.3 * seVe
 	barritaLlena.Size, barritaLlena.BackgroundColor3, barritaTexto.Text = UDim2.fromScale(k, 1), color, texto
+	local n = if lista then tonumber(partes) else 1
+	barritaHechas.Visible = n > 1 and k < 1
+	barritaHechas.Size, barritaHechas.BackgroundColor3 = UDim2.fromScale(math.floor(k * n) / n, 1), color:Lerp(BLANCO, 0.4)
+	for i, x in barritaCortes do
+		x.Visible = i < n
+		x.Position = UDim2.fromScale(i / n, 0)
+	end
 end)
 
 -- panel chico de la izquierda
@@ -1527,11 +1547,12 @@ task.spawn(function()
 		-- mientras corre una cuenta regresiva, esa barra la enseña
 		local que, fin, dura, tinte = (yo:GetAttribute("LabCuenta") or ""):match("^(.-)|(.-)|(.-)|(.-)$")
 		local resta = if que then tonumber(fin) - workspace:GetServerTimeNow() else 0
-		recurso.Visible = rec ~= nil or resta > 0
-		local partes = if resta <= 0 and rec then tonumber(rec:match("^.-|.-|.-|.-|(%d+)$")) else nil
-		for i, x in recursoRayas do
-			x.Visible = partes ~= nil and i < partes
-			if x.Visible then x.Position = UDim2.fromScale(i / partes, 0) end
+		local trae = (rec or ""):split("|")
+		reserva.Visible = resta <= 0 and trae[5] ~= nil
+		recurso.Visible = resta > 0 or (rec ~= nil and trae[5] == nil)
+		if reserva.Visible then
+			pintarReserva(tonumber(trae[2]), tonumber(trae[3]), Color3.fromHex(trae[4]), trae[5], trae[6])
+			continue
 		end
 		if resta > 0 then
 			recursoBarra.Size = UDim2.fromScale(math.clamp(resta / tonumber(dura), 0, 1), 1)
@@ -1544,7 +1565,7 @@ task.spawn(function()
 			c, m = tonumber(c) or 0, tonumber(m) or 1
 			recursoBarra.Size = UDim2.fromScale(math.clamp(c / m, 0, 1), 1)
 			recursoBarra.BackgroundColor3 = Color3.fromHex(col)
-			recursoTexto.Text = if partes then n else ("%s  %g / %g"):format(n, math.floor(c * 10 + 0.5) / 10, m)
+			recursoTexto.Text = ("%s  %g / %g"):format(n, math.floor(c * 10 + 0.5) / 10, m)
 		end
 	end
 end)

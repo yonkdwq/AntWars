@@ -527,3 +527,10 @@ Los studs de 1, 2 y 3 son nuestros (medidos en Play contra un muñeco Supermajor
 - **Círculos de las rivales:** la orilla sale roja y con picos en todos (Tortuga, Mielera, huerto de la Atta, onda y charco de la Explosiva, grito de la Legionaria). Los de tu equipo se quedan con su color de siempre: miel, amarillo, azulado, verde y lila. Yona pidió distinguirlos porque confundió unas enemigas con aliadas, y que solo cambiaran las enemigas; el rojo y los picos los pusimos nosotros.
 - **Bala y Tortuga:** la barrita ya no sigue la cola; solo se acomoda si acercas o inclinas la cámara.
 - **Números de curación:** los de las rivales ya no salen, con ninguna hormiga. Siguen los tuyos, los que tú curas (grandes) y los de tu equipo (chicos). Pedido por yona.
+
+## Mielera, Atta y Cabezona (1 ene, pedido por yona)
+
+- **Mielera:** espera 3 s entre que se acaba una gota y puede usar otra (antes 0.5). Cada gota sigue tardando 9 s en juntarse. No se han medido los duelos de bots con esto.
+- **Miel y hojas:** ya no son una barra lisa: sale el dibujo, cuántas trae y una parte por cada una. La miel dice cuántos segundos faltan para la siguiente.
+- **Carga de la hoja:** sale en la barrita de la Bala y el escudo, partida en 3. No cambian los números.
+- **Cabezona:** ya no quedan las rayas negras sobre la mordida. Las grietas siguen contando igual (10 % más por grieta, hasta 3); solo se avisa con "¡AGRIETADA!" a la tercera.

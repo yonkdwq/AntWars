@@ -347,27 +347,13 @@ return {
 	end,
 	poses = poses,
 	fx = {
-		-- rayas oscuras sobre el lomo de la mordida: una por grieta
+		-- salpica tantito y truena más agudo con cada grieta
 		grieta = function(C, p)
 			local r = C.raiz(p.modelo)
 			if not r then return end
 			local s = p.modelo:GetAttribute("Talla") or 1
-			local baja = 1.5 * (s - (p.modelo:GetAttribute("Escala") or 1)) -- la raíz no sube con lo que se ve
 			C.sonido("morder", r.Position, 0.55 + 0.12 * p.n)
 			C.efectos.estallido({ pos = r.Position + Vector3.new(0, s, 0), n = 5, tam = 0.28 * s, fuerza = 12, dura = 0.45, color = { Color3.fromRGB(120, 86, 58), Color3.fromRGB(60, 40, 30) } })
-			local rayas = {}
-			local z0 = ({ -0.5, 0.35, 1.9 })[p.n] or 0
-			for i = 1, 4 do
-				rayas[i] = { q = C.pieza({ Size = Vector3.new(0.13, 0.1, 0.62) * s, Color = Color3.fromRGB(34, 22, 17) }), cf = CFrame.new(((i - 2.5) * 0.42) * s, (1.05 + (i % 2) * 0.05) * s + baja, (z0 + (i % 2) * 0.24) * s) * CFrame.Angles(0, if i % 2 == 0 then 0.9 else 2.2, 0) }
-			end
-			C.cuadros(4.8, function(k)
-				local rr = C.raiz(p.modelo)
-				if not rr or p.modelo.Humanoid.Health <= 0 then error("ya no") end
-				for _, x in rayas do
-					x.q.CFrame = rr.CFrame * x.cf
-					x.q.Transparency = math.max(0, k - 0.7) * 3.3
-				end
-			end, function() for _, x in rayas do x.q:Destroy() end end)
 		end,
 		-- Estrellas pixeladas de cuatro puntas, visibles de frente incluso desde arriba.
 		mareo = function(C, p)

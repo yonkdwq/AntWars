@@ -9,10 +9,43 @@ local PINTURA = {
 	y = 0xFDE047, h = 0xF5ECDA, q = 0xB07A52, t = 0x3A3C4C,
 	A = 0xB03A4C, D = 0x8A2C3A, F = 0x5A2530, H = 0x4A76B4, I = 0x34578A, J = 0x223A5C, N = 0x6FA79F, -- las dos reinas
 	e = 0xFFE08A, f = 0xE8B345, j = 0xA8741F, u = 0xF0A070, v = 0xC8683C, -- la bala: latón y cobre
+	L = 0x6EBE46, Q = 0x4E9A34, T = 0xC6E58E, -- la hojita
 	x = 0xFFF6DC, z = 0xEFD3A0, S = 0xC99E6A, W = 0xFBE0A6, -- el escudito
 }
 local HECHOS = {
-	-- los de la punta de la barrita (LabCliente) no miden 12 x 12
+	-- los de la barrita y la reserva (LabCliente) no miden 12 x 12
+	gotita = {
+		".....k.....",
+		"....kek....",
+		"....kfk....",
+		"...kefbk...",
+		"...kefbk...",
+		"..keeffbk..",
+		".keeffffbk.",
+		".kexffffbk.",
+		"kexxffffbbk",
+		"kexfffffbbk",
+		"keefffffbbk",
+		".kefffbbbk.",
+		"..kbbbbbk..",
+		"...kkkkk...",
+	},
+	hojita = {
+		"......k......",
+		".....kLk.....",
+		"....kLTQk....",
+		"...kLLTQQk...",
+		"..kLLLTQQQk..",
+		".kLTLLTQQTQk.",
+		".kLLTLTQTQQk.",
+		".kLLLTTTQQQk.",
+		".kLTLLTQQTQk.",
+		".kLLTLTQTQQk.",
+		"..kLLTTTQQk..",
+		"...kkLTQkk...",
+		".....kTk.....",
+		"......k......",
+	},
 	bala = {
 		"kkk.kkkkkkkkk.....",
 		"kek.keeeeekuuukk..",

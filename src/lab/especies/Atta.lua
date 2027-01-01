@@ -30,7 +30,7 @@ local function ponerHojas(A, u, n)
 	local cabe = tope(u)
 	if m.hojas == cabe and n < cabe then m.retono = os.clock() + RETONO end -- con la espalda llena no crece nada: cuenta desde que gasta
 	m.hojas = math.clamp(n, 0, cabe)
-	if u.forma > 1 then A.recurso(u, "Hojas", m.hojas, cabe, Color3.fromRGB(110, 190, 70)) else A.recurso(u, nil) end
+	if u.forma > 1 then A.recurso(u, "Hojas", m.hojas, cabe, Color3.fromRGB(110, 190, 70), "hojita", "Hojas") else A.recurso(u, nil) end
 	pintar(A, u)
 end
 local function guardarHoja(A, u)
@@ -376,7 +376,7 @@ return {
 				ponerHojas(A, u, m.hojas - CUESTA.sombrilla)
 				m.hoja, m.tragar, m.soltar = true, nil, nil
 				A.estado(u, "hojaalta", DURA + 0.2, 1, u)
-				A.carga(u, RAYA * 3, 3, HOJAS[1], "¡AZOTA!")
+				A.carga(u, RAYA * 3, 3, Color3.fromRGB(110, 190, 70), "¡AZOTA!", "hojita")
 				-- con la hoja en la boca no muerde: la persona azota al morder; la bot azota luego luego a una sola, y a varias espera a llenar las tres
 				if u.jugador then m.enVez = function() m.soltar = true end else m.bocaLlena = true end
 				local rayas, largo = 0, alcance(A.escala(u))
