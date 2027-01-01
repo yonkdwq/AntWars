@@ -15,7 +15,7 @@ Reglas:
 - Chat solo hace visuales (ramas `codex/*`).
 - yona tiene poco uso: respuestas cortas, pruebas mínimas y todo en una tanda.
 
-**Miel, hojas, carga de la Atta y Cabezona (1 ene): en `claude/superficie`, FUERA de Studio (estaba cerrado); falta pasarlo, verlo en Play, guardar y publicar.** Detalles al final de `src/lab/RETRO.md`. Base para comparar con Studio: bcfb12c.
+**Miel, hojas, carga de la Atta y Cabezona (1 ene): en `claude/superficie`, en Studio, visto en Play en la zona de pruebas y guardado; falta publicar.** Sin probar: celular y partida real. Detalles al final de `src/lab/RETRO.md`. Base para comparar con Studio: 75b2ff3.
 
 **Mapas y lugares de los bichos (1 ene, pedido por yona: "arregla todo y pon spawns mejores"): ya en `claude/superficie`, en Studio, visto en Play en los 6 mapas con casilla (el clásico no) y guardado; falta publicar.** La larva del Pantano ya no nace bajo tierra (`Mundo.suelo`, nuevo). Cada colonia tiene un pulgón cerca (82 a 95 studs caminando; en Sabana 70 a 94) y uno lejos (123 a 151), y al empezar el mismo lugar para las dos; ya no hay lugares del lado enemigo y ningún bicho queda a menos de 38 studs de otro. Se movieron también los dos bichos grandes y los dos normales del clásico y el zancudo grande del Pantano. Se separaron las piezas que parpadeaban (lirio, tocón, tronco plateado, quesos, uvas, saguaro y otras). No cambian vida, daño, ADN, cantidad ni cada cuánto salen. En Studio cambian: Mundo, Servidor, Config, Bosque, Cuevas, Tierra y los seis mapas. Para revisar lugares: `LUGARES=1 python herramientas/prueba-mapa/correr.py src salida.txt Pantano`.
 
