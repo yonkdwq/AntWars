@@ -165,25 +165,32 @@ local LETRAS = {
 	E = "#####,#....,#....,####.,#....,#....,#####", M = "#...#,##.##,#.#.#,#.#.#,#...#,#...#,#...#", P = "####.,#...#,#...#,####.,#....,#....,#....", ["!"] = "##,##,##,##,##,..,##",
 }
 -- cubos de verdad, parados en el piso de la cueva: les pega la misma luz que al podio. Caen una por una y luego se hunden en la tierra
-local CUBO = 0.62
+-- Detrás llevan la sombra oscura del título del juego, que las despega de la pared. Van entre los hongos, al fondo
+local HONDO = -5
 local function letrero(padre, palabra, arriba, abajo)
 	local ancho = -1
 	for l in palabra:gmatch(".") do ancho += #LETRAS[l]:split(",")[1] + 1 end
-	local r = { ancho = ancho * CUBO, letras = {}, desde = math.huge, hunde = 0 }
+	local cubo = math.min(0.62, 26 / ancho)
+	local r = { ancho = ancho * cubo, letras = {}, desde = math.huge, hunde = 0 }
 	local x = -ancho / 2
 	for l in palabra:gmatch(".") do
 		local filas = LETRAS[l]:split(",")
 		local m = crear("Model", { Name = "Letra" }, padre)
-		m.PrimaryPart = caja(m, Vector3.one * 0.2, CFrame.new((x + #filas[1] / 2) * CUBO, 0, 2), TIERRA, { Transparency = 1 })
+		m.PrimaryPart = caja(m, Vector3.one * 0.2, CFrame.new((x + #filas[1] / 2) * cubo, 0, HONDO), TIERRA, { Transparency = 1 })
 		for y, fila in filas do
-			for en in fila:gmatch("()#") do
-				local color = arriba:Lerp(abajo, math.clamp((y - 1) / 6 + azar:NextNumber(-0.12, 0.12), 0, 1))
-				caja(m, Vector3.new(CUBO - 0.03, CUBO - 0.03, 1.5 + azar:NextNumber(-0.1, 0.1)), CFrame.new((x + en - 0.5) * CUBO, (7.5 - y) * CUBO - 0.1, 2), color)
+			local alto = (7.5 - y) * cubo + 0.3
+			for desde, tramo in fila:gmatch("()(#+)") do
+				caja(m, Vector3.new((#tramo + 0.7) * cubo, 1.7 * cubo, 0.9), CFrame.new((x + desde - 1 + #tramo / 2) * cubo, alto, HONDO - 0.75), Color3.fromRGB(34, 20, 15))
+				for n = desde, desde + #tramo - 1 do
+					local color = arriba:Lerp(abajo, math.clamp((y - 1) / 6 + azar:NextNumber(-0.1, 0.1), 0, 1))
+					caja(m, Vector3.new(cubo - 0.03, cubo - 0.03, 1.2 + azar:NextNumber(-0.08, 0.08)), CFrame.new((x + n - 0.5) * cubo, alto, HONDO), color)
+				end
 			end
 		end
 		table.insert(r.letras, { m = m, fin = m:GetPivot() })
 		x += #filas[1] + 1
 	end
+	r.luz = crear("PointLight", { Color = Color3.fromRGB(255, 240, 215), Range = 22, Brightness = 1.6, Shadows = false }, caja(padre, Vector3.one, CFrame.new(0, 6, HONDO + 9), TIERRA, { Transparency = 1 }))
 	return r
 end
 local function moverLetrero(r, t)
@@ -412,8 +419,8 @@ local function funcion()
 	sala(escena)
 	local resultado
 	if g == 0 then resultado = letrero(escena, "EMPATE", CREMA, Color3.fromRGB(170, 160, 145))
-	elseif g == yo:GetAttribute("Colonia") then resultado = letrero(escena, "VICTORIA!", Color3.fromRGB(255, 214, 110), Color3.fromRGB(226, 124, 40))
-	else resultado = letrero(escena, "DERROTA", Color3.fromRGB(214, 84, 62), Color3.fromRGB(122, 34, 30)) end
+	elseif g == yo:GetAttribute("Colonia") then resultado = letrero(escena, "VICTORIA!", Color3.fromRGB(255, 226, 130), Color3.fromRGB(236, 140, 48))
+	else resultado = letrero(escena, "DERROTA", Color3.fromRGB(240, 120, 92), Color3.fromRGB(150, 44, 36)) end
 	local puestos, ultimo = {}, nil
 	for _, p in PREMIOS do
 		local quien = ganan[p.id]
@@ -467,7 +474,7 @@ local function funcion()
 	local general = toma(0, 8.5, lejos, 0, 6.4)
 	local cierre = toma(0, mitad + 2.5, lejosCierre, 0, mitad + 2.5 - 2.5 * lejosCierre / (lejosCierre - 4.25))
 	local aspecto = camara.ViewportSize.X / math.max(1, camara.ViewportSize.Y)
-	local va = toma(0, 3.4, 2.8 + resultado.ancho / 0.7 / (2 * T * aspecto), 0, 3.4) -- el letrero ocupa el 70 % de lo ancho
+	local va = toma(0, 3.6, HONDO + 0.6 + resultado.ancho / 0.7 / (2 * T * aspecto), 0, 3.6) -- el letrero ocupa el 70 % de lo ancho
 	local ojo, mira = va.ojo + Vector3.new(0, 0, 4), va.mira
 	local confeti, colorGana = 0, if g and g > 0 then Config.COLONIAS[g].brillo else CREMA
 	vuelta = RunService.RenderStepped:Connect(function(dt)
@@ -479,6 +486,7 @@ local function funcion()
 		local brinco = Vector3.new(azar:NextNumber(-1, 1), azar:NextNumber(-1, 1), 0) * tiembla
 		camara.CameraType, camara.FieldOfView = Enum.CameraType.Scriptable, FOV
 		camara.CFrame = CFrame.lookAt(LUGAR * (ojo + mece + brinco), LUGAR * (mira + brinco))
+		camara.Focus = LUGAR -- Roblox alumbra primero alrededor de este punto
 		for _, s in puestos do if s.hormiga then moverHormiga(s.hormiga, t) end end
 		moverLetrero(resultado, t)
 		if t < confeti and #vuelan < 70 and azar:NextNumber() < dt * 26 then
@@ -498,7 +506,7 @@ local function funcion()
 			if x.hasta - t < 0.4 then x.p.Transparency = 1 - (x.hasta - t) / 0.4 end
 		end
 	end)
-	RunService.RenderStepped:Wait()
+	if not esperar(0.7) then return end -- a que prendan las luces de la cueva, todavía tapada
 	resultado.desde = os.clock() + 0.2
 	tapar(false)
 	if not esperar(2.6) then return end
@@ -515,7 +523,7 @@ local function funcion()
 	-- el letrero se hunde y de esa misma tierra sale el podio. Los puestos vacíos suben de una vez
 	va = general
 	if not curva(0.45, function(k)
-		resultado.hunde = k * k
+		resultado.hunde, resultado.luz.Brightness = k * k, 1.6 * (1 - k)
 		for _, s in puestos do if not s.quien then s.m:PivotTo(s.fin + Vector3.new(0, s.sube * (1 - k), 0)) end end
 	end) then return end
 	for _, s in puestos do
