@@ -154,12 +154,12 @@ end
 function efectos.polvo(p) efectos.estallido({ pos = p.pos, n = p.n or 8, color = p.color or Color3.fromRGB(150, 125, 95), fuerza = p.fuerza or 13, tam = p.tam or 0.9, dura = 0.7 }) end
 -- aro de cubos que crece por el piso. pos, radio, color, dura
 function efectos.anillo(p)
-	local color = if p.colonia and p.colonia ~= yo:GetAttribute("Colonia") then C.bando(p.colonia) else p.color or BLANCO -- con colonia: rojo si es de las rivales
+	local color, picos = if p.colonia then C.bando(p.colonia) else p.color or BLANCO, C.rival(p.colonia) -- con colonia: verde parejo la tuya, roja con picos la rival
 	if piezas > TOPE and not p.fuerte then return end
 	local n = math.clamp(math.floor(p.radio * 2.2), 10, 40)
 	local tam = p.tam or math.clamp(p.radio / 12, 0.5, 1.6)
 	local qs = {}
-	for i = 1, n do qs[i] = C.pieza({ Size = Vector3.one * tam, Color = color, Material = if p.neon == false then Enum.Material.SmoothPlastic else Enum.Material.Neon, Position = p.pos }) end
+	for i = 1, n do qs[i] = C.pieza({ Size = if picos and i % 2 == 0 then Vector3.new(tam, tam * 3, tam) else Vector3.one * tam, Color = color, Material = if p.neon == false then Enum.Material.SmoothPlastic else Enum.Material.Neon, Position = p.pos }) end
 	C.cuadros(p.dura or 0.45, function(k)
 		local r = p.radio * (1 - (1 - k) ^ 2)
 		for i, q in qs do
@@ -369,9 +369,11 @@ function efectos.finTiro(p)
 end
 -- de quién es lo que está puesto en el piso, visto desde esta pantalla: verde si es de tu equipo, rojo si es de las rivales
 function C.bando(colonia) return if colonia == yo:GetAttribute("Colonia") then Color3.fromRGB(70, 200, 80) else Color3.fromRGB(225, 55, 45) end
+function C.rival(colonia) return colonia ~= nil and colonia ~= yo:GetAttribute("Colonia") end
 -- zonas del piso hechas de cubos: charco (plano), nube (flota), red (hilos), anillo (solo la orilla)
+-- la orilla dice de quién es, igual en todas: verde y pareja si es de tu equipo, roja y con picos si es de las rivales
 function efectos.charco(p)
-	local col = if p.colonia then C.bando(p.colonia) else p.color or Color3.fromRGB(140, 200, 60)
+	local col = p.color or Color3.fromRGB(140, 200, 60)
 	local lista, n = {}, 0
 	local tipo = p.tipo
 	local function nuevo(dx, dy, dz, tam, alfa)
@@ -381,12 +383,18 @@ function efectos.charco(p)
 		table.insert(lista, { q = q, d = Vector3.new(dx, dy, dz), f = azar:NextNumber(0, 6.28) })
 	end
 	local r = p.radio
-	if tipo == "anillo" then
+	if p.colonia or tipo == "anillo" then
+		local relleno, picos = col, C.rival(p.colonia)
+		if p.colonia then col = C.bando(p.colonia) end
 		local cubos = math.max(22, math.floor(r * 2.6)) -- que la orilla se lea igual en uno grande
 		for i = 1, cubos do
 			local a = i / cubos * math.pi * 2
-			nuevo(math.cos(a) * r, 0.2, math.sin(a) * r, Vector3.new(0.7, 0.4, 0.7), p.alfa or 0.3)
+			local alto = if picos and i % 3 == 0 then 1.8 else 0.4
+			nuevo(math.cos(a) * r, alto / 2, math.sin(a) * r, Vector3.new(0.7, alto, 0.7), 0.1)
 		end
+		col = relleno
+	end
+	if tipo == "anillo" then -- solo la orilla
 	elseif tipo == "red" then
 		for i = 1, 6 do
 			local a = i / 6 * math.pi

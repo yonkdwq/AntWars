@@ -226,7 +226,7 @@ return {
 			local luz = C.pieza({ Size = Vector3.one * p.radio * 0.3, Color = Color3.fromRGB(255, 238, 170), Transparency = 0.25, Position = p.pos, Orientation = Vector3.new(0, 45, 0) }, 0.3)
 			C.tween(luz, 0.2, { Size = Vector3.one * p.radio * 1.1, Transparency = 1 })
 			-- onda en el piso hasta donde pega
-			C.efectos.anillo({ pos = Vector3.new(p.pos.X, piso, p.pos.Z), radio = p.radio, color = AMARILLO[3], tam = math.clamp(p.radio / 9, 1, 1.6), alto = 2.5, dura = 0.45, neon = false, fuerte = true })
+			C.efectos.anillo({ pos = Vector3.new(p.pos.X, piso, p.pos.Z), radio = p.radio, colonia = p.colonia, tam = math.clamp(p.radio / 9, 1, 1.6), alto = 2.5, dura = 0.45, neon = false, fuerte = true })
 			-- goterones que suben derecho: se ven por arriba de las demás aunque esté rodeada
 			for i = 1, 6 do
 				local a, sube, g = i / 6 * math.pi * 2, (8 + i % 3 * 2.5) * math.sqrt(p.s), 1.1 * math.sqrt(p.s)
@@ -289,7 +289,7 @@ return {
 			usar = function(A, u, n)
 				local r, pos, pies = RADIO[n], A.pos(u), A.pies(u)
 				abdomen(A, u, 0)
-				A.fxPropio(u, "reventon", { pos = pies + Vector3.new(0, 1.2 * A.escala(u), 0), radio = r, s = A.escala(u) })
+				A.fxPropio(u, "reventon", { pos = pies + Vector3.new(0, 1.2 * A.escala(u), 0), radio = r, s = A.escala(u), colonia = u.colonia })
 				u.hum.Health = math.min(u.hum.Health, u.hum.MaxHealth * QUEDA)
 				A.estado(u, "lenta", LENTA, FRENO, u)
 				A.ocupar(u, 0.7)

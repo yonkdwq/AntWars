@@ -760,7 +760,7 @@ end
 function A.charco(u, o)
 	vezTiro += 1
 	local id, vivo = vezTiro, true
-	Fx:FireAllClients("charco", { id = id, pos = o.pos, radio = o.radio, dura = o.dura, color = o.color, colonia = if o.bando then u.colonia else nil, alfa = o.alfa, alto = o.alto, tipo = o.tipo or "charco", sigue = o.sigue and o.sigue.modelo })
+	Fx:FireAllClients("charco", { id = id, pos = o.pos, radio = o.radio, dura = o.dura, color = o.color, colonia = u.colonia, alfa = o.alfa, alto = o.alto, tipo = o.tipo or "charco", sigue = o.sigue and o.sigue.modelo })
 	local z = { pos = o.pos, fin = function()
 		if vivo then vivo = false Fx:FireAllClients("finCharco", { id = id }) end
 	end }
