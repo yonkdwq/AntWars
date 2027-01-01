@@ -1,5 +1,5 @@
 -- ModuleScript en ReplicatedStorage. La muerte de una reina vista por todos: se congela, suenan los tambores y todo se oscurece parejo desde las orillas.
--- Al aclararse está sola bajo una luz, con copias quietas de las que la mataron atrás ("Remate", lo pone Servidor), y cae en cámara lenta. Los tiempos están en Config.CINE_REINA. Lo llama Final; Cliente mueve el cuerpo con "reloj".
+-- Al aclararse está sola bajo una luz, con copias quietas de las que la mataron atrás ("Remate", lo pone Servidor), y cae casi a su velocidad normal. Los tiempos están en Config.CINE_REINA. Lo llama Final; Cliente mueve el cuerpo con "reloj".
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -251,7 +251,7 @@ function Cine.ver(colonia, vivo)
 			Sonidos.tocar("muerte", nil, 0.55)
 		end
 		if not cayo and segundo >= CAE then
-			cayo, tiembla = true, 1.1
+			cayo, tiembla = true, 0.55
 			polvo(base * (Vector3.new(0, 0.5, -3) * s))
 			Sonidos.tocar("caida", nil, 0.4)
 			Sonidos.tocar("desplome", nil, 0.7)
@@ -267,13 +267,13 @@ function Cine.ver(colonia, vivo)
 		end
 		-- un solo acercamiento que pasa por las tres primeras tomas, se abre para ver caer el cuerpo completo y al final se eleva
 		local sube = suave((t - C.sube) / (C.cierra - C.sube))
-		local cerca, abre = suave((t - C.entra) / (C.llega - C.entra)), suave((t - C.llega - 0.1) / C.abre)
+		local cerca, abre = suave((t - C.entra) / (C.llega - C.entra)), suave((t - C.llega + 0.3) / C.abre) -- empieza a abrirse antes de terminar de acercarse: así no frena en seco
 		local function por(que)
 			local a, b, c = tomas[1][que], tomas[2][que], tomas[3][que]
 			return a:Lerp(b, cerca):Lerp(b:Lerp(c, cerca), cerca):Lerp(tomas[4][que], abre):Lerp(tomas[5][que], sube)
 		end
 		local ojo, mira = por("ojo"), por("mira")
-		local brinco = Vector3.new(azar:NextNumber(-1, 1), azar:NextNumber(-1, 1), azar:NextNumber(-1, 1)) * tiembla
+		local brinco = Vector3.new(math.sin(t * 28), math.sin(t * 35 + 1), math.sin(t * 31 + 2)) * tiembla -- vaivén, no al azar: al azar parecía que se saltaba cuadros
 		camara.FieldOfView = FOV
 		camara.CFrame = CFrame.lookAt(ojo + brinco, mira + brinco)
 	end)
