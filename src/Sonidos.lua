@@ -32,7 +32,7 @@ local efectos = {
 	reina = { ids = TAMBORES, volumen = 1, tono = 1.4, exacto = true }, -- cae una reina: los tambores como en la columna de la Matabele, para todos y en todo el mapa (lo pidió yona; antes era un piano)
 	inicio = { ids = TAMBORES, volumen = 0.45, tono = 1 },
 	alerta = { ids = TAMBORES, volumen = 0.55, tono = 1.25 },
-	rugido = { ids = { 9116302309 }, volumen = 0.6, tono = 1.25 }, -- "Lion Roar Short Blast Attack Angry Sharp 1": el grito de caza de la Legionaria
+	rugido = { ids = { 9116302309 }, volumen = 1.4, tono = 1.25 }, -- "Lion Roar Short Blast Attack Angry Sharp 1": el grito de caza de la Legionaria
 	aviso = { archivo = "volume_slider.ogg", volumen = 0.45, tono = 0.76 },
 	victoria = { ids = { 1835295052 }, volumen = 0.5, tono = 1, exacto = true }, -- "Forging The Army"
 	derrota = { ids = { 1846922224 }, volumen = 0.45, tono = 1, exacto = true }, -- metales oscuros
