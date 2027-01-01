@@ -1,4 +1,4 @@
--- LocalScript en StarterPlayerScripts. Lo que se ve al terminar la partida: el resultado en letras de cuadritos, los tres
+-- LocalScript en StarterPlayerScripts. Lo que se ve al terminar la partida: el resultado en letras de cubos dentro de la cueva, ahí mismo los tres
 -- premios con las hormigas de verdad subidas en montículos, y abajo tres mapas para votar el que sigue.
 -- El servidor manda quién ganó cada premio en el atributo Premios, los mapas en Votacion y los votos en Votos1 a Votos3. Aquí solo se dibuja; el escenario se arma lejos del mapa y se borra.
 local Players = game:GetService("Players")
@@ -158,34 +158,43 @@ local function moverHormiga(u, t)
 	end
 end
 
----------------------------------------------------------------- letras de cuadritos, como las del inicio. Miden 7 de alto
+---------------------------------------------------------------- letras de cubos, con la forma de las del inicio. Miden 7 de alto
 local LETRAS = {
 	V = "#...#,#...#,#...#,#...#,#...#,.#.#.,..#..", I = "###,.#.,.#.,.#.,.#.,.#.,###", C = ".####,#....,#....,#....,#....,#....,.####", T = "#####,..#..,..#..,..#..,..#..,..#..,..#..",
 	O = ".###.,#...#,#...#,#...#,#...#,#...#,.###.", R = "####.,#...#,#...#,####.,#.#..,#..#.,#...#", A = ".###.,#...#,#...#,#####,#...#,#...#,#...#", D = "####.,#...#,#...#,#...#,#...#,#...#,####.",
 	E = "#####,#....,#....,####.,#....,#....,#####", M = "#...#,##.##,#.#.#,#.#.#,#...#,#...#,#...#", P = "####.,#...#,#...#,####.,#....,#....,#....", ["!"] = "##,##,##,##,##,..,##",
 }
+-- cubos de verdad, parados en el piso de la cueva: les pega la misma luz que al podio. Caen una por una y luego se hunden en la tierra
+local CUBO = 0.62
 local function letrero(padre, palabra, arriba, abajo)
 	local ancho = -1
 	for l in palabra:gmatch(".") do ancho += #LETRAS[l]:split(",")[1] + 1 end
-	local cubo = math.clamp(math.floor(padre.AbsoluteSize.X * 0.62 / ancho), 5, 18)
-	local marco = crear("Frame", { Name = "Resultado", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.4), Size = UDim2.fromOffset(ancho * cubo, 7 * cubo) }, padre)
-	local x, n = 0, 0
+	local r = { ancho = ancho * CUBO, letras = {}, desde = math.huge, hunde = 0 }
+	local x = -ancho / 2
 	for l in palabra:gmatch(".") do
 		local filas = LETRAS[l]:split(",")
-		local letra = crear("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(x * cubo, -padre.AbsoluteSize.Y), Size = UDim2.fromOffset(#filas[1] * cubo, 7 * cubo) }, marco)
+		local m = crear("Model", { Name = "Letra" }, padre)
+		m.PrimaryPart = caja(m, Vector3.one * 0.2, CFrame.new((x + #filas[1] / 2) * CUBO, 0, 2), TIERRA, { Transparency = 1 })
 		for y, fila in filas do
-			for desde, tramo in fila:gmatch("()(#+)") do
-				local pos, tam = UDim2.fromOffset((desde - 1) * cubo, (y - 1) * cubo), UDim2.fromOffset(#tramo * cubo, cubo)
-				crear("Frame", { BorderSizePixel = 0, BackgroundColor3 = Color3.fromRGB(46, 28, 20), Position = pos + UDim2.fromOffset(cubo * 0.6, cubo * 0.6), Size = tam }, letra)
-				crear("Frame", { BorderSizePixel = 0, BackgroundColor3 = arriba:Lerp(abajo, (y - 1) / 6), Position = pos, Size = tam, ZIndex = 2 }, letra)
+			for en in fila:gmatch("()#") do
+				local color = arriba:Lerp(abajo, math.clamp((y - 1) / 6 + azar:NextNumber(-0.12, 0.12), 0, 1))
+				caja(m, Vector3.new(CUBO - 0.03, CUBO - 0.03, 1.5 + azar:NextNumber(-0.1, 0.1)), CFrame.new((x + en - 0.5) * CUBO, (7.5 - y) * CUBO - 0.1, 2), color)
 			end
 		end
-		local lugar = UDim2.fromOffset(x * cubo, 0) -- aparte: x sigue avanzando antes de que caiga
-		task.delay(n * 0.06, function() if letra.Parent then tween(letra, 0.55, { Position = lugar }, "Bounce") end end)
+		table.insert(r.letras, { m = m, fin = m:GetPivot() })
 		x += #filas[1] + 1
-		n += 1
 	end
-	return marco
+	return r
+end
+local function moverLetrero(r, t)
+	for n, l in r.letras do
+		local k = math.clamp((t - r.desde - n * 0.07) / 0.6, 0, 1)
+		local y = 20 * (1 - TweenService:GetValue(k, Enum.EasingStyle.Bounce, Enum.EasingDirection.Out)) - 6.5 * r.hunde
+		if y ~= l.y then
+			l.y = y
+			l.m:PivotTo(l.fin + Vector3.new(0, y, 0))
+		end
+	end
 end
 
 ---------------------------------------------------------------- pantalla
@@ -356,7 +365,7 @@ local function funcion()
 		end
 	end
 	local toca = saltar.Activated:Connect(function() salto = true saltar.Visible = false end)
-	local escena, vuelta, resultado
+	local escena, vuelta
 	local camara = workspace.CurrentCamera
 	function limpiar()
 		vez += 1
@@ -365,7 +374,6 @@ local function funcion()
 		toca:Disconnect()
 		if vuelta then vuelta:Disconnect() end
 		if escena then escena:Destroy() end
-		if resultado then resultado:Destroy() end
 		for _, c in cubos do c.Visible = false end
 		for _, g in tapadas do if g.Parent then g.Enabled = true g:SetAttribute("Tapada", nil) end end
 		pantalla.Enabled, telon.Enabled, saltar.Visible = false, false, false
@@ -395,24 +403,22 @@ local function funcion()
 	end
 
 	local g = RS:GetAttribute("Ganadora")
-	if g == 0 then resultado = letrero(telon, "EMPATE", CREMA, Color3.fromRGB(170, 160, 145))
-	elseif g == yo:GetAttribute("Colonia") then resultado = letrero(telon, "VICTORIA!", Color3.fromRGB(255, 226, 130), Color3.fromRGB(236, 140, 48))
-	else resultado = letrero(telon, "DERROTA", Color3.fromRGB(240, 120, 92), Color3.fromRGB(150, 44, 36)) end
-	if not esperar(2.3) then return end
-
-	local ok, ganan = pcall(HttpService.JSONDecode, HttpService, RS:GetAttribute("Premios") or "{}")
-	if not ok or type(ganan) ~= "table" then ganan = {} end
 	if not caida then tapar(true) end -- si cayó una reina ya está tapada
 	if not sigue() then return end
-	resultado:Destroy()
+	local ok, ganan = pcall(HttpService.JSONDecode, HttpService, RS:GetAttribute("Premios") or "{}")
+	if not ok or type(ganan) ~= "table" then ganan = {} end
 
 	escena = crear("Folder", { Name = "Premios" }, workspace)
 	sala(escena)
+	local resultado
+	if g == 0 then resultado = letrero(escena, "EMPATE", CREMA, Color3.fromRGB(170, 160, 145))
+	elseif g == yo:GetAttribute("Colonia") then resultado = letrero(escena, "VICTORIA!", Color3.fromRGB(255, 214, 110), Color3.fromRGB(226, 124, 40))
+	else resultado = letrero(escena, "DERROTA", Color3.fromRGB(214, 84, 62), Color3.fromRGB(122, 34, 30)) end
 	local puestos, ultimo = {}, nil
 	for _, p in PREMIOS do
 		local quien = ganan[p.id]
 		local m, placa = monticulo(escena, p.x, p.alto)
-		local s = { p = p, quien = quien, m = m, sube = if quien then -(p.alto + 1.5) else 0, fin = m:GetPivot() }
+		local s = { p = p, quien = quien, m = m, sube = -(p.alto + 1.5), fin = m:GetPivot() }
 		m:PivotTo(s.fin + Vector3.new(0, s.sube, 0))
 		local cara = crear("SurfaceGui", { Face = Enum.NormalId.Back, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = 40, LightInfluence = 0, Adornee = placa }, placa)
 		local function texto(t, y, alto, color, tope)
@@ -460,8 +466,9 @@ local function funcion()
 	local mitad = (lejosCierre - 4.25) * T * libre - 0.5
 	local general = toma(0, 8.5, lejos, 0, 6.4)
 	local cierre = toma(0, mitad + 2.5, lejosCierre, 0, mitad + 2.5 - 2.5 * lejosCierre / (lejosCierre - 4.25))
-	local va = general
-	local ojo, mira = Vector3.new(0, 14, lejos + 5), Vector3.new(0, 5, 0)
+	local aspecto = camara.ViewportSize.X / math.max(1, camara.ViewportSize.Y)
+	local va = toma(0, 3.4, 2.8 + resultado.ancho / 0.7 / (2 * T * aspecto), 0, 3.4) -- el letrero ocupa el 70 % de lo ancho
+	local ojo, mira = va.ojo + Vector3.new(0, 0, 4), va.mira
 	local confeti, colorGana = 0, if g and g > 0 then Config.COLONIAS[g].brillo else CREMA
 	vuelta = RunService.RenderStepped:Connect(function(dt)
 		dt = math.min(dt, 0.1)
@@ -473,6 +480,7 @@ local function funcion()
 		camara.CameraType, camara.FieldOfView = Enum.CameraType.Scriptable, FOV
 		camara.CFrame = CFrame.lookAt(LUGAR * (ojo + mece + brinco), LUGAR * (mira + brinco))
 		for _, s in puestos do if s.hormiga then moverHormiga(s.hormiga, t) end end
+		moverLetrero(resultado, t)
 		if t < confeti and #vuelan < 70 and azar:NextNumber() < dt * 26 then
 			soltar(Vector3.new(azar:NextNumber(-17, 17), 21, azar:NextNumber(-5, 5)), Vector3.new(0, -2, 0), if azar:NextNumber() < 0.55 then colorGana else DORADO, azar:NextNumber(0.25, 0.5), 5, nil)
 		end
@@ -491,8 +499,9 @@ local function funcion()
 		end
 	end)
 	RunService.RenderStepped:Wait()
+	resultado.desde = os.clock() + 0.2
 	tapar(false)
-	if not esperar(0.5) then return end
+	if not esperar(2.6) then return end
 
 	local function curva(dura, f) -- f(0 a 1). Con "Saltar" llega al final de una vez
 		local t0 = os.clock()
@@ -503,6 +512,12 @@ local function funcion()
 		until k >= 1 or not sigue()
 		return sigue()
 	end
+	-- el letrero se hunde y de esa misma tierra sale el podio. Los puestos vacíos suben de una vez
+	va = general
+	if not curva(0.45, function(k)
+		resultado.hunde = k * k
+		for _, s in puestos do if not s.quien then s.m:PivotTo(s.fin + Vector3.new(0, s.sube * (1 - k), 0)) end end
+	end) then return end
 	for _, s in puestos do
 		local p, h = s.p, s.hormiga
 		if not s.quien then continue end
