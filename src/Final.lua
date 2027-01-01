@@ -506,7 +506,13 @@ local function funcion()
 			if x.hasta - t < 0.4 then x.p.Transparency = 1 - (x.hasta - t) / 0.4 end
 		end
 	end)
-	if not esperar(1.2) then return end -- a que prendan las luces de la cueva, todavía tapada
+	-- todavía tapada: Roblox tarda unos 60 cuadros, no segundos, en prender las luces de un lugar nuevo
+	local tope = os.clock() + 2
+	for _ = 1, 68 do
+		if salto or os.clock() > tope then break end
+		task.wait()
+	end
+	if not sigue() then return end
 	resultado.desde = os.clock() + 0.2
 	tapar(false)
 	if not esperar(2.6) then return end
