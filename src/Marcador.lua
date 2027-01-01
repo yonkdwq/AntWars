@@ -4,6 +4,7 @@ local RS = game:GetService("ReplicatedStorage")
 local GuiService = game:GetService("GuiService")
 local TweenService = game:GetService("TweenService")
 local Dibujitos = require(RS:WaitForChild("Dibujitos"))
+local Mando = require(RS:WaitForChild("Mando"))
 
 local TIERRA, HUECO = Color3.fromRGB(34, 27, 22), Color3.fromRGB(74, 62, 54)
 local CREMA, LILA = Color3.fromRGB(245, 236, 218), Color3.fromRGB(211, 167, 255)
@@ -53,7 +54,8 @@ local function barra(nombre, padre, color)
 end
 
 function Marcador.crear(gui, tactil)
-	local r = {}
+	local r, E = {}, if tactil then 1 else Mando.escala() -- en la tele, todo más grande. Cada cuadro crece desde donde está pegado
+	local function crece(f) if E ~= 1 then crear("UIScale", { Scale = E }, f) end end
 	local function chico() return tactil and gui.AbsoluteSize.Y < 500 end
 
 	-- arriba: tu reina siempre a la izquierda y la enemiga a la derecha; el color de la barra dice de qué colonia es
@@ -66,14 +68,17 @@ function Marcador.crear(gui, tactil)
 		d.nombre = letra({ Name = "Nombre", Text = if n == 1 then "TU REINA" else "ENEMIGA" }, d.caja)
 		d.numero = letra({ Name = "Numero", TextXAlignment = Enum.TextXAlignment.Right }, d.caja)
 		d.fondo, d.barra = barra("Vida", d.caja, CREMA)
+		crece(d.caja)
 		reinas[n] = d
 	end
 	local cajaReloj, cubitoReloj = panel("Reloj", gui)
 	cajaReloj.AnchorPoint = Vector2.new(0.5, 0)
+	crece(cajaReloj)
 	r.reloj = letra({ Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center }, cajaReloj)
 
 	-- los avisos bajan de renglón debajo de las reinas
 	r.avisos = crear("Frame", { Name = "Avisos", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0) }, gui)
+	crece(r.avisos)
 	crear("UIListLayout", { HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) }, r.avisos)
 
 	-- avisos grandes: eventos del mapa, túnel abierto, últimos minutos. Uno a la vez; si llegan varios, hacen fila
@@ -82,7 +87,7 @@ function Marcador.crear(gui, tactil)
 		local c, ancho = chico(), gui.AbsoluteSize.X
 		local w, h = math.min(ancho - 24, if c then 400 else 620), if c then 56 else 92
 		local f, cubos = panel("Cartel", gui)
-		f.AnchorPoint, f.Position, f.Size = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, if c then 62 else 140), UDim2.fromOffset(w, h)
+		f.AnchorPoint, f.Position, f.Size = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, if c then 62 else 140 * E), UDim2.fromOffset(w, h)
 		cubos.paso(if c then 3 else 4)
 		cubos.color(TIERRA:Lerp(color, 0.18))
 		crear("Frame", { BackgroundColor3 = color, BorderSizePixel = 0, Position = UDim2.new(0, 12, 1, if c then -9 else -13), Size = UDim2.new(1, -24, 0, if c then 3 else 4) }, f)
@@ -93,7 +98,7 @@ function Marcador.crear(gui, tactil)
 		renglon(titulo, if c then 5 else 8, if c then 24 else 40, if c then 23 else 38, color:Lerp(Color3.new(1, 1, 1), 0.25))
 		renglon(detalle, if c then 29 else 50, if c then 16 else 24, if c then 14 else 20, CREMA)
 		local escala = crear("UIScale", { Scale = 0.4 }, f)
-		TweenService:Create(escala, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		TweenService:Create(escala, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = E }):Play()
 		task.wait(dura)
 		TweenService:Create(escala, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0 }):Play()
 		task.wait(0.22)
@@ -114,6 +119,7 @@ function Marcador.crear(gui, tactil)
 	-- abajo: tu hormiga
 	local caja, cubitoCaja = panel("MiHormiga", gui)
 	caja.AnchorPoint = Vector2.new(0.5, 1)
+	crece(caja)
 	r.caja = caja
 	local nombre = letra({ Name = "Nombre", RichText = true }, caja)
 	r.vidaTexto = letra({ Name = "VidaTexto", TextXAlignment = Enum.TextXAlignment.Right, TextStrokeTransparency = 0.4 }, caja)
@@ -173,12 +179,12 @@ function Marcador.crear(gui, tactil)
 		local y, alto, medio = if c then 6 - libre.Height else 8, if c then 32 else 44, if c then 54 else 84
 		-- en compu y tablet dejan libres MAPA y el "?"
 		local lados = if c then 2 * math.max(libre.Min.X, ancho - libre.Max.X) + 12 else 272
-		local cada = math.floor(math.clamp((ancho - lados - medio - 12) / 2, 80, if c then 180 else 300))
+		local cada = math.floor(math.clamp(((ancho - lados) / E - medio - 12) / 2, 80, if c then 180 else 300))
 		cajaReloj.Position, cajaReloj.Size, r.reloj.TextSize = UDim2.new(0.5, 0, 0, y), UDim2.fromOffset(medio, alto), if c then 16 else 24
 		cubitoReloj.paso(if c then 2 else 3)
 		for n, d in reinas do
 			d.cubito.paso(if c then 2 else 3)
-			d.caja.Position, d.caja.Size = UDim2.new(0.5, (medio / 2 + 6) * (if n == 1 then -1 else 1), 0, y), UDim2.fromOffset(cada, alto)
+			d.caja.Position, d.caja.Size = UDim2.new(0.5, (medio / 2 + 6) * E * (if n == 1 then -1 else 1), 0, y), UDim2.fromOffset(cada, alto)
 			local lado = if c then 24 else 36 -- múltiplos de 12, para que los cuadritos salgan parejos
 			d.cabeza.Position, d.cabeza.Size = UDim2.new(0, 5, 0.5, 0), UDim2.fromOffset(lado, lado)
 			local x = lado + 10

@@ -56,7 +56,7 @@ end
 function ElegirHormiga.lista(padre, props, grupo, opc)
 	local e, tarjetas = opc.e, {}
 	local sep = math.round(6 * e)
-	local marco = crear("ScrollingFrame", { Name = "Hormigas", BackgroundTransparency = 1, BorderSizePixel = 0, CanvasSize = UDim2.new(), ScrollBarThickness = math.round(4 * e), ScrollBarImageColor3 = Bloques.DORADO,
+	local marco = crear("ScrollingFrame", { Name = "Hormigas", BackgroundTransparency = 1, BorderSizePixel = 0, Selectable = false, CanvasSize = UDim2.new(), ScrollBarThickness = math.round(4 * e), ScrollBarImageColor3 = Bloques.DORADO,
 		AutomaticCanvasSize = if opc.columnas then Enum.AutomaticSize.Y else Enum.AutomaticSize.X, ScrollingDirection = if opc.columnas then Enum.ScrollingDirection.Y else Enum.ScrollingDirection.X }, padre)
 	for k, v in props do marco[k] = v end
 	crear("UIGridLayout", { CellSize = UDim2.fromOffset(opc.ancho, opc.alto), CellPadding = UDim2.fromOffset(sep, sep), SortOrder = Enum.SortOrder.LayoutOrder,

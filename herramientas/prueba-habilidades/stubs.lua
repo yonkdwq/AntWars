@@ -144,12 +144,12 @@ end
 Inst.__tostring = function(o) return o.__p.Name end
 function Im:GetChildren() return table.clone(self.__h) end
 function Im:GetDescendants() local r = {} local function f(x) for _, h in x.__h do table.insert(r, h) f(h) end end f(self) return r end
-function Im:FindFirstChild(n) for _, h in self.__h do if h.__p.Name == n then return h end end return nil end
+function Im:FindFirstChild(n, hondo) for _, h in self.__h do if h.__p.Name == n then return h end local x = hondo and h:FindFirstChild(n, true) if x then return x end end return nil end
 Im.WaitForChild = Im.FindFirstChild
 function Im:FindFirstChildOfClass(n) for _, h in self.__h do if h.__p.ClassName == n then return h end end return nil end
-function Im:IsA(c) local k = self.__p.ClassName return k == c or (c == "BasePart" and k == "Part") or (c == "GuiObject" and (k == "Frame" or k:find("Text") ~= nil or k == "ScrollingFrame" or k == "ViewportFrame")) end
+function Im:IsA(c) local k = self.__p.ClassName return k == c or (c == "BasePart" and k == "Part") or (c == "GuiObject" and (k == "Frame" or k:find("Text") ~= nil or k == "ScrollingFrame" or k == "ViewportFrame" or k == "ImageLabel")) or (c == "LayerCollector" and k == "ScreenGui") end
 function Im:FindFirstChildWhichIsA(n) for _, h in self.__h do if h:IsA(n) or (n == "JointInstance" and (h.__p.ClassName == "Motor6D" or h.__p.ClassName == "Weld")) then return h end end return nil end
-function Im:IsDescendantOf(a) local p = self.__p.Parent while p do if p == a then return true end p = p.__p.Parent end return false end
+function Im:IsDescendantOf(a) local p = self.__p.Parent while p do if p == a or (rawget(a, "GetService") and a:GetService(p.__p.ClassName) == p) then return true end p = p.__p.Parent end return false end
 function Im:SetAttribute(k, v) local a = self.__a[k] self.__a[k] = v if a ~= v and self.__s["@" .. k] then self.__s["@" .. k]:Fire() end end
 function Im:GetAttribute(k) return self.__a[k] end
 function Im:GetAttributeChangedSignal(k) self.__s["@" .. k] = self.__s["@" .. k] or senal() return self.__s["@" .. k] end

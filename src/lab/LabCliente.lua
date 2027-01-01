@@ -1124,7 +1124,9 @@ local function redondo(o, r) crear("UICorner", { CornerRadius = UDim.new(0, r or
 local OSCURO, CAFE = Color3.fromRGB(28, 23, 20), Color3.fromRGB(70, 58, 50)
 local gui = crear("ScreenGui", { Name = "Laboratorio", ResetOnSpawn = false, DisplayOrder = 5 }, yo:WaitForChild("PlayerGui"))
 local soloPruebas = if enPruebas then gui else crear("ScreenGui", { Name = "LaboratorioMenu", ResetOnSpawn = false, Enabled = false }, yo.PlayerGui) -- los paneles de la zona
-local tactil = UIS.PreferredInput == Enum.PreferredInput.Touch
+local Mando = require(RS:WaitForChild("Mando"))
+local tactil = Mando.tactil()
+local TELE = if tactil then 1 else Mando.escala() -- en consola todo más grande
 local function boton(props, padre, alTocar)
 	local base = { BackgroundColor3 = CAFE, BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = BLANCO }
 	for k, v in props do base[k] = v end
@@ -1154,7 +1156,7 @@ local function apretar(n, entrada)
 	usar(n)
 	apretando = entrada
 end
-UIS.InputEnded:Connect(function(i)
+local function soltarBoton(i)
 	if not apretando then return end
 	if i == apretando or (i.UserInputType == apretando.UserInputType and i.KeyCode == apretando.KeyCode and i.UserInputType ~= Enum.UserInputType.Touch) then
 		apretando = nil
@@ -1169,12 +1171,16 @@ UIS.InputEnded:Connect(function(i)
 		end
 		Pide:FireServer("soltar", if dir then math.atan2(dir.X, dir.Z) else nil)
 	end
+end
+UIS.InputEnded:Connect(soltarBoton)
+UIS.GamepadDisconnected:Connect(function() -- se apagó el control con la habilidad apretada
+	if apretando and apretando.UserInputType.Name:find("Gamepad") then soltarBoton(apretando) end
 end)
 for n = 1, 2 do
 	local tam = if tactil then (if n == 1 then 80 else 74) else 88 -- en celular: la primera a la izquierda de MORDER, la segunda arriba de ella
 	local b = redondo(crear("TextButton", { Name = "Habilidad" .. n, Text = "", AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(tam, tam), BackgroundColor3 = CAFE, BorderSizePixel = 0, AutoButtonColor = false,
-		Position = if tactil then (if n == 1 then UDim2.new(1, -118, 1, -10) else UDim2.new(1, -121, 1, -102)) else UDim2.new(1, -32, 1, -47) }, gui), 99)
-	local ropa = require(RS:WaitForChild("Botones")).vestir(b, nil, if tactil then nil else teclas[n])
+		Position = if tactil then (if n == 1 then UDim2.new(1, -118, 1, -10) else UDim2.new(1, -121, 1, -102)) else UDim2.new(1, -32 * TELE, 1, -47 * TELE) }, gui), 99)
+	local ropa = require(RS:WaitForChild("Botones")).vestir(b, nil, if tactil then nil else teclas[n], Mando.HABILIDAD[n])
 	b.InputBegan:Connect(function(i)
 		if i.UserInputState ~= Enum.UserInputState.Begin then return end -- un dedo que solo pasa por encima al mover la cámara no cuenta
 		if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then apretar(n, i) end
@@ -1185,22 +1191,23 @@ end
 local ataque
 if not tactil and not enPruebas then
 	local b = redondo(crear("Frame", { Name = "Ataque", AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(88, 88), BorderSizePixel = 0, Visible = false }, gui), 99)
-	ataque = { b = b, ropa = require(RS:WaitForChild("Botones")).vestir(b, nil, "Q") }
+	ataque = { b = b, ropa = require(RS:WaitForChild("Botones")).vestir(b, nil, "Q", Mando.MORDER) }
 	ataque.ropa.pon("Morder")
 end
 -- en celular, todas las barras van chicas arriba del botón de SALTAR (Botones.saltar), a la derecha: en medio tapaban la pelea (yona)
 local ARRIBA_DE_SALTAR, CHICAS = 196, 0.72
-local recurso = redondo(crear("Frame", { Name = "Recurso", AnchorPoint = Vector2.new(1, 1), Position = if tactil then UDim2.new(1, -12, 1, -ARRIBA_DE_SALTAR) else UDim2.new(1, -20, 1, -156), Size = UDim2.fromOffset(190, 22), BackgroundColor3 = OSCURO, BackgroundTransparency = 0.2, BorderSizePixel = 0, Visible = false }, gui))
+local recurso = redondo(crear("Frame", { Name = "Recurso", AnchorPoint = Vector2.new(1, 1), Position = if tactil then UDim2.new(1, -12, 1, -ARRIBA_DE_SALTAR) else UDim2.new(1, -20 * TELE, 1, -156 * TELE), Size = UDim2.fromOffset(190, 22), BackgroundColor3 = OSCURO, BackgroundTransparency = 0.2, BorderSizePixel = 0, Visible = false }, gui))
 local recursoBarra = redondo(crear("Frame", { Size = UDim2.fromScale(0, 1), BorderSizePixel = 0 }, recurso))
 local recursoTexto = letra({ Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 13, ZIndex = 3 }, recurso)
 -- la reserva (la miel, las hojas): el dibujo, cuántas traes y una parte de la barra por cada una. Va en el mismo lugar que la otra
 local reserva = crear("Frame", { Name = "Reserva", AnchorPoint = recurso.AnchorPoint, Position = recurso.Position, Size = UDim2.fromOffset(190, 34), BackgroundTransparency = 1, Visible = false }, gui)
-if tactil then for _, f in { recurso, reserva } do crear("UIScale", { Scale = CHICAS }, f) end end
+if tactil or TELE ~= 1 then for _, f in { recurso, reserva } do crear("UIScale", { Scale = if tactil then CHICAS else TELE }, f) end end
 local reservaNumero = letra({ AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 32, 0.5, 0), Size = UDim2.fromOffset(30, 30), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBlack, TextSize = 26, TextStrokeTransparency = 0.2, TextColor3 = BLANCO }, reserva)
 local reservaTexto = letra({ Position = UDim2.fromOffset(69, 19), Size = UDim2.fromOffset(121, 15), TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBold, TextSize = 13, TextStrokeTransparency = 0.3, TextColor3 = BLANCO }, reserva)
 local reservaPartes, reservaDibujos = {}, {}
 
 local zafar = redondo(crear("Frame", { Name = "Zafar", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.3), Size = UDim2.fromOffset(360, 34), BackgroundColor3 = OSCURO, BackgroundTransparency = 0.15, BorderSizePixel = 0, Visible = false }, gui))
+if TELE ~= 1 then crear("UIScale", { Scale = TELE }, zafar) end
 local zafarBarra = redondo(crear("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(110, 190, 80), BorderSizePixel = 0 }, zafar))
 local zafarTexto = letra({ Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 16, ZIndex = 3 }, zafar)
 
@@ -1253,7 +1260,7 @@ local function alturaBarrita(deja)
 		botonEvo = i and i:FindFirstChild("Evolucionar")
 	end
 	local evo = botonEvo ~= nil and botonEvo.Visible
-	return math.min(y, alto - (if evo then 172 else 112))
+	return math.min(y, alto - (if evo then 172 else 112) * TELE)
 end
 barritaEscala = crear("UIScale", {}, barrita)
 -- viste un cuadro como la barrita: la orilla con las esquinas escalonadas, el hueco y lo lleno, con su brillo. Regresa lo lleno
@@ -1332,7 +1339,7 @@ RunService.Heartbeat:Connect(function(dt)
 	seVe = if k then math.min(1, seVe + dt / 0.12) else 0
 	if not k then return end
 	punta(dibujo)
-	barritaEscala.Scale = (0.7 + 0.3 * seVe) * (if tactil then 0.85 else 1)
+	barritaEscala.Scale = (0.7 + 0.3 * seVe) * (if tactil then 0.85 else TELE)
 	barritaLlena.Size, barritaLlena.BackgroundColor3, barritaTexto.Text = UDim2.fromScale(k, 1), color, texto
 	local n = if lista then tonumber(partes) else 1
 	barritaHechas.Visible = n > 1 and k < 1
@@ -1508,13 +1515,15 @@ for i, id in orden do
 	local voto = letra({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 6), Size = UDim2.fromOffset(22, 22), Text = "", TextSize = 16, ZIndex = 23 }, b)
 	tarjetas[id] = { voto = voto, borde = crear("UIStroke", { Color = colorRol(e.rol), Thickness = 2, Transparency = 0.75, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b) }
 end
+Mando.menu({ gui = menu, orden = 20, abierto = function() return menu.Visible end, atras = function() menu.Visible = false end,
+	primero = function() return tarjetas[elegida or yo:GetAttribute("Especie") or orden[1]].voto.Parent end })
 menu:GetPropertyChangedSignal("Visible"):Connect(function()
 	acomodar()
 	if menu.Visible then detalle(elegida or yo:GetAttribute("Especie") or orden[1]) end
 end)
 
 -- atrapada (Camponotus): saltar ayuda a zafarte (espacio, o el botón de saltar en celular). También cuenta cada clic o toque.
--- El espacio llega siempre como "procesado", porque es la tecla de saltar: por eso aquí se revisa aparte si está escribiendo
+-- El espacio y la A del control llegan siempre como "procesado", porque son para saltar: por eso aquí se revisa aparte si está escribiendo
 local function escribiendo()
 	if UIS:GetFocusedTextBox() then return true end
 	local chat = game:GetService("TextChatService"):FindFirstChildOfClass("ChatInputBarConfiguration")
@@ -1522,17 +1531,17 @@ local function escribiendo()
 end
 UIS.InputBegan:Connect(function(i)
 	if not yo:GetAttribute("LabZafar") then return end
-	if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch or i.KeyCode == Enum.KeyCode.ButtonR2 or (i.KeyCode == Enum.KeyCode.Space and not escribiendo()) then
+	if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch or i.KeyCode == Mando.MORDER or i.KeyCode == Mando.SALTAR or (i.KeyCode == Enum.KeyCode.Space and not escribiendo()) then
 		Pide:FireServer("zafar")
 		zafar.Size = UDim2.fromOffset(384, 40) -- la barra brinca con cada clic, sin esperar al servidor
 		C.tween(zafar, 0.12, { Size = UDim2.fromOffset(360, 34) })
 	end
 end)
 UIS.InputBegan:Connect(function(i, procesado)
-	if procesado then return end
-	if i.KeyCode == Enum.KeyCode.E or i.KeyCode == Enum.KeyCode.ButtonL2 then apretar(1, i)
-	elseif i.KeyCode == Enum.KeyCode.F or i.KeyCode == Enum.KeyCode.ButtonL1 then apretar(2, i)
-	elseif enPruebas and i.KeyCode == Enum.KeyCode.M then menu.Visible = not menu.Visible end
+	if procesado or (i.UserInputType.Name:find("Gamepad") and Mando.enMenu()) then return end
+	if i.KeyCode == Enum.KeyCode.E or i.KeyCode == Mando.HABILIDAD[1] then apretar(1, i)
+	elseif i.KeyCode == Enum.KeyCode.F or i.KeyCode == Mando.HABILIDAD[2] then apretar(2, i)
+	elseif enPruebas and (i.KeyCode == Enum.KeyCode.M or i.KeyCode == Mando.MAPA) then menu.Visible = not menu.Visible end
 end)
 
 -- refresco
@@ -1564,12 +1573,12 @@ task.spawn(function()
 			end
 		end
 		if not tactil then -- de derecha a izquierda: F si la tiene, E y el ataque
-			local corre = -32
+			local corre = -32 * TELE
 			for n = 2, 1, -1 do
-				if botones[n].b.Visible then botones[n].b.Position = UDim2.new(1, corre, 1, -47) corre -= 134 end
+				if botones[n].b.Visible then botones[n].b.Position = UDim2.new(1, corre, 1, -47 * TELE) corre -= 134 * TELE end
 			end
 			if ataque then
-				ataque.b.Visible, ataque.b.Position = botones[1].b.Visible, UDim2.new(1, corre, 1, -47)
+				ataque.b.Visible, ataque.b.Position = botones[1].b.Visible, UDim2.new(1, corre, 1, -47 * TELE)
 				ataque.ropa.lista(not (yo.Character ~= nil and yo.Character:GetAttribute("BocaLlena") == true))
 			end
 		end
@@ -1585,7 +1594,7 @@ task.spawn(function()
 		if z then
 			local lleva, meta = z:match("^(%d+)|(%d+)$")
 			zafarBarra.Size = UDim2.fromScale(math.clamp(tonumber(lleva) / tonumber(meta), 0, 1), 1)
-			zafarTexto.Text = (if tactil then "¡TOCA SALTAR PARA ZAFARTE!" else "¡PICA ESPACIO PARA ZAFARTE!") .. `  {lleva} / {meta}`
+			zafarTexto.Text = (if Mando.activo() then `¡PICA {Mando.nombre(Mando.SALTAR)} PARA ZAFARTE!` elseif tactil then "¡TOCA SALTAR PARA ZAFARTE!" else "¡PICA ESPACIO PARA ZAFARTE!") .. `  {lleva} / {meta}`
 		end
 		local p = yo:GetAttribute("RivalPelea")
 		pelea.Text = if p then "Rival: peleando" else "Rival: quieta (toca para pelear)"

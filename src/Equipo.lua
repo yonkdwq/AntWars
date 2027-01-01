@@ -13,6 +13,7 @@ local Bloques = require(RS:WaitForChild("Bloques"))
 local Dibujitos = require(RS:WaitForChild("Dibujitos"))
 local ElegirHormiga = require(RS:WaitForChild("ElegirHormiga"))
 local Amigos = require(RS:WaitForChild("Amigos"))
+local Mando = require(RS:WaitForChild("Mando"))
 local yo = Players.LocalPlayer
 if yo:GetAttribute("Colonia") then return end
 local Remotos = RS:WaitForChild("Remotos")
@@ -100,7 +101,7 @@ local function armar()
 	local P, CANTO = if celular then px(4) else px(5), if celular then px(5) else px(8)
 
 	-- tocar el mapa cierra lo desplegado
-	local atras = crear("TextButton", { Name = "Atras", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 0 }, raiz)
+	local atras = crear("TextButton", { Name = "Atras", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Selectable = false, Size = UDim2.fromScale(1, 1), ZIndex = 0 }, raiz)
 
 	local nombre = letra(raiz, { Name = "Nombre", AnchorPoint = Vector2.new(0.5, 0), Font = Enum.Font.GothamBlack, TextColor3 = Bloques.DORADO, TextSize = pt(if celular then 34 else 60), Size = UDim2.fromOffset(px(if celular then 400 else 560), px(if celular then 42 else 74)) }, px(2))
 	local frase = letra(raiz, { Name = "Frase", AnchorPoint = Vector2.new(0.5, 0), TextSize = pt(if celular then 15 else 23), Size = UDim2.fromOffset(px(if celular then 340 else 520), px(if celular then 20 else 30)) }, 1)
@@ -261,6 +262,9 @@ local function armar()
 	pintar()
 end
 armar()
+-- con control empieza marcado JUGAR, y B cierra las hormigas. El botón MAPA está en otra pantalla, pero también se llega a él
+Mando.menu({ gui = gui, orden = 10, abierto = function() return gui.Enabled end, primero = function() return raiz:FindFirstChild("Jugar") end,
+	tambien = function(o) return o.Name == "Mapa" end, atras = function() if abierto then abierto = nil pintar() end end })
 -- si cambia el tamaño (se acomodó la pantalla, o se estiró la ventana) se arma otra vez, cuando deja de moverse
 local cambios = 0
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()

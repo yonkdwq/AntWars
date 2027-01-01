@@ -17,6 +17,7 @@ if sys.argv[1] in ('eventos','bots'):
 else: mod(R+'Config.lua','RSx','Config')
 out.append('do local m = nuevo("ModuleScript", "Sonidos") m.Parent = RSx fuentes[m] = function() return { tocar = function() end } end end')
 mod(R+"Dibujitos.lua","RSx","Dibujitos")
+if os.path.exists(R+"Mando.lua"): mod(R+"Mando.lua","RSx","Mando")
 if os.path.exists(R+"Vista.lua"): mod(R+"Vista.lua","RSx","Vista")
 mod(R+"AnimacionesReina.lua","RSx","AnimacionesReina")
 mod(R+"CineReina.lua","RSx","CineReina")

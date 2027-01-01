@@ -3,6 +3,7 @@
 local RS = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Dibujitos = require(RS:WaitForChild("Dibujitos"))
+local Mando = require(RS:WaitForChild("Mando"))
 
 local CREMA, NOCHE = Color3.fromRGB(245, 236, 218), Color3.fromRGB(28, 23, 20)
 -- nombre de la habilidad = { dibujo, qué hace en una palabra (ya no se enseña), tamaño si va más chica }. La que no esté aquí sale con su nombre completo y sin dibujo
@@ -39,14 +40,15 @@ local function crear(clase, props, padre)
 	return o
 end
 
--- b: el botón, ya redondo y sin letras. borde: su UIStroke, si ya trae. tecla: solo en computadora
+-- b: el botón, ya redondo y sin letras. borde: su UIStroke, si ya trae. tecla: solo en computadora. control: su botón del control, que sale
+-- en lugar de la tecla mientras se usa uno
 -- Regresa { pon(nombre, numero, palabra), lista(si), brincar() }. Con numero (la espera) se quita el dibujo; palabra solo sale cuando hay algo que avisar
-function Botones.vestir(b, borde, tecla)
-	local lado = b.Size.X.Offset
+function Botones.vestir(b, borde, tecla, control)
+	local lado, normal = b.Size.X.Offset, if tecla then Mando.escala() else 1
 	borde = borde or Instance.new("UIStroke")
 	borde.Color, borde.Thickness, borde.Transparency, borde.ApplyStrokeMode, borde.Parent = NOCHE, 3, 0.45, Enum.ApplyStrokeMode.Border, b
 	b.BackgroundColor3 = NOCHE
-	local escala, base = crear("UIScale", {}, b), 1
+	local escala, base = crear("UIScale", { Scale = normal }, b), normal
 	local aro = crear("Frame", { Name = "Aro", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -6, 1, -6) }, b)
 	crear("UICorner", { CornerRadius = UDim.new(1, 0) }, aro)
 	local raya = crear("UIStroke", { Color = CREMA, Thickness = 2 }, aro)
@@ -64,7 +66,9 @@ function Botones.vestir(b, borde, tecla)
 		crear("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }, letrero)
 		local placa = crear("TextLabel", { Name = "Tecla", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.9, 0.14), Size = UDim2.fromOffset(28, 28), BackgroundColor3 = CREMA, BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = 16, TextColor3 = NOCHE, Text = tecla, ZIndex = 4 }, b)
 		crear("UICorner", { CornerRadius = UDim.new(0, 7) }, placa)
+		if control then Mando.alCambiar(placa, function(si) placa.Visible = not si end) end
 	end
+	if control then Mando.icono(b, control, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.9, 0.14), Size = UDim2.fromOffset(38, 38) }) end
 
 	local r, puesto, lista, hundido = {}, nil, true, false
 	local function pintar()
@@ -84,7 +88,7 @@ function Botones.vestir(b, borde, tecla)
 		local cara = CARAS[nombre]
 		if puesto ~= nombre then
 			puesto = nombre
-			base = if tecla then 1 else cara and cara[3] or 1
+			base = if tecla then normal else cara and cara[3] or 1
 			escala.Scale = base
 			local punto = if lado > 85 then 60 elseif lado < 70 then 36 elseif base < 1 then 45 else 48 -- ya encogido queda en múltiplos de 12
 			dibujo.Size = UDim2.fromOffset(punto, punto)

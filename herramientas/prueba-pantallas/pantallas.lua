@@ -196,6 +196,29 @@ medirPantalla(PANTALLAS[1]) cuadros(0.4)
 do local c = yoEn() tocar("Renacer", "TeInvitan", "Aceptar") cuadros(0.3) ver(JUG:GetAttribute("Grupo") == ana:GetAttribute("Grupo") and yoEn() == c, "acepta y no cambia de equipo") end
 tocar("Renacer", "Casta2") cuadros(0.3) ver(buscar("Renacer", "Estado").Cara.TextLabel.Text:find("Renac") ~= nil, "renaces de Soldado", buscar("Renacer", "Estado").Cara.TextLabel.Text)
 enTodas("elegida")
+---------------------------------------------------------------- con control: siempre hay un botón marcado, B regresa, y jugando no queda ninguno
+do
+	local Mando = require(RE.Mando)
+	local GS = game:GetService("GuiService")
+	local function b() UIS.InputBegan:Fire({ KeyCode = Enum.KeyCode.ButtonB, UserInputType = { Name = "Gamepad1" } }, false) cuadros(0.3) end
+	local function marcado() local o = GS.SelectedObject return o and o.Name end
+	ver(marcado() == nil, "sin control no se marca nada")
+	UIS.__p.PreferredInput = Enum.PreferredInput.Gamepad
+	matar() cuadros(0.3) R.Murio:FireClient(JUG, "Ana", 1.5, 5, false, nil) cuadros(0.2)
+	ver(marcado() == nil, "recién muerta no marca: que el salto no escoja")
+	cuadros(0.8) ver(marcado() == "Casta1", "luego marca la primera casta", marcado())
+	ver(buscar("Renacer", "Estado").Cara.TextLabel.Text == "Escoge una casta para renacer", "dice escoge y no toca")
+	tocar("Renacer", "Cambiar") cuadros(0.3) ver(marcado() == JUG:GetAttribute("Especie"), "en las demás, la que traes", marcado(), JUG:GetAttribute("Especie"))
+	foto("iphone14-control")
+	b() ver(buscar("Renacer", "Castas").Visible and marcado() == "Casta1", "B regresa a las castas", marcado())
+	tocar("Renacer", "Invitar") cuadros(0.3) ver(buscar("Lista") and GS.SelectedObject:IsDescendantOf(buscar("Lista")), "la lista de amigos se queda con lo marcado", marcado())
+	b() ver(not buscar("Lista") and marcado() == "Casta1", "B cierra la lista", marcado())
+	buscar("Renacer").Enabled = false cuadros(0.3) ver(marcado() == nil and not Mando.enMenu(), "jugando no queda nada marcado", marcado())
+	alMenu(10) cuadros(0.3) ver(marcado() == "Jugar", "al entrar, JUGAR", marcado())
+	tocar("Equipo", "Tanque") cuadros(0.3) ver(buscar("Equipo", "Panel2").Visible, "abre Tanque")
+	b() ver(not buscar("Equipo", "Panel2").Visible, "B lo cierra")
+	UIS.__p.PreferredInput = Enum.PreferredInput.Touch cuadros(0.3) ver(marcado() == nil, "al soltar el control se quita la marca", marcado())
+end
 do
 	local n = 0
 	for _, e in ipairs(errores) do if not e:find("sin hormiga", 1, true) then n += 1 print("  ", e) end end -- eso es por ir entrando justo cuando el servidor revisa

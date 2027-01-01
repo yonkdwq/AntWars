@@ -10,6 +10,7 @@ local Bloques = require(RS:WaitForChild("Bloques"))
 local Dibujitos = require(RS:WaitForChild("Dibujitos"))
 local ElegirHormiga = require(RS:WaitForChild("ElegirHormiga"))
 local Amigos = require(RS:WaitForChild("Amigos"))
+local Mando = require(RS:WaitForChild("Mando"))
 local R = RS:WaitForChild("Remotos")
 local Murio, Renacer = R:WaitForChild("Murio"), R:WaitForChild("Renacer")
 local yo = Players.LocalPlayer
@@ -37,6 +38,7 @@ local function cambiar(si)
 		Renacer:FireServer(0)
 	end
 	pintar()
+	Mando.otraVez()
 end
 -- tocar una hormiga aparta su lugar y regresa a las castas
 local function tocar(id)
@@ -84,6 +86,7 @@ local function armar()
 
 	local P, CANTO = px(4), px(5)
 	local volver = bloque(caja, { Name = "Cambiar", Position = UDim2.fromOffset(0, px(257)), Size = UDim2.fromOffset(px(170), px(52)) }, { p = P, canto = CANTO, alTocar = function() cambiar(not cambiando) end })
+	local bVolver = Mando.icono(volver.cara, Mando.ATRAS, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, px(8), 0.5, 0), Size = UDim2.fromOffset(px(26), px(26)) })
 	local tVolver = letra(volver.cara, { Size = UDim2.fromScale(1, 1), TextSize = pt(15) })
 	local estado = bloque(caja, { Name = "Estado", Position = UDim2.fromOffset(px(178), px(257)), Size = UDim2.fromOffset(px(440), px(52)) }, { p = P, canto = CANTO })
 	local tEstado = Bloques.quepa(letra(estado.cara, { RichText = true, Position = UDim2.fromScale(0.04, 0.15), Size = UDim2.fromScale(0.92, 0.7), TextSize = pt(18) }))
@@ -102,8 +105,8 @@ local function armar()
 			end
 		end
 		tTitulo.Text, tDetalle.Text = titulo, detalle
-		local x = ElegirHormiga.datos(hormiga)
-		tQue.Text = if cambiando then "Toca la hormiga que quieras" else ('Toca una y renaces de <font color="#FFCD6E">%s</font>'):format(if x then x.corto:upper() else "")
+		local x, toca = ElegirHormiga.datos(hormiga), if Mando.activo() then "Escoge" else "Toca"
+		tQue.Text = if cambiando then toca .. " la hormiga que quieras" else (toca .. ' una y renaces de <font color="#FFCD6E">%s</font>'):format(if x then x.corto:upper() else "")
 		tAdn.Text = ("Tienes %s ADN"):format(Config.adnTexto(adn())) .. extra
 		castas.marco.Visible, todas.Visible = not cambiando, cambiando
 		if cambiando then
@@ -113,10 +116,11 @@ local function armar()
 			if hormiga then castas.poner(hormiga) end
 			castas.pintar(elegida, adn())
 		end
+		bVolver.Visible = cambiando and Mando.activo()
 		tVolver.Text = if cambiando then "Regresar" else "Cambiar hormiga"
 		local falta = math.ceil(sale - os.clock())
 		tEstado.Text = if cambiando then "Escoge tu hormiga"
-			elseif not elegida then "Toca una casta para renacer"
+			elseif not elegida then toca .. " una casta para renacer"
 			elseif falta > 0 then ('Renaces de %s en <font color="#FFCD6E">%d</font>'):format(Config.FORMAS[elegida].nombre, falta)
 			else "Renaciendo…"
 		amigos.pintar()
@@ -125,6 +129,12 @@ local function armar()
 	end
 	pintar()
 end
+-- con control empieza marcada la casta que lleves o la primera; en las demás, la hormiga que traes. Espera tantito: que un salto no escoja por ti
+Mando.menu({ gui = gui, orden = 15, espera = 0.6, abierto = function() return gui.Enabled and raiz ~= nil end,
+	primero = function()
+		local caja = raiz.Caja
+		return if cambiando then caja.Todas:FindFirstChild(hormiga or "", true) or caja:FindFirstChild("Cambiar") else caja.Castas:FindFirstChild("Casta" .. (elegida or 1))
+	end, atras = function() if cambiando then cambiar(false) end end })
 local cambios = 0
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 	cambios += 1

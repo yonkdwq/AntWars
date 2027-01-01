@@ -8,6 +8,7 @@ local SocialService = game:GetService("SocialService")
 local Config = require(RS:WaitForChild("Config"))
 local Equipos = require(RS:WaitForChild("Equipos"))
 local Bloques = require(RS:WaitForChild("Bloques"))
+local Mando = require(RS:WaitForChild("Mando"))
 local crear, letra, COLOR = Bloques.crear, Bloques.letra, Bloques.COLOR
 local yo = Players.LocalPlayer
 local OTRA_VEZ = 10 -- segundos: lo mismo que espera Grupos.lua para volver a invitar a la misma persona
@@ -75,14 +76,17 @@ function Amigos.poner(raiz, e, opc)
 	---------------------------------------------------------------- la lista
 	function r.abrir()
 		local t = {}
-		local tapa = crear("TextButton", { Name = "Lista", Text = "", AutoButtonColor = false, BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.55, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 600, 1, 600), ZIndex = 50 }, raiz)
-		local caja = crear("TextButton", { Name = "Cuadro", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(px(350), px(272)) }, tapa)
+		local tapa = crear("TextButton", { Name = "Lista", Text = "", AutoButtonColor = false, Selectable = false, BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.55, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 600, 1, 600), ZIndex = 50 }, raiz)
+		local caja = crear("TextButton", { Name = "Cuadro", Text = "", AutoButtonColor = false, Selectable = false, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(px(350), px(272)) }, tapa)
 		Bloques.fondo(caja, px(4), COLOR.oscuro[1], 0)
+		Mando.encerrar(caja)
 		function t.cerrar() tapa:Destroy() lista = nil end
 		tapa.Activated:Connect(t.cerrar) -- tocar afuera también la cierra
 		local titulo = letra(caja, { Name = "Titulo", Position = UDim2.fromOffset(px(18), px(10)), Size = UDim2.new(1, -px(74), 0, px(28)), TextSize = pt(18), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Bloques.DORADO })
 		local x = Bloques.bloque(caja, { Name = "Cerrar", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -px(10), 0, px(9)), Size = UDim2.fromOffset(px(42), px(36)) }, { p = px(3), canto = px(4), color = CLARO, alTocar = t.cerrar })
-		letra(x.cara, { Text = "X", Size = UDim2.fromScale(1, 1), TextSize = pt(15) })
+		local tX = letra(x.cara, { Text = "X", Size = UDim2.fromScale(1, 1), TextSize = pt(15) })
+		Mando.icono(x.cara, Mando.ATRAS, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(px(26), px(26)) })
+		Mando.alCambiar(tX, function(si) tX.Visible = not si end)
 		local renglones = crear("ScrollingFrame", { Name = "Renglones", BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(px(14), px(50)), Size = UDim2.new(1, -px(28), 1, -px(112)), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = px(4), ScrollBarImageColor3 = Bloques.DORADO }, caja)
 		crear("UIListLayout", { Padding = UDim.new(0, px(5)), SortOrder = Enum.SortOrder.LayoutOrder }, renglones)
 		local abajo = UDim2.new(1, -px(14), 1, -px(10))
@@ -91,6 +95,8 @@ function Amigos.poner(raiz, e, opc)
 		local salir = Bloques.bloque(caja, { Name = "Salir", AnchorPoint = Vector2.new(1, 1), Position = abajo, Size = UDim2.fromOffset(px(158), px(42)) }, { p = px(3), canto = px(5), color = COLOR[1], alTocar = function() R:FireServer("salir") end })
 		letra(salir.cara, { Text = "Salir del grupo", Size = UDim2.fromScale(1, 1), TextSize = pt(13) })
 
+		Mando.menu({ gui = tapa, orden = 60, abierto = function() return true end, atras = t.cerrar,
+			primero = function() return renglones:FindFirstChild("Agregar", true) or invitar.caja end })
 		local firma
 		function t.pintar()
 			local g, filas, f = Equipos.grupo(yo), {}, ""

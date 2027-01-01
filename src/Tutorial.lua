@@ -4,6 +4,7 @@ local UIS = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
 local Config = require(RS.Config)
 local Marcador = require(RS:WaitForChild("Marcador"))
+local Mando = require(RS:WaitForChild("Mando"))
 
 local Tutorial = {}
 local CREMA = Color3.fromRGB(245, 236, 218)
@@ -30,6 +31,7 @@ local function ayuda(gui, tactil)
 		gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(colocar)
 		GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(colocar)
 	end
+	Mando.icono(boton, Mando.AYUDA, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 2), Size = UDim2.fromOffset(24, 24), ZIndex = 23 })
 	local cerrar
 	local function alternar()
 		if cerrar then cerrar() return end
@@ -37,7 +39,8 @@ local function ayuda(gui, tactil)
 	end
 	boton.Activated:Connect(alternar)
 	UIS.InputBegan:Connect(function(i, procesado)
-		if not procesado and i.KeyCode == Enum.KeyCode.H then alternar() end
+		if procesado then return end
+		if i.KeyCode == Enum.KeyCode.H or (i.KeyCode == Mando.AYUDA and not Mando.enMenu()) then alternar() end
 	end)
 end
 
@@ -66,7 +69,7 @@ local function luces(colonia)
 end
 
 function Tutorial.iniciar(jugador, gui)
-	local tactil = UIS.PreferredInput == Enum.PreferredInput.Touch
+	local tactil = Mando.tactil()
 	ayuda(gui, tactil)
 	-- las luces se quitan la primera vez que sales
 	task.spawn(function()

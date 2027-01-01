@@ -6,6 +6,7 @@ local UIS = game:GetService("UserInputService")
 local Players = game:GetService("Players")
 local Config = require(RS:WaitForChild("Config"))
 local AnimacionesReina = require(RS:WaitForChild("AnimacionesReina"))
+local Mando = require(RS:WaitForChild("Mando"))
 
 local Laminas = {}
 local TIERRA, CREMA, DORADO, VERDE = Color3.fromRGB(34, 27, 22), Color3.fromRGB(245, 236, 218), Color3.fromRGB(255, 205, 110), Color3.fromRGB(92, 158, 66)
@@ -274,12 +275,17 @@ function Laminas.mostrar(alCerrar, enPartida)
 		crear("UICorner", { CornerRadius = UDim.new(1, 0) }, x)
 		x.Activated:Connect(cerrar)
 	end
+	-- con control: SIGUE está marcado (A), y B regresa una; en la primera, si ya estabas jugando, cierra
+	Mando.icono(atras, Mando.ATRAS, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.fromOffset(if bajo then 26 else 38, if bajo then 26 else 38) })
+	Mando.icono(sigue, Mando.SALTAR, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.fromOffset(if bajo then 26 else 38, if bajo then 26 else 38) })
+	Mando.menu({ gui = gui, orden = 50, abierto = function() return not cerrada end, primero = function() return sigue end,
+		atras = function() if va > 1 then poner(va - 1) elseif enPartida then cerrar() end end })
 	atras.Activated:Connect(function() poner(va - 1) end)
 	sigue.Activated:Connect(function() poner(va + 1) end)
 	table.insert(lazos, UIS.InputBegan:Connect(function(i, procesado)
 		if procesado then return end
-		if i.KeyCode == Enum.KeyCode.Right or i.KeyCode == Enum.KeyCode.ButtonA then poner(va + 1)
-		elseif i.KeyCode == Enum.KeyCode.Left or i.KeyCode == Enum.KeyCode.ButtonB then poner(va - 1) end
+		if i.KeyCode == Enum.KeyCode.Right then poner(va + 1)
+		elseif i.KeyCode == Enum.KeyCode.Left then poner(va - 1) end
 	end))
 	local falta = 0
 	table.insert(lazos, RunService.RenderStepped:Connect(function(dt)

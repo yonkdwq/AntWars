@@ -51,7 +51,9 @@ end
 local function miColor() return Config.COLONIAS[yo:GetAttribute("Colonia")].brillo end
 
 ---------------------------------------------------------------- interfaz
-local soloTactil = UIS.PreferredInput == Enum.PreferredInput.Touch -- MouseEnabled a veces dice que sí en un celular
+local Mando = require(RS:WaitForChild("Mando"))
+local soloTactil = Mando.tactil() -- MouseEnabled a veces dice que sí en un celular
+local TELE = if soloTactil then 1 else Mando.escala() -- en consola, lo que se lee jugando va más grande
 local gui = Instance.new("ScreenGui")
 gui.Name = "Interfaz"
 gui.ResetOnSpawn = false
@@ -239,21 +241,28 @@ do
 	end
 end
 -- solo sale mientras estás escondida: lo demás va dentro de la barra
-local formaTexto = texto({ Position = UDim2.new(0.5, 0, 1, if soloTactil then -64 else -92), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(300, 18), TextSize = 14 })
+local formaTexto = texto({ Position = UDim2.new(0.5, 0, 1, if soloTactil then -64 else -92 * TELE), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(300, 18), TextSize = 14 })
 local function especieCorta()
 	for _, x in Config.JUGABLES do if x.id == yo:GetAttribute("Especie") then return x.corto end end
 	return nil
 end
 local tierraTexto = texto({ Position = UDim2.new(0.5, 162, 1, -16), AnchorPoint = Vector2.new(0, 1), Size = UDim2.fromOffset(120, 22), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(225, 180, 130) })
 tierraTexto.Visible = Config.EXCAVAR
-local botonEvo = crear("TextButton", { Name = "Evolucionar", Position = UDim2.new(0.5, 0, 1, -112), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(310, 40),
+local botonEvo = crear("TextButton", { Name = "Evolucionar", Position = UDim2.new(0.5, 0, 1, -112 * TELE), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(310, 40),
 	BackgroundColor3 = Color3.fromRGB(150, 95, 210), TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextSize = 18, Visible = false, BorderSizePixel = 0 })
 local brilloEvo = crear("UIStroke", { Color = Color3.fromRGB(255, 225, 130), Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, botonEvo)
+Mando.icono(botonEvo, Mando.EVOLUCIONAR, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.fromOffset(40, 40) })
+if TELE ~= 1 then crear("UIScale", { Scale = TELE }, botonEvo) end
 local ayuda = texto({ Position = UDim2.new(0, 14, 1, -14), AnchorPoint = Vector2.new(0, 1), Size = UDim2.fromOffset(300, 90), TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Bottom,
 	Text = (if Config.EXCAVAR then "Clic o Q: morder hacia el frente; si no hay enemigo, cavar\nR: poner tierra" else "Clic o Q: morder hacia el frente") .. "\nT: evolucionar  ·  H: ayuda\nCamina contra un muro para trepar", Font = Enum.Font.GothamMedium })
+if TELE ~= 1 then crear("UIScale", { Scale = TELE }, ayuda) end
+local ayudaTeclado = ayuda.Text
+Mando.alCambiar(ayuda, function(si)
+	ayuda.Text = if si then ("%s: morder hacia el frente  ·  %s: saltar\n%s: evolucionar  ·  Cruz arriba: ayuda\nCamina contra un muro para trepar"):format(Mando.nombre(Mando.MORDER), Mando.nombre(Mando.SALTAR), Mando.nombre(Mando.EVOLUCIONAR)) else ayudaTeclado
+end)
 task.delay(45, function() TweenService:Create(ayuda, TweenInfo.new(1), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play() end) -- luego queda la tarjeta de la tecla H
 local avisos = marcador.avisos
-if not soloTactil then avisos.Position, avisos.Size = UDim2.new(0.5, 0, 0, 72), UDim2.fromOffset(600, 200) end
+if not soloTactil then avisos.Position, avisos.Size = UDim2.new(0.5, 0, 0, 72 * TELE), UDim2.fromOffset(600, 200) end
 
 
 local motivo = texto({ Name = "Motivo", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(0, -8, 1, -20), Size = UDim2.fromOffset(170, 20), Text = "", TextSize = 12, Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = Color3.fromRGB(215, 190, 245), TextTransparency = 1 }, marcador.caja)
@@ -579,7 +588,7 @@ local function conQueMuerde(i)
 	return if i.KeyCode == Enum.KeyCode.Q then "Q" elseif i.KeyCode == Enum.KeyCode.ButtonR2 then "gatillo" else nil
 end
 UIS.InputBegan:Connect(function(i, procesado)
-	if procesado then return end
+	if procesado or (i.UserInputType.Name:find("Gamepad") and Mando.enMenu()) then return end
 	local con = conQueMuerde(i)
 	if con then
 		muerden[con] = true
@@ -595,6 +604,10 @@ UIS.InputEnded:Connect(function(i)
 		mordiendo = next(muerden) ~= nil
 	end
 end)
+UIS.GamepadDisconnected:Connect(function() -- se apagó el control con el gatillo apretado
+	muerden.gatillo = nil
+	mordiendo = next(muerden) ~= nil
+end)
 
 if soloTactil then
 	ayuda.Visible = false
@@ -609,7 +622,7 @@ if soloTactil then
 	end
 	local morderBoton = boton("", UDim2.new(1, -14, 1, -14), 92, function() mordiendo = true end, function() mordiendo = false end)
 	local Botones = require(RS:WaitForChild("Botones"))
-	local morderCara = Botones.vestir(morderBoton)
+	local morderCara = Botones.vestir(morderBoton, nil, nil, Mando.MORDER)
 	morderCara.pon("Morder")
 	Botones.saltar(yo)
 	task.spawn(function() -- LAB: apagado mientras trae el pulgón en la boca, como una habilidad que no está lista
@@ -1177,7 +1190,7 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	formaTexto.Visible = not (soloTactil and botonEvo.Visible and botonEvo.AnchorPoint.X == 0.5) -- en celular el botón va en su lugar
 	if sig then
 		adnTexto.Text = ("%s / %d"):format(Config.adnTexto(adn), sig.costo)
-		botonEvo.Text = "EVOLUCIONAR A " .. sig.nombre:upper() .. (if soloTactil then "" else "  [T]")
+		botonEvo.Text = "EVOLUCIONAR A " .. sig.nombre:upper() .. (if soloTactil or Mando.activo() then "" else "  [T]")
 	else
 		adnTexto.Text = tostring(math.floor(adn))
 	end

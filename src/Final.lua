@@ -9,6 +9,7 @@ local HttpService = game:GetService("HttpService")
 local Config = require(RS:WaitForChild("Config"))
 local Sonidos = require(RS:WaitForChild("Sonidos"))
 local Cine = require(RS:WaitForChild("CineReina"))
+local Mando = require(RS:WaitForChild("Mando"))
 local VotarMapa = RS:WaitForChild("Remotos"):WaitForChild("VotarMapa")
 local yo = Players.LocalPlayer
 
@@ -288,7 +289,12 @@ local function acomodar()
 end
 acomodar()
 pantalla:GetPropertyChangedSignal("AbsoluteSize"):Connect(acomodar)
-local saltar = crear("TextButton", { Name = "Saltar", Text = "Saltar", Visible = false, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 10), Size = UDim2.fromOffset(if bajo then 84 else 110, if bajo then 44 else 40), BackgroundColor3 = TIERRA, BackgroundTransparency = 0.3, BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = if bajo then 14 else 16, TextColor3 = CREMA }, pantalla)
+local saltar = crear("TextButton", { Name = "Saltar", Text = "Saltar", Visible = false, Selectable = false, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 10), Size = UDim2.fromOffset(if bajo then 84 else 110, if bajo then 44 else 40), BackgroundColor3 = TIERRA, BackgroundTransparency = 0.3, BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextSize = if bajo then 14 else 16, TextColor3 = CREMA }, pantalla)
+-- con control, B salta; los mapas se marcan hasta que se puede votar
+local alSaltar, votando = nil, false
+Mando.icono(saltar, Mando.ATRAS, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.fromOffset(32, 32) })
+Mando.menu({ gui = pantalla, orden = 40, abierto = function() return pantalla.Enabled end, atras = function() if saltar.Visible and alSaltar then alSaltar() end end,
+	primero = function() return if votando then tarjetas[miVoto or 2].boton else nil end })
 
 RS:GetAttributeChangedSignal("Siguiente"):Connect(function()
 	local n = RS:GetAttribute("Siguiente")
@@ -355,7 +361,8 @@ local function funcion()
 			table.insert(tapadas, g)
 		end
 	end
-	local toca = saltar.Activated:Connect(function() salto = true saltar.Visible = false end)
+	function alSaltar() salto = true saltar.Visible = false end
+	local toca = saltar.Activated:Connect(alSaltar)
 	local escena, vuelta, resultado
 	local camara = workspace.CurrentCamera
 	function limpiar()
@@ -368,7 +375,7 @@ local function funcion()
 		if resultado then resultado:Destroy() end
 		for _, c in cubos do c.Visible = false end
 		for _, g in tapadas do if g.Parent then g.Enabled = true g:SetAttribute("Tapada", nil) end end
-		pantalla.Enabled, telon.Enabled, saltar.Visible = false, false, false
+		pantalla.Enabled, telon.Enabled, saltar.Visible, votando = false, false, false, false
 		tira.Position = UDim2.new(0, 0, 1, ALTO + 40)
 		camara.FieldOfView, camara.CameraType = 70, Enum.CameraType.Custom
 		task.spawn(seguir, yo.Character)
@@ -563,7 +570,7 @@ local function funcion()
 		if not esperar(1.6) then return end
 	end
 	-- las tarjetas suben y la cámara acomoda el podio arriba de ellas
-	saltar.Visible = false
+	saltar.Visible, votando = false, true
 	va = cierre
 	tween(tira, 0.5, { Position = UDim2.fromScale(0, 1) }, "Back")
 end

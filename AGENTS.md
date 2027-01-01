@@ -33,6 +33,7 @@ interfaz y anima. El movimiento del jugador lo simula su propio cliente.
 | `Dibujitos.lua` | ModuleScript, ReplicatedStorage | Dibujitos de 12 x 12: estados sobre la cabeza y corona del letrero de cada nido (`Cliente.lua`, `LabCliente.lua`), estrellas del mareo (`Pheidole.lua`) |
 | `AvisoKill.lua` | ModuleScript, ReplicatedStorage | Aviso al matar a una hormiga rival: especie y una fichita de tierra con calavera y KILL por cada una; si solo ayudaste, con pinzas y ASSIST. `Servidor` manda el remoto `Kill` y `Cliente` lo enciende |
 | `Botones.lua` | ModuleScript, ReplicatedStorage | Botones redondos de celular (`Cliente`, `LabCliente`): dibujo, palabra corta, aro y rebote. Una habilidad nueva se agrega en `CARAS` |
+| `Mando.lua` | ModuleScript, ReplicatedStorage | Jugar con control: qué botón hace qué, sus dibujos, el botón marcado en cada menú y qué hace B. Lo usan todas las pantallas; sin él no arrancan. Un menú nuevo se apunta con `Mando.menu` |
 | `Sonidos.lua` | ModuleScript, ReplicatedStorage | Efectos de sonido; los toca `Cliente.lua` |
 | `PruebasMundo.lua` | ModuleScript, ServerScriptService | Pruebas de `Mundo` en modo Edit |
 | `Cliente.lua` | LocalScript, StarterPlayerScripts | Controles, interfaz, sonido y animación |

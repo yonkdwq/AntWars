@@ -38,10 +38,10 @@ end
 -- los nombres de las cosas de Roblox, para que un error de dedo truene aquí y no en Studio
 local VALE = {}
 for clase, props in {
-	GuiObject = "Name Parent Position Size AnchorPoint Visible ZIndex LayoutOrder BackgroundColor3 BackgroundTransparency BorderSizePixel Active ClipsDescendants Rotation AutomaticSize",
+	GuiObject = "Name Parent Position Size AnchorPoint Visible ZIndex LayoutOrder BackgroundColor3 BackgroundTransparency BorderSizePixel Active Selectable SelectionGroup SelectionBehaviorUp SelectionBehaviorDown SelectionBehaviorLeft SelectionBehaviorRight ClipsDescendants Rotation AutomaticSize",
 	Texto = "Text TextSize Font TextColor3 TextTransparency TextScaled TextWrapped TextXAlignment TextYAlignment RichText TextTruncate LineHeight TextStrokeTransparency TextStrokeColor3",
 	TextButton = "AutoButtonColor", ScrollingFrame = "CanvasSize CanvasPosition AutomaticCanvasSize ScrollBarThickness ScrollBarImageColor3 ScrollingDirection ScrollingEnabled",
-	ViewportFrame = "Ambient LightColor LightDirection ImageColor3 ImageTransparency CurrentCamera", ScreenGui = "Name Parent ResetOnSpawn DisplayOrder ZIndexBehavior ClipToDeviceSafeArea Enabled ScreenInsets IgnoreGuiInset",
+	ImageLabel = "Image ScaleType", ViewportFrame = "Ambient LightColor LightDirection ImageColor3 ImageTransparency CurrentCamera", ScreenGui = "Name Parent ResetOnSpawn DisplayOrder ZIndexBehavior ClipToDeviceSafeArea Enabled ScreenInsets IgnoreGuiInset",
 	UIGridLayout = "Name Parent CellSize CellPadding SortOrder FillDirection FillDirectionMaxCells HorizontalAlignment VerticalAlignment", UIListLayout = "Name Parent Padding SortOrder FillDirection HorizontalAlignment VerticalAlignment",
 	UITextSizeConstraint = "Name Parent MaxTextSize MinTextSize",
 } do VALE[clase] = {} for n in props:gmatch("%S+") do VALE[clase][n] = true end end
@@ -74,6 +74,11 @@ local function medirPantalla(t)
 	for _, g in game.Players.LocalPlayer.PlayerGui:GetChildren() do local s = g.__s["@.AbsoluteSize"] if s then s:Fire() end end
 end
 UIS.__p.PreferredInput = Enum.PreferredInput.Touch
+UIS.__p.TouchEnabled = true
+UIS.__p.GetStringForKeyCode = function(_, k) return k.Name end
+UIS.__p.GetImageForKeyCode = function() return "" end
+GS.__p.IsTenFootInterface = function() return false end
+GS.__p.MenuIsOpen = false
 
 ---------------------------------------------------------------- para el navegador
 local function texto(t) return '"' .. t:gsub("\\", "\\\\"):gsub('"', '\\"'):gsub("\n", "\\n") .. '"' end
