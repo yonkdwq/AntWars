@@ -251,7 +251,7 @@ for f = 2, 4 do
 	-- Mielera: el círculo cura a la aliada completo y a ella la mitad; a la rival y a la de lejos, nada
 	limpiar()
 	u = nacer("Myrmecocystus", f, v3(0, 0, 0)) avanzar(0.5)
-	local a, lejos, rival = amiga("Messor", 4, v3(0, 0, -8), u), amiga("Messor", 4, v3(0, 0, -30), u), otra("Messor", 4, v3(8, 0, 0)) avanzar(0.1)
+	local a, lejos, rival = amiga("Messor", 4, v3(0, 0, -17), u), amiga("Messor", 4, v3(0, 0, -30), u), otra("Messor", 4, v3(8, 0, 0)) avanzar(0.1)
 	a.hum.Health, lejos.hum.Health, rival.hum.Health, u.hum.Health = 100, 100, 100, 30
 	Pide:FireServer("habilidad", 1) avanzar(5)
 	local cura, dada = ({ 0, 20, 30, 42 })[f], a.hum.Health - 100 -- una gota

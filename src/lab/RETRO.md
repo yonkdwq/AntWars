@@ -551,3 +551,4 @@ Desierto, 16 partidas por caso; las "personas" son simuladas y van derecho a la 
 | 6 contra 0 | 16 | 16 | 3.2 | 7.0 |
 
 4 contra 2 queda parejo. Cuatro o más coordinadas contra puras bots siguen ganando siempre, pero ya no en tres minutos.
+- **Mielera, alcance (1 ene, yona: "debería tener más rango su cura"):** el círculo pasa de 14 a 18 studs (el 18 lo escogimos nosotros). La curación no cambia. Sin medir duelos de bots.

@@ -9,7 +9,7 @@ local CURA = { 0, 20, 30, 42 } -- vida que le da una gota entera a cada aliada q
 local ELLA = 0.5 -- parte de eso que se cura ella: completo ganaba casi todos sus duelos
 local RELLENA = { 9, 9, 12, 15 } -- segundos en juntar una gota: con más gotas guardadas, más lento, para que no las suelte una tras otra
 local ESPERA = 3 -- segundos entre que se acaba una gota y puede usar otra (yona)
-local RADIO, GOTA = 14, 4 -- el círculo: studs, y segundos que dura una gota (cura una vez por segundo). Hasta que se acaba no se puede usar otra
+local RADIO, GOTA = 18, 4 -- el círculo: studs, y segundos que dura una gota (cura una vez por segundo). Hasta que se acaba no se puede usar otra
 local PARA = 2 -- alcanza completa para tantas aliadas; si hay más heridas adentro, se reparte
 local PASOS = 12 -- en cuántos pasitos se encoge la barriga por cada gota: se ve corrido
 
@@ -162,8 +162,8 @@ return {
 		buche = { { 0 }, { 0.14, Cuerpo = { 0, 0.1, 0.3, 8, 0, 0 }, Gaster = { -18, 0, 0 }, Cabeza = { 16, 0, 0 } }, { 0.26, Cuerpo = { 0, 0, -0.3, -6, 0, 0 }, Gaster = { 14, 0, 0 }, Cabeza = { 8, 0, 0 }, Mandibulas = 30 }, { 0.5 } },
 	},
 	habilidades = {
-		{ nombre = "Gota dorada", texto = "Guarda 1 / 2 / 3 gotas de miel. Cada clic gasta una: durante 4 s cura 5 / 7.5 / 10.5 por segundo a cada aliada herida que esté en su círculo (14 pasos), que la sigue; si hay más de 2, se reparte. Ella se cura la mitad. Entre una gota y otra espera 3 s. Se rellena sola: 9 / 12 / 15 s por gota.",
-			gasta = 1, espera = ESPERA, carga = 0.3, cortada = 0.5, ocupa = GOTA + 0.5, pose = "buche", rango = 14,
+		{ nombre = "Gota dorada", texto = "Guarda 1 / 2 / 3 gotas de miel. Cada clic gasta una: durante 4 s cura 5 / 7.5 / 10.5 por segundo a cada aliada herida que esté en su círculo (18 pasos), que la sigue; si hay más de 2, se reparte. Ella se cura la mitad. Entre una gota y otra espera 3 s. Se rellena sola: 9 / 12 / 15 s por gota.",
+			gasta = 1, espera = ESPERA, carga = 0.3, cortada = 0.5, ocupa = GOTA + 0.5, pose = "buche", rango = RADIO,
 			puede = function(A, u)
 				if u.mem.miel >= 1 then return true end
 				A.texto(u, "SIN MIEL", AMBAR)
