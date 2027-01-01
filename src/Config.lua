@@ -436,9 +436,10 @@ Config.CUEVA = {
 	pared = Color3.fromRGB(104, 76, 58), piso = Color3.fromRGB(120, 90, 64),
 }
 Config.REINA = { i = 11, k = 9.3, capa = 6 }
--- dónde se nace: atrás de la reina o en la cría, donde haya menos enemigas. "sale" = primer punto rumbo a la rampa
+-- dónde se nace: junto a la reina o en la cría, donde haya menos enemigas. "sale" = primer punto rumbo a la rampa
+-- atrás de cada uno deben quedar unos 13 studs libres para la cámara. En k = 6.7 solo había 7.5 y la pared tapaba a tu hormiga
 Config.APARICIONES = {
-	{ i = 7.1, k = 6.7, capa = 6, sale = { 7, 13.4, 5 } },
+	{ i = 7.1, k = 8.2, capa = 6, sale = { 7, 13.4, 5 } },
 	{ i = 7.2, k = 19.8, capa = 5, sale = { 10.2, 20.2, 5 } },
 }
 Config.BOCA = { i = 22.4, k = 21.9 } -- donde la rampa del nido llega a la superficie-- piso liso inclinado: de "a" sube hasta "b". { i, k, piso en bloques bajo la superficie }
