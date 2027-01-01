@@ -6,10 +6,12 @@ local TweenService = game:GetService("TweenService")
 local Coleccion = game:GetService("CollectionService")
 local Config = require(RS:WaitForChild("Config"))
 local Sonidos = require(RS:WaitForChild("Sonidos"))
+local Vista = require(RS:WaitForChild("Vista"))
 local C = Config.CINE_REINA
 
 local Cine = { activa = false }
 local azar = Random.new()
+local yo = game:GetService("Players").LocalPlayer
 local reina, segundo -- a quién se ve caer, y en qué segundo de su muerte va
 local PISO = 0.99 -- segundo de su muerte en que el cuerpo empieza a cargar el golpe
 local CAE = 1.36 -- y en el que toca el piso (R.muerte, en AnimacionesReina)
@@ -93,10 +95,10 @@ function Cine.ver(colonia, vivo)
 		g.Parent = f
 		orillas[n + 1] = { g = g, dir = ({ Vector2.new(1, 0), Vector2.new(0, 1), Vector2.new(-1, 0), Vector2.new(0, -1) })[n + 1] }
 	end
-	-- k: 0 = nada, 1 = todo negro
-	local function oscurecer(k)
-		for _, o in orillas do o.g.Offset = o.dir * (k - 0.5) end
-		negro.BackgroundTransparency = 1 - suave((k - 0.4) / 0.6)
+	-- k: 0 = nada, 1 = todo negro. "parejo": toda la pantalla por igual, sin sombra en las orillas
+	local function oscurecer(k, parejo)
+		for _, o in orillas do o.g.Offset = o.dir * (if parejo then -0.5 else k - 0.5) end
+		negro.BackgroundTransparency = if parejo then 1 - k else 1 - suave((k - 0.4) / 0.6)
 	end
 	oscurecer(0)
 	local function marco(y)
@@ -108,7 +110,7 @@ function Cine.ver(colonia, vivo)
 	local bandas = { marco(0), marco(1) }
 	local tinte = Instance.new("ColorCorrectionEffect")
 	tinte.Name, tinte.Parent = "Cine", game:GetService("Lighting")
-	noche.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+	noche.Parent = yo:WaitForChild("PlayerGui")
 	local raiz = reina.HumanoidRootPart
 	local s = (reina:GetAttribute("Escala") or 3) / 3
 	local base = raiz.CFrame * CFrame.new(0, -4.5 * s, 0)
@@ -139,7 +141,7 @@ function Cine.ver(colonia, vivo)
 		tomas[n] = { ojo = ojo, mira = mira }
 	end
 
-	-- luces: se prenden cuando la pantalla ya está en negro
+	-- luces: se ponen poco antes de quedar en negro, porque Roblox tarda como medio segundo en alumbrar con ellas
 	local luces = Instance.new("Folder")
 	luces.Name = "CineLuces"
 	local function foco(pos, clase, t)
@@ -158,6 +160,7 @@ function Cine.ver(colonia, vivo)
 	end
 
 	-- las que la mataron: atrás de ella, viéndola. Son copias sin animar, para que no muevan ni una pata; las de verdad no se ven
+	local testigos = {} -- ya copiadas, esperando a que la pantalla quede en negro
 	local function acomodar()
 		local filas = {}
 		for _, m in Coleccion:GetTagged("Hormiga") do
@@ -186,7 +189,9 @@ function Cine.ver(colonia, vivo)
 			local pos = piso.Position + Vector3.new(0, 1.5 * (m:GetAttribute("Escala") or 1), 0)
 			copia.Name = "Testigo"
 			copia.HumanoidRootPart.CFrame = CFrame.lookAt(pos, Vector3.new(base.X, pos.Y, base.Z))
-			copia.Parent = luces
+			table.insert(testigos, copia)
+			task.wait() -- una por cuadro, para que no se trabe
+			if not Cine.activa then return end
 		end
 	end
 
@@ -206,26 +211,36 @@ function Cine.ver(colonia, vivo)
 			end
 			local k = math.clamp((r.Position - toma.ojo):Dot(d) / d:Dot(d), 0, 0.8)
 			if (r.Position - toma.ojo - d * k).Magnitude < 4 + 2 * (m:GetAttribute("Escala") or 1) then v.alfa = C.tapa end
+			if v.puesta ~= v.alfa or m == yo.Character then -- a tu hormiga la cámara de Roblox la vuelve a mostrar
+				v.puesta = v.alfa
+				for _, p in v.partes do p.LocalTransparencyModifier = v.alfa end
+			end
 		end
 	end
 
 	local repaso = 0 -- alguna puede nacer a media escena
+	local preparo = false
 	local inicio, entro, tiembla, cayo, crujio, sono = os.clock(), false, 0, false, false, false
 	local vuelta = RunService.RenderStepped:Connect(function(dt)
 		local t = os.clock() - inicio
 		segundo = pelicula(t)
-		oscurecer(if t < C.entra then suave((t - C.oscurece) / (C.negra - C.oscurece)) else 1 - suave((t - C.entra) / C.aclara))
+		if t < C.entra then oscurecer(suave((t - C.oscurece) / (C.negra - C.oscurece))) else oscurecer(1 - suave((t - C.entra) / C.aclara), true) end
+		if not preparo and t >= C.prepara then
+			preparo = true
+			iluminar()
+			task.spawn(acomodar)
+		end
 		local seca = suave((t - C.oscurece) / ((C.negra - C.oscurece) * 0.6)) -- se le va el color a todo
-		if t < C.entra then tinte.Saturation, tinte.Contrast = -0.85 * seca, 0.15 * seca
-		else tinte.Saturation, tinte.Contrast, tinte.Brightness = -0.1, 0.25, -0.08 end
-		if t >= C.entra and t >= repaso then
+		if not entro then tinte.Saturation, tinte.Contrast = -0.85 * seca, 0.15 * seca
+		else tinte.Saturation, tinte.Contrast, tinte.Brightness = -0.1, 0.15, 0 end
+		if t >= C.negra and t >= repaso then -- ya en negro, pero todavía sin aclararse: que la luz y lo que carga Roblox al brincar la cámara no se vean
 			if not entro then
-				acomodar()
-				iluminar()
+				Vista.quietas = true
 				for _, b in bandas do b.Size = UDim2.fromScale(1, FRANJA) end -- ya en negro: al aclararse ahí están
 			end
 			entro, repaso = true, t + 0.2
 			for _, q in tomas do velar(q) end
+			for _, m in testigos do if not m.Parent then m.Parent = luces end end
 		end
 		if not sono and t >= C.tambor then
 			sono = true
@@ -242,11 +257,12 @@ function Cine.ver(colonia, vivo)
 			Sonidos.tocar("desplome", nil, 0.7)
 			polvo(base * (Vector3.new(3, 0.5, 2) * s))
 		end
-		for _, v in veladas do for _, p in v.partes do p.LocalTransparencyModifier = v.alfa end end
+		local mia = veladas[yo.Character]
+		if mia then for _, p in mia.partes do p.LocalTransparencyModifier = mia.alfa end end
 		tiembla *= math.exp(-dt * 6)
 		camara.CameraType = Enum.CameraType.Scriptable
 		if not entro then -- congelada: cada quien ve lo que estaba viendo
-			camara.CFrame, camara.FieldOfView = quieta, fovAntes - 12 * suave((t - C.oscurece) / (C.entra - C.oscurece)) -- se va cerrando
+			camara.CFrame, camara.FieldOfView = quieta, fovAntes - 12 * suave((t - C.oscurece) / (C.negra - C.oscurece)) -- se va cerrando
 			return
 		end
 		-- un solo acercamiento que pasa por las tres primeras tomas, se abre para ver caer el cuerpo completo y al final se eleva
@@ -267,6 +283,8 @@ function Cine.ver(colonia, vivo)
 		noche:Destroy()
 		tinte:Destroy()
 		luces:Destroy()
+		Vista.quietas = false
+		for _, m in testigos do if not m.Parent then m:Destroy() end end
 		Cine.activa, segundo = false, C.pelicula[#C.pelicula][2] -- el cuerpo se queda como cayó
 		nuevos:Disconnect()
 		for g, tam in letreros do g.Size = tam end

@@ -8,6 +8,8 @@ local CERCA, LEJOS = 60, 75 -- studs: a menos de CERCA siempre se anima; para do
 local LADO = 1.25 -- margen a los lados de la pantalla, para que al girar la cámara ya venga caminando
 local REVISA = 0.2 -- segundos entre una revisada y otra de si la tapa la tierra
 
+Vista.quietas = false -- la muerte de la reina (CineReina): las demás no se ven, así que no se anima ninguna
+
 local estados = setmetatable({}, { __mode = "k" })
 local rayo = RaycastParams.new()
 rayo.FilterType = Enum.RaycastFilterType.Include
@@ -35,6 +37,7 @@ local function tapado(p)
 end
 
 function Vista.duerme(m, raiz, escala)
+	if Vista.quietas then return true end
 	local e = estados[m]
 	if not e then
 		e = { duerme = false, tapa = 0, revisa = 0, salto = salto }
