@@ -156,6 +156,7 @@ function Im:GetPropertyChangedSignal(k) return self:GetAttributeChangedSignal(".
 function Im:Destroy() if self.__muerto then return end rawset(self, "__muerto", true) self.Destroying:Fire() for _, h in self:GetChildren() do h:Destroy() end self.Parent = nil end
 function Im:Clone() local c = nuevo(self.__p.ClassName, self.__p.Name) for k, v in self.__p do if k ~= "Parent" then c.__p[k] = v end end for _, h in self.__h do h:Clone().Parent = c end return c end
 function Im:PivotTo(cf) self.HumanoidRootPart.CFrame = cf end
+function Im:GetPivot() local r = self:FindFirstChild("HumanoidRootPart") return if r then r.CFrame else I end
 function Im:GetBoundingBox() return I, v3(5, 5, 5) end
 function Im:SetNetworkOwner(j) assert(not self.Anchored, "SetNetworkOwner en pieza anclada") self.__p.dueno = j end
 function Im:SetStateEnabled() end function Im:ChangeState(e) self.__p.estado = e end function Im:GetState() return self.__p.estado end

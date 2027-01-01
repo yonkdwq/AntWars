@@ -85,6 +85,7 @@ function Bloques.bloque(padre, props, opc)
 end
 
 -- letras. sombra = cuántos pixeles baja su sombra: solo para las que van directo sobre el mapa
+local sombras = setmetatable({}, { __mode = "k" }) -- [letra] = su sombra, para que se encojan juntas
 function Bloques.letra(padre, props, sombra)
 	local base = { BackgroundTransparency = 1, BorderSizePixel = 0, Font = Enum.Font.GothamBold, TextColor3 = Bloques.CREMA, TextSize = 14, Text = "", ZIndex = 2 }
 	for k, v in props do base[k] = v end
@@ -94,8 +95,10 @@ function Bloques.letra(padre, props, sombra)
 		s.Name, s.ZIndex, s.TextColor3, s.TextTransparency, s.RichText = "Sombra", base.ZIndex - 1, Color3.new(0, 0, 0), 0.45, false
 		s.Position += UDim2.fromOffset(0, sombra)
 		s.Parent = padre
+		sombras[l] = s
 		l:GetPropertyChangedSignal("Text"):Connect(function() s.Text = l.Text end)
 		l:GetPropertyChangedSignal("Position"):Connect(function() s.Position = l.Position + UDim2.fromOffset(0, sombra) end)
+		l:GetPropertyChangedSignal("Size"):Connect(function() s.Size = l.Size end)
 	end
 	return l
 end
@@ -106,8 +109,10 @@ function Bloques.corto(nombre)
 end
 -- que un texto más largo que su lugar se encoja en vez de salirse
 function Bloques.quepa(l, tope)
-	l.TextScaled = true
-	crear("UITextSizeConstraint", { MaxTextSize = tope or l.TextSize }, l)
+	for _, x in { l, sombras[l] } do
+		x.TextScaled = true
+		crear("UITextSizeConstraint", { MaxTextSize = tope or l.TextSize }, x)
+	end
 	return l
 end
 

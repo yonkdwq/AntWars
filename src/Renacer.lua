@@ -56,7 +56,7 @@ local function armar()
 	local function px(n) return math.round(n * e) end
 	local function pt(n) return math.max(10, px(n)) end -- letras
 	raiz = crear("Frame", { Name = "Todo", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, gui)
-	crear("Frame", { Name = "Velo", Active = true, BackgroundColor3 = Color3.fromRGB(28, 23, 20), BackgroundTransparency = 0.3, BorderSizePixel = 0, Position = UDim2.fromOffset(-400, -200), Size = UDim2.new(1, 800, 1, 400), ZIndex = 0 }, raiz)
+	crear("Frame", { Name = "Velo", Active = true, BackgroundColor3 = Color3.fromRGB(28, 23, 20), BackgroundTransparency = if H < 500 then 0.14 else 0.3, BorderSizePixel = 0, Position = UDim2.fromOffset(-400, -200), Size = UDim2.new(1, 800, 1, 400), ZIndex = 0 }, raiz)
 	local caja = crear("Frame", { Name = "Caja", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -math.round(abajo / 2)), Size = UDim2.fromOffset(px(750), px(311)) }, raiz)
 
 	local izquierda, al = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
@@ -89,7 +89,7 @@ local function armar()
 	local tEstado = Bloques.quepa(letra(estado.cara, { RichText = true, Position = UDim2.fromScale(0.04, 0.15), Size = UDim2.fromScale(0.92, 0.7), TextSize = pt(18) }))
 	local amigos = Amigos.poner(raiz, e, { padre = caja,
 		boton = { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, px(257)), Size = UDim2.fromOffset(px(124), px(52)) }, letra = pt(13), p = P, canto = CANTO,
-		tarjeta = { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, 0, 0, px(251)) },
+		tarjeta = { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, 0, 0, px(46)) }, -- arriba del ADN, a un lado de quién te mató: no tapa ninguna casta
 	})
 
 	function pintar()
@@ -120,6 +120,8 @@ local function armar()
 			elseif falta > 0 then ('Renaces de %s en <font color="#FFCD6E">%d</font>'):format(Config.FORMAS[elegida].nombre, falta)
 			else "Renaciendo…"
 		amigos.pintar()
+		local ancho = UDim2.new(1, if amigos.teInvitan then -px(262) else 0, 0, 0) -- que la invitación no tape quién te mató
+		tTitulo.Size, tDetalle.Size = ancho + UDim2.fromOffset(0, px(25)), ancho + UDim2.fromOffset(0, px(16))
 	end
 	pintar()
 end

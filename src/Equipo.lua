@@ -5,6 +5,7 @@
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local CollectionService = game:GetService("CollectionService")
 local GuiService = game:GetService("GuiService")
 local Config = require(RS:WaitForChild("Config"))
 local Equipos = require(RS:WaitForChild("Equipos"))
@@ -123,7 +124,7 @@ local function armar()
 		if celular then
 			lista = ElegirHormiga.lista(panel, { Position = UDim2.fromOffset(px(6), px(6)), Size = UDim2.new(1, -px(8), 1, -px(12)) }, g, { e = e, columnas = 2, ancho = px(106), alto = (altoPanel - px(12) - math.round(6 * e)) // 2, letra = pt(14), alTocar = tocar })
 		else
-			lista = ElegirHormiga.lista(panel, { Position = UDim2.fromOffset(px(6), px(6)), Size = UDim2.new(1, -px(12), 1, -px(8)) }, g, { e = e, ancho = px(114), alto = px(104), letra = pt(15), alTocar = tocar })
+			lista = ElegirHormiga.lista(panel, { Position = UDim2.fromOffset(px(6), px(6)), Size = UDim2.new(1, -px(12), 1, -px(8)) }, g, { e = e, ancho = (px(486) - px(12) - 3 * math.round(6 * e)) // 4, alto = math.min(px(104), px(116) - px(8)), letra = pt(15), alTocar = tocar })
 		end
 		listas[n] = { panel = panel, lista = lista }
 	end
@@ -284,6 +285,18 @@ local rayo = RaycastParams.new()
 rayo.FilterType = Enum.RaycastFilterType.Include
 local quitarMusica = require(RS:WaitForChild("Sonidos")).menu()
 
+-- si entras a media partida, quienes pasen peleando atravesarían a la tuya y a la cámara: de cerca no se ven, solo en esta pantalla
+local ocultas = {}
+local function ocultar(c)
+	local ya = {}
+	for _, m in if c then CollectionService:GetTagged("Hormiga") else {} do
+		if m ~= figura and m:IsA("Model") and m:IsDescendantOf(workspace) and ((m:GetPivot().Position - c + hacia * LEJOS / 2) * Vector3.new(1, 0.4, 1)).Magnitude < 20 then ya[m] = true end
+	end
+	for m in ocultas do if not ya[m] then for _, p in m:GetDescendants() do if p:IsA("BasePart") then p.LocalTransparencyModifier = 0 end end end end
+	for m in ya do for _, p in m:GetDescendants() do if p:IsA("BasePart") then p.LocalTransparencyModifier = 1 end end end
+	ocultas = ya
+end
+
 local repinta, giro, recorre = 0, 2.5, nil
 local vuelta = RunService.RenderStepped:Connect(function(dt)
 	if not centro then
@@ -304,7 +317,7 @@ local vuelta = RunService.RenderStepped:Connect(function(dt)
 	camara.FieldOfView = ANGULO
 	camara.CFrame = CFrame.lookAt(c - hacia * LEJOS + Vector3.new(0, 6.5, 0), c + Vector3.new(0, 2.2, 0)) + derecha * recorre
 	if figura then figura:PivotTo(CFrame.new(c + Vector3.new(0, 1.5, 0)) * CFrame.Angles(0, giro, 0)) end
-	if os.clock() > repinta then repinta = os.clock() + 0.25 pintar() end
+	if os.clock() > repinta then repinta = os.clock() + 0.25 pintar() ocultar(c) end
 end)
 -- quien entra por primera vez ve antes las láminas. El aviso del servidor puede llegar después que esta pantalla.
 -- En Studio, donde no se guarda nada, se ven con la casilla VerTutorial de ReplicatedStorage.ElegirMapa
@@ -323,6 +336,15 @@ if cerrarLaminas then cerrarLaminas() end
 vuelta:Disconnect()
 quitarMusica()
 if figura then figura:Destroy() end
+ocultar(nil)
 camara.FieldOfView = 70
 camara.CameraType = Enum.CameraType.Custom
 gui:Destroy()
+-- al renacer, Roblox pone la cámara detrás de tu hormiga; recién salida de esta pantalla no lo hace, y se quedaba viendo hacia donde
+-- veía aquí: en el nido Azul, de espaldas a la pared
+local cuerpo = yo.Character or yo.CharacterAdded:Wait()
+local raizMia = cuerpo:WaitForChild("HumanoidRootPart", 10)
+if raizMia then
+	local p = camara.CFrame.Position
+	camara.CFrame = CFrame.lookAt(p, p + (raizMia.CFrame * CFrame.Angles(math.rad(-15), 0, 0)).LookVector)
+end

@@ -22,7 +22,7 @@ function ElegirHormiga.llena(colonia, id) return Equipos.traen(colonia, id, yo) 
 
 -- la figura quieta: Roblox la dibuja una sola vez, así que no pesa. acerca = 1 la llena, menos la hace ver más chica
 local function retrato(id, padre, props, acerca)
-	local v = crear("ViewportFrame", { Name = "Retrato", BackgroundTransparency = 1, Ambient = Color3.fromRGB(165, 160, 150), LightColor = Color3.fromRGB(255, 245, 225), LightDirection = Vector3.new(-1, -1.5, -0.6), ZIndex = 2 }, padre)
+	local v = crear("ViewportFrame", { Name = "Retrato", BackgroundTransparency = 1, Ambient = Color3.fromRGB(215, 210, 200), LightColor = Color3.fromRGB(255, 248, 235), LightDirection = Vector3.new(-1, -1.5, -0.6), ZIndex = 2 }, padre)
 	for k, p in props do v[k] = p end
 	task.spawn(function()
 		local figuras = RS:WaitForChild("Figuras", 30)
@@ -102,7 +102,7 @@ function ElegirHormiga.castas(padre, props, opc)
 		for n, t in tarjetas do
 			if t.retrato then t.retrato:Destroy() end
 			-- la misma figura, más grande en cada casta
-			t.retrato = retrato(id, t.adentro, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.new(1, 0, 1, -math.round(46 * e)) }, 0.55 + 0.15 * n)
+			t.retrato = retrato(id, t.adentro, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.new(1, 0, 1, -math.round(46 * e)) }, 0.5 + 0.12 * n)
 		end
 	end
 	function r.pintar(elegida, adn)

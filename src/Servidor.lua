@@ -1737,7 +1737,8 @@ local function nuevaRonda(menu)
 		arrancar(ronda)
 	end
 	for _, j in Players:GetPlayers() do
-		parte("el marcador de " .. j.Name, function() j.leaderstats.ADN.Value, j.leaderstats.Bajas.Value = 0, 0 end)
+		local marcador = j:FindFirstChild("leaderstats") -- quien va entrando en este instante todavía no lo tiene: nace en ceros
+		if marcador then marcador.ADN.Value, marcador.Bajas.Value = 0, 0 end
 		j:SetAttribute("ADN", 0)
 		j:SetAttribute("Juntado", 0)
 		j:SetAttribute("Tierra", 0)

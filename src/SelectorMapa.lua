@@ -25,8 +25,10 @@ local function acomodar()
 	local jugando = yo:GetAttribute("Colonia") ~= nil
 	local celular = UIS.PreferredInput == Enum.PreferredInput.Touch and gui.AbsoluteSize.Y < 500
 	local libre = GuiService.TopbarInset
-	boton.Position = if jugando and celular then UDim2.new(1, libre.Max.X - gui.AbsoluteSize.X - 56, 0, 2 - libre.Height) elseif jugando then UDim2.new(1, -64, 0, 8) elseif gui.AbsoluteSize.Y < 500 then UDim2.fromOffset(72, gui.AbsoluteSize.Y * 0.27) else UDim2.fromOffset(36 * gui.AbsoluteSize.X / 1280 + 56, gui.AbsoluteSize.Y * 0.44)
-	boton.Size = if jugando then UDim2.fromOffset(if celular then 56 else 64, if celular then 40 else 44) else UDim2.fromOffset(56, 32)
+	boton.Position = if jugando and celular then UDim2.new(1, libre.Max.X - gui.AbsoluteSize.X - 56, 0, 2 - libre.Height) elseif jugando then UDim2.new(1, -64, 0, 8) elseif gui.AbsoluteSize.Y < 500 then UDim2.fromOffset(72, gui.AbsoluteSize.Y * 0.27) else UDim2.fromOffset(36 * gui.AbsoluteSize.X / 1280 + 56 * math.clamp(gui.AbsoluteSize.X / 1000, 1, 2), gui.AbsoluteSize.Y * 0.44)
+	local k = if jugando or gui.AbsoluteSize.Y < 500 then 1 else math.clamp(gui.AbsoluteSize.X / 1000, 1, 2) -- en el menú crece con la pantalla, como lo demás
+	boton.Size = if jugando then UDim2.fromOffset(if celular then 56 else 64, if celular then 40 else 44) else UDim2.fromOffset(56 * k, 32 * k)
+	boton.TextSize = 14 * k
 end
 local function poner()
 	if boton or not yo:GetAttribute("EligeMapa") then return end

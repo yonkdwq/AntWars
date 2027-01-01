@@ -157,7 +157,7 @@ function Amigos.poner(raiz, e, opc)
 		local id = yo:GetAttribute("InvitaDe")
 		local de = id and Players:GetPlayerByUserId(id)
 		vista = de and id
-		tarjeta.Visible = de ~= nil
+		tarjeta.Visible, r.teInvitan = de ~= nil, de ~= nil
 		if de then
 			local suyo, mio = Equipos.cerrado(de), yo:GetAttribute("Colonia")
 			quien.Text = Bloques.corto(de.DisplayName) .. " te invita a su grupo"
