@@ -26,6 +26,8 @@ for nombre, ruta in archivos:
 partes.append((aqui / "final.luau").read_text("utf8"))
 if os.environ.get("REVISAR"):
     partes.append((aqui / "revisar.luau").read_text("utf8"))
+if os.environ.get("LUGARES"):  # LUGARES=1: dónde nacen los bichos y a cuánto queda cada nido; LUGARES=todos lista además los lugares posibles
+    partes.append(f"TODOS = {str(os.environ['LUGARES'] == 'todos').lower()}\n" + (aqui / "lugares.luau").read_text("utf8"))
 if os.environ.get("CAMINAR"):  # CAMINAR=parte/partes (desde 0). PUNTOS="x,z;x,z" revisa solo ahí; TRAMOS="x,z,x,z;..." camina de punto en punto; PASO = studs entre salidas
     def lista(nombre):
         v = os.environ.get(nombre)

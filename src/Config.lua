@@ -494,13 +494,14 @@ for _, p in { { "PiedraEscalable", -23, -14, 75 }, { "PastoAlto", -14.5, 21.5, 0
 	table.insert(Config.PIEZAS, { p[1], q[1], q[2], p[4] })
 end
 -- dónde viven los bichos: los pulgones bajo sus plantas, los escarabajos en los desvíos
--- Pulgones: pocos y dispersos. Hay PULGONES_POR_LADO en cada mitad, en lugares al azar de esta lista, y uno en el tronco
-Config.PULGONES = { P(-17, 10.5, 0), P(-19, 19, 0), P(-20, -12, 0), P(-14, -21.5, 0), P(-8, 11, 0), P(-24, 14, 0) }
+-- Pulgones: pocos y dispersos. Cada colonia tiene uno cerca y uno lejos: la primera mitad de la lista son los lugares cerca del nido
+-- y la segunda, los de lejos. Ninguno queda a menos de 38 studs de otro bicho. Se revisan con LUGARES=1 en herramientas/prueba-mapa. Hay uno más en el tronco
+Config.PULGONES = { P(-9, 10, 0), P(-22, 14, 0), P(-20, -12, 0), P(-15, -22, 0), P(-17, 22, 0), P(-26, 22, 0) }
 Config.PULGONES_POR_LADO = 2
 Config.BICHO_VUELVE = 24.5 -- segundos que tarda en salir otro desde que se quita el cuerpo del anterior (Config.CUERPO): 30 en total, como pidió yona
 Config.PULGON_TRONCO = P(0, -19.5, 0)
-Config.ESCARABAJOS = { solo(P(-2.5, 19.5, 0)), solo(P(2.5, 19.5, 0)) } -- montaña
-Config.ACORAZADOS = { solo(P(-3, -19.5, 0)), solo(P(3, -19.5, 0)) } -- tronco
+Config.ESCARABAJOS = { solo(P(-4, 19.5, 0)), solo(P(4, 19.5, 0)) } -- montaña
+Config.ACORAZADOS = { solo(P(-6.5, -19.5, 0)), solo(P(6.5, -19.5, 0)) } -- tronco
 Config.ARANAS = { solo(P(0, 0, 5)) } -- cueva
 -- Tierra que se rompe a mordidas (ver Tierra.lua). "vida" se gasta con el número "cava" de cada forma; el túnel trae el suyo
 Config.TIERRA_FLOJA = {

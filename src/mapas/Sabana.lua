@@ -165,7 +165,7 @@ return function(Config, P)
 		LUCES_NEUTRALES = { P(-7.8, -1.6, 5), P(3, -8.8, 5) },
 		PIEZAS = {}, -- sin pasto alto: yona lo quitó
 		-- más del lado del tronco, porque del otro ya están las termitas
-		PULGONES = { espejo(-15.5, -17.4), espejo(-5, -18.4), espejo(-13.6, -13), espejo(-23, -10), espejo(-14.4, 16.6) },
+		PULGONES = { espejo(-14, 5), espejo(-23, 13), espejo(-23, -11), espejo(-9, -14), espejo(-5, 3.5), espejo(-17, -18) }, -- tres cerca del nido y tres lejos
 		PULGON_TRONCO = P(0, -14, 0), -- adentro del tronco
 		-- termitas en lugar de escarabajos: las mismas cuatro, con lo mismo de vida, daño, ADN y espera.
 		-- Nacen en una de las bocas del termitero y caminan hasta su lugar: las obreras se alejan hacia cada nido, las soldado se quedan cerca

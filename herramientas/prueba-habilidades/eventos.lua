@@ -24,7 +24,7 @@ end end
 nuevo("Terrain", "Terrain").Parent = workspace
 local nada = function() end
 local function modulo(n, t) local m = nuevo("ModuleScript", n) m.Parent = SS fuentes[m] = function() return t end end
-modulo("Mundo", { construir = nada, restaurar = nada, endurecerHongos = nada, centro = function() return v3() end, piso = function(c, i, k, y) return Config.punto(c, i, k, y) end, indiceDe = nada, golpear = nada, tipo = nada, poner = nada })
+modulo("Mundo", { construir = nada, restaurar = nada, endurecerHongos = nada, centro = function() return v3() end, piso = function(c, i, k, y) return Config.punto(c, i, k, y) end, suelo = function(c, i, k, y) return Config.punto(c, i, k, y) end, indiceDe = nada, golpear = nada, tipo = nada, poner = nada })
 TIERRA = { armar = nada, abrir = function() return {} end, viva = function() return false end, cerca = nada, enEstrecho = function() return false end, limpiarTelarana = nada, paso = nada, golpear = function() return {}, false end }
 function Im:LoadCharacter() task.wait(0.2) local c = SP.StarterCharacter:Clone() c.Name, c.Parent, self.Character = self.Name, workspace, c end
 servicio("DataStoreService").__p.GetDataStore = function() local d = {} return { GetAsync = function(_, k) return d[k] end, UpdateAsync = function(_, k, f) d[k] = f(d[k], nil) return d[k] end } end

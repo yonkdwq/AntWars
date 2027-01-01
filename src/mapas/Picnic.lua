@@ -102,7 +102,7 @@ return function(Config, P)
 			local q = P(-22.6, -13.4)
 			return { "PastoAlto", q[1], q[2], 0, tam = 0.8 }
 		end)() },
-		PULGONES = { P(-22, 13.5, 0), P(-10.8, 20, 0), P(10.8, 20, 0), P(-22.5, -9.5, 0), P(-22, -14.6, 0) },
+		PULGONES = { P(-23, -12, 0), P(-24, 14, 0), P(-13, 5, 0), P(-6, -10, 0), P(-5, 9, 0), P(-11, -18, 0) }, -- tres cerca del nido y tres lejos
 		PULGON_TRONCO = P(0, 0, 0),
 		ESCARABAJOS = { P(-14.5, 14.5, 0) },
 		ACORAZADOS = { P(-6.6, 18, 0) },

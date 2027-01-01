@@ -145,7 +145,7 @@ return function(Config, P)
 		for f = 0, 15 do
 			local v = 28 + f * 2
 			local mitad = 8.6 + math.sin(f * 1.3) * 0.5
-			table.insert(lista, { V(2 * B + 0.1, 0.6, mitad * 2 * B), CFrame.new(en(cauce(v), v, NIVEL_PRESA * B - 0.3)) * giro, if f % 2 == 0 then rgb(0x4E8E9C) else rgb(0x5C9CA6), false, 0.08, false })
+			table.insert(lista, { V(2 * B + 0.1, 0.6, mitad * 2 * B), CFrame.new(en(cauce(v), v, NIVEL_PRESA * B - 0.25)) * giro, if f % 2 == 0 then rgb(0x4E8E9C) else rgb(0x5C9CA6), false, 0.08, false })
 			if f % 2 == 1 then table.insert(lista, { V(1, 0.2, azar:NextNumber(14, 34)), CFrame.new(en(cauce(v) + azar:NextNumber(-4, 4), v, NIVEL_PRESA * B + 0.1)) * giro, rgb(0xA9D0CE), false, 0.35, false }) end
 		end
 		return lista
@@ -207,7 +207,7 @@ return function(Config, P)
 			local q = P(-21.4, -13.4)
 			return { "PastoAlto", q[1], q[2], 0, tam = 0.8 }
 		end)() },
-		PULGONES = { P(-15.6, -16.6, 0), P(-19.5, 13.6, 0), P(-9, 18.6, 0), P(-12.4, -18.4, 0), P(-15.5, -7.6, 0) },
+		PULGONES = { P(-17, -10, 0), P(-20, 12, 0), P(-26, -11, 0), P(-5, 5, 0), P(-15, -18, 0), P(-8, 12, 0) }, -- tres cerca del nido y tres lejos
 		PULGON_TRONCO = P(0, 0, 0), -- en medio del vado
 		ESCARABAJOS = { P(-3.4, 17.6, 0) },
 		ACORAZADOS = { P(-14.4, 17.6, 0) },

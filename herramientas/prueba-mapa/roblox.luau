@@ -106,6 +106,7 @@ local function suelta(n) return { new = function(...) return sm({ ... }, { __typ
 UDim2 = { new = function() return tipo("UDim2") end, fromScale = function() return tipo("UDim2") end }
 NumberSequence, NumberSequenceKeypoint, ColorSequence, NumberRange, Region3 = suelta("NS"), suelta("NK"), suelta("CS"), suelta("NR"), suelta("R3")
 RaycastParams, OverlapParams = suelta("RP"), suelta("OP")
+PhysicalProperties = suelta("PP")
 task = { wait = function() return 0 end, defer = function(f, ...) f(...) end, spawn = function(f, ...) f(...) end, delay = function() end }
 
 ---------------------------------------------------------------- piezas

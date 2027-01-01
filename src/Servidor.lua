@@ -865,25 +865,31 @@ local function poblar()
 	aranaViva = #Config.ARANAS > 0
 	for clase, lista in { escarabajo = Config.ESCARABAJOS, acorazado = Config.ACORAZADOS, arana = Config.ARANAS, termita = Config.TERMITAS, termitaSoldado = Config.TERMITAS_SOLDADO } do
 		for _, p in lista do
-			for c = 1, if p.solo then 1 else 2 do task.spawn(crearBicho, ronda, clase, Mundo.piso(c, p[1], p[2], p[3]), nil, clase == "termita" or clase == "termitaSoldado") end
+			for c = 1, if p.solo then 1 else 2 do task.spawn(crearBicho, ronda, clase, Mundo.suelo(c, p[1], p[2], p[3]), nil, clase == "termita" or clase == "termitaSoldado") end
 		end
 	end
-	-- pulgones: cada mitad del mapa tiene los suyos, en lugares al azar que no se repiten
-	for c = 1, 2 do
-		local libres = {}
-		for _, p in Config.PULGONES do
-			local q = c == 2 and p.gemela or p -- "gemela": el punto que le toca a la otra colonia si no es el mismo girado
-			table.insert(libres, Mundo.piso(c, q[1], q[2], q[3]))
+	-- pulgones: cada colonia tiene uno cerca de su nido y otro lejos, cada uno con su parte de la lista. Empiezan en el mismo
+	-- lugar para las dos colonias; luego cada uno vuelve a salir al azar en otro lugar de su parte
+	local por = #Config.PULGONES // Config.PULGONES_POR_LADO
+	for n = 1, Config.PULGONES_POR_LADO do
+		local primero = rng:NextInteger(1, por)
+		for c = 1, 2 do
+			local libres = {}
+			for m = 1, por do
+				local p = Config.PULGONES[(n - 1) * por + m]
+				local q = c == 2 and p.gemela or p -- "gemela": el punto que le toca a la otra colonia si no es el mismo girado
+				table.insert(libres, Mundo.suelo(c, q[1], q[2], q[3]))
+			end
+			local function otra(vieja)
+				local nueva = table.remove(libres, rng:NextInteger(1, #libres))
+				table.insert(libres, vieja)
+				return nueva
+			end
+			task.spawn(crearBicho, ronda, "pulgon", table.remove(libres, primero), otra)
 		end
-		local function otra(vieja)
-			local nueva = table.remove(libres, rng:NextInteger(1, #libres))
-			if vieja then table.insert(libres, vieja) end
-			return nueva
-		end
-		for _ = 1, Config.PULGONES_POR_LADO do task.spawn(crearBicho, ronda, "pulgon", otra(), otra) end
 	end
 	local t = Config.PULGON_TRONCO
-	task.spawn(crearBicho, ronda, "pulgon", Mundo.piso(1, t[1], t[2], t[3]))
+	task.spawn(crearBicho, ronda, "pulgon", Mundo.suelo(1, t[1], t[2], t[3]))
 end
 local function plano(v) return Vector3.new(v.X, 0, v.Z) end
 

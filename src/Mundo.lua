@@ -979,6 +979,13 @@ function Mundo.piso(colonia, i, k, capa)
 	return Vector3.new(p.X, p.Y + B / 2, p.Z)
 end
 
+-- dónde nace un bicho. Busca el piso desde 6 studs más arriba que Mundo.piso: donde la tierra es alta, ese empezaba
+-- adentro de un cubo, lo brincaba, y una larva del Pantano nacía 16 studs bajo tierra
+function Mundo.suelo(colonia, i, k, capa)
+	local toque = workspace:Raycast(Config.punto(colonia, i, k, capa) + Vector3.new(0, B * 1.5, 0), Vector3.new(0, -80, 0), rayoPiso)
+	return if toque then toque.Position else Mundo.piso(colonia, i, k, capa)
+end
+
 local function parte(padre, props)
 	local p = Instance.new("Part")
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false

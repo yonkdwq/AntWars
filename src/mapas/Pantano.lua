@@ -170,10 +170,10 @@ return function(Config, P)
 			local q = P(-20, -13.8)
 			return { "PastoAlto", q[1], q[2], 0, tam = 0.8 }
 		end)() },
-		PULGONES = { P(-19.6, 14.6, 0), P(-25, 9.6, 0), P(2.4, 20, 0), P(-19.6, -17.4, 0), P(-22.5, -10, 0) },
+		PULGONES = { P(-24, -13, 0), P(-19, 13, 0), P(-16, -11, 0), P(-5, 5, 0), P(-9.5, 9.5, 0), P(-15, 18, 0) }, -- tres cerca del nido y tres lejos
 		PULGON_TRONCO = P(0, 0, 0),
 		ESCARABAJOS = { P(3.9, 15.2, 0) }, -- en seco: a la salida del tronco hueco
-		ACORAZADOS = { P(9.5, 16.6, 0) },
+		ACORAZADOS = { P(12.6, 16.8, 0) },
 		PASOS = {
 			{ P(-13, -2), P(-4, 0), P(4, 0), P(13, 2), peso = 4 },
 			{ P(-17.5, 9), P(-7, 14.6), P(4, 16), P(14.5, 16.4), P(18, 9), peso = 2 },

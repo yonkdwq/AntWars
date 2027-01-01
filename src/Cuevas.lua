@@ -716,7 +716,7 @@ function ESTILOS.termitas()
 			local x = 0
 			for i = 0, q[4] do
 				local y = i * 2.7
-				pon(V(2.6, 3, 2), C(x, y, 0) * A(0, 0, r:NextNumber(-0.2, 0.2)), if i % 2 == 0 then BARRO else BARRO3)
+				pon(V(2.6, 3, 2 + i % 2 * 0.1), C(x, y, 0) * A(0, 0, r:NextNumber(-0.2, 0.2)), if i % 2 == 0 then BARRO else BARRO3)
 				x += r:NextNumber(-0.9, 0.9)
 			end
 			local y = (q[4] + 1) * 2.7

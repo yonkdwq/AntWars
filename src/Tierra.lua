@@ -39,7 +39,7 @@ function Tierra.letrero(padre, cf, c)
 	local poste = pieza(padre,"Poste",cf * CFrame.new(0,-2.25,0.34),V(0.68,5.2,0.62),Color3.fromHex("74472B"),false)
 	poste.CastShadow = false
 	local function liston(x, y, ancho, h, color)
-		pieza(padre, "Corteza", cf * CFrame.new(x, y, 0.04), V(ancho,h,0.55), Color3.fromHex(color), false).CastShadow = false
+		pieza(padre, "Corteza", cf * CFrame.new(x, y, 0), V(ancho,h,0.55), Color3.fromHex(color), false).CastShadow = false
 	end
 	liston(-0.35, alto/2, largo-0.5, 0.44, "B1804B")
 	liston(0.28, -alto/2, largo-0.4, 0.42, "89552F")

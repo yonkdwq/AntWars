@@ -135,7 +135,7 @@ P.TroncoGigante = { radio = 38, alto = 120, uso = "SOLO límite del mapa; mira h
 	pon(V(32, 120, 43.8), C(0, 58, 10), CORTEZA2, S)
 	for _, x in { -19, -9, 3, 14 } do -- vetas de corteza
 		local z = if math.abs(x) > 16 then -5.3 else -12.2
-		pon(V(4, r:NextNumber(60, 105), 1.4), C(x, 52 + r:NextNumber(-6, 14), z), if x % 2 == 0 then CORTEZA else CORTEZA3)
+		pon(V(4, r:NextNumber(60, 105), 1.4), C(math.min(x, 13.9), 52 + r:NextNumber(-6, 14), z), if x % 2 == 0 then CORTEZA else CORTEZA3)
 	end
 	for n, x in { -26, -9, 11, 27 } do -- raíces que se abren hacia el mapa
 		local a, m, b = V(x * 0.62, 20, -6), V(x * 0.95, 8, -18), V(x * 1.25, -1, -33 + math.abs(x) * 0.4)
@@ -194,7 +194,7 @@ P.Saguaro = { radio = 9, alto = 40, uso = "cactus alto de la orilla", dibujar = 
 	for m = -1, 1, 2 do
 		local y, sube = alto * r:NextNumber(0.35, 0.6), r:NextNumber(7, 13)
 		pon(V(6, 3, 3), C(m * 4.6, y, 0), CACTO, S)
-		pon(V(3.2, sube, 3.2), C(m * 7.2, y + sube / 2 - 1.5, 0), CACTO2, S)
+		pon(V(3.2, sube, 3.2), C(m * 7.2, y + sube / 2 - 1.56, 0), CACTO2, S)
 		pon(V(2, 0.8, 2), C(m * 7.2, y + sube - 1.3, 0), CACTO3, N)
 	end
 end }
@@ -314,8 +314,8 @@ P.QuesoTunel = { radio = 27, alto = 25, uso = "queso con un hoyo que lo cruza: t
 	-- techo con dos hoyos de lado a lado
 	for _, q in { { -13.2, 5.6 }, { 0.6, 5 }, { 13.4, 5.2 } } do pon(V(22, 5, q[2] + 0.4), C(0, 20.4, q[1]), QUESO, S) end
 	for _, z in { -6.2, 7 } do for s = -1, 1, 2 do
-		pon(V(6, 5, 8.6), C(s * 8, 20.35, z), QUESO2, S)
-		for l = -1, 1, 2 do pon(V(2.4, 4.8, 2.4), C(s * 4.4, 20.3, z + l * 3.2), QUESO2, N) end
+		pon(V(6, 5, 8.6), C(s * 7.95, 20.35, z), QUESO2, S)
+		for l = -1, 1, 2 do pon(V(2.4, 4.7, 2.4), C(s * 4.4, 20.33, z + l * 3.2), QUESO2, N) end
 	end end
 	pon(V(23, 0.8, 5), C(0, 23.2, -14), COSTRA, S)
 	pon(V(23, 0.8, 5), C(0, 23.2, 14), COSTRA, S)
@@ -377,7 +377,7 @@ P.Plato = { radio = 27, alto = 1.2, uso = "plano: se camina encima", dibujar = f
 end }
 
 P.Queso = { radio = 9, alto = 8, uso = "cobertura baja; se puede trepar", dibujar = function(pon, r)
-	for n = 0, 7 do pon(V(16.4 - n * 1.9, 7.4 - n * 0.02, 2.4), C(0, 3, -7.6 + n * 2.1), if n % 2 == 0 then QUESO else QUESO2, S) end
+	for n = 0, 7 do pon(V(16.4 - n * 1.9, 7.4 - n * 0.07, 2.4), C(0, 3, -7.6 + n * 2.1), if n % 2 == 0 then QUESO else QUESO2, S) end
 	pon(V(16.8, 7.7, 0.9), C(0, 3, -9), COSTRA, S)
 	pon(V(16.6, 0.4, 2), C(0, 6.8, -8), COSTRA, N)
 	for _, h in { { 3.4, 6.7, -4.6, 1.5 }, { -2.6, 6.7, -1, 1.2 }, { 0.6, 6.7, 3.4, 0.9 } } do
@@ -393,7 +393,7 @@ P.Uvas = { radio = 8, alto = 9, uso = "cobertura chica", dibujar = function(pon,
 	local tonos = { hex(0x74447E), hex(0x8E5792), hex(0x5C3C6C) }
 	for i, p in { { -5, 2.2, 0.4 }, { 0, 2.2, 0 }, { 5, 2.2, -0.4 }, { -2.5, 2.2, -4.7 }, { 2.6, 2.2, -4.9 }, { 0.2, 2.2, 4.9 },
 		{ -4.6, 2, 5 }, { 4.8, 2, 4.6 }, { -2.4, 6, 1.6 }, { 2.4, 6, 1 }, { 0, 6, -2.8 } } do
-		local color, base = tonos[i % 3 + 1], C(p[1], p[2], p[3]) * A(0, i * 0.12, 0)
+		local color, base = tonos[i % 3 + 1], C(p[1], p[2] + i % 3 * 0.05, p[3]) * A(0, i * 0.12, 0)
 		pon(V(4.65, 5.35, 4.65), base, color, S)
 		pon(V(1.3, 0.3, 1.3), base * C(-0.8, 2.68, -0.7), color:Lerp(hex(0xF9C8EA), 0.45), N)
 	end
@@ -538,7 +538,7 @@ P.FlorChica = { radio = 4, alto = 5, uso = "relleno: florecita del pasto; se atr
 		local h = r:NextNumber(2.4, 4.4)
 		pon(V(0.5, h, 0.5), b * C(0, h / 2, 0), VERDES[3], N)
 		for k = 0, 1 do pon(V(3.4, 0.4, 1.3), b * C(0, h + k * 0.05, 0) * A(0, k * math.pi / 2, 0), hex(0xFBF6E8), N) end
-		pon(V(1.1, 0.7, 1.1), b * C(0, h + 0.2, 0), hex(0xE9BE46), N)
+		pon(V(1.1, 0.7, 1.1), b * C(0, h + 0.25, 0), hex(0xE9BE46), N)
 	end
 end }
 
@@ -735,7 +735,7 @@ P.Tocon = { radio = 68, alto = 11, uso = "centro del claro: dos miradores bajos 
 			local x1, x2 = orillaRaja(t[1]) + t[3], octagono(38, math.abs(t[1]))
 			if x2 - x1 < 1.5 then continue end
 			local color = VETA[n % 3 + 1]
-			pon(V(x2 - x1, 15, t[2] + 0.02), giro * C((x1 + x2) / 2, 3.5, t[1]), color, S)
+			pon(V(x2 - x1, 14.75, t[2] + 0.02), giro * C((x1 + x2) / 2, 3.375, t[1]), color, S) -- llega justo abajo de su tapa
 			pon(V(x2 - x1, 0.6, t[2] + 0.02), giro * C((x1 + x2) / 2, 11.05, t[1]), if n % 2 == 0 then CLARA else MEDIA, S)
 			if t[6] < 0.7 then -- escalón de madera que quedó prendido abajo
 				pon(V(t[5] + 2, t[4] + 4, t[2] * 0.8), giro * C(math.max(x1 - t[5] / 2 + 1, 10.4 + t[5] / 2), t[4] / 2 - 2, t[1]) * A(0, 0, -0.05), VETA[(n + 1) % 3 + 1], S)
@@ -744,7 +744,7 @@ P.Tocon = { radio = 68, alto = 11, uso = "centro del claro: dos miradores bajos 
 				pon(V(0.8, 2 + t[6] * 3, t[2] * 0.36), giro * C(x1 + 0.5, 11.6, t[1] + 0.4) * A(0, 0, 0.16 + t[6] * 0.2), if n % 2 == 0 then CLARA else ANILLO, N)
 			end
 		end
-		-- anillos: barras que siguen los lados del tocón y se cortan justo en la rajada. La de afuera es la corteza y tapa los escalones de las rebanadas
+		-- anillos (una barra sí y otra no van un pelo más abajo, para que no parpadeen en las esquinas): barras que siguen los lados del tocón y se cortan justo en la rajada. La de afuera es la corteza y tapa los escalones de las rebanadas
 		for m, c in { { 37.6, 5.4, 4, CORTEZA2 }, { 29.6, 1.7, 0.5, ANILLO }, { 23, 1.5, 0.5, ANILLO }, { 16.6, 1.5, 0.5, ANILLO } } do
 			for n = -4, 0 do
 				local marco, medio, desde, hasta = A(0, n * math.pi / 4, 0), c[1] * 0.414 + c[2] * 0.2, nil, nil
@@ -753,7 +753,7 @@ P.Tocon = { radio = 68, alto = 11, uso = "centro del claro: dos miradores bajos 
 					if p.X > orillaRaja(p.Z) + 0.4 then desde, hasta = desde or x, x end
 				end
 				if desde and hasta - desde > 1 then
-					pon(V(hasta - desde, c[3], c[2]), giro * marco * C((desde + hasta) / 2, 11.62 - c[3] / 2 - m * 0.05, -c[1]), c[4], if m == 1 then S else N)
+					pon(V(hasta - desde, c[3], c[2]), giro * marco * C((desde + hasta) / 2, 11.62 - c[3] / 2 - m * 0.05 - n % 2 * 0.04, -c[1]), c[4], if m == 1 then S else N)
 				end
 			end
 		end
@@ -882,7 +882,7 @@ local function lirioEscalonado(pon, radio, grande)
 			pon(V(ancho, piso + 2.5, paso), C(x, (piso - 2.5) / 2, fila * paso), LIRIO, S)
 			if grande then
 				for lado = -1, 1, 2 do
-					pon(V(0.92, 1.35, paso), C(x + lado * (ancho / 2 - 0.46), piso - 0.45, fila * paso), VINO, N)
+					pon(V(0.92, 1.35, paso + 0.1), C(x + lado * (ancho / 2 - 0.41), piso - 0.45, fila * paso), VINO, N) -- sale un pelo del verde: al ras parpadeaba
 				end
 			end
 			if hueco == 0 then break end
@@ -1091,7 +1091,7 @@ P.Termitero = { radio = 62, alto = 172, uso = "SOLO orilla: termitero enorme; su
 			pon(V(w, h + 0.6, w * 0.72), b, tonos[n % 5 + 1])
 			pon(V(w * 0.72, h + 0.4, w), b, tonos[n % 5 + 1])
 			if n % 3 == 1 and n < pisos then
-				pon(V(w * 0.19, h * 1.7, w * 0.26), b * C(-w * 0.18, h * 0.21, -w * 0.44), BARRO2)
+				pon(V(w * 0.19, h * 1.7, w * 0.26), b * C(-w * 0.18, h * 0.21, -w * 0.445), BARRO2)
 			end
 			y += h
 		end
@@ -1122,7 +1122,7 @@ P.Termitero = { radio = 62, alto = 172, uso = "SOLO orilla: termitero enorme; su
 		end
 		pon(V(6.4, 4.2, 3.7), C(x - x / 12, 16.6, -40.4) * A(0, 0, x / 115), BARRO2)
 		pon(V(12, 15, 0.6), C(x, 7, -36.6), BOCA, N) -- se atraviesa: las termitas nacen atrás de lo negro y se asoman
-		pon(V(11, 0.4, 5), C(x, 0.25, -38.8), BOCA2, N)
+		pon(V(11, 0.4, 5), C(x, 0.25, -38.86), BOCA2, N)
 	end
 	-- costillas y surcos que bajan de las puntas: lo que lo hace ver de barro escurrido
 	for n = 0, 10 do
@@ -1181,10 +1181,10 @@ P.TroncoPlateado = { radio = 30, alto = 24, uso = "medio túnel de tronco seco: 
 		for q = -1, 1, 2 do -- en medio queda abierto: por ahí cruzan las termitas
 			pon(V(3, 11, 7), C(s * 16, 3, q * 19.5), PLATA, S)
 			pon(V(3, 11, 4.5), C(s * 16, 3, q * 9.8), PLATA, S)
-			pon(V(3, 3, 15.5), C(s * 16, 0, q * 15.2), VETA, S)
+			pon(V(3.1, 3, 15.6), C(s * 16, -0.06, q * 15.3), VETA, S) -- un pelo más ancha que los postes: al ras parpadeaba
 			pon(V(1.4, 5, 2.4), C(s * 16, 5, q * 7) * A(0, 0, q * 0.1), PLATA3, N) -- astillas
 		end
-		pon(V(3.2, 6, 46), C(s * 16, 11, 0), PLATA2, S)
+		pon(V(3.2, 6, 46.3), C(s * 16, 11, 0), PLATA2, S)
 		pon(V(4.6, 5.6, 45), C(s * 13.6, 15, 0), PLATA, S)
 		pon(V(6.4, 3.8, 42), C(s * 9.4, 19, s * 2), PLATA3, S)
 		pon(V(5.6, 3, 31), C(s * 4.7, 21, s * 6), PLATA2, S)
