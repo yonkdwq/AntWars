@@ -281,6 +281,41 @@ local function flotante(pos, t, color, tam)
 end
 function efectos.texto(p) flotante(p.pos, p.texto, p.color, p.tam) end
 -- las curas seguidas a la misma se suman en un solo número, como el daño. Grande para quien cura y quien la recibe
+-- lo que hace que una cura se sienta: el glup con campanita y la orilla verde de la pantalla (la tuya)
+local sentirCura
+do
+	local capa = Instance.new("ScreenGui")
+	capa.Name, capa.ResetOnSpawn, capa.ScreenInsets, capa.DisplayOrder, capa.Parent = "OrillaCura", false, Enum.ScreenInsets.None, -1, yo:WaitForChild("PlayerGui")
+	local orillas, sono, repite = {}, 0, 0
+	for _, x in { { 0, 0, 0.16, 1, 0 }, { 0.84, 0, 0.16, 1, 180 }, { 0, 0, 1, 0.2, 90 }, { 0, 0.8, 1, 0.2, 270 } } do
+		local f, g = Instance.new("Frame"), Instance.new("UIGradient")
+		f.Position, f.Size, f.BorderSizePixel, f.BackgroundColor3, f.BackgroundTransparency = UDim2.fromScale(x[1], x[2]), UDim2.fromScale(x[3], x[4]), 0, Color3.fromRGB(70, 215, 80), 1
+		g.Rotation, g.Transparency, g.Parent = x[5], NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.4, 0.6), NumberSequenceKeypoint.new(1, 1) }), f
+		f.Parent = capa
+		table.insert(orillas, f)
+	end
+	function sentirCura(p, r, mia, primera)
+		if p.chica or not mia then return end
+		local hora = os.clock()
+		if (primera and hora - sono > 0.25) or hora > repite then -- las curas largas no repiten el glup cada segundo
+			sono, repite = hora, hora + 2.5
+			Sonidos.tocar("curar")
+			if primera then Sonidos.tocar("campanita") end
+		end
+		if p.modelo ~= yo.Character then return end
+		yo:SetAttribute("Curada", ("%.3f|%.1f"):format(hora, p.n)) -- Cliente hace brillar ese pedazo de la barra
+		for _, f in orillas do
+			f.BackgroundTransparency = if primera then 0.35 else 0.65
+			C.tween(f, 0.7, { BackgroundTransparency = 1 })
+		end
+	end
+end
+function efectos.salvaste(p)
+	local r = C.raiz(p.modelo)
+	if not r then return end
+	flotante(r.Position + Vector3.new(0, 3 * (p.modelo:GetAttribute("Escala") or 1) + 2, 0), "¡LA SALVASTE!", Color3.fromRGB(255, 220, 90), 30)
+	Sonidos.tocar("campanita")
+end
 local curas = setmetatable({}, { __mode = "k" }) -- curas[modelo][etiqueta] = { b, l, total, vez }
 function efectos.cura(p)
 	local r = C.raiz(p.modelo)
@@ -305,8 +340,9 @@ function efectos.cura(p)
 	d.total += p.n
 	d.vez += 1
 	d.mia = d.mia or mia
+	sentirCura(p, r, mia, d.vez == 1)
 	local l, vez = d.l, d.vez
-	local tam = if d.mia then 25 else 16
+	local tam = if d.mia then 32 else 16
 	if UIS.TouchEnabled then tam *= 0.72 end
 	l.Text = "+" .. math.floor(d.total + 0.5) .. (if p.etiqueta then " " .. p.etiqueta else "")
 	l.TextSize = tam * 1.25

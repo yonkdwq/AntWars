@@ -97,6 +97,7 @@ Color3.fromHex = function(h) assert(#h == 6, h) return col(tonumber(h:sub(1, 2),
 Color3.fromHSV = function(h, s, v) return col(v, v, v) end
 local Enum = setmetatable({}, { __index = function(t, k) local e = setmetatable({}, { __index = function(u, n) local v = { Name = n, Value = 100 } rawset(u, n, v) return v end }) rawset(t, k, e) return e end })
 local function caja(...) return { ... } end
+local NumberSequence, NumberSequenceKeypoint = { new = function() return {} end }, { new = function() return {} end }
 local UDim = { new = caja } local UDim2 = { new = caja, fromScale = caja, fromOffset = caja } local Vector2 = { new = function(x, y) return { X = x, Y = y } end } local TweenInfo = { new = caja }
 local PhysicalProperties = { new = caja }
 local RaycastParams = { new = function() return {} end }

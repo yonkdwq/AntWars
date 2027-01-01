@@ -553,3 +553,20 @@ Desierto, 16 partidas por caso; las "personas" son simuladas y van derecho a la 
 4 contra 2 queda parejo. Cuatro o más coordinadas contra puras bots siguen ganando siempre, pero ya no en tres minutos.
 - **Mielera, alcance (1 ene, yona: "debería tener más rango su cura"):** el círculo pasa de 14 a 18 studs (el 18 lo escogimos nosotros). La curación no cambia. Sin medir duelos de bots.
 - **Pulgón de la Pastora (1 ene, yona: "la gente no entiende que eso cura"):** el puntito verde ahora es un círculo con cruz y lo ve todo su equipo (antes, solo la dueña); se apaga mientras no tiene gota. A quien se bebe la gota le suben cruces verdes. Ningún número cambia.
+
+## Que las curas se sientan, y círculos más grandes (1 ene, pedido por yona)
+
+- **Círculos (studs; los números los escogimos nosotros):** miel de la Mielera 18 → 22, huerto de la Cortadora 11 / 13 → 15 / 18 (también frena a las rivales en todo ese círculo), pulgón de la Pastora 10 → 15, escudo de la Tortuga a sus aliadas 12 → 18. Cuánto curan y cuánto protegen no cambia. Sin medir duelos de bots.
+- **Al curar:** glup con campanita para quien cura y quien recibe (en las curas largas el glup se repite cada 2.5 s), orilla verde, la barra de vida salta tantito y brilla el pedazo recuperado, y el +N más grande. yona no quiso gotitas de quien cura a la curada.
+- **"¡LA SALVASTE!":** le sale a quien cura si la aliada tenía 25 % de vida o menos y le dio al menos 5 % en 6 s. Una vez cada 10 s por aliada.
+
+## Más ADN (1 ene, yona: "se consigue muy lentamente, tantito más")
+
+| | Antes | Ahora |
+|---|---|---|
+| Lo que rinde todo, por casta (`ADN_FORMA`) | 1.3 / 1 / 0.7 / 0.7 | 1.625 / 1.25 / 0.875 / 0.875 (+25 %) |
+| Últimos 5 minutos | igual | x2 (`ADN_FINAL`, también los bots) |
+| Simulado, una persona contra bots: llega a Soldado / Major / Supermajor | 24 s / 66 s / 8:05 | 23 s / 44 s / 3:56 |
+| Simulado, una persona sola tumba a la reina rival | 1 de 8 | 5 de 8 |
+
+Simulado en Desierto, 8 partidas de cada una; esa persona juega perfecto, sirve para comparar y no son minutos reales. A vigilar: que una sola no gane demasiado fácil.

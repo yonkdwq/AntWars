@@ -408,12 +408,28 @@ local function medir(j, n)
 	table.insert(m, { ahora(), n })
 end
 
+local CASI, RESCATA = 0.25, 0.05 -- con esta parte de su vida o menos está casi muerta, y darle esta otra cuenta como salvarla (una gota de miel le alcanza hasta a una Supermajor)
 function A.curar(de, v, n, etiqueta)
 	if not A.viva(v) or (v.lab ~= true and v.reina) or v.tipo == "tapon" then return 0 end -- en la partida, a la reina no la curan las habilidades
 	local antes = v.hum.Health
 	v.hum.Health = math.min(v.hum.MaxHealth, antes + n)
 	local r = v.hum.Health - antes
-	if r >= 1 then Fx:FireAllClients("cura", { modelo = v.modelo, n = r, etiqueta = etiqueta, de = de and de.jugador }) end
+	local chica = v.cria or v.fija -- las hermanitas y el pulgón: sin ruido
+	if r >= 1 then Fx:FireAllClients("cura", { modelo = v.modelo, n = r, etiqueta = etiqueta, de = de and de.jugador, chica = chica }) end
+	if de and de ~= v and de.jugador and not chica and r > 0 then
+		local tope, c = v.hum.MaxHealth, v.rescate
+		if (not c or c.de ~= de or ahora() > c.hasta) and antes <= tope * CASI and ahora() > (v.salvada or 0) then
+			c = { de = de, suma = 0, hasta = ahora() + 6 }
+			v.rescate = c
+		end
+		if c and c.de == de and ahora() <= c.hasta then
+			c.suma += r
+			if c.suma >= tope * RESCATA then
+				v.rescate, v.salvada = nil, ahora() + 10
+				Fx:FireClient(de.jugador, "salvaste", { modelo = v.modelo })
+			end
+		end
+	end
 	return r
 end
 

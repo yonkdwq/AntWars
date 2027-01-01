@@ -12,7 +12,7 @@ local GRIETAS = { 0.75, 0.5, 0.25 } -- a qué parte de lo que aguanta sale cada 
 local SEGURO = 0.4 -- recién cerrada no hace caso al botón: si no, picarlo dos veces seguidas la abría
 local FRENO = 0.75 -- velocidad que pierde con la puerta cerrada
 local DESTAPADA = 1.25 -- daño que recibe por atrás y por los lados mientras tanto
-local CUIDA, PROTEGE = 12, 0.3 -- con la puerta cerrada: studs del círculo, y parte del daño que se les quita a sus aliadas
+local CUIDA, PROTEGE = 18, 0.3 -- con la puerta cerrada: studs del círculo, y parte del daño que se les quita a sus aliadas
 local PLACA = Color3.fromRGB(120, 175, 235) -- el círculo
 local TOPE = 2 / 3 -- parte de su mordida que hace el empujón con la puerta cerrada
 local EMPUJA, PASO, EN = 2.5, 1.5, 0.2 -- por escala: studs que recorre a la rival (5.5 la Supermajor) y los que avanza ella al pegar; y en cuántos segundos
@@ -320,7 +320,7 @@ return {
 		end,
 	},
 	habilidades = {
-		{ nombre = "Muro vivo", texto = "Cierra el paso con el plato de la cabeza y avanza muy lento. De frente no le entra nada. Una sola barra dice cuánto le queda: baja con el tiempo (entera dura 6 / 8 / 10 s) y con cada golpe (aguanta 180 / 290 / 400). Pica otra vez para abrir antes: la barra se recarga y puedes volver a cerrar a los 2.5 s. Si llega a 0 tarda 12 s en volver. Por atrás y por los lados le duele 25 % más. A las aliadas que estén en su círculo (12 pasos) les quita 30 % del daño. Tapada pega con el plato: dos tercios de mordida a la más cercana y un cuarto de eso a las demás de enfrente, y las recorre un par de pasos (a las más grandes, la mitad).",
+		{ nombre = "Muro vivo", texto = "Cierra el paso con el plato de la cabeza y avanza muy lento. De frente no le entra nada. Una sola barra dice cuánto le queda: baja con el tiempo (entera dura 6 / 8 / 10 s) y con cada golpe (aguanta 180 / 290 / 400). Pica otra vez para abrir antes: la barra se recarga y puedes volver a cerrar a los 2.5 s. Si llega a 0 tarda 12 s en volver. Por atrás y por los lados le duele 25 % más. A las aliadas que estén en su círculo (18 pasos) les quita 30 % del daño. Tapada pega con el plato: dos tercios de mordida a la más cercana y un cuarto de eso a las demás de enfrente, y las recorre un par de pasos (a las más grandes, la mitad).",
 			espera = ESPERA, carga = 0.3, ocupa = 10.5, repite = { estado = "puerta", texto = "ABRIR" }, pose = "cerrar", rango = 10,
 			cuando = function(A, u) return not A.tiene(u, "puerta") and u.mem.plato > AGUANTA[u.forma - 1] * 0.4 and u.blanco ~= nil and (u.blanco.jugador ~= nil or u.blanco.blanco == u) end,
 			aviso = function(A, u) A.sonido("cavar", u, 0.7) end,

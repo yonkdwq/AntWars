@@ -87,16 +87,17 @@ local function suelo(p)
 	return if t then t.Position else p
 end
 
-local function darADN(jugador, cantidad, motivo)
+local function darADN(jugador, cantidad, motivo, pos) -- pos: dónde sale el "+ADN"
 	if not jugador.Parent then return end -- se salió con un golpe en camino: ese golpe cuenta, pero ya no cobra
-	cantidad *= Config.ADN_FORMA[jugador:GetAttribute("Forma") or 1]
+	cantidad *= Config.adnRinde(jugador:GetAttribute("Forma") or 1)
+	local lleno = jugador:GetAttribute("ADN") >= Config.ADN_TOPE
 	-- redondeado: sumando 0.08 y 0.1 quedaban 1.9999. A cuatro decimales, que es lo que ocupa una mordida de Soldado (0.0575)
 	jugador:SetAttribute("ADN", math.min(Config.ADN_TOPE, math.round((jugador:GetAttribute("ADN") + cantidad) * 10000) / 10000))
 	-- la tabla de jugadores enseña lo juntado en la partida, solo en enteros
 	local junto = math.round(((jugador:GetAttribute("Juntado") or 0) + cantidad) * 10000) / 10000
 	jugador:SetAttribute("Juntado", junto)
 	jugador.leaderstats.ADN.Value = math.floor(junto)
-	if motivo then Aviso:FireClient(jugador, (if cantidad % 1 == 0 then "+" .. cantidad .. " ADN  " else "+ADN  ") .. motivo, Color3.fromRGB(150, 255, 140)) end
+	if motivo then Aviso:FireClient(jugador, (if cantidad % 1 == 0 then "+" .. cantidad .. " ADN  " else "+ADN  ") .. motivo, Color3.fromRGB(150, 255, 140), if lleno then nil else cantidad, pos) end
 end
 
 local function registrar(modelo, datos)
@@ -179,15 +180,15 @@ local function alMorir(u)
 			pagadas[quien.jugador] = true
 			if u.tipo == "bicho" and not quien.prueba then Progreso.paso(quien.jugador, Progreso.PASOS.come) end
 			if quien.jugador == asesino then
-				darADN(asesino, valor, u.nombre)
+				darADN(asesino, valor, u.nombre, u.raiz.Position)
 			else
-				darADN(quien.jugador, ayuda, "asistencia")
+				darADN(quien.jugador, ayuda, "asistencia", u.raiz.Position)
 				if (u.tipo == "bot" or u.tipo == "jugador") and not u.prueba and quien.colonia ~= u.colonia then
 					Kill:FireClient(quien.jugador, u.especie.id, true)
 				end
 			end
 		elseif quien.tipo == "bot" and not quien.muerta and os.clock() - cuando < 15 then -- las bots también juntan, para crecer
-			quien.adn = (quien.adn or 0) + (if quien == u.ultimo then valor else ayuda) * Config.ADN_FORMA[quien.forma]
+			quien.adn = (quien.adn or 0) + (if quien == u.ultimo then valor else ayuda) * Config.adnRinde(quien.forma)
 		end
 	end
 	if u.tipo == "jugador" and u.ultimo and not u.prueba then
@@ -236,7 +237,7 @@ local function alDanar(atacante, victima, cantidad, opc)
 		atacante.vistaHasta, victima.vistaHasta = os.clock() + 2, os.clock() + 2 -- pelear te descubre en el pasto
 		-- pelear siempre suma, aunque otro remate o te maten antes
 		if atacante.jugador and not opc.sigue and victima.tipo ~= "bicho" and victima.tipo ~= "tapon" and not victima.cria and cantidad > 0 then darADN(atacante.jugador, Config.ADN_MORDIDA) end
-		if atacante.tipo == "bot" and not victima.cria and cantidad > 0 then atacante.adn = (atacante.adn or 0) + Config.ADN_MORDIDA * Config.ADN_FORMA[atacante.forma] end
+		if atacante.tipo == "bot" and not victima.cria and cantidad > 0 then atacante.adn = (atacante.adn or 0) + Config.ADN_MORDIDA * Config.adnRinde(atacante.forma) end
 	end
 	if victima.tipo == "reina" and os.clock() - (victima.alerta or 0) > 12 then
 		victima.alerta = os.clock()
@@ -1841,7 +1842,7 @@ local function segundo()
 		local antes = RS:GetAttribute("Tiempo") or 0
 		RS:SetAttribute("Tiempo", queda)
 		if antes > Config.REINA_FINAL.segundos and queda <= Config.REINA_FINAL.segundos then
-			Aviso:FireAllClients("Últimos minutos: morder a la reina hace más daño", Color3.fromRGB(255, 170, 170))
+			Aviso:FireAllClients("Últimos 5 minutos: ¡ADN x" .. Config.ADN_FINAL .. "! Y morder a la reina hace más daño", Color3.fromRGB(255, 215, 90))
 		end
 		parte("el evento", Eventos.segundo, Config.DURACION_PARTIDA - queda)
 		ajustarBots()

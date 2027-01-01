@@ -22,6 +22,8 @@ local efectos = {
 	siseo = { ids = { 9120049675, 9120049821 }, volumen = 0.8, tono = 1.35 }, -- araña
 	alas = { ids = { 9113974245 }, volumen = 2.5, tono = 0.9 }, -- escarabajos; la grabación viene muy bajita
 	adn = { ids = { 9119668978 }, volumen = 0.22, tono = 1.5 },
+	curar = { ids = { 9112751536 }, volumen = 0.8, tono = 0.95 }, -- "Bubble Bloop High Pitched Cute 1": el glup de una cura, para quien la da y quien la recibe
+	campanita = { archivo = "volume_slider.ogg", volumen = 0.35, notas = { 2, 2.6 } }, -- acompaña al primer glup, y suena al salvar a alguien
 	cavar = { archivo = "action_get_up.mp3", volumen = 0.8, tono = 1.6 },
 	paso = { ids = { 9118770616 }, volumen = 0.05, tono = 2.4 }, -- tus patas en la tierra
 	romper = { ids = { 9118770616 }, volumen = 0.5, tono = 1.25 }, -- arena que cae

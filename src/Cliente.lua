@@ -116,7 +116,7 @@ end
 local actualizarBordes
 do
 	local capa = crear("ScreenGui", { Name = "VidaBaja", ResetOnSpawn = false, Enabled = false,
-		ScreenInsets = Enum.ScreenInsets.None, DisplayOrder = -1 }, yo.PlayerGui)
+		ScreenInsets = Enum.ScreenInsets.None, DisplayOrder = -2 }, yo.PlayerGui)
 	local bordes = {}
 	local caida = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 0.54),
@@ -157,6 +157,13 @@ do
 	vidaBarra.ZIndex = 2
 	local pulso = crear("UIScale", { Scale = 1 }, vidaFondo)
 	local antes, tope, dueno, claro, ultimo, fuerza = 0, 0, nil, 0, -9, 0
+	-- lo que te acaban de curar brilla en la barra, y la barra salta (el aviso lo pone LabCliente)
+	local brillo = crear("Frame", { Name = "Brillo", BackgroundColor3 = Color3.fromRGB(225, 255, 205), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 3 }, vidaFondo)
+	local curada, pedazo = -9, 0
+	yo:GetAttributeChangedSignal("Curada"):Connect(function()
+		pedazo = if os.clock() - curada < 1.4 then pedazo else 0 -- las curas seguidas suman el mismo pedazo
+		curada, pedazo = os.clock(), pedazo + (tonumber((yo:GetAttribute("Curada") or ""):match("|(.+)$")) or 0)
+	end)
 	function sentirVida(h, vida)
 		local ahora = os.clock()
 		if not h or h ~= dueno or h.MaxHealth ~= tope then
@@ -175,7 +182,14 @@ do
 		rastro.Visible = tramo > 0.001
 		vidaBarra.Size = UDim2.fromScale(vida, 1)
 		local latido = if vida > 0 and vida <= 0.25 then 0.018 * math.max(0, math.sin(ahora * 5)) ^ 4 else 0
-		pulso.Scale = 1 + latido + 0.048 * fuerza * math.sin(math.pi * math.min(1, t / 0.22))
+		local c = ahora - curada
+		pulso.Scale = 1 + latido + 0.048 * fuerza * math.sin(math.pi * math.min(1, t / 0.22)) + 0.05 * math.sin(math.pi * math.min(1, c / 0.3))
+		brillo.Visible = c < 0.8 and vida > 0
+		if brillo.Visible then
+			local desde = math.max(0, vida - pedazo / math.max(1, tope))
+			brillo.Position, brillo.Size = UDim2.fromScale(desde, 0), UDim2.fromScale(vida - desde, 1)
+			brillo.BackgroundTransparency = math.clamp((c - 0.25) / 0.55, 0, 1)
+		end
 	end
 
 	local aviso = texto({ Name = "Gano", AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.fromOffset(if soloTactil then 36 else 75, 16), TextSize = 13, TextColor3 = Color3.fromRGB(235, 215, 255), TextStrokeTransparency = 0.15, Visible = false, ZIndex = 5 }, if soloTactil then adnFondo else marcador.caja)
@@ -244,7 +258,24 @@ if not soloTactil then avisos.Position, avisos.Size = UDim2.new(0.5, 0, 0, 72), 
 
 local motivo = texto({ Name = "Motivo", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(0, -8, 1, -20), Size = UDim2.fromOffset(170, 20), Text = "", TextSize = 12, Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = Color3.fromRGB(215, 190, 245), TextTransparency = 1 }, marcador.caja)
 local motivoVez = 0
-R.Aviso.OnClientEvent:Connect(function(t, color)
+-- el ADN que ganas sale donde cayó lo que mataste (en la comida entregada, sobre ti); dorado cuando vale doble
+local function flotarADN(cuanto, pos)
+	local raiz = yo.Character and yo.Character:FindFirstChild("HumanoidRootPart")
+	pos = pos or raiz and raiz.Position
+	if not pos then return end
+	local n = ("%.1f"):format(cuanto):gsub("%.0$", "")
+	local q = crear("Part", { Name = "MasADN", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one * 0.1, Position = pos + Vector3.new(0, 2.5, 0) }, workspace)
+	local b = crear("BillboardGui", { Size = UDim2.fromOffset(200, 40), AlwaysOnTop = true, Adornee = q, SizeOffset = Vector2.new(0, 1.7) }, q) -- arriba del número de daño
+	local tam = if UIS.TouchEnabled then 20 else 28
+	local l = texto({ Size = UDim2.fromScale(1, 1), Text = "+" .. n .. " ADN", TextSize = tam * 1.3, TextStrokeTransparency = 0.2,
+		TextColor3 = if Config.adnFinal() then Color3.fromRGB(255, 215, 90) else Color3.fromRGB(211, 167, 255) }, b)
+	TweenService:Create(l, TweenInfo.new(0.18), { TextSize = tam }):Play()
+	TweenService:Create(q, TweenInfo.new(1.4), { Position = q.Position + Vector3.new(0, 3.5, 0) }):Play()
+	TweenService:Create(l, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 0.9), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+	game.Debris:AddItem(q, 1.5)
+end
+R.Aviso.OnClientEvent:Connect(function(t, color, cuanto, pos)
+	if cuanto then flotarADN(cuanto, pos) end
 	if yo:GetAttribute("Pruebas") and not t:find("^¡Te ") then return end -- en la zona de pruebas no importa la partida
 	for _, s in SUENAN do
 		if t:sub(1, #s[1]) == s[1] then Sonidos.tocar(s[2]) break end
@@ -1132,6 +1163,7 @@ RunService.Heartbeat:Connect(function(dtCuadro)
 	local corta = especieCorta()
 	formaTexto.Text = if yo.Character and yo.Character:GetAttribute("Escondida") then "ESCONDIDA" else ""
 	marcador.nombre(f.nombre, corta)
+	marcador.doble(if Config.adnFinal() and not yo:GetAttribute("Pruebas") then Config.ADN_FINAL else nil)
 	marcador.trozos(if sig then sig.costo else 1)
 	formaTexto.TextColor3 = miColor()
 	formaTexto.Visible = not (soloTactil and botonEvo.Visible and botonEvo.AnchorPoint.X == 0.5) -- en celular el botón va en su lugar

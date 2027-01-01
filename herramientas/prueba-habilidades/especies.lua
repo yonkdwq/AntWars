@@ -256,6 +256,17 @@ for f = 2, 4 do
 	Pide:FireServer("habilidad", 1) avanzar(5)
 	local cura, dada = ({ 0, 20, 30, 42 })[f], a.hum.Health - 100 -- una gota
 	ver(dada > cura - 0.5 and dada < cura * 1.1 and lejos.hum.Health == 100 and rival.hum.Health == 100 and math.abs(u.hum.Health - 30 - dada / 2) < 0.5, "círculo", f, a.hum.Health, lejos.hum.Health, rival.hum.Health, u.hum.Health)
+	-- sacarla de casi muerta se le avisa, una vez, a quien la curó; y si no estaba tan mal, no
+	for _, parte in { 0.1, 0.5 } do
+		limpiar()
+		u = nacer("Myrmecocystus", f, v3(0, 0, 0)) avanzar(0.5) u.jugador = JUG
+		local x, Fx, veces = amiga("Messor", 1, v3(0, 0, -20), u), game:GetService("ReplicatedStorage").Remotos:FindFirstChild("LabFx"), 0 avanzar(0.1)
+		x.hum.Health = x.hum.MaxHealth * parte
+		Fx.__p.oye = function(_, que) if que == "salvaste" then veces += 1 end end
+		Pide:FireServer("habilidad", 1) avanzar(5)
+		ver(veces == (if parte < 0.25 then 1 else 0), "la salvaste", f, parte, veces)
+		Fx.__p.oye = nil
+	end
 	-- con más de 2 heridas la miel se reparte
 	limpiar()
 	u = nacer("Myrmecocystus", f, v3(0, 0, 0)) avanzar(0.5)
@@ -268,7 +279,7 @@ for f = 2, 4 do
 	-- Tortuga cerrada: protege a la aliada de cerca, no a la de lejos ni a la rival, y se acaba al abrir
 	limpiar()
 	u = nacer("Cephalotes", f, v3(0, 0, 0)) avanzar(0.5)
-	a, lejos, rival = amiga("Messor", 4, v3(0, 0, 8), u), amiga("Messor", 4, v3(0, 0, 30), u), otra("Messor", 4, v3(8, 0, 0)) avanzar(0.1)
+	a, lejos, rival = amiga("Messor", 4, v3(0, 0, 16), u), amiga("Messor", 4, v3(0, 0, 30), u), otra("Messor", 4, v3(8, 0, 0)) avanzar(0.1)
 	Pide:FireServer("habilidad", 1) avanzar(1.2)
 	ver(A.tiene(a, "armadura") == 0.3 and not A.tiene(lejos, "armadura") and not A.tiene(rival, "armadura") and not A.tiene(u, "armadura"), "protege", f)
 	Pide:FireServer("habilidad", 1) avanzar(1) ver(not A.tiene(u, "puerta") and not A.tiene(a, "armadura"), "al abrir ya no", f)

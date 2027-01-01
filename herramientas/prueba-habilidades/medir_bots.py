@@ -20,5 +20,5 @@ for g in gente:
     print(f"personas {g}: {len(r)} partidas, caen {len(c)} reinas (rival {sum(d['cayo']=='2' for d in r)}), dura {prom('dura')/60:.1f} min [{min(f('dura'))/60:.1f} a {max(f('dura'))/60:.1f}]")
     ent=[float(d['dura'])-float(d['primera2']) for d in c if d['cayo']=='2']
     if ent: print(f"   de la primera mordida a que cae: {sum(ent)/len(ent):.0f} s")
-    print('   '+'  '.join(f"{k} {prom(k):.2f}" for k in ('vida1','vida2','gente2','bots1','bots2','primera2','defienden','solas','bajas1','bajas2','habilidades','daHab')))
+    print('   '+'  '.join(f"{k} {prom(k):.2f}" for k in ('vida1','vida2','gente2','bots1','bots2','primera2','llego2','llego3','llego4','super','botsSuper','defienden','solas','bajas1','bajas2','habilidades','daHab')))
 for x in sorted(fallas)[:8]: print('  FALLA',x)

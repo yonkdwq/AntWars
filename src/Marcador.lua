@@ -105,7 +105,9 @@ function Marcador.crear(gui, tactil)
 	end
 
 	-- centro y ancho en pixeles
+	local doble, caben
 	function r.ponerCaja(centro, ancho)
+		caben = { centro, ancho }
 		local c = chico()
 		local alto, m = if c then 54 else 78, if c then 8 else 12
 		local fila, dentro = if c then 15 else 20, ancho - m * 2
@@ -114,10 +116,18 @@ function Marcador.crear(gui, tactil)
 		nombre.Position, nombre.Size, nombre.TextSize = UDim2.fromOffset(m, if c then 5 else 8), UDim2.fromOffset(dentro, fila), if c then 14 else 18
 		r.vidaTexto.Position, r.vidaTexto.Size, r.vidaTexto.TextSize = nombre.Position, nombre.Size, if c then 14 else 18
 		r.vidaFondo.Position, r.vidaFondo.Size = UDim2.fromOffset(m, if c then 22 else 32), UDim2.fromOffset(dentro, if c then 10 else 14)
-		local y, h, izq, der = if c then 36 else 53, if c then 13 else 16, if c then 30 else 40, if c then 58 else 76
+		local y, h, izq, der = if c then 36 else 53, if c then 13 else 16, (if c then 30 else 40) + (if not doble then 0 elseif c then 20 else 24), if c then 58 else 76
 		adn.Position, adn.Size, adn.TextSize = UDim2.fromOffset(m, y), UDim2.fromOffset(izq, h), if c then 12 else 14
 		r.adnTexto.Position, r.adnTexto.Size, r.adnTexto.TextSize = UDim2.fromOffset(ancho - m - der, y), UDim2.fromOffset(der, h), if c then 12 else 14
 		r.adnFondo.Position, r.adnFondo.Size = UDim2.fromOffset(m + izq, y + (if c then 3 else 3)), UDim2.fromOffset(dentro - izq - der, if c then 7 else 10)
+	end
+
+	-- últimos minutos: el ADN vale doble y se lee junto a su barra
+	function r.doble(n) -- nil: como siempre
+		if n == doble then return end
+		doble = n
+		adn.Text, adn.TextColor3 = if n then "ADN x" .. n else "ADN", if n then Color3.fromRGB(255, 215, 90) else LILA
+		if caben then r.ponerCaja(caben[1], caben[2]) end
 	end
 
 	local function arriba()

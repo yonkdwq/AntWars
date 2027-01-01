@@ -95,7 +95,8 @@ local plan = {}
 local function persona(j)
 	local m = j.Character
 	local u = m and todas[m]
-	j:SetAttribute("ADN", math.min(16, (j:GetAttribute("ADN") or 0) + 0.055 * 0.1))
+	j:SetAttribute("ADN", math.min(16, (j:GetAttribute("ADN") or 0) + 0.055 * 0.1 * (if Config.adnRinde then Config.adnRinde(u and u.forma or 1) / ({ 1.3, 1, 0.7, 0.7 })[u and u.forma or 1] else 1)))
+	if u then j:SetAttribute("Llego" .. u.forma, j:GetAttribute("Llego" .. u.forma) or T.now) j:SetAttribute("Fue" .. u.forma, (j:GetAttribute("Fue" .. u.forma) or 0) + 1) end
 	if not u or u.muerta then
 		local f = 1
 		for k = 2, 4 do if j:GetAttribute("ADN") >= Config.precio(k) then f = k end end
@@ -275,7 +276,15 @@ local a, b = RS:GetAttribute("Reina1") or 0, RS:GetAttribute("Reina2") or 0
 for _, q in todas do if q.tipo == "reina" then if q.colonia == 1 then a = q.hum.Health / q.hum.MaxHealth else b = q.hum.Health / q.hum.MaxHealth end end end
 if RS:GetAttribute("ReinaCaida") == 1 then a = 0 elseif RS:GetAttribute("ReinaCaida") == 2 then b = 0 end
 local function des(c) return if danoA[c].primera then ("%d"):format(danoA[c].primera - t0) else "nunca" end
-print(("DATOS dura=%d cayo=%s vida1=%.2f vida2=%.2f gente2=%d bots1=%d bots2=%d primera1=%s primera2=%s defienden=%.1f solas=%.2f bajas1=%d bajas2=%d habilidades=%d daHab=%d"):format(
-	dura, tostring(RS:GetAttribute("ReinaCaida")), a, b, danoA[2].gente, danoA[1].bots, danoA[2].bots, des(1), des(2), defienden / math.max(cuenta, 1), pocas / math.max(cuenta, 1), muertes[1], muertes[2], usos.total, usos.golpes or 0))
+-- cuándo llegó a cada forma la primera persona (segundos), y qué parte del tiempo fue Supermajor
+local function llego(f) local x = gente[1] and gente[1]:GetAttribute("Llego" .. f) return if x then ("%d"):format(x - t0) else "nunca" end
+local suma = 0
+for f = 1, 4 do suma += gente[1] and gente[1]:GetAttribute("Fue" .. f) or 0 end
+local superP = (gente[1] and gente[1]:GetAttribute("Fue4") or 0) / math.max(1, suma)
+local nb, sb = 0, 0
+for _, q in todas do if q.tipo == "bot" and q.forma and not q.cria then nb += 1 if q.forma == 4 then sb += 1 end end end
+local superB = sb / math.max(1, nb)
+print(("DATOS dura=%d cayo=%s vida1=%.2f vida2=%.2f gente2=%d bots1=%d bots2=%d primera1=%s primera2=%s llego2=%s llego3=%s llego4=%s super=%.2f botsSuper=%.2f defienden=%.1f solas=%.2f bajas1=%d bajas2=%d habilidades=%d daHab=%d"):format(
+	dura, tostring(RS:GetAttribute("ReinaCaida")), a, b, danoA[2].gente, danoA[1].bots, danoA[2].bots, des(1), des(2), llego(2), llego(3), llego(4), superP, superB, defienden / math.max(cuenta, 1), pocas / math.max(cuenta, 1), muertes[1], muertes[2], usos.total, usos.golpes or 0))
 for i, e in ipairs(errores) do if i <= 4 then print("ERROR", errores[e], e) end end
 for k, e in ESPECIES do print(("ESP %s %.0f %.0f %.0f %.0f %.0f %d %d"):format(k, e.t, e.hormiga, e.reina, e.bicho, e.hab, e.bajas, e.muertes)) end

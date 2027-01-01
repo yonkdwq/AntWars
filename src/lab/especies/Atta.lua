@@ -15,6 +15,7 @@ local AVIENTA = { [0] = { 27.5, 0, 0.2 }, { 32, 14, 0.33 }, { 48, 24, 0.42 }, { 
 local FRENA, FRENO = 2, 0.4 -- segundos que las deja lentas, y cuánto
 local DEMAS = 2 / 3 -- parte del hojazo que les toca a las que no son la primera
 local HONGO = { 0, 5, 6 } -- vida por segundo que da el huerto a cada aliada que esté adentro
+local HUERTO = { 0, 15, 18 } -- studs de su círculo
 local GRANDE = 1.3 -- cuánto crece la hoja en la boca al azotarla
 local function alcance(s) return (7 + 3 * s) * 1.2 end -- studs que alcanza el hojazo, según su tamaño
 local ENTRE = 4 -- segundos entre que acaba una sombrilla y puede alzar otra
@@ -437,11 +438,11 @@ return {
 			cuando = aliadaHerida, apoyo = aliadaHerida,
 			aviso = function(A, u, n)
 				A.sonido("poner", u, 1.6)
-				A.fx("aviso", { pos = A.frente(u, 3 * A.escala(u)), radio = ({ 0, 11, 13 })[n], dura = 0.7, color = Color3.fromRGB(150, 205, 110) })
+				A.fx("aviso", { pos = A.frente(u, 3 * A.escala(u)), radio = HUERTO[n], dura = 0.7, color = Color3.fromRGB(150, 205, 110) })
 				for i=0,CUESTA.jardin-1 do A.fxPropio(u,"traslado",{a=u.modelo,i=u.mem.hojas-i,jardin=true,turno=i, pos=A.frente(u,3*A.escala(u))}) end
 			end,
 			usar = function(A, u, n)
-				local m, radio, dura = u.mem, ({ 0, 11, 13 })[n], 14
+				local m, radio, dura = u.mem, HUERTO[n], 14
 				m.tragar, m.ultima = m.hoja ~= nil, "jardin"
 				ponerHojas(A, u, m.hojas - CUESTA.jardin)
 				local pos = A.frente(u, 3 * A.escala(u))

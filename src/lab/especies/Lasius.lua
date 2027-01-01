@@ -8,7 +8,7 @@ local CADA, CURA = 5, { 0.2, 0.22, 0.25 } -- segundos que tarda cada gota, y par
 local AGUANTA, GOTA = { 2, 3, 4 }, { 1, 1.3, 1.6 } -- mordidas que aguanta el pulgón y tamaño de su gota
 -- escurrirse: segundos que dura y lo que alcanza a recorrer
 local OCULTA, RECORRE = 1.3, { 46, 50, 54 }
-local TAMANO, BEBE = { 1, 1.4, 1.8 }, 10 -- tamaño del pulgón, y a cuántos studs alcanza su gota una aliada
+local TAMANO, BEBE = { 1, 1.4, 1.8 }, 15 -- tamaño del pulgón, y a cuántos studs alcanza su gota una aliada
 local PULGONES = 2 -- número de la habilidad del pulgón
 local MUDAR, MUERTO = 3, 30 -- espera después de ponerlo o recogerlo, y si te lo matan
 local CALMA, SANA = 20, 5 -- segundos puesto en el suelo sin que lo ataquen para empezar a curarse, y lo que tarda en recuperar cada mordida
@@ -388,7 +388,7 @@ return {
 					if A.viva(u) and u.serie == serie then A.fxPropio(u, "humo", { pos = A.pies(u), s = A.escala(u), chica = true }) end
 				end)
 			end },
-		{ nombre = "Pulgón lechero", texto = "Pone el pulgón que trae en la boca; para recogerlo acércate a él, y vuelve con su gota y sus mordidas. Mientras lo trae en la boca no puede morder. Cada 5 s junta una gota de miel (la rayita de arriba dice cuánto le falta), una sola a la vez, que cura 20 / 22 / 25 % de su vida completa a la aliada herida que pase a 10 pasos o menos. Con cada casta el pulgón es más grande. Las enemigas lo matan con 2 / 3 / 4 mordidas, y entonces tardas 30 s en traer otro. Si pasa 20 s en el suelo sin que lo ataquen, se cura una mordida cada 5 s. Cerca de una reina no se puede poner.",
+		{ nombre = "Pulgón lechero", texto = "Pone el pulgón que trae en la boca; para recogerlo acércate a él, y vuelve con su gota y sus mordidas. Mientras lo trae en la boca no puede morder. Cada 5 s junta una gota de miel (la rayita de arriba dice cuánto le falta), una sola a la vez, que cura 20 / 22 / 25 % de su vida completa a la aliada herida que pase a 15 pasos o menos. Con cada casta el pulgón es más grande. Las enemigas lo matan con 2 / 3 / 4 mordidas, y entonces tardas 30 s en traer otro. Si pasa 20 s en el suelo sin que lo ataquen, se cura una mordida cada 5 s. Cerca de una reina no se puede poner.",
 			desde = 2, espera = MUDAR, cortada = 1, carga = 0.32, rango = 70,
 			puede = function(A, u)
 				local x = pulgon(A, u)

@@ -214,7 +214,7 @@ do
 	pegada(a, q)
 	local antes = a:GetAttribute("Juntado")
 	R.Morder.OnServerEvent:Fire(a) avanzar(0.6)
-	local gano = a:GetAttribute("Juntado") - antes
+	local gano = (a:GetAttribute("Juntado") - antes) / Config.adnRinde(a:GetAttribute("Forma") or 1)
 	ver(not viva(b) and gano > 0 and gano <= Config.ADN_MATAR[1] + Config.ADN_DEFENSA + Config.ADN_MORDIDA + Config.ADN_TIEMPO + 0.01, "la misma muerte se cobra una vez", gano)
 	R.Renacer.OnServerEvent:Fire(b, 1) avanzar(6) R.Renacer.OnServerEvent:Fire(b, 1) avanzar(1)
 	ver(viva(b), "la víctima regresa")
@@ -257,8 +257,14 @@ do
 	task.wait = function(s) return espera(if s == 1 then 2 else s) end
 	avanzar(Config.ADN_CADA * 4 + 1)
 	task.wait = espera
-	local van = (a:GetAttribute("Juntado") - junto) / Config.ADN_TIEMPO
+	local van = (a:GetAttribute("Juntado") - junto) / Config.ADN_TIEMPO / Config.adnRinde(a:GetAttribute("Forma") or 1)
 	ver(van > 3.5 and van < 5.5, "ADN por tiempo completo", van)
+	local t, f = RSx:GetAttribute("Tiempo"), Config.REINA_FINAL.segundos
+	for _, x in { { f + 1, 1 }, { f, Config.ADN_FINAL }, { 1, Config.ADN_FINAL }, { 0, 1 } } do
+		RSx:SetAttribute("Tiempo", x[1])
+		ver(math.abs(Config.adnRinde(1) / Config.ADN_FORMA[1] - x[2]) < 0.001, "el ADN vale doble solo en el último tramo", x[1], RSx:GetAttribute("Fase"))
+	end
+	RSx:SetAttribute("Tiempo", t)
 	-- las bots que caen al vacío se reponen
 	Config.HORMIGAS_POR_COLONIA = 3
 	avanzar(30)

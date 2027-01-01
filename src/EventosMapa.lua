@@ -322,7 +322,7 @@ end
 -- son muchas: a partir de cierto ADN por persona cada una da una pizca, para que no sean una mina
 function Eventos.cobrar(jugador, valor)
 	local lleva = cobrado[jugador] or 0
-	local rinde = valor * Config.ADN_FORMA[jugador:GetAttribute("Forma") or 1] -- el tope cuenta lo que de verdad le llega
+	local rinde = valor * Config.adnRinde(jugador:GetAttribute("Forma") or 1) -- el tope cuenta lo que de verdad le llega
 	local da = if lleva + rinde <= E.termitas.junta then valor else E.termitas.luego
 	cobrado[jugador] = lleva + rinde
 	return da
@@ -453,7 +453,7 @@ function Eventos.morderMigaja(u)
 	table.remove(migajas, table.find(migajas, g))
 	g.modelo:Destroy()
 	P.Rompio:FireAllClients(g.pos + Vector3.new(0, 2.5, 0), Color3.fromRGB(240, 208, 142))
-	if u.jugador then P.darADN(u.jugador, D.valor, "migaja") else u.adn = (u.adn or 0) + D.valor * Config.ADN_FORMA[u.forma] end
+	if u.jugador then P.darADN(u.jugador, D.valor, "migaja") else u.adn = (u.adn or 0) + D.valor * Config.adnRinde(u.forma) end
 	return true
 end
 -- la que le quede cerca a un bot. Les da unos segundos de ventaja a las personas

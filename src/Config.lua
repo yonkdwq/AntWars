@@ -205,7 +205,14 @@ Config.ADN_REINA = 2
 Config.ADN_ASISTENCIA = 0.4
 Config.ADN_DEFENSA = 0.25 -- extra por matar cerca de tu reina
 Config.ADN_TIEMPO, Config.ADN_CADA = 0.1, 15 -- por seguir en la partida: tanto cada tantos segundos
-Config.ADN_FORMA = { 1.3, 1, 0.7, 0.7 } -- cuánto te rinde todo lo que juntas según tu forma, para que las chicas crezcan más rápido. Lo que regresa al morir no cambia
+Config.ADN_FORMA = { 1.625, 1.25, 0.875, 0.875 } -- cuánto te rinde todo lo que juntas según tu forma, para que las chicas crezcan más rápido. Lo que regresa al morir no cambia
+Config.ADN_FINAL = 2 -- en el último tramo (REINA_FINAL.segundos) todo el ADN que se junta rinde este tanto
+function Config.adnFinal()
+	local RS = game:GetService("ReplicatedStorage")
+	local queda = RS:GetAttribute("Tiempo")
+	return queda ~= nil and queda > 0 and queda <= Config.REINA_FINAL.segundos and RS:GetAttribute("Fase") ~= "fin"
+end
+function Config.adnRinde(forma) return Config.ADN_FORMA[forma] * (if Config.adnFinal() then Config.ADN_FINAL else 1) end
 Config.ESPERA_MUERTE = 5 -- lo mínimo que esperas al morir; sin elegir forma no renaces
 Config.REGRESO = 0.25 -- parte del ADN gastado en tu forma que recuperas al morir
 
