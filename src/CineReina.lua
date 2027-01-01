@@ -1,5 +1,5 @@
--- ModuleScript en ReplicatedStorage. La muerte de una reina vista por todos: se congela, suena el piano, la cámara se acerca
--- de corrido y cae en cámara lenta. Los tiempos están en Config.CINE_REINA. Lo llama Final; Cliente mueve el cuerpo con "reloj".
+-- ModuleScript en ReplicatedStorage. La muerte de una reina vista por todos: se congela, suenan los tambores, se oscurece la pantalla,
+-- y al aclararse la cámara se acerca de corrido y cae en cámara lenta. Los tiempos están en Config.CINE_REINA. Lo llama Final; Cliente mueve el cuerpo con "reloj".
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -71,9 +71,13 @@ function Cine.ver(colonia, vivo)
 	if not reina then return end
 	Cine.activa, segundo = true, 0
 	Sonidos.cortarMusica()
-	Sonidos.tocar("piano")
-	local mia = game:GetService("Players").LocalPlayer:GetAttribute("Colonia")
-	if mia and mia ~= 0 and mia ~= colonia then Sonidos.tocar("reina") end -- cayó la enemiga
+	Sonidos.tocar("reina")
+	local noche = Instance.new("ScreenGui")
+	noche.Name, noche.ScreenInsets, noche.ResetOnSpawn, noche.DisplayOrder = "Noche", Enum.ScreenInsets.None, false, 39 -- debajo de la pantalla final: "Saltar" se sigue viendo
+	local negro = Instance.new("Frame")
+	negro.Size, negro.BackgroundColor3, negro.BackgroundTransparency, negro.BorderSizePixel = UDim2.fromScale(1, 1), Color3.new(), 1, 0
+	negro.Parent = noche
+	noche.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
 	local raiz = reina.HumanoidRootPart
 	local s = (reina:GetAttribute("Escala") or 3) / 3
 	local base = raiz.CFrame * CFrame.new(0, -4.5 * s, 0)
@@ -128,6 +132,7 @@ function Cine.ver(colonia, vivo)
 	local vuelta = RunService.RenderStepped:Connect(function(dt)
 		local t = os.clock() - inicio
 		segundo = pelicula(t)
+		negro.BackgroundTransparency = if t < C.entra then 1 - suave((t - C.oscurece) / (C.negra - C.oscurece)) else suave((t - C.entra) / C.aclara)
 		if t >= C.entra and t >= repaso then
 			entro, repaso = true, t + 0.2
 			for _, q in tomas do velar(q) end
@@ -163,6 +168,7 @@ function Cine.ver(colonia, vivo)
 	function Cine.soltar()
 		Cine.soltar = function() end
 		vuelta:Disconnect()
+		noche:Destroy()
 		Cine.activa, segundo = false, C.pelicula[#C.pelicula][2] -- el cuerpo se queda como cayó
 		nuevos:Disconnect()
 		for g, tam in letreros do g.Size = tam end

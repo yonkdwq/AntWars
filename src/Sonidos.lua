@@ -29,12 +29,10 @@ local efectos = {
 	desplome = { ids = { 9114658416 }, volumen = 0.7, tono = 0.85 }, -- derrumbe de grava
 	poner = { archivo = "action_jump_land.mp3", volumen = 0.75, tono = 1.36 },
 	evolucionar = { archivo = "volume_slider.ogg", volumen = 0.4, notas = { 1.2, 1.5, 1.9 } },
-	-- muere una reina: "Piano Keys Impact 7", lo escogió yona. Una sola vez y completo: dura 15 s
-	piano = { ids = { 9117315051 }, volumen = 1.3, tono = 1, exacto = true, dura = 20 },
-	reina = { ids = TAMBORES, volumen = 0.8, tono = 1.4, exacto = true }, -- matan a la reina enemiga: los tambores como en la columna de la Matabele (lo pidió yona). Van junto con el piano
+	reina = { ids = TAMBORES, volumen = 1, tono = 1.4, exacto = true }, -- cae una reina: los tambores como en la columna de la Matabele, para todos y en todo el mapa (lo pidió yona; antes era un piano)
 	inicio = { ids = TAMBORES, volumen = 0.45, tono = 1 },
 	alerta = { ids = TAMBORES, volumen = 0.55, tono = 1.25 },
-	caracol = { ids = { 9113889788 }, volumen = 0.6, tono = 0.85 }, -- "Conch Shell Long Notes Steady Blows 4": el grito de caza de la Legionaria
+	rugido = { ids = { 9116302309 }, volumen = 0.6, tono = 1.25 }, -- "Lion Roar Short Blast Attack Angry Sharp 1": el grito de caza de la Legionaria
 	aviso = { archivo = "volume_slider.ogg", volumen = 0.45, tono = 0.76 },
 	victoria = { ids = { 1835295052 }, volumen = 0.5, tono = 1, exacto = true }, -- "Forging The Army"
 	derrota = { ids = { 1846922224 }, volumen = 0.45, tono = 1, exacto = true }, -- metales oscuros

@@ -164,7 +164,7 @@ OJO: `correr.py eventos Sabana` falla a veces en "no se van de su camino", tambi
 - **Formica** y **Tejedora** apuntan con la cámara.
 - Rivales en naranja y aliadas en azul (`Config.MARCAS`): no usar esos colores en adornos.
 - Luz: colores más vivos y cuevas un poco apagadas. **No** quiere el sol más marcado.
-- Muerte de la reina: cinemática con piano grave, una sola vez y completo. Desde el 31 dic en la noche, a quien mató a la reina enemiga le suenan además los tambores de la Matabele (`reina` en `Sonidos.lua`); el equipo que la pierde solo oye el piano. La Legionaria cambió los tambores por un caracol marino (`caracol`).
+- Muerte de la reina (1 ene, pedido por yona): ya sin piano. Suenan los tambores de la Matabele para todos y en todo el mapa (`reina` en `Sonidos.lua`), se oscurece la pantalla y al aclararse se ve caer a la reina sola. Tiempos en `Config.CINE_REINA` (nuestros). Pendiente de platicar: que se vean las que la atacaron; antes salían a medio transparentar (`velo`). El grito de la Legionaria ya no es caracol sino un rugido corto (`rugido`).
 - Los 25 dibujitos de estado están aprobados: no cambiarlos.
 - Las hormigas muertas no chocan.
 

@@ -167,7 +167,7 @@ return {
 		{ nombre = "¡A la caza!", texto = "Te alzas y llamas a tu equipo: tú y las aliadas que estén cerca (28 / 32 / 36 pasos) corren 25 % más y muerden 20 % más fuerte por 4 / 5 / 6 s.",
 			espera = ESPERA, carga = 0.28, pose = "gritar", rango = 16,
 			cuando = function(A, u) return u.blanco ~= nil and u.blanco.forma ~= nil and (A.pos(u.blanco) - A.pos(u)).Magnitude < 18 end,
-			aviso = function(A, u) A.sonido("caracol", u) end,
+			aviso = function(A, u) A.sonido("rugido", u) end,
 			usar = function(A, u, n)
 				A.fx("anillo", { pos = A.pies(u), radio = RADIO[n], color = OLOR, tam = 1.3, alto = 2, dura = 0.55, neon = true, fuerte = true })
 				local cuantas = 0 -- aliadas que reciben el grito, sin contarse ella
