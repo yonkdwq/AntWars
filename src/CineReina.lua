@@ -141,7 +141,7 @@ function Cine.ver(colonia, vivo)
 		tomas[n] = { ojo = ojo, mira = mira }
 	end
 
-	-- luces: se ponen poco antes de quedar en negro, porque Roblox tarda como medio segundo en alumbrar con ellas
+	-- luces: se ponen poco antes de quedar en negro, porque Roblox tarda en alumbrar con ellas
 	local luces = Instance.new("Folder")
 	luces.Name = "CineLuces"
 	local function foco(pos, clase, t)
@@ -261,6 +261,7 @@ function Cine.ver(colonia, vivo)
 		if mia then for _, p in mia.partes do p.LocalTransparencyModifier = mia.alfa end end
 		tiembla *= math.exp(-dt * 6)
 		camara.CameraType = Enum.CameraType.Scriptable
+		if t >= C.oscurece then camara.Focus = base end -- Roblox alumbra primero alrededor de este punto: si se queda con tu hormiga y la reina cayó lejos, sale a oscuras
 		if not entro then -- congelada: cada quien ve lo que estaba viendo
 			camara.CFrame, camara.FieldOfView = quieta, fovAntes - 12 * suave((t - C.oscurece) / (C.negra - C.oscurece)) -- se va cerrando
 			return
