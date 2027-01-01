@@ -8,8 +8,10 @@ local RETONO = 9 -- segundos en salirle una hoja nueva
 local CUESTA = { sombrilla = 1, jardin = 2 } -- hojas que gasta cada habilidad. La Soldado carga 1 y solo tiene la sombrilla
 local RAYA = 0.85 -- segundos en llenarse cada una de las 3 rayitas
 local DURA = 3 -- lo más que la aguanta arriba; si no la soltó, azota sola
-local MULT = { [0] = 0.5, 0.75, 1, 1.45 } -- mordidas que pega con 0, 1, 2 o 3 rayitas: lleno, unos 60 de Supermajor
-local AVIENTA, ALTO, VUELA = { 52, 60, 70 }, 24, 0.4 -- a todas las que alcance: fuerza por casta, qué tanto las levanta y segundos. A una de su talla la manda a unos 19 studs
+local GOLPE = 1.45 -- mordidas que pega, cargada o no: unos 60 de Supermajor
+-- lo que se carga es el aventón (yona). Con 0, 1, 2 o 3 rayitas: studs por segundo a una de su talla, qué tanto la levanta y segundos.
+-- Sin cargar recorre lo mismo que la Tortuga tapada; llena, las manda a volar. A las grandes menos, a las chicas más
+local AVIENTA = { [0] = { 27.5, 0, 0.2 }, { 32, 14, 0.33 }, { 48, 24, 0.42 }, { 75, 34, 0.55 } }
 local FRENA, FRENO = 2, 0.4 -- segundos que las deja lentas, y cuánto
 local DEMAS = 2 / 3 -- parte del hojazo que les toca a las que no son la primera
 local HONGO = { 0, 5, 6 } -- vida por segundo que da el huerto a cada aliada que esté adentro
@@ -356,7 +358,7 @@ return {
 
 	},
 	habilidades = {
-		{ nombre = "Sombrilla", texto = "Gasta 1 hoja de su espalda y la alza. Se le van llenando 3 rayitas, una cada 0.85 s. Pícale otra vez (o muerde) y la azota contra todas las de enfrente: pega como 0.75 / 1 / 1.45 mordidas según las rayitas, a la más cercana; a las demás, 2/3 de eso. Las avienta lejos y las deja lentas 2 s, y un momento sin habilidades. Si no la sueltas, azota sola a los 3 s.",
+		{ nombre = "Sombrilla", texto = "Gasta 1 hoja de su espalda y la alza. Se le van llenando 3 rayitas, una cada 0.85 s. Pícale otra vez (o muerde) y la azota contra todas las de enfrente: pega como mordida y media a la más cercana y 2/3 de eso a las demás, y las deja lentas 2 s y un momento sin habilidades. Entre más rayitas, más lejos las avienta: sin cargar apenas las empuja, llena las manda a volar. Si no la sueltas, azota sola a los 3 s.",
 			gasta = CUESTA.sombrilla, espera = DURA + 1, cortada = ENTRE, carga = 0.3, repite = { estado = "hojaalta", texto = "AZOTAR" }, pose = "sombrilla", rango = 11, -- la espera de verdad (ENTRE) empieza cuando termina
 			puede = function(_, u) return u.mem.hojas >= CUESTA.sombrilla and not u.mem.hoja end,
 			-- la bot con alguna herida cerca las alterna; si no, nunca juntaría 2 hojas para el jardín
@@ -375,7 +377,7 @@ return {
 				m.hoja, m.tragar, m.soltar = true, nil, nil
 				A.estado(u, "hojaalta", DURA + 0.2, 1, u)
 				A.carga(u, RAYA * 3, 3, HOJAS[1], "¡AZOTA!")
-				-- con la hoja en la boca no muerde: la persona azota al morder; la bot espera a llenar las tres
+				-- con la hoja en la boca no muerde: la persona azota al morder; la bot azota luego luego a una sola, y a varias espera a llenar las tres
 				if u.jugador then m.enVez = function() m.soltar = true end else m.bocaLlena = true end
 				local rayas, largo = 0, alcance(A.escala(u))
 				A.durante(u, DURA, 0.05, function(t)
@@ -386,7 +388,10 @@ return {
 						A.sonido("poner", u, 1 + 0.25 * lleva)
 					end
 					A.estado(u, "lenta", 0.3, 0.2, u)
-					return m.soltar or u.repetida or m.tragar or (not u.jugador and rayas == 3 and #A.enCono(u, largo - 1, 80) > 0)
+					if m.soltar or u.repetida or m.tragar then return true end
+					if u.jugador then return false end
+					local enfrente = #A.enCono(u, largo - 1, 80)
+					return enfrente == 1 or (enfrente > 1 and rayas == 3)
 				end)
 				if u.mem ~= m or not A.viva(u) then return end
 				m.hoja, m.enVez, m.bocaLlena = nil, nil, nil
@@ -416,10 +421,11 @@ return {
 				local pegan, lejos = A.enCono(u, largo, 95), {}
 				for _, v in pegan do lejos[v] = (A.pos(v) - A.pos(u)).Magnitude - A.radio(v) + (if v.cria then 1000 else 0) end -- una cría no se lleva el golpe entero
 				table.sort(pegan, function(a, b) return lejos[a] < lejos[b] end)
+				local fuerza, alto, vuela = table.unpack(AVIENTA[rayas])
 				for i, v in pegan do
-					A.danar(u, v, u.f.dano * MULT[rayas] * (if i == 1 then 1 else DEMAS), "HOJAZO", { empuje = 0 })
-						local d = A.plano(A.pos(v) - A.pos(u))
-						A.aventar(u, v, if d.Magnitude > 0.2 then d.Unit else A.mira(u), AVIENTA[n], ALTO, VUELA)
+					A.danar(u, v, u.f.dano * GOLPE * (if i == 1 then 1 else DEMAS), "HOJAZO", { empuje = 0 })
+					local d = A.plano(A.pos(v) - A.pos(u))
+					A.aventar(u, v, if d.Magnitude > 0.2 then d.Unit else A.mira(u), fuerza * math.sqrt(s), alto, vuela)
 					A.estado(v, "lenta", FRENA, FRENO, u)
 					A.estado(v, "silenciada", 1.2, true, u)
 				end

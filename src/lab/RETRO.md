@@ -506,3 +506,14 @@ El cabezazo sigue en 28 / 38 / 49. Duelos de bots (no esquivan): Cabezona 88 a 7
 | Espinosa, espinas | 35 % | 20 % | yona |
 
 Duelos de bots, tres castas (son pocos, sirven para comparar): Atta 17 → 12 %, Mielera 20 → 31, Espinosa 48 → 46, Cabezona 75 → 77. Los duelos son de una contra una: no miden el aventón ni el área. Vigilar que la Atta no quede floja.
+
+**Atta: la hoja pega siempre igual y lo que se carga es el aventón (31 dic en la noche, idea de yona).** Cambia lo de la tabla de arriba. "Que pegue tantito más que un mordisco: 40 y 60. Con nada de carga empujas como la Tortuga; con 3, los mandas a volar."
+
+| Rayitas | Daño en Supermajor | Studs que avienta a una de su talla |
+|---|---|---|
+| 0 | 60 | 6 (la Tortuga tapada, 5.5) |
+| 1 | 60 | 11 |
+| 2 | 60 | 21 |
+| 3 | 60 | 42 |
+
+Los studs de 1, 2 y 3 son nuestros (medidos fuera de Studio). Igual que antes: 0.85 s por rayita, 2/3 del daño a las demás, lentas 2 s. La bot azota sin cargar si tiene a una sola enfrente, y espera las tres si hay varias (nuestro).

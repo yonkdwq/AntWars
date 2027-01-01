@@ -188,7 +188,7 @@ end
 local function amiga(id, f, pos, u) local v = otra(id, f, pos) v.colonia = u.colonia return v end
 for f = 2, 4 do
 	-- Atta: lo que pega según las rayitas, ya no tapa, y morder con la hoja arriba la azota
-	for rayas, veces in { [0] = 0.5, 0.75, 1, 1.45 } do
+	for rayas, veces in { [0] = 1.45, 1.45, 1.45, 1.45 } do
 		limpiar()
 		local u = nacer("Atta", f, v3(0, 0, 0)) avanzar(0.5) u.jugador = JUG
 		local v = otra("Messor", 4, v3(0, 0, -6)) avanzar(0.1) v.hum.MaxHealth = 2000 v.hum.Health = 2000
@@ -211,12 +211,17 @@ for f = 2, 4 do
 	for _, v in { cerca, atras } do v.hum.MaxHealth = 2000 v.hum.Health = 2000 end
 	Pide:FireServer("habilidad", 1) avanzar(4)
 	ver(math.abs(2000 - cerca.hum.Health - u.f.dano * 1.45) < 0.6 and math.abs(2000 - atras.hum.Health - u.f.dano * 1.45 * 2 / 3) < 0.6, "completo y 2/3", f, 2000 - cerca.hum.Health, 2000 - atras.hum.Health)
-	-- las avienta lejos y las deja lentas 2 s
-	limpiar()
-	u = nacer("Atta", f, v3(0, 0, 0)) avanzar(0.5)
-	v = otra("Messor", f, v3(0, 0, -6)) avanzar(0.1) v.hum.MaxHealth = 2000 v.hum.Health = 2000
-	local z1 = v.raiz.Position.Z Pide:FireServer("habilidad", 1) avanzar(0.6) Pide:FireServer("habilidad", 1) avanzar(0.8)
-	ver(z1 - v.raiz.Position.Z > 14 and A.tiene(v, "lenta") == 0.4, "avienta", f, z1 - v.raiz.Position.Z, A.tiene(v, "lenta")) print("avienta", f, z1 - v.raiz.Position.Z)
+	-- entre más rayitas, más lejos las avienta; siempre las deja lentas 2 s
+	local antes = 2
+	for rayas = 0, 3 do
+		limpiar()
+		u = nacer("Atta", f, v3(0, 0, 0)) avanzar(0.5)
+		v = otra("Messor", f, v3(0, 0, -6)) avanzar(0.1) v.hum.MaxHealth = 2000 v.hum.Health = 2000
+		local z1 = v.raiz.Position.Z Pide:FireServer("habilidad", 1) avanzar(0.35 + 0.85 * rayas + 0.2) Pide:FireServer("habilidad", 1) avanzar(0.9)
+		local lejos = z1 - v.raiz.Position.Z
+		ver(lejos > antes * 1.4 and A.tiene(v, "lenta") == 0.4, "avienta más", f, rayas, lejos, antes, A.tiene(v, "lenta")) print("avienta", f, rayas, lejos)
+		antes = lejos
+	end
 	avanzar(1) ver(A.tiene(v, "lenta"), "sigue lenta", f) avanzar(1) ver(not A.tiene(v, "lenta"), "lenta 2 s", f)
 	-- el huerto cura a las suyas y no a las rivales
 	if f > 2 then

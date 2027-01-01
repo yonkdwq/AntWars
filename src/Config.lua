@@ -241,7 +241,7 @@ Config.JUGABLES = {
 	{ id = "Solenopsis", corto = "Fuego", de = "de fuego", hace = "Gira y clava su aguijón: pega duro y deja ardiendo." },
 	{ id = "Pheidole", corto = "Cabezona", hace = "Embiste derecho y aturde a la primera que tope: deja presionado para apuntar. Si falla, se queda clavada." },
 	{ id = "Colobopsis", corto = "Explosiva", hace = "Se infla y truena. Luego hay que morder para volver a llenar el abdomen." },
-	{ id = "Atta", corto = "Cortadora", hace = "Carga una hoja, azota a las de enfrente y las avienta lejos. Desde Major, su huerto cura a su equipo." },
+	{ id = "Atta", corto = "Cortadora", hace = "Azota con una hoja: entre más la cargas, más lejos las avienta. Desde Major, su huerto cura a su equipo." },
 	{ id = "Oecophylla", corto = "Tejedora", hace = "Lanza seda de lejos y frena a la que atrape." },
 	{ id = "Paraponera", corto = "Bala", hace = "Deja presionado para cargar un aguijonazo durísimo." },
 	{ id = "Polyrhachis", corto = "Espinosa", hace = "Se hace bola y rueda contra las demás." },
