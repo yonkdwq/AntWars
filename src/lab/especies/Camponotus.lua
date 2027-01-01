@@ -129,10 +129,6 @@ return {
 	articulaciones = {
 		Cabeza = {0,1.72,-1.05}, Gaster = {0,1.55,1.35}, Cola = {0,1.6,3.24},
 	},
-	pasiva = { nombre = "Coraza vieja", texto = "Con menos de 40 % de vida recibe 25 % menos daño." },
-	alRecibir = function(A, u, atacante, n, opc)
-		return if u.hum.Health < u.hum.MaxHealth * 0.4 then n * 0.75 else n
-	end,
 	poses = poses,
 	-- muerde a la que trae cargando
 	alMorderCarga = function(A, u, v)

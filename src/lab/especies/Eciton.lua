@@ -5,7 +5,6 @@ local CAMINO = Color3.fromRGB(150, 60, 205) -- más oscuro: brilla, y con el lil
 -- olfato: las rivales con poca vida se le marcan solas. Nadie más las ve marcadas
 local POCA, SUELTA = 0.25, 0.3 -- parte de su vida a la que se marca, y a la que se cura lo bastante para dejar de estarlo
 local OLFATO, PIERDE = 60, 75 -- studs a los que la huele, y a los que le pierde el rastro
-local RAPIDEZ = 0.2 -- lo que corre de más hacia una marcada. No se acumula
 local PASO, RASTRO = 2.4, 8 -- studs entre cada raya del camino que deja la marcada, y segundos que se queda en el piso
 -- el grito, por forma: Soldado, Major, Supermajor
 local RADIO, DURA = { 28, 32, 36 }, { 4, 5, 6 } -- a quiénes alcanza y segundos que les dura
@@ -149,20 +148,20 @@ return {
 			end, function() silueta:Destroy() end)
 		end,
 	},
-	-- mem.presas[v] = cuánto corre de más hacia ella (lo usa rastrear, en Laboratorio)
+	-- mem.presas[v] = true: marcada. Solo se ve; correr más hacia ella se quitó (yona, 1 ene)
 	alPulso = function(A, u)
 		local antes, ahora = u.mem.presas or {}, {}
 		for _, v in A.enemigos(u, A.pos(u), PIERDE) do
 			if not huele(u, v) then continue end
 			local vida, lejos = v.hum.Health / v.hum.MaxHealth, A.plano(A.pos(v) - A.pos(u)).Magnitude
 			if vida <= (if antes[v] then SUELTA else POCA) and (antes[v] or lejos <= OLFATO) then
-				ahora[v] = RAPIDEZ
+				ahora[v] = true
 				if not antes[v] then A.fxSolo(u, "presa", { modelo = v.modelo, de = u.modelo }) end
 			end
 		end
 		u.mem.presas = ahora
 	end,
-	pasiva = { nombre = "Olfato", texto = "Las rivales a las que les queda 25 % de vida o menos se te marcan solas en morado, solo a ti y hasta 60 pasos. Ves el camino que dejan y corres 20 % más hacia ellas." },
+	pasiva = { nombre = "Olfato", texto = "Las rivales a las que les queda 25 % de vida o menos se te marcan solas en morado, solo a ti y hasta 60 pasos. Ves el camino que dejan." },
 	habilidades = {
 		{ nombre = "¡A la caza!", texto = "Te alzas y llamas a tu equipo: tú y las aliadas que estén cerca (28 / 32 / 36 pasos) corren 25 % más y muerden 20 % más fuerte por 4 / 5 / 6 s.",
 			espera = ESPERA, carga = 0.28, pose = "gritar", rango = 16,

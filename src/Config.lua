@@ -507,8 +507,8 @@ Config.ARANAS = { solo(P(0, 0, 5)) } -- cueva
 -- Tierra que se rompe a mordidas (ver Tierra.lua). "vida" se gasta con el número "cava" de cada forma; el túnel trae el suyo.
 -- "cabenTodas": la Supermajor también pasa por el túnel de la despensa (lo pidió yona). En falso, el paso estrecho la detiene como antes
 Config.TIERRA_FLOJA = {
-	-- "largo": studs de relleno a lo largo; "medio", "abajo" y "arriba": hasta dónde se busca hueco; "maximo": a los tantos segundos se abre sola
-	salida = { donde = 0.62, largo = 35, lado = 5, medio = 20, abajo = 24, arriba = 36, loma = true, vida = 340, porJugadora = 41, maximo = 60 },
+	-- "largo": studs de relleno a lo largo; "medio", "abajo" y "arriba": hasta dónde se busca hueco; "tapa": a qué altura sobre el final de la rampa va el techo invisible; "maximo": a los tantos segundos se abre sola
+	salida = { donde = 0.62, largo = 35, lado = 5, medio = 20, abajo = 24, arriba = 36, loma = true, tapa = 10, vida = 330, porJugadora = 45, maximo = 60 },
 	tunel = { camino = { P(-9.5, 7.3), P(-14, 9.5), P(-24, 10), P(-28.4, 8.9) }, lado = 6, medio = 12, abajo = 12, arriba = 14, vida = 100, cava = { 2, 1.5, 1.4, 1.8 }, cabenTodas = true, estrecho = P(-25.5, 9.9), sale = P(-29.5, 8.6) },
 }
 Config.LUCES_NEUTRALES = { P(-4.5, 3, 5), P(2, 5.5, 5), P(-7, 17, 0) }Config.RADIO_PASTO = 15 -- studs desde el centro de cada mata donde una hormiga queda escondida

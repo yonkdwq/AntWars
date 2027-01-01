@@ -521,17 +521,19 @@ local function poner()
 end
 
 local ultimoRomper = 0
-R.Rompio.OnClientEvent:Connect(function(pos, color)
+R.Rompio.OnClientEvent:Connect(function(pos, color, capa)
 	if (workspace.CurrentCamera.CFrame.Position - pos).Magnitude > 120 then return end
 	if os.clock() - ultimoRomper > 0.18 then -- cada mordida rompe varios terrones: que suene una vez
 		ultimoRomper = os.clock()
 		Sonidos.tocar("romper", pos)
 	end
-	for _ = 1, 8 do
-		local c = crear("Part", { Size = Vector3.one * (0.6 + math.random() * 0.7), Color = color, CanCollide = false, CanQuery = false, CanTouch = false,
-			Position = pos + Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 4 }, workspace)
+	if capa then Sonidos.tocar("desplome", pos) end
+	local ancho, grande = if capa then 16 else 4, if capa then 1.8 else 1
+	for _ = 1, if capa then 24 else 8 do
+		local c = crear("Part", { Size = Vector3.one * (0.6 + math.random() * 0.7) * grande, Color = color, CanCollide = false, CanQuery = false, CanTouch = false,
+			Position = pos + Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * ancho }, workspace)
 		c.AssemblyLinearVelocity = Vector3.new(math.random(-14, 14), math.random(10, 26), math.random(-14, 14))
-		game.Debris:AddItem(c, 0.6)
+		game.Debris:AddItem(c, if capa then 0.9 else 0.6)
 	end
 end)
 

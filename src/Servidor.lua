@@ -27,8 +27,9 @@ local Cavar, Poner = remoto("Cavar"), remoto("Poner")
 local avisoRompio = remoto("Rompio")
 local Kill = remoto("Kill") -- a quien mató: el id de la especie que cayó. Con true, a quien ayudó y no remató
 -- solo a quien ya entró: en la pantalla de inicio nadie lo escucha y se llenaba la fila
-local Rompio = { FireAllClients = function(_, pos, color)
-	for _, j in Players:GetPlayers() do if j:GetAttribute("Colonia") then avisoRompio:FireClient(j, pos, color) end end
+-- "capa": se acabó de caer una capa entera de la salida, y se siente más
+local Rompio = { FireAllClients = function(_, pos, color, capa)
+	for _, j in Players:GetPlayers() do if j:GetAttribute("Colonia") then avisoRompio:FireClient(j, pos, color, capa) end end
 end }
 local Elegir, Murio, Renacer = remoto("Elegir"), remoto("Murio"), remoto("Renacer")
 local remotoGrupo = remoto("Grupo")
@@ -214,7 +215,7 @@ end
 local function ajustarDano(atacante, victima, cantidad, opc)
 	if victima.tipo == "reina" and (RS:GetAttribute("Tiempo") or Config.DURACION_PARTIDA) <= Config.REINA_FINAL.segundos then cantidad *= Config.REINA_FINAL.dano end
 	if atacante.tipo ~= "bot" then return cantidad end
-	if not opc.mordida and not atacante.fuerte then cantidad *= Config.BOT.habilidad end
+	if not opc.mordida then cantidad *= Config.BOT.habilidad end
 	if victima.tipo == "reina" then
 		-- solas la van desgastando; con una persona de su lado empujan de verdad
 		local apoyo = false
@@ -222,7 +223,7 @@ local function ajustarDano(atacante, victima, cantidad, opc)
 			local otra = j.Character and unidades[j.Character]
 			if otra and otra.colonia == atacante.colonia and not otra.muerta and (otra.raiz.Position - victima.raiz.Position).Magnitude < 60 then apoyo = true end
 		end
-		cantidad *= if apoyo or atacante.fuerte then Config.BOT.apoyo else Config.BOT.reina
+		cantidad *= if apoyo then Config.BOT.apoyo else Config.BOT.reina
 	end
 	return cantidad
 end
@@ -284,10 +285,21 @@ local function morderTierra(u)
 		if u.jugador then avisar(u.colonia, "La araña cuida esta tierra: mátala primero", Color3.fromRGB(255, 180, 120), 4) end
 		return true
 	end
-	local rotos, abierto = Tierra.golpear(g, if esTunel then Config.TIERRA_FLOJA.tunel.cava[u.forma] else f.cava, u.raiz.Position)
+	local rotos, abierto, cayo = Tierra.golpear(g, if esTunel then Config.TIERRA_FLOJA.tunel.cava[u.forma] else f.cava, u.raiz.Position)
 	for n, r in rotos do
 		if n > 6 then break end
 		Rompio:FireAllClients(r[1], r[2])
+	end
+	if not esTunel then
+		-- la tierra salta donde muerde, aunque el terrón que se quita quede más arriba
+		local boca = u.raiz.Position + u.raiz.CFrame.LookVector * f.alcance * 0.7
+		if rotos[1] then Rompio:FireAllClients(boca, rotos[1][2]) end
+		if u.jugador then Lab.A.fx("temblor", { fuerza = 0.25, pos = u.raiz.Position }) end
+		if (cayo or abierto) and rotos[1] then
+			local pos = if cayo then Vector3.new(cayo.X, u.raiz.Position.Y + 3, cayo.Z) else boca
+			Rompio:FireAllClients(pos, rotos[1][2], true)
+			Lab.A.fx("temblor", { fuerza = 0.9, pos = pos })
+		end
 	end
 	if esTunel then
 		if abierto then
@@ -733,23 +745,13 @@ local function botsQueTocan(c)
 	local n = Equipos.gente(nil, false)
 	return math.max(Config.HORMIGAS_POR_COLONIA, n[1], n[2]) - n[c] -- un grupo de amigos puede pasar de 8: el otro equipo crece igual
 end
--- de esas, cuántas pelean completas, sin la rebaja de Config.BOT: las personas que le faltan a su equipo para emparejar al otro.
--- "fuertes" son los lugares ocupados: el de la que murió se le guarda hasta que renace
-local fuertes = { 0, 0 }
-local function fuertesQueTocan(c)
-	local n = Equipos.gente(nil, false)
-	return math.clamp(n[3 - c] - n[c], 0, botsQueTocan(c))
-end
--- números de una bot según su casta y si pelea completa. Conserva la parte de vida que trae
-local function ponerFuerza(u, si)
-	local B, parte = Config.BOT, u.hum.Health / u.hum.MaxHealth
-	u.fuerte = si
-	u.f.velocidad = u.pasoPleno - (if si then 0 else B.lenta)
+-- la rebaja de toda bot contra una hormiga de su casta (Config.BOT). Siempre la misma, haya las personas que haya: completas se sentían muy difíciles (yona, 1 ene)
+local function rebajar(u)
+	local B = Config.BOT
+	u.f.velocidad -= B.lenta
 	Lab.paso(u)
-	u.hum.MaxHealth = u.f.vida * (if si then 1 else B.vida)
-	u.hum.Health = u.hum.MaxHealth * parte
-	u.vidaAntes = u.hum.Health -- que bajar de fuerza no cuente como un golpe
-	u.dano = u.f.dano * (if si then 1 else B.dano)
+	u.hum.MaxHealth = u.f.vida * B.vida
+	u.dano = u.f.dano * B.dano
 end
 
 -- cuántas de esos bots se quedan cuidando a la reina
@@ -758,9 +760,8 @@ local function guardiasDe(c)
 	return if n >= 5 then Config.BOT.guardias elseif n >= 2 then math.min(1, Config.BOT.guardias) else 0
 end
 
-local function crearBot(c, r, fuerte) -- fuerte: la que murió era de las completas
+local function crearBot(c, r)
 	if r ~= ronda then return end
-	if fuerte then fuertes[c] -= 1 end
 	if cupos[c] > botsQueTocan(c) then cupos[c] -= 1 return end -- una persona ya tomó su lugar
 	-- conforme avanza la partida salen bots más grandes
 	local avance = 1 - math.clamp((RS:GetAttribute("Tiempo") or Config.DURACION_PARTIDA) / Config.DURACION_PARTIDA, 0, 1)
@@ -786,10 +787,8 @@ local function crearBot(c, r, fuerte) -- fuerte: la que murió era de las comple
 		{ tipo = "bot", colonia = c, nombre = "una " .. Config.FORMAS[forma].nombre:lower() .. " " .. (especie.de or Config.minusculas(especie.corto)), forma = forma })
 	u.raiz:SetNetworkOwner(nil)
 	Lab.vestirBot(u, especie.id, forma)
-	u.pasoPleno = u.f.velocidad
+	rebajar(u)
 	u.hum.Health = u.hum.MaxHealth
-	ponerFuerza(u, fuertes[c] < fuertesQueTocan(c))
-	if u.fuerte then fuertes[c] += 1 end
 	u.lado = if rng:NextNumber() < 0.5 then -1 else 1 -- por dónde rodea
 	u.guardia = guardia
 	u.asalto = not guardia and rng:NextNumber() < Config.BOT.asalto
@@ -805,9 +804,8 @@ local function crearBot(c, r, fuerte) -- fuerte: la que murió era de las comple
 		alMorir(u)
 		task.wait(Config.CUERPO)
 		u.modelo:Destroy()
-		-- contra una persona de más, renacer sin la espera extra dejaba a su reina sin caer nunca (medir_bots, 1 ene): eso solo desde dos
-		if not (u.fuerte and fuertesQueTocan(c) > 1) then task.wait(Config.BOT.renace) end
-		crearBot(c, r, u.fuerte)
+		task.wait(Config.BOT.renace)
+		crearBot(c, r)
 	end)
 end
 
@@ -820,7 +818,6 @@ function ajustarBots()
 			unidades[modelo] = nil
 			modelo:Destroy()
 			cupos[u.colonia] -= 1
-			if u.fuerte then fuertes[u.colonia] -= 1 end
 		end
 	end
 	for c = 1, 2 do
@@ -839,19 +836,9 @@ function ajustarBots()
 					u.muerta, u.retirado = true, true
 					u.modelo:Destroy()
 					cupos[c] -= 1
-					if u.fuerte then fuertes[c] -= 1 end
 					break
 				end
 			end
-		end
-		-- si cambió cuánta gente hay, una por segundo sube a completa o deja de serlo, sin perder ni ganar parte de su vida
-		local sobra = fuertes[c] - fuertesQueTocan(c)
-		if sobra == 0 then continue end
-		for _, u in unidades do
-			if u.tipo ~= "bot" or u.colonia ~= c or u.muerta or u.hum.Health <= 0 or u.fuerte ~= (sobra > 0) then continue end
-			ponerFuerza(u, sobra < 0)
-			fuertes[c] += if sobra < 0 then 1 else -1
-			break
 		end
 	end
 end
@@ -1128,8 +1115,7 @@ local function crecer(u)
 	u.adn -= sigue.costo
 	local vida, maxima = u.hum.Health, u.hum.MaxHealth
 	Lab.vestirBot(u, u.especie.id, u.forma + 1)
-	u.pasoPleno = u.f.velocidad
-	ponerFuerza(u, u.fuerte)
+	rebajar(u)
 	u.hum.Health = Config.vidaAlCrecer(vida, maxima, u.hum.MaxHealth)
 	for _, x in Config.JUGABLES do if x.id == u.especie.id then u.nombre = "una " .. sigue.nombre:lower() .. " " .. (x.de or Config.minusculas(x.corto)) end end
 end
@@ -1722,7 +1708,7 @@ local function nuevaRonda(menu)
 	if Config.COMIDA_ACTIVA then parte("la comida", function() for _ = 1, Config.COMIDAS do crearComida() end end) end
 	parte("las bots", function()
 		for c = 1, 2 do
-			cupos[c], fuertes[c] = botsQueTocan(c), 0
+			cupos[c] = botsQueTocan(c)
 			for i = 1, cupos[c] do
 				task.delay(i * (if menu then 0.2 else 1.5), crearBot, c, ronda)
 			end

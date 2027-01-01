@@ -2,6 +2,8 @@
 -- "salida1" y "salida2" rellenan la rampa de cada nido al empezar la ronda.
 -- "tunel1" y "tunel2" rellenan todo el túnel que va de la cueva a la despensa de ese nido.
 -- Se quita capa por capa, empezando por la que tiene enfrente quien muerde: se avanza hasta quitar la última.
+-- La salida siempre se cava desde el nido, pareja y de arriba hacia abajo, y unas paredes invisibles no dejan
+-- treparse a la tierra que falta para salir antes (yona, 1 ene). Ver "encerrar".
 -- Las piezas van dentro de workspace.Mundo para que los rayos las vean como pared.
 local Config = require(game.ReplicatedStorage:WaitForChild("Config"))
 local Hongos = require(game.ServerScriptService:WaitForChild("Hongos"))
@@ -131,6 +133,34 @@ local function rellenar(padre, nombre, nido, puntos, T, vida, claro, oscuro)
 	grupos[nombre] = g
 	return g
 end
+
+-- paredes invisibles de la salida: una por capa, que se va con ella, y una tapa fija sobre la zanja que no tiene techo.
+-- Sin la tapa, desde una capa ya cavada se trepaba el costado de la zanja y se salía por arriba
+local ALTO = 50 -- studs arriba del final de la rampa hasta donde llegan
+local function encerrar(g, T, suelo) -- "suelo": altura a la que termina la rampa. La capa 1 es la de afuera
+	g.pareja, g.muros = true, {}
+	local function muro(p, tam, giro)
+		local m = pieza(g.carpeta, "Muro", giro + p, tam, Color3.new(), true)
+		m.Transparency, m.CanQuery, m.CastShadow = 1, false, false
+		return m
+	end
+	local afuera, adentro = g.centros[1], g.centros[#g.centros]
+	local giro = CFrame.lookAt(V(0, 0, 0), plano(afuera - adentro))
+	local frente, ancho = giro.LookVector, T.medio * 2 + T.lado
+	local fondo, techo = adentro.Y - T.abajo, suelo + ALTO
+	local cielo
+	for z = #g.centros, 1, -1 do
+		local c = g.centros[z]
+		-- metida tantito, para topar con la tierra y no con el aire
+		g.muros[z] = muro(V(c.X, (fondo + techo) / 2, c.Z) + frente * 0.2, V(ancho, techo - fondo, T.lado - 0.4), giro)
+		if not cielo and not workspace:Raycast(V(c.X, suelo + T.tapa, c.Z), V(0, 90, 0), rayo) then cielo = c end
+	end
+	if not cielo then return end
+	local boca, fin = cielo - frente * T.lado / 2, afuera + frente * T.lado / 2
+	local medio, tapa = (boca + fin) / 2, suelo + T.tapa
+	muro(V(medio.X, tapa + 1, medio.Z), V(ancho, 2, plano(fin - boca).Magnitude), giro)
+	muro(V(boca.X, (tapa + techo) / 2, boca.Z), V(ancho, techo - tapa, 2), giro)
+end
 local function piso(p)
 	local t = workspace:Raycast(p, V(0, -30, 0), rayo)
 	return if t then t.Position else p - V(0, 6, 0)
@@ -159,7 +189,8 @@ function Tierra.armar(jugadoras)
 		local a = Config.punto(c, r.a[1], r.a[2], 0) - V(0, r.a[3] * Config.BLOQUE, 0)
 		local b = Config.punto(c, r.b[1], r.b[2], 0) - V(0, r.b[3] * Config.BLOQUE, 0)
 		local p, eje = a:Lerp(b, T.salida.donde), plano(b - a).Unit * T.salida.largo / 2
-		rellenar(floja, "salida" .. c, c, { p + eje, p - eje }, T.salida, T.salida.vida + T.salida.porJugadora * (jugadoras and jugadoras[c] or 0), LOMA, HONDA)
+		local g = rellenar(floja, "salida" .. c, c, { p + eje, p - eje }, T.salida, T.salida.vida + T.salida.porJugadora * (jugadoras and jugadoras[c] or 0), LOMA, HONDA)
+		encerrar(g, T.salida, b.Y)
 
 		-- túnel de la cueva a la despensa
 		local function en(q) return Config.punto(c, q[1], q[2], 5) + V(0, 3, 0) end
@@ -260,7 +291,7 @@ local function quitar(g, cuantos, desde)
 		if d < menor then aqui, menor = z, d end
 	end
 	local lejos = {}
-	for _, p in g.cubos do lejos[p] = math.abs(g.capa[p] - aqui) * 1000 + (p.Position - desde).Magnitude end
+	for _, p in g.cubos do lejos[p] = if g.pareja then -g.capa[p] * 1000 - p.Position.Y else math.abs(g.capa[p] - aqui) * 1000 + (p.Position - desde).Magnitude end
 	table.sort(g.cubos, function(a, b) return lejos[a] > lejos[b] end)
 	local rotos = {}
 	for _ = 1, math.min(cuantos, #g.cubos) do
@@ -269,7 +300,19 @@ local function quitar(g, cuantos, desde)
 		g.capa[p] = nil
 		p:Destroy()
 	end
-	return rotos
+	-- capas que ya no tienen tierra: se va su pared y regresa dónde cayó la última
+	local cayo
+	if g.muros then
+		local queda = {}
+		for _, z in g.capa do queda[z] = true end
+		for z, c in g.centros do
+			if g.muros[z] and not queda[z] then
+				g.muros[z]:Destroy()
+				g.muros[z], cayo = nil, c
+			end
+		end
+	end
+	return rotos, cayo
 end
 -- derrumba todo lo que quede
 function Tierra.abrir(nombre)
@@ -295,7 +338,7 @@ function Tierra.cerca(raiz, alcance, escala, deFrente)
 	return nil
 end
 
--- devuelve los terrones rotos y si ya se abrió
+-- devuelve los terrones rotos, si ya se abrió y, en la salida, el centro de la capa que se acaba de terminar
 function Tierra.golpear(g, fuerza, desde)
 	g.vida -= fuerza
 	-- los últimos terrones caen juntos: si quedaba uno suelto en una esquina, nadie lo mordía y nunca se abría
@@ -304,9 +347,9 @@ function Tierra.golpear(g, fuerza, desde)
 		g.vida = 1
 		return Tierra.abrir(g.nombre), true
 	end
-	local rotos = quitar(g, #g.cubos - quedan, desde)
+	local rotos, cayo = quitar(g, #g.cubos - quedan, desde)
 	avisoCava(g, true)
-	return rotos, false
+	return rotos, false, cayo
 end
 
 function Tierra.limpiarTelarana()

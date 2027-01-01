@@ -263,11 +263,6 @@ for n = 1, 3 do
 	poses["clavada" .. n] = clavada
 end
 
--- grietas que tiene v (las hace cualquier cabezona al morder)
-local function grietas(v)
-	local g = v.mem and v.mem.grietas
-	return if g and os.clock() < g.hasta then g.n else 0
-end
 -- Las cuatro formas comparten el cuello y los puntos de giro de las poses.
 local function variante(i)
 	local lista = {}
@@ -334,27 +329,8 @@ return {
 	},
 	modelo = formas[2],
 	modelosPorForma = formas,
-	pasiva = { nombre = "Muele semillas", texto = "Cada mordida tuya le hace una grieta a la enemiga (hasta 3, duran 5 s). Muerdes 10 % más fuerte por grieta." },
-	antesDeMorder = function(A, u, v, n) return n * (1 + 0.1 * grietas(v)) end,
-	alMorder = function(A, u, v)
-		if not A.viva(v) or not v.mem then return end
-		local antes = grietas(v)
-		v.mem.grietas = { n = math.min(3, antes + 1), hasta = os.clock() + 5 }
-		if antes < 3 then
-			A.fxPropio(u, "grieta", { modelo = v.modelo, n = antes + 1 })
-			if antes == 2 then A.texto(v, "¡AGRIETADA!", Color3.fromRGB(255, 210, 140)) end
-		end
-	end,
 	poses = poses,
 	fx = {
-		-- salpica tantito y truena más agudo con cada grieta
-		grieta = function(C, p)
-			local r = C.raiz(p.modelo)
-			if not r then return end
-			local s = p.modelo:GetAttribute("Talla") or 1
-			C.sonido("morder", r.Position, 0.55 + 0.12 * p.n)
-			C.efectos.estallido({ pos = r.Position + Vector3.new(0, s, 0), n = 5, tam = 0.28 * s, fuerza = 12, dura = 0.45, color = { Color3.fromRGB(120, 86, 58), Color3.fromRGB(60, 40, 30) } })
-		end,
 		-- Estrellas pixeladas de cuatro puntas, visibles de frente incluso desde arriba.
 		mareo = function(C, p)
 			local r = C.raiz(p.modelo)

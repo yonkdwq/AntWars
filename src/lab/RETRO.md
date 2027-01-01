@@ -538,6 +538,8 @@ Los studs de 1, 2 y 3 son nuestros (medidos en Play contra un muñeco Supermajor
 
 ## Bots completas del lado con menos personas (1 ene, acordado con yona)
 
+**Quitado el mismo 1 ene por pedido de yona:** se sentía muy difícil. Todas las bots llevan otra vez la misma rebaja.
+
 Si un equipo tiene más personas, en el otro pelean sin rebaja tantas bots como personas le faltan (`fuertesQueTocan`): vida, daño y paso de una hormiga de verdad. A la reina le pegan como cuando van en grupo (`BOT.apoyo`, 0.6). Si faltan dos o más, también renacen sin los 6 s de más. Con una sola de diferencia sí los esperan: sin ellos, a quien jugaba sola no se le caía la reina rival en ninguna de 16 partidas (número nuestro).
 
 Desierto, 16 partidas por caso; las "personas" son simuladas y van derecho a la reina:
@@ -578,3 +580,21 @@ yona: 25 % más es mucho, pero entre más creces más cuesta. El 30 dic bajaron 
 Simulado en Desierto, 24 partidas, 3 personas contra bots (juegan perfecto; sirve para comparar), cuándo sale la primera Supermajor: 30 dic 7:03, +25 % 5:02, propuesta 3:23. Con los bots rivales sin pelear completos, 4:52 con el +25 %: no son lo que frena el ADN. Una persona sola tumba a la reina en 4 de 16 con el +25 % y 14 de 24 con la propuesta: vigilar que no quede fácil.
 
 **Mielera a 9 / 11 / 13 s por gota (1 ene, yona):** antes 9 / 12 / 15. Con el tiempo cura 9 % más en Major y 15 % más en Supermajor. Sin medir duelos de bots.
+
+## Menos reglas que nadie ve (1 ene, yona: "es un juego para niños")
+
+- **Fuera:** bots completas; grietas de la Cabezona; "Coraza vieja" de la Gigante (25 % menos daño con menos de 40 % de vida); correr 20 % más hacia las heridas de la Legionaria (la marca morada se queda).
+- **Se quedan, dicho por yona:** termitas de la Sabana más bravas con las grandes.
+- **Por decidir:** el 25 % menos de frente de la Explosiva (Major y Supermajor) y de la Tortuga. Vienen de la primera versión del laboratorio (23 dic), por la cabeza de tapón y el plato de las hormigas reales; no fue pedido de yona.
+- **Duelos entre bots:** Cabezona de 70 a 39 %. Gigante de 90 a 63 %, medido quitando a la vez lo de Explosiva y Tortuga; falta medirla sola. Legionaria sin medir.
+- Una persona sola contra bots gana 17 de 24 en simulación (antes 4 de 16). Siguen 8 por equipo: a yona le gusta el caos.
+
+## Salida del hormiguero (1 ene, pedido por yona)
+
+yona: lenta, y dejando de cavar se podía saltar por encima. Medido en Play: se abría a los 42 s y sí se salía trepando con 35 de 313 cubos puestos.
+
+- Se cava desde el nido, capa por capa y de arriba hacia abajo en todo el ancho. Antes se quitaba lo más cercano a la hormiga.
+- Una pared invisible por capa, que se va con ella, y una tapa fija sobre la zanja sin techo (`encerrar` en `Tierra.lua`, altura `salida.tapa`). No tapan la cámara ni los rayos.
+- Cada mordida suelta tierra donde muerdes y tiembla poquito; al caer una capa suena el derrumbe y saltan más terrones.
+- `salida.vida` 340 a 330 y `porJugadora` 41 a 45. Casi no cambian: lo que la hace más rápida es que ahora todas muerden la misma capa. Queda en unos 31 s mordiendo todo el tiempo. Sigue abriéndose sola a los 60 s.
+- Probado brincando con Obrera en Picnic, Desierto y Tocón. Sin probar: Pantano, Río seco, Sabana, celular y varias personas.

@@ -214,39 +214,26 @@ do -- basura por el remoto
 	vaciar()
 end
 
-do -- bots completas del lado con menos personas
-	local function completas(c)
-		local n = 0
-		for _, u in todasLasUnidades do if u.tipo == "bot" and u.colonia == c and not u.muerta and u.fuerte then n += 1 end end
-		return n
-	end
-	local function cuadran() -- vida, daño y paso de cada una, según si es completa o no
+do -- todas las bots llevan la misma rebaja, haya las personas que haya
+	local function cuadran()
 		for _, u in todasLasUnidades do
 			if u.tipo ~= "bot" or u.muerta then continue end
 			local B = Config.BOT
-			if math.abs(u.hum.MaxHealth - u.f.vida * (if u.fuerte then 1 else B.vida)) > 0.01 then return "vida" end
-			if math.abs(u.dano - u.f.dano * (if u.fuerte then 1 else B.dano)) > 0.01 then return "daño" end
-			if math.abs(u.f.velocidad - u.pasoPleno + (if u.fuerte then 0 else B.lenta)) > 0.01 then return "paso" end
+			if math.abs(u.hum.MaxHealth - u.f.vida * B.vida) > 0.01 then return "vida" end
+			if math.abs(u.dano - u.f.dano * B.dano) > 0.01 then return "daño" end
 			if u.hum.Health > u.hum.MaxHealth + 0.01 then return "más vida de la que cabe" end
 		end
 		return nil
 	end
 	avanzar(30)
-	ver(completas(1) == 0 and completas(2) == 0, "sin personas, todas las bots con rebaja", completas(1), completas(2))
 	local a = llega() jugar(a, 1)
 	local b = llega({ sigue = a.UserId, amigos = { a } }) jugar(b)
 	local c = llega({ sigue = a.UserId, amigos = { a } }) jugar(c)
 	avanzar(30)
-	ver(equipo(c) == 1 and completas(1) == 0 and completas(2) == 3, "tres amigos contra nadie: tres bots completas enfrente", completas(1), completas(2))
-	ver(bots(1) == 5 and bots(2) == 8, "y siguen siendo 8 contra 8", bots(1), bots(2))
-	ver(not cuadran(), "con su vida, daño y paso", cuadran())
-	local d = llega() jugar(d) avanzar(30)
-	ver(equipo(d) == 2 and completas(2) == 2 and bots(2) == 7, "entra alguien enfrente: queda una completa menos", completas(2), bots(2))
-	for _, u in todasLasUnidades do if u.tipo == "bot" and u.fuerte then u.hum.Health = u.hum.MaxHealth / 2 end end
-	seVa(b) seVa(c) avanzar(6)
-	ver(completas(1) == 0 and completas(2) == 0 and not cuadran(), "se fueron los amigos: ninguna completa", completas(2), cuadran())
+	ver(equipo(c) == 1 and bots(1) == 5 and bots(2) == 8, "tres amigos contra nadie: siguen siendo 8 contra 8", bots(1), bots(2))
+	ver(not cuadran(), "y ninguna bot pelea completa", cuadran())
 	vaciar() avanzar(20)
-	ver(completas(1) == 0 and completas(2) == 0 and bots(1) == 8 and bots(2) == 8, "y todo vuelve a como estaba", bots(1), bots(2))
+	ver(bots(1) == 8 and bots(2) == 8 and not cuadran(), "y todo vuelve a como estaba", bots(1), bots(2))
 end
 do -- cada hormiga está en un grupo de la pantalla, y solo en uno
 	local veces = {}

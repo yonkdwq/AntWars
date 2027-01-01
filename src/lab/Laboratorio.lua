@@ -202,7 +202,7 @@ function A.presa(u) return valor(u, "paralizada") or valor(u, "aturdida") or val
 local function aplicarPaso(u)
 	if not u.raiz.Parent then return end
 	if u.reina then return end
-	local v = u.f.velocidad * (u.paso or 1) * (1 + math.max(valor(u, "rapida") or 0, valor(u, "cazando") or 0)) * (1 - math.min(0.9, valor(u, "lenta") or 0)) * (1 - (valor(u, "pesada") or 0)) * (if u.mojada then 0.8 else 1) * (1 - (u.viento or 0))
+	local v = u.f.velocidad * (u.paso or 1) * (1 + (valor(u, "rapida") or 0)) * (1 - math.min(0.9, valor(u, "lenta") or 0)) * (1 - (valor(u, "pesada") or 0)) * (if u.mojada then 0.8 else 1) * (1 - (u.viento or 0))
 	v = valor(u, "rodando") or v
 	if A.presa(u) or valor(u, "plantada") then v = 0 end
 	u.hum.WalkSpeed = v
@@ -257,28 +257,6 @@ function A.estado(u, n, segs, cuanto, de)
 	end
 	anunciar(u)
 	return true
-end
--- quien huele presas (mem.presas, Eciton) corre más, pero solo mientras avanza hacia una de ellas.
--- Se mide con lo que de verdad se mueve. Varias presas no se suman
-local function rastrear(u)
-	if not u.mem or not u.mem.presas or not next(u.mem.presas) then return end
-	local lleva = valor(u, "cazando")
-	if u.fijo and ahora() < u.fijo.hasta then -- va aventada: cambiarle el paso a medio brinco la frena
-		if lleva then u.estados.cazando.hasta = u.fijo.hasta + 0.15 end
-		return
-	end
-	local va, mejor = u.raiz.AssemblyLinearVelocity * PLANO, 0
-	if va.Magnitude < 2 then return end
-	for v, marca in u.mem.presas do
-		if A.viva(v) and marca > mejor then
-			local d = (v.raiz.Position - u.raiz.Position) * PLANO
-			-- para empezar tiene que ir más derecha que para seguir: así no se prende y apaga en las curvas
-			if d.Magnitude > 0.1 and d.Unit:Dot(va.Unit) > (if lleva then 0.35 else 0.6) then mejor = marca end
-		end
-	end
-	if mejor == 0 then return end
-	u.estados.cazando = { hasta = ahora() + 0.25, valor = mejor, tic = 0 }
-	if lleva ~= mejor then anunciar(u) end
 end
 -- quita todo lo malo. Regresa cuántas cosas quitó
 function A.limpiar(u)
@@ -1492,7 +1470,6 @@ local function latido()
 			if not A.viva(u) then break end
 		end
 		if not A.viva(u) then continue end
-		rastrear(u)
 		if Config.AGUA and u.tipo ~= "bicho" then mojar(u) end -- a la araña no la frena la poza de su propia cueva
 		if cambio then anunciar(u) end
 		if u.zafe and not u.jugador then zafar(u, (if u.zafe.ritmo then u.zafe.ritmo * 0.8 else AJUSTES.clicsBot) * 0.1) end

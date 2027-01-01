@@ -953,9 +953,9 @@ local function icono(nombre)
 	end
 	return moldes[nombre]:Clone()
 end
-local TINTES = { ardor = Color3.fromRGB(255, 95, 45), veneno = Color3.fromRGB(140, 220, 70), acido = Color3.fromRGB(230, 220, 70), sangrado = Color3.fromRGB(200, 30, 35), furia = Color3.fromRGB(255, 120, 40), regenera = Color3.fromRGB(110, 240, 120), rapida = Color3.fromRGB(190, 235, 255), cazando = Color3.fromRGB(226, 190, 130) }
+local TINTES = { ardor = Color3.fromRGB(255, 95, 45), veneno = Color3.fromRGB(140, 220, 70), acido = Color3.fromRGB(230, 220, 70), sangrado = Color3.fromRGB(200, 30, 35), furia = Color3.fromRGB(255, 120, 40), regenera = Color3.fromRGB(110, 240, 120), rapida = Color3.fromRGB(190, 235, 255) }
 -- del más al menos importante. Sobre las demás solo sale uno; los que no están en su lista no les salen
-local EN_MI = { "agarrada", "paralizada", "aturdida", "enredada", "silenciada", "lenta", "sangrado", "veneno", "acido", "ardor", "debil", "marcada", "puerta", "escudo", "inmune", "firme", "furia", "armadura", "rapida", "cazando", "regenera", "invisible" }
+local EN_MI = { "agarrada", "paralizada", "aturdida", "enredada", "silenciada", "lenta", "sangrado", "veneno", "acido", "ardor", "debil", "marcada", "puerta", "escudo", "inmune", "firme", "furia", "armadura", "rapida", "regenera", "invisible" }
 local EN_OTRAS = { "agarrada", "paralizada", "aturdida", "enredada", "puerta", "inmune", "escudo", "silenciada", "lenta", "sangrado", "veneno", "acido", "ardor", "marcada", "debil", "furia", "armadura", "firme" }
 local CELULAR = UIS.TouchEnabled
 local MIOS = if CELULAR then 2 else 3 -- cuántos salen junto a tu vida
