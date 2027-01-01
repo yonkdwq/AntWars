@@ -210,23 +210,26 @@ function Cine.ver(colonia, vivo)
 	end
 
 	local repaso = 0 -- alguna puede nacer a media escena
-	local inicio, entro, tiembla, cayo, crujio = os.clock(), false, 0, false, false
+	local inicio, entro, tiembla, cayo, crujio, sono = os.clock(), false, 0, false, false, false
 	local vuelta = RunService.RenderStepped:Connect(function(dt)
 		local t = os.clock() - inicio
 		segundo = pelicula(t)
 		oscurecer(if t < C.entra then suave((t - C.oscurece) / (C.negra - C.oscurece)) else 1 - suave((t - C.entra) / C.aclara))
-		local seca = suave(t / (C.negra * 0.6)) -- se le va el color a todo
+		local seca = suave((t - C.oscurece) / ((C.negra - C.oscurece) * 0.6)) -- se le va el color a todo
 		if t < C.entra then tinte.Saturation, tinte.Contrast = -0.85 * seca, 0.15 * seca
 		else tinte.Saturation, tinte.Contrast, tinte.Brightness = -0.1, 0.25, -0.08 end
 		if t >= C.entra and t >= repaso then
 			if not entro then
-				Sonidos.tocar("reina", nil, 1)
 				acomodar()
 				iluminar()
 				for _, b in bandas do b.Size = UDim2.fromScale(1, FRANJA) end -- ya en negro: al aclararse ahí están
 			end
 			entro, repaso = true, t + 0.2
 			for _, q in tomas do velar(q) end
+		end
+		if not sono and t >= C.tambor then
+			sono = true
+			Sonidos.tocar("reina", nil, 1)
 		end
 		if not crujio and segundo >= PISO then
 			crujio = true
@@ -243,7 +246,7 @@ function Cine.ver(colonia, vivo)
 		tiembla *= math.exp(-dt * 6)
 		camara.CameraType = Enum.CameraType.Scriptable
 		if not entro then -- congelada: cada quien ve lo que estaba viendo
-			camara.CFrame, camara.FieldOfView = quieta, fovAntes - 12 * suave(t / C.entra) -- se va cerrando
+			camara.CFrame, camara.FieldOfView = quieta, fovAntes - 12 * suave((t - C.oscurece) / (C.entra - C.oscurece)) -- se va cerrando
 			return
 		end
 		-- un solo acercamiento que pasa por las tres primeras tomas, se abre para ver caer el cuerpo completo y al final se eleva

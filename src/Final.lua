@@ -164,88 +164,27 @@ local LETRAS = {
 	O = ".###.,#...#,#...#,#...#,#...#,#...#,.###.", R = "####.,#...#,#...#,####.,#.#..,#..#.,#...#", A = ".###.,#...#,#...#,#####,#...#,#...#,#...#", D = "####.,#...#,#...#,#...#,#...#,#...#,####.",
 	E = "#####,#....,#....,####.,#....,#....,#####", M = "#...#,##.##,#.#.#,#.#.#,#...#,#...#,#...#", P = "####.,#...#,#...#,####.,#....,#....,#....", ["!"] = "##,##,##,##,##,..,##",
 }
--- cada letra es un bloque: orilla oscura, canto hacia abajo, cara con brillo arriba y sombra abajo.
--- Ganar o empatar: caen de golpe una por una y luego brincan en ola. Perder ("pesado"): caen, rebotan y se van venciendo
-local function letrero(padre, palabra, arriba, abajo, pesado)
+local function letrero(padre, palabra, arriba, abajo)
 	local ancho = -1
 	for l in palabra:gmatch(".") do ancho += #LETRAS[l]:split(",")[1] + 1 end
-	local cubo = math.clamp(math.floor(padre.AbsoluteSize.X * 0.68 / ancho), 5, 60)
-	local marco = crear("Frame", { Name = "Resultado", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromOffset(ancho * cubo, 7 * cubo) }, padre)
-	crear("UIScale", { Name = "Todo" }, marco)
-	local NEGRO, canto = Color3.fromRGB(24, 15, 11), abajo:Lerp(Color3.fromRGB(40, 20, 14), 0.55)
-	local function bloque(letra, x, y, w, h, color, z) return crear("Frame", { BorderSizePixel = 0, BackgroundColor3 = color, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), ZIndex = z }, letra) end
-	local orilla, fondo, filo = math.max(2, math.floor(cubo * 0.28)), math.max(2, math.floor(cubo * 0.6)), math.max(1, math.floor(cubo * 0.22))
-	-- cubitos que brincan de donde pega una letra
-	local function migajas(x, y, n)
-		for _ = 1, n do
-			local lado = azar:NextNumber(0.3, 0.75) * cubo
-			local p = crear("Frame", { BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = arriba:Lerp(canto, azar:NextNumber()), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(lado, lado), ZIndex = 1 }, marco)
-			tween(p, azar:NextNumber(0.4, 0.7), { Position = UDim2.fromOffset(x + azar:NextNumber(-4.5, 4.5) * cubo, y + azar:NextNumber(-3, 2.5) * cubo), Size = UDim2.new(), Rotation = azar:NextNumber(-180, 180) }, "Cubic")
-			game.Debris:AddItem(p, 0.75)
-		end
-	end
-	local x, lista = 0, {}
+	local cubo = math.clamp(math.floor(padre.AbsoluteSize.X * 0.62 / ancho), 5, 18)
+	local marco = crear("Frame", { Name = "Resultado", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.4), Size = UDim2.fromOffset(ancho * cubo, 7 * cubo) }, padre)
+	local x, n = 0, 0
 	for l in palabra:gmatch(".") do
 		local filas = LETRAS[l]:split(",")
-		local w = #filas[1]
-		local lugar = UDim2.fromOffset((x + w / 2) * cubo, 3.5 * cubo)
-		local letra = crear("Frame", { Visible = false, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = lugar, Size = UDim2.fromOffset(w * cubo, 7 * cubo) }, marco)
-		local function hay(cx, cy) return filas[cy] ~= nil and filas[cy]:sub(cx, cx) == "#" end
+		local letra = crear("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(x * cubo, -padre.AbsoluteSize.Y), Size = UDim2.fromOffset(#filas[1] * cubo, 7 * cubo) }, marco)
 		for y, fila in filas do
 			for desde, tramo in fila:gmatch("()(#+)") do
-				local px, py, pw = (desde - 1) * cubo, (y - 1) * cubo, #tramo * cubo
-				bloque(letra, px - orilla, py - orilla, pw + 2 * orilla, cubo + 2 * orilla + fondo, NEGRO, 2)
-				bloque(letra, px, py, pw, cubo + fondo, canto, 3)
-				bloque(letra, px, py, pw, cubo, arriba:Lerp(abajo, (y - 1) / 6), 4)
-			end
-			for cx = 1, w do
-				if not hay(cx, y) then continue end
-				if not hay(cx, y - 1) then bloque(letra, (cx - 1) * cubo, (y - 1) * cubo, cubo, filo, arriba:Lerp(Color3.new(1, 1, 1), 0.45), 5) end
-				if not hay(cx, y + 1) then bloque(letra, (cx - 1) * cubo, y * cubo - filo, cubo, filo, abajo:Lerp(canto, 0.45), 5) end
+				local pos, tam = UDim2.fromOffset((desde - 1) * cubo, (y - 1) * cubo), UDim2.fromOffset(#tramo * cubo, cubo)
+				crear("Frame", { BorderSizePixel = 0, BackgroundColor3 = Color3.fromRGB(46, 28, 20), Position = pos + UDim2.fromOffset(cubo * 0.6, cubo * 0.6), Size = tam }, letra)
+				crear("Frame", { BorderSizePixel = 0, BackgroundColor3 = arriba:Lerp(abajo, (y - 1) / 6), Position = pos, Size = tam, ZIndex = 2 }, letra)
 			end
 		end
-		table.insert(lista, { f = letra, lugar = lugar, escala = crear("UIScale", {}, letra), x = (x + w / 2) * cubo })
-		x += w + 1
+		local lugar = UDim2.fromOffset(x * cubo, 0) -- aparte: x sigue avanzando antes de que caiga
+		task.delay(n * 0.06, function() if letra.Parent then tween(letra, 0.55, { Position = lugar }, "Bounce") end end)
+		x += #filas[1] + 1
+		n += 1
 	end
-	for n, q in lista do
-		task.delay((n - 1) * (if pesado then 0.1 else 0.075), function()
-			if not q.f.Parent then return end
-			q.f.Visible = true
-			if pesado then
-				q.f.Position, q.f.Rotation = q.lugar - UDim2.fromOffset(0, padre.AbsoluteSize.Y * 0.7), azar:NextNumber(-10, 10)
-				tween(q.f, 0.75, { Position = q.lugar, Rotation = 0 }, "Bounce")
-				task.wait(0.27) -- el primer rebote
-			else
-				q.escala.Scale, q.f.Rotation = 2.8, azar:NextNumber(-14, 14)
-				tween(q.escala, 0.2, { Scale = 1 }, "Quad", "In")
-				tween(q.f, 0.2, { Rotation = 0 }, "Quad", "In")
-				task.wait(0.2)
-				if not q.f.Parent then return end
-				q.escala.Scale = 1.12 -- se aplasta tantito al pegar
-				tween(q.escala, 0.25, { Scale = 1 }, "Back")
-			end
-			if q.f.Parent then migajas(q.x, 7 * cubo, if pesado then 5 else 7) end
-		end)
-	end
-	task.delay(#lista * 0.1 + 0.6, function()
-		if pesado then -- se vencen: unas se ladean y la última queda colgando
-			for n, q in lista do
-				if not q.f.Parent then return end
-				local ultima = n == #lista
-				if not ultima and n % 2 == 0 then continue end
-				tween(q.f, if ultima then 0.9 else 0.6, { Rotation = if ultima then 17 else azar:NextNumber(3, 6) * (if n % 4 == 1 then -1 else 1), Position = q.lugar + UDim2.fromOffset(0, cubo * (if ultima then 1.3 else 0.35)) }, if ultima then "Bounce" else "Quad")
-			end
-			return
-		end
-		while marco.Parent do
-			for _, q in lista do
-				if not q.f.Parent then return end
-				TweenService:Create(q.f, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, true), { Position = q.lugar - UDim2.fromOffset(0, cubo * 1.1) }):Play()
-				task.wait(0.055)
-			end
-			task.wait(0.55)
-		end
-	end)
 	return marco
 end
 
@@ -361,34 +300,29 @@ RS:GetAttributeChangedSignal("Siguiente"):Connect(function()
 	else cuenta.TextColor3 = DORADO end
 end)
 
--- la pantalla se llena de cubos de tierra y luego se destapa: tapar(true) y tapar(false). Cada cubo crece y se asienta, en ola.
--- Con "orillas" se cierra de afuera hacia el centro. "color": con el que llegan antes de volverse tierra
-local OLA, CRECE = 0.5, 0.26 -- segundos entre el primer cubo y el último, y lo que tarda cada uno
+-- la pantalla se llena de cubos de tierra y luego se destapa: tapar(true) y tapar(false). Con "orillas" se cierra de afuera hacia el centro
 local cubos = {}
-for i = 0, 15 do
-	for k = 0, 8 do
-		local tierra = uno(BARRO):Lerp(TIERRA, 0.6)
-		local f = crear("Frame", { BorderSizePixel = 0, Visible = false, ZIndex = 0, AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = tierra, Position = UDim2.fromScale((i + 0.5) / 16, (k + 0.5) / 9) }, telon)
-		crear("Frame", { BorderSizePixel = 0, ZIndex = 0, BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.93, Size = UDim2.fromScale(1, 0.09) }, f) -- canto de arriba, con luz
-		crear("Frame", { BorderSizePixel = 0, ZIndex = 0, BackgroundColor3 = Color3.new(), BackgroundTransparency = 0.78, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0.11) }, f)
-		table.insert(cubos, { f = f, tierra = tierra, lejos = math.clamp(Vector2.new((i - 7.5) / 7.5, (k - 4) / 4).Magnitude / 1.42, 0, 1) })
-	end
-end
-local function tapar(si, orillas, color)
-	local LLENO = UDim2.new(1 / 16, 1, 1 / 9, 1)
-	for _, c in cubos do
-		local espera = math.clamp((if orillas then 1 - c.lejos else c.lejos) + azar:NextNumber(-0.1, 0.1), 0, 1) * OLA
-		local function info(estilo, dir, dura) return TweenInfo.new(dura, Enum.EasingStyle[estilo], Enum.EasingDirection[dir], 0, false, espera) end
-		if si then
-			c.f.Size, c.f.Visible, c.f.BackgroundColor3 = UDim2.new(), true, if color then c.tierra:Lerp(color, 0.55) else c.tierra
-			TweenService:Create(c.f, info("Back", "Out", CRECE), { Size = LLENO }):Play()
-			if color then TweenService:Create(c.f, info("Quad", "In", CRECE + 0.25), { BackgroundColor3 = c.tierra }):Play() end
-		else
-			TweenService:Create(c.f, info("Back", "In", CRECE), { Size = UDim2.new() }):Play()
+local function tapar(si, orillas)
+	if #cubos == 0 then
+		for i = 0, 15 do
+			for k = 0, 8 do
+				table.insert(cubos, crear("Frame", { BorderSizePixel = 0, Visible = false, ZIndex = 0, BackgroundColor3 = uno(BARRO):Lerp(TIERRA, 0.6), Position = UDim2.fromScale(i / 16, k / 9), Size = UDim2.new(1 / 16, 1, 1 / 9, 1) }, telon))
+			end
 		end
 	end
-	task.wait(OLA + CRECE + 0.03)
-	if not si then for _, c in cubos do c.f.Visible = false end end
+	azar:Shuffle(cubos)
+	if orillas then
+		local lejos = {}
+		for _, c in cubos do
+			local p = c.Position
+			lejos[c] = math.max(math.abs(p.X.Scale + 1 / 32 - 0.5), math.abs(p.Y.Scale + 1 / 18 - 0.5)) + azar:NextNumber(0, 0.09)
+		end
+		table.sort(cubos, function(a, b) return lejos[a] > lejos[b] end)
+	end
+	for n, c in cubos do
+		c.Visible = si
+		if n % 9 == 0 then task.wait() end
+	end
 end
 
 ---------------------------------------------------------------- función
@@ -432,7 +366,7 @@ local function funcion()
 		if vuelta then vuelta:Disconnect() end
 		if escena then escena:Destroy() end
 		if resultado then resultado:Destroy() end
-		for _, c in cubos do c.f.Visible = false end
+		for _, c in cubos do c.Visible = false end
 		for _, g in tapadas do if g.Parent then g.Enabled = true g:SetAttribute("Tapada", nil) end end
 		pantalla.Enabled, telon.Enabled, saltar.Visible = false, false, false
 		tira.Position = UDim2.new(0, 0, 1, ALTO + 40)
@@ -450,12 +384,11 @@ local function funcion()
 		local g, alEmpezar = RS:GetAttribute("Ganadora"), vez
 		task.delay(Config.CINE_REINA.musica, function()
 			local gane = g == yo:GetAttribute("Colonia")
-			if vez == alEmpezar then Sonidos.tocar(if gane then "victoria" else "derrota", nil, nil, if gane then 3 else nil) end -- la de derrota pega desde el principio: entra de golpe
+			if vez == alEmpezar then Sonidos.tocar(if gane then "victoria" else "derrota", nil, nil, if gane then 3 else nil) end -- la de derrota es una melodía corta: entra de golpe
 		end)
 		Cine.ver(caida, function() return sigue() and not salto end)
 		if not sigue() then return end
-		Sonidos.tocar("desplome", nil, 1.1)
-		tapar(true, true, if g == 0 then nil elseif g == yo:GetAttribute("Colonia") then Color3.fromRGB(236, 160, 60) else Color3.fromRGB(150, 40, 32))
+		tapar(true, true)
 		if not sigue() then return end
 		Cine.soltar()
 		salto, saltar.Visible = false, true -- "Saltar" se brinca una parte a la vez
@@ -464,15 +397,12 @@ local function funcion()
 	local g = RS:GetAttribute("Ganadora")
 	if g == 0 then resultado = letrero(telon, "EMPATE", CREMA, Color3.fromRGB(170, 160, 145))
 	elseif g == yo:GetAttribute("Colonia") then resultado = letrero(telon, "VICTORIA!", Color3.fromRGB(255, 226, 130), Color3.fromRGB(236, 140, 48))
-	else resultado = letrero(telon, "DERROTA", Color3.fromRGB(240, 120, 92), Color3.fromRGB(150, 44, 36), true) end
-	if not esperar(2.7) then return end
+	else resultado = letrero(telon, "DERROTA", Color3.fromRGB(240, 120, 92), Color3.fromRGB(150, 44, 36)) end
+	if not esperar(2.3) then return end
 
 	local ok, ganan = pcall(HttpService.JSONDecode, HttpService, RS:GetAttribute("Premios") or "{}")
 	if not ok or type(ganan) ~= "table" then ganan = {} end
 	if not caida then tapar(true) end -- si cayó una reina ya está tapada
-	if not sigue() then return end
-	tween(resultado.Todo, 0.22, { Scale = 0 }, "Back", "In")
-	task.wait(0.23)
 	if not sigue() then return end
 	resultado:Destroy()
 

@@ -35,11 +35,42 @@ local efectos = {
 	rugido = { ids = { 9116302309 }, volumen = 1.4, tono = 1.25 }, -- "Lion Roar Short Blast Attack Angry Sharp 1": el grito de caza de la Legionaria
 	aviso = { archivo = "volume_slider.ogg", volumen = 0.45, tono = 0.76 },
 	victoria = { ids = { 1835295052 }, volumen = 0.5, tono = 1, exacto = true }, -- "Forging The Army"
-	derrota = { ids = { 115055593775910 }, volumen = 0.5, tono = 1, exacto = true }, -- "Downfall StingB"
+	-- "perdiste" de videojuego, compuesto aquí: la nota limpia (un sol) de las evoluciones, en do menor. Baja cuatro pasos y se apaga en tres.
+	-- { segundo, semitonos desde ese sol, volumen }: melodía, segunda voz y bajo
+	derrota = { archivo = "volume_slider.ogg", volumen = 1.5, melodia = {
+		{ 0, 5, 1 }, { 0, -4, 0.55 }, { 0, -19, 0.9 },
+		{ 0.34, 3, 1 }, { 0.34, -5, 0.55 }, { 0.34, -21, 0.9 },
+		{ 0.68, 1, 1 }, { 0.68, -7, 0.55 }, { 0.68, -23, 0.9 },
+		{ 1.02, 0, 1 }, { 1.02, -8, 0.55 }, { 1.02, -24, 0.9 },
+		{ 1.62, -4, 1 }, { 1.62, -19, 0.7 }, { 2.04, -5, 0.9 }, { 2.04, -24, 0.7 },
+		{ 2.56, -7, 1 }, { 2.56, -12, 0.6 }, { 2.56, -16, 0.6 }, { 2.56, -19, 1 }, { 2.9, -31, 0.9 },
+	} },
 }
 
 local Sonidos = {}
 local activos = {}
+
+-- una melodía con una sola grabación, más aguda o más grave en cada nota, y con eco para que se quede sonando
+local grupo
+local function melodia(efecto)
+	if not grupo then
+		grupo = Instance.new("SoundGroup")
+		grupo.Name, grupo.Volume = "Melodia", 1
+		local eco, sala = Instance.new("EchoSoundEffect"), Instance.new("ReverbSoundEffect")
+		eco.Delay, eco.Feedback, eco.DryLevel, eco.WetLevel = 0.17, 0.35, 0, -11
+		sala.DecayTime, sala.DryLevel, sala.WetLevel = 2.6, 0, -8
+		eco.Parent, sala.Parent, grupo.Parent = grupo, grupo, SoundService
+	end
+	for _, n in efecto.melodia do
+		task.delay(n[1], function()
+			local s = Instance.new("Sound")
+			s.Name, s.SoundId, s.SoundGroup = "Nota", "rbxasset://sounds/" .. efecto.archivo, grupo
+			s.Volume, s.PlaybackSpeed, s.Parent = efecto.volumen * n[3] * GENERAL, 2 ^ (n[2] / 12), SoundService
+			s:Play()
+			Debris:AddItem(s, 6)
+		end)
+	end
+end
 
 -- Sin destino se oye en todo el cliente. Para audio 3D se acepta una
 -- BasePart, un Attachment o la posición Vector3 de un cubo ya destruido.
@@ -47,6 +78,7 @@ local activos = {}
 function Sonidos.tocar(nombre, donde, tono, sube)
 	local efecto = efectos[nombre]
 	if not efecto then return end
+	if efecto.melodia then melodia(efecto) return end
 	if efecto.notas and not tono then
 		for i, n in efecto.notas do task.delay((i - 1) * 0.12, Sonidos.tocar, nombre, donde, n) end
 		return
