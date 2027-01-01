@@ -506,16 +506,16 @@ local function funcion()
 			if x.hasta - t < 0.4 then x.p.Transparency = 1 - (x.hasta - t) / 0.4 end
 		end
 	end)
-	-- todavía tapada: Roblox tarda unos 60 cuadros, no segundos, en prender las luces de un lugar nuevo
-	local tope = os.clock() + 2
-	for _ = 1, 68 do
+	-- todavía tapada: Roblox tarda cerca de 1.5 s en prender las luces de un lugar nuevo
+	local tope = os.clock() + 2.2
+	for _ = 1, 96 do
 		if salto or os.clock() > tope then break end
 		task.wait()
 	end
 	if not sigue() then return end
 	resultado.desde = os.clock() + 0.2
 	tapar(false)
-	if not esperar(2.6) then return end
+	if not esperar(2.1) then return end
 
 	local function curva(dura, f) -- f(0 a 1). Con "Saltar" llega al final de una vez
 		local t0 = os.clock()
