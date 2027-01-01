@@ -170,7 +170,7 @@ local HONDO = -5
 local function letrero(padre, palabra, arriba, abajo)
 	local ancho = -1
 	for l in palabra:gmatch(".") do ancho += #LETRAS[l]:split(",")[1] + 1 end
-	local cubo = math.min(0.62, 26 / ancho)
+	local cubo = math.min(0.62, 24.5 / ancho)
 	local r = { ancho = ancho * cubo, letras = {}, desde = math.huge, hunde = 0 }
 	local x = -ancho / 2
 	for l in palabra:gmatch(".") do
@@ -506,7 +506,7 @@ local function funcion()
 			if x.hasta - t < 0.4 then x.p.Transparency = 1 - (x.hasta - t) / 0.4 end
 		end
 	end)
-	if not esperar(0.7) then return end -- a que prendan las luces de la cueva, todavía tapada
+	if not esperar(1.2) then return end -- a que prendan las luces de la cueva, todavía tapada
 	resultado.desde = os.clock() + 0.2
 	tapar(false)
 	if not esperar(2.6) then return end
