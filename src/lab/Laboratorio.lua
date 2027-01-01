@@ -522,6 +522,16 @@ function A.mover(u, vel, dur, salto, recto, caida)
 	u.fijo = if recto then { dir = dir, hasta = ahora() + recto } else nil
 	if u.jugador then Mover:FireClient(u.jugador, vel, dur, salto == true, recto, dir, caida) else moverNPC(u, vel, dur, salto, caida) end
 end
+-- se planta "segs" y ya no gira. Quien la juega manda hacia dónde quedó ("fijo"): el servidor ve el cuerpo con retraso, y al girar
+-- rápido la regresaba a donde ya no apuntaba
+function A.plantar(u, segs, recto)
+	if not u.jugador then return A.mover(u, Vector3.zero, segs, false, recto) end
+	if not A.viva(u) or u.raiz.Anchored or u.fija or u.agarre then return end
+	local c = u.soltoHacia
+	u.fijo = { dir = if c and ahora() < c.hasta then c.dir else A.mira(u), hasta = ahora() + recto, suya = true }
+	u.soltoHacia = nil
+	Mover:FireClient(u.jugador, Vector3.zero, segs, false, recto)
+end
 -- embestida hacia donde mira. No se puede torcer; "recto" (segundos) la deja derecha un rato más
 function A.embestir(u, distancia, dur, recto)
 	local dir, antes = A.mira(u), u.vezMover
@@ -1359,6 +1369,14 @@ local function pedir(jugador, que, v, rumbo)
 		u.camara = { dir = Vector3.new(math.sin(rumbo), 0, math.cos(rumbo)), hasta = ahora() + 0.6 }
 	end
 	if que == "mira" then return end
+	-- hacia dónde tenía el cuerpo al soltar ("soltar") o al plantarse ("fijo"), en radianes
+	local suyo = if que == "soltar" or que == "fijo" then v else nil
+	if u and type(suyo) == "number" and math.abs(suyo) < 7 then
+		local dir = Vector3.new(math.sin(suyo), 0, math.cos(suyo))
+		if que == "soltar" then u.soltoHacia = { dir = dir, hasta = ahora() + 0.6 }
+		elseif u.fijo and u.fijo.suya and ahora() < u.fijo.hasta then u.fijo.dir = dir end
+	end
+	if que == "fijo" then return end
 	if not u or not P.jugando() or not (u.prueba or que == "habilidad" or que == "soltar" or que == "zafar") then return end
 	local forma = type(v) == "number" and table.find({ 1, 2, 3, 4 }, v) ~= nil
 	if que == "habilidad" and (v == 1 or v == 2) then Lab.usar(u, v)

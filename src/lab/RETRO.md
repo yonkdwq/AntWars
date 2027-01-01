@@ -517,3 +517,5 @@ Duelos de bots, tres castas (son pocos, sirven para comparar): Atta 17 → 12 %,
 | 3 | 60 | 36 |
 
 Los studs de 1, 2 y 3 son nuestros (medidos en Play contra un muñeco Supermajor). Igual que antes: 0.85 s por rayita, 2/3 del daño a las demás, lentas 2 s. La bot azota sin cargar si tiene a una sola enfrente, y espera las tres si hay varias (nuestro). Duelos de bots: 12 a 41 %.
+
+**Cabezona, franja de antes y apuntado (31 dic en la noche, yona: "quita todos esos cambios").** Se quitó la franja de flechas de la Cabezona, la Formica y la Tejedora. La Cabezona vuelve a las 15 barras, en celeste (escogido por nosotros, visto en los seis mapas) y un poco menos transparentes: 0.45 apuntando y 0.2 ya fija (antes 0.6 y 0.3). "Parece que tiene aimbot": no hay ayuda de puntería para personas. Salía hacia donde el servidor la veía, con retraso; ahora sale hacia donde tenía el cuerpo al soltar. Y se llevaba a una rival pegada hasta a 50 grados de donde apuntaba; ahora hasta 30 (`LADO`, número nuestro).

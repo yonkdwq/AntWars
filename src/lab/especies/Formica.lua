@@ -3,7 +3,6 @@ local ROJO, ROJO2, LADRILLO, NEGRO = 0x985836, 0x78402C, 0x582F24, 0x17191A
 local HUMO, PLATA, PATA = 0x303536, 0x8C8B78, 0x332821
 local ACIDO = { Color3.fromRGB(233, 240, 106), Color3.fromRGB(243, 247, 160) }
 -- el chorro, por forma: Soldado, Major, Supermajor. El alcance no crece: solo el daño y el grosor
-local CARGA = 0.45 -- segundos antes de que salga
 local ALCANCE, VELOCIDAD = 54, 95
 local DANO, GROSOR = { 30, 40, 50 }, { 1.1, 1.5, 2 }
 local PULSOS, ENTRE, CORRIGE = 4, 0.13, 110 -- quien la juega: el chorro sale en partes que suman DANO, y mientras puede girar estos grados por segundo
@@ -143,10 +142,6 @@ return {
 
 	},
 	fx = {
-		-- hasta dónde llega el chorro y qué tan ancho pega, solo para quien la juega
-		franja = function(C, p)
-			C.franja({ modelo = p.modelo, largo = ALCANCE, ancho = 2 * p.g, desde = 1.5 * (p.modelo:GetAttribute("Escala") or 1), color = Color3.fromRGB(216, 240, 60), carga = CARGA, dura = CARGA })
-		end,
 		-- La primera gota se forma sobre el poro mientras se termina de plegar la cola.
 		cebar = function(C, p)
 			if not p.a or not p.a.Parent then return end
@@ -170,13 +165,12 @@ return {
 	},
 	habilidades = {
 		{ nombre = "Rayo ácido", texto = "Se para y tira un chorro hacia donde ve tu cámara, hasta 54 pasos. Mientras sale puedes corregirlo un poco: si le das todo el tiempo hace 30 / 40 / 50 a la primera que toque, y quema 1.5 / 2 / 2.5 s. No pasa muros. Al crecer pega más, quema más tiempo y sale más grueso, pero no llega más lejos. Muerde flojo y aguanta poco: que no se te acerquen.",
-			espera = ESPERA, carga = CARGA, apunta = true, pose = "chorro", rango = 44,
+			espera = ESPERA, carga = 0.45, apunta = true, pose = "chorro", rango = 44,
 			aviso = function(A, u)
-				A.apuntar(u, CARGA, 540)
+				A.apuntar(u, 0.45, 540)
 				A.estado(u, "pesada", if u.jugador then 0.9 else 0.7, FRENO, u) -- más lenta, pero puede seguir caminando y girar para apuntar
 				A.sonido("siseo", u, 1.9)
 				A.fxPropio(u,"cebar",{a=u.modelo,g=GROSOR[u.forma-1]})
-				A.fxSolo(u, "franja", { modelo = u.modelo, g = GROSOR[u.forma - 1] })
 			end,
 			usar = function(A, u, n)
 				local g = GROSOR[n]

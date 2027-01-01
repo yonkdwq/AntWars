@@ -6,12 +6,25 @@ local DANO, EMPUJE = { 28, 38, 49 }, { 30, 36, 42 }
 local AVANCE, TARDA = 45, 1.2 -- studs que corre derecho (lo mismo que la Aplanadora) y en cuántos segundos
 local TOMA, FIJA = 0.6, 0.4 -- lo que se agacha antes de salir (es el aviso para quitarse), y desde cuándo ya no puede girar
 local APUNTA, LENTA = 2, 0.7 -- si deja apretado sigue apuntando: segundos en total, contando FIJA, y velocidad que pierde mientras. Al soltar ya no gira y sale a los TOMA - FIJA
+local FRANJA = Color3.fromRGB(60, 225, 255) -- color de la franja del piso: que se lea en los seis mapas
+local LADO = math.cos(math.rad(30)) -- a qué tan de lado le puede pegar a una que tiene pegada (antes hasta 50 grados)
 local MAREA = 0.8 -- segundos que aturde a la que tope, sea del tamaño que sea
 local ESPERA = 10
 local IMPULSO, RAPIDEZ = 1, 0.2 -- si atina: segundos y cuánto más rápido corre
 local ATURDE = 1.5 -- segundos clavada de cabeza si no le da a nadie
 local CAE, LEVANTA = 0.14, 0.42 -- de esos: lo que tarda en irse de boca, y en volver a caer de patas
 
+-- true si lo más cercano de la otra queda hacia donde va
+local function deFrente(u, v, rumbo)
+	local casco, desde = v.modelo:FindFirstChild("Casco"), u.raiz.Position
+	local p = v.raiz.Position
+	if casco then
+		local q, t = casco.CFrame:PointToObjectSpace(desde), casco.Size / 2
+		p = casco.CFrame:PointToWorldSpace(Vector3.new(math.clamp(q.X, -t.X, t.X), math.clamp(q.Y, -t.Y, t.Y), math.clamp(q.Z, -t.Z, t.Z)))
+	end
+	local d = (p - desde) * Vector3.new(1, 0, 1)
+	return d.Magnitude < 0.5 or d.Unit:Dot(rumbo) > LADO
+end
 local CABEZA = { 0.72, 1.15, 1.47, 1.76 } -- tamaño de la cabeza por forma
 
 -- cuánto hay que subir el cuerpo para que la cabeza (de tamaño c) no atraviese el piso.
@@ -394,10 +407,42 @@ return {
 				end
 			end, function() for _, gui in estrellas do gui:Destroy() end end)
 		end,
-		-- por dónde va a salir, solo para quien la juega: gira con ella, se aclara cuando ya quedó fija y se borra a su paso
+		-- por dónde va a salir, solo para quien la juega: gira con ella y se marca más cuando ya quedó fija
 		franja = function(C, p)
+			local r = C.raiz(p.modelo)
+			if not r then return end
 			local s = p.modelo:GetAttribute("Escala") or 1
-			C.franja({ modelo = p.modelo, largo = AVANCE, ancho = 3 * s, desde = 1.5 * s, color = Color3.fromRGB(255, 181, 46), carga = FIJA, dura = TOMA, corre = TARDA, sostiene = APUNTA - FIJA + 0.3 })
+			local suelo = RaycastParams.new()
+			suelo.FilterType = Enum.RaycastFilterType.Include
+			suelo.FilterDescendantsInstances = { workspace.Mundo, workspace.Terrain }
+			local trozos, n = {}, 15
+			local largo = AVANCE / n
+			for i = 1, n do
+				trozos[i] = C.pieza({ Size = Vector3.new(3 * s, 0.12, largo * 0.72), Name = "Franja", Color = FRANJA, Transparency = 1, Position = r.Position })
+			end
+			-- mientras deja apretado ("Apuntando") el reloj se detiene en FIJA; en false, la atraparon y se quita
+			local t = 0
+			C.cuadros(TOMA + APUNTA, function(_, dt)
+				local apunta = p.modelo:GetAttribute("Apuntando")
+				if not r.Parent or apunta == false then error("fin") end
+				t += dt
+				if apunta then t = math.min(t, FIJA - 0.001) end
+				if t >= TOMA then error("fin") end
+				local dir = r.CFrame.LookVector * Vector3.new(1, 0, 1)
+				if dir.Magnitude < 0.1 then return end
+				dir = dir.Unit
+				local y = r.Position.Y
+				for i, q in trozos do
+					local pos = r.Position + dir * (1.5 * s + (i - 0.5) * largo)
+					local piso = workspace:Raycast(Vector3.new(pos.X, y + 2, pos.Z), Vector3.new(0, -14, 0), suelo)
+					if piso then
+						y = piso.Position.Y + 1.5 * s
+						local frente = dir - piso.Normal * dir:Dot(piso.Normal) -- acostado sobre la rampa
+						q.CFrame = CFrame.lookAt(piso.Position + piso.Normal * 0.12, piso.Position + piso.Normal * 0.12 + frente, piso.Normal)
+						q.Transparency = if t < FIJA then 0.45 else 0.2
+					else q.Transparency = 1 end
+				end
+			end, function() for _, q in trozos do q:Destroy() end end)
 		end,
 		-- donde cayó la cabeza: un hoyito oscuro con terrones levantados alrededor
 		rajada = function(C, p)
@@ -462,7 +507,7 @@ return {
 					A.pose(u, "suelta" .. n)
 				end
 				-- ya escogió a dónde: se planta y no gira, para que se le puedan quitar
-				if not A.presa(u) then A.mover(u, Vector3.zero, TOMA - FIJA, false, TOMA - FIJA + 0.1) end
+				if not A.presa(u) then A.plantar(u, TOMA - FIJA, TOMA - FIJA + 0.1) end
 				A.ocupar(u, TOMA - FIJA + 0.25)
 				if not A.esperar(u, TOMA - FIJA) then return end
 				A.ocupar(u, TARDA + 0.45)
@@ -473,7 +518,9 @@ return {
 				-- espera un poco más de lo que dura: el servidor ve llegar a la jugadora con retraso
 				A.durante(u, TARDA + 0.35, 0.03, function(t)
 					if u.fijo ~= salida or A.presa(u) then return true end -- la aventaron o la atraparon a media carrera
-					presa = A.topa(u, 1.5 * s)[1]
+					for _, v in A.topa(u, 1.5 * s) do -- a la que tiene pegada pero de lado no se la lleva: parecía que la jalaba
+						if deFrente(u, v, rumbo) then presa = v break end
+					end
 					if presa then return true end
 					if t >= polvo and t < TARDA then
 						polvo = t + 0.18
