@@ -1169,20 +1169,28 @@ end)
 local BORDE, HUECO = Color3.fromRGB(28, 23, 20), Color3.fromRGB(84, 70, 60)
 local LARGA = if tactil then 130 else 190
 local barrita = crear("Frame", { Name = "Barrita", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(LARGA, 12), BackgroundTransparency = 1, Visible = false }, gui)
-local barritaEscala, barritaY, barritaTam, botonEvo = nil, 0, nil, nil
--- a qué altura de la pantalla va: pasando la parte de tu hormiga que queda más cerca de la cámara, y sin llegar a las barras de abajo
+local barritaEscala, barritaY, botonEvo = nil, 0, nil
+local abajo, abajoToca = 0, 0 -- hasta dónde llega tu hormiga en la pantalla, y cuándo se vuelve a medir
+local function medirAbajo(m, camara)
+	local y, medio, ancho = 0, gui.AbsoluteSize.X / 2, LARGA / 2 + 50
+	for _, p in m:GetDescendants() do
+		if not p:IsA("BasePart") or p.Transparency > 0.9 then continue end
+		local c, h = p.CFrame, p.Size / 2
+		for i = 0, 7 do
+			local q = camara:WorldToScreenPoint(c * Vector3.new(if i % 2 == 0 then h.X else -h.X, if i % 4 < 2 then h.Y else -h.Y, if i < 4 then h.Z else -h.Z))
+			if q.Z > 0 and q.Y > y and math.abs(q.X - medio) < ancho then y = q.Y end
+		end
+	end
+	return y
+end
+-- a qué altura de la pantalla va: abajo de lo que se ve de tu hormiga al centro (las patas de los lados no cuentan), y sin llegar a las barras de abajo
 local function alturaBarrita(deja)
 	local alto = gui.AbsoluteSize.Y
-	local y = alto * (if tactil then 0.62 else 0.66)
-	local m, camara = yo.Character, workspace.CurrentCamera
-	local r = C.raiz(m)
-	if r then
-		if not barrita.Visible or not barritaTam then barritaTam = m:GetExtentsSize() end -- una vez cada que aparece
-		local atras = camara.CFrame.RightVector:Cross(Vector3.yAxis).Unit
-		local largo = Vector2.new(r.CFrame.LookVector:Dot(atras) * barritaTam.Z, r.CFrame.RightVector:Dot(atras) * barritaTam.X).Magnitude / 2
-		local p = camara:WorldToScreenPoint(r.Position + atras * largo - Vector3.yAxis * barritaTam.Y / 2)
-		if p.Z > 0 then y = math.max(y, p.Y + deja) end
+	local m = yo.Character
+	if m and (not barrita.Visible or os.clock() >= abajoToca) then
+		abajo, abajoToca = medirAbajo(m, workspace.CurrentCamera), os.clock() + 0.1
 	end
+	local y = math.max(alto * (if tactil then 0.62 else 0.66), abajo + deja)
 	if not botonEvo then
 		local i = yo.PlayerGui:FindFirstChild("Interfaz")
 		botonEvo = i and i:FindFirstChild("Evolucionar")
@@ -1225,7 +1233,7 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 	if k then
 		local y = alturaBarrita(if lista then 32 else 20) -- la que trae letrero necesita más aire arriba
-		barritaY = if barrita.Visible then barritaY + (y - barritaY) * math.min(1, dt * 15) else y
+		barritaY = if barrita.Visible then barritaY + (y - barritaY) * math.min(1, dt * 10) else y
 		local ancho = gui.AbsoluteSize.X
 		barrita.Position = UDim2.fromOffset(if tactil then math.min(ancho / 2, ancho - 245 - LARGA / 2) else ancho / 2, barritaY) -- en celular angosto se recorre: a la derecha están los botones
 	end
