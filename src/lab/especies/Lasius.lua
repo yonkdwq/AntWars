@@ -64,7 +64,7 @@ local function ponerGotas(A, x, n)
 	-- la rayita de miel que se le llena arriba (la dibuja LabCliente): a qué hora sale la que sigue. 0 = ya la tiene
 	x.modelo:SetAttribute("Leche", ("%.2f|%d"):format(if n >= x.mem.tope then 0 else workspace:GetServerTimeNow() + x.mem.lista - os.clock(), CADA))
 	local duena = x.mem.duena
-	if duena and duena.mem.mio == x then A.recurso(duena, "Melaza", n, x.mem.tope, MIEL) end
+	if duena and duena.mem.mio == x then A.recurso(duena, "Melaza", n, x.mem.tope, MIEL, "gotita", "Melaza") end
 end
 -- pone en el piso el pulgón de la casta "n". g: lo que ya traía (gotas, mordidas, calma y, si solo creció, cuándo toca su gota)
 local function plantar(A, u, n, lugar, g)
