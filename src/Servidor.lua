@@ -8,6 +8,8 @@ local Tierra = require(script.Parent.Tierra)
 local Lab = require(script.Parent.Laboratorio) -- especies y habilidades, de la partida y de la zona de pruebas
 local Sacrificio = require(script.Parent.Sacrificio)
 local Eventos = require(script.Parent.EventosMapa) -- el evento a media partida de cada mapa
+local Equipos = require(RS:WaitForChild("Equipos")) -- cuánta gente hay en cada equipo y a cuál entra cada quien
+local Grupos = require(script.Parent.Grupos) -- grupos de amigos: entran juntas al mismo equipo
 local Progreso = require(script.Parent.Progreso) -- guarda lo de cada persona y mide; no cambia la partida
 
 Players.CharacterAutoLoads = false
@@ -29,6 +31,7 @@ local Rompio = { FireAllClients = function(_, pos, color)
 	for _, j in Players:GetPlayers() do if j:GetAttribute("Colonia") then avisoRompio:FireClient(j, pos, color) end end
 end }
 local Elegir, Murio, Renacer = remoto("Elegir"), remoto("Murio"), remoto("Renacer")
+local remotoGrupo = remoto("Grupo")
 local Aguijon = remoto("Aguijon")
 remoto("CambiarMapa") -- lo atiende CambioMapa.lua
 remoto("VotarMapa")
@@ -421,23 +424,18 @@ local function aplicarForma(jugador, u, forma)
 	Lab.vestirJugador(jugador, u, forma)
 end
 
--- cuántas personas de esa colonia traen esa especie. Cuenta también a las muertas: su lugar queda apartado
-local function cuantasTraen(c, id, menos)
-	local n = 0
-	for _, j in Players:GetPlayers() do
-		if j ~= menos and coloniaDe(j) == c and j:GetAttribute("Especie") == id then n += 1 end
-	end
-	return n
-end
--- le pone esa especie si existe y queda lugar. Regresa si se pudo
+-- le pone esa especie si existe y queda lugar. Cuenta también a las muertas: su lugar queda apartado. Regresa si se pudo
 local function escoger(jugador, c, id)
 	for _, x in Config.JUGABLES do
-		if x.id == id and cuantasTraen(c, id, jugador) < Config.IGUALES then
+		if x.id == id and Equipos.traen(c, id, jugador) < Config.IGUALES then
 			jugador:SetAttribute("Especie", id)
 			return true
 		end
 	end
 	return false
+end
+local function escogerCualquiera(jugador, c)
+	for _, x in Config.JUGABLES do if escoger(jugador, c, x.id) then return end end
 end
 
 local eleccion = setmetatable({}, { __mode = "k" }) -- [jugador] = forma con la que quiere renacer, o false si no ha elegido o se regresó; solo existe mientras espera
@@ -470,13 +468,16 @@ local function dondeNacer(c)
 	return if #libres > 0 then libres[math.random(#libres)] else mejor
 end
 
--- dónde espera quieta cada una: 4 lugares alrededor de cada punto donde se nace, para que no se encimen. Regresa cuál punto y el piso
+-- dónde espera quieta cada una: 4 lugares alrededor de cada punto donde se nace, para que no se encimen, y 5 más entre esos por
+-- si un grupo de amigos deja un equipo de más de 8. Regresa cuál punto y el piso
+local LUGARES = { { -3, -3 }, { 3, -3 }, { -3, 3 }, { 3, 3 }, { 0, 0 }, { -3, 0 }, { 3, 0 }, { 0, -3 }, { 0, 3 } }
 local function lugarDeEspera(c)
 	local ultimo, piso
-	for n = 0, 7 do
+	for n = 0, #LUGARES * 2 - 1 do
 		ultimo = n % 2 + 1
 		local s = workspace.Mapa["Aparicion" .. (if ultimo > 1 then ultimo .. "_" else "") .. c].CFrame
-		local lado = s * CFrame.new(if n % 4 < 2 then -3 else 3, 4, if n < 4 then -3 else 3)
+		local q = LUGARES[n // 2 + 1]
+		local lado = s * CFrame.new(q[1], 4, q[2])
 		local t = workspace:Raycast(lado.Position, Vector3.new(0, -14, 0), rayoSuelo)
 		piso = lado.Rotation + (if t then t.Position else lado.Position - Vector3.new(0, 4.5, 0))
 		local libre = true
@@ -609,12 +610,13 @@ local function entrar(jugador)
 	jugador:SetAttribute("PuedeProbar", Config.PRUEBAS.paraTodos or game:GetService("RunService"):IsStudio() or (game.CreatorType == Enum.CreatorType.User and jugador.UserId == game.CreatorId))
 end -- sin Colonia no aparece: la elige en la pantalla de Equipo
 
--- elige una sola vez, y solo si queda lugar. "pruebas" es true para la zona de pruebas, o la especie con la que entra
+-- entra una sola vez. "pruebas" es true para la zona de pruebas, o la especie con la que entra
 Elegir.OnServerEvent:Connect(function(jugador, c, pruebas)
 	if (c ~= 1 and c ~= 2) or jugador:GetAttribute("Colonia") or not jugador:GetAttribute("Forma") then return end
 	if pruebas == true then
 		if not jugador:GetAttribute("PuedeProbar") then return end
 		jugador:SetAttribute("Pruebas", true)
+		Grupos.salir(jugador)
 		Progreso.zonaPruebas(jugador)
 		jugador:SetAttribute("Forma", 2) -- para tener el aguijón desde el principio
 		-- se reparten solas en los dos bandos para que se puedan pegar; ahí mismo hay un botón para cambiarse
@@ -627,13 +629,14 @@ Elegir.OnServerEvent:Connect(function(jugador, c, pruebas)
 		if jugando then aparecer(jugador) end
 		return
 	end
-	if not Config.cabe(jugador, c) then return end
+	c = Equipos.entra(jugador, c) -- el que pidió, el de su grupo, o el otro si alguien le ganó el lugar
 	if not escoger(jugador, c, pruebas) then
-		if pruebas ~= nil then return end -- alguien le ganó el lugar: que escoja otra
-		for _, x in Config.JUGABLES do if escoger(jugador, c, x.id) then break end end
+		if pruebas ~= nil then Elegir:FireClient(jugador) return end -- ya hay 3 de esa: que escoja otra
+		escogerCualquiera(jugador, c)
 	end
 	jugador:SetAttribute("Colonia", c)
 	jugador:SetAttribute("ColoniaAntes", nil)
+	Grupos.entro(jugador)
 	Progreso.paso(jugador, Progreso.PASOS.elige)
 	if esperando then ajustarBots() end -- se quita una bot y ella toma su lugar
 	if jugando or esperando then aparecer(jugador) end
@@ -725,11 +728,8 @@ end
 local cupos = { 0, 0 }
 local function botsQueTocan(c)
 	if soloPruebas() then return 0 end -- LAB
-	local n = Config.HORMIGAS_POR_COLONIA
-	for _, j in Players:GetPlayers() do
-		if coloniaDe(j) == c then n -= 1 end
-	end
-	return math.max(0, n)
+	local n = Equipos.gente(nil, false)
+	return math.max(Config.HORMIGAS_POR_COLONIA, n[1], n[2]) - n[c] -- un grupo de amigos puede pasar de 8: el otro equipo crece igual
 end
 
 -- cuántas de esos bots se quedan cuidando a la reina
@@ -756,7 +756,7 @@ local function crearBot(c, r)
 	-- la especie que menos se ha visto en su colonia, contando personas y bots
 	local especie, menos = nil, math.huge
 	for _, x in Config.JUGABLES do
-		local n = cuantasTraen(c, x.id) + rng:NextNumber() * 0.9
+		local n = Equipos.traen(c, x.id) + rng:NextNumber() * 0.9
 		for _, u in unidades do if u.tipo == "bot" and u.colonia == c and u.especie.id == x.id then n += 1 end end
 		if n < menos then especie, menos = x, n end
 	end
@@ -1687,12 +1687,7 @@ local function nuevaRonda(menu)
 	-- los adornos se colocan con rayos: que terminen antes de tapar la salida
 	for _, n in { "InteriorNidos", "Crias" } do workspace.Mapa:WaitForChild(n, 4) end
 	parte("los hongos", Mundo.endurecerHongos)
-	local cuantas = { 0, 0 }
-	for _, j in Players:GetPlayers() do
-		local c = coloniaDe(j) or (menu and j:GetAttribute("ColoniaAntes"))
-		if c then cuantas[c] += 1 end
-	end
-	parte("la tierra floja", Tierra.armar, cuantas)
+	parte("la tierra floja", Tierra.armar, Equipos.gente(nil, menu ~= nil))
 	parte("la reina 1", crearReina, 1)
 	parte("la reina 2", crearReina, 2)
 	if Config.COMIDA_ACTIVA then parte("la comida", function() for _ = 1, Config.COMIDAS do crearComida() end end) end
@@ -1740,6 +1735,10 @@ Players.PlayerAdded:Connect(entrar)
 for _, j in Players:GetPlayers() do entrar(j) end
 local conMenu = RS:GetAttribute("ConMenu") -- lo pone CambioMapa después de una votación
 RS:SetAttribute("ConMenu", nil)
+Grupos.iniciar(remotoGrupo)
+Grupos.reunir(function(j, c)
+	if not escoger(j, c, j:GetAttribute("Especie")) then escogerCualquiera(j, c) end
+end)
 nuevaRonda(if conMenu then Config.MENU else nil)
 
 -- los NPC trepan: si hay un cubo enfrente, suben

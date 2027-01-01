@@ -1,5 +1,5 @@
 # Junta el laboratorio con un Roblox de mentiras y una prueba, y la corre con Luau. Uso:
-#   LUAU=ruta/a/luau python herramientas/prueba-habilidades/correr.py especies   (o quijada, punteria, hojas, sacrificio, ronda, menu, mordidas, progreso)
+#   LUAU=ruta/a/luau python herramientas/prueba-habilidades/correr.py especies   (o quijada, punteria, hojas, sacrificio, ronda, menu, grupos, mordidas, progreso)
 #   ... correr.py eventos RioSeco   (o Sabana, Desierto, Picnic): el evento de ese mapa, con el Servidor.lua de verdad
 #   ... correr.py bots Desierto 1 7   (mapa, personas en la colonia 1 y semilla): una partida completa de bots, y al final sus números
 import glob,os,subprocess,sys,tempfile
@@ -20,6 +20,8 @@ mod(R+"Dibujitos.lua","RSx","Dibujitos")
 if os.path.exists(R+"Vista.lua"): mod(R+"Vista.lua","RSx","Vista")
 mod(R+"AnimacionesReina.lua","RSx","AnimacionesReina")
 mod(R+"CineReina.lua","RSx","CineReina")
+if os.path.exists(R+'Equipos.lua'): mod(R+'Equipos.lua','RSx','Equipos')
+if os.path.exists(R+'Grupos.lua'): mod(R+'Grupos.lua','SSx','Grupos')
 for n in ('Cuerpos','Moldes'): mod(R+n+'.lua','SSx',n)
 for n in ('Vestidor','Laboratorio'): mod(R+'lab/'+n+'.lua','SSx',n)
 out.append('do local m = nuevo("ModuleScript", "Tierra") m.Parent = SSx fuentes[m] = function() return TIERRA end end')
@@ -28,10 +30,10 @@ mod(R+'Progreso.lua','SSx','Progreso')
 mod(R+'EventosMapa.lua','SSx','EventosMapa')
 for p in sorted(glob.glob(R+'lab/especies/*.lua')): mod(p,'ESP',os.path.basename(p)[:-4])
 out.append('local function CARGAR_CLIENTE()\n'+open(R+'lab/LabCliente.lua',encoding='utf8').read()+'\nend')
-if sys.argv[1] in ('ronda','menu','eventos','bots','mordidas'): out.append('local function CARGAR_SERVIDOR(script)\n'+open(R+'Servidor.lua',encoding='utf8').read()+'\nend') # la partida completa, no el laboratorio
+if sys.argv[1] in ('ronda','menu','grupos','eventos','bots','mordidas'): out.append('local function CARGAR_SERVIDOR(script)\n'+open(R+'Servidor.lua',encoding='utf8').read()+'\nend') # la partida completa, no el laboratorio
 elif sys.argv[1]=='progreso': pass # solo Progreso.lua, con un guardado de mentiras
 else: out.append(open(os.path.join(AQUI,'mundo.lua'),encoding='utf8').read())
-if sys.argv[1]=='menu': out.append(open(os.path.join(AQUI,'ronda.lua'),encoding='utf8').read().split('local guion =')[0]) # el mismo Roblox de mentiras que la ronda
+if sys.argv[1] in ('menu','grupos'): out.append(open(os.path.join(AQUI,'ronda.lua'),encoding='utf8').read().split('local guion =')[0]) # el mismo Roblox de mentiras que la ronda
 out.append(open(os.path.join(AQUI,sys.argv[1]+'.lua'),encoding='utf8').read())
 if sys.argv[1]=='bots': out.insert(0,'local PERSONAS, SEMILLA = %s, %s local DUELO, PARTE, PARTES = %s, %s, %s' % (sys.argv[3],sys.argv[4],os.environ.get('DUELO') or 'nil',os.environ.get('PARTE') or 0,os.environ.get('PARTES') or 1))
 todo=os.path.join(tempfile.mkdtemp(),'todo.lua')

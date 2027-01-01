@@ -270,21 +270,6 @@ Config.TALLAS = {
 Config.TALLA_MEDIANA = { 3.45, 5.5, 7, 9.4 } -- lo que mide una mediana de cada forma, en studs (así se mide: Vestidor.medir)
 Config.PATAS = 1.4 -- las patas de las 15 y las del laboratorio, más gruesas que en su lista de piezas
 Config.IGUALES = 3 -- cuántas de la misma especie caben por colonia. Las bots se quitan para dejarle lugar a una persona
--- personas de cada colonia, sin contar a "menos". Mientras corre el menú, quien no ha entrado aparta su lugar en la que traía
-function Config.gente(menos)
-	local n, menu = { 0, 0 }, game:GetService("ReplicatedStorage"):GetAttribute("Empieza") ~= nil
-	for _, j in game:GetService("Players"):GetPlayers() do
-		local c = j:GetAttribute("Colonia") or (menu and j:GetAttribute("ColoniaAntes"))
-		if c and j ~= menos and not j:GetAttribute("Pruebas") then n[c] += 1 end
-	end
-	return n
-end
--- si esa persona puede entrar a esa colonia. Quien viene de otra partida solo se cambia si queda, como mucho, una persona de diferencia
-function Config.cabe(jugador, c)
-	local n, antes = Config.gente(jugador), jugador:GetAttribute("ColoniaAntes")
-	if n[c] >= Config.HORMIGAS_POR_COLONIA then return false end
-	return antes == nil or antes == c or n[c] + 1 - n[3 - c] <= 1
-end
 -- sacrificio de la Cephalotes: se queda tapando el túnel de la araña de su nido
 Config.SACRIFICIO = { tarda = 2.5, vida = 170, regreso = 0.5, cerca = 26 }
 
@@ -302,7 +287,7 @@ end
 
 Config.COLONIAS = {
 	{ nombre = "Colonia Roja", color = Color3.fromRGB(165, 48, 32), brillo = Color3.fromRGB(255, 120, 70) },
-	{ nombre = "Colonia Negra", color = Color3.fromRGB(72, 76, 118), brillo = Color3.fromRGB(110, 170, 255) },
+	{ nombre = "Colonia Azul", color = Color3.fromRGB(72, 76, 118), brillo = Color3.fromRGB(110, 170, 255) },
 }
 -- barra, nombre, punto y contorno: dependen de quién mira, no de la colonia. Se ven igual desde las dos
 Config.MARCAS = { rival = Color3.fromRGB(255, 138, 0), aliada = Color3.fromRGB(63, 169, 255) }

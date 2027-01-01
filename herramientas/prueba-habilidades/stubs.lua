@@ -217,6 +217,7 @@ JUG = nuevo("Player", "yo") JUG.Parent = Pl Pl.LocalPlayer = JUG
 nuevo("Folder", "PlayerGui").Parent = JUG
 nuevo("Folder", "PlayerScripts").Parent = JUG
 JUG.UserId = 1
+Pl.__p.GetPlayerByUserId = function(_, id) for _, j in Pl:GetPlayers() do if j.UserId == id then return j end end return nil end
 local fuentes, cargados = {}, {}
 local function require(m)
 	assert(m, "require nil")

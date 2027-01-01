@@ -1,6 +1,6 @@
 -- El menú entre votación y partida (Config.MENU), con el Servidor.lua de verdad: entrar antes, esperar quieta, equipos parejos y bots.
 Config.HORMIGAS_POR_COLONIA = 8
-for n = 3, 7 do -- siete personas: 4 rojas y 3 negras
+for n = 3, 7 do -- siete personas: 4 rojas y 3 azules
 	local j = nuevo("Player", "j" .. n)
 	j.UserId, j.DisplayName, j.Parent = n, "j" .. n, game.Players
 	table.insert(gente, j)
@@ -23,10 +23,9 @@ local function bots(c)
 end
 ver(RS:GetAttribute("Fase") == "espera" and RS:GetAttribute("Empieza") ~= nil and RS:GetAttribute("ConMenu") == nil, "arranca en el menú")
 for n in gente do ver(not raiz(n), "nadie nace sin darle JUGAR", n) end
-entra(5, 1) ver(gente[5]:GetAttribute("Colonia") == nil, "4 y 3: una negra no puede pasarse a roja")
+entra(5, 1) ver(gente[5]:GetAttribute("Colonia") == 2, "4 y 3: una azul no puede pasarse a roja, entra a la suya")
 entra(1, 2) ver(gente[1]:GetAttribute("Colonia") == 2 and gente[1]:GetAttribute("ColoniaAntes") == nil, "4 y 3: una roja sí puede pasarse")
-entra(2, 2) ver(gente[2]:GetAttribute("Colonia") == nil, "ya van 3 y 4: otra no")
-entra(2, 1) entra(5, 2)
+entra(2, 2) ver(gente[2]:GetAttribute("Colonia") == 1, "ya van 3 y 4: otra no, entra a la suya")
 avanzar(1)
 for _, n in { 1, 2, 5 } do ver(raiz(n) and raiz(n).Anchored, "espera quieta", n) end
 for c = 1, 2 do local n, sueltas = bots(c) ver(n == (if c == 1 then 7 else 6) and sueltas == 0, "las bots que tocan, quietas", c, n, sueltas) end
