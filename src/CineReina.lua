@@ -138,8 +138,8 @@ function Cine.ver(colonia, vivo)
 	end
 	local motas = {}
 	local function iluminar()
-		foco(Vector3.new(0, 24, -3), "SpotLight", { Face = Enum.NormalId.Bottom, Angle = 62, Range = 48 * s, Brightness = 7, Color = LUZ })
-		foco(Vector3.new(0, 7, 17), "PointLight", { Range = 26 * s, Brightness = 2.2, Color = FILO })
+		foco(Vector3.new(0, 24, -3), "SpotLight", { Face = Enum.NormalId.Bottom, Angle = 62, Range = 48 * s, Brightness = 2.6, Color = LUZ })
+		foco(Vector3.new(0, 7, 17), "PointLight", { Range = 26 * s, Brightness = 1.5, Color = FILO })
 		for n = 1, 22 do
 			local p = Instance.new("Part")
 			p.Name, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = "Mota", true, false, false, false, false
@@ -202,7 +202,7 @@ function Cine.ver(colonia, vivo)
 		destello.BackgroundTransparency = math.min(1, destello.BackgroundTransparency + dt * 2.2)
 		local seca = suave(t / (C.negra * 0.6)) -- se le va el color a todo
 		if t < C.entra then tinte.Saturation, tinte.Contrast = -0.85 * seca, 0.15 * seca
-		else tinte.Saturation, tinte.Contrast, tinte.Brightness = -0.15, 0.22, -0.07 end
+		else tinte.Saturation, tinte.Contrast, tinte.Brightness = -0.1, 0.25, -0.08 end
 		if t >= C.entra and t >= repaso then
 			if not entro then
 				Sonidos.tocar("reina", nil, 1)
