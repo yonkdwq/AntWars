@@ -535,3 +535,19 @@ Los studs de 1, 2 y 3 son nuestros (medidos en Play contra un muñeco Supermajor
 - **Carga de la hoja:** sale en la barrita de la Bala y el escudo, partida en 3. No cambian los números.
 - **Cabezona:** ya no quedan las rayas negras sobre la mordida. Las grietas siguen contando igual (10 % más por grieta, hasta 3); solo se avisa con "¡AGRIETADA!" a la tercera.
 - **Mielera, ajuste (1 ene, yona):** guarda 1, 2 y 3 gotas (Soldado, Major, Supermajor; antes 3 todas). La Soldado sigue en 9 s por gota; Major 12 y Supermajor 15 (números de yona). La barra ya no dice cuánto falta. La de Melaza del pulgón tiene el mismo estilo. Sin medir duelos de bots.
+
+## Bots completas del lado con menos personas (1 ene, acordado con yona)
+
+Si un equipo tiene más personas, en el otro pelean sin rebaja tantas bots como personas le faltan (`fuertesQueTocan`): vida, daño y paso de una hormiga de verdad. A la reina le pegan como cuando van en grupo (`BOT.apoyo`, 0.6). Si faltan dos o más, también renacen sin los 6 s de más. Con una sola de diferencia sí los esperan: sin ellos, a quien jugaba sola no se le caía la reina rival en ninguna de 16 partidas (número nuestro).
+
+Desierto, 16 partidas por caso; las "personas" son simuladas y van derecho a la reina:
+
+| Personas | Antes: cae la reina rival | Ahora | Duraba | Dura |
+|---|---|---|---|---|
+| 1 contra 0 | 3 | 6 | 14.5 min | 14.2 |
+| 2 contra 0 | 13 | 12 | 10.2 | 11.4 |
+| 4 contra 2 | 13 | 8 | 5.7 | 6.9 |
+| 4 contra 0 | 16 | 16 | 5.8 | 7.8 |
+| 6 contra 0 | 16 | 16 | 3.2 | 7.0 |
+
+4 contra 2 queda parejo. Cuatro o más coordinadas contra puras bots siguen ganando siempre, pero ya no en tres minutos.

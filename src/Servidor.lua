@@ -803,7 +803,8 @@ local function crearBot(c, r, fuerte) -- fuerte: la que murió era de las comple
 		alMorir(u)
 		task.wait(Config.CUERPO)
 		u.modelo:Destroy()
-		if not u.fuerte then task.wait(Config.BOT.renace) end
+		-- contra una persona de más, renacer sin la espera extra dejaba a su reina sin caer nunca (medir_bots, 1 ene): eso solo desde dos
+		if not (u.fuerte and fuertesQueTocan(c) > 1) then task.wait(Config.BOT.renace) end
 		crearBot(c, r, u.fuerte)
 	end)
 end
