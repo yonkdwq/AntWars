@@ -72,6 +72,8 @@ function Cine.ver(colonia, vivo)
 	Cine.activa, segundo = true, 0
 	Sonidos.cortarMusica()
 	Sonidos.tocar("piano")
+	local mia = game:GetService("Players").LocalPlayer:GetAttribute("Colonia")
+	if mia and mia ~= 0 and mia ~= colonia then Sonidos.tocar("reina") end -- cayó la enemiga
 	local raiz = reina.HumanoidRootPart
 	local s = (reina:GetAttribute("Escala") or 3) / 3
 	local base = raiz.CFrame * CFrame.new(0, -4.5 * s, 0)
