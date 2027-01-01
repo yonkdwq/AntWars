@@ -30,13 +30,12 @@ local efectos = {
 	poner = { archivo = "action_jump_land.mp3", volumen = 0.75, tono = 1.36 },
 	evolucionar = { archivo = "volume_slider.ogg", volumen = 0.4, notas = { 1.2, 1.5, 1.9 } },
 	reina = { ids = TAMBORES, volumen = 1, tono = 1.4, exacto = true }, -- cae una reina: los tambores como en la columna de la Matabele, para todos y en todo el mapa (lo pidió yona; antes era un piano)
-	aparece = { ids = { 1842332046 }, volumen = 1, tono = 0.85, exacto = true }, -- "The Orient (b)": un solo gong, cuando se aclara y se ve a la reina
 	inicio = { ids = TAMBORES, volumen = 0.45, tono = 1 },
 	alerta = { ids = TAMBORES, volumen = 0.55, tono = 1.25 },
 	rugido = { ids = { 9116302309 }, volumen = 1.4, tono = 1.25 }, -- "Lion Roar Short Blast Attack Angry Sharp 1": el grito de caza de la Legionaria
 	aviso = { archivo = "volume_slider.ogg", volumen = 0.45, tono = 0.76 },
 	victoria = { ids = { 1835295052 }, volumen = 0.5, tono = 1, exacto = true }, -- "Forging The Army"
-	derrota = { ids = { 1846922224 }, volumen = 0.45, tono = 1, exacto = true }, -- metales oscuros
+	derrota = { ids = { 115055593775910 }, volumen = 0.5, tono = 1, exacto = true }, -- "Downfall StingB"
 }
 
 local Sonidos = {}

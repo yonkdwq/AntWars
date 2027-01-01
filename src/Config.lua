@@ -170,15 +170,16 @@ Config.DANO_REINA = 30 -- cada mordida de la reina, a todas las que tenga enfren
 Config.REINA_FINAL = { segundos = 300, dano = 2 } -- en el último tramo de la partida las dos reinas reciben este tanto más de daño (1 = igual que siempre)
 -- cuando cae una reina, antes de los premios (CineReina.lua). Segundos desde la última mordida
 Config.CINE_REINA = {
-	oscurece = 0.1, negra = 0.7, -- suenan los tambores con todo congelado y sin color, y de aquí a aquí se oscurece la pantalla
-	entra = 0.95, aclara = 0.5, llega = 2.1, -- ya en negro la cámara va a la reina, un gong, se aclara en estos segundos y se acerca sin cortes hasta "llega"
-	pelicula = { { 0, 0 }, { 0.95, 0 }, { 2.1, 0.5 }, { 3.7, 1.36 }, { 5, 2.4 } }, -- { segundo de verdad, segundo de la animación }: congelada, lenta, y en 1.36 toca el piso
+	oscurece = 0, negra = 1, -- suenan los tambores con todo congelado y sin color, y de aquí a aquí se oscurece la pantalla desde las orillas
+	entra = 1.25, aclara = 0.8, llega = 2.75, -- ya en negro la cámara va a la reina, otra vez los tambores, se aclara en estos segundos y se acerca sin cortes hasta "llega"
+	pelicula = { { 0, 0 }, { 1.25, 0 }, { 2.75, 0.5 }, { 4.7, 1.36 }, { 6.4, 2.4 } }, -- { segundo de verdad, segundo de la animación }: congelada, lenta, y en 1.36 toca el piso
 	velo = 1, tapa = 1, -- qué tan transparentes se ven las demás hormigas, y las que quedan justo entre la cámara y la reina (1 = no se ven)
-	abre = 1.6, -- lo que tarda la cámara en abrirse para ver caer el cuerpo
+	abre = 2, -- lo que tarda la cámara en abrirse para ver caer el cuerpo
+	sube = 4.9, -- ya en el piso, la cámara se eleva de aquí a que se cierra la pantalla
 	rematan = 5, recientes = 25, -- cuántas de las que la mordieron salen atrás de ella, y hace cuántos segundos a lo más
-	musica = 4, -- a los tantos segundos entra la música de victoria o derrota, subiendo poco a poco: cuando ya cayó
-	cierra = 5.4, -- cuándo se empieza a cerrar la pantalla
-	dura = 6.2, -- lo que se suma a la espera entre partidas para que alcance el tiempo de escoger
+	musica = 5, -- a los tantos segundos entra la música de victoria o derrota, subiendo poco a poco: cuando ya cayó
+	cierra = 7.2, -- cuándo se empieza a cerrar la pantalla
+	dura = 8.4, -- lo que se suma a la espera entre partidas para que alcance el tiempo de escoger
 }
 Config.REINA_VISTA = 45 -- studs en los que nota enemigas y voltea hacia donde hay más
 Config.REINA_GIRO = 75 -- grados por segundo

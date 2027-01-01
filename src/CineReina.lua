@@ -1,5 +1,5 @@
--- ModuleScript en ReplicatedStorage. La muerte de una reina vista por todos: se congela, suenan los tambores y todo se va oscureciendo.
--- Al aclararse está sola bajo una luz, con las que la mataron atrás ("Remate", lo pone Servidor), y cae en cámara lenta. Los tiempos están en Config.CINE_REINA. Lo llama Final; Cliente mueve el cuerpo con "reloj".
+-- ModuleScript en ReplicatedStorage. La muerte de una reina vista por todos: se congela, suenan los tambores y todo se oscurece parejo desde las orillas.
+-- Al aclararse está sola bajo una luz, con copias quietas de las que la mataron atrás ("Remate", lo pone Servidor), y cae en cámara lenta. Los tiempos están en Config.CINE_REINA. Lo llama Final; Cliente mueve el cuerpo con "reloj".
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -21,6 +21,7 @@ local TOMAS = {
 	{ ojo = Vector3.new(10, 3, -24), mira = Vector3.new(0, 5.6, -1) },
 	{ ojo = Vector3.new(5.5, 3.5, -18.5), mira = Vector3.new(0, 5.2, -4) },
 	{ ojo = Vector3.new(21, 6, -25), mira = Vector3.new(3, 3.5, 3) },
+	{ ojo = Vector3.new(13, 21, -30), mira = Vector3.new(1, 2, 5) }, -- desde arriba, ya en el piso
 }
 -- dónde se paran las que la mataron, viéndola: la última que mordió, primero
 local PUESTOS = { Vector3.new(-13, 0, 7), Vector3.new(15, 0, 10), Vector3.new(-5, 0, 18), Vector3.new(8, 0, 19), Vector3.new(-17, 0, -3) }
@@ -80,7 +81,24 @@ function Cine.ver(colonia, vivo)
 	noche.Name, noche.ScreenInsets, noche.ResetOnSpawn, noche.DisplayOrder = "Noche", Enum.ScreenInsets.None, false, 39 -- debajo de la pantalla final: "Saltar" se sigue viendo
 	local negro = Instance.new("Frame")
 	negro.Size, negro.BackgroundColor3, negro.BackgroundTransparency, negro.BorderSizePixel = UDim2.fromScale(1, 1), Color3.new(), 1, 0
-	negro.Parent = noche
+	negro.ZIndex, negro.Parent = 2, noche
+	-- sombra que entra de las cuatro orillas por igual: cuatro degradados que se recorren hacia el centro
+	local orillas = {}
+	for n = 0, 3 do
+		local f = Instance.new("Frame")
+		f.Size, f.BackgroundColor3, f.BorderSizePixel, f.Parent = UDim2.fromScale(1, 1), Color3.new(), 0, noche
+		local g = Instance.new("UIGradient")
+		g.Rotation = n * 90
+		g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.15, 0.22), NumberSequenceKeypoint.new(0.32, 0.65), NumberSequenceKeypoint.new(0.5, 1), NumberSequenceKeypoint.new(1, 1) })
+		g.Parent = f
+		orillas[n + 1] = { g = g, dir = ({ Vector2.new(1, 0), Vector2.new(0, 1), Vector2.new(-1, 0), Vector2.new(0, -1) })[n + 1] }
+	end
+	-- k: 0 = nada, 1 = todo negro
+	local function oscurecer(k)
+		for _, o in orillas do o.g.Offset = o.dir * (k - 0.5) end
+		negro.BackgroundTransparency = 1 - suave((k - 0.4) / 0.6)
+	end
+	oscurecer(0)
 	local function marco(y)
 		local f = Instance.new("Frame")
 		f.AnchorPoint, f.Position, f.Size, f.BackgroundColor3, f.BorderSizePixel, f.ZIndex = Vector2.new(0, y), UDim2.fromScale(0, y), UDim2.fromScale(1, 0), Color3.new(), 0, 3
@@ -139,8 +157,7 @@ function Cine.ver(colonia, vivo)
 		luces.Parent = workspace
 	end
 
-	-- las que la mataron: atrás de ella, viéndola. Cada quien las mueve solo en su pantalla y al final regresan a donde estaban
-	local matadoras = {}
+	-- las que la mataron: atrás de ella, viéndola. Son copias sin animar, para que no muevan ni una pata; las de verdad no se ven
 	local function acomodar()
 		local filas = {}
 		for _, m in Coleccion:GetTagged("Hormiga") do
@@ -154,10 +171,22 @@ function Cine.ver(colonia, vivo)
 			if choca then lugar = pecho + d.Unit * ((choca.Position - pecho).Magnitude - 5) end
 			local piso = workspace:Raycast(lugar, Vector3.new(0, -16, 0), paredes)
 			if not piso or (lugar - pecho).Magnitude < 10 * s then continue end -- no cabe
-			local r = m.HumanoidRootPart
+			local sePuede = m.Archivable -- las de las personas no se dejan copiar
+			m.Archivable = true
+			local copia = m:Clone()
+			m.Archivable = sePuede
+			if not copia then continue end
+			for _, tag in copia:GetTags() do copia:RemoveTag(tag) end
+			for _, x in copia:GetDescendants() do
+				for _, tag in x:GetTags() do x:RemoveTag(tag) end
+				if x:IsA("BasePart") then
+					x.Anchored, x.CanCollide, x.CanQuery, x.CanTouch = x.Name == "HumanoidRootPart" and x.Parent == copia, false, false, false
+				elseif x:IsA("Humanoid") or x:IsA("LayerCollector") or x:IsA("Highlight") or x:IsA("LuaSourceContainer") or x:IsA("Sound") or x:IsA("ParticleEmitter") then x:Destroy() end
+			end
 			local pos = piso.Position + Vector3.new(0, 1.5 * (m:GetAttribute("Escala") or 1), 0)
-			matadoras[m] = r.CFrame
-			r.CFrame = CFrame.lookAt(pos, Vector3.new(base.X, pos.Y, base.Z))
+			copia.Name = "Testigo"
+			copia.HumanoidRootPart.CFrame = CFrame.lookAt(pos, Vector3.new(base.X, pos.Y, base.Z))
+			copia.Parent = luces
 		end
 	end
 
@@ -170,12 +199,11 @@ function Cine.ver(colonia, vivo)
 			if m == reina or not r or not m:IsDescendantOf(workspace) then continue end
 			local v = veladas[m]
 			if not v then
-				v = { partes = {}, alfa = if matadoras[m] then 0 else C.velo, contorno = m:FindFirstChild("Rival") }
+				v = { partes = {}, alfa = C.velo, contorno = m:FindFirstChild("Rival") }
 				for _, p in m:GetDescendants() do if p:IsA("BasePart") then table.insert(v.partes, p) end end
 				if v.contorno then v.contorno.Parent = nil end
 				veladas[m] = v
 			end
-			if matadoras[m] then continue end
 			local k = math.clamp((r.Position - toma.ojo):Dot(d) / d:Dot(d), 0, 0.8)
 			if (r.Position - toma.ojo - d * k).Magnitude < 4 + 2 * (m:GetAttribute("Escala") or 1) then v.alfa = C.tapa end
 		end
@@ -186,16 +214,16 @@ function Cine.ver(colonia, vivo)
 	local vuelta = RunService.RenderStepped:Connect(function(dt)
 		local t = os.clock() - inicio
 		segundo = pelicula(t)
-		negro.BackgroundTransparency = if t < C.entra then 1 - suave((t - C.oscurece) / (C.negra - C.oscurece)) else suave((t - C.entra) / C.aclara)
-		for _, b in bandas do b.Size = UDim2.fromScale(1, FRANJA * suave(t / C.negra)) end
+		oscurecer(if t < C.entra then suave((t - C.oscurece) / (C.negra - C.oscurece)) else 1 - suave((t - C.entra) / C.aclara))
 		local seca = suave(t / (C.negra * 0.6)) -- se le va el color a todo
 		if t < C.entra then tinte.Saturation, tinte.Contrast = -0.85 * seca, 0.15 * seca
 		else tinte.Saturation, tinte.Contrast, tinte.Brightness = -0.1, 0.25, -0.08 end
 		if t >= C.entra and t >= repaso then
 			if not entro then
-				Sonidos.tocar("aparece")
+				Sonidos.tocar("reina", nil, 1)
 				acomodar()
 				iluminar()
+				for _, b in bandas do b.Size = UDim2.fromScale(1, FRANJA) end -- ya en negro: al aclararse ahí están
 			end
 			entro, repaso = true, t + 0.2
 			for _, q in tomas do velar(q) end
@@ -205,23 +233,25 @@ function Cine.ver(colonia, vivo)
 			Sonidos.tocar("muerte", nil, 0.55)
 		end
 		if not cayo and segundo >= CAE then
-			cayo, tiembla = true, 0.6
+			cayo, tiembla = true, 1.1
+			polvo(base * (Vector3.new(0, 0.5, -3) * s))
 			Sonidos.tocar("caida", nil, 0.4)
 			Sonidos.tocar("desplome", nil, 0.7)
 			polvo(base * (Vector3.new(3, 0.5, 2) * s))
 		end
 		for _, v in veladas do for _, p in v.partes do p.LocalTransparencyModifier = v.alfa end end
-		tiembla *= math.exp(-dt * 8)
+		tiembla *= math.exp(-dt * 6)
 		camara.CameraType = Enum.CameraType.Scriptable
 		if not entro then -- congelada: cada quien ve lo que estaba viendo
-			camara.CFrame, camara.FieldOfView = quieta, fovAntes - 6 * suave(t / C.entra) -- se va cerrando
+			camara.CFrame, camara.FieldOfView = quieta, fovAntes - 12 * suave(t / C.entra) -- se va cerrando
 			return
 		end
-		-- un solo acercamiento que pasa por las tres primeras tomas, y luego se abre para ver caer el cuerpo completo
+		-- un solo acercamiento que pasa por las tres primeras tomas, se abre para ver caer el cuerpo completo y al final se eleva
+		local sube = suave((t - C.sube) / (C.cierra - C.sube))
 		local cerca, abre = suave((t - C.entra) / (C.llega - C.entra)), suave((t - C.llega - 0.1) / C.abre)
 		local function por(que)
 			local a, b, c = tomas[1][que], tomas[2][que], tomas[3][que]
-			return a:Lerp(b, cerca):Lerp(b:Lerp(c, cerca), cerca):Lerp(tomas[4][que], abre)
+			return a:Lerp(b, cerca):Lerp(b:Lerp(c, cerca), cerca):Lerp(tomas[4][que], abre):Lerp(tomas[5][que], sube)
 		end
 		local ojo, mira = por("ojo"), por("mira")
 		local brinco = Vector3.new(azar:NextNumber(-1, 1), azar:NextNumber(-1, 1), azar:NextNumber(-1, 1)) * tiembla
@@ -234,7 +264,6 @@ function Cine.ver(colonia, vivo)
 		noche:Destroy()
 		tinte:Destroy()
 		luces:Destroy()
-		for m, c in matadoras do if m.Parent and m:FindFirstChild("HumanoidRootPart") then m.HumanoidRootPart.CFrame = c end end
 		Cine.activa, segundo = false, C.pelicula[#C.pelicula][2] -- el cuerpo se queda como cayó
 		nuevos:Disconnect()
 		for g, tam in letreros do g.Size = tam end
