@@ -4,10 +4,10 @@ local MIEL, MIEL2, PLACA = 0xC79A2B, 0xF0D26A, 0x59301D
 local AMBAR = Color3.fromRGB(230, 190, 70)
 local DORADO, DORADO2 = Color3.fromHex(string.format("%06X", MIEL)), Color3.fromHex(string.format("%06X", MIEL2)) -- igual que Vestidor, para reconocer la miel
 -- por forma: Obrera (sin habilidad), Soldado, Major, Supermajor
-local GUARDA = { 0, 3, 3, 3 } -- gotas que caben en la barriga
+local GUARDA = { 0, 1, 2, 3 } -- gotas que caben en la barriga
 local CURA = { 0, 20, 30, 42 } -- vida que le da una gota entera a cada aliada que se quede en el círculo
 local ELLA = 0.5 -- parte de eso que se cura ella: completo ganaba casi todos sus duelos
-local RELLENA = 9 -- segundos en llenarse una parte de la barra (una gota)
+local RELLENA = { 9, 9, 14, 18 } -- segundos en juntar una gota: con más gotas guardadas, más lento, para que no las suelte una tras otra
 local ESPERA = 3 -- segundos entre que se acaba una gota y puede usar otra (yona)
 local RADIO, GOTA = 14, 4 -- el círculo: studs, y segundos que dura una gota (cura una vez por segundo). Hasta que se acaba no se puede usar otra
 local PARA = 2 -- alcanza completa para tantas aliadas; si hay más heridas adentro, se reparte
@@ -50,8 +50,7 @@ local function ponerMiel(A, u, n)
 	if n - math.floor(n) > 0.999 then n = math.ceil(n) end
 	m.miel = math.clamp(n, 0, tope)
 	if u.forma > 1 then
-		local falta = math.ceil((math.floor(m.miel) + 1 - m.miel) * RELLENA)
-		A.recurso(u, "Miel", math.floor(m.miel * 20) / 20, tope, AMBAR, "gotita", if m.gastando then "Curando" elseif m.miel >= tope then "Llena" else ("Siguiente: %d s"):format(falta))
+		A.recurso(u, "Miel", math.floor(m.miel * 20) / 20, tope, AMBAR, "gotita", "Miel")
 	end
 	ajustar(u, math.round(m.miel * PASOS) / PASOS) -- la barriga crece y se encoge con la miel que trae
 end
@@ -157,13 +156,13 @@ return {
 		local paso = ahora - (m.antes or ahora)
 		m.antes = ahora
 		if m.gastando then return end -- mientras cura no se rellena
-		if m.miel < GUARDA[u.forma] then ponerMiel(A, u, m.miel + paso / RELLENA) end
+		if m.miel < GUARDA[u.forma] then ponerMiel(A, u, m.miel + paso / RELLENA[u.forma]) end
 	end,
 	poses = {
 		buche = { { 0 }, { 0.14, Cuerpo = { 0, 0.1, 0.3, 8, 0, 0 }, Gaster = { -18, 0, 0 }, Cabeza = { 16, 0, 0 } }, { 0.26, Cuerpo = { 0, 0, -0.3, -6, 0, 0 }, Gaster = { 14, 0, 0 }, Cabeza = { 8, 0, 0 }, Mandibulas = 30 }, { 0.5 } },
 	},
 	habilidades = {
-		{ nombre = "Gota dorada", texto = "Guarda 3 gotas de miel. Cada clic gasta una: durante 4 s cura 5 / 7.5 / 10.5 por segundo a cada aliada herida que esté en su círculo (14 pasos), que la sigue; si hay más de 2, se reparte. Ella se cura la mitad. Entre una gota y otra espera 3 s. Se rellena sola, 9 s por gota.",
+		{ nombre = "Gota dorada", texto = "Guarda 1 / 2 / 3 gotas de miel. Cada clic gasta una: durante 4 s cura 5 / 7.5 / 10.5 por segundo a cada aliada herida que esté en su círculo (14 pasos), que la sigue; si hay más de 2, se reparte. Ella se cura la mitad. Entre una gota y otra espera 3 s. Se rellena sola: 9 / 14 / 18 s por gota.",
 			gasta = 1, espera = ESPERA, carga = 0.3, cortada = 0.5, ocupa = GOTA + 0.5, pose = "buche", rango = 14,
 			puede = function(A, u)
 				if u.mem.miel >= 1 then return true end

@@ -252,7 +252,7 @@ Config.JUGABLES = {
 	{ id = "Polyrhachis", corto = "Espinosa", hace = "Se hace bola y rueda contra las demás." },
 	{ id = "Cephalotes", corto = "Tortuga", hace = "Tapa el paso con la cabeza. La Supermajor puede sacrificarse y cerrar el túnel de la araña." },
 	{ id = "Odontomachus", corto = "Trampa", de = "de quijada trampa", hace = "Brinca con las quijadas abiertas y las cierra en la primera que encuentre." },
-	{ id = "Myrmecocystus", corto = "Mielera", hace = "Guarda 3 gotas de miel. Con cada una cura unos segundos a las aliadas que se queden cerca." },
+	{ id = "Myrmecocystus", corto = "Mielera", hace = "Guarda hasta 3 gotas de miel. Con cada una cura unos segundos a las aliadas que se queden cerca." },
 	{ id = "Camponotus", corto = "Gigante", hace = "Se avienta, carga a la enemiga y la desgarra a mordidas mientras se la lleva." },
 	{ id = "Eciton", corto = "Legionaria", hace = "Ve marcadas a las enemigas heridas y hace correr y morder más a su equipo." },
 	{ id = "Formica", corto = "Ácida", hace = "Tira un chorro de ácido recto y de muy lejos. De cerca es débil." },

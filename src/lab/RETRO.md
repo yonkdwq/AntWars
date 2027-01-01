@@ -534,3 +534,4 @@ Los studs de 1, 2 y 3 son nuestros (medidos en Play contra un muñeco Supermajor
 - **Miel y hojas:** ya no son una barra lisa: sale el dibujo, cuántas trae y una parte por cada una. La miel dice cuántos segundos faltan para la siguiente.
 - **Carga de la hoja:** sale en la barrita de la Bala y el escudo, partida en 3. No cambian los números.
 - **Cabezona:** ya no quedan las rayas negras sobre la mordida. Las grietas siguen contando igual (10 % más por grieta, hasta 3); solo se avisa con "¡AGRIETADA!" a la tercera.
+- **Mielera, ajuste (1 ene, yona):** guarda 1, 2 y 3 gotas (Soldado, Major, Supermajor; antes 3 todas). La Soldado sigue en 9 s por gota; Major 14 y Supermajor 18 (yona pidió más lento, los números son nuestros). La barra ya no dice cuánto falta. Sin medir duelos de bots.
