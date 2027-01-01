@@ -171,7 +171,7 @@ Config.REINA_FINAL = { segundos = 300, dano = 2 } -- en el último tramo de la p
 -- cuando cae una reina, antes de los premios (CineReina.lua). Segundos desde la última mordida
 Config.CINE_REINA = {
 	oscurece = 0.1, negra = 0.7, -- suenan los tambores con todo congelado y sin color, y de aquí a aquí se oscurece la pantalla
-	entra = 0.95, aclara = 0.5, llega = 2.1, -- ya en negro la cámara va a la reina, un golpe grave, se aclara en estos segundos y se acerca sin cortes hasta "llega"
+	entra = 0.95, aclara = 0.5, llega = 2.1, -- ya en negro la cámara va a la reina, un gong, se aclara en estos segundos y se acerca sin cortes hasta "llega"
 	pelicula = { { 0, 0 }, { 0.95, 0 }, { 2.1, 0.5 }, { 3.7, 1.36 }, { 5, 2.4 } }, -- { segundo de verdad, segundo de la animación }: congelada, lenta, y en 1.36 toca el piso
 	velo = 1, tapa = 1, -- qué tan transparentes se ven las demás hormigas, y las que quedan justo entre la cámara y la reina (1 = no se ven)
 	abre = 1.6, -- lo que tarda la cámara en abrirse para ver caer el cuerpo

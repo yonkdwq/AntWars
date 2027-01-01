@@ -383,7 +383,8 @@ local function funcion()
 	if caida then
 		local g, alEmpezar = RS:GetAttribute("Ganadora"), vez
 		task.delay(Config.CINE_REINA.musica, function()
-			if vez == alEmpezar then Sonidos.tocar(if g == yo:GetAttribute("Colonia") then "victoria" else "derrota", nil, nil, 3) end
+			local gane = g == yo:GetAttribute("Colonia")
+			if vez == alEmpezar then Sonidos.tocar(if gane then "victoria" else "derrota", nil, nil, if gane then 3 else nil) end -- la de derrota pega al principio y luego se apaga: entra de golpe
 		end)
 		Cine.ver(caida, function() return sigue() and not salto end)
 		if not sigue() then return end
