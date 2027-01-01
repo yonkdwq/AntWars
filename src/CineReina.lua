@@ -1,5 +1,5 @@
 -- ModuleScript en ReplicatedStorage. La muerte de una reina vista por todos: se congela, suenan los tambores y todo se oscurece parejo desde las orillas.
--- Al aclararse está sola bajo una luz, con copias quietas de las que la mataron atrás ("Remate", lo pone Servidor), y cae casi a su velocidad normal. Los tiempos están en Config.CINE_REINA. Lo llama Final; Cliente mueve el cuerpo con "reloj".
+-- Al aclararse está sola bajo una luz, con copias quietas de las que la mataron atrás ("Remate", lo pone Servidor), y cae en cámara lenta. Los tiempos están en Config.CINE_REINA. Lo llama Final; Cliente mueve el cuerpo con "reloj".
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
