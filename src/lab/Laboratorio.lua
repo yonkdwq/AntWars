@@ -387,10 +387,16 @@ function A.cuenta(u, nombre, segs, color)
 	u.jugador:SetAttribute("LabCuenta", if nombre then ("%s|%.2f|%.2f|%s"):format(nombre, workspace:GetServerTimeNow() + segs, segs, (color or Color3.fromRGB(255, 190, 70)):ToHex()) else nil)
 end
 
--- lo que se va cargando, al centro de su pantalla: "rayas" que se llenan una tras otra en "dura" segundos, y al final dice "lista". dura = nil la quita
-function A.carga(u, dura, rayas, color, lista)
+-- lo que se va cargando, al centro de su pantalla: "rayas" que se llenan una tras otra en "dura" segundos, y al final dice "lista". dura = nil la quita.
+-- con "dibujo" (uno de Dibujitos) sale en la barrita de A.barrita, con ese dibujo en la punta
+function A.carga(u, dura, rayas, color, lista, dibujo)
 	if not u.jugador then return end
-	u.jugador:SetAttribute("LabCarga", if dura then ("%.3f|%.2f|%d|%s|%s"):format(workspace:GetServerTimeNow(), dura, rayas, color:ToHex(), lista) else nil)
+	u.jugador:SetAttribute("LabCarga", if dura then ("%.3f|%.2f|%d|%s|%s"):format(workspace:GetServerTimeNow(), dura, rayas, color:ToHex(), lista) .. (if dibujo then "|" .. dibujo else "") else nil)
+end
+-- la barrita abajo de tu hormiga, con su dibujo en la punta: cuánto le queda de algo (el escudo de la Tortuga). dibujo = nil la quita
+function A.barrita(u, dibujo, cuanto, maximo, color)
+	if not u.jugador then return end
+	u.jugador:SetAttribute("LabBarrita", if dibujo then ("%s|%.3f|%s"):format(dibujo, math.clamp(cuanto / maximo, 0, 1), color:ToHex()) else nil)
 end
 
 ---------------------------------------------------------------- daño y curación
@@ -1304,6 +1310,7 @@ function Lab.vestirJugador(jugador, u, forma)
 	jugador:SetAttribute("LabRecurso", nil)
 	jugador:SetAttribute("LabCuenta", nil)
 	jugador:SetAttribute("LabCarga", nil)
+	jugador:SetAttribute("LabBarrita", nil)
 	for n = 1, 2 do if u.prueba or not u.esperas then jugador:SetAttribute("LabEspera" .. n, 0) end end
 	if not (u.especie.alCrecer and crece(u, u.especie, forma)) then -- la que tiene alCrecer se encarga de las suyas
 		for _, x in u.crias or {} do if A.viva(x) then x.muerta = true x.modelo:Destroy() end end

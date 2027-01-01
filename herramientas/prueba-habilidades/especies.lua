@@ -183,6 +183,23 @@ do
 		workspace.Raycast = viejo
 	end
 end
+-- la barrita de abajo: el escudo de la Tortuga y la carga de la Bala; la Atta sigue con sus rayitas
+for f = 2, 4 do
+	limpiar()
+	local u = nacer("Cephalotes", f, v3(0, 0, 0)) avanzar(0.5) u.jugador = JUG avanzar(0.5)
+	local function va() return tonumber((JUG:GetAttribute("LabBarrita") or ""):match("^escudito|(.-)|")) end
+	ver(va() == nil and JUG:GetAttribute("LabRecurso") == nil, "escudo entero, sin barrita", f)
+	Pide:FireServer("habilidad", 1) avanzar(1) local antes = va() avanzar(1) local luego = va()
+	ver(antes and luego and luego < antes, "cerrada, la barrita baja", f, antes, luego)
+	Pide:FireServer("habilidad", 1) avanzar(0.5) local abierta = va() avanzar(1)
+	ver(abierta and (va() or 1) > abierta, "abierta, se recarga", f, abierta, va())
+	avanzar(12) ver(va() == nil, "llena, se quita", f, va())
+	limpiar()
+	u = nacer("Paraponera", f, v3(0, 0, 0)) avanzar(0.5) u.jugador = JUG
+	Pide:FireServer("habilidad", 1) avanzar(0.3)
+	ver((JUG:GetAttribute("LabCarga") or ""):match("|bala$") ~= nil and JUG:GetAttribute("LabBarrita") == nil, "la Bala usa la barrita", f, JUG:GetAttribute("LabCarga"))
+	Pide:FireServer("soltar") avanzar(1) ver(JUG:GetAttribute("LabCarga") == nil, "suelta y se quita", f)
+end
 -- 30 dic: cambios de yona a diez hormigas
 local function amiga(id, f, pos, u) local v = otra(id, f, pos) v.colonia = u.colonia return v end
 for f = 2, 4 do
@@ -192,7 +209,7 @@ for f = 2, 4 do
 		local u = nacer("Atta", f, v3(0, 0, 0)) avanzar(0.5) u.jugador = JUG
 		local v = otra("Messor", 4, v3(0, 0, -6)) avanzar(0.1) v.hum.MaxHealth = 2000 v.hum.Health = 2000
 		Pide:FireServer("habilidad", 1) avanzar(0.35 + 0.85 * rayas + 0.2)
-		ver(A.tiene(u, "hojaalta") and JUG:GetAttribute("LabCarga") ~= nil, "hoja arriba", f, rayas)
+		ver(A.tiene(u, "hojaalta") and #(JUG:GetAttribute("LabCarga") or ""):split("|") == 5, "hoja arriba", f, rayas)
 		local mia = u.hum.Health Lab.danar(v, u, 10, nil, { mordida = true }) ver(math.abs(mia - u.hum.Health - 10) < 0.6, "la hoja no tapa", f, mia - u.hum.Health)
 		if rayas % 2 == 0 then Pide:FireServer("habilidad", 1) else ver(A.morderCarga(u), "morder azota", f) end
 		avanzar(0.7)

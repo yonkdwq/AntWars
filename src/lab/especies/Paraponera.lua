@@ -183,7 +183,7 @@ return {
 				A.ocupar(u, CARGA + AGUANTA + 0.3)
 				A.estado(u, "pesada", CARGA + AGUANTA + 0.3, FRENO, u)
 				A.pose(u, "cargando")
-				A.carga(u, CARGA, 1, DOLOR, "¡SUELTA!")
+				A.carga(u, CARGA, 1, DOLOR, "¡SUELTA!", "bala")
 				A.sonido("cavar", u, 1.6)
 				local function terminar()
 					A.carga(u, nil)

@@ -1139,7 +1139,7 @@ local zafar = redondo(crear("Frame", { Name = "Zafar", AnchorPoint = Vector2.new
 local zafarBarra = redondo(crear("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(110, 190, 80), BorderSizePixel = 0 }, zafar))
 local zafarTexto = letra({ Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 16, ZIndex = 3 }, zafar)
 
--- lo que se va cargando (la mandíbula de la Bala, la hoja de la Atta): al centro, abajo de tu hormiga y solo mientras carga
+-- lo que se va cargando por rayitas (la hoja de la Atta): al centro, abajo de tu hormiga y solo mientras carga
 local carga = crear("Frame", { Name = "Carga", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, if tactil then 0.58 else 0.62), Size = UDim2.fromOffset(210, 14), BackgroundTransparency = 1, Visible = false }, gui)
 local cargaTexto = letra({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, -3), Size = UDim2.fromOffset(210, 18), TextXAlignment = Enum.TextXAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 16, TextStrokeTransparency = 0.3, TextColor3 = Color3.fromRGB(255, 215, 90) }, carga)
 local cargaRayas = {}
@@ -1149,9 +1149,9 @@ for i = 1, 3 do
 	cargaRayas[i] = { f = f, b = redondo(crear("Frame", { Size = UDim2.fromScale(0, 1), BorderSizePixel = 0 }, f), 5) }
 end
 RunService.Heartbeat:Connect(function()
-	local t0, dura, n, col, lista = (yo:GetAttribute("LabCarga") or ""):match("^(.-)|(.-)|(.-)|(.-)|(.-)$")
-	carga.Visible = t0 ~= nil
-	if not t0 then return end
+	local t0, dura, n, col, lista, dibujo = table.unpack((yo:GetAttribute("LabCarga") or ""):split("|"))
+	carga.Visible = dura ~= nil and not dibujo -- con dibujo, sale en la barrita
+	if not carga.Visible then return end
 	n = tonumber(n)
 	local k = math.clamp((workspace:GetServerTimeNow() - tonumber(t0)) / tonumber(dura), 0, 1) * n
 	for i, x in cargaRayas do
@@ -1162,6 +1162,79 @@ RunService.Heartbeat:Connect(function()
 		x.b.BackgroundColor3 = if k >= n then Color3.fromRGB(255, 215, 90) elseif k >= i then Color3.fromHex(col):Lerp(BLANCO, 0.45) else Color3.fromHex(col) -- la que ya se llenó se aclara; todas llenas, doradas
 	end
 	cargaTexto.Text = if k >= n then lista else ""
+end)
+
+-- la barrita: lisa, con un dibujo aparte en la punta. Siempre debajo de tu hormiga, sin taparla, aunque acerques la cámara. Hoy: la carga de la Bala y el escudo de la Tortuga.
+-- Para otra hormiga: A.carga con dibujo (se llena sola) o A.barrita (cuánto queda)
+local BORDE, HUECO = Color3.fromRGB(28, 23, 20), Color3.fromRGB(84, 70, 60)
+local LARGA = if tactil then 130 else 190
+local barrita = crear("Frame", { Name = "Barrita", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(LARGA, 12), BackgroundTransparency = 1, Visible = false }, gui)
+local barritaEscala, barritaY, barritaTam, botonEvo = nil, 0, nil, nil
+-- a qué altura de la pantalla va: pasando la parte de tu hormiga que queda más cerca de la cámara, y sin llegar a las barras de abajo
+local function alturaBarrita(deja)
+	local alto = gui.AbsoluteSize.Y
+	local y = alto * (if tactil then 0.62 else 0.66)
+	local m, camara = yo.Character, workspace.CurrentCamera
+	local r = C.raiz(m)
+	if r then
+		if not barrita.Visible or not barritaTam then barritaTam = m:GetExtentsSize() end -- una vez cada que aparece
+		local atras = camara.CFrame.RightVector:Cross(Vector3.yAxis).Unit
+		local largo = Vector2.new(r.CFrame.LookVector:Dot(atras) * barritaTam.Z, r.CFrame.RightVector:Dot(atras) * barritaTam.X).Magnitude / 2
+		local p = camara:WorldToScreenPoint(r.Position + atras * largo - Vector3.yAxis * barritaTam.Y / 2)
+		if p.Z > 0 then y = math.max(y, p.Y + deja) end
+	end
+	if not botonEvo then
+		local i = yo.PlayerGui:FindFirstChild("Interfaz")
+		botonEvo = i and i:FindFirstChild("Evolucionar")
+	end
+	local evo = botonEvo ~= nil and botonEvo.Visible
+	return math.min(y, alto - (if tactil then (if evo then 124 else 100) else (if evo then 172 else 112)))
+end
+barritaEscala = crear("UIScale", {}, barrita)
+-- la orilla, con las esquinas escalonadas
+crear("Frame", { Position = UDim2.fromOffset(-3, 0), Size = UDim2.new(1, 6, 1, 0), BackgroundColor3 = BORDE, BorderSizePixel = 0 }, barrita)
+crear("Frame", { Position = UDim2.fromOffset(0, -3), Size = UDim2.new(1, 0, 1, 6), BackgroundColor3 = BORDE, BorderSizePixel = 0 }, barrita)
+crear("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = HUECO, BorderSizePixel = 0 }, barrita)
+local barritaLlena = crear("Frame", { Size = UDim2.fromScale(0, 1), BorderSizePixel = 0 }, barrita)
+crear("Frame", { Size = UDim2.new(1, 0, 0, 3), BackgroundColor3 = BLANCO, BackgroundTransparency = 0.75, BorderSizePixel = 0 }, barritaLlena)
+local barritaTexto = letra({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, -6), Size = UDim2.fromOffset(210, 18), TextXAlignment = Enum.TextXAlignment.Center, Font = Enum.Font.GothamBold, TextSize = 16, TextStrokeTransparency = 0.3, TextColor3 = BLANCO }, barrita)
+local puntas, seVe = {}, 0
+local function punta(nombre)
+	if not puntas[nombre] and Dibujitos.existe(nombre) then
+		local x, y = Dibujitos.mide(nombre)
+		local p = if nombre == "bala" and not tactil then 3 else 2
+		puntas[nombre] = crear("Frame", { Name = nombre, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(1, 9, 0.5, 0), Size = UDim2.fromOffset(x * p, y * p), BackgroundTransparency = 1 }, barrita)
+		Dibujitos.pintar(nombre, puntas[nombre], p)
+	end
+	for n, f in puntas do f.Visible = n == nombre end
+end
+RunService.Heartbeat:Connect(function(dt)
+	local t0, dura, _, col, lista, dibujo = table.unpack((yo:GetAttribute("LabCarga") or ""):split("|"))
+	local k, color, texto
+	if dibujo then
+		k = math.clamp((workspace:GetServerTimeNow() - tonumber(t0)) / tonumber(dura), 0, 1)
+		color, texto = if k >= 1 then Color3.fromRGB(255, 215, 90) else Color3.fromHex(col), if k >= 1 then lista else ""
+	else
+		local d, cuanto, tinte = table.unpack((yo:GetAttribute("LabBarrita") or ""):split("|"))
+		local h = yo.Character and yo.Character:FindFirstChildOfClass("Humanoid")
+		if cuanto and h and h.Health > 0 then
+			dibujo, color, texto = d, Color3.fromHex(tinte), ""
+			k = tonumber(cuanto)
+			if barrita.Visible then k = barritaLlena.Size.X.Scale + (k - barritaLlena.Size.X.Scale) * math.min(1, dt * 12) end -- que no brinque entre un aviso y otro
+		end
+	end
+	if k then
+		local y = alturaBarrita(if lista then 32 else 20) -- la que trae letrero necesita más aire arriba
+		barritaY = if barrita.Visible then barritaY + (y - barritaY) * math.min(1, dt * 15) else y
+		local ancho = gui.AbsoluteSize.X
+		barrita.Position = UDim2.fromOffset(if tactil then math.min(ancho / 2, ancho - 245 - LARGA / 2) else ancho / 2, barritaY) -- en celular angosto se recorre: a la derecha están los botones
+	end
+	barrita.Visible = k ~= nil
+	seVe = if k then math.min(1, seVe + dt / 0.12) else 0
+	if not k then return end
+	punta(dibujo)
+	barritaEscala.Scale = 0.7 + 0.3 * seVe
+	barritaLlena.Size, barritaLlena.BackgroundColor3, barritaTexto.Text = UDim2.fromScale(k, 1), color, texto
 end)
 
 -- panel chico de la izquierda

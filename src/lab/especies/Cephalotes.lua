@@ -17,10 +17,12 @@ local PLACA = Color3.fromRGB(120, 175, 235) -- el círculo
 local TOPE = 2 / 3 -- parte de su mordida que hace el empujón con la puerta cerrada
 local EMPUJA, PASO, EN = 2.5, 1.5, 0.2 -- por escala: studs que recorre a la rival (5.5 la Supermajor) y los que avanza ella al pegar; y en cuántos segundos
 
+-- la barrita de abajo de ella: sale mientras está cerrada o le falta escudo; entero y abierta, no estorba
 local function pintarBarra(A, u)
 	local tope = AGUANTA[u.forma - 1]
 	local queda = u.mem.plato / tope
-	A.recurso(u, "Escudo", math.ceil(u.mem.plato), tope, Color3.fromRGB(215, 65, 45):Lerp(Color3.fromRGB(230, 170, 80), queda))
+	if queda >= 1 and not A.tiene(u, "puerta") then A.barrita(u, nil) return end
+	A.barrita(u, "escudito", u.mem.plato, tope, Color3.fromRGB(215, 65, 45):Lerp(Color3.fromRGB(230, 170, 80), queda))
 end
 
 -- enseña las grietas que tocan según lo que le queda al plato (de 1 a 0)
@@ -217,7 +219,7 @@ return {
 	alNacer = function(A, u)
 		A.mostrar(u, "Disco", u.forma > 1)
 		u.mem.plato, u.mem.visto = AGUANTA[u.forma - 1], os.clock()
-		if u.forma > 1 then pintarBarra(A, u) else A.recurso(u, nil) end
+		if u.forma > 1 then pintarBarra(A, u) end
 	end,
 	-- abierta, el escudo se recarga solo
 	alPulso = function(A, u)

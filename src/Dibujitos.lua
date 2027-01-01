@@ -8,8 +8,36 @@ local PINTURA = {
 	n = 0xFEF9C3, o = 0xF97316, p = 0xC084FC, r = 0xEF4444, s = 0xE2E8F0, w = 0xFFFFFF,
 	y = 0xFDE047, h = 0xF5ECDA, q = 0xB07A52, t = 0x3A3C4C,
 	A = 0xB03A4C, D = 0x8A2C3A, F = 0x5A2530, H = 0x4A76B4, I = 0x34578A, J = 0x223A5C, N = 0x6FA79F, -- las dos reinas
+	e = 0xFFE08A, f = 0xE8B345, j = 0xA8741F, u = 0xF0A070, v = 0xC8683C, -- la bala: latón y cobre
+	x = 0xFFF6DC, z = 0xEFD3A0, S = 0xC99E6A, W = 0xFBE0A6, -- el escudito
 }
 local HECHOS = {
+	-- los de la punta de la barrita (LabCliente) no miden 12 x 12
+	bala = {
+		"kkk.kkkkkkkkk.....",
+		"kek.keeeeekuuukk..",
+		"kfkkfeeeeekuuuuukk",
+		"kfkkffffffkvuuuuuk",
+		"kfkkffffffkvvvvvkk",
+		"kjk.kjjjjjkvvvkk..",
+		"kkk.kkkkkkkkk.....",
+	},
+	escudito = {
+		"kkkkkkkkkkkkkk",
+		"kxxxxxxxxxxxzk",
+		"kxzzzzzzzzzzzk",
+		"kxzSSSSSSSSzzk",
+		"kxzSSWWWWSSzzk",
+		"kxzSWWWWWWSzzk",
+		"kxzSWWWWWWSzzk",
+		"kxzSSWWWWSSzzk",
+		"kxzzSSSSSSzzzk",
+		".kxzzSSSSzzzk.",
+		".kxzzzzzzzzzk.",
+		"..kxzzzzzzzk..",
+		"...kxzzzzzk...",
+		"....kkkkkk....",
+	},
 	ariete = {
 		"............",
 		"......aaaa..",
@@ -619,10 +647,10 @@ local cuadros = {}
 function Dibujitos.cuadros(nombre)
 	if cuadros[nombre] then return cuadros[nombre] end
 	local filas, usado, lista = HECHOS[nombre], {}, {}
-	local lado = #filas
-	local function libre(x, y, c) return x <= lado and y <= lado and not usado[y * 32 + x] and filas[y]:sub(x, x) == c end
+	local largo, lado = #filas[1], #filas
+	local function libre(x, y, c) return x <= largo and y <= lado and not usado[y * 32 + x] and filas[y]:sub(x, x) == c end
 	for y = 1, lado do
-		for x = 1, lado do
+		for x = 1, largo do
 			local c = filas[y]:sub(x, x)
 			if c == "." or not libre(x, y, c) then continue end
 			local ancho, alto = 1, 1
@@ -641,18 +669,19 @@ function Dibujitos.cuadros(nombre)
 	return lista
 end
 
+function Dibujitos.mide(nombre) return #HECHOS[nombre][1], #HECHOS[nombre] end
 function Dibujitos.existe(nombre) return HECHOS[nombre] ~= nil end
 
 -- lo pinta dentro de "padre". Con "punto" son pixeles por cuadrito, desde (x, y); sin él, llena todo el padre
 function Dibujitos.pintar(nombre, padre, punto, x, y)
-	local lado = #HECHOS[nombre]
+	local largo, lado = Dibujitos.mide(nombre)
 	for _, q in Dibujitos.cuadros(nombre) do
 		local f = Instance.new("Frame")
 		f.BorderSizePixel, f.BackgroundColor3 = 0, q[5]
 		if punto then
 			f.Position, f.Size = UDim2.fromOffset((x or 0) + q[1] * punto, (y or 0) + q[2] * punto), UDim2.fromOffset(q[3] * punto, q[4] * punto)
 		else
-			f.Position, f.Size = UDim2.fromScale(q[1] / lado, q[2] / lado), UDim2.fromScale(q[3] / lado, q[4] / lado)
+			f.Position, f.Size = UDim2.fromScale(q[1] / largo, q[2] / lado), UDim2.fromScale(q[3] / largo, q[4] / lado)
 		end
 		f.Parent = padre
 	end
