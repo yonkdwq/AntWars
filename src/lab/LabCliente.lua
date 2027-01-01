@@ -1170,27 +1170,44 @@ local BORDE, HUECO = Color3.fromRGB(28, 23, 20), Color3.fromRGB(84, 70, 60)
 local LARGA = if tactil then 130 else 190
 local barrita = crear("Frame", { Name = "Barrita", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(LARGA, 12), BackgroundTransparency = 1, Visible = false }, gui)
 local barritaEscala, barritaY, botonEvo = nil, 0, nil
-local abajo, abajoToca = 0, 0 -- hasta dónde llega tu hormiga en la pantalla, y cuándo se vuelve a medir
-local function medirAbajo(m, camara)
-	local y, medio, ancho = 0, gui.AbsoluteSize.X / 2, LARGA / 2 + 50
+-- La forma de tu hormiga se toma una vez, al salir la barrita: si se midiera mientras se anima, la barrita subiría y bajaría con la cola.
+-- De cada esquina se guarda su lado, qué tan lejos del centro queda a lo largo y su altura
+local forma, formaDe, formaEscala, quieta = {}, nil, nil, 0
+local function tomarForma(m, r)
+	table.clear(forma)
+	formaDe, formaEscala = m, m:GetAttribute("Escala")
 	for _, p in m:GetDescendants() do
 		if not p:IsA("BasePart") or p.Transparency > 0.9 then continue end
-		local c, h = p.CFrame, p.Size / 2
+		local c, h = r.CFrame:ToObjectSpace(p.CFrame), p.Size / 2
 		for i = 0, 7 do
-			local q = camara:WorldToScreenPoint(c * Vector3.new(if i % 2 == 0 then h.X else -h.X, if i % 4 < 2 then h.Y else -h.Y, if i < 4 then h.Z else -h.Z))
-			if q.Z > 0 and q.Y > y and math.abs(q.X - medio) < ancho then y = q.Y end
+			local q = c * Vector3.new(if i % 2 == 0 then h.X else -h.X, if i % 4 < 2 then h.Y else -h.Y, if i < 4 then h.Z else -h.Z)
+			table.insert(forma, Vector3.new(q.X, q.Y, math.abs(q.Z)))
 		end
+	end
+end
+-- como si siempre te diera la espalda o la cara: así tampoco se mueve cuando volteas
+local function medirAbajo(r, camara)
+	local y, medio, ancho = 0, gui.AbsoluteSize.X / 2, LARGA / 2 + 50
+	local lado = camara.CFrame.RightVector
+	local atras = lado:Cross(Vector3.yAxis)
+	for _, e in forma do
+		local q = camara:WorldToScreenPoint(r.Position + lado * e.X + Vector3.yAxis * e.Y + atras * e.Z)
+		if q.Z > 0 and q.Y > y and math.abs(q.X - medio) < ancho then y = q.Y end
 	end
 	return y
 end
--- a qué altura de la pantalla va: abajo de lo que se ve de tu hormiga al centro (las patas de los lados no cuentan), y sin llegar a las barras de abajo
+-- a qué altura de la pantalla va: abajo de tu hormiga (las patas de los lados no cuentan), y sin llegar a las barras de abajo. Solo cambia si acercas o inclinas la cámara
 local function alturaBarrita(deja)
 	local alto = gui.AbsoluteSize.Y
 	local m = yo.Character
-	if m and (not barrita.Visible or os.clock() >= abajoToca) then
-		abajo, abajoToca = medirAbajo(m, workspace.CurrentCamera), os.clock() + 0.1
+	local r = C.raiz(m)
+	if r then
+		local nueva = not barrita.Visible or formaDe ~= m or formaEscala ~= m:GetAttribute("Escala")
+		if nueva then tomarForma(m, r) end
+		local a = medirAbajo(r, workspace.CurrentCamera)
+		if nueva or math.abs(a - quieta) > 10 then quieta = a end
 	end
-	local y = math.max(alto * (if tactil then 0.62 else 0.66), abajo + deja)
+	local y = math.max(alto * (if tactil then 0.62 else 0.66), quieta + deja)
 	if not botonEvo then
 		local i = yo.PlayerGui:FindFirstChild("Interfaz")
 		botonEvo = i and i:FindFirstChild("Evolucionar")
