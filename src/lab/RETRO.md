@@ -511,9 +511,9 @@ Duelos de bots, tres castas (son pocos, sirven para comparar): Atta 17 → 12 %,
 
 | Rayitas | Daño en Supermajor | Studs que avienta a una de su talla |
 |---|---|---|
-| 0 | 60 | 6 (la Tortuga tapada, 5.5) |
-| 1 | 60 | 11 |
-| 2 | 60 | 21 |
-| 3 | 60 | 42 |
+| 0 | 60 | 2 (mismo impulso que la Tortuga tapada) |
+| 1 | 60 | 5 |
+| 2 | 60 | 16 |
+| 3 | 60 | 36 |
 
-Los studs de 1, 2 y 3 son nuestros (medidos fuera de Studio). Igual que antes: 0.85 s por rayita, 2/3 del daño a las demás, lentas 2 s. La bot azota sin cargar si tiene a una sola enfrente, y espera las tres si hay varias (nuestro).
+Los studs de 1, 2 y 3 son nuestros (medidos en Play contra un muñeco Supermajor). Igual que antes: 0.85 s por rayita, 2/3 del daño a las demás, lentas 2 s. La bot azota sin cargar si tiene a una sola enfrente, y espera las tres si hay varias (nuestro). Duelos de bots: 12 a 41 %.
