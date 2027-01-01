@@ -524,5 +524,5 @@ Los studs de 1, 2 y 3 son nuestros (medidos en Play contra un muñeco Supermajor
 
 - **Camponotus:** se zafa con 9 clics (antes 12); siguen contando 5 por segundo. Número de yona ("unos 9, yo creo").
 - **Tortuga:** al romperle el escudo se acaba la habilidad en ese instante (también el freno y el círculo) y tarda los 12 s completos. Era un error: entre el golpe y el cierre el escudo se recargaba por todo el tiempo que estuvo cerrada.
-- **Círculos, una sola regla:** la orilla de todos (Tortuga, Mielera, huerto de la Atta, onda y charco de la Explosiva, grito de la Legionaria) es verde y pareja si es de tu equipo, roja y con picos si es rival. Yona pidió distinguirlos porque confundió unas enemigas con aliadas; los colores son los que ya usaba el huerto y los picos los pusimos nosotros.
+- **Círculos de las rivales:** la orilla sale roja y con picos en todos (Tortuga, Mielera, huerto de la Atta, onda y charco de la Explosiva, grito de la Legionaria). Los de tu equipo se quedan con su color de siempre: miel, amarillo, azulado, verde y lila. Yona pidió distinguirlos porque confundió unas enemigas con aliadas, y que solo cambiaran las enemigas; el rojo y los picos los pusimos nosotros.
 - **Bala y Tortuga:** la barrita ya no sigue la cola; solo se acomoda si acercas o inclinas la cámara.

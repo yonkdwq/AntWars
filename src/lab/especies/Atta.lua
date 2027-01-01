@@ -452,7 +452,7 @@ return {
 					A.fxPropio(u, "brota", { pos = A.suelo(pos + Vector3.new(math.cos(a) * d, 0, math.sin(a) * d)), dura = dura })
 				end
 				local toca = {} -- cuándo le vuelve a tocar a cada una
-				A.charco(u, { pos = pos, radio = radio, dura = dura, cada = 0.5, tipo = "anillo", alfa = 0.1,
+				A.charco(u, { pos = pos, radio = radio, dura = dura, cada = 0.5, color = Color3.fromRGB(70, 200, 80), tipo = "anillo", alfa = 0.1,
 					enemiga = function(v) A.estado(v, "lenta", 0.7, 0.3, u) end,
 					aliada = function(v)
 						if v.hum.Health >= v.hum.MaxHealth or os.clock() < (toca[v] or 0) then return end

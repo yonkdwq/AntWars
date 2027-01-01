@@ -154,7 +154,8 @@ end
 function efectos.polvo(p) efectos.estallido({ pos = p.pos, n = p.n or 8, color = p.color or Color3.fromRGB(150, 125, 95), fuerza = p.fuerza or 13, tam = p.tam or 0.9, dura = 0.7 }) end
 -- aro de cubos que crece por el piso. pos, radio, color, dura
 function efectos.anillo(p)
-	local color, picos = if p.colonia then C.bando(p.colonia) else p.color or BLANCO, C.rival(p.colonia) -- con colonia: verde parejo la tuya, roja con picos la rival
+	local picos = C.rival(p.colonia)
+	local color = if picos then C.bando(p.colonia) else p.color or BLANCO -- la de tu equipo, con su color de siempre; la rival, roja y con picos
 	if piezas > TOPE and not p.fuerte then return end
 	local n = math.clamp(math.floor(p.radio * 2.2), 10, 40)
 	local tam = p.tam or math.clamp(p.radio / 12, 0.5, 1.6)
@@ -371,7 +372,7 @@ end
 function C.bando(colonia) return if colonia == yo:GetAttribute("Colonia") then Color3.fromRGB(70, 200, 80) else Color3.fromRGB(225, 55, 45) end
 function C.rival(colonia) return colonia ~= nil and colonia ~= yo:GetAttribute("Colonia") end
 -- zonas del piso hechas de cubos: charco (plano), nube (flota), red (hilos), anillo (solo la orilla)
--- la orilla dice de quién es, igual en todas: verde y pareja si es de tu equipo, roja y con picos si es de las rivales
+-- las de tu equipo se ven con su color de siempre; a las de las rivales la orilla les sale roja y con picos, igual en todas
 function efectos.charco(p)
 	local col = p.color or Color3.fromRGB(140, 200, 60)
 	local lista, n = {}, 0
@@ -383,14 +384,15 @@ function efectos.charco(p)
 		table.insert(lista, { q = q, d = Vector3.new(dx, dy, dz), f = azar:NextNumber(0, 6.28) })
 	end
 	local r = p.radio
-	if p.colonia or tipo == "anillo" then
-		local relleno, picos = col, C.rival(p.colonia)
-		if p.colonia then col = C.bando(p.colonia) end
+	local picos = C.rival(p.colonia)
+	if picos or tipo == "anillo" then
+		local relleno = col
+		if picos then col = C.bando(p.colonia) end
 		local cubos = math.max(22, math.floor(r * 2.6)) -- que la orilla se lea igual en uno grande
 		for i = 1, cubos do
 			local a = i / cubos * math.pi * 2
 			local alto = if picos and i % 3 == 0 then 1.8 else 0.4
-			nuevo(math.cos(a) * r, alto / 2, math.sin(a) * r, Vector3.new(0.7, alto, 0.7), 0.1)
+			nuevo(math.cos(a) * r, alto / 2, math.sin(a) * r, Vector3.new(0.7, alto, 0.7), if picos then 0.1 else p.alfa or 0.3)
 		end
 		col = relleno
 	end
