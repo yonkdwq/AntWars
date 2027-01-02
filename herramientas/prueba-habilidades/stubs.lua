@@ -215,6 +215,7 @@ RunS.__p.BindToRenderStep = function(_, n, _, f) pasosRender[n] = f end
 servicio("TweenService").__p.Create = function(_, o, i, props) return { Play = function() end } end
 local Pl = servicio("Players") Pl.__p.GetPlayers = function() return { JUG } end
 local UIS = servicio("UserInputService")
+UIS.__p.GamepadDisconnected = { Connect = function() end }
 servicio("GuiService").__p.IsTenFootInterface = function() return false end
 JUG = nuevo("Player", "yo") JUG.Parent = Pl Pl.LocalPlayer = JUG
 nuevo("Folder", "PlayerGui").Parent = JUG
