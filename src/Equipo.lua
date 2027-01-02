@@ -271,7 +271,10 @@ gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 	cambios += 1
 	local este = cambios
 	task.wait(0.15)
-	if este == cambios and gui.Parent then armar() end
+	if este == cambios and gui.Parent then
+		Mando.otraVez() -- si se borra el botón marcado, Roblox marca otro (MAPA)
+		armar()
+	end
 end)
 Elegir.OnClientEvent:Connect(function() -- no se pudo: alguien tomó el último lugar de esa hormiga
 	esperando, tocada = false, true
